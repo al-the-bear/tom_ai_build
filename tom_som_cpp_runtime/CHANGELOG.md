@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+- **Section automation, second part** (`tom_specs_model_rules.md` §9.7): the
+  document set (`spec_document_set.hpp`, `src/spec_document_set.cpp`,
+  `src/spec_document_set_check.cpp`): `SpecDocumentSet` (from documents,
+  `fromFragments`, `load` of YAML and SOM Markdown files; `blueprintRoot()`,
+  `blueprint()`, `document()`, `nameOf()`, `roots()`, `names()`,
+  `missingRoots()`, `pairs()`, `put()`, `replace()`, `get()`, `getMut()`,
+  `rootOf()`), its anchor pairs `SpecSyncPair`, the refusals
+  `SpecDocumentSetError` (`sameRoot`, `noRoot`, `twoRoots`, `projection`,
+  `overlap`, `unpairable`) and `SpecDocumentSetLoadError`; `syncReport` with
+  `SpecSyncReport` (`countsByCode`, `countsByResolution`, `clean`,
+  `documentFindings`, `notStarted`, `notStartedPairs`), `SpecSyncFinding`,
+  `SpecSyncPlace` (`pendingMarks`), the codes `SpecSyncCode`, resolutions
+  `SpecSyncResolution` and holders `SpecSyncHolder`; `renameId` with
+  `SpecRenameChange` / `SpecRenameError`; the comparison helpers
+  `specSetReviewed`, `specSetIsPending`, `specSetSameTyped`,
+  `specSetStripKind`. `deriveFields` / `deriveFieldsDryRun`
+  (`spec_derive_fields.hpp`): the three steps applying the `SpecLinkFix`
+  entries in their recorded write order, plain or marked, with
+  `SpecDeriveChange` (`value`, `rowAdded`, `rowRemoved`) and
+  `SpecDeriveResult`. `backfill` (`spec_backfill.hpp`: `SpecBackfillError`
+  `setHasMarks` / `noBlueprint`, `SpecBackfillChange` `value` /
+  `elementAdded` / `elementRemoved` / `revision` / `derived`,
+  `SpecBackfillLeft` with `heldHere` / `mayBeAdded` / the finding's
+  resolution, `specBackfillBump`) and `prefill` (`spec_prefill.hpp`:
+  `SpecPrefillError` `noBlueprint` / `unknownRoot`, `SpecPrefillResult` with
+  `filledPairs` / `skippedPairs`). The conformance runner replays
+  `document_set_cases.json` (with DSC4: the real model gives 132 pairs with
+  `D00SolutionBlueprint` as the Blueprint root), `derive_cases.json`,
+  `prefill_cases.json` and `backfill_cases.json`
+  (`tests/conformance_document_set.hpp`; 4143 → 4379 checks);
+  `tests/spec_document_set_test.cpp`, `tests/spec_derive_fields_test.cpp` and
+  `tests/spec_prefill_backfill_test.cpp` hold the accessors, the typed
+  results, the refusals, loading files, the dry runs and the version bump.
+
 - **Section automation, first part** (`tom_specs_model_rules.md` §9.7): the
   typed link readers (`spec_model_links.hpp` / `.cpp`: `SpecSync` with its
   `SpecListRelation`s, `SpecSummaryOf`, `SpecDerivation`, `SpecInverseOf`,

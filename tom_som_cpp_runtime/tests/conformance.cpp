@@ -41,7 +41,11 @@
  *     (link_validation_cases.json) and the typed values and headlines under
  *     review (the typedCases of inline_mark_cases.json /
  *     change_mark_cases.json), `tom_specs_model_rules.md` §9.7
- *     (tests/conformance_links.hpp).
+ *     (tests/conformance_links.hpp);
+ *   - the document set, its report and the global rename, deriveFields,
+ *     prefill and backfill (`document_set_cases.json`, `derive_cases.json`,
+ *     `prefill_cases.json`, `backfill_cases.json`;
+ *     tests/conformance_document_set.hpp).
  *
  * The corpus directory is argv[1], defaulting to
  * "../tom_som_conformance/corpus" relative to the runner's cwd. Exit 0 == all
@@ -3518,6 +3522,7 @@ static som::SpecQuestionDraft draft_from_json(const som::JsonRef& j) {
 }
 
 #include "conformance_links.hpp"
+#include "conformance_document_set.hpp"
 
 /* Runs one op and returns its result as canonical JSON text — `{"error":true}`
  * when it raised SpecReviewAnnotationError. A `strip` result is returned as
@@ -4335,6 +4340,9 @@ int main(int argc, char** argv) {
   test_typed_values(c);
   test_link_readers(c);
   test_link_validation(c);
+  test_document_set(c);
+  test_derive_fields(c);
+  test_prefill_backfill(c);
 
   return c.finish();
 }

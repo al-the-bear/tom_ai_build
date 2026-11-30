@@ -58,6 +58,8 @@ anything that computes the path rather than knowing it.
 | `SpecReflection` | Resolves and enumerates paths against the model **without reading values** |
 | `validateDocument` (`SpecValidationError`) | The instance tier: a filled document's values checked against the model; a typed value or reference holding inline marks is read as its old value (SOM §11.9.3) |
 | `validateLinks` | The link checks of one document (`tom_specs_model_rules.md` §9.7): derived values against their sources, summaries against their detail lists, each end of a link against the other, ids named in a text against the link rows, `@SameAs` copies against their holders |
+| `SpecDocumentSet`, `syncReport` | A project's documents read side by side, one per root: the places a Phase 3 document shares with the Blueprint compared pair by pair, the summaries and inverses across two documents checked; `renameId` renames an id in every document at once |
+| `deriveFields`, `prefill`, `backfill` | The writes of section automation: a document's derived places, a Phase 3 document started from the Blueprint, the accepted Phase 3 end state carried back into it |
 | `SpecPlace`, `SpecPlaceFilter` | The place and filter grammar the link annotations are written in, resolved under an anchor without reading a value; the typed link readers (`syncedWith()`, `summaryOf()`, `derivedFrom()`, `extractsLinks()`, `sameAs()` on a class or a field, the form-field `derivedFrom` / `inverseOf` / `summaryOf`) read its annotations |
 | the YAML and Markdown codecs | `*.tomspecs.yaml` and DocSpecs markdown, byte-stable across all nine languages; the emitter writes the reading view's form, record and section tables and reference lines (SOM §11.4, §11.5), and the parser reads them as well as the older `Field:` lines; an import accepting rejections keeps each rejected block as a `rejected` div for review (SOM §11.7) |
 | `DocSpecsValidator` | The DocSpecs schema check of a rendition, in the `Field:` layout and in the reading view's tables, list bodies and styled-div headings |
@@ -149,6 +151,25 @@ std::cout << r.kind << " " << r.path << " " << r.field() << "\n";
 for (const som::SpecValidationError& e : som::validateLinks(*model, doc)) {
   std::cout << e.code << " " << e.path << " " << e.message << "\n";
 }
+```
+
+Across documents, a `SpecDocumentSet` holds one copy of each and compares
+them without assembling them; `deriveFields` writes what the link checks found
+missing.
+
+```cpp
+// Throws som::SpecDocumentSetError (refusal names why) when the documents make
+// no set: two of one root, one of no root or of two, unpairable positions.
+som::SpecDocumentSet set(*model, {{"blueprint.tomspecs.yaml", bp},
+                                  {"requirements.tomspecs.yaml", req}});
+som::SpecSyncReport report = som::syncReport(set);  // every pair
+for (const som::SpecSyncFinding& f : report.findings) {
+  std::cout << som::specSyncCodeName(f.code) << " " << f.message << "\n";
+}
+
+som::SpecDeriveOptions options;  // plain values, in place
+som::SpecDeriveResult derived = som::deriveFields(*model, doc, options);
+std::cout << derived.changes.size() << " places written\n";
 ```
 
 ## When to prefer the generic path

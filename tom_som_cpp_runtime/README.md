@@ -81,6 +81,10 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `spec_model_links.cpp` | The typed link readers (`tom_specs_model_rules.md` §9.7): `SpecSync` (`SpecListRelation`), `SpecSummaryOf`, `SpecDerivation`, `SpecInverseOf`, `SpecExtractsLinks`, `SpecSameAs`, read by `syncedWith()`, `summaryOf()`, `derivedFrom()`, `extractsLinks()`, `sameAs()` on a class or a field and by the form-field qualifiers `derivedFrom` / `inverseOf` / `summaryOf`; a string → string argument keeps the meta's order (`SpecStringPairs`). |
 | `spec_place.cpp` | The place and filter grammar of the link vocabulary: `SpecPlace` and `SpecPlaceFilter` (`\|` alternatives) resolved under an anchor without reading a value (`SpecPlaceResolution`, `SpecPlaceError` with its `kSpecPlaceProblem*`), `specSameAsBindings`, `specSectionPositions`. |
 | `spec_links_validator.cpp` | `validateLinks` — the link checks of one document: derived values against their sources, summaries against their detail lists, each end of a link against the other, ids named in a text against the link rows, `@SameAs` copies against their holders, pending changes read with every mark rejected; `SpecLinkValidator` collects beside each finding the fix the derive-fields step writes (`SpecLinkFix`, an `addRow`'s values and a derived list's tuple places in their write order). |
+| `spec_document_set.cpp`, `spec_document_set_check.cpp` | The document set (`tom_specs_model_rules.md` §9.7): a project's documents read side by side, one per root (`SpecDocumentSet`, from documents, fragments or files; its anchor pairs `SpecSyncPair`); `syncReport` — the shared places of each pair compared element by element and value by value, the summaries and inverses across two documents checked, pending and unmarkable values listed (`SpecSyncReport`, `SpecSyncFinding`); `renameId` — an id renamed in every document at once. Refusals are exceptions (`SpecDocumentSetError`, `SpecDocumentSetLoadError`, `SpecRenameError`). |
+| `spec_derive_fields.cpp` | `deriveFields` — the derived places of one document written in three steps from the link fixes `SpecLinkValidator` collects, in their write order: plain or as inline marks under review, in place or as a dry run (`deriveFieldsDryRun`). |
+| `spec_backfill.cpp` | `backfill` — the accepted Phase 3 end state carried into the Blueprint as plain values, with a revision entry; what it leaves is listed with the reason (`SpecBackfillError` for a set holding marks or without a Blueprint). |
+| `spec_prefill.cpp` | `prefill` — a Phase 3 document started from the Blueprint: the pairs that hold nothing yet filled once, then derived (`SpecPrefillError`). |
 | `spec_reflection.cpp` | Value-free enumeration + path resolution (`SpecReflection`, `SpecResolution`, node-kind constants). |
 | `spec_document.cpp` | A sparse in-memory document — values keyed by section path. |
 | `spec_document_assembly.cpp` | Assembling one document from fragments written in parallel (`SpecDocument::assemble`, `assembleSpecDocuments`) — a refusing merge of the plain-data stores: any place two fragments both write is a `SpecAssemblyOverlap`, and an assembly with an overlap yields no document. |
@@ -204,8 +208,11 @@ The section-automation tables of this port so far run in
 `tests/conformance_links.hpp` (included by the harness): the link readers and
 the place / filter grammar (`link_reader_cases.json`), `validateLinks`
 (`link_validation_cases.json`) and the typed inline marks (the `typedCases` of
-`inline_mark_cases.json` / `change_mark_cases.json`) — over the fixture model
-`corpus/links.meta.json` and, for the cases naming it, the real model of
+`inline_mark_cases.json` / `change_mark_cases.json`); and in
+`tests/conformance_document_set.hpp`: the document set, its report and the
+global rename (`document_set_cases.json`), `deriveFields` (`derive_cases.json`),
+`prefill` and `backfill` (`prefill_cases.json`, `backfill_cases.json`) — over
+the fixture model `corpus/links.meta.json` and, for the cases naming it, the real model of
 `tom_som_dart_v0/meta/`.
 
 The corpus directory can be overridden:
@@ -246,6 +253,9 @@ make test CORPUS=/path/to/corpus
 | `validateDocument` | The instance tier: a filled document's values checked against the model. |
 | `validateLinks` | The link checks of one document (`tom_specs_model_rules.md` §9.7), with the fixes the derive-fields step writes collected by `SpecLinkValidator`. |
 | `SpecPlace` / `SpecPlaceFilter` | The place and filter grammar of the link annotations, resolved under an anchor without reading a value. |
+| `SpecDocumentSet` / `syncReport` | The documents of a project read side by side and their agreement checked, pair by pair and across two documents; `renameId` renames an id everywhere at once. |
+| `deriveFields` | Writes a document's derived places (link ends and rows, derived values, `@SameAs` copies, counts, products, ranks), plain or as marks. |
+| `prefill` / `backfill` | A Phase 3 document started from the Blueprint; the accepted Phase 3 end state carried back into it. |
 | `encodeYaml` / `decodeYaml` | Byte-stable `*.tomspecs.yaml` encode/decode (`specYamlWriteScalar`, `specYamlWriteHeader`, `specYamlKey` are the writer's pieces). |
 | `markdownExportRoot` / `markdownParse` | DocSpecs-conform Markdown export, parse and round-trip (`documentToMarkdown`, `markdownCodeSpecOf`, `markdownUnitsOf`). |
 | `SpecQueryEngine` | Lexical/structural search over a document, matching with `SomTextPattern`. |
@@ -298,5 +308,5 @@ make test CORPUS=/path/to/corpus
 ## Status
 
 Version **1.13.0**, tracking the TomSpecs model version. Requires a C++17
-compiler. Covered by 19 test files; the conformance runner reports
-**OK: 4143 checks passed** and `./run_tests.sh` is green.
+compiler. Covered by 22 test files; the conformance runner reports
+**OK: 4379 checks passed** and `./run_tests.sh` is green.
