@@ -12,7 +12,6 @@
 #include "spec_document_assembly.hpp"
 #include "spec_document_markdown.hpp"
 #include "spec_document_set_internal.hpp"
-#include "spec_links_validator.hpp"
 #include "spec_meta.hpp"
 #include "spec_meta_bridge.hpp"
 #include "spec_place.hpp"
@@ -763,9 +762,6 @@ SpecSyncReport syncReport(const SpecDocumentSet& set,
     SpecDocumentFindings f;
     f.name = name;
     f.errors = validateDocument(set.model(), doc);
-    for (SpecValidationError& e : validateLinks(set.model(), doc)) {
-      f.errors.push_back(std::move(e));
-    }
     r.documentFindings.push_back(std::move(f));
   }
   for (SpecSetFound& o : c.out) r.findings.push_back(std::move(o.finding));

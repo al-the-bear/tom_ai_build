@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **The link checks join `validateDocument`** (SOM §9), as in the Dart and
+  TypeScript runtimes: `validateDocument` runs `validateLinks` as its phases 9
+  (derivations) and 10 (summaries, extracted links, inverse ends, `@SameAs`
+  copies) after phase 8, the two reported together as `validateLinks` returns
+  them (sorted by path, then by code), before the review-annotation findings.
+  `validateLinks` stays callable on its own. `syncReport`'s `documentFindings`
+  and `prefill`'s `findings` call `validateDocument` alone, so no link finding
+  is reported twice; a document whose values break a link annotation now fails
+  `validateDocument`, and with it every check built on it.
+- The conformance runner compares `link_validation_cases.json`'s
+  `documentErrors` (`instanceErrors` is gone from the table) and checks that
+  it ends with `errors`, then the document's review-annotation findings; the
+  derive cases' `findingsAfter` is `validateDocument` alone.
+
 - **Section automation, the rendition** (SOM §11.2, §11.11, §11.12): the
   navigation (`src/spec_document_markdown_linked.cpp`) — qualified anchors
   from one anchor walk, the `linked` marker after a markable heading with its

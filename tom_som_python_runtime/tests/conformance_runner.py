@@ -3010,8 +3010,9 @@ def test_link_readers() -> None:
 
 def test_link_validation() -> None:
     """``link_validation_cases.json``: each case's state loaded, then
-    ``validate_links`` (``errors``) and the instance tier
-    (``instanceErrors``), every finding as ``{path, code}`` (Dart
+    ``validate_links`` (``errors``) and the whole instance tier
+    (``documentErrors``, ``validate_document`` with the link checks as its
+    phases 9 and 10), every finding as ``{path, code}`` (Dart
     ``section_link_conformance_test.dart``, LVC2); every case shows its intent
     (LVC3); every link code has a provoking case (LVC4)."""
     table = _read_json("link_validation_cases.json")
@@ -3029,15 +3030,27 @@ def test_link_validation() -> None:
             d = _document_from_state(json.loads(json.dumps(c["state"])))
             errors = pairs(validate_links(model, d))
             _check(f"{name}.errors", errors == c["errors"], _json_mismatch(errors, c["errors"]))
-            instance = pairs(validate_document(model, d))
+            document = pairs(validate_document(model, d))
             _check(
-                f"{name}.instanceErrors",
-                instance == c["instanceErrors"],
-                _json_mismatch(instance, c["instanceErrors"]),
+                f"{name}.documentErrors",
+                document == c["documentErrors"],
+                _json_mismatch(document, c["documentErrors"]),
+            )
+            # The tables agree: validate_document is the instance tier's phases
+            # 1 to 8, then validate_links' findings (phases 9 and 10), then the
+            # review annotations.
+            annotations = pairs(SpecReviewAnnotations(d).validate())
+            expected = c["documentErrors"]
+            phases = len(expected) - len(c["errors"]) - len(annotations)
+            agreed = expected[:phases] + c["errors"] + annotations
+            _check(
+                f"{name}.agree",
+                phases >= 0 and agreed == expected,
+                _json_mismatch(agreed, expected),
             )
         except Exception as e:  # noqa: BLE001 - reported as a failed check
             _check(name, False, f"threw {e!r}")
-        codes = {e["code"] for e in c["errors"] + c["instanceErrors"]}
+        codes = {e["code"] for e in c["errors"] + c["documentErrors"]}
         for token in c["intent"]:
             _check(
                 f"links.validate.intent[{c['name']}: {token}]",
@@ -3233,9 +3246,7 @@ def _derive_case(model: SpecModel, c: dict) -> dict:
     return {
         "first": first.to_json(),
         "second": second.to_json(),
-        "findingsAfter": pairs(
-            validate_links(model, second.document) + validate_document(model, second.document)
-        ),
+        "findingsAfter": pairs(validate_document(model, second.document)),
         "given": doc.to_json(),
     }
 

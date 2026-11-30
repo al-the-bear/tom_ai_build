@@ -359,7 +359,7 @@ func deriveCase(t *testing.T, model *som.SpecModel, cc setCase) any {
 	// The first run's result is read after the second, as the reference
 	// runners read it (the same document unless it is a dry run).
 	firstJSON := first.ToJSON()
-	after := append(som.ValidateLinks(model, second.Document), som.ValidateDocument(model, second.Document)...)
+	after := som.ValidateDocument(model, second.Document)
 	return map[string]any{
 		"first":         firstJSON,
 		"second":        second.ToJSON(),

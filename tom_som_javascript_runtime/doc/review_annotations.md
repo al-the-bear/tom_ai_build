@@ -405,7 +405,7 @@ Sessions expire after {~~ 30 ~> 15 ~~}{@bea 2026-11-07T14:05+01:00} minutes.
 ## Validation
 
 `validateDocument` reports annotation findings as its last group, after the
-derived-value group, ordered by path (`SpecValidationCode.ANNOTATION_MISPLACED`,
+link checks (phases 9 and 10), ordered by path (`SpecValidationCode.ANNOTATION_MISPLACED`,
 `ANNOTATION_MALFORMED`, `DUPLICATE_ANNOTATION_ID`):
 
 | Code | When |

@@ -582,19 +582,31 @@ static void test_link_validation(Checker& c) {
     const std::string caseName = som::jsonStrOr(cc, "name");
     const std::string name = "links.validate[" + caseName + "]";
     const auto want = lk_want_pairs(som::jsonGet(cc, "errors"));
-    const auto wantInstance = lk_want_pairs(som::jsonGet(cc, "instanceErrors"));
+    const auto wantDocument = lk_want_pairs(som::jsonGet(cc, "documentErrors"));
     for (const auto& p : want) provoked.insert(p.second);
     const som::SpecDocument d =
         doc_from_state(som::documentJsonFromJson(som::jsonGet(cc, "state")));
     const auto got = lk_pairs(som::validateLinks(*model, d));
     c.check(name + ".errors", got == want,
             "got " + lk_pairs_text(got) + " want " + lk_pairs_text(want));
-    const auto instance = lk_pairs(som::validateDocument(*model, d));
-    c.check(name + ".instanceErrors", instance == wantInstance,
-            "got " + lk_pairs_text(instance) + " want " + lk_pairs_text(wantInstance));
+    const auto document = lk_pairs(som::validateDocument(*model, d));
+    c.check(name + ".documentErrors", document == wantDocument,
+            "got " + lk_pairs_text(document) + " want " + lk_pairs_text(wantDocument));
+    // The tables agree: validateDocument is the instance tier's phases 1 to 8,
+    // then validateLinks' findings (phases 9 and 10), then the review
+    // annotations.
+    const auto annotations = lk_pairs(som::validateReviewAnnotations(d));
+    const std::size_t tail = want.size() + annotations.size();
+    const bool fits = wantDocument.size() >= tail;
+    auto agreed = wantDocument;
+    agreed.resize(fits ? wantDocument.size() - tail : 0);
+    agreed.insert(agreed.end(), want.begin(), want.end());
+    agreed.insert(agreed.end(), annotations.begin(), annotations.end());
+    c.check(name + ".agree", fits && agreed == wantDocument,
+            "got " + lk_pairs_text(agreed) + " want " + lk_pairs_text(wantDocument));
     std::set<std::string> codes;
     for (const auto& p : want) codes.insert(p.second);
-    for (const auto& p : wantInstance) codes.insert(p.second);
+    for (const auto& p : wantDocument) codes.insert(p.second);
     som::JsonRef intent = som::jsonGet(cc, "intent");
     for (std::size_t t = 0; t < som::jsonArrayLen(intent); t++) {
       const std::string* token = som::jsonAsStr(som::jsonArrayAt(intent, t));

@@ -20,7 +20,7 @@ public final class SpecPrefillResult {
   public final List<String> skippedPairs;
   /** The {@code deriveFields} run (plain) on the document after the copy. */
   public final SpecDeriveResult derived;
-  /** The document's findings after it ({@code validateDocument}, then {@code validateLinks}): the agent's work list. */
+  /** The document's findings after it ({@code validateDocument}, its link checks included): the agent's work list. */
   public final List<SpecValidationError> findings;
 
   public SpecPrefillResult(

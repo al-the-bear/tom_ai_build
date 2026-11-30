@@ -56,7 +56,7 @@ anything that computes the path rather than knowing it.
 | `SpecDocument` | The sparse, path-keyed store of content, form and list values |
 | `SpecModel` | The exported class graph — roots, classes, fields, annotations |
 | `SpecReflection` | Resolves and enumerates paths against the model **without reading values** |
-| `SpecValidator` / `validateDocument` | The instance tier: a filled document's values checked against the model; a typed value or reference holding inline marks is read as its old value (SOM §11.9.3) |
+| `SpecValidator` / `validateDocument` | The instance tier: a filled document's values checked against the model; a typed value or reference holding inline marks is read as its old value (SOM §11.9.3); its phases 9 and 10 are the link checks of `validate_links` (SOM §9) |
 | `validate_links` | The link checks of one document (`tom_specs_model_rules.md` §9.7): derived values against their sources, summaries against their detail lists, each end of a link against the other, ids named in a text against the link rows, `@SameAs` copies against their holders |
 | `SpecDocumentSet`, `sync_report` | A project's documents read side by side, one per root: the places a Phase 3 document shares with the Solution Blueprint compared element by element and value by value, and the links across two documents checked; `rename_id` renames an id in every document |
 | `derive_fields`, `backfill`, `prefill` | The writes of the section automation: the derived places of one document (plain, or as inline marks under review), the accepted Phase 3 end state into the Blueprint, a Phase 3 document started from the Blueprint |
@@ -128,9 +128,11 @@ writing to a path you can ask whether the model has one, what kind of node it
 is, and whether it is a value leaf.
 
 The links between places (`tom_specs_model_rules.md` §9.7) are model data too:
-the readers return them typed, and a place resolves to where its value is
-stored — list items below the anchor written `<list>-*` — again without a
-document. `validate_links` then holds a document to them.
+the readers return them typed, and a place resolves to where its value is stored
+— list items below the anchor written `<list>-*` — again without a document.
+`validate_links` then holds a document to them. `validate_document` runs these
+checks as its phases 9 and 10 (SOM §9), so a caller that wants both calls
+`validate_document` alone.
 
 ```rust
 if let Some(sync) = model

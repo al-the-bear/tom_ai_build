@@ -3414,10 +3414,7 @@ function _deriveCase(model, c) {
   return {
     first: first.toJson(),
     second: second.toJson(),
-    findingsAfter: pairs([
-      ...validateLinks(model, second.document),
-      ...validateDocument(model, second.document),
-    ]),
+    findingsAfter: pairs(validateDocument(model, second.document)),
     given: doc.toJson(),
   };
 }
@@ -3647,7 +3644,8 @@ function testPrefillBackfill() {
 }
 
 // `link_validation_cases.json`: each case's state loaded, then `validateLinks`
-// (`errors`) and the instance tier (`instanceErrors`), every finding as
+// (`errors`) and the whole instance tier (`documentErrors`, `validateDocument`
+// with the link checks as its phases 9 and 10), every finding as
 // `{path, code}` (Dart `section_link_conformance_test.dart`, LVC2); every case
 // shows its intent (LVC3); every link code has a provoking case (LVC4).
 function testLinkValidation() {
@@ -3666,17 +3664,29 @@ function testLinkValidation() {
       doc.loadJson(c.state);
       const errors = pairs(validateLinks(model, doc));
       _check(`${name}.errors`, _deepEqual(errors, c.errors), _jsonMismatch(errors, c.errors));
-      const instance = pairs(validateDocument(model, doc));
+      const document = pairs(validateDocument(model, doc));
       _check(
-        `${name}.instanceErrors`,
-        _deepEqual(instance, c.instanceErrors),
-        _jsonMismatch(instance, c.instanceErrors),
+        `${name}.documentErrors`,
+        _deepEqual(document, c.documentErrors),
+        _jsonMismatch(document, c.documentErrors),
+      );
+      // The tables agree: validateDocument is the instance tier's phases 1 to
+      // 8, then validateLinks' findings (phases 9 and 10), then the review
+      // annotations.
+      const annotations = pairs(new SpecReviewAnnotations(doc).validate());
+      const expected = c.documentErrors;
+      const phases = expected.length - c.errors.length - annotations.length;
+      const agreed = [...expected.slice(0, Math.max(phases, 0)), ...c.errors, ...annotations];
+      _check(
+        `${name}.agree`,
+        phases >= 0 && _deepEqual(agreed, expected),
+        _jsonMismatch(agreed, expected),
       );
     } catch (e) {
       _check(name, false, `threw ${String(e)}`);
     }
     const codes = new Set(
-      [...c.errors, ...c.instanceErrors].map((e) => e.code),
+      [...c.errors, ...c.documentErrors].map((e) => e.code),
     );
     for (const token of c.intent) {
       _check(

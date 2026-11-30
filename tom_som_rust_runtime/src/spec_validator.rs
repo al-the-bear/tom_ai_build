@@ -214,8 +214,11 @@ fn dangling(path: &str) -> SpecValidationError {
 }
 
 /// Validates `doc` against `model`. Returns an empty vector when the document is
-/// valid; otherwise one error per problem, in a stable order (content paths,
-/// then forms, then lists; each group sorted by path).
+/// valid; otherwise one error per problem, in a stable order: the ten phases of
+/// SOM §9 (content paths, forms, lists, `@OneOf` cases, references, stated
+/// counts, derived values, generation units, then the link checks of
+/// [`crate::spec_links_validator::validate_links`] as phases 9 and 10), then
+/// the review-annotation findings.
 pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValidationError> {
     let refl = SpecReflection::new(model);
     let mut errors = Vec::new();
@@ -433,6 +436,14 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
     // section names must be declared, a section carrying units must route
     // something, and the register itself must be well-formed.
     errors.extend(validate_generation_units(&refl, doc));
+
+    // 9 and 10. The link checks of one document (`tom_specs_model_rules.md`
+    // §9.7): phase 9 the derivations (`@DerivedFrom`, in dependency order),
+    // phase 10 the links read against them (summaries, extracted links,
+    // inverse ends, `@SameAs` copies). Phase 10 reads the values phase 9
+    // derives and a pending value is listed once for both, so the two report
+    // together, as `validate_links` returns them: sorted by path, then by code.
+    errors.extend(crate::spec_links_validator::validate_links(model, doc));
 
     // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
     // comment blocks, question blocks and inline marks. Findings, never parse

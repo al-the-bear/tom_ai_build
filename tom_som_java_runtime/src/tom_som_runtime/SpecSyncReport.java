@@ -10,7 +10,7 @@ import java.util.Map;
 public final class SpecSyncReport {
   /** The findings in pair and path order, {@code info} entries included. */
   public final List<SpecSyncFinding> findings;
-  /** Each document's own findings ({@code validateDocument}, then {@code validateLinks}), in the set's order. */
+  /** Each document's own findings ({@code validateDocument}, its link checks included), in the set's order. */
   public final List<SpecDocumentFindings> documentFindings;
   /** The Phase 3 roots with no document yet. */
   public final List<String> notStarted;

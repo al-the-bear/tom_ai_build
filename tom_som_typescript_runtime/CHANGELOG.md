@@ -11,9 +11,9 @@
   `validateDocument` alone, so no link finding is reported twice; a document
   whose values break a link annotation now fails `validateDocument`, and with
   it every check built on it.
-- `link_validation_cases.json` gains `documentErrors` (`validateDocument` with
-  its link phases); the runner checks that it agrees with `errors` and
-  `instanceErrors`.
+- `link_validation_cases.json` holds `documentErrors` (`validateDocument` with
+  its link phases) in place of `instanceErrors`; the runner checks that it ends
+  with `errors`, then the document's review-annotation findings.
 
 ## 1.13.0
 

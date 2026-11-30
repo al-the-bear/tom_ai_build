@@ -338,7 +338,7 @@ struct SpecSyncFinding {
 /* One document's own findings in a SpecSyncReport. */
 struct SpecDocumentFindings {
   std::string name;
-  /* validateDocument, then validateLinks. */
+  /* validateDocument, its link checks included. */
   std::vector<SpecValidationError> errors;
 };
 
@@ -346,8 +346,8 @@ struct SpecDocumentFindings {
 struct SpecSyncReport {
   /* The findings in pair and path order, `info` entries included. */
   std::vector<SpecSyncFinding> findings;
-  /* Each document's own findings (validateDocument, then validateLinks), in
-   * the set's order. */
+  /* Each document's own findings (validateDocument, its link checks
+   * included), in the set's order. */
   std::vector<SpecDocumentFindings> documentFindings;
   /* The Phase 3 roots with no document yet. */
   std::vector<std::string> notStarted;

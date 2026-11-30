@@ -11,6 +11,7 @@
 
 #include "som_util.hpp"
 #include "spec_generation_units.hpp"
+#include "spec_links_validator.hpp"
 #include "spec_paths.hpp"
 #include "spec_place.hpp"
 #include "spec_reflection.hpp"
@@ -1197,6 +1198,16 @@ std::vector<SpecValidationError> validateDocument(const SpecModel& model,
   // section names must be declared, a section carrying units must route
   // something, and the register itself must be well-formed.
   for (SpecValidationError& e : validateGenerationUnits(refl, doc)) {
+    out.push_back(std::move(e));
+  }
+
+  // 9 and 10. The link checks of one document (`tom_specs_model_rules.md`
+  // §9.7): phase 9 the derivations (@DerivedFrom, in dependency order),
+  // phase 10 the links read against them (summaries, extracted links, inverse
+  // ends, @SameAs copies). Phase 10 reads the values phase 9 derives and a
+  // pending value is listed once for both, so the two report together, as
+  // validateLinks returns them: sorted by path, then by code.
+  for (SpecValidationError& e : validateLinks(model, doc)) {
     out.push_back(std::move(e));
   }
 

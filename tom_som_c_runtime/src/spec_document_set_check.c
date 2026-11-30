@@ -2455,13 +2455,6 @@ void spec_sync_report(const SpecDocumentSet *set, const SomStrList *pairs,
     SpecDocumentFindings *d = &out->document_findings[i];
     d->name = som_strdup(names.items[i]);
     validate_document(set->model, doc, &d->errors);
-    SpecValidationErrors links;
-    spec_validate_links(set->model, doc, &links);
-    for (size_t k = 0; k < links.len; k++) {
-      spec_validation_errors_push(&d->errors, links.items[k].path,
-                                  links.items[k].code, links.items[k].message);
-    }
-    spec_validation_errors_free(&links);
   }
   out->document_findings_len = names.len;
   som_strlist_free(&names);

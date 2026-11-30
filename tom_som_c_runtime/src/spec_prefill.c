@@ -392,13 +392,6 @@ int spec_prefill(SpecDocumentSet *set, const char *root_type,
   spec_derive_fields(set->model, doc, &plain, &out->derived);
   if (existing != NULL || out->created) spec_document_set_replace(set, doc_name, doc);
   validate_document(set->model, doc, &out->findings);
-  SpecValidationErrors links;
-  spec_validate_links(set->model, doc, &links);
-  for (size_t i = 0; i < links.len; i++) {
-    spec_validation_errors_push(&out->findings, links.items[i].path,
-                                links.items[i].code, links.items[i].message);
-  }
-  spec_validation_errors_free(&links);
   out->name = doc_name;
   free(existing);
   free(bp_name);

@@ -47,8 +47,8 @@ typedef struct {
   SomStrList skipped_pairs;
   /* The `spec_derive_fields` run (plain) on the document after the copy. */
   SpecDeriveResult derived;
-  /* The document's findings after it (`validate_document`, then
-   * `spec_validate_links`): the agent's work list. */
+  /* The document's findings after it (`validate_document`, its link checks
+   * included): the agent's work list. */
   SpecValidationErrors findings;
 } SpecPrefillResult;
 

@@ -14,14 +14,14 @@ use tom_som_rust_runtime::spec_typed_values::{
     som_scalar_base, som_typed_reading, SomNum,
 };
 use tom_som_rust_runtime::{
-    spec_same_as_bindings, validate_links, SpecPlace, SpecPlaceError, SpecPlaceFilter,
-    SpecValidationError, SPEC_PLACE_PROBLEM_MALFORMED, SPEC_VALIDATION_CODE_COUNT_MISMATCH,
-    SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS, SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH,
-    SPEC_VALIDATION_CODE_DETAIL_NOT_IN_SUMMARY, SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW,
-    SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING, SPEC_VALIDATION_CODE_EXTRACTED_LINK_STALE,
-    SPEC_VALIDATION_CODE_INVERSE_MISSING, SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
-    SPEC_VALIDATION_CODE_SAME_AS_MISMATCH, SPEC_VALIDATION_CODE_SUMMARY_DUPLICATE,
-    SPEC_VALIDATION_CODE_SUMMARY_NOT_IN_DETAIL,
+    spec_same_as_bindings, validate_links, validate_review_annotations, SpecPlace, SpecPlaceError,
+    SpecPlaceFilter, SpecValidationError, SPEC_PLACE_PROBLEM_MALFORMED,
+    SPEC_VALIDATION_CODE_COUNT_MISMATCH, SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS,
+    SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH, SPEC_VALIDATION_CODE_DETAIL_NOT_IN_SUMMARY,
+    SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW, SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING,
+    SPEC_VALIDATION_CODE_EXTRACTED_LINK_STALE, SPEC_VALIDATION_CODE_INVERSE_MISSING,
+    SPEC_VALIDATION_CODE_LINK_VALUE_PENDING, SPEC_VALIDATION_CODE_SAME_AS_MISMATCH,
+    SPEC_VALIDATION_CODE_SUMMARY_DUPLICATE, SPEC_VALIDATION_CODE_SUMMARY_NOT_IN_DETAIL,
 };
 
 // --- typed values and headlines under review ---------------------------------
@@ -578,7 +578,7 @@ pub fn test_link_validation(c: &mut Checker) {
     for cc in all {
         let name = format!("links.validate[{}]", cc.str_or("name"));
         let want = want_pairs(cc.get("errors"));
-        let want_instance = want_pairs(cc.get("instanceErrors"));
+        let want_document = want_pairs(cc.get("documentErrors"));
         provoked.extend(want.iter().map(|(_, code)| code.clone()));
         let d = doc_from_state(&DocumentJson::from_json(
             cc.get("state").unwrap_or(&Json::Null),
@@ -589,15 +589,29 @@ pub fn test_link_validation(c: &mut Checker) {
             got == want,
             &format!("got {:?} want {:?}", got, want),
         );
-        let instance = finding_pairs(&validate_document(&model, &d));
+        let document = finding_pairs(&validate_document(&model, &d));
         c.check(
-            &format!("{}.instanceErrors", name),
-            instance == want_instance,
-            &format!("got {:?} want {:?}", instance, want_instance),
+            &format!("{}.documentErrors", name),
+            document == want_document,
+            &format!("got {:?} want {:?}", document, want_document),
+        );
+        // The tables agree: validate_document is the instance tier's phases 1
+        // to 8, then validate_links' findings (phases 9 and 10), then the
+        // review annotations.
+        let annotations = finding_pairs(&validate_review_annotations(&d));
+        let tail = want.len() + annotations.len();
+        let phases = want_document.len().checked_sub(tail);
+        let mut agreed: Vec<(String, String)> = want_document[..phases.unwrap_or(0)].to_vec();
+        agreed.extend(want.iter().cloned());
+        agreed.extend(annotations);
+        c.check(
+            &format!("{}.agree", name),
+            phases.is_some() && agreed == want_document,
+            &format!("got {:?} want {:?}", agreed, want_document),
         );
         let codes: HashSet<&String> = want
             .iter()
-            .chain(&want_instance)
+            .chain(&want_document)
             .map(|(_, code)| code)
             .collect();
         for token in str_list(cc.get("intent")) {

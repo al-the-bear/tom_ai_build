@@ -550,7 +550,7 @@ type linkValidationCase struct {
 	Intent         []string         `json:"intent"`
 	State          som.DocumentJson `json:"state"`
 	Errors         []linkFinding    `json:"errors"`
-	InstanceErrors []linkFinding    `json:"instanceErrors"`
+	DocumentErrors []linkFinding    `json:"documentErrors"`
 }
 
 func findingPairs(errs []som.SpecValidationError) []linkFinding {
@@ -586,19 +586,31 @@ func testLinkValidation(c *checker, t *testing.T) {
 		if want == nil {
 			want = []linkFinding{}
 		}
-		wantInstance := cc.InstanceErrors
-		if wantInstance == nil {
-			wantInstance = []linkFinding{}
+		wantDocument := cc.DocumentErrors
+		if wantDocument == nil {
+			wantDocument = []linkFinding{}
 		}
 		state := cc.State
 		d := docFromState(&state)
 		got := findingPairs(som.ValidateLinks(model, d))
 		c.check(name+".errors", reflect.DeepEqual(got, want), "got "+canonJSON(t, got)+" want "+canonJSON(t, want))
-		instance := findingPairs(som.ValidateDocument(model, d))
-		c.check(name+".instanceErrors", reflect.DeepEqual(instance, wantInstance),
-			"got "+canonJSON(t, instance)+" want "+canonJSON(t, wantInstance))
+		document := findingPairs(som.ValidateDocument(model, d))
+		c.check(name+".documentErrors", reflect.DeepEqual(document, wantDocument),
+			"got "+canonJSON(t, document)+" want "+canonJSON(t, wantDocument))
+		// The tables agree: ValidateDocument is the instance tier's phases 1
+		// to 8, then ValidateLinks' findings (phases 9 and 10), then the
+		// review annotations.
+		annotations := findingPairs(som.NewSpecReviewAnnotations(d, "").Validate())
+		phases := len(wantDocument) - len(want) - len(annotations)
+		agreed := []linkFinding{}
+		if phases >= 0 {
+			agreed = append(agreed, wantDocument[:phases]...)
+		}
+		agreed = append(append(agreed, want...), annotations...)
+		c.check(name+".agree", phases >= 0 && reflect.DeepEqual(agreed, wantDocument),
+			"got "+canonJSON(t, agreed)+" want "+canonJSON(t, wantDocument))
 		codes := map[string]bool{}
-		for _, e := range append(append([]linkFinding{}, cc.Errors...), cc.InstanceErrors...) {
+		for _, e := range append(append([]linkFinding{}, cc.Errors...), cc.DocumentErrors...) {
 			codes[e.Code] = true
 		}
 		for _, token := range cc.Intent {

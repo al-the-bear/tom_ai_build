@@ -56,10 +56,10 @@ anything that computes the path rather than knowing it.
 | `SpecDocument` | The sparse, path-keyed store of content, form and list values |
 | `SpecModel` | The exported class graph — roots, classes, fields, annotations |
 | `SpecReflection` | Resolves and enumerates paths against the model **without reading values** |
-| `ValidateDocument` (`SpecValidationError`) | The instance tier: a filled document's values checked against the model; a typed value or reference holding inline marks is read as its old value (SOM §11.9.3) |
+| `ValidateDocument` (`SpecValidationError`) | The instance tier: a filled document's values checked against the model; a typed value or reference holding inline marks is read as its old value (SOM §11.9.3); its phases 9 and 10 are the link checks of `ValidateLinks` (SOM §9) |
 | `ValidateLinks` | The link checks of one document (`tom_specs_model_rules.md` §9.7): derived values against their sources, summaries against their detail lists, each end of a link against the other, ids named in a text against the link rows, `@SameAs` copies against their holders |
 | `SpecPlace`, `SpecPlaceFilter` | The place and filter grammar the link annotations are written in, resolved under an anchor without reading a value; the typed link readers (`SyncedWith`, `SummaryOf`, `DerivedFrom`, `ExtractsLinks`, `SameAs`, the form-field `DerivedFrom` / `InverseOf` / `SummaryOf`) are on the model's classes, fields and form fields |
-| `DeriveFields` | The derived places of one document written (§9.7), plain or as inline marks under review; `DryRun` answers the changes on a copy |
+| `DeriveFields` | The derived places of one document written (`tom_specs_model_rules.md` §9.7), plain or as inline marks under review; `DryRun` answers the changes on a copy |
 | `SpecDocumentSet`, `SyncReport`, `RenameID` | The documents of a project read side by side, one per root: the places a Phase 3 document shares with the Blueprint compared, the links across two documents checked, an id renamed in every document at once |
 | `Prefill`, `Backfill` | The Blueprint into a new Phase 3 document, and the accepted Phase 3 end state back into the Blueprint |
 | the YAML and Markdown codecs | `*.tomspecs.yaml` and DocSpecs markdown, byte-stable across all nine languages; the emitter writes the reading view's form, record and section tables and reference lines with an anchor in every heading (SOM §11.2, §11.4, §11.5), and the parser reads them as well as the older `Field:` lines; an import accepting rejections keeps each rejected block as a `rejected` div for review (SOM §11.7); the emitter qualifies the anchors below a list item and in a `@SameAs` copy, follows each markable heading with its `linked` marker and opens the requirement views with their generated `derived` tables (SOM §11.2, §11.11, §11.12; fields `LinkedMarkers`, `GeneratedParts`), and the parser removes marker and tables |
@@ -134,9 +134,11 @@ writing to a path you can ask whether the model has one, what kind of node it
 is, and whether it is a value leaf.
 
 The links between places (`tom_specs_model_rules.md` §9.7) are model data too:
-the readers return them typed, and a place resolves to where its value is
-stored — list items below the anchor written `<list>-*` — again without a
-document. `ValidateLinks` then holds a document to them.
+the readers return them typed, and a place resolves to where its value is stored
+— list items below the anchor written `<list>-*` — again without a document.
+`ValidateLinks` then holds a document to them. `ValidateDocument` runs these
+checks as its phases 9 and 10 (SOM §9), so a caller that wants both calls
+`ValidateDocument` alone.
 
 ```go
 if sync := model.Classes["AcceptanceCriteriaList"].SyncedWith(); sync != nil {

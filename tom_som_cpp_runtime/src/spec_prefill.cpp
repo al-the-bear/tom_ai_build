@@ -7,7 +7,6 @@
 
 #include "som_json.hpp"
 #include "spec_document_set_internal.hpp"
-#include "spec_links_validator.hpp"
 #include "spec_reflection.hpp"
 
 namespace som {
@@ -220,9 +219,6 @@ SpecPrefillResult prefill(SpecDocumentSet& set, const std::string& rootType,
   result.derived = deriveFields(set.model(), doc);
   if (existing || result.created) set.replace(docName, doc);
   result.findings = validateDocument(set.model(), doc);
-  for (SpecValidationError& e : validateLinks(set.model(), doc)) {
-    result.findings.push_back(std::move(e));
-  }
   result.document = std::move(doc);
   result.name = docName;
   return result;

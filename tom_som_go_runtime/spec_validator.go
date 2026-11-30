@@ -211,7 +211,10 @@ func sortedCopy(in []string) []string {
 
 // ValidateDocument validates doc against model. Returns nil/empty when the
 // document is valid; otherwise one SpecValidationError per problem, in a stable
-// order (content paths, then forms, then lists; each group sorted by path).
+// order: the ten phases of SOM §9 (content paths, forms, lists, @OneOf cases,
+// references, stated counts, derived values, generation units, then the link
+// checks of ValidateLinks as phases 9 and 10), then the review-annotation
+// findings.
 func ValidateDocument(model *SpecModel, doc *SpecDocument) []SpecValidationError {
 	refl := NewSpecReflection(model)
 	var errors []SpecValidationError
@@ -395,6 +398,14 @@ func ValidateDocument(model *SpecModel, doc *SpecDocument) []SpecValidationError
 	// section names must be declared, a section carrying units must route
 	// something, and the register itself must be well-formed.
 	errors = append(errors, validateGenerationUnits(refl, doc)...)
+
+	// 9 and 10. The link checks of one document (`tom_specs_model_rules.md`
+	// §9.7): phase 9 the derivations (@DerivedFrom, in dependency order),
+	// phase 10 the links read against them (summaries, extracted links,
+	// inverse ends, @SameAs copies). Phase 10 reads the values phase 9 derives
+	// and a pending value is listed once for both, so the two report together,
+	// as ValidateLinks returns them: sorted by path, then by code.
+	errors = append(errors, ValidateLinks(model, doc)...)
 
 	// Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
 	// comment blocks, question blocks and inline marks. Findings, never parse

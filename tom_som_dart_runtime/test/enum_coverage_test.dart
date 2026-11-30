@@ -334,7 +334,6 @@ final List<CorpusGuardedEnum> _guarded = [
                 .cast<Map<String, dynamic>>())
           for (final e in [
             ...(k['errors'] as List),
-            ...(k['instanceErrors'] as List),
             ...(k['documentErrors'] as List),
           ])
             (e as Map)['code'] as String,
@@ -360,9 +359,8 @@ final List<CorpusGuardedEnum> _guarded = [
     // The nine rules get `docspecs_cases.json` cases next, and this waiver
     // ends (rvclose1).
     // `rejectedBlock`, `unclosedDiv` (an unclosed `refs` fence), `malformedBlock` and `unknownField` are
-    // exercised here by the reading view's cases (`readingView: true`,
-    // 04a_rdv2), which those seven runners skip until their validator ports
-    // (tspubnondart63..69).
+    // exercised here by the reading view's cases (`readingView: true`),
+    // which all nine runners run.
     waived: {
       for (final n in NotationFindingCode.values)
         if (n != NotationFindingCode.rejectedBlock &&

@@ -12,7 +12,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::OnceLock;
 
 use tom_som_rust_runtime::{
-    backfill, derive_fields, prefill, rename_id, sync_report, validate_links, SpecBackfillOptions,
+    backfill, derive_fields, prefill, rename_id, sync_report, SpecBackfillOptions,
     SpecDeriveOptions, SpecDocumentSet, SpecPrefillOptions, SpecSyncPair,
 };
 
@@ -369,8 +369,7 @@ fn derive_case(model: &SpecModel, cc: &Json) -> Json {
     // runners read it (the same document unless it is a dry run).
     let first_json = first.to_json(&doc);
     let written = second.written(&doc);
-    let mut after = validate_links(model, written);
-    after.extend(validate_document(model, written));
+    let after = validate_document(model, written);
     obj(vec![
         ("first", first_json),
         ("second", second.to_json(&doc)),

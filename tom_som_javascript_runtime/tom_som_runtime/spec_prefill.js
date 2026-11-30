@@ -11,7 +11,6 @@
 const { deriveFields } = require('./spec_derive_fields');
 const { SpecDocument } = require('./spec_document');
 const { SpecSetCheck } = require('./spec_document_set');
-const { validateLinks } = require('./spec_links_validator');
 const { K_SPEC_HEADLINE_FIELD } = require('./spec_review_annotations');
 const { validateDocument } = require('./spec_validator');
 
@@ -48,8 +47,8 @@ class SpecPrefillResult {
     /** The `deriveFields` run (plain) on the document after the copy. */
     this.derived = props.derived;
     /**
-     * The document's findings after it (`validateDocument`, then
-     * `validateLinks`): the agent's work list.
+     * The document's findings after it (`validateDocument`, its link checks
+     * included): the agent's work list.
      */
     this.findings = props.findings;
   }
@@ -170,7 +169,7 @@ function prefill(
     filledPairs: filled,
     skippedPairs: skipped,
     derived,
-    findings: [...validateDocument(set.model, doc), ...validateLinks(set.model, doc)],
+    findings: validateDocument(set.model, doc),
   });
 }
 

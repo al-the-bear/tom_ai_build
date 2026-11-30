@@ -20,9 +20,7 @@ use crate::json::Json;
 use crate::spec_derive_fields::{derive_fields_dry_run, SpecDeriveOptions};
 use crate::spec_document::SpecDocument;
 use crate::spec_document_assembly::assemble_spec_documents;
-use crate::spec_links_validator::{
-    spec_expand_pattern, spec_link_ids, spec_resolve_place_at, validate_links,
-};
+use crate::spec_links_validator::{spec_expand_pattern, spec_link_ids, spec_resolve_place_at};
 use crate::spec_meta::SomMetaTree;
 use crate::spec_meta_bridge::build_som_meta_tree;
 use crate::spec_model::{
@@ -950,7 +948,7 @@ impl SpecSyncFinding {
 pub struct SpecDocumentFindings {
     /// The document's name.
     pub name: String,
-    /// Its findings (`validate_document`, then `validate_links`).
+    /// Its findings (`validate_document`, its link checks included).
     pub errors: Vec<SpecValidationError>,
 }
 
@@ -959,8 +957,8 @@ pub struct SpecDocumentFindings {
 pub struct SpecSyncReport {
     /// The findings in pair and path order, `info` entries included.
     pub findings: Vec<SpecSyncFinding>,
-    /// Each document's own findings (`validate_document`, then
-    /// `validate_links`), in the set's order.
+    /// Each document's own findings (`validate_document`, its link checks
+    /// included), in the set's order.
     pub document_findings: Vec<SpecDocumentFindings>,
     /// The Phase 3 roots with no document yet.
     pub not_started: Vec<String>,
@@ -1086,8 +1084,7 @@ pub fn sync_report(set: &SpecDocumentSet<'_>, pairs: Option<&[String]>) -> SpecS
     let mut document_findings = Vec::new();
     for name in set.names() {
         let doc = &set.documents[&name];
-        let mut errors = validate_document(set.model, doc);
-        errors.extend(validate_links(set.model, doc));
+        let errors = validate_document(set.model, doc);
         document_findings.push(SpecDocumentFindings { name, errors });
     }
     SpecSyncReport {

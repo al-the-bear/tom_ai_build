@@ -13,7 +13,6 @@ from typing import Any, Iterable, Optional
 from .spec_derive_fields import SpecDeriveResult, derive_fields
 from .spec_document import SpecDocument
 from .spec_document_set import SpecDocumentSet, SpecSetCheck, SpecSetSide
-from .spec_links_validator import validate_links
 from .spec_review_annotations import K_SPEC_HEADLINE_FIELD
 from .spec_validator import SpecValidationError, validate_document
 
@@ -53,8 +52,8 @@ class SpecPrefillResult:
     skipped_pairs: list[str]
     #: The ``derive_fields`` run (plain) on the document after the copy.
     derived: SpecDeriveResult
-    #: The document's findings after it (``validate_document``, then
-    #: ``validate_links``): the agent's work list.
+    #: The document's findings after it (``validate_document``, its link
+    #: checks included): the agent's work list.
     findings: list[SpecValidationError]
 
     def to_json(self) -> dict[str, Any]:
@@ -159,7 +158,7 @@ def prefill(
         filled_pairs=filled,
         skipped_pairs=skipped,
         derived=derived,
-        findings=validate_document(doc_set.model, doc) + validate_links(doc_set.model, doc),
+        findings=validate_document(doc_set.model, doc),
     )
 
 

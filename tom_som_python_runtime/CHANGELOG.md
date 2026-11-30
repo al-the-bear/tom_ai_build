@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **The link checks join `validate_document`** (SOM §9), as in the Dart and
+  TypeScript runtimes: `validate_document` runs `validate_links` as its phases
+  9 (derivations) and 10 (summaries, extracted links, inverse ends, `@SameAs`
+  copies) after phase 8, the two reported together as `validate_links` returns
+  them (sorted by path, then by code), before the review-annotation findings.
+  `validate_links` stays callable on its own. `sync_report`'s
+  `document_findings` and `prefill`'s `findings` call `validate_document`
+  alone, so no link finding is reported twice; a document whose values break a
+  link annotation now fails `validate_document`, and with it every check built
+  on it.
+- The conformance runner compares `link_validation_cases.json`'s
+  `documentErrors` (`instanceErrors` is gone from the table) and checks that
+  it ends with `errors`, then the document's review-annotation findings; the
+  derive cases' `findingsAfter` is `validate_document` alone.
+
 - **The rendition's navigation and generated parts** (SOM §11.2, §11.11,
   §11.12), the third part of section automation, as Dart, TypeScript and
   JavaScript have them: below a list item or a `@SameAs` copy a heading's

@@ -788,11 +788,11 @@ static void test_link_validation(Checker *c) {
     const SomJson *cc = som_json_array_at(cases, i);
     const char *name = som_json_str_or(cc, "name");
     const SomJson *want = som_json_get(cc, "errors");
-    const SomJson *want_instance = som_json_get(cc, "instanceErrors");
+    const SomJson *want_document = som_json_get(cc, "documentErrors");
     SomStrList codes;
     som_strlist_init(&codes);
     for (int k = 0; k < 2; k++) {
-      const SomJson *l = k == 0 ? want : want_instance;
+      const SomJson *l = k == 0 ? want : want_document;
       for (size_t e = 0; e < som_json_array_len(l); e++) {
         const char *code =
             som_json_as_str(som_json_get(som_json_array_at(l, e), "code"));
@@ -821,15 +821,46 @@ static void test_link_validation(Checker *c) {
       lk_check_json(c, tag, got, want);
     }
     spec_validation_errors_free(&errs);
-    snprintf(tag, sizeof(tag), "links.validate[%s].instanceErrors", name);
-    char *instance = lk_validate_pairs(model, &d);
-    if (want_instance == NULL) {
-      char *g = json_text_canon(instance);
+    snprintf(tag, sizeof(tag), "links.validate[%s].documentErrors", name);
+    char *document = lk_validate_pairs(model, &d);
+    if (want_document == NULL) {
+      char *g = json_text_canon(document);
       check(c, tag, strcmp(g, "[]") == 0, g);
       free(g);
-      free(instance);
+      free(document);
     } else {
-      lk_check_json(c, tag, instance, want_instance);
+      lk_check_json(c, tag, document, want_document);
+    }
+    /* The tables agree: validate_document is the instance tier's phases 1 to
+     * 8, then spec_validate_links' findings (phases 9 and 10), then the review
+     * annotations. */
+    {
+      SpecReviewAnnotations review = spec_review_annotations_make(&d, NULL);
+      SpecValidationErrors annotations;
+      spec_review_annotations_validate(&review, &annotations);
+      size_t n = som_json_array_len(want_document);
+      size_t e = som_json_array_len(want);
+      int agree = n >= e + annotations.len;
+      size_t phases = agree ? n - e - annotations.len : 0;
+      for (size_t k = 0; agree && k < e + annotations.len; k++) {
+        const SomJson *got_e = som_json_array_at(want_document, phases + k);
+        const char *gp = som_json_as_str(som_json_get(got_e, "path"));
+        const char *gc = som_json_as_str(som_json_get(got_e, "code"));
+        const char *xp, *xc;
+        if (k < e) {
+          const SomJson *x = som_json_array_at(want, k);
+          xp = som_json_as_str(som_json_get(x, "path"));
+          xc = som_json_as_str(som_json_get(x, "code"));
+        } else {
+          xp = annotations.items[k - e].path;
+          xc = annotations.items[k - e].code;
+        }
+        agree = gp != NULL && gc != NULL && xp != NULL && xc != NULL &&
+                strcmp(gp, xp) == 0 && strcmp(gc, xc) == 0;
+      }
+      snprintf(tag, sizeof(tag), "links.validate[%s].agree", name);
+      check(c, tag, agree, "documentErrors is not phases 1-8, errors, annotations");
+      spec_validation_errors_free(&annotations);
     }
     const SomJson *intent = som_json_get(cc, "intent");
     for (size_t k = 0; k < som_json_array_len(intent); k++) {

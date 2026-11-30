@@ -369,14 +369,13 @@ that models the vocabulary as frozen string constants, and emitted `DV
 undefined` — a defect the passing cases table could not see, because the valid
 sample meant the line had never once executed.
 
-##### The reading notation: Dart and TypeScript so far
+##### The reading notation
 
 The DocSpecs tier also carries the reading notation's nine findings (the DocSpecs
 specification's *Reading Notation* section, RN-10: `unclosedDiv` …
-`rejectedBlock`), reported by the notation scanner of the Dart and TypeScript
-runtimes. They have a table of their own,
-[`corpus/notation_cases.json`](corpus/notation_cases.json), so that
-`docspecs_cases.json` stays a table all nine runtimes pass:
+`rejectedBlock`), reported by the notation scanner of every runtime. They have
+a table of their own, [`corpus/notation_cases.json`](corpus/notation_cases.json),
+which all nine runners run:
 
 - `cases`: one text value each, scanned with `scanNotation(text, tomSpecs)`,
   with the expected elements (type, kind, classes, id, attributes, citation
@@ -385,13 +384,14 @@ runtimes. They have a table of their own,
 - `validatorCases`: documents of `docspecs_schema.yaml` validated plain and as
   TomSpecs renditions, with the expected `rule` / `sectionId` / `line` triples.
 
-The table is hand-maintained (`UPDATE_CORPUS=1` does not write it). The Dart
-enum guard waives the nine rules on `docspecs_cases.json` until the notation
-scanner ports (`tspubnondart49`..`55`, `runtime_parity.md` § Reading view) and guards
+The table is hand-maintained (`UPDATE_CORPUS=1` does not write it). All nine
+validators report the reading notation's rules, but `docspecs_cases.json`
+holds no case for most of them yet, so the Dart enum guard waives those rules
+on it and guards
 `NotationFindingCode` on this table instead; the TypeScript coverage gate counts
 both tables.
 
-##### The reading view's table forms: Dart and TypeScript so far
+##### The reading view's table forms
 
 The validator cases of the reading view's table forms and list bodies (form
 tables, `refs` and `records` divs, section tables, styled-div headings, and the
@@ -400,10 +400,8 @@ tables, `refs` and `records` divs, section tables, styled-div headings, and the
 `docspecs_schema.yaml` with the optional list containers `REFS-LST`,
 `LINK-LST` and `CRIT-LST` and the section `ATTR`, which no other case uses.
 `UPDATE_CORPUS=1` writes them from
-`tom_som_dart_runtime/test/reading_view_docspecs_cases.dart`. The Dart and
-TypeScript runners run them; the other seven skip them until the validator
-ports (`tspubnondart63`..`69`, `runtime_parity.md` § Reading view) land, so the
-rest of the table is still the one all nine pass. The `sample_schema` gate of
+`tom_som_dart_runtime/test/reading_view_docspecs_cases.dart`. All nine
+runners run them, like the rest of the table. The `sample_schema` gate of
 `tool/run_all_suites.sh` validates every sample in the table layout, the one
 `tomspecs :spec-validate` renders.
 
@@ -609,10 +607,8 @@ tier, this one found no divergence.
 — in this file and in `markdown_apply_cases.json` — pin the reading view's
 layout grammar: form tables (`| TomSpecField | Value |`), section tables,
 `refs` and `records` list bodies, heading anchors, the field-given-twice rule
-and the two reasons it adds, `unknownField` and `malformedBlock`. The Dart and
-TypeScript runtimes run them; the other seven skip them until the parser
-ports (`tspubnondart56`..`62`, `runtime_parity.md` § Reading view) land.
-`_markdownImportCases` in the Dart conformance test appends them from
+and the two reasons it adds, `unknownField` and `malformedBlock`. All nine
+runtimes run them. `_markdownImportCases` in the Dart conformance test appends them from
 `test/reading_view_markdown_import_cases.dart`, so `UPDATE_CORPUS=1` keeps them.
 
 ##### …and so does the Phase-4 CodeSpecs extract tier
@@ -824,17 +820,12 @@ warn-mode text without its row, a stale generated row, a summary naming no
 detail element (a row and a field), naming one twice, or leaving one out under
 `equal`, a `@SameAs` copy differing from its holder and lacking one of its
 elements, and a value holding a pending change. Each case is `{name, intent,
-state, errors, instanceErrors, documentErrors}`: `errors` are `validateLinks`'
-findings; `documentErrors` are `validateDocument`'s for the same document —
-the instance tier, which runs the link checks as its phases 9 and 10 (SOM §9)
-and is where a `countOf` with `|` drifting is reported; `instanceErrors` are
-`documentErrors` without the link phases (phases 1 to 8, then the review
-annotations). The three agree: `documentErrors` is `instanceErrors` with
-`errors` placed before its review-annotation findings, which the Dart and
-TypeScript runners assert. `instanceErrors` is what the runners of the
-runtimes whose `validateDocument` does not run the link checks yet (C, C++,
-Go, Java, JavaScript, Python, Rust) compare with it; the Dart and TypeScript
-runners compare `documentErrors`. [`validation_cases.json`](corpus/validation_cases.json)
+state, errors, documentErrors}`: `errors` are `validateLinks`' findings;
+`documentErrors` are `validateDocument`'s for the same document — the instance
+tier, which runs the link checks as its phases 9 and 10 (SOM §9) and is where a
+`countOf` with `|` drifting is reported. The two agree: `documentErrors` ends
+with `errors`, then the document's review-annotation findings, which all nine
+runners assert besides comparing both tables. [`validation_cases.json`](corpus/validation_cases.json)
 needs no link expectations: its model (`model.meta.json`) carries no link
 annotation, so phases 9 and 10 report nothing over it. Findings are
 `{path, code}`; messages are not compared.

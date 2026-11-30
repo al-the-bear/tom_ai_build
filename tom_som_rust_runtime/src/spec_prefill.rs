@@ -15,7 +15,6 @@ use crate::spec_document_set::{
     pair_scope, set_jobj, set_jstr, set_jstrs, spec_validation_errors_json, SpecDocumentSet,
     SpecSetCheck, SpecSetSide,
 };
-use crate::spec_links_validator::validate_links;
 use crate::spec_validator::{validate_document, SpecValidationError};
 
 /// Why [`prefill`] refuses.
@@ -76,8 +75,8 @@ pub struct SpecPrefillResult {
     pub skipped_pairs: Vec<String>,
     /// The `derive_fields` run (plain) on the document after the copy.
     pub derived: SpecDeriveResult,
-    /// The document's findings after it (`validate_document`, then
-    /// `validate_links`): the agent's work list.
+    /// The document's findings after it (`validate_document`, its link checks
+    /// included): the agent's work list.
     pub findings: Vec<SpecValidationError>,
 }
 
@@ -246,8 +245,7 @@ pub fn prefill(
     if existing.is_some() || created {
         set.replace(&doc_name, doc.clone());
     }
-    let mut findings = validate_document(set.model, &doc);
-    findings.extend(validate_links(set.model, &doc));
+    let findings = validate_document(set.model, &doc);
     Ok(SpecPrefillResult {
         document: doc,
         name: doc_name,

@@ -159,8 +159,10 @@ typedef struct {
  * `@OneOf` case instances, then `refersTo` references, then `countOf` stated
  * counts, then `productOf` / `rankOf` derived values (one group), then the
  * generation units (SOM §11.2 `units`, phase 8: the register and every
- * section's `units`, one group), then the review annotations (SOM §11.9.5, `spec_review_annotations_validate`); each
- * group sorted by path. An empty list means the document is valid. */
+ * section's `units`, one group), then the link checks of `spec_validate_links`
+ * (phases 9 and 10 of SOM §9, one group sorted by path, then by code), then
+ * the review annotations (SOM §11.9.5, `spec_review_annotations_validate`);
+ * each group sorted by path. An empty list means the document is valid. */
 void validate_document(const SpecModel *model, const SpecDocument *doc,
                        SpecValidationErrors *out);
 

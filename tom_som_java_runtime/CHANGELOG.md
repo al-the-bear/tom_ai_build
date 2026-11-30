@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **The link checks join `SpecValidator.validateDocument`** (SOM §9), as in
+  the Dart and TypeScript runtimes: `SpecValidator.validateDocument` runs
+  `SpecValidator.validateLinks` as its phases 9 (derivations) and 10
+  (summaries, extracted links, inverse ends, `@SameAs` copies) after phase 8,
+  the two reported together as `SpecValidator.validateLinks` returns them
+  (sorted by path, then by code), before the review-annotation findings.
+  `SpecValidator.validateLinks` stays callable on its own. `syncReport`'s
+  `documentFindings` and `prefill`'s `findings` call
+  `SpecValidator.validateDocument` alone, so no link finding is reported
+  twice; a document whose values break a link annotation now fails
+  `SpecValidator.validateDocument`, and with it every check built on it.
+- The conformance runner compares `link_validation_cases.json`'s
+  `documentErrors` (`instanceErrors` is gone from the table) and checks that
+  it ends with `errors`, then the document's review-annotation findings; the
+  derive cases' `findingsAfter` is `SpecValidator.validateDocument` alone.
+
 - **Section automation, third part: the rendition's navigation and generated
   parts** (SOM §11.2, §11.11, §11.12), ported from the Go runtime (the
   Python, JavaScript and TypeScript ports and the Dart reference behind it).

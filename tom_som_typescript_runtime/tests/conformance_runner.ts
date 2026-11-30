@@ -3463,21 +3463,21 @@ function testLinkValidation(): void {
       );
       // The tables agree: validateDocument is the instance tier's phases 1 to
       // 8, then validateLinks' findings (phases 9 and 10), then the review
-      // annotations, which `instanceErrors` holds without the link phases.
-      const annotations = new SpecReviewAnnotations(doc).validate().length;
-      const instance = c.instanceErrors as { path: string; code: string }[];
-      const phases = instance.length - annotations;
-      const agreed = [...instance.slice(0, phases), ...c.errors, ...instance.slice(phases)];
+      // annotations.
+      const annotations = pairs(new SpecReviewAnnotations(doc).validate());
+      const expected = c.documentErrors as { path: string; code: string }[];
+      const phases = expected.length - c.errors.length - annotations.length;
+      const agreed = [...expected.slice(0, Math.max(phases, 0)), ...c.errors, ...annotations];
       _check(
         `${name}.agree`,
-        _deepEqual(agreed, c.documentErrors),
-        _jsonMismatch(agreed, c.documentErrors),
+        phases >= 0 && _deepEqual(agreed, expected),
+        _jsonMismatch(agreed, expected),
       );
     } catch (e) {
       _check(name, false, `threw ${String(e)}`);
     }
     const codes = new Set<string>(
-      [...c.errors, ...c.instanceErrors].map((e: any) => e.code as string),
+      [...c.errors, ...c.documentErrors].map((e: any) => e.code as string),
     );
     for (const token of c.intent as string[]) {
       _check(

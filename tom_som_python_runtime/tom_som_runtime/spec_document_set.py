@@ -21,7 +21,6 @@ from typing import Any, Iterable, Optional
 
 from .spec_derive_fields import derive_fields
 from .spec_document import SpecDocument
-from .spec_links_validator import validate_links
 from .spec_meta_bridge import build_som_meta_tree
 from .spec_model import FormFieldSpec, SpecClass, SpecFieldKind, SpecModel, SpecSync
 from .spec_place import (
@@ -631,8 +630,8 @@ class SpecSyncReport:
 
     #: The findings in pair and path order, ``info`` entries included.
     findings: list[SpecSyncFinding]
-    #: Each document's own findings (``validate_document``, then
-    #: ``validate_links``), by name, in the set's order.
+    #: Each document's own findings (``validate_document``, its link checks
+    #: included), by name, in the set's order.
     document_findings: dict[str, list[SpecValidationError]]
     #: The Phase 3 roots with no document yet.
     not_started: list[str]
@@ -706,9 +705,7 @@ def sync_report(
     for name in doc_set.names:
         doc = doc_set.get(name)
         assert doc is not None
-        document_findings[name] = validate_document(doc_set.model, doc) + validate_links(
-            doc_set.model, doc
-        )
+        document_findings[name] = validate_document(doc_set.model, doc)
     return SpecSyncReport(
         findings=[o.finding for o in c.out],
         document_findings=document_findings,

@@ -321,10 +321,7 @@ static std::string ds_derive_case(const som::SpecModel& model, const som::JsonRe
   // read it (the same document unless it is a dry run).
   const std::string firstJson = first.toJson(doc);
   const som::SpecDocument& written = second.written(doc);
-  std::vector<som::SpecValidationError> after = som::validateLinks(model, written);
-  for (som::SpecValidationError& e : som::validateDocument(model, written)) {
-    after.push_back(std::move(e));
-  }
+  const std::vector<som::SpecValidationError> after = som::validateDocument(model, written);
   return "{\"first\":" + firstJson + ",\"second\":" + second.toJson(doc) +
          ",\"findingsAfter\":" + lk_finding_pairs(after) +
          ",\"given\":" + som::specDocumentStoresJson(doc) + "}";

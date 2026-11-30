@@ -788,7 +788,7 @@ func (f SpecSyncFinding) ToJSON() map[string]any {
 type SpecDocumentFindings struct {
 	// Name is the document's name.
 	Name string
-	// Errors are its findings (ValidateDocument, then ValidateLinks).
+	// Errors are its findings (ValidateDocument, its link checks included).
 	Errors []SpecValidationError
 }
 
@@ -805,7 +805,7 @@ type SpecSyncReport struct {
 	// included.
 	Findings []SpecSyncFinding
 	// DocumentFindings are each document's own findings (ValidateDocument,
-	// then ValidateLinks), in the set's order.
+	// its link checks included), in the set's order.
 	DocumentFindings []SpecDocumentFindings
 	// NotStarted are the Phase 3 roots with no document yet.
 	NotStarted []string
@@ -933,7 +933,7 @@ func SyncReport(set *SpecDocumentSet, pairs []string) *SpecSyncReport {
 	documentFindings := []SpecDocumentFindings{}
 	for _, name := range set.Names() {
 		doc := set.Get(name)
-		errors := append(ValidateDocument(set.Model, doc), ValidateLinks(set.Model, doc)...)
+		errors := ValidateDocument(set.Model, doc)
 		documentFindings = append(documentFindings, SpecDocumentFindings{Name: name, Errors: errors})
 	}
 	findings := []SpecSyncFinding{}

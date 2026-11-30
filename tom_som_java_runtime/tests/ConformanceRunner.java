@@ -4171,22 +4171,31 @@ public final class ConformanceRunner {
       Map<String, Object> c = (Map<String, Object>) caseObj;
       String name = "links.validate[" + c.get("name") + "]";
       List<Object> want = expectedFindings(c.get("errors"));
-      List<Object> wantInstance = expectedFindings(c.get("instanceErrors"));
+      List<Object> wantDocument = expectedFindings(c.get("documentErrors"));
       Set<String> codes = new HashSet<>();
       for (Object e : want) {
         String code = (String) ((Map<String, Object>) e).get("code");
         provoked.add(code);
         codes.add(code);
       }
-      for (Object e : wantInstance) {
+      for (Object e : wantDocument) {
         codes.add((String) ((Map<String, Object>) e).get("code"));
       }
       SpecDocument d =
           documentFromState(Json.parseObject(Json.write(c.get("state"))));
       List<Object> got = validationPairs(SpecValidator.validateLinks(model, d));
       check(name + ".errors", got.equals(want), jsonMismatch(got, want));
-      List<Object> instance = validationPairs(SpecValidator.validateDocument(model, d));
-      check(name + ".instanceErrors", instance.equals(wantInstance), jsonMismatch(instance, wantInstance));
+      List<Object> document = validationPairs(SpecValidator.validateDocument(model, d));
+      check(name + ".documentErrors", document.equals(wantDocument), jsonMismatch(document, wantDocument));
+      // The tables agree: validateDocument is the instance tier's phases 1 to
+      // 8, then validateLinks' findings (phases 9 and 10), then the review
+      // annotations.
+      List<Object> annotations = validationPairs(new SpecReviewAnnotations(d).validate());
+      int phases = wantDocument.size() - want.size() - annotations.size();
+      List<Object> agreed = new ArrayList<>(wantDocument.subList(0, Math.max(phases, 0)));
+      agreed.addAll(want);
+      agreed.addAll(annotations);
+      check(name + ".agree", phases >= 0 && agreed.equals(wantDocument), jsonMismatch(agreed, wantDocument));
       for (Object tokenObj : (List<Object>) c.get("intent")) {
         String token = (String) tokenObj;
         boolean holds = token.equals("clean") ? codes.isEmpty() : codes.contains(token);
@@ -4487,8 +4496,7 @@ public final class ConformanceRunner {
     // The first run's result is read after the second, as the reference
     // runners read it (the same document unless it is a dry run).
     Map<String, Object> firstJson = first.toJson();
-    List<SpecValidationError> after = new ArrayList<>(SpecValidator.validateLinks(model, second.document));
-    after.addAll(SpecValidator.validateDocument(model, second.document));
+    List<SpecValidationError> after = SpecValidator.validateDocument(model, second.document);
     Map<String, Object> out = new LinkedHashMap<>();
     out.put("first", firstJson);
     out.put("second", second.toJson());

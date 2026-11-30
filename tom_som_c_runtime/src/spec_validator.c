@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "spec_generation_units.h"
+#include "spec_links_validator.h"
 #include "spec_paths.h"
 #include "spec_place.h"
 #include "spec_reflection.h"
@@ -2002,6 +2003,24 @@ void validate_document(const SpecModel *model, const SpecDocument *doc,
      section names must be declared, a section carrying units must route
      something, and the register itself must be well-formed. */
   validate_generation_units(&refl, doc, out);
+
+  /* 9 and 10. The link checks of one document (`tom_specs_model_rules.md`
+     §9.7): phase 9 the derivations (`@DerivedFrom`, in dependency order),
+     phase 10 the links read against them (summaries, extracted links, inverse
+     ends, `@SameAs` copies). Phase 10 reads the values phase 9 derives and a
+     pending value is listed once for both, so the two report together, as
+     `spec_validate_links` returns them: sorted by path, then by code. Each
+     message moves into `out`. */
+  {
+    SpecValidationErrors links;
+    spec_validate_links(model, doc, &links);
+    for (size_t i = 0; i < links.len; i++) {
+      errors_push(out, links.items[i].path, links.items[i].code,
+                  links.items[i].message);
+      links.items[i].message = NULL;
+    }
+    spec_validation_errors_free(&links);
+  }
 
   /* Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
      comment blocks, question blocks and inline marks. Findings, never parse

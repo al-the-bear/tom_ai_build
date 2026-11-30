@@ -216,9 +216,10 @@ struct SpecValidationError {
  * paths, then forms, then lists, then `@OneOf` case instances, then `refersTo`
  * references, then `countOf` stated counts, then `productOf` / `rankOf`
  * derived values (one group), then the generation units (SOM §11.2 `units`,
- * phase 8), then the review annotations (SOM §11.9.5,
- * `validateReviewAnnotations`); each group sorted by path. An empty list means
- * the document is valid. */
+ * phase 8), then the link checks of `validateLinks` (phases 9 and 10 of SOM
+ * §9, one group sorted by path, then by code), then the review annotations
+ * (SOM §11.9.5, `validateReviewAnnotations`); each group sorted by path. An
+ * empty list means the document is valid. */
 std::vector<SpecValidationError> validateDocument(const SpecModel& model,
                                                   const SpecDocument& doc);
 

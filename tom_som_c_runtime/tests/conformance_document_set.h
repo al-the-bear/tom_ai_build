@@ -396,14 +396,8 @@ static char *ds_derive_case(const SpecModel *model, const SomJson *cc) {
    * read it (the same document unless it is a dry run). */
   char *first_json = spec_derive_result_to_json(&first, &doc);
   const SpecDocument *written = spec_derive_result_written(&second, &doc);
-  SpecValidationErrors after, instance;
-  spec_validate_links(model, written, &after);
-  validate_document(model, written, &instance);
-  for (size_t i = 0; i < instance.len; i++) {
-    spec_validation_errors_push(&after, instance.items[i].path,
-                                instance.items[i].code, instance.items[i].message);
-  }
-  spec_validation_errors_free(&instance);
+  SpecValidationErrors after;
+  validate_document(model, written, &after);
   SomBuf b;
   som_buf_init(&b);
   som_buf_puts(&b, "{\"first\":");

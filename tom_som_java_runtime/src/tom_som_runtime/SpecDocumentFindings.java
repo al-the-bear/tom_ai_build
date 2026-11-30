@@ -8,7 +8,7 @@ import java.util.List;
 public final class SpecDocumentFindings {
   /** The document's name. */
   public final String name;
-  /** Its findings ({@code validateDocument}, then {@code validateLinks}). */
+  /** Its findings ({@code validateDocument}, its link checks included). */
   public final List<SpecValidationError> errors;
 
   public SpecDocumentFindings(String name, List<SpecValidationError> errors) {

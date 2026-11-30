@@ -19,7 +19,6 @@ const { readFileSync } = require('fs');
 
 const { deriveFields } = require('./spec_derive_fields');
 const { SpecDocument } = require('./spec_document');
-const { validateLinks } = require('./spec_links_validator');
 const { buildSomMetaTree } = require('./spec_meta_bridge');
 const { SpecFieldKind } = require('./spec_model');
 const {
@@ -684,8 +683,8 @@ class SpecSyncReport {
     /** The findings in pair and path order, `info` entries included. */
     this.findings = props.findings;
     /**
-     * Each document's own findings (`validateDocument`, then `validateLinks`),
-     * by name, in the set's order.
+     * Each document's own findings (`validateDocument`, its link checks
+     * included), by name, in the set's order.
      */
     this.documentFindings = props.documentFindings;
     /** The Phase 3 roots with no document yet. */
@@ -766,7 +765,7 @@ function syncReport(set, options = {}) {
   const documentFindings = new Map();
   for (const name of set.names) {
     const doc = set.get(name);
-    documentFindings.set(name, [...validateDocument(set.model, doc), ...validateLinks(set.model, doc)]);
+    documentFindings.set(name, validateDocument(set.model, doc));
   }
   return new SpecSyncReport({
     findings: c.out.map((o) => o.finding),

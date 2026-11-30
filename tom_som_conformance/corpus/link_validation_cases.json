@@ -234,7 +234,6 @@
         }
       },
       "errors": [],
-      "instanceErrors": [],
       "documentErrors": []
     },
     {
@@ -469,7 +468,6 @@
         }
       },
       "errors": [],
-      "instanceErrors": [],
       "documentErrors": []
     },
     {
@@ -710,7 +708,6 @@
           "code": "derivedValueMismatch"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-1/REQAB",
@@ -956,7 +953,6 @@
           "code": "derivedValueMismatch"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-1/REQC",
@@ -1202,7 +1198,6 @@
           "code": "derivedValueMismatch"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-1/content",
@@ -1448,7 +1443,6 @@
           "code": "derivedValueMismatch"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST",
@@ -1694,7 +1688,6 @@
           "code": "derivedValueMismatch"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content",
@@ -1935,7 +1928,6 @@
           "code": "derivedLookupMiss"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-3/content",
@@ -2186,7 +2178,6 @@
           "code": "derivedLookupMiss"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-1/content",
@@ -2439,7 +2430,6 @@
           "code": "duplicateLinkRow"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-3",
@@ -2675,7 +2665,6 @@
           "code": "inverseMissing"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF",
@@ -2919,7 +2908,6 @@
           "code": "inverseMissing"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-1/REQT",
@@ -3169,7 +3157,6 @@
           "code": "derivedValueMismatch"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST",
@@ -3419,7 +3406,6 @@
           "code": "extractedLinkMissing"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST",
@@ -3665,7 +3651,6 @@
           "code": "extractedLinkStale"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
@@ -3909,12 +3894,6 @@
         {
           "path": "BLU/requirements/keyRequirements/KEY-ITEM-LST-1",
           "code": "summaryNotInDetail"
-        }
-      ],
-      "instanceErrors": [
-        {
-          "path": "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content",
-          "code": "danglingReference"
         }
       ],
       "documentErrors": [
@@ -4164,12 +4143,6 @@
         {
           "path": "BLU/requirements/REQS-SUM",
           "code": "summaryNotInDetail"
-        }
-      ],
-      "instanceErrors": [
-        {
-          "path": "BLU/requirements/REQS-SUM",
-          "code": "danglingReference"
         }
       ],
       "documentErrors": [
@@ -4426,7 +4399,6 @@
           "code": "summaryDuplicate"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/keyRequirements/KEY-ITEM-LST-2",
@@ -4672,7 +4644,6 @@
           "code": "detailNotInSummary"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-3",
@@ -4918,7 +4889,6 @@
           "code": "sameAsMismatch"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content",
@@ -5158,7 +5128,6 @@
           "code": "sameAsMismatch"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/criteriaSummary/criteria",
@@ -5399,12 +5368,6 @@
         }
       },
       "errors": [],
-      "instanceErrors": [
-        {
-          "path": "BLU/requirements/REQS-SUM",
-          "code": "countMismatch"
-        }
-      ],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQS-SUM",
@@ -5650,7 +5613,6 @@
           "code": "linkValuePending"
         }
       ],
-      "instanceErrors": [],
       "documentErrors": [
         {
           "path": "BLU/requirements/REQ-ITEM-LST-1/REQD",

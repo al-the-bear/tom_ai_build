@@ -511,8 +511,7 @@ public final class SpecDocumentSet {
     List<SpecDocumentFindings> documentFindings = new ArrayList<>();
     for (String name : set.names()) {
       SpecDocument doc = set.get(name);
-      List<SpecValidationError> errors = new ArrayList<>(SpecValidator.validateDocument(set.model, doc));
-      errors.addAll(SpecValidator.validateLinks(set.model, doc));
+      List<SpecValidationError> errors = SpecValidator.validateDocument(set.model, doc);
       documentFindings.add(new SpecDocumentFindings(name, errors));
     }
     List<SpecSyncFinding> findings = new ArrayList<>();

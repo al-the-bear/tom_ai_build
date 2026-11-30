@@ -49,8 +49,8 @@ type SpecPrefillResult struct {
 	SkippedPairs []string
 	// Derived is the DeriveFields run (plain) on the document after the copy.
 	Derived *SpecDeriveResult
-	// Findings are the document's findings after it (ValidateDocument, then
-	// ValidateLinks): the agent's work list.
+	// Findings are the document's findings after it (ValidateDocument, its
+	// link checks included): the agent's work list.
 	Findings []SpecValidationError
 }
 
@@ -193,7 +193,7 @@ func Prefill(set *SpecDocumentSet, rootType string, options SpecPrefillOptions) 
 		FilledPairs:  filled,
 		SkippedPairs: skipped,
 		Derived:      derived,
-		Findings:     append(ValidateDocument(set.Model, doc), ValidateLinks(set.Model, doc)...),
+		Findings:     ValidateDocument(set.Model, doc),
 	}, nil
 }
 

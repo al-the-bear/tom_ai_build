@@ -318,7 +318,7 @@ char *spec_sync_finding_to_json(const SpecSyncFinding *f);
 /* One document's own findings in a report. */
 typedef struct {
   char *name;
-  /* `validate_document`, then `spec_validate_links`. */
+  /* `validate_document`, its link checks included. */
   SpecValidationErrors errors;
 } SpecDocumentFindings;
 
