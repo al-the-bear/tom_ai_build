@@ -12,6 +12,7 @@ import 'dart:io';
 
 import 'spec_document.dart';
 import 'spec_links_validator.dart';
+import 'spec_list_order.dart';
 import 'spec_meta.dart';
 import 'spec_meta_bridge.dart';
 import 'spec_model.dart';

@@ -276,7 +276,11 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 			date = time.Now().Format("2006-01-02")
 		}
 		w.revisionEntry(author, date)
-		for _, d := range DeriveFields(set.Model, target, SpecDeriveOptions{}).Changes {
+		derived := DeriveFields(set.Model, target, SpecDeriveOptions{})
+		// DeriveFields ends with the lists numbered positionally: the changes
+		// made before it name the paths the document holds now.
+		w.renameChanges(derived.Renamed)
+		for _, d := range derived.Changes {
 			w.changes = append(w.changes, SpecBackfillChange{
 				Kind: SpecBackfillChangeDerived, Path: d.Path, Field: d.Field,
 				OldValue: d.OldValue, NewValue: d.NewValue,
@@ -306,7 +310,7 @@ func (w *specBackfill) write(pair, path, field, value string) {
 	})
 }
 
-func (w *specBackfill) idOf(item string) string { return setEffectiveItemID(w.set.Refl, w.doc, item) }
+func (w *specBackfill) idOf(item string) string { return specItemID(w.set.Refl, w.doc, item) }
 
 // backfillIDs are the ids to add to and drop from one reference field.
 type backfillIDs struct {
@@ -470,7 +474,7 @@ func (w *specBackfill) apply(found []SpecSetFound) {
 		detailList := detailItem[:strings.LastIndex(detailItem, "-")]
 		var order []string
 		for _, it := range detailDoc.ListItems(detailList) {
-			order = append(order, setEffectiveItemID(w.set.Refl, detailDoc, it))
+			order = append(order, specItemID(w.set.Refl, detailDoc, it))
 		}
 		additions = append(additions, added{lst, id, order})
 	}
@@ -535,25 +539,9 @@ func (w *specBackfill) apply(found []SpecSetFound) {
 		}
 		orders[lst] = orderNow
 	}
-	w.reorder(listOrder, orders)
-	// Each added element is reported at the place it took.
-	for i, ch := range w.changes {
-		if ch.Kind != SpecBackfillChangeElementAdded {
-			continue
-		}
-		lst := ch.Path[:strings.LastIndex(ch.Path, "-")]
-		nowPath := ""
-		for _, x := range doc.ListItems(lst) {
-			if w.idOf(x) == ch.NewValue {
-				nowPath = x
-				break
-			}
-		}
-		if nowPath == "" || nowPath == ch.Path {
-			continue
-		}
-		w.changes[i] = SpecBackfillChange{Pair: ch.Pair, Kind: ch.Kind, Path: nowPath, NewValue: ch.NewValue}
-	}
+	// The lists numbered positionally; each change is reported at the place
+	// it took.
+	w.renameChanges(specRenumberLists(w.set.Model, doc, orders))
 }
 
 func indexOf(list []string, x string) int {
@@ -565,117 +553,19 @@ func indexOf(list []string, x string) int {
 	return -1
 }
 
-// reorder puts the items of each list in orders in the order given, in one
-// pass over the document's stores: the lists renumbered `<list>-1 …
-// <list>-n`, every value beneath an item travelling with it, an anonymous
-// item whose positional id would change keeping its old id (as MoveListItem
-// does). Inner lists go first, so an outer rename carries their new paths.
-func (w *specBackfill) reorder(listOrder []string, orders map[string][]string) {
-	if len(listOrder) == 0 {
+// renameChanges carries the changes through renamed (old item path → new).
+func (w *specBackfill) renameChanges(renamed map[string]string) {
+	if len(renamed) == 0 {
 		return
 	}
-	doc := w.doc
-	lists := append([]string{}, listOrder...)
-	sort.SliceStable(lists, func(i, j int) bool {
-		return len(strings.Split(lists[i], "/")) > len(strings.Split(lists[j], "/"))
-	})
-	ids := map[string]string{}
-	for _, lst := range lists {
-		for _, i := range doc.ListItems(lst) {
-			ids[i] = w.idOf(i)
-		}
-	}
-	j := doc.ToJSON()
-
-	type mapping struct{ from, to string }
-	rename := func(key string, m []mapping) string {
-		for _, e := range m {
-			if key == e.from {
-				return e.to
-			}
-			if strings.HasPrefix(key, e.from+"/") {
-				return e.to + key[len(e.from):]
-			}
-		}
-		return key
-	}
-	renameStore := func(store map[string]string, m []mapping) map[string]string {
-		if store == nil {
-			return nil
-		}
-		out := map[string]string{}
-		for k, v := range store {
-			out[rename(k, m)] = v
-		}
-		return out
-	}
-
-	for _, lst := range lists {
-		order := orders[lst]
-		listJSON := j.Lists[lst]
-		var m []mapping
-		for i, it := range order {
-			to := lst + "-" + strconv.Itoa(i+1)
-			if it != to {
-				m = append(m, mapping{it, to})
-			}
-		}
-		if len(m) == 0 {
+	for i, c := range w.changes {
+		path := specRenamedPath(renamed, c.Path)
+		if path == c.Path {
 			continue
 		}
-		storedIDs := map[string]string{}
-		for k, v := range listJSON.Ids {
-			storedIDs[k] = v
-		}
-		original := doc.ListItems(lst)
-		for i, it := range order {
-			pos := indexOf(original, it)
-			if _, has := storedIDs[it]; pos != i && !has {
-				if id, ok := ids[it]; ok {
-					storedIDs[it] = id
-				}
-			}
-		}
-		j.Content = renameStore(j.Content, m)
-		j.Headlines = renameStore(j.Headlines, m)
-		j.CodeSpecs = renameStore(j.CodeSpecs, m)
-		j.Units = renameStore(j.Units, m)
-		if j.Forms != nil {
-			forms := map[string]map[string]string{}
-			for k, v := range j.Forms {
-				forms[rename(k, m)] = v
-			}
-			j.Forms = forms
-		}
-		newLists := map[string]ListJson{}
-		for key, value := range j.Lists {
-			spec := ListJson{Seq: value.Seq}
-			if key == lst {
-				spec.Items = make([]string, 0, len(order))
-				spec.Ids = map[string]string{}
-				for _, i := range order {
-					spec.Items = append(spec.Items, rename(i, m))
-					if id, ok := storedIDs[i]; ok {
-						spec.Ids[rename(i, m)] = id
-					}
-				}
-			} else {
-				spec.Items = make([]string, 0, len(value.Items))
-				for _, i := range value.Items {
-					spec.Items = append(spec.Items, rename(i, m))
-				}
-				if value.Ids != nil {
-					spec.Ids = map[string]string{}
-					for k, v := range value.Ids {
-						spec.Ids[rename(k, m)] = v
-					}
-				}
-			}
-			newLists[rename(key, m)] = spec
-		}
-		j.Lists = newLists
+		c.Path = path
+		w.changes[i] = c
 	}
-	doc.LoadJSON(j)
 }
 
 // revisionEntry adds one entry to the Blueprint's revision history naming the

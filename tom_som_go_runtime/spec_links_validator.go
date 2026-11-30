@@ -1600,6 +1600,31 @@ func linkIDsIn(text string, registry map[string]bool) []string {
 
 // --- @SameAs ---------------------------------------------------------------------
 
+// sameAsPairs is every `@SameAs` copy of the document with its holder, as
+// concrete paths (DeriveFields puts each copy's lists in its holder's order).
+func (v *SpecLinkValidator) sameAsPairs() [][2]string {
+	var out [][2]string
+	for _, root := range v.Model.Roots {
+		if !v.populated(v.Refl.RootSegment(root)) {
+			continue
+		}
+		for _, b := range SpecSameAsBindings(v.Refl, root.Type) {
+			if b.HolderPath == "" {
+				continue
+			}
+			copies := v.Expand(b.CopyPath)
+			holders := v.Expand(b.HolderPath)
+			if len(copies) != len(holders) {
+				continue
+			}
+			for k := range copies {
+				out = append(out, [2]string{copies[k], holders[k]})
+			}
+		}
+	}
+	return out
+}
+
 func (v *SpecLinkValidator) checkSameAs(rootType string) {
 	for _, b := range SpecSameAsBindings(v.Refl, rootType) {
 		if b.HolderPath == "" {

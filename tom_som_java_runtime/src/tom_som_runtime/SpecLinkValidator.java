@@ -1484,6 +1484,33 @@ public final class SpecLinkValidator {
 
   // --- @SameAs --------------------------------------------------------------
 
+  /**
+   * Every {@code @SameAs} copy of the document with its holder, as concrete
+   * paths ({@code deriveFields} puts each copy's lists in its holder's order).
+   */
+  public List<String[]> sameAsPairs() {
+    List<String[]> out = new ArrayList<>();
+    for (SpecRoot root : model.roots) {
+      if (!populated(refl.rootSegment(root))) {
+        continue;
+      }
+      for (SpecSameAsBinding b : SpecPlace.sameAsBindings(refl, root.type)) {
+        if (b.holderPath == null) {
+          continue;
+        }
+        List<String> copies = expand(b.copyPath);
+        List<String> holders = expand(b.holderPath);
+        if (copies.size() != holders.size()) {
+          continue;
+        }
+        for (int k = 0; k < copies.size(); k++) {
+          out.add(new String[] {copies.get(k), holders.get(k)});
+        }
+      }
+    }
+    return out;
+  }
+
   private void checkSameAs(String rootType) {
     for (SpecSameAsBinding b : SpecPlace.sameAsBindings(refl, rootType)) {
       if (b.holderPath == null) {

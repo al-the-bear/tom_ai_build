@@ -11,11 +11,12 @@ use crate::json::Json;
 use crate::spec_derive_fields::{
     derive_fields, spec_add_item, spec_get_value, spec_set_value, SpecDeriveOptions,
 };
-use crate::spec_document::{DocumentJson, ListJson, SpecDocument};
+use crate::spec_document::SpecDocument;
 use crate::spec_document_set::{
-    pair_scope, set_effective_item_id, set_jobj, set_jstr, SpecDocumentSet, SpecSetCheck,
-    SpecSetFound, SpecSyncCode, SpecSyncFinding, SpecSyncHolder, SpecSyncPlace, SpecSyncResolution,
+    pair_scope, set_jobj, set_jstr, SpecDocumentSet, SpecSetCheck, SpecSetFound, SpecSyncCode,
+    SpecSyncFinding, SpecSyncHolder, SpecSyncPlace, SpecSyncResolution,
 };
+use crate::spec_list_order::{spec_item_id, spec_renamed_path, spec_renumber_lists};
 use crate::spec_model::SPEC_FIELD_KIND_LIST;
 use crate::spec_place::spec_section_positions;
 use crate::spec_review_annotations::spec_review_annotation_list;
@@ -393,6 +394,9 @@ pub fn backfill(
             };
             w.revision_entry(&author, &date);
             let derived = derive_fields(set.model, w.doc, &SpecDeriveOptions::default());
+            // derive_fields ends with the lists numbered positionally: the
+            // changes made before it name the paths the document holds now.
+            w.rename_changes(&derived.renamed);
             for d in derived.changes {
                 w.changes.push(SpecBackfillChange {
                     pair: String::new(),
@@ -472,7 +476,7 @@ impl Backfiller<'_, '_> {
     }
 
     fn id_of(&self, item: &str) -> String {
-        set_effective_item_id(&self.set.refl(), self.doc, item)
+        spec_item_id(&self.set.refl(), self.doc, item)
     }
 
     fn apply(&mut self, found: &[&SpecSetFound]) {
@@ -648,7 +652,7 @@ impl Backfiller<'_, '_> {
                 Some(detail_doc) => detail_doc
                     .list_items(list_of_item(&detail_item))
                     .iter()
-                    .map(|it| set_effective_item_id(&refl, detail_doc, it))
+                    .map(|it| spec_item_id(&refl, detail_doc, it))
                     .collect(),
                 None => Vec::new(),
             };
@@ -697,132 +701,20 @@ impl Backfiller<'_, '_> {
             }
             orders.insert(lst.clone(), order_now);
         }
-        self.reorder(&list_order, &orders);
-        // Each added element is reported at the place it took.
-        for i in 0..self.changes.len() {
-            if self.changes[i].kind != SpecBackfillChangeKind::ElementAdded {
-                continue;
-            }
-            let path = self.changes[i].path.clone();
-            let new_value = self.changes[i].new_value.clone();
-            let now_path = self
-                .doc
-                .list_items(list_of_item(&path))
-                .into_iter()
-                .find(|x| self.id_of(x) == new_value);
-            match now_path {
-                Some(p) if p != path => self.changes[i].path = p,
-                _ => {}
-            }
-        }
+        // The lists numbered positionally; each change is reported at the place
+        // it took.
+        let renamed = spec_renumber_lists(self.set.model, self.doc, &orders);
+        self.rename_changes(&renamed);
     }
 
-    /// Puts the items of each list in `orders` in the order given, in one pass
-    /// over the document's stores: the lists renumbered `<list>-1 …
-    /// <list>-n`, every value beneath an item travelling with it, an
-    /// anonymous item whose positional id would change keeping its old id (as
-    /// `move_list_item` does). Inner lists go first, so an outer rename
-    /// carries their new paths.
-    fn reorder(&mut self, list_order: &[String], orders: &HashMap<String, Vec<String>>) {
-        if list_order.is_empty() {
+    /// `changes` carried through `renamed` (old item path → new).
+    fn rename_changes(&mut self, renamed: &HashMap<String, String>) {
+        if renamed.is_empty() {
             return;
         }
-        let mut lists: Vec<String> = list_order.to_vec();
-        lists.sort_by_key(|l| std::cmp::Reverse(l.split('/').count()));
-        let mut ids: HashMap<String, String> = HashMap::new();
-        for lst in &lists {
-            for i in self.doc.list_items(lst) {
-                let id = self.id_of(&i);
-                ids.insert(i, id);
-            }
+        for c in &mut self.changes {
+            c.path = spec_renamed_path(renamed, &c.path);
         }
-        let mut j: DocumentJson = self.doc.to_json();
-
-        fn rename(key: &str, m: &[(String, String)]) -> String {
-            for (from, to) in m {
-                if key == from {
-                    return to.clone();
-                }
-                if key.starts_with(from.as_str()) && key[from.len()..].starts_with('/') {
-                    return format!("{}{}", to, &key[from.len()..]);
-                }
-            }
-            key.to_string()
-        }
-        fn rename_store(
-            store: &std::collections::BTreeMap<String, String>,
-            m: &[(String, String)],
-        ) -> std::collections::BTreeMap<String, String> {
-            store
-                .iter()
-                .map(|(k, v)| (rename(k, m), v.clone()))
-                .collect()
-        }
-
-        let original_doc = self.doc.clone();
-        for lst in &lists {
-            let order = &orders[lst];
-            let m: Vec<(String, String)> = order
-                .iter()
-                .enumerate()
-                .filter_map(|(i, it)| {
-                    let to = format!("{}-{}", lst, i + 1);
-                    if *it != to {
-                        Some((it.clone(), to))
-                    } else {
-                        None
-                    }
-                })
-                .collect();
-            if m.is_empty() {
-                continue;
-            }
-            let mut stored_ids = j.lists.get(lst).map(|l| l.ids.clone()).unwrap_or_default();
-            let original = original_doc.list_items(lst);
-            for (i, it) in order.iter().enumerate() {
-                let pos = original.iter().position(|x| x == it);
-                if pos != Some(i) && !stored_ids.contains_key(it) {
-                    if let Some(id) = ids.get(it) {
-                        stored_ids.insert(it.clone(), id.clone());
-                    }
-                }
-            }
-            j.content = rename_store(&j.content, &m);
-            j.headlines = rename_store(&j.headlines, &m);
-            j.code_specs = rename_store(&j.code_specs, &m);
-            j.units = rename_store(&j.units, &m);
-            j.forms = j
-                .forms
-                .iter()
-                .map(|(k, v)| (rename(k, &m), v.clone()))
-                .collect();
-            let mut new_lists = std::collections::BTreeMap::new();
-            for (key, value) in &j.lists {
-                let spec = if key == lst {
-                    ListJson {
-                        seq: value.seq,
-                        items: order.iter().map(|i| rename(i, &m)).collect(),
-                        ids: order
-                            .iter()
-                            .filter_map(|i| stored_ids.get(i).map(|id| (rename(i, &m), id.clone())))
-                            .collect(),
-                    }
-                } else {
-                    ListJson {
-                        seq: value.seq,
-                        items: value.items.iter().map(|i| rename(i, &m)).collect(),
-                        ids: value
-                            .ids
-                            .iter()
-                            .map(|(k, v)| (rename(k, &m), v.clone()))
-                            .collect(),
-                    }
-                };
-                new_lists.insert(rename(key, &m), spec);
-            }
-            j.lists = new_lists;
-        }
-        self.doc.load_json(&j);
     }
 
     /// Adds one entry to the Blueprint's revision history naming the pairs.

@@ -227,7 +227,11 @@ SpecBackfillResult backfill(
   w.apply(apply);
   if (w.changes.isNotEmpty) {
     w.revisionEntry(author ?? 'backfill', date ?? _today());
-    for (final d in deriveFields(set.model, target, marked: false).changes) {
+    final derived = deriveFields(set.model, target, marked: false);
+    // deriveFields ends with the lists numbered positionally: the changes
+    // made before it name the paths the document holds now.
+    w.renameChanges(derived.renamed);
+    for (final d in derived.changes) {
       w.changes.add(
         SpecBackfillChange(
           pair: '',
@@ -297,18 +301,7 @@ class _Backfill {
 
   String _idOf(String item) => _idIn(doc, item);
 
-  String _idIn(SpecDocument doc, String item) {
-    final stored = doc.itemSectionId(item);
-    if (stored != null) return stored;
-    final list = item.substring(0, item.lastIndexOf('-'));
-    final field = refl.resolve(list)?.field;
-    return effectiveListItemSectionId(
-      storedId: null,
-      pattern: field?.sectionIdPattern,
-      position: doc.listItems(list).indexOf(item) + 1,
-      fallbackStem: field?.name ?? list.split('/').last,
-    );
-  }
+  String _idIn(SpecDocument doc, String item) => specItemId(refl, doc, item);
 
   static String _rel(String key) {
     final body = key.substring(2);
@@ -486,104 +479,27 @@ class _Backfill {
       }
       orders[e.key] = order;
     }
-    _reorder(orders);
-    // Each added element is reported at the place it took.
+    // The lists numbered positionally; each change is reported at the place
+    // it took.
+    renameChanges(specRenumberLists(set.model, doc, orders: orders));
+  }
+
+  /// [changes] carried through [renamed] (old item path → new).
+  void renameChanges(Map<String, String> renamed) {
+    if (renamed.isEmpty) return;
     for (var i = 0; i < changes.length; i++) {
       final c = changes[i];
-      if (c.kind != 'elementAdded') continue;
-      final list = c.path.substring(0, c.path.lastIndexOf('-'));
-      final now = doc
-          .listItems(list)
-          .where((x) => _idOf(x) == c.newValue)
-          .firstOrNull;
-      if (now == null || now == c.path) continue;
+      final path = specRenamedPath(renamed, c.path);
+      if (path == c.path) continue;
       changes[i] = SpecBackfillChange(
         pair: c.pair,
         kind: c.kind,
-        path: now,
+        path: path,
+        field: c.field,
+        oldValue: c.oldValue,
         newValue: c.newValue,
       );
     }
-  }
-
-  /// Puts the items of each list in [orders] in the order given, in one pass
-  /// over the document's stores: the lists renumbered `<list>-1 … <list>-n`,
-  /// every value beneath an item travelling with it, an anonymous item whose
-  /// positional id would change keeping its old id (as `moveListItem` does).
-  /// Inner lists go first, so an outer rename carries their new paths.
-  void _reorder(Map<String, List<String>> orders) {
-    if (orders.isEmpty) return;
-    final lists = orders.keys.toList()
-      ..sort((a, b) => b.split('/').length.compareTo(a.split('/').length));
-    final ids = {
-      for (final l in lists)
-        for (final i in doc.listItems(l)) i: _idOf(i),
-    };
-    final json = doc.toJson();
-    String rename(String key, Map<String, String> map) {
-      for (final e in map.entries) {
-        if (key == e.key) return e.value;
-        if (key.startsWith('${e.key}/')) {
-          return '${e.value}${key.substring(e.key.length)}';
-        }
-      }
-      return key;
-    }
-
-    for (final list in lists) {
-      final order = orders[list]!;
-      final listJson = (json['lists'] as Map)[list] as Map;
-      final map = <String, String>{};
-      for (var i = 0; i < order.length; i++) {
-        final to = '$list-${i + 1}';
-        if (order[i] != to) map[order[i]] = to;
-      }
-      if (map.isEmpty) continue;
-      final storedIds = <String, Object?>{
-        ...?(listJson['ids'] as Map?)?.cast<String, Object?>(),
-      };
-      final original = doc.listItems(list);
-      for (var i = 0; i < order.length; i++) {
-        if (original.indexOf(order[i]) != i) {
-          storedIds.putIfAbsent(order[i], () => ids[order[i]]);
-        }
-      }
-      for (final store in [
-        'content',
-        'forms',
-        'headlines',
-        'codeSpecs',
-        'units',
-      ]) {
-        final m = json[store] as Map?;
-        if (m == null) continue;
-        json[store] = {
-          for (final e in m.entries) rename('${e.key}', map): e.value,
-        };
-      }
-      final newLists = <String, Object?>{};
-      for (final e in (json['lists'] as Map).entries) {
-        final key = '${e.key}';
-        final spec = Map<String, Object?>.from(e.value as Map);
-        if (key == list) {
-          spec['items'] = [for (final i in order) rename(i, map)];
-          spec['ids'] = {for (final i in order) rename(i, map): storedIds[i]};
-        } else {
-          spec['items'] = [
-            for (final i in spec['items'] as List) rename('$i', map),
-          ];
-          if (spec['ids'] is Map) {
-            spec['ids'] = {
-              for (final x in (spec['ids'] as Map).entries)
-                rename('${x.key}', map): x.value,
-            };
-          }
-        }
-        newLists[rename(key, map)] = spec;
-      }
-      json['lists'] = newLists;
-    }
-    doc.loadJson(json);
   }
 
   /// One entry in the Blueprint's revision history naming the pairs.

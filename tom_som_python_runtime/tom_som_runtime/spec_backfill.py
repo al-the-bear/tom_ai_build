@@ -30,7 +30,7 @@ from .spec_document_set import (
 from .spec_model import SpecFieldKind
 from .spec_place import spec_section_positions
 from .spec_review_annotations import K_SPEC_HEADLINE_FIELD, SpecReviewAnnotations
-from .spec_section_id import effective_list_item_section_id
+from .spec_list_order import spec_item_id, spec_renamed_path, spec_renumber_lists
 
 
 class SpecBackfillError(Exception):
@@ -237,7 +237,11 @@ def backfill(
             author if author is not None else "backfill",
             date if date is not None else _dt.date.today().isoformat(),
         )
-        for d in derive_fields(doc_set.model, target, marked=False).changes:
+        derived = derive_fields(doc_set.model, target, marked=False)
+        # derive_fields ends with the lists numbered positionally: the changes
+        # made before it name the paths the document holds now.
+        w.rename_changes(derived.renamed)
+        for d in derived.changes:
             w.changes.append(
                 SpecBackfillChange(
                     pair="",
@@ -299,19 +303,7 @@ class _Backfill:
         return self._id_in(self.doc, item)
 
     def _id_in(self, doc: SpecDocument, item: str) -> str:
-        stored = doc.item_section_id(item)
-        if stored is not None:
-            return stored
-        lst = item[: item.rfind("-")]
-        res = self.refl.resolve(lst)
-        f = res.field if res is not None else None
-        items = doc.list_items(lst)
-        return effective_list_item_section_id(
-            None,
-            f.section_id_pattern if f is not None else None,
-            (items.index(item) if item in items else -1) + 1,
-            f.name if f is not None else lst.split("/")[-1],
-        )
+        return spec_item_id(self.refl, doc, item)
 
     @staticmethod
     def _rel(key: str) -> str:
@@ -467,80 +459,26 @@ class _Backfill:
                         break
                 order_now.insert(at, item)
             orders[lst] = order_now
-        self._reorder(orders)
-        # Each added element is reported at the place it took.
-        for i, ch in enumerate(self.changes):
-            if ch.kind != "elementAdded":
-                continue
-            lst = ch.path[: ch.path.rfind("-")]
-            now_path = next(
-                (x for x in doc.list_items(lst) if self._id_of(x) == ch.new_value), None
-            )
-            if now_path is None or now_path == ch.path:
+        # The lists numbered positionally; each change is reported at the
+        # place it took.
+        self.rename_changes(spec_renumber_lists(self.set.model, doc, orders))
+
+    def rename_changes(self, renamed: dict[str, str]) -> None:
+        """:attr:`changes` carried through *renamed* (old item path → new)."""
+        if len(renamed) == 0:
+            return
+        for i, c in enumerate(self.changes):
+            path = spec_renamed_path(renamed, c.path)
+            if path == c.path:
                 continue
             self.changes[i] = SpecBackfillChange(
-                pair=ch.pair, kind=ch.kind, path=now_path, new_value=ch.new_value
+                pair=c.pair,
+                kind=c.kind,
+                path=path,
+                field=c.field,
+                old_value=c.old_value,
+                new_value=c.new_value,
             )
-
-    def _reorder(self, orders: dict[str, list[str]]) -> None:
-        """Puts the items of each list in *orders* in the order given, in one
-        pass over the document's stores: the lists renumbered ``<list>-1 …
-        <list>-n``, every value beneath an item travelling with it, an
-        anonymous item whose positional id would change keeping its old id (as
-        ``move_list_item`` does). Inner lists go first, so an outer rename
-        carries their new paths."""
-        if len(orders) == 0:
-            return
-        doc = self.doc
-        lists = sorted(orders.keys(), key=lambda a: -len(a.split("/")))
-        ids: dict[str, str] = {}
-        for lst in lists:
-            for i in doc.list_items(lst):
-                ids[i] = self._id_of(i)
-        json = doc.to_json()
-
-        def rename(key: str, mapping: dict[str, str]) -> str:
-            for frm, to in mapping.items():
-                if key == frm:
-                    return to
-                if key.startswith(f"{frm}/"):
-                    return f"{to}{key[len(frm):]}"
-            return key
-
-        for lst in lists:
-            order = orders[lst]
-            list_json = json["lists"][lst]
-            mapping: dict[str, str] = {}
-            for i, it in enumerate(order):
-                to = f"{lst}-{i + 1}"
-                if it != to:
-                    mapping[it] = to
-            if len(mapping) == 0:
-                continue
-            stored_ids: dict[str, Any] = dict(list_json.get("ids") or {})
-            original = doc.list_items(lst)
-            for i, it in enumerate(order):
-                pos = original.index(it) if it in original else -1
-                if pos != i and it not in stored_ids:
-                    stored_ids[it] = ids.get(it)
-            for store in ("content", "forms", "headlines", "codeSpecs", "units"):
-                m = json.get(store)
-                if m is None:
-                    continue
-                json[store] = {rename(k, mapping): v for k, v in m.items()}
-            new_lists: dict[str, Any] = {}
-            for key, value in json["lists"].items():
-                spec = dict(value)
-                if key == lst:
-                    spec["items"] = [rename(i, mapping) for i in order]
-                    spec["ids"] = {rename(i, mapping): stored_ids.get(i) for i in order}
-                else:
-                    spec["items"] = [rename(i, mapping) for i in spec["items"]]
-                    if isinstance(spec.get("ids"), dict):
-                        spec["ids"] = {rename(k, mapping): v for k, v in spec["ids"].items()}
-                new_lists[rename(key, mapping)] = spec
-            json["lists"] = new_lists
-        doc.load_json(json)
 
     def revision_entry(self, author: str, date: str) -> None:
         """One entry in the Blueprint's revision history naming the pairs."""

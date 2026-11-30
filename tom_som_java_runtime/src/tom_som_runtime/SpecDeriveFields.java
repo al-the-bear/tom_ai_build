@@ -1,6 +1,7 @@
 package tom_som_runtime;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,6 +39,11 @@ public final class SpecDeriveFields {
    *   <li>{@code countOf}, {@code productOf} and {@code rankOf}.
    * </ol>
    *
+   * <p>Then each {@code @SameAs} copy's lists take their holder's order, and the
+   * document's lists are numbered {@code <list>-1 … <list>-n}, so the result is
+   * the document its YAML reads back as (SOM §12); the paths it reports are the
+   * new ones, and {@link SpecDeriveResult#renamed} maps the old.
+   *
    * <p>With {@link SpecDeriveOptions#marked} (a document under review) every
    * change is written as inline marks attributed to the author at the time
    * given, and values are read as proposed (pending marks accepted); without it
@@ -55,7 +61,23 @@ public final class SpecDeriveFields {
     }
     Deriver d = new Deriver(model, target, options);
     d.run();
-    return new SpecDeriveResult(target, d.changes, d.unresolved);
+    Map<String, String> renamed = d.renumber();
+    if (renamed.isEmpty()) {
+      return new SpecDeriveResult(target, d.changes, d.unresolved, renamed);
+    }
+    List<SpecDeriveChange> changes = new ArrayList<>();
+    for (SpecDeriveChange c : d.changes) {
+      changes.add(
+          new SpecDeriveChange(
+              c.step, c.kind, SpecListOrder.renamedPath(renamed, c.path), c.field, c.oldValue,
+              c.newValue));
+    }
+    List<SpecValidationError> unresolved = new ArrayList<>();
+    for (SpecValidationError e : d.unresolved) {
+      unresolved.add(
+          new SpecValidationError(SpecListOrder.renamedPath(renamed, e.path), e.code, e.message));
+    }
+    return new SpecDeriveResult(target, changes, unresolved, renamed);
   }
 
   private static String blankToNull(String s) {
@@ -139,6 +161,82 @@ public final class SpecDeriveFields {
       for (SpecDerivedNumber n : SpecValidator.derivedNumbers(model, doc, marked)) {
         write(3, n.path, n.field, n.value);
       }
+    }
+
+    /**
+     * Puts each {@code @SameAs} copy's lists in its holder's order and numbers
+     * the document's lists positionally, when it changed anything or a copy's
+     * order differs; answers the item paths renamed.
+     */
+    Map<String, String> renumber() {
+      SpecReflection refl = new SpecReflection(model);
+      Map<String, List<String>> orders = new LinkedHashMap<>();
+      for (String[] pair : check().sameAsPairs()) {
+        String copy = pair[0];
+        String holder = pair[1];
+        for (String list : new ArrayList<>(doc.listPaths())) {
+          if (!list.startsWith(copy + "/")) {
+            continue;
+          }
+          String theirs = holderOf(refl, copy, holder, list);
+          if (theirs == null) {
+            continue;
+          }
+          Map<String, Integer> rank = new HashMap<>();
+          List<String> holderItems = doc.listItems(theirs);
+          for (int i = 0; i < holderItems.size(); i++) {
+            rank.put(SpecListOrder.itemId(refl, doc, holderItems.get(i)), i);
+          }
+          List<String> items = new ArrayList<>(doc.listItems(list));
+          Map<String, Integer> rankOf = new HashMap<>();
+          for (String item : items) {
+            Integer r = rank.get(SpecListOrder.itemId(refl, doc, item));
+            rankOf.put(item, r == null ? rank.size() : r);
+          }
+          List<String> order = new ArrayList<>(items);
+          // List.sort is stable: equal ranks keep the list's order.
+          order.sort((a, b) -> Integer.compare(rankOf.get(a), rankOf.get(b)));
+          if (!order.equals(items)) {
+            orders.put(list, order);
+          }
+        }
+      }
+      if (changes.isEmpty() && orders.isEmpty()) {
+        return new LinkedHashMap<>();
+      }
+      return SpecListOrder.renumberLists(model, doc, orders);
+    }
+
+    /** A copy's list → its holder's list, matching items by id on the way. */
+    private String holderOf(SpecReflection refl, String copy, String holder, String copyList) {
+      String c = copy;
+      String h = holder;
+      for (String seg : copyList.substring(copy.length() + 1).split("/", -1)) {
+        c = c + "/" + seg;
+        if (!isItem(c)) {
+          h = h + "/" + seg;
+          continue;
+        }
+        String id = SpecListOrder.itemId(refl, doc, c);
+        String list = h + "/" + seg.substring(0, seg.lastIndexOf('-'));
+        String match = null;
+        for (String i : doc.listItems(list)) {
+          if (SpecListOrder.itemId(refl, doc, i).equals(id)) {
+            match = i;
+            break;
+          }
+        }
+        if (match == null) {
+          return null;
+        }
+        h = match;
+      }
+      return h;
+    }
+
+    private boolean isItem(String path) {
+      int dash = path.lastIndexOf('-');
+      return dash > 0 && doc.listItems(path.substring(0, dash)).contains(path);
     }
 
     void addUnresolved(SpecValidationError e) {

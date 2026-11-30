@@ -2184,6 +2184,25 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
         som: true,
       ),
       kase(
+        'the real model: a write whose YAML reads back as itself — an '
+        'element only in the Blueprint removed from the middle of its list, '
+        'the acceptance criteria\'s copy rewritten from its holder in the '
+        'holder\'s order, every list numbered <list>-1 … <list>-n',
+        [
+          'elementRemoved',
+          'elementAdded',
+          'derived',
+          'positional',
+          'copyInHolderOrder',
+          'idempotent',
+        ],
+        (d) {
+          _uamShapes(d);
+          _uamAcceptanceCopy(d);
+        },
+        som: true,
+      ),
+      kase(
         'the real model: a scalar list of a pair (IA-GLOB-LST) brought level '
         'with the Experience Design Specification, element by element',
         ['value', 'elementAdded', 'revision', 'idempotent', 'cleanAfter'],
@@ -2362,9 +2381,48 @@ bool _backfillIntentHolds(String token, Map<String, dynamic> c) {
           ((first['refused'] as Map)['places'] as List).isNotEmpty,
     'idempotent' => (second['changes'] as List).isEmpty,
     'unchanged' => jsonEncode(e['given']) == jsonEncode(c['documents']),
+    'positional' => _blueprintPositional(e),
+    'copyInHolderOrder' => _copyInHolderOrder(e),
     'cleanAfter' => (e['reportAfter'] as Map)['clean'] == true,
     _ => throw StateError('unknown intent token "$token"'),
   };
+}
+
+/// The Blueprint after the case: every list numbered `<list>-1 … <list>-n`
+/// with its counter at n, and its YAML reading back as itself.
+bool _blueprintPositional(Map<String, dynamic> e) {
+  final given = (e['given'] as List).cast<List>();
+  final bp = given.firstWhere((g) => '${g[0]}'.contains('.sbp.'))[1] as Map;
+  for (final MapEntry(key: list, value: spec) in (bp['lists'] as Map).entries) {
+    final items = ((spec as Map)['items'] as List).cast<String>();
+    if (spec['seq'] != items.length) return false;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i] != '$list-${i + 1}') return false;
+    }
+  }
+  final doc = SpecDocument()..loadJson(bp);
+  final tree = buildSomMetaTree(_som, rootType: 'D00SolutionBlueprint');
+  final again = SpecDocumentYaml.decode(
+    SpecDocumentYaml.encode(document: doc, tree: tree, modelVersion: '1.0'),
+    tree,
+  ).document;
+  return jsonEncode(again.toJson()) == jsonEncode(doc.toJson());
+}
+
+/// The acceptance criteria's copy holds its holder's ids, in its order.
+bool _copyInHolderOrder(Map<String, dynamic> e) {
+  final given = (e['given'] as List).cast<List>();
+  final bp = given.firstWhere((g) => '${g[0]}'.contains('.sbp.'))[1] as Map;
+  final lists = bp['lists'] as Map;
+  List<String> ids(String list) {
+    final spec = lists[list] as Map?;
+    if (spec == null) return const [];
+    final stored = (spec['ids'] as Map?) ?? const {};
+    return [for (final i in spec['items'] as List) '${stored[i]}'];
+  }
+
+  final holder = ids(_uamHolder);
+  return holder.isNotEmpty && jsonEncode(ids(_uamCopy)) == jsonEncode(holder);
 }
 
 // ---------------------------------------------------------------------------
@@ -2544,6 +2602,41 @@ void _uamShapes(Map<String, SpecDocument> d) {
     'description',
     '${bp.formField('$item/FRED', 'description')}  ',
   );
+}
+
+const _uamHolder =
+    'SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/'
+    'acceptanceCriteria/DACEN-ITEM-LST';
+const _uamCopy =
+    'SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/'
+    'detailedCriteria/DACEN-ITEM-LST';
+
+/// Tom UAM's Blueprint in the shape whose backfill could not be written
+/// (04_sau16): the acceptance criteria's `@SameAs` copy holds its own ids
+/// (`DACEN-ITEM-SUMMARY-*`), so `deriveFields` rewrites it from the holder —
+/// whose order is not the ids' alphabetical order —, and a requirement only
+/// the Blueprint holds sits in the middle of its list, so its removal leaves
+/// a gap. Before positional numbering the result held paths its YAML does
+/// not (`DACEN-ITEM-LST-4` … for a list of three, `FRE-REQU-LST-3` after a
+/// gap) and the copy in id order.
+void _uamAcceptanceCopy(Map<String, SpecDocument> d) {
+  final bp = d['tom_uam.sbp.tomspecs.yaml']!;
+  for (final (id, text) in [
+    ('SELF-SERVICE-TENANT', 'A tenant is set up without the vendor.'),
+    ('AUDIT-ANSWER', 'An auditor answers who could do what, when.'),
+    ('NO-LOCKOUT', 'No administrator locks the tenant out.'),
+  ]) {
+    final h = bp.addListItem(_uamHolder, sectionId: 'DACEN-ITEM-$id');
+    bp.setFormField('$h/content', 'criterion', text);
+    final c = bp.addListItem(_uamCopy, sectionId: 'DACEN-ITEM-SUMMARY-$id');
+    bp.setFormField('$c/content', 'criterion', text);
+  }
+  final only = bp.addListItem(
+    '$_uamFr/FRE-REQU-LST',
+    sectionId: 'FRE-REQU-ONLY-IN-BLUEPRINT',
+  );
+  bp.setFormField('$only/FRED', 'description', 'Only the Blueprint names it.');
+  bp.moveListItem(_som, only, 0);
 }
 
 /// Tom UAM's Blueprint and Experience Design Specification in the shape that

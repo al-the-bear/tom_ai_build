@@ -3865,9 +3865,57 @@ function _backfillIntentHolds(token: string, c: any): boolean | null {
       return JSON.stringify(e.given) === JSON.stringify(c.documents);
     case 'cleanAfter':
       return e.reportAfter.clean === true;
+    case 'positional':
+      return _blueprintPositional(e);
+    case 'copyInHolderOrder':
+      return _copyInHolderOrder(e);
     default:
       return null;
   }
+}
+
+const _UAM_HOLDER =
+  'SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST';
+const _UAM_COPY =
+  'SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST';
+
+// The Blueprint after a backfill case (the Dart test's `_blueprintPositional`):
+// every list numbered `<list>-1 … <list>-n` with its counter at n, and its YAML
+// reading back as itself.
+function _blueprintPositional(e: any): boolean {
+  const bp = (e.given as any[]).find((g) => String(g[0]).includes('.sbp.'))[1];
+  for (const [list, spec] of Object.entries(bp.lists as Record<string, any>)) {
+    const items: string[] = spec.items;
+    if (spec.seq !== items.length) {
+      return false;
+    }
+    for (let i = 0; i < items.length; i++) {
+      if (items[i] !== `${list}-${i + 1}`) {
+        return false;
+      }
+    }
+  }
+  const doc = new SpecDocument();
+  doc.loadJson(bp);
+  const tree = buildSomMetaTree(_somModel(), 'D00SolutionBlueprint');
+  const again = yamlDecode(yamlEncode(doc, tree, '1.0'), tree).document;
+  return JSON.stringify(again.toJson()) === JSON.stringify(doc.toJson());
+}
+
+// The acceptance criteria's copy holds its holder's ids, in its order (the
+// Dart test's `_copyInHolderOrder`).
+function _copyInHolderOrder(e: any): boolean {
+  const bp = (e.given as any[]).find((g) => String(g[0]).includes('.sbp.'))[1];
+  const ids = (list: string): string[] => {
+    const spec = bp.lists[list];
+    if (spec === undefined) {
+      return [];
+    }
+    const stored = spec.ids ?? {};
+    return (spec.items as string[]).map((i) => String(stored[i]));
+  };
+  const holder = ids(_UAM_HOLDER);
+  return holder.length > 0 && JSON.stringify(ids(_UAM_COPY)) === JSON.stringify(holder);
 }
 
 // `prefill_cases.json` and `backfill_cases.json`: every case reproduced from

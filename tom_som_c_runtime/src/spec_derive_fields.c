@@ -10,6 +10,7 @@
 #include "spec_document_set.h"
 #include "spec_document_set_internal.h"
 #include "spec_links_validator.h"
+#include "spec_list_order_internal.h"
 #include "spec_review_annotations.h"
 
 /* ---- small helpers ----------------------------------------------------------- */
@@ -115,6 +116,7 @@ void spec_derive_result_free(SpecDeriveResult *r) {
   for (size_t i = 0; i < r->changes_len; i++) spec_derive_change_free(&r->changes[i]);
   free(r->changes);
   spec_validation_errors_free(&r->unresolved);
+  som_map_free(&r->renamed);
   memset(r, 0, sizeof(*r));
 }
 
@@ -663,6 +665,157 @@ static void run(Deriver *d, SpecDocument *doc) {
   spec_derived_numbers_free(&numbers);
 }
 
+/* Whether `path` is an item of the list it names. */
+static int is_item(const SpecDocument *doc, const char *path) {
+  const char *dash = strrchr(path, '-');
+  if (dash == NULL || dash == path) return 0;
+  char *list = som_strdup_n(path, (size_t)(dash - path));
+  const SomStrList *items = spec_document_list_items(doc, list);
+  free(list);
+  return items != NULL && som_strlist_contains(items, path);
+}
+
+/* The holder's list of the copy's list `copy_list` (`copy` -> `holder`),
+ * matching items by id on the way; NULL when an item has no match. Owned. */
+static char *holder_list_of(Deriver *d, const SpecDocument *doc,
+                            const char *copy, const char *holder,
+                            const char *copy_list) {
+  char *c = som_strdup(copy);
+  char *h = som_strdup(holder);
+  const char *rel = copy_list + strlen(copy) + 1;
+  while (h != NULL) {
+    const char *slash = strchr(rel, '/');
+    size_t n = slash != NULL ? (size_t)(slash - rel) : strlen(rel);
+    char *seg = som_strdup_n(rel, n);
+    char *c_next = scat(c, "/", seg, NULL);
+    free(c);
+    c = c_next;
+    if (!is_item(doc, c)) {
+      char *h_next = scat(h, "/", seg, NULL);
+      free(h);
+      h = h_next;
+    } else {
+      char *id = spec_list_item_id(&d->refl, doc, c);
+      const char *dash = strrchr(seg, '-');
+      char *stem = som_strdup_n(seg, (size_t)(dash - seg));
+      char *list = scat(h, "/", stem, NULL);
+      free(stem);
+      free(h);
+      h = NULL;
+      const SomStrList *items = spec_document_list_items(doc, list);
+      for (size_t k = 0; items != NULL && k < items->len; k++) {
+        char *other = spec_list_item_id(&d->refl, doc, items->items[k]);
+        int hit = strcmp(other, id) == 0;
+        free(other);
+        if (hit) {
+          h = som_strdup(items->items[k]);
+          break;
+        }
+      }
+      free(list);
+      free(id);
+    }
+    free(seg);
+    if (slash == NULL) break;
+    rel = slash + 1;
+  }
+  free(c);
+  return h;
+}
+
+/* Puts each `@SameAs` copy's lists in its holder's order and numbers the
+ * document's lists positionally, when it changed anything or a copy's order
+ * differs; writes the item paths renamed into `renamed` (initialised here). */
+static void renumber(Deriver *d, SpecDocument *doc, SomMap *renamed) {
+  SomStrList order_lists;
+  som_strlist_init(&order_lists);
+  SomStrList *orders = NULL;
+  SpecLinkValidator v;
+  spec_link_validator_init(&v, d->model, doc, d->marked);
+  SomStrList copies, holders;
+  spec_link_validator_same_as_pairs(&v, &copies, &holders);
+  spec_link_validator_free(&v);
+  for (size_t p = 0; p < copies.len; p++) {
+    const char *copy = copies.items[p];
+    const char *holder = holders.items[p];
+    size_t copy_len = strlen(copy);
+    SomStrList lists;
+    spec_document_list_paths(doc, &lists);
+    for (size_t l = 0; l < lists.len; l++) {
+      const char *list = lists.items[l];
+      if (strncmp(list, copy, copy_len) != 0 || list[copy_len] != '/') continue;
+      char *theirs = holder_list_of(d, doc, copy, holder, list);
+      if (theirs == NULL) continue;
+      SomMap rank; /* id -> its index in the holder's list */
+      som_map_init(&rank);
+      const SomStrList *their_items = spec_document_list_items(doc, theirs);
+      for (size_t k = 0; their_items != NULL && k < their_items->len; k++) {
+        char *id = spec_list_item_id(&d->refl, doc, their_items->items[k]);
+        char *num = som_format_i64((long long)k);
+        som_map_set(&rank, id, num);
+        free(num);
+        free(id);
+      }
+      free(theirs);
+      const SomStrList *items = spec_document_list_items(doc, list);
+      size_t n = items != NULL ? items->len : 0;
+      long long *ranks = (long long *)malloc((n ? n : 1) * sizeof(long long));
+      size_t *idx = (size_t *)malloc((n ? n : 1) * sizeof(size_t));
+      for (size_t k = 0; k < n; k++) {
+        char *id = spec_list_item_id(&d->refl, doc, items->items[k]);
+        const char *r = som_map_get(&rank, id);
+        long long value = (long long)rank.len;
+        if (r != NULL) som_parse_i64(r, &value);
+        ranks[k] = value;
+        idx[k] = k;
+        free(id);
+      }
+      /* Stable: an insertion sort by rank, ties in their order. */
+      for (size_t a = 1; a < n; a++) {
+        size_t cur = idx[a];
+        size_t b = a;
+        while (b > 0 && ranks[idx[b - 1]] > ranks[cur]) {
+          idx[b] = idx[b - 1];
+          b--;
+        }
+        idx[b] = cur;
+      }
+      int differs = 0;
+      for (size_t k = 0; k < n; k++) differs |= idx[k] != k;
+      if (differs) {
+        SomStrList order;
+        som_strlist_init(&order);
+        for (size_t k = 0; k < n; k++) som_strlist_push_copy(&order, items->items[idx[k]]);
+        size_t at = order_lists.len;
+        for (size_t o = 0; o < order_lists.len; o++) {
+          if (strcmp(order_lists.items[o], list) == 0) at = o;
+        }
+        if (at == order_lists.len) {
+          som_strlist_push_copy(&order_lists, list);
+          orders = (SomStrList *)realloc(orders, order_lists.len * sizeof(SomStrList));
+        } else {
+          som_strlist_free(&orders[at]);
+        }
+        orders[at] = order;
+      }
+      free(ranks);
+      free(idx);
+      som_map_free(&rank);
+    }
+    som_strlist_free(&lists);
+  }
+  som_strlist_free(&copies);
+  som_strlist_free(&holders);
+  if (d->out->changes_len == 0 && order_lists.len == 0) {
+    som_map_init(renamed);
+  } else {
+    spec_list_renumber(d->model, doc, &order_lists, orders, renamed);
+  }
+  for (size_t o = 0; o < order_lists.len; o++) som_strlist_free(&orders[o]);
+  free(orders);
+  som_strlist_free(&order_lists);
+}
+
 static void derive_into(const SpecModel *model, SpecDocument *doc,
                         const SpecDeriveOptions *options, SpecDeriveResult *out) {
   Deriver d;
@@ -674,6 +827,19 @@ static void derive_into(const SpecModel *model, SpecDocument *doc,
   d.out = out;
   som_map_init(&d.unresolved_keys);
   run(&d, doc);
+  renumber(&d, doc, &out->renamed);
+  if (out->renamed.len > 0) {
+    for (size_t i = 0; i < out->changes_len; i++) {
+      char *path = spec_list_renamed_path(&out->renamed, out->changes[i].path);
+      free(out->changes[i].path);
+      out->changes[i].path = path;
+    }
+    for (size_t i = 0; i < out->unresolved.len; i++) {
+      char *path = spec_list_renamed_path(&out->renamed, out->unresolved.items[i].path);
+      free(out->unresolved.items[i].path);
+      out->unresolved.items[i].path = path;
+    }
+  }
   som_map_free(&d.unresolved_keys);
 }
 

@@ -25,7 +25,7 @@ const {
   K_SPEC_HEADLINE_FIELD,
   SpecReviewAnnotations,
 } = require('./spec_review_annotations');
-const { effectiveListItemSectionId } = require('./spec_section_id');
+const { specItemId, specRenamedPath, specRenumberLists } = require('./spec_list_order');
 
 /** Why {@link backfill} refuses a set. */
 class SpecBackfillError extends Error {
@@ -247,7 +247,11 @@ function backfill(
   w.apply(apply);
   if (w.changes.length > 0) {
     w.revisionEntry(options.author ?? 'backfill', options.date ?? _today());
-    for (const d of deriveFields(set.model, target, { marked: false }).changes) {
+    const derived = deriveFields(set.model, target, { marked: false });
+    // deriveFields ends with the lists numbered positionally: the changes made
+    // before it name the paths the document holds now.
+    w.renameChanges(derived.renamed);
+    for (const d of derived.changes) {
       w.changes.push(
         new SpecBackfillChange({
           pair: '',
@@ -324,20 +328,7 @@ class _Backfill {
   }
 
   _idIn(doc, item) {
-    const stored = doc.itemSectionId(item);
-    if (stored !== null) {
-      return stored;
-    }
-    const list = item.substring(0, item.lastIndexOf('-'));
-    const res = this.refl.resolve(list);
-    const field = res !== null ? res.field : null;
-    const segs = list.split('/');
-    return effectiveListItemSectionId(
-      null,
-      field !== null ? field.sectionIdPattern : null,
-      doc.listItems(list).indexOf(item) + 1,
-      field !== null ? field.name : segs[segs.length - 1],
-    );
+    return specItemId(this.refl, doc, item);
   }
 
   static _rel(key) {
@@ -528,117 +519,35 @@ class _Backfill {
       }
       orders.set(list, order);
     }
-    this._reorder(orders);
-    // Each added element is reported at the place it took.
-    for (let i = 0; i < this.changes.length; i++) {
-      const ch = this.changes[i];
-      if (ch.kind !== 'elementAdded') {
-        continue;
-      }
-      const list = ch.path.substring(0, ch.path.lastIndexOf('-'));
-      const now = doc.listItems(list).find((x) => this._idOf(x) === ch.newValue);
-      if (now === undefined || now === ch.path) {
-        continue;
-      }
-      this.changes[i] = new SpecBackfillChange({
-        pair: ch.pair,
-        kind: ch.kind,
-        path: now,
-        newValue: ch.newValue,
-      });
-    }
+    // The lists numbered positionally; each change is reported at the place
+    // it took.
+    this.renameChanges(specRenumberLists(this.set.model, doc, orders));
   }
 
   /**
-   * Puts the items of each list in `orders` in the order given, in one pass
-   * over the document's stores: the lists renumbered `<list>-1 … <list>-n`,
-   * every value beneath an item travelling with it, an anonymous item whose
-   * positional id would change keeping its old id (as `moveListItem` does).
-   * Inner lists go first, so an outer rename carries their new paths.
+   * `changes` carried through `renamed` (old item path → new).
+   *
+   * @param {Map<string, string>} renamed
    */
-  _reorder(orders) {
-    if (orders.size === 0) {
+  renameChanges(renamed) {
+    if (renamed.size === 0) {
       return;
     }
-    const doc = this.doc;
-    const lists = Array.from(orders.keys()).sort(
-      (a, b) => b.split('/').length - a.split('/').length,
-    );
-    const ids = new Map();
-    for (const l of lists) {
-      for (const i of doc.listItems(l)) {
-        ids.set(i, this._idOf(i));
-      }
-    }
-    const json = doc.toJson();
-    const rename = (key, map) => {
-      for (const [from, to] of map) {
-        if (key === from) {
-          return to;
-        }
-        if (key.startsWith(`${from}/`)) {
-          return `${to}${key.substring(from.length)}`;
-        }
-      }
-      return key;
-    };
-
-    for (const list of lists) {
-      const order = orders.get(list);
-      const listJson = json.lists[list];
-      const map = new Map();
-      for (let i = 0; i < order.length; i++) {
-        const to = `${list}-${i + 1}`;
-        if (order[i] !== to) {
-          map.set(order[i], to);
-        }
-      }
-      if (map.size === 0) {
+    for (let i = 0; i < this.changes.length; i++) {
+      const c = this.changes[i];
+      const path = specRenamedPath(renamed, c.path);
+      if (path === c.path) {
         continue;
       }
-      const storedIds = { ...(listJson.ids ?? {}) };
-      const original = doc.listItems(list);
-      for (let i = 0; i < order.length; i++) {
-        if (original.indexOf(order[i]) !== i && !(order[i] in storedIds)) {
-          storedIds[order[i]] = ids.get(order[i]) ?? null;
-        }
-      }
-      for (const store of ['content', 'forms', 'headlines', 'codeSpecs', 'units']) {
-        const m = json[store];
-        if (m == null) {
-          continue;
-        }
-        const next = {};
-        for (const [k, v] of Object.entries(m)) {
-          next[rename(k, map)] = v;
-        }
-        json[store] = next;
-      }
-      const newLists = {};
-      for (const [key, value] of Object.entries(json.lists)) {
-        const spec = { ...value };
-        if (key === list) {
-          spec.items = order.map((i) => rename(i, map));
-          const nextIds = {};
-          for (const i of order) {
-            nextIds[rename(i, map)] = storedIds[i] ?? null;
-          }
-          spec.ids = nextIds;
-        } else {
-          spec.items = spec.items.map((i) => rename(i, map));
-          if (spec.ids !== null && typeof spec.ids === 'object') {
-            const nextIds = {};
-            for (const [k, v] of Object.entries(spec.ids)) {
-              nextIds[rename(k, map)] = v;
-            }
-            spec.ids = nextIds;
-          }
-        }
-        newLists[rename(key, map)] = spec;
-      }
-      json.lists = newLists;
+      this.changes[i] = new SpecBackfillChange({
+        pair: c.pair,
+        kind: c.kind,
+        path,
+        field: c.field,
+        oldValue: c.oldValue,
+        newValue: c.newValue,
+      });
     }
-    doc.loadJson(json);
   }
 
   /** One entry in the Blueprint's revision history naming the pairs. */

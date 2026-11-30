@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **`backfill` and `deriveFields` end with every list numbered positionally**
+  (`<list>-1 … <list>-n`, its counter at n), as in the Dart and TypeScript
+  runtimes, so the result is the document its YAML reads back as; a
+  `@SameAs` copy's lists take their holder's order. The paths they report are
+  the new ones; `SpecDeriveResult.renamed` maps old item paths to new
+  (`SpecLinkValidator.sameAsPairs` names the copies with their holders). The
+  conformance runner checks the backfill intents `positional` and
+  `copyInHolderOrder`.
+
 - **The link checks join `SpecValidator.validateDocument`** (SOM §9), as in
   the Dart and TypeScript runtimes: `SpecValidator.validateDocument` runs
   `SpecValidator.validateLinks` as its phases 9 (derivations) and 10

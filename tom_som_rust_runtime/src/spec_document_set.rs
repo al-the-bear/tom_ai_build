@@ -37,7 +37,7 @@ use crate::spec_reflection::{
     SpecReflection, SPEC_NODE_KIND_LIST_ITEM_COMPLEX, SPEC_NODE_KIND_LIST_ITEM_SCALAR,
 };
 use crate::spec_review_annotations::{apply_inline_marks_text, K_SPEC_HEADLINE_FIELD};
-use crate::spec_section_id::{effective_list_item_section_id, K_SECTION_ID_SLOT};
+use crate::spec_section_id::K_SECTION_ID_SLOT;
 use crate::spec_validator::{
     validate_document, SpecValidationError, SPEC_VALIDATION_CODE_UNMARKABLE,
 };
@@ -1321,22 +1321,7 @@ pub(crate) fn set_effective_item_id(
     doc: &SpecDocument,
     item_path: &str,
 ) -> String {
-    if let Some(stored) = doc.item_section_id(item_path) {
-        return stored.clone();
-    }
-    let lst = &item_path[..item_path.rfind('-').unwrap_or(item_path.len())];
-    let mut pattern = String::new();
-    let mut stem = lst[lst.rfind('/').map_or(0, |s| s + 1)..].to_string();
-    if let Some(field) = refl.resolve(lst).and_then(|r| r.field) {
-        pattern = field.section_id_pattern;
-        stem = field.name;
-    }
-    let position = doc
-        .list_items(lst)
-        .iter()
-        .position(|it| it == item_path)
-        .map_or(0, |i| i + 1);
-    effective_list_item_section_id(None, &pattern, position, &stem)
+    crate::spec_list_order::spec_item_id(refl, doc, item_path)
 }
 
 /// The cache key of a document: its address (the documents a check reads do

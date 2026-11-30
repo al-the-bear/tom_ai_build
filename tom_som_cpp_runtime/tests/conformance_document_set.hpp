@@ -492,6 +492,81 @@ static std::string ds_backfill_case(const som::SpecModel& model, const som::Json
          "}";
 }
 
+static const char* const kDsUamHolder =
+    "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/"
+    "acceptanceCriteria/DACEN-ITEM-LST";
+static const char* const kDsUamCopy =
+    "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/"
+    "detailedCriteria/DACEN-ITEM-LST";
+
+/* The Blueprint's state after a backfill case: the `given` entry whose name
+ * holds `.sbp.`, or null. */
+static som::JsonRef ds_given_blueprint(const som::JsonRef& e) {
+  const som::JsonRef given = som::jsonGet(e, "given");
+  for (std::size_t i = 0; i < ds_len(given); i++) {
+    const som::JsonRef g = som::jsonArrayAt(given, i);
+    const std::string* name = som::jsonAsStr(som::jsonArrayAt(g, 0));
+    if (name != nullptr && name->find(".sbp.") != std::string::npos) {
+      return som::jsonArrayAt(g, 1);
+    }
+  }
+  return nullptr;
+}
+
+/* The Blueprint after the case (the Dart test's `_blueprintPositional`):
+ * every list numbered `<list>-1 ... <list>-n` with its counter at n, and its
+ * YAML reading back as itself. */
+static bool ds_blueprint_positional(const som::JsonRef& e) {
+  const som::JsonRef bp = ds_given_blueprint(e);
+  if (bp == nullptr) return false;
+  const som::JsonRef lists = som::jsonGet(bp, "lists");
+  if (lists != nullptr && lists->type == som::JsonType::Object) {
+    for (const auto& kv : lists->object) {
+      const som::JsonRef items = som::jsonGet(kv.second, "items");
+      const std::optional<long long> seq = som::jsonAsI64(som::jsonGet(kv.second, "seq"));
+      if (!seq || *seq != static_cast<long long>(ds_len(items))) return false;
+      for (std::size_t i = 0; i < ds_len(items); i++) {
+        const std::string* item = som::jsonAsStr(som::jsonArrayAt(items, i));
+        if (item == nullptr || *item != kv.first + "-" + std::to_string(i + 1)) return false;
+      }
+    }
+  }
+  const som::SpecDocument doc = ds_state_document(bp);
+  std::string err;
+  const std::unique_ptr<som::SomMetaTree> tree =
+      som::somBuildMetaTree(ds_real_model(), "D00SolutionBlueprint", &err);
+  if (tree == nullptr) return false;
+  const std::optional<std::string> yaml = som::encodeYaml(doc, *tree, "1.0", &err);
+  if (!yaml) return false;
+  som::SpecYamlContents again;
+  if (!som::decodeYaml(*yaml, *tree, &again, &err)) return false;
+  return som::specDocumentStoresJson(again.document) == som::specDocumentStoresJson(doc);
+}
+
+/* The acceptance criteria's copy holds its holder's ids, in its order (the
+ * Dart test's `_copyInHolderOrder`). */
+static bool ds_copy_in_holder_order(const som::JsonRef& e) {
+  const som::JsonRef bp = ds_given_blueprint(e);
+  if (bp == nullptr) return false;
+  const som::JsonRef lists = som::jsonGet(bp, "lists");
+  auto ids = [&](const std::string& list) {
+    std::vector<std::string> out;
+    const som::JsonRef spec = som::jsonGet(lists, list);
+    if (spec == nullptr) return out;
+    const som::JsonRef stored = som::jsonGet(spec, "ids");
+    const som::JsonRef items = som::jsonGet(spec, "items");
+    for (std::size_t i = 0; i < ds_len(items); i++) {
+      const std::string* item = som::jsonAsStr(som::jsonArrayAt(items, i));
+      const std::string* id =
+          item != nullptr ? som::jsonAsStr(som::jsonGet(stored, *item)) : nullptr;
+      out.push_back(id != nullptr ? *id : std::string("null"));
+    }
+    return out;
+  };
+  const std::vector<std::string> holder = ids(kDsUamHolder);
+  return !holder.empty() && ids(kDsUamCopy) == holder;
+}
+
 static std::optional<bool> ds_backfill_intent_holds(const std::string& token,
                                                     const som::JsonRef& cc) {
   const som::JsonRef e = som::jsonGet(cc, "expect");
@@ -529,6 +604,8 @@ static std::optional<bool> ds_backfill_intent_holds(const std::string& token,
   if (token == "cleanAfter") {
     return ds_is_true(som::jsonGet(som::jsonGet(e, "reportAfter"), "clean"));
   }
+  if (token == "positional") return ds_blueprint_positional(e);
+  if (token == "copyInHolderOrder") return ds_copy_in_holder_order(e);
   return std::nullopt;
 }
 

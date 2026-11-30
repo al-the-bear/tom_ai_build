@@ -33,6 +33,7 @@ pub mod spec_editor;
 pub mod spec_generation_units;
 pub mod spec_impact_walk;
 pub mod spec_links_validator;
+pub(crate) mod spec_list_order;
 pub mod spec_meta;
 pub mod spec_meta_bridge;
 pub mod spec_meta_diff;

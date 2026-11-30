@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **`backfill` and `deriveFields` end with every list numbered positionally**
+  (`<list>-1 ... <list>-n`, the counter at n), so the result is the document
+  its YAML reads back as; a `@SameAs` copy's lists take their holder's order.
+  `SpecDeriveResult` gains `renamed` (old item path -> new; not part of its
+  JSON form), and the paths both report are the new ones. The shared helper
+  is internal (`src/spec_list_order.cpp`). The conformance runner checks the
+  backfill intents `positional` and `copyInHolderOrder`.
+
 - **The link checks join `validateDocument`** (SOM §9), as in the Dart and
   TypeScript runtimes: `validateDocument` runs `validateLinks` as its phases 9
   (derivations) and 10 (summaries, extracted links, inverse ends, `@SameAs`

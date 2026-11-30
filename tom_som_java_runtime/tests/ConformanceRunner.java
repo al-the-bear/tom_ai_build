@@ -1,4 +1,5 @@
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -4714,9 +4715,96 @@ public final class ConformanceRunner {
         return Objects.equals(e.get("given"), c.get("documents"));
       case "cleanAfter":
         return Boolean.TRUE.equals(((Map<String, Object>) e.get("reportAfter")).get("clean"));
+      case "positional":
+        return blueprintPositional(e);
+      case "copyInHolderOrder":
+        return copyInHolderOrder(e);
       default:
         return null;
     }
+  }
+
+  private static final String UAM_HOLDER =
+      "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST";
+  private static final String UAM_COPY =
+      "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST";
+
+  /** The Blueprint of a backfill case's {@code expect.given}. */
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> givenBlueprint(Map<String, Object> e) {
+    for (Object g : (List<Object>) e.get("given")) {
+      List<Object> pair = (List<Object>) g;
+      if (String.valueOf(pair.get(0)).contains(".sbp.")) {
+        return (Map<String, Object>) pair.get(1);
+      }
+    }
+    throw new IllegalStateException("no Blueprint in expect.given");
+  }
+
+  /**
+   * The Blueprint after a backfill case (the Dart test's
+   * {@code _blueprintPositional}): every list numbered
+   * {@code <list>-1 … <list>-n} with its counter at n, and its YAML reading back
+   * as itself.
+   */
+  @SuppressWarnings("unchecked")
+  private static boolean blueprintPositional(Map<String, Object> e) {
+    Map<String, Object> bp = givenBlueprint(e);
+    Object rawLists = bp.get("lists");
+    if (rawLists instanceof Map) {
+      for (Map.Entry<String, Object> l : ((Map<String, Object>) rawLists).entrySet()) {
+        Map<String, Object> spec = (Map<String, Object>) l.getValue();
+        List<Object> items = (List<Object>) spec.get("items");
+        Object seq = spec.get("seq");
+        if (!(seq instanceof Number) || ((Number) seq).intValue() != items.size()) {
+          return false;
+        }
+        for (int i = 0; i < items.size(); i++) {
+          if (!(l.getKey() + "-" + (i + 1)).equals(items.get(i))) {
+            return false;
+          }
+        }
+      }
+    }
+    try {
+      SpecDocument doc = new SpecDocument();
+      doc.loadJson(bp);
+      SomMetaTree tree = SomMetaBridge.buildSomMetaTree(realModel(), "D00SolutionBlueprint");
+      SpecDocument again =
+          SpecDocumentYaml.decode(SpecDocumentYaml.encode(doc, tree, MODEL_VERSION), tree).document;
+      return Json.write(again.toJson()).equals(Json.write(doc.toJson()));
+    } catch (IOException ex) {
+      throw new UncheckedIOException(ex);
+    }
+  }
+
+  /**
+   * The acceptance criteria's copy holds its holder's ids, in its order (the
+   * Dart test's {@code _copyInHolderOrder}).
+   */
+  private static boolean copyInHolderOrder(Map<String, Object> e) {
+    Map<String, Object> bp = givenBlueprint(e);
+    List<String> holder = storedIds(bp, UAM_HOLDER);
+    return !holder.isEmpty() && storedIds(bp, UAM_COPY).equals(holder);
+  }
+
+  @SuppressWarnings("unchecked")
+  private static List<String> storedIds(Map<String, Object> bp, String list) {
+    List<String> out = new ArrayList<>();
+    Object rawLists = bp.get("lists");
+    if (!(rawLists instanceof Map)) {
+      return out;
+    }
+    Map<String, Object> spec = (Map<String, Object>) ((Map<String, Object>) rawLists).get(list);
+    if (spec == null) {
+      return out;
+    }
+    Map<String, Object> stored =
+        spec.get("ids") instanceof Map ? (Map<String, Object>) spec.get("ids") : Map.of();
+    for (Object i : (List<Object>) spec.get("items")) {
+      out.add(String.valueOf(stored.get(i)));
+    }
+    return out;
   }
 
   /** {@code prefill_cases.json} and {@code backfill_cases.json}, each run twice. */

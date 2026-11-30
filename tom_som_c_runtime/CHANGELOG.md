@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **`spec_backfill` and `spec_derive_fields` end with every list numbered
+  positionally** (`<list>-1 ... <list>-n`, its counter at n), as in the Dart
+  and TypeScript runtimes, so the result is the document its YAML reads back
+  as: no gap after a removed item, no fresh path in a short list. A
+  `@SameAs` copy's lists take their holder's order. The paths they report
+  are the new ones; `SpecDeriveResult.renamed` maps old item paths to new
+  (not part of its JSON form). The shared numbering is
+  `src/spec_list_order.c` (internal); backfill's own reorder is gone. The
+  conformance runner checks the backfill intents `positional` and
+  `copyInHolderOrder`.
+
 - **The link checks join `validate_document`** (SOM §9), as in the Dart and
   TypeScript runtimes: `validate_document` runs `spec_validate_links` as its
   phases 9 (derivations) and 10 (summaries, extracted links, inverse ends,

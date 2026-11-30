@@ -529,7 +529,7 @@ func backfillCase(t *testing.T, models *setModels, fixture *som.SpecModel, cc se
 	}
 }
 
-func backfillIntentHolds(token string, cc setCase) (holds, known bool) {
+func backfillIntentHolds(models *setModels, token string, cc setCase) (holds, known bool) {
 	e := cc["expect"].(map[string]any)
 	first := e["first"].(map[string]any)
 	second := e["second"].(map[string]any)
@@ -561,8 +561,95 @@ func backfillIntentHolds(token string, cc setCase) (holds, known bool) {
 		return reflect.DeepEqual(e["given"], cc["documents"]), true
 	case "cleanAfter":
 		return e["reportAfter"].(map[string]any)["clean"] == true, true
+	case "positional":
+		return blueprintPositional(models, e), true
+	case "copyInHolderOrder":
+		return copyInHolderOrder(e), true
 	}
 	return false, false
+}
+
+const (
+	uamHolder = "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/" +
+		"acceptanceCriteria/DACEN-ITEM-LST"
+	uamCopy = "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/" +
+		"detailedCriteria/DACEN-ITEM-LST"
+)
+
+// givenBlueprint is the Blueprint's JSON form after a backfill case.
+func givenBlueprint(e map[string]any) map[string]any {
+	given, _ := e["given"].([]any)
+	for _, g := range given {
+		pair := g.([]any)
+		if strings.Contains(fmt.Sprint(pair[0]), ".sbp.") {
+			bp, _ := pair[1].(map[string]any)
+			return bp
+		}
+	}
+	return nil
+}
+
+// blueprintPositional is the Blueprint after the case (the Dart test's
+// `_blueprintPositional`): every list numbered `<list>-1 … <list>-n` with its
+// counter at n, and its YAML reading back as itself.
+func blueprintPositional(models *setModels, e map[string]any) bool {
+	bp := givenBlueprint(e)
+	if bp == nil {
+		return false
+	}
+	lists, _ := bp["lists"].(map[string]any)
+	for list, v := range lists {
+		spec := v.(map[string]any)
+		items, _ := spec["items"].([]any)
+		if seq, _ := spec["seq"].(float64); int(seq) != len(items) {
+			return false
+		}
+		for i, it := range items {
+			if it != fmt.Sprintf("%s-%d", list, i+1) {
+				return false
+			}
+		}
+	}
+	doc := stateDocument(models.t, bp)
+	tree, err := som.BuildSomMetaTree(models.real(), "D00SolutionBlueprint")
+	if err != nil {
+		return false
+	}
+	text, err := som.EncodeYaml(doc, tree, "1.0")
+	if err != nil {
+		return false
+	}
+	again, err := som.DecodeYaml(text, tree)
+	if err != nil {
+		return false
+	}
+	a, _ := json.Marshal(again.Document.ToJSON())
+	b, _ := json.Marshal(doc.ToJSON())
+	return string(a) == string(b)
+}
+
+// copyInHolderOrder: the acceptance criteria's copy holds its holder's ids, in
+// its order (the Dart test's `_copyInHolderOrder`).
+func copyInHolderOrder(e map[string]any) bool {
+	bp := givenBlueprint(e)
+	if bp == nil {
+		return false
+	}
+	lists, _ := bp["lists"].(map[string]any)
+	ids := func(list string) []string {
+		spec, ok := lists[list].(map[string]any)
+		if !ok {
+			return nil
+		}
+		stored, _ := spec["ids"].(map[string]any)
+		var out []string
+		for _, i := range spec["items"].([]any) {
+			out = append(out, fmt.Sprint(stored[fmt.Sprint(i)]))
+		}
+		return out
+	}
+	holder := ids(uamHolder)
+	return len(holder) > 0 && reflect.DeepEqual(ids(uamCopy), holder)
 }
 
 func testPrefillBackfill(c *checker, t *testing.T, models *setModels) {
@@ -574,7 +661,8 @@ func testPrefillBackfill(c *checker, t *testing.T, models *setModels) {
 		{"prefill", "prefill_cases.json",
 			func(m *som.SpecModel, cc setCase) any { return prefillCase(t, m, cc) }, prefillIntentHolds},
 		{"backfill", "backfill_cases.json",
-			func(m *som.SpecModel, cc setCase) any { return backfillCase(t, models, m, cc) }, backfillIntentHolds},
+			func(m *som.SpecModel, cc setCase) any { return backfillCase(t, models, m, cc) },
+			func(token string, cc setCase) (bool, bool) { return backfillIntentHolds(models, token, cc) }},
 	}
 	for _, g := range groups {
 		table := readSetTable(t, g.file)

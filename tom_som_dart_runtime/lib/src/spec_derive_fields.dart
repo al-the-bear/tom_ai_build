@@ -56,11 +56,19 @@ class SpecDeriveResult {
   /// `derivedLookupMiss` (a lookup without exactly one row).
   final List<SpecValidationError> unresolved;
 
+  /// The list items it renumbered, old path → new: the document ends with
+  /// every list numbered `<list>-1 … <list>-n` (as its YAML reads back), so
+  /// an item that moved up after a removal, or a row it added, has a new
+  /// path. [changes] and [unresolved] name the new paths already; a caller
+  /// holding paths of its own carries them through this map.
+  final Map<String, String> renamed;
+
   /// The parts of a result.
   const SpecDeriveResult({
     required this.document,
     required this.changes,
     required this.unresolved,
+    this.renamed = const {},
   });
 
   /// The canonical JSON form (the document as its stores).
@@ -84,6 +92,11 @@ class SpecDeriveResult {
 ///    `@SameAs` copy from its holder;
 /// 3. `countOf`, `productOf` and `rankOf`.
 ///
+/// Then each `@SameAs` copy's lists take their holder's order, and the
+/// document's lists are numbered `<list>-1 … <list>-n`, so the result is the
+/// document its YAML reads back as (SOM §12); the paths it reports are the
+/// new ones, and [SpecDeriveResult.renamed] maps the old.
+///
 /// [marked] (a document under review) writes every change as inline marks
 /// (SOM §11.9.3) — text, typed values and headlines alike; a new row's values
 /// as insertions, a removed row's as deletions — attributed to [author] at
@@ -103,10 +116,33 @@ SpecDeriveResult deriveFields(
   final target = dryRun ? (SpecDocument()..loadJson(doc.toJson())) : doc;
   final d = _Deriver(model, target, marked, author, at);
   d.run();
+  final renamed = d.renumber();
   return SpecDeriveResult(
     document: target,
-    changes: d.changes,
-    unresolved: d.unresolved,
+    changes: [
+      for (final c in d.changes)
+        renamed.isEmpty
+            ? c
+            : SpecDeriveChange(
+                step: c.step,
+                kind: c.kind,
+                path: specRenamedPath(renamed, c.path),
+                field: c.field,
+                oldValue: c.oldValue,
+                newValue: c.newValue,
+              ),
+    ],
+    unresolved: [
+      for (final e in d.unresolved)
+        renamed.isEmpty
+            ? e
+            : SpecValidationError(
+                path: specRenamedPath(renamed, e.path),
+                code: e.code,
+                message: e.message,
+              ),
+    ],
+    renamed: renamed,
   );
 }
 
@@ -212,6 +248,71 @@ class _Deriver {
     for (final n in specDerivedNumbers(model, doc, readProposed: marked)) {
       _write(3, n.path, n.field, n.value);
     }
+  }
+
+  /// Puts each `@SameAs` copy's lists in its holder's order and numbers the
+  /// document's lists positionally, when it changed anything or a copy's
+  /// order differs; answers the item paths renamed.
+  Map<String, String> renumber() {
+    final refl = SpecReflection(model);
+    final orders = <String, List<String>>{};
+    bool isItem(String path) {
+      final dash = path.lastIndexOf('-');
+      return dash > 0 && doc.listItems(path.substring(0, dash)).contains(path);
+    }
+
+    for (final (copy, holder) in _check()._sameAsPairs()) {
+      // A copy's list → its holder's list, matching items by id on the way.
+      String? holderOf(String copyList) {
+        final rel = copyList.substring(copy.length + 1).split('/');
+        var c = copy, h = holder;
+        for (final seg in rel) {
+          c = '$c/$seg';
+          if (!isItem(c)) {
+            h = '$h/$seg';
+            continue;
+          }
+          final id = specItemId(refl, doc, c);
+          final list = '$h/${seg.substring(0, seg.lastIndexOf('-'))}';
+          final match = doc
+              .listItems(list)
+              .where((i) => specItemId(refl, doc, i) == id)
+              .firstOrNull;
+          if (match == null) return null;
+          h = match;
+        }
+        return h;
+      }
+
+      for (final list in doc.listPaths) {
+        if (!list.startsWith('$copy/')) continue;
+        final theirs = holderOf(list);
+        if (theirs == null) continue;
+        final rank = {
+          for (final (i, item) in doc.listItems(theirs).indexed)
+            specItemId(refl, doc, item): i,
+        };
+        final items = doc.listItems(list);
+        final order = [...items]
+          ..sort((a, b) {
+            final ra = rank[specItemId(refl, doc, a)] ?? rank.length;
+            final rb = rank[specItemId(refl, doc, b)] ?? rank.length;
+            return ra != rb
+                ? ra.compareTo(rb)
+                : items.indexOf(a) - items.indexOf(b);
+          });
+        if (!_sameOrder(order, items)) orders[list] = order;
+      }
+    }
+    if (changes.isEmpty && orders.isEmpty) return const {};
+    return specRenumberLists(model, doc, orders: orders);
+  }
+
+  static bool _sameOrder(List<String> a, List<String> b) {
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   void _unresolved(SpecValidationError e) {

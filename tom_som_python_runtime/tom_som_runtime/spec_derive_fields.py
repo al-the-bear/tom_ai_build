@@ -5,12 +5,14 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field as _dc_field, replace
 from typing import Any, Optional
 
 from .spec_document import SpecDocument
 from .spec_links_validator import SpecLinkFix, SpecLinkValidator
+from .spec_list_order import spec_item_id, spec_renamed_path, spec_renumber_lists
 from .spec_model import SpecModel
+from .spec_reflection import SpecReflection
 from .spec_review_annotations import (
     K_SPEC_HEADLINE_FIELD,
     SpecReviewAnnotations,
@@ -65,6 +67,13 @@ class SpecDeriveResult:
     #: cannot mark exactly in a document under review, left as it was),
     #: ``derivedLookupMiss`` (a lookup without exactly one row).
     unresolved: list[SpecValidationError]
+    #: The list items it renumbered, old path → new: the document ends with
+    #: every list numbered ``<list>-1 … <list>-n`` (as its YAML reads back),
+    #: so an item that moved up after a removal, or a row it added, has a new
+    #: path. :attr:`changes` and :attr:`unresolved` name the new paths
+    #: already; a caller holding paths of its own carries them through this
+    #: map. Not part of :meth:`to_json`.
+    renamed: dict[str, str] = _dc_field(default_factory=dict)
 
     def to_json(self) -> dict[str, Any]:
         """The canonical JSON form (the document as its stores)."""
@@ -96,6 +105,11 @@ def derive_fields(
        ``@SameAs`` copy from its holder;
     3. ``countOf``, ``productOf`` and ``rankOf``.
 
+    Then each ``@SameAs`` copy's lists take their holder's order, and the
+    document's lists are numbered ``<list>-1 … <list>-n``, so the result is
+    the document its YAML reads back as (SOM §12); the paths it reports are
+    the new ones, and :attr:`SpecDeriveResult.renamed` maps the old.
+
     *marked* (default true; a document under review) writes every change as
     inline marks (SOM §11.9.3) attributed to *author* at *at*, and reads
     values as proposed (pending marks accepted). Without it values are written
@@ -108,7 +122,20 @@ def derive_fields(
         target.load_json(doc.to_json())
     d = _Deriver(model, target, marked, author, at)
     d.run()
-    return SpecDeriveResult(document=target, changes=d.changes, unresolved=d.unresolved)
+    renamed = d.renumber()
+    changes = d.changes
+    unresolved = d.unresolved
+    if len(renamed) > 0:
+        changes = [replace(c, path=spec_renamed_path(renamed, c.path)) for c in changes]
+        unresolved = [
+            SpecValidationError(
+                path=spec_renamed_path(renamed, e.path), code=e.code, message=e.message
+            )
+            for e in unresolved
+        ]
+    return SpecDeriveResult(
+        document=target, changes=changes, unresolved=unresolved, renamed=renamed
+    )
 
 
 class _Deriver:
@@ -168,6 +195,63 @@ class _Deriver:
         # Step 3: counts, products, ranks.
         for n in spec_derived_numbers(self.model, self.doc, read_proposed=self.marked):
             self._write(3, n.path, n.field, n.value)
+
+    def renumber(self) -> dict[str, str]:
+        """Puts each ``@SameAs`` copy's lists in its holder's order and
+        numbers the document's lists positionally, when it changed anything or
+        a copy's order differs; answers the item paths renamed."""
+        doc = self.doc
+        refl = SpecReflection(self.model)
+        orders: dict[str, list[str]] = {}
+
+        def is_item(path: str) -> bool:
+            dash = path.rfind("-")
+            return dash > 0 and path in doc.list_items(path[:dash])
+
+        for copy, holder in self._check().same_as_pairs():
+            # A copy's list → its holder's list, matching items by id on the
+            # way.
+            def holder_of(copy_list: str) -> Optional[str]:
+                c = copy
+                h = holder
+                for seg in copy_list[len(copy) + 1:].split("/"):
+                    c = f"{c}/{seg}"
+                    if not is_item(c):
+                        h = f"{h}/{seg}"
+                        continue
+                    id_ = spec_item_id(refl, doc, c)
+                    lst = f"{h}/{seg[: seg.rfind('-')]}"
+                    match = next(
+                        (i for i in doc.list_items(lst) if spec_item_id(refl, doc, i) == id_),
+                        None,
+                    )
+                    if match is None:
+                        return None
+                    h = match
+                return h
+
+            for lst in list(doc.list_paths):
+                if not lst.startswith(f"{copy}/"):
+                    continue
+                theirs = holder_of(lst)
+                if theirs is None:
+                    continue
+                rank: dict[str, int] = {}
+                for i, item in enumerate(doc.list_items(theirs)):
+                    rank[spec_item_id(refl, doc, item)] = i
+                items = list(doc.list_items(lst))
+                order = [
+                    x
+                    for _, _, x in sorted(
+                        (rank.get(spec_item_id(refl, doc, it), len(rank)), n, it)
+                        for n, it in enumerate(items)
+                    )
+                ]
+                if order != items:
+                    orders[lst] = order
+        if len(self.changes) == 0 and len(orders) == 0:
+            return {}
+        return spec_renumber_lists(self.model, doc, orders)
 
     def _add_unresolved(self, e: SpecValidationError) -> None:
         key = f"{e.code.value} {e.path} {e.message}"

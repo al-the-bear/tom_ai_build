@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **`Backfill` and `DeriveFields` end with every list numbered
+  positionally** (`<list>-1 … <list>-n`, its counter at n), as in the Dart
+  and TypeScript runtimes, so the result is the document its YAML reads back
+  as; a `@SameAs` copy's lists take their holder's order, and the changes they
+  report name the new paths. `SpecDeriveResult.Renamed` maps each renumbered
+  item's old path to its new one (not part of the JSON form). The
+  conformance runner checks the backfill intents `positional` and
+  `copyInHolderOrder`.
+
 - **The link checks join `ValidateDocument`** (SOM §9), as in the Dart and
   TypeScript runtimes: `ValidateDocument` runs `ValidateLinks` as its phases 9
   (derivations) and 10 (summaries, extracted links, inverse ends, `@SameAs`

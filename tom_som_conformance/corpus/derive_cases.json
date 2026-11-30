@@ -1161,14 +1161,14 @@
             {
               "step": 1,
               "kind": "rowAdded",
-              "path": "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-3",
+              "path": "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2",
               "old": "",
               "new": ""
             },
             {
               "step": 1,
               "kind": "value",
-              "path": "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-3/LNK-REF",
+              "path": "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF",
               "field": "ref",
               "old": "",
               "new": "REQ-EXPORT"
@@ -1176,7 +1176,7 @@
             {
               "step": 1,
               "kind": "value",
-              "path": "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-3/content",
+              "path": "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content",
               "field": "linkType",
               "old": "",
               "new": "conflict"
@@ -1285,16 +1285,16 @@
                 "lastVersion": "1.0",
                 "status": "done"
               },
-              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
                 "ref": "REQ-IMPORT"
               },
-              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
                 "linkType": "prerequisite"
               },
-              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-3/LNK-REF": {
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
                 "ref": "REQ-EXPORT"
               },
-              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-3/content": {
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
                 "linkType": "conflict"
               },
               "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
@@ -1387,10 +1387,10 @@
                 ]
               },
               "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
-                "seq": 3,
+                "seq": 2,
                 "items": [
-                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2",
-                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-3"
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
                 ]
               },
               "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
@@ -1516,16 +1516,16 @@
                 "lastVersion": "1.0",
                 "status": "done"
               },
-              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
                 "ref": "REQ-IMPORT"
               },
-              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
                 "linkType": "prerequisite"
               },
-              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-3/LNK-REF": {
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
                 "ref": "REQ-EXPORT"
               },
-              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-3/content": {
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
                 "linkType": "conflict"
               },
               "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
@@ -1618,10 +1618,10 @@
                 ]
               },
               "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
-                "seq": 3,
+                "seq": 2,
                 "items": [
-                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2",
-                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-3"
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
                 ]
               },
               "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
@@ -1745,16 +1745,16 @@
               "lastVersion": "1.0",
               "status": "done"
             },
-            "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+            "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
               "ref": "REQ-IMPORT"
             },
-            "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+            "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
               "linkType": "prerequisite"
             },
-            "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-3/LNK-REF": {
+            "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
               "ref": "REQ-EXPORT"
             },
-            "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-3/content": {
+            "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
               "linkType": "conflict"
             },
             "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
@@ -1847,10 +1847,10 @@
               ]
             },
             "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
-              "seq": 3,
+              "seq": 2,
               "items": [
-                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2",
-                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-3"
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
               ]
             },
             "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
@@ -4111,10 +4111,10 @@
                 "kind": "quality",
                 "text": "Every purge is logged."
               },
-              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
                 "ref": "REQ-PURGE"
               },
-              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
                 "linkType": "conflict"
               },
               "BLU/requirements/REQ-ITEM-LST-1/REQC": {
@@ -4238,9 +4238,9 @@
                 }
               },
               "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
-                "seq": 2,
+                "seq": 1,
                 "items": [
-                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1"
                 ]
               },
               "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
@@ -4335,10 +4335,10 @@
                 "kind": "quality",
                 "text": "Every purge is logged."
               },
-              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
                 "ref": "REQ-PURGE"
               },
-              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
                 "linkType": "conflict"
               },
               "BLU/requirements/REQ-ITEM-LST-1/REQC": {
@@ -4462,9 +4462,9 @@
                 }
               },
               "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
-                "seq": 2,
+                "seq": 1,
                 "items": [
-                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1"
                 ]
               },
               "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
@@ -4557,10 +4557,10 @@
               "kind": "quality",
               "text": "Every purge is logged."
             },
-            "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+            "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
               "ref": "REQ-PURGE"
             },
-            "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+            "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
               "linkType": "conflict"
             },
             "BLU/requirements/REQ-ITEM-LST-1/REQC": {
@@ -4684,9 +4684,9 @@
               }
             },
             "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
-              "seq": 2,
+              "seq": 1,
               "items": [
-                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1"
               ]
             },
             "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
@@ -5160,7 +5160,7 @@
                 }
               },
               "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
-                "seq": 3,
+                "seq": 2,
                 "items": [
                   "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
                   "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
@@ -5391,7 +5391,7 @@
                 }
               },
               "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
-                "seq": 3,
+                "seq": 2,
                 "items": [
                   "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
                   "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
@@ -5620,7 +5620,7 @@
               }
             },
             "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
-              "seq": 3,
+              "seq": 2,
               "items": [
                 "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
                 "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
@@ -5946,14 +5946,14 @@
             {
               "step": 2,
               "kind": "rowAdded",
-              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4",
+              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2",
               "old": "",
               "new": ""
             },
             {
               "step": 2,
               "kind": "value",
-              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content",
+              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content",
               "field": "kind",
               "old": "",
               "new": "quality"
@@ -5961,7 +5961,7 @@
             {
               "step": 2,
               "kind": "value",
-              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content",
+              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content",
               "field": "text",
               "old": "",
               "new": "Every purge is logged."
@@ -6022,7 +6022,7 @@
                 "relatedRequirements": "REQ-EXPORT",
                 "text": "Exports finish in 5 s."
               },
-              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content": {
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
                 "kind": "quality",
                 "text": "Every purge is logged."
               },
@@ -6135,14 +6135,14 @@
                 }
               },
               "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
-                "seq": 4,
+                "seq": 2,
                 "items": [
                   "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4"
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
                 ],
                 "ids": {
                   "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4": "CRIT-AUDIT"
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
                 }
               },
               "BLU/requirements/REQ-ITEM-LST": {
@@ -6253,7 +6253,7 @@
                 "relatedRequirements": "REQ-EXPORT",
                 "text": "Exports finish in 5 s."
               },
-              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content": {
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
                 "kind": "quality",
                 "text": "Every purge is logged."
               },
@@ -6366,14 +6366,14 @@
                 }
               },
               "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
-                "seq": 4,
+                "seq": 2,
                 "items": [
                   "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4"
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
                 ],
                 "ids": {
                   "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4": "CRIT-AUDIT"
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
                 }
               },
               "BLU/requirements/REQ-ITEM-LST": {
@@ -6482,7 +6482,7 @@
               "relatedRequirements": "REQ-EXPORT",
               "text": "Exports finish in 5 s."
             },
-            "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content": {
+            "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
               "kind": "quality",
               "text": "Every purge is logged."
             },
@@ -6595,14 +6595,14 @@
               }
             },
             "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
-              "seq": 4,
+              "seq": 2,
               "items": [
                 "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
-                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4"
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
               ],
               "ids": {
                 "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
-                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4": "CRIT-AUDIT"
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
               }
             },
             "BLU/requirements/REQ-ITEM-LST": {
@@ -8896,14 +8896,14 @@
             {
               "step": 2,
               "kind": "rowAdded",
-              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4",
+              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2",
               "old": "",
               "new": ""
             },
             {
               "step": 2,
               "kind": "value",
-              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content",
+              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content",
               "field": "kind",
               "old": "",
               "new": "quality"
@@ -8911,7 +8911,7 @@
             {
               "step": 2,
               "kind": "value",
-              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content",
+              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content",
               "field": "text",
               "old": "",
               "new": "Every purge is logged."
@@ -8972,7 +8972,7 @@
                 "relatedRequirements": "REQ-EXPORT",
                 "text": "Exports finish in 5 s."
               },
-              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content": {
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
                 "kind": "quality",
                 "text": "Every purge is logged."
               },
@@ -9085,14 +9085,14 @@
                 }
               },
               "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
-                "seq": 4,
+                "seq": 2,
                 "items": [
                   "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4"
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
                 ],
                 "ids": {
                   "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4": "CRIT-AUDIT"
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
                 }
               },
               "BLU/requirements/REQ-ITEM-LST": {
@@ -9212,14 +9212,14 @@
             {
               "step": 2,
               "kind": "rowAdded",
-              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4",
+              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2",
               "old": "",
               "new": ""
             },
             {
               "step": 2,
               "kind": "value",
-              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content",
+              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content",
               "field": "kind",
               "old": "",
               "new": "quality"
@@ -9227,7 +9227,7 @@
             {
               "step": 2,
               "kind": "value",
-              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content",
+              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content",
               "field": "text",
               "old": "",
               "new": "Every purge is logged."
@@ -9288,7 +9288,7 @@
                 "relatedRequirements": "REQ-EXPORT",
                 "text": "Exports finish in 5 s."
               },
-              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content": {
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
                 "kind": "quality",
                 "text": "Every purge is logged."
               },
@@ -9401,14 +9401,14 @@
                 }
               },
               "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
-                "seq": 4,
+                "seq": 2,
                 "items": [
                   "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4"
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
                 ],
                 "ids": {
                   "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4": "CRIT-AUDIT"
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
                 }
               },
               "BLU/requirements/REQ-ITEM-LST": {
@@ -9973,14 +9973,14 @@
             {
               "step": 2,
               "kind": "rowAdded",
-              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4",
+              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2",
               "old": "",
               "new": ""
             },
             {
               "step": 2,
               "kind": "value",
-              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content",
+              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content",
               "field": "kind",
               "old": "",
               "new": "{++ quality ++}{@agent_spec_author 2026-11-24T10:00+01:00}"
@@ -9988,7 +9988,7 @@
             {
               "step": 2,
               "kind": "value",
-              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content",
+              "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content",
               "field": "text",
               "old": "",
               "new": "{++ Every purge is logged. ++}{@agent_spec_author 2026-11-24T10:00+01:00}"
@@ -10049,12 +10049,12 @@
                 "relatedRequirements": "REQ-EXPORT",
                 "text": "{~~ An old copy. ~> Exports finish in 5 s. ~~}{@agent_spec_author 2026-11-24T10:00+01:00}"
               },
-              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3/content": {
-                "text": "{-- Not in the holder. --}{@agent_spec_author 2026-11-24T10:00+01:00}"
-              },
-              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content": {
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
                 "kind": "{++ quality ++}{@agent_spec_author 2026-11-24T10:00+01:00}",
                 "text": "{++ Every purge is logged. ++}{@agent_spec_author 2026-11-24T10:00+01:00}"
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3/content": {
+                "text": "{-- Not in the holder. --}{@agent_spec_author 2026-11-24T10:00+01:00}"
               },
               "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
                 "ref": "REQ-IMPORT"
@@ -10165,16 +10165,16 @@
                 }
               },
               "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
-                "seq": 4,
+                "seq": 3,
                 "items": [
                   "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4"
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3"
                 ],
                 "ids": {
                   "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3": "CRIT-EXTRA",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4": "CRIT-AUDIT"
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3": "CRIT-EXTRA"
                 }
               },
               "BLU/requirements/REQ-ITEM-LST": {
@@ -10285,12 +10285,12 @@
                 "relatedRequirements": "REQ-EXPORT",
                 "text": "{~~ An old copy. ~> Exports finish in 5 s. ~~}{@agent_spec_author 2026-11-24T10:00+01:00}"
               },
-              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3/content": {
-                "text": "{-- Not in the holder. --}{@agent_spec_author 2026-11-24T10:00+01:00}"
-              },
-              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content": {
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
                 "kind": "{++ quality ++}{@agent_spec_author 2026-11-24T10:00+01:00}",
                 "text": "{++ Every purge is logged. ++}{@agent_spec_author 2026-11-24T10:00+01:00}"
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3/content": {
+                "text": "{-- Not in the holder. --}{@agent_spec_author 2026-11-24T10:00+01:00}"
               },
               "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
                 "ref": "REQ-IMPORT"
@@ -10401,16 +10401,16 @@
                 }
               },
               "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
-                "seq": 4,
+                "seq": 3,
                 "items": [
                   "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4"
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3"
                 ],
                 "ids": {
                   "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3": "CRIT-EXTRA",
-                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4": "CRIT-AUDIT"
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3": "CRIT-EXTRA"
                 }
               },
               "BLU/requirements/REQ-ITEM-LST": {
@@ -10490,19 +10490,19 @@
             "code": "linkValuePending"
           },
           {
+            "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content",
+            "code": "linkValuePending"
+          },
+          {
+            "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content",
+            "code": "linkValuePending"
+          },
+          {
             "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3",
             "code": "sameAsMismatch"
           },
           {
             "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3/content",
-            "code": "linkValuePending"
-          },
-          {
-            "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content",
-            "code": "linkValuePending"
-          },
-          {
-            "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content",
             "code": "linkValuePending"
           },
           {
@@ -10576,12 +10576,12 @@
               "relatedRequirements": "REQ-EXPORT",
               "text": "{~~ An old copy. ~> Exports finish in 5 s. ~~}{@agent_spec_author 2026-11-24T10:00+01:00}"
             },
-            "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3/content": {
-              "text": "{-- Not in the holder. --}{@agent_spec_author 2026-11-24T10:00+01:00}"
-            },
-            "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4/content": {
+            "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
               "kind": "{++ quality ++}{@agent_spec_author 2026-11-24T10:00+01:00}",
               "text": "{++ Every purge is logged. ++}{@agent_spec_author 2026-11-24T10:00+01:00}"
+            },
+            "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3/content": {
+              "text": "{-- Not in the holder. --}{@agent_spec_author 2026-11-24T10:00+01:00}"
             },
             "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
               "ref": "REQ-IMPORT"
@@ -10692,16 +10692,16 @@
               }
             },
             "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
-              "seq": 4,
+              "seq": 3,
               "items": [
                 "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
-                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3",
-                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4"
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2",
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3"
               ],
               "ids": {
                 "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
-                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3": "CRIT-EXTRA",
-                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-4": "CRIT-AUDIT"
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT",
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-3": "CRIT-EXTRA"
               }
             },
             "BLU/requirements/REQ-ITEM-LST": {

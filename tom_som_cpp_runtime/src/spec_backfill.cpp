@@ -12,6 +12,7 @@
 #include "som_json.hpp"
 #include "spec_derive_fields.hpp"
 #include "spec_document_set_internal.hpp"
+#include "spec_list_order_internal.hpp"
 #include "spec_place.hpp"
 #include "spec_reflection.hpp"
 #include "spec_review_annotations.hpp"
@@ -318,7 +319,7 @@ class Backfiller {
       if (byList.count(a.list) == 0) listOrder.push_back(a.list);
       byList[a.list].push_back(&a);
     }
-    std::unordered_map<std::string, std::vector<std::string>> orders;
+    std::map<std::string, std::vector<std::string>> orders;
     for (const std::string& lst : listOrder) {
       const std::vector<const Addition*>& entries = byList[lst];
       std::unordered_set<std::string> newIds;
@@ -360,17 +361,15 @@ class Backfiller {
       }
       orders[lst] = std::move(orderNow);
     }
-    reorder(listOrder, orders);
-    // Each added element is reported at the place it took.
-    for (SpecBackfillChange& ch : changes) {
-      if (ch.kind != SpecBackfillChangeKind::ElementAdded) continue;
-      for (const std::string& x : doc_.listItems(listOfItem(ch.path))) {
-        if (idOf(x) == ch.newValue) {
-          if (x != ch.path) ch.path = x;
-          break;
-        }
-      }
-    }
+    // The lists numbered positionally; each change is reported at the place
+    // it took.
+    renameChanges(specRenumberLists(set_.model(), doc_, orders));
+  }
+
+  /* `changes` carried through `renamed` (old item path -> new). */
+  void renameChanges(const std::map<std::string, std::string>& renamed) {
+    if (renamed.empty()) return;
+    for (SpecBackfillChange& c : changes) c.path = specRenamedPath(renamed, c.path);
   }
 
   /* Adds one entry to the Blueprint's revision history naming the pairs. */
@@ -435,99 +434,7 @@ class Backfiller {
   }
 
   std::string idOf(const std::string& item) const {
-    return specSetEffectiveItemId(refl_, doc_, item);
-  }
-
-  static std::string rename(const std::string& key,
-                            const std::vector<std::pair<std::string, std::string>>& m) {
-    for (const auto& ft : m) {
-      if (key == ft.first) return ft.second;
-      if (key.size() > ft.first.size() && startsWith(key, ft.first) &&
-          key[ft.first.size()] == '/') {
-        return ft.second + key.substr(ft.first.size());
-      }
-    }
-    return key;
-  }
-
-  static std::map<std::string, std::string> renameStore(
-      const std::map<std::string, std::string>& store,
-      const std::vector<std::pair<std::string, std::string>>& m) {
-    std::map<std::string, std::string> out;
-    for (const auto& kv : store) out[rename(kv.first, m)] = kv.second;
-    return out;
-  }
-
-  /* Puts the items of each list in `orders` in the order given, in one pass
-   * over the document's stores: the lists renumbered `<list>-1 ...
-   * <list>-n`, every value beneath an item travelling with it, an anonymous
-   * item whose positional id would change keeping its old id (as
-   * moveListItem does). Inner lists go first, so an outer rename carries their
-   * new paths. */
-  void reorder(const std::vector<std::string>& listOrder,
-               const std::unordered_map<std::string, std::vector<std::string>>& orders) {
-    if (listOrder.empty()) return;
-    std::vector<std::string> lists = listOrder;
-    auto depth = [](const std::string& l) {
-      return std::count(l.begin(), l.end(), '/') + 1;
-    };
-    std::stable_sort(lists.begin(), lists.end(),
-                     [&](const std::string& a, const std::string& b) {
-                       return depth(a) > depth(b);
-                     });
-    std::unordered_map<std::string, std::string> ids;
-    for (const std::string& lst : lists) {
-      for (const std::string& i : doc_.listItems(lst)) ids[i] = idOf(i);
-    }
-    DocumentJson j = doc_.toJson();
-    const SpecDocument original = doc_;
-    for (const std::string& lst : lists) {
-      const std::vector<std::string>& order = orders.at(lst);
-      std::vector<std::pair<std::string, std::string>> m;
-      for (std::size_t i = 0; i < order.size(); i++) {
-        const std::string to = lst + "-" + std::to_string(i + 1);
-        if (order[i] != to) m.emplace_back(order[i], to);
-      }
-      if (m.empty()) continue;
-      std::map<std::string, std::string> storedIds;
-      auto li = j.lists.find(lst);
-      if (li != j.lists.end()) storedIds = li->second.ids;
-      const std::vector<std::string> originalItems = original.listItems(lst);
-      for (std::size_t i = 0; i < order.size(); i++) {
-        auto pos = std::find(originalItems.begin(), originalItems.end(), order[i]);
-        const bool same = pos != originalItems.end() &&
-                          static_cast<std::size_t>(pos - originalItems.begin()) == i;
-        if (!same && storedIds.count(order[i]) == 0) {
-          auto id = ids.find(order[i]);
-          if (id != ids.end()) storedIds[order[i]] = id->second;
-        }
-      }
-      j.content = renameStore(j.content, m);
-      j.headlines = renameStore(j.headlines, m);
-      j.codeSpecs = renameStore(j.codeSpecs, m);
-      j.units = renameStore(j.units, m);
-      std::map<std::string, std::map<std::string, std::string>> forms;
-      for (const auto& kv : j.forms) forms[rename(kv.first, m)] = kv.second;
-      j.forms = std::move(forms);
-      std::map<std::string, DocListEntry> newLists;
-      for (const auto& kv : j.lists) {
-        DocListEntry spec;
-        spec.seq = kv.second.seq;
-        if (kv.first == lst) {
-          for (const std::string& i : order) {
-            spec.items.push_back(rename(i, m));
-            auto sid = storedIds.find(i);
-            if (sid != storedIds.end()) spec.ids[rename(i, m)] = sid->second;
-          }
-        } else {
-          for (const std::string& i : kv.second.items) spec.items.push_back(rename(i, m));
-          for (const auto& id : kv.second.ids) spec.ids[rename(id.first, m)] = id.second;
-        }
-        newLists[rename(kv.first, m)] = std::move(spec);
-      }
-      j.lists = std::move(newLists);
-    }
-    doc_.loadJson(j);
+    return specItemId(refl_, doc_, item);
   }
 
   const SpecDocumentSet& set_;
@@ -624,6 +531,9 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
       w.revisionEntry(options.author.empty() ? "backfill" : options.author,
                       options.date.empty() ? today() : options.date);
       const SpecDeriveResult derived = deriveFields(set.model(), target);
+      // deriveFields ends with the lists numbered positionally: the changes
+      // made before it name the paths the document holds now.
+      w.renameChanges(derived.renamed);
       for (const SpecDeriveChange& d : derived.changes) {
         SpecBackfillChange ch;
         ch.kind = SpecBackfillChangeKind::Derived;

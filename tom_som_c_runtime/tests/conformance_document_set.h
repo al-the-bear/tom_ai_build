@@ -22,7 +22,22 @@ static const SpecModel *ds_real_model(void) {
   return g_ds_real_model;
 }
 
+/* The real model's Blueprint metadata tree (D00SolutionBlueprint), built once;
+ * freed with the model. */
+static SomMetaTree *g_ds_sbp_tree = NULL;
+
+static const SomMetaTree *ds_sbp_tree(void) {
+  if (g_ds_sbp_tree == NULL) {
+    char *err = NULL;
+    g_ds_sbp_tree = som_build_meta_tree(ds_real_model(), "D00SolutionBlueprint", &err);
+    free(err);
+  }
+  return g_ds_sbp_tree;
+}
+
 static void ds_release_real_model(void) {
+  if (g_ds_sbp_tree != NULL) som_meta_tree_free(g_ds_sbp_tree);
+  g_ds_sbp_tree = NULL;
   if (g_ds_real_model != NULL) spec_model_free(g_ds_real_model);
   g_ds_real_model = NULL;
 }
@@ -664,6 +679,113 @@ static char *ds_backfill_case(const SpecModel *model, const SomJson *cc) {
   return som_buf_take(&b);
 }
 
+/* The Blueprint of a backfill case's `expect.given` (the document whose name
+ * holds `.sbp.`), or NULL. */
+static const SomJson *ds_given_blueprint(const SomJson *e) {
+  const SomJson *given = som_json_get(e, "given");
+  for (size_t i = 0; i < som_json_array_len(given); i++) {
+    const SomJson *g = som_json_array_at(given, i);
+    const char *name = som_json_as_str(som_json_array_at(g, 0));
+    if (name != NULL && strstr(name, ".sbp.") != NULL) return som_json_array_at(g, 1);
+  }
+  return NULL;
+}
+
+/* The Blueprint after the case (the Dart test's `_blueprintPositional`): every
+ * list numbered `<list>-1 ... <list>-n` with its counter at n, and its YAML
+ * reading back as itself. */
+static int ds_blueprint_positional(const SomJson *e) {
+  const SomJson *bp = ds_given_blueprint(e);
+  if (bp == NULL) return 0;
+  const SomJson *lists = som_json_get(bp, "lists");
+  if (lists != NULL && lists->type == SOM_JSON_OBJECT) {
+    for (size_t i = 0; i < lists->as.object.len; i++) {
+      const char *list = lists->as.object.members[i].key;
+      const SomJson *spec = lists->as.object.members[i].value;
+      const SomJson *items = som_json_get(spec, "items");
+      long long seq = -1;
+      if (!som_json_as_i64(som_json_get(spec, "seq"), &seq) ||
+          seq != (long long)som_json_array_len(items)) {
+        return 0;
+      }
+      for (size_t k = 0; k < som_json_array_len(items); k++) {
+        const char *item = som_json_as_str(som_json_array_at(items, k));
+        char want[1024];
+        snprintf(want, sizeof(want), "%s-%zu", list, k + 1);
+        if (item == NULL || strcmp(item, want) != 0) return 0;
+      }
+    }
+  }
+  const SomMetaTree *tree = ds_sbp_tree();
+  if (tree == NULL) return 0;
+  DocumentJson state;
+  document_json_from_json(bp, &state);
+  SpecDocument doc;
+  doc_from_state(&doc, &state);
+  document_json_free(&state);
+  int same = 0;
+  char *err = NULL;
+  char *yaml = encode_yaml(&doc, tree, "1.0", &err);
+  if (yaml != NULL) {
+    SpecYamlContents again;
+    if (decode_yaml(yaml, tree, &again, &err)) {
+      DocumentJson a, b;
+      spec_document_to_json(&again.document, &a);
+      spec_document_to_json(&doc, &b);
+      char *x = document_json_to_canonical_json(&a);
+      char *y = document_json_to_canonical_json(&b);
+      same = strcmp(x, y) == 0;
+      free(x);
+      free(y);
+      document_json_free(&a);
+      document_json_free(&b);
+      spec_yaml_contents_free(&again);
+    }
+    free(yaml);
+  }
+  free(err);
+  spec_document_free(&doc);
+  return same;
+}
+
+/* The stored ids of `list` in the Blueprint's JSON form, in item order (a
+ * missing id as "null"). */
+static void ds_list_ids(const SomJson *bp, const char *list, SomStrList *out) {
+  som_strlist_init(out);
+  const SomJson *spec = som_json_get(som_json_get(bp, "lists"), list);
+  if (spec == NULL) return;
+  const SomJson *ids = som_json_get(spec, "ids");
+  const SomJson *items = som_json_get(spec, "items");
+  for (size_t k = 0; k < som_json_array_len(items); k++) {
+    const char *item = som_json_as_str(som_json_array_at(items, k));
+    const char *id = item != NULL ? som_json_as_str(som_json_get(ids, item)) : NULL;
+    som_strlist_push_copy(out, id != NULL ? id : "null");
+  }
+}
+
+/* The acceptance criteria's copy holds its holder's ids, in its order (the
+ * Dart test's `_copyInHolderOrder`). */
+static int ds_copy_in_holder_order(const SomJson *e) {
+  const SomJson *bp = ds_given_blueprint(e);
+  if (bp == NULL) return 0;
+  SomStrList holder, copy;
+  ds_list_ids(bp,
+              "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/"
+              "acceptanceCriteria/DACEN-ITEM-LST",
+              &holder);
+  ds_list_ids(bp,
+              "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/"
+              "detailedCriteria/DACEN-ITEM-LST",
+              &copy);
+  int same = holder.len > 0 && holder.len == copy.len;
+  for (size_t k = 0; same && k < holder.len; k++) {
+    same = strcmp(holder.items[k], copy.items[k]) == 0;
+  }
+  som_strlist_free(&holder);
+  som_strlist_free(&copy);
+  return same;
+}
+
 static int ds_backfill_intent_holds(const char *token, const SomJson *cc) {
   const SomJson *e = som_json_get(cc, "expect");
   const SomJson *first = som_json_get(e, "first");
@@ -707,6 +829,8 @@ static int ds_backfill_intent_holds(const char *token, const SomJson *cc) {
     return som_json_as_bool(som_json_get(som_json_get(e, "reportAfter"), "clean"), &v) &&
            v;
   }
+  if (strcmp(token, "positional") == 0) return ds_blueprint_positional(e);
+  if (strcmp(token, "copyInHolderOrder") == 0) return ds_copy_in_holder_order(e);
   return -1;
 }
 

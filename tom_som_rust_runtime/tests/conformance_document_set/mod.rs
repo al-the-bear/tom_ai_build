@@ -585,8 +585,92 @@ fn backfill_intent_holds(token: &str, cc: &Json) -> Option<bool> {
         "cleanAfter" => {
             e.get("reportAfter").and_then(|r| r.get("clean")) == Some(&Json::Bool(true))
         }
+        "positional" => blueprint_positional(e),
+        "copyInHolderOrder" => copy_in_holder_order(e),
         _ => return None,
     })
+}
+
+const UAM_HOLDER: &str =
+    "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST";
+const UAM_COPY: &str =
+    "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST";
+
+/// The Blueprint's state in a backfill expectation's `given`.
+fn given_blueprint(e: &Json) -> Option<&Json> {
+    e.get("given")?.as_array()?.iter().find_map(|g| {
+        let pair = g.as_array()?;
+        if pair.first()?.as_str()?.contains(".sbp.") {
+            pair.get(1)
+        } else {
+            None
+        }
+    })
+}
+
+/// The Blueprint after a backfill case (the Dart test's
+/// `_blueprintPositional`): every list numbered `<list>-1 … <list>-n` with
+/// its counter at n, and its YAML reading back as itself.
+fn blueprint_positional(e: &Json) -> bool {
+    let bp = match given_blueprint(e) {
+        Some(bp) => bp,
+        None => return false,
+    };
+    let state = DocumentJson::from_json(bp);
+    for (list, spec) in &state.lists {
+        if spec.seq != spec.items.len() as i64 {
+            return false;
+        }
+        if spec
+            .items
+            .iter()
+            .enumerate()
+            .any(|(i, it)| *it != format!("{}-{}", list, i + 1))
+        {
+            return false;
+        }
+    }
+    let doc = state_document(bp);
+    let tree = match build_som_meta_tree(real_model(), "D00SolutionBlueprint") {
+        Ok(t) => t,
+        Err(_) => return false,
+    };
+    let again = encode_yaml(&doc, &tree, "1.0").and_then(|y| decode_yaml(&y, &tree));
+    match again {
+        Ok(c) => json_eq(&c.document.to_json().to_json(), &doc.to_json().to_json()),
+        Err(_) => false,
+    }
+}
+
+/// The acceptance criteria's copy holds its holder's ids, in its order (the
+/// Dart test's `_copyInHolderOrder`).
+fn copy_in_holder_order(e: &Json) -> bool {
+    let bp = match given_blueprint(e) {
+        Some(bp) => bp,
+        None => return false,
+    };
+    let ids = |list: &str| -> Vec<String> {
+        let spec = match bp.get("lists").and_then(|l| l.get(list)) {
+            Some(s) => s,
+            None => return Vec::new(),
+        };
+        let stored = spec.get("ids");
+        spec.get("items")
+            .and_then(|i| i.as_array())
+            .unwrap_or(&[])
+            .iter()
+            .map(|i| {
+                let key = i.as_str().unwrap_or("");
+                stored
+                    .and_then(|s| s.get(key))
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("undefined")
+                    .to_string()
+            })
+            .collect()
+    };
+    let holder = ids(UAM_HOLDER);
+    !holder.is_empty() && ids(UAM_COPY) == holder
 }
 
 pub fn test_prefill_backfill(c: &mut Checker) {

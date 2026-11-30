@@ -1367,6 +1367,35 @@ class SpecLinkValidator {
   // @SameAs
   // -------------------------------------------------------------------------
 
+  /**
+   * Every `@SameAs` copy of the document with its holder, as concrete paths
+   * (`deriveFields` puts each copy's lists in its holder's order).
+   *
+   * @returns {[string, string][]}
+   */
+  sameAsPairs() {
+    const out = [];
+    for (const root of this.model.roots) {
+      if (!this._populated(this.refl.rootSegment(root))) {
+        continue;
+      }
+      for (const b of specSameAsBindings(this.refl, root.type)) {
+        if (b.holderPath === null) {
+          continue;
+        }
+        const copies = this.expand(b.copyPath);
+        const holders = this.expand(b.holderPath);
+        if (copies.length !== holders.length) {
+          continue;
+        }
+        for (let k = 0; k < copies.length; k++) {
+          out.push([copies[k], holders[k]]);
+        }
+      }
+    }
+    return out;
+  }
+
   _checkSameAs(rootType) {
     for (const b of specSameAsBindings(this.refl, rootType)) {
       if (b.holderPath === null) {

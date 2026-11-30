@@ -7,7 +7,9 @@
  */
 
 const { SpecDocument } = require('./spec_document');
+const { specItemId, specRenamedPath, specRenumberLists } = require('./spec_list_order');
 const { SpecLinkValidator } = require('./spec_links_validator');
+const { SpecReflection } = require('./spec_reflection');
 const {
   K_SPEC_HEADLINE_FIELD,
   SpecReviewAnnotations,
@@ -66,6 +68,16 @@ class SpecDeriveResult {
      * `derivedLookupMiss` (a lookup without exactly one row).
      */
     this.unresolved = props.unresolved;
+    /**
+     * The list items it renumbered, old path → new: the document ends with
+     * every list numbered `<list>-1 … <list>-n` (as its YAML reads back), so an
+     * item that moved up after a removal, or a row it added, has a new path.
+     * `changes` and `unresolved` name the new paths already; a caller holding
+     * paths of its own carries them through this map.
+     *
+     * @type {Map<string, string>}
+     */
+    this.renamed = props.renamed ?? new Map();
   }
 
   /** The canonical JSON form (the document as its stores). */
@@ -93,6 +105,11 @@ class SpecDeriveResult {
  *    `@SameAs` copy from its holder;
  * 3. `countOf`, `productOf` and `rankOf`.
  *
+ * Then each `@SameAs` copy's lists take their holder's order, and the
+ * document's lists are numbered `<list>-1 … <list>-n`, so the result is the
+ * document its YAML reads back as (SOM §12); the paths it reports are the new
+ * ones, and {@link SpecDeriveResult.renamed} maps the old.
+ *
  * `marked` (default true; a document under review) writes every change as
  * inline marks (SOM §11.9.3) attributed to `author` at `at`, and reads values
  * as proposed (pending marks accepted). Without it values are written plain.
@@ -118,10 +135,30 @@ function deriveFields(
     options.at ?? null,
   );
   d.run();
+  const renamed = d.renumber();
   return new SpecDeriveResult({
     document: target,
-    changes: d.changes,
-    unresolved: d.unresolved,
+    changes:
+      renamed.size === 0
+        ? d.changes
+        : d.changes.map(
+            (c) =>
+              new SpecDeriveChange({
+                step: c.step,
+                kind: c.kind,
+                path: specRenamedPath(renamed, c.path),
+                field: c.field,
+                oldValue: c.oldValue,
+                newValue: c.newValue,
+              }),
+          ),
+    unresolved:
+      renamed.size === 0
+        ? d.unresolved
+        : d.unresolved.map(
+            (e) => new SpecValidationError(specRenamedPath(renamed, e.path), e.code, e.message),
+          ),
+    renamed,
   });
 }
 
@@ -194,6 +231,70 @@ class _Deriver {
     for (const n of specDerivedNumbers(this.model, this.doc, { readProposed: this.marked })) {
       this._write(3, n.path, n.field, n.value);
     }
+  }
+
+  /**
+   * Puts each `@SameAs` copy's lists in its holder's order and numbers the
+   * document's lists positionally, when it changed anything or a copy's order
+   * differs; answers the item paths renamed.
+   *
+   * @returns {Map<string, string>}
+   */
+  renumber() {
+    const doc = this.doc;
+    const refl = new SpecReflection(this.model);
+    const orders = new Map();
+    const isItem = (path) => {
+      const dash = path.lastIndexOf('-');
+      return dash > 0 && doc.listItems(path.substring(0, dash)).includes(path);
+    };
+    for (const [copy, holder] of this._check().sameAsPairs()) {
+      // A copy's list → its holder's list, matching items by id on the way.
+      const holderOf = (copyList) => {
+        let c = copy;
+        let h = holder;
+        for (const seg of copyList.substring(copy.length + 1).split('/')) {
+          c = `${c}/${seg}`;
+          if (!isItem(c)) {
+            h = `${h}/${seg}`;
+            continue;
+          }
+          const id = specItemId(refl, doc, c);
+          const list = `${h}/${seg.substring(0, seg.lastIndexOf('-'))}`;
+          const match = doc.listItems(list).find((i) => specItemId(refl, doc, i) === id);
+          if (match === undefined) {
+            return null;
+          }
+          h = match;
+        }
+        return h;
+      };
+      for (const list of Array.from(doc.listPaths)) {
+        if (!list.startsWith(`${copy}/`)) {
+          continue;
+        }
+        const theirs = holderOf(list);
+        if (theirs === null) {
+          continue;
+        }
+        const rank = new Map();
+        doc.listItems(theirs).forEach((item, i) => rank.set(specItemId(refl, doc, item), i));
+        const items = doc.listItems(list);
+        const rankOf = (item) => rank.get(specItemId(refl, doc, item)) ?? rank.size;
+        const order = [...items].sort((a, b) => {
+          const ra = rankOf(a);
+          const rb = rankOf(b);
+          return ra !== rb ? ra - rb : items.indexOf(a) - items.indexOf(b);
+        });
+        if (order.some((x, i) => x !== items[i])) {
+          orders.set(list, order);
+        }
+      }
+    }
+    if (this.changes.length === 0 && orders.size === 0) {
+      return new Map();
+    }
+    return specRenumberLists(this.model, doc, orders);
   }
 
   _unresolved(e) {

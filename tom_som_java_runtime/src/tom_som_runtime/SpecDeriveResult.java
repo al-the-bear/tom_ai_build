@@ -18,12 +18,31 @@ public final class SpecDeriveResult {
    * {@code derivedLookupMiss} (a lookup without exactly one row).
    */
   public final List<SpecValidationError> unresolved;
+  /**
+   * The list items it renumbered, old path → new: the document ends with every
+   * list numbered {@code <list>-1 … <list>-n} (as its YAML reads back), so an
+   * item that moved up after a removal, or a row it added, has a new path.
+   * {@code changes} and {@code unresolved} name the new paths already; a caller
+   * holding paths of its own carries them through this map.
+   */
+  public final Map<String, String> renamed;
 
   public SpecDeriveResult(
       SpecDocument document, List<SpecDeriveChange> changes, List<SpecValidationError> unresolved) {
+    this(document, changes, unresolved, null);
+  }
+
+  public SpecDeriveResult(
+      SpecDocument document,
+      List<SpecDeriveChange> changes,
+      List<SpecValidationError> unresolved,
+      Map<String, String> renamed) {
     this.document = document;
     this.changes = Collections.unmodifiableList(new ArrayList<>(changes));
     this.unresolved = Collections.unmodifiableList(new ArrayList<>(unresolved));
+    this.renamed =
+        Collections.unmodifiableMap(
+            renamed == null ? new LinkedHashMap<>() : new LinkedHashMap<>(renamed));
   }
 
   /** The changes as canonical JSON. */

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **`backfill` and `derive_fields` end with every list numbered
+  positionally** (`<list>-1 … <list>-n`, the counter at n), as in the Dart and
+  TypeScript runtimes, so the result is the document its YAML reads back as; a
+  `@SameAs` copy's lists take their holder's order, and
+  `SpecDeriveResult.renamed` maps the old item paths to the new
+  (`spec_list_order.py`, internal). The conformance runner checks the backfill
+  intents `positional` and `copyInHolderOrder`.
+
 - **The link checks join `validate_document`** (SOM §9), as in the Dart and
   TypeScript runtimes: `validate_document` runs `validate_links` as its phases
   9 (derivations) and 10 (summaries, extracted links, inverse ends, `@SameAs`

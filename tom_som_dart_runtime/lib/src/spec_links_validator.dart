@@ -11,6 +11,7 @@
 library;
 
 import 'spec_document.dart';
+import 'spec_list_order.dart';
 import 'spec_model.dart';
 import 'spec_place.dart';
 import 'spec_reflection.dart';
@@ -1022,6 +1023,20 @@ class _LinkValidator {
   // -------------------------------------------------------------------------
   // @SameAs
   // -------------------------------------------------------------------------
+
+  /// Every `@SameAs` copy of the document with its holder, as concrete
+  /// paths (`deriveFields` puts each copy's lists in its holder's order).
+  List<(String copy, String holder)> _sameAsPairs() => [
+    for (final root in model.roots)
+      if (_populated(refl.rootSegment(root)))
+        for (final b in specSameAsBindings(refl, root.type))
+          if (b.holderPath != null)
+            for (final (copies, holders) in [
+              (_expand(b.copyPath), _expand(b.holderPath!)),
+            ])
+              if (copies.length == holders.length)
+                for (var k = 0; k < copies.length; k++) (copies[k], holders[k]),
+  ];
 
   void _checkSameAs(String rootType) {
     for (final b in specSameAsBindings(refl, rootType)) {

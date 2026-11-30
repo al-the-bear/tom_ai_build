@@ -67,6 +67,13 @@ typedef struct {
    * mark exactly in a document under review, left as it was),
    * `derivedLookupMiss` (a lookup without exactly one row). */
   SpecValidationErrors unresolved;
+  /* The list items it renumbered, old path -> new: the document ends with
+   * every list numbered `<list>-1 ... <list>-n` (as its YAML reads back), so
+   * an item that moved up after a removal, or a row it added, has a new path.
+   * `changes` and `unresolved` name the new paths already; a caller holding
+   * paths of its own carries them through this map. Not part of the JSON
+   * form. */
+  SomMap renamed;
 } SpecDeriveResult;
 
 void spec_derive_result_free(SpecDeriveResult *r);
@@ -103,6 +110,11 @@ typedef struct {
  * 2. `@DerivedFrom` values and lists, `@SummaryOf` `repeats`, and every
  *    `@SameAs` copy from its holder;
  * 3. `countOf`, `productOf` and `rankOf`.
+ *
+ * Then each `@SameAs` copy's lists take their holder's order, and the
+ * document's lists are numbered `<list>-1 ... <list>-n`, so the result is the
+ * document its YAML reads back as (SOM §12); the paths it reports are the new
+ * ones, and the result's `renamed` maps the old.
  *
  * With `options->marked` every change is written as inline marks attributed
  * to `options->author` at `options->at`, and values are read as proposed; a

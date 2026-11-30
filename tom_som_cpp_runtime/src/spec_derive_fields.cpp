@@ -9,6 +9,7 @@
 #include "spec_document_set.hpp"
 #include "spec_document_set_internal.hpp"
 #include "spec_links_validator.hpp"
+#include "spec_list_order_internal.hpp"
 #include "spec_reflection.hpp"
 #include "spec_review_annotations.hpp"
 
@@ -109,6 +110,74 @@ class Deriver {
     for (const SpecDerivedNumber& n : specDerivedNumbers(model_, doc, marked)) {
       write(doc, 3, n.path, n.field, n.value);
     }
+  }
+
+  /* Puts each `@SameAs` copy's lists in its holder's order and numbers the
+   * document's lists positionally, when it changed anything or a copy's
+   * order differs; answers the item paths renamed. */
+  std::map<std::string, std::string> renumber(SpecDocument& doc) {
+    std::map<std::string, std::vector<std::string>> orders;
+    auto isItem = [&](const std::string& path) {
+      const std::size_t dash = path.rfind('-');
+      if (dash == std::string::npos || dash == 0) return false;
+      return contains(doc.listItems(path.substr(0, dash)), path);
+    };
+    SpecLinkValidator v(model_, doc, options_.marked);
+    v.run();
+    for (const auto& pair : v.sameAsPairs()) {
+      const std::string& copy = pair.first;
+      const std::string& holder = pair.second;
+      // A copy's list -> its holder's list, matching items by id on the way.
+      auto holderOf = [&](const std::string& copyList) -> std::optional<std::string> {
+        std::string c = copy;
+        std::string h = holder;
+        for (const std::string& seg : splitOn(copyList.substr(copy.size() + 1), '/')) {
+          c += "/" + seg;
+          if (!isItem(c)) {
+            h += "/" + seg;
+            continue;
+          }
+          const std::string id = specItemId(refl_, doc, c);
+          const std::string list = h + "/" + seg.substr(0, seg.rfind('-'));
+          std::optional<std::string> match;
+          for (const std::string& i : doc.listItems(list)) {
+            if (specItemId(refl_, doc, i) == id) {
+              match = i;
+              break;
+            }
+          }
+          if (!match) return std::nullopt;
+          h = *match;
+        }
+        return h;
+      };
+      for (const std::string& list : doc.listPaths()) {
+        if (!startsWith(list, copy + "/")) continue;
+        const std::optional<std::string> theirs = holderOf(list);
+        if (!theirs) continue;
+        std::map<std::string, std::size_t> rank;
+        const std::vector<std::string> holderItems = doc.listItems(*theirs);
+        for (std::size_t i = 0; i < holderItems.size(); i++) {
+          rank[specItemId(refl_, doc, holderItems[i])] = i;
+        }
+        const std::vector<std::string> items = doc.listItems(list);
+        std::vector<std::pair<std::size_t, std::string>> ranked;
+        for (const std::string& item : items) {
+          auto r = rank.find(specItemId(refl_, doc, item));
+          ranked.emplace_back(r == rank.end() ? rank.size() : r->second, item);
+        }
+        std::stable_sort(ranked.begin(), ranked.end(),
+                         [](const std::pair<std::size_t, std::string>& a,
+                            const std::pair<std::size_t, std::string>& b) {
+                           return a.first < b.first;
+                         });
+        std::vector<std::string> order;
+        for (const auto& r : ranked) order.push_back(r.second);
+        if (order != items) orders[list] = std::move(order);
+      }
+    }
+    if (changes.empty() && orders.empty()) return {};
+    return specRenumberLists(model_, doc, orders);
   }
 
  private:
@@ -412,6 +481,20 @@ class Deriver {
   std::unordered_set<std::string> unresolvedKeys_;
 };
 
+/* The result of a run: the lists renumbered, every path it reports carried
+ * through the renames. */
+SpecDeriveResult finish(Deriver& d, SpecDocument& doc) {
+  SpecDeriveResult r;
+  r.renamed = d.renumber(doc);
+  r.changes = std::move(d.changes);
+  r.unresolved = std::move(d.unresolved);
+  if (!r.renamed.empty()) {
+    for (SpecDeriveChange& c : r.changes) c.path = specRenamedPath(r.renamed, c.path);
+    for (SpecValidationError& e : r.unresolved) e.path = specRenamedPath(r.renamed, e.path);
+  }
+  return r;
+}
+
 }  // namespace
 
 SpecDeriveResult deriveFields(const SpecModel& model, SpecDocument& doc,
@@ -419,10 +502,7 @@ SpecDeriveResult deriveFields(const SpecModel& model, SpecDocument& doc,
   if (options.dryRun) return deriveFieldsDryRun(model, doc, options);
   Deriver d(model, options);
   d.run(doc);
-  SpecDeriveResult r;
-  r.changes = std::move(d.changes);
-  r.unresolved = std::move(d.unresolved);
-  return r;
+  return finish(d, doc);
 }
 
 SpecDeriveResult deriveFieldsDryRun(const SpecModel& model, const SpecDocument& doc,
@@ -431,10 +511,8 @@ SpecDeriveResult deriveFieldsDryRun(const SpecModel& model, const SpecDocument& 
   target.loadJson(doc.toJson());
   Deriver d(model, options);
   d.run(target);
-  SpecDeriveResult r;
+  SpecDeriveResult r = finish(d, target);
   r.document = std::move(target);
-  r.changes = std::move(d.changes);
-  r.unresolved = std::move(d.unresolved);
   return r;
 }
 

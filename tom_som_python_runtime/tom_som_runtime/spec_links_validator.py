@@ -1157,6 +1157,24 @@ class SpecLinkValidator:
     # @SameAs
     # -------------------------------------------------------------------------
 
+    def same_as_pairs(self) -> list[tuple[str, str]]:
+        """Every ``@SameAs`` copy of the document with its holder, as concrete
+        paths (``derive_fields`` puts each copy's lists in its holder's
+        order)."""
+        out: list[tuple[str, str]] = []
+        for root in self.model.roots:
+            if not self._populated(self.refl.root_segment(root)):
+                continue
+            for b in spec_same_as_bindings(self.refl, root.type):
+                if b.holder_path is None:
+                    continue
+                copies = self.expand(b.copy_path)
+                holders = self.expand(b.holder_path)
+                if len(copies) != len(holders):
+                    continue
+                out.extend(zip(copies, holders))
+        return out
+
     def _check_same_as(self, root_type: str) -> None:
         for b in spec_same_as_bindings(self.refl, root_type):
             if b.holder_path is None:

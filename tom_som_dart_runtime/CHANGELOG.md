@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- **Backfill and `deriveFields` end with positional lists** (SOM §12): both
+  remove and add list items, and in memory an item keeps the path it was
+  created at, so their result held gaps (`…-LST-7` after `-4`), fresh paths
+  (`…-LST-12` in a list of three) and a `seq` above the item count — content
+  its YAML holds, numbered differently, so a write's check
+  (`decode(encode(doc)) == doc`) refused it; any backfill write of Tom UAM's
+  Blueprint was refused (04_sau16). Both now end with every list numbered
+  `<list>-1 … <list>-n`, `seq` = n, values, nested lists and stored ids
+  travelling along (`spec_list_order.dart`, not exported; backfill's own
+  reorder is folded into it); the paths they report are the new ones, and
+  `SpecDeriveResult.renamed` maps old item paths to new. A `@SameAs` copy's
+  lists take their holder's order (they were rewritten in id order).
+  `backfill_cases.json` holds a real-model case of the shape (Tom UAM's
+  acceptance-criteria copy, a Blueprint-only requirement in mid-list) with the
+  intents `positional` (the Blueprint's YAML reads back as itself) and
+  `copyInHolderOrder`; the backfill and derive expectations moved with it.
+
 - **The link checks join `validateDocument`** (SOM §9): `validateDocument` runs
   `validateLinks` as its phases 9 (derivations) and 10 (summaries, extracted
   links, inverse ends, `@SameAs` copies) after phase 8, the two reported

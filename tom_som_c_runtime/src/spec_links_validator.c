@@ -2278,6 +2278,34 @@ static int compare_subtrees(SpecLinkValidator *v, const char *copy_path,
   return differs;
 }
 
+void spec_link_validator_same_as_pairs(SpecLinkValidator *v, SomStrList *copies,
+                                       SomStrList *holders) {
+  som_strlist_init(copies);
+  som_strlist_init(holders);
+  for (size_t r = 0; r < v->model->roots_len; r++) {
+    const SpecRoot *root = &v->model->roots[r];
+    if (!populated(v, spec_reflection_root_segment(root))) continue;
+    SpecSameAsBindingList bindings;
+    spec_same_as_bindings(&v->refl, root->type, &bindings);
+    for (size_t i = 0; i < bindings.len; i++) {
+      const SpecSameAsBinding *b = &bindings.items[i];
+      if (b->holder_path == NULL) continue;
+      SomStrList c, h;
+      expand(v, b->copy_path, &c);
+      expand(v, b->holder_path, &h);
+      if (c.len == h.len) {
+        for (size_t k = 0; k < c.len; k++) {
+          som_strlist_push_copy(copies, c.items[k]);
+          som_strlist_push_copy(holders, h.items[k]);
+        }
+      }
+      som_strlist_free(&c);
+      som_strlist_free(&h);
+    }
+    spec_same_as_binding_list_free(&bindings);
+  }
+}
+
 static void check_same_as(SpecLinkValidator *v, const char *root_type) {
   SpecSameAsBindingList bindings;
   spec_same_as_bindings(&v->refl, root_type, &bindings);

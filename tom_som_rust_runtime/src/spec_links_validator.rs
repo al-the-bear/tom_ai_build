@@ -1714,6 +1714,30 @@ impl<'a> SpecLinkValidator<'a> {
 
     // --- @SameAs -------------------------------------------------------------------
 
+    /// Every `@SameAs` copy of the document with its holder, as concrete
+    /// paths (`derive_fields` puts each copy's lists in its holder's order).
+    pub fn same_as_pairs(&self) -> Vec<(String, String)> {
+        let refl = self.refl();
+        let mut out = Vec::new();
+        for root in &self.model.roots {
+            if !self.populated(&refl.root_segment(root)) {
+                continue;
+            }
+            for b in spec_same_as_bindings(&refl, &root.type_) {
+                if b.holder_path.is_empty() {
+                    continue;
+                }
+                let copies = self.expand(&b.copy_path);
+                let holders = self.expand(&b.holder_path);
+                if copies.len() != holders.len() {
+                    continue;
+                }
+                out.extend(copies.into_iter().zip(holders));
+            }
+        }
+        out
+    }
+
     fn check_same_as(&mut self, root_type: &str) {
         for b in spec_same_as_bindings(&self.refl(), root_type) {
             if b.holder_path.is_empty() {

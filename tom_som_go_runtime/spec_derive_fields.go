@@ -61,6 +61,13 @@ type SpecDeriveResult struct {
 	// change it cannot mark exactly in a document under review, left as it
 	// was), `derivedLookupMiss` (a lookup without exactly one row).
 	Unresolved []SpecValidationError
+	// Renamed are the list items it renumbered, old path → new: the document
+	// ends with every list numbered `<list>-1 … <list>-n` (as its YAML reads
+	// back), so an item that moved up after a removal, or a row it added, has
+	// a new path. Changes and Unresolved name the new paths already; a caller
+	// holding paths of its own carries them through this map. Not part of the
+	// JSON form.
+	Renamed map[string]string
 }
 
 // ToJSON is the canonical JSON form (the document as its stores).
@@ -101,6 +108,11 @@ type SpecDeriveOptions struct {
 //     `@SameAs` copy from its holder;
 //  3. `countOf`, `productOf` and `rankOf`.
 //
+// Then each `@SameAs` copy's lists take their holder's order, and the
+// document's lists are numbered `<list>-1 … <list>-n`, so the result is the
+// document its YAML reads back as (SOM §12); the paths it reports are the new
+// ones, and SpecDeriveResult.Renamed maps the old.
+//
 // With options.Marked (a document under review) every change is written as
 // inline marks attributed to options.Author at options.At, and values are read
 // as proposed (pending marks accepted); without it values are written plain.
@@ -130,7 +142,21 @@ func DeriveFields(model *SpecModel, doc *SpecDocument, options SpecDeriveOptions
 	}
 	d.api = NewSpecReviewAnnotationsWithClock(target, "", clock)
 	d.run()
-	return &SpecDeriveResult{Document: target, Changes: d.changes, Unresolved: d.unresolved}
+	renamed := d.renumber()
+	changes, unresolved := d.changes, d.unresolved
+	if len(renamed) > 0 {
+		changes = make([]SpecDeriveChange, len(d.changes))
+		for i, c := range d.changes {
+			c.Path = specRenamedPath(renamed, c.Path)
+			changes[i] = c
+		}
+		unresolved = make([]SpecValidationError, len(d.unresolved))
+		for i, e := range d.unresolved {
+			e.Path = specRenamedPath(renamed, e.Path)
+			unresolved[i] = e
+		}
+	}
+	return &SpecDeriveResult{Document: target, Changes: changes, Unresolved: unresolved, Renamed: renamed}
 }
 
 type specDeriver struct {
@@ -200,6 +226,79 @@ func (d *specDeriver) run() {
 	for _, n := range SpecDerivedNumbers(d.model, d.doc, d.marked) {
 		d.write(3, n.Path, n.Field, n.Value)
 	}
+}
+
+// renumber puts each `@SameAs` copy's lists in its holder's order and numbers
+// the document's lists positionally, when it changed anything or a copy's
+// order differs; it answers the item paths renamed.
+func (d *specDeriver) renumber() map[string]string {
+	doc := d.doc
+	refl := NewSpecReflection(d.model)
+	orders := map[string][]string{}
+	isItem := func(path string) bool {
+		dash := strings.LastIndex(path, "-")
+		return dash > 0 && indexOf(doc.ListItems(path[:dash]), path) >= 0
+	}
+	for _, pair := range d.check().sameAsPairs() {
+		cp, holder := pair[0], pair[1]
+		// A copy's list → its holder's list, matching items by id on the way.
+		holderOf := func(copyList string) (string, bool) {
+			c, h := cp, holder
+			for _, seg := range strings.Split(copyList[len(cp)+1:], "/") {
+				c = c + "/" + seg
+				if !isItem(c) {
+					h = h + "/" + seg
+					continue
+				}
+				id := specItemID(refl, doc, c)
+				lst := h + "/" + seg[:strings.LastIndex(seg, "-")]
+				match := ""
+				for _, i := range doc.ListItems(lst) {
+					if specItemID(refl, doc, i) == id {
+						match = i
+						break
+					}
+				}
+				if match == "" {
+					return "", false
+				}
+				h = match
+			}
+			return h, true
+		}
+		for _, lst := range doc.ListPaths() {
+			if !strings.HasPrefix(lst, cp+"/") {
+				continue
+			}
+			theirs, ok := holderOf(lst)
+			if !ok {
+				continue
+			}
+			rank := map[string]int{}
+			for i, item := range doc.ListItems(theirs) {
+				rank[specItemID(refl, doc, item)] = i
+			}
+			items := doc.ListItems(lst)
+			rankOf := func(item string) int {
+				if r, ok := rank[specItemID(refl, doc, item)]; ok {
+					return r
+				}
+				return len(rank)
+			}
+			order := append([]string{}, items...)
+			sort.SliceStable(order, func(a, b int) bool { return rankOf(order[a]) < rankOf(order[b]) })
+			for i, x := range order {
+				if x != items[i] {
+					orders[lst] = order
+					break
+				}
+			}
+		}
+	}
+	if len(d.changes) == 0 && len(orders) == 0 {
+		return map[string]string{}
+	}
+	return specRenumberLists(d.model, doc, orders)
 }
 
 func (d *specDeriver) addUnresolved(e SpecValidationError) {

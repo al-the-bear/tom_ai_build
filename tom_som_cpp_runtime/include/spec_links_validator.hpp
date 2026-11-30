@@ -24,6 +24,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "spec_document.hpp"
@@ -227,6 +228,10 @@ class SpecLinkValidator {
   std::map<std::string, SpecSubtreeValue> subtree(const std::string& root);
   /* Whether anything beneath `path` holds a value (marks included). */
   bool holdsValue(const std::string& path);
+  /* Every `@SameAs` copy of the document with its holder, as concrete paths
+   * (copy, holder) (deriveFields puts each copy's lists in its holder's
+   * order). */
+  std::vector<std::pair<std::string, std::string>> sameAsPairs() const;
 
  private:
   struct Instance;

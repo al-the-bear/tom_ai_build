@@ -8,7 +8,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 
 /**
  * {@code backfill}: the accepted end state of the Phase 3 documents, carried
@@ -136,8 +135,12 @@ public final class SpecBackfill {
       String date =
           options.date == null || options.date.isEmpty() ? LocalDate.now().toString() : options.date;
       w.revisionEntry(author, date);
-      for (SpecDeriveChange d :
-          SpecDeriveFields.deriveFields(set.model, target, SpecDeriveOptions.plain()).changes) {
+      SpecDeriveResult derived =
+          SpecDeriveFields.deriveFields(set.model, target, SpecDeriveOptions.plain());
+      // deriveFields ends with the lists numbered positionally: the changes made
+      // before it name the paths the document holds now.
+      w.renameChanges(derived.renamed);
+      for (SpecDeriveChange d : derived.changes) {
         w.changes.add(
             new SpecBackfillChange("", SpecBackfillChange.DERIVED, d.path, d.field, d.oldValue, d.newValue));
       }
@@ -239,7 +242,7 @@ public final class SpecBackfill {
     }
 
     String idOf(String item) {
-      return SpecSetCheck.effectiveItemId(set.refl, doc, item);
+      return SpecListOrder.itemId(set.refl, doc, item);
     }
 
     void apply(List<SpecSetFound> found) {
@@ -434,133 +437,24 @@ public final class SpecBackfill {
         }
         orders.put(lst, orderNow);
       }
-      reorder(listOrder, orders);
-      // Each added element is reported at the place it took.
-      for (int i = 0; i < changes.size(); i++) {
-        SpecBackfillChange ch = changes.get(i);
-        if (!ch.kind.equals(SpecBackfillChange.ELEMENT_ADDED)) {
-          continue;
-        }
-        String nowPath = null;
-        for (String x : doc.listItems(listOf(ch.path))) {
-          if (idOf(x).equals(ch.newValue)) {
-            nowPath = x;
-            break;
-          }
-        }
-        if (nowPath == null || nowPath.equals(ch.path)) {
-          continue;
-        }
-        changes.set(
-            i, new SpecBackfillChange(ch.pair, ch.kind, nowPath, null, ch.oldValue, ch.newValue));
-      }
+      // The lists numbered positionally; each change is reported at the place
+      // it took.
+      renameChanges(SpecListOrder.renumberLists(set.model, doc, orders));
     }
 
-    /**
-     * Puts the items of each list in {@code orders} in the order given, in one
-     * pass over the document's stores: the lists renumbered
-     * {@code <list>-1 … <list>-n}, every value beneath an item travelling with
-     * it, an anonymous item whose positional id would change keeping its old id
-     * (as {@code moveListItem} does). Inner lists go first, so an outer rename
-     * carries their new paths.
-     */
-    @SuppressWarnings("unchecked")
-    void reorder(List<String> listOrder, Map<String, List<String>> orders) {
-      if (listOrder.isEmpty()) {
+    /** {@code changes} carried through {@code renamed} (old item path → new). */
+    void renameChanges(Map<String, String> renamed) {
+      if (renamed.isEmpty()) {
         return;
       }
-      List<String> lists = new ArrayList<>(listOrder);
-      lists.sort((a, b) -> Integer.compare(b.split("/", -1).length, a.split("/", -1).length));
-      Map<String, String> idsNow = new HashMap<>();
-      for (String lst : lists) {
-        for (String i : doc.listItems(lst)) {
-          idsNow.put(i, idOf(i));
-        }
-      }
-      Map<String, Object> j = doc.toJson();
-      for (String lst : lists) {
-        List<String> order = orders.get(lst);
-        Map<String, String> m = new LinkedHashMap<>();
-        for (int i = 0; i < order.size(); i++) {
-          String to = lst + "-" + (i + 1);
-          if (!order.get(i).equals(to)) {
-            m.put(order.get(i), to);
-          }
-        }
-        if (m.isEmpty()) {
+      for (int i = 0; i < changes.size(); i++) {
+        SpecBackfillChange c = changes.get(i);
+        String path = SpecListOrder.renamedPath(renamed, c.path);
+        if (path.equals(c.path)) {
           continue;
         }
-        Map<String, Object> lists0 = (Map<String, Object>) j.get("lists");
-        Map<String, Object> listJson = (Map<String, Object>) lists0.get(lst);
-        Map<String, Object> storedIds = new LinkedHashMap<>();
-        Object rawIds = listJson == null ? null : listJson.get("ids");
-        if (rawIds instanceof Map) {
-          storedIds.putAll((Map<String, Object>) rawIds);
-        }
-        List<String> original = doc.listItems(lst);
-        for (int i = 0; i < order.size(); i++) {
-          String it = order.get(i);
-          if (original.indexOf(it) != i && !storedIds.containsKey(it) && idsNow.containsKey(it)) {
-            storedIds.put(it, idsNow.get(it));
-          }
-        }
-        for (String store : List.of("content", "headlines", "codeSpecs", "units", "forms")) {
-          Object raw = j.get(store);
-          if (raw instanceof Map) {
-            Map<String, Object> renamed = new TreeMap<>();
-            for (Map.Entry<String, Object> e : ((Map<String, Object>) raw).entrySet()) {
-              renamed.put(rename(e.getKey(), m), e.getValue());
-            }
-            j.put(store, renamed);
-          }
-        }
-        Map<String, Object> newLists = new TreeMap<>();
-        for (Map.Entry<String, Object> e : lists0.entrySet()) {
-          Map<String, Object> value = (Map<String, Object>) e.getValue();
-          Map<String, Object> spec = new LinkedHashMap<>();
-          spec.put("seq", value.get("seq"));
-          List<Object> items = new ArrayList<>();
-          Map<String, Object> idMap = new TreeMap<>();
-          if (e.getKey().equals(lst)) {
-            for (String i : order) {
-              items.add(rename(i, m));
-              Object id = storedIds.get(i);
-              if (id != null) {
-                idMap.put(rename(i, m), id);
-              }
-            }
-          } else {
-            for (Object i : (List<Object>) value.get("items")) {
-              items.add(rename((String) i, m));
-            }
-            Object vIds = value.get("ids");
-            if (vIds instanceof Map) {
-              for (Map.Entry<String, Object> ie : ((Map<String, Object>) vIds).entrySet()) {
-                idMap.put(rename(ie.getKey(), m), ie.getValue());
-              }
-            }
-          }
-          spec.put("items", items);
-          if (!idMap.isEmpty()) {
-            spec.put("ids", idMap);
-          }
-          newLists.put(rename(e.getKey(), m), spec);
-        }
-        j.put("lists", newLists);
+        changes.set(i, new SpecBackfillChange(c.pair, c.kind, path, c.field, c.oldValue, c.newValue));
       }
-      doc.loadJson(j);
-    }
-
-    private static String rename(String key, Map<String, String> m) {
-      for (Map.Entry<String, String> e : m.entrySet()) {
-        if (key.equals(e.getKey())) {
-          return e.getValue();
-        }
-        if (key.startsWith(e.getKey() + "/")) {
-          return e.getValue() + key.substring(e.getKey().length());
-        }
-      }
-      return key;
     }
 
     /** Adds one entry to the Blueprint's revision history naming the pairs. */

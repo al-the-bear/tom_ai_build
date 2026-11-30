@@ -156,6 +156,12 @@ char *spec_link_validator_value(SpecLinkValidator *v,
 /* The value of `place` resolved under the concrete `anchor`. Owned. */
 char *spec_link_validator_place_value(SpecLinkValidator *v, const char *place,
                                       const char *anchor);
+/* Every `@SameAs` copy of the document with its holder, as concrete paths
+ * (`spec_derive_fields` puts each copy's lists in its holder's order): the
+ * copy in `copies`, its holder at the same index in `holders` (both
+ * initialised by the callee). */
+void spec_link_validator_same_as_pairs(SpecLinkValidator *v, SomStrList *copies,
+                                       SomStrList *holders);
 /* Whether anything beneath `path` holds a value (marks included). */
 int spec_link_validator_holds_value(SpecLinkValidator *v, const char *path);
 /* Every value beneath the subtree root `root`, keyed by its path below the

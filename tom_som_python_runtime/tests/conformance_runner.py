@@ -3423,7 +3423,60 @@ def _backfill_intent_holds(token: str, c: dict):
         return _deep_equal(e["given"], c["documents"])
     if token == "cleanAfter":
         return e["reportAfter"]["clean"] is True
+    if token == "positional":
+        return _blueprint_positional(e)
+    if token == "copyInHolderOrder":
+        return _copy_in_holder_order(e)
     return None
+
+
+_UAM_HOLDER = (
+    "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/"
+    "acceptanceCriteria/DACEN-ITEM-LST"
+)
+_UAM_COPY = (
+    "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/"
+    "detailedCriteria/DACEN-ITEM-LST"
+)
+
+
+def _given_blueprint(e: dict) -> dict:
+    return next(g for g in e["given"] if ".sbp." in str(g[0]))[1]
+
+
+def _blueprint_positional(e: dict) -> bool:
+    """The Blueprint after a backfill case (the Dart test's
+    ``_blueprintPositional``): every list numbered ``<list>-1 … <list>-n``
+    with its counter at n, and its YAML reading back as itself."""
+    bp = _given_blueprint(e)
+    for lst, spec in (bp.get("lists") or {}).items():
+        items = spec["items"]
+        if spec.get("seq") != len(items):
+            return False
+        for i, it in enumerate(items):
+            if it != f"{lst}-{i + 1}":
+                return False
+    doc = SpecDocument()
+    doc.load_json(bp)
+    tree = build_som_meta_tree(_som_model(), "D00SolutionBlueprint")
+    again = yaml_decode(yaml_encode(doc, tree, model_version="1.0"), tree).document
+    return json.dumps(again.to_json()) == json.dumps(doc.to_json())
+
+
+def _copy_in_holder_order(e: dict) -> bool:
+    """The acceptance criteria's copy holds its holder's ids, in its order
+    (the Dart test's ``_copyInHolderOrder``)."""
+    lists = _given_blueprint(e).get("lists") or {}
+
+    def ids(lst: str) -> list[str]:
+        spec = lists.get(lst)
+        if spec is None:
+            return []
+        stored = spec.get("ids") or {}
+        return [str(stored.get(i)) for i in spec["items"]]
+
+    holder = ids(_UAM_HOLDER)
+    return len(holder) > 0 and ids(_UAM_COPY) == holder
 
 
 def test_prefill_backfill() -> None:

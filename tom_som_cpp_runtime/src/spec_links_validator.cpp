@@ -1346,6 +1346,23 @@ const FormFieldSpec* SpecLinkValidator::refSpecFromModel(const SpecField& list,
 
 /* ---- @SameAs ------------------------------------------------------------- */
 
+std::vector<std::pair<std::string, std::string>> SpecLinkValidator::sameAsPairs() const {
+  std::vector<std::pair<std::string, std::string>> out;
+  for (const SpecRoot& root : model_->roots) {
+    if (!populated(SpecReflection::rootSegment(root))) continue;
+    for (const SpecSameAsBinding& b : specSameAsBindings(refl_, root.type)) {
+      if (b.holderPath.empty()) continue;
+      const std::vector<std::string> copies = expand(b.copyPath);
+      const std::vector<std::string> holders = expand(b.holderPath);
+      if (copies.size() != holders.size()) continue;
+      for (std::size_t k = 0; k < copies.size(); k++) {
+        out.emplace_back(copies[k], holders[k]);
+      }
+    }
+  }
+  return out;
+}
+
 void SpecLinkValidator::checkSameAs(const std::string& rootType) {
   for (const SpecSameAsBinding& b : specSameAsBindings(refl_, rootType)) {
     if (b.holderPath.empty()) continue;

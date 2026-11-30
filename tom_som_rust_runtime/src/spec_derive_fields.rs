@@ -10,7 +10,7 @@
 //! write that reads it back ([`SpecLinkValidator::rebind`]), carrying the
 //! caches the run collected, so it reads what they read.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::json::Json;
 use crate::spec_document::SpecDocument;
@@ -20,7 +20,9 @@ use crate::spec_links_validator::{
     SPEC_LINK_FIX_APPEND, SPEC_LINK_FIX_COPY, SPEC_LINK_FIX_LIST, SPEC_LINK_FIX_REMOVE_ROW,
     SPEC_LINK_FIX_SET,
 };
+use crate::spec_list_order::{spec_item_id, spec_renamed_path, spec_renumber_lists};
 use crate::spec_model::SpecModel;
+use crate::spec_reflection::SpecReflection;
 use crate::spec_review_annotations::{
     apply_inline_marks_text, mark_change_text, SpecReviewAnnotations, K_SPEC_HEADLINE_FIELD,
 };
@@ -111,6 +113,13 @@ pub struct SpecDeriveResult {
     /// cannot mark exactly in a document under review, left as it was),
     /// `derivedLookupMiss` (a lookup without exactly one row).
     pub unresolved: Vec<SpecValidationError>,
+    /// The list items it renumbered, old path → new: the document ends with
+    /// every list numbered `<list>-1 … <list>-n` (as its YAML reads back), so
+    /// an item that moved up after a removal, or a row it added, has a new
+    /// path. `changes` and `unresolved` name the new paths already; a caller
+    /// holding paths of its own carries them through this map. Not part of
+    /// the JSON form.
+    pub renamed: HashMap<String, String>,
 }
 
 impl SpecDeriveResult {
@@ -159,6 +168,11 @@ pub struct SpecDeriveOptions {
 ///    `@SameAs` copy from its holder;
 /// 3. `countOf`, `productOf` and `rankOf`.
 ///
+/// Then each `@SameAs` copy's lists take their holder's order, and the
+/// document's lists are numbered `<list>-1 … <list>-n`, so the result is the
+/// document its YAML reads back as (SOM §12); the paths it reports are the
+/// new ones, and [`SpecDeriveResult::renamed`] maps the old.
+///
 /// With `options.marked` (a document under review) every change is written as
 /// inline marks attributed to `options.author` at `options.at`, and values are
 /// read as proposed (pending marks accepted); without it values are written
@@ -176,11 +190,7 @@ pub fn derive_fields(
     }
     let mut d = Deriver::new(model, options);
     d.run(doc);
-    SpecDeriveResult {
-        document: None,
-        changes: d.changes,
-        unresolved: d.unresolved,
-    }
+    d.result(doc)
 }
 
 /// [`derive_fields`] on a copy of `doc`, whatever `options.dry_run` says: the
@@ -194,11 +204,9 @@ pub fn derive_fields_dry_run(
     target.load_json(&doc.to_json());
     let mut d = Deriver::new(model, options);
     d.run(&mut target);
-    SpecDeriveResult {
-        document: Some(target),
-        changes: d.changes,
-        unresolved: d.unresolved,
-    }
+    let mut result = d.result(&mut target);
+    result.document = Some(target);
+    result
 }
 
 struct Deriver<'m> {
@@ -280,6 +288,101 @@ impl<'m> Deriver<'m> {
         // Step 3: counts, products, ranks.
         for n in spec_derived_numbers(self.model, doc, self.marked) {
             self.write(doc, 3, &n.path, &n.field, &n.value);
+        }
+    }
+
+    /// Puts each `@SameAs` copy's lists in its holder's order and numbers the
+    /// document's lists positionally, when it changed anything or a copy's
+    /// order differs; answers the item paths renamed.
+    fn renumber(&self, doc: &mut SpecDocument) -> HashMap<String, String> {
+        let refl = SpecReflection::new(self.model);
+        let mut orders: HashMap<String, Vec<String>> = HashMap::new();
+        {
+            let doc: &SpecDocument = doc;
+            let is_item = |path: &str| match path.rfind('-') {
+                Some(dash) if dash > 0 => doc.list_items(&path[..dash]).iter().any(|i| i == path),
+                _ => false,
+            };
+            let pairs = SpecLinkValidator::new(self.model, doc, self.marked).same_as_pairs();
+            for (copy, holder) in &pairs {
+                // A copy's list → its holder's list, matching items by id on
+                // the way.
+                let holder_of = |copy_list: &str| -> Option<String> {
+                    let mut c = copy.clone();
+                    let mut h = holder.clone();
+                    for seg in copy_list[copy.len() + 1..].split('/') {
+                        c = format!("{}/{}", c, seg);
+                        if !is_item(&c) {
+                            h = format!("{}/{}", h, seg);
+                            continue;
+                        }
+                        let id = spec_item_id(&refl, doc, &c);
+                        let list = format!("{}/{}", h, &seg[..seg.rfind('-').unwrap_or(seg.len())]);
+                        h = doc
+                            .list_items(&list)
+                            .into_iter()
+                            .find(|i| spec_item_id(&refl, doc, i) == id)?;
+                    }
+                    Some(h)
+                };
+                let prefix = format!("{}/", copy);
+                for list in doc.list_paths() {
+                    if !list.starts_with(&prefix) {
+                        continue;
+                    }
+                    let theirs = match holder_of(&list) {
+                        Some(t) => t,
+                        None => continue,
+                    };
+                    let mut rank: HashMap<String, usize> = HashMap::new();
+                    for (i, item) in doc.list_items(&theirs).iter().enumerate() {
+                        rank.insert(spec_item_id(&refl, doc, item), i);
+                    }
+                    let items = doc.list_items(&list);
+                    let mut keyed: Vec<(usize, usize, String)> = items
+                        .iter()
+                        .enumerate()
+                        .map(|(i, item)| {
+                            let r = rank
+                                .get(&spec_item_id(&refl, doc, item))
+                                .copied()
+                                .unwrap_or(rank.len());
+                            (r, i, item.clone())
+                        })
+                        .collect();
+                    keyed.sort();
+                    let order: Vec<String> = keyed.into_iter().map(|(_, _, item)| item).collect();
+                    if order != items {
+                        orders.insert(list, order);
+                    }
+                }
+            }
+        }
+        if self.changes.is_empty() && orders.is_empty() {
+            return HashMap::new();
+        }
+        spec_renumber_lists(self.model, doc, &orders)
+    }
+
+    /// The result after [`renumber`](Self::renumber), every path it reports
+    /// carried through the renames (`document` left `None`).
+    fn result(self, doc: &mut SpecDocument) -> SpecDeriveResult {
+        let renamed = self.renumber(doc);
+        let mut changes = self.changes;
+        let mut unresolved = self.unresolved;
+        if !renamed.is_empty() {
+            for c in &mut changes {
+                c.path = spec_renamed_path(&renamed, &c.path);
+            }
+            for e in &mut unresolved {
+                e.path = spec_renamed_path(&renamed, &e.path);
+            }
+        }
+        SpecDeriveResult {
+            document: None,
+            changes,
+            unresolved,
+            renamed,
         }
     }
 

@@ -10,6 +10,7 @@
 
 #include "spec_derive_fields.h"
 #include "spec_document_set_internal.h"
+#include "spec_list_order_internal.h"
 #include "spec_review_annotations.h"
 
 /* ---- small helpers ----------------------------------------------------------- */
@@ -297,7 +298,7 @@ static void write_value(Backfiller *w, const char *pair, const char *path,
 }
 
 static char *id_of(Backfiller *w, const char *item) {
-  return spec_set_effective_item_id(&w->refl, w->doc, item);
+  return spec_list_item_id(&w->refl, w->doc, item);
 }
 
 /* The best mapping of `d_path` among `from` -> `to` (the longest `from` it is,
@@ -318,187 +319,15 @@ static long best_mapping(const SomStrList *from, const char *d_path,
   return best;
 }
 
-/* `key` renamed by the first mapping it is or lies beneath. Owned. */
-static char *rename_key(const char *key, const SomStrList *from,
-                        const SomStrList *to) {
-  for (size_t i = 0; i < from->len; i++) {
-    const char *f = from->items[i];
-    size_t n = strlen(f);
-    if (strcmp(key, f) == 0) return som_strdup(to->items[i]);
-    if (strncmp(key, f, n) == 0 && key[n] == '/') return scat(to->items[i], key + n, NULL);
+/* The recorded changes carried through `renamed` (old item path -> new). */
+static void rename_changes(Backfiller *w, const SomMap *renamed) {
+  if (renamed->len == 0) return;
+  for (size_t i = 0; i < w->out->changes_len; i++) {
+    SpecBackfillChange *c = &w->out->changes[i];
+    char *path = spec_list_renamed_path(renamed, c->path);
+    free(c->path);
+    c->path = path;
   }
-  return som_strdup(key);
-}
-
-static void rename_store(SomMap *store, const SomStrList *from,
-                         const SomStrList *to) {
-  SomMap next;
-  som_map_init(&next);
-  for (size_t i = 0; i < store->len; i++) {
-    char *k = rename_key(store->entries[i].key, from, to);
-    som_map_set(&next, k, store->entries[i].val);
-    free(k);
-  }
-  som_map_free(store);
-  *store = next;
-}
-
-/* Puts the items of each list in `orders` in the order given, in one pass over
- * the document's stores: the lists renumbered `<list>-1 ... <list>-n`, every
- * value beneath an item travelling with it, an anonymous item whose positional
- * id would change keeping its old id. Inner lists go first, so an outer rename
- * carries their new paths. `orders[i]` is the order of `list_order[i]`. */
-static void reorder(Backfiller *w, const SomStrList *list_order,
-                    const SomStrList *orders) {
-  if (list_order->len == 0) return;
-  size_t n = list_order->len;
-  size_t *idx = (size_t *)malloc(n * sizeof(size_t));
-  for (size_t i = 0; i < n; i++) idx[i] = i;
-  /* Stable sort by descending segment count. */
-  for (size_t i = 1; i < n; i++) {
-    size_t cur = idx[i];
-    size_t segs = 1;
-    for (const char *p = list_order->items[cur]; *p; p++) segs += *p == '/';
-    size_t j = i;
-    while (j > 0) {
-      size_t prev_segs = 1;
-      for (const char *p = list_order->items[idx[j - 1]]; *p; p++) prev_segs += *p == '/';
-      if (prev_segs >= segs) break;
-      idx[j] = idx[j - 1];
-      j--;
-    }
-    idx[j] = cur;
-  }
-  SomMap ids;
-  som_map_init(&ids);
-  for (size_t i = 0; i < n; i++) {
-    const SomStrList *items = spec_document_list_items(w->doc, list_order->items[idx[i]]);
-    for (size_t k = 0; items != NULL && k < items->len; k++) {
-      char *id = id_of(w, items->items[k]);
-      som_map_set(&ids, items->items[k], id);
-      free(id);
-    }
-  }
-  DocumentJson j;
-  spec_document_to_json(w->doc, &j);
-  SpecDocument original;
-  spec_document_copy(&original, w->doc);
-  for (size_t li = 0; li < n; li++) {
-    const char *lst = list_order->items[idx[li]];
-    const SomStrList *order = &orders[idx[li]];
-    SomStrList from, to;
-    som_strlist_init(&from);
-    som_strlist_init(&to);
-    for (size_t i = 0; i < order->len; i++) {
-      char num[32];
-      snprintf(num, sizeof(num), "%zu", i + 1);
-      char *target = scat(lst, "-", num, NULL);
-      if (strcmp(order->items[i], target) != 0) {
-        som_strlist_push_copy(&from, order->items[i]);
-        som_strlist_push(&to, target);
-      } else {
-        free(target);
-      }
-    }
-    if (from.len == 0) {
-      som_strlist_free(&from);
-      som_strlist_free(&to);
-      continue;
-    }
-    SomMap stored_ids;
-    som_map_init(&stored_ids);
-    for (size_t i = 0; i < j.lists_len; i++) {
-      if (strcmp(j.lists[i].key, lst) == 0) {
-        for (size_t k = 0; k < j.lists[i].ids.len; k++) {
-          som_map_set(&stored_ids, j.lists[i].ids.entries[k].key,
-                      j.lists[i].ids.entries[k].val);
-        }
-      }
-    }
-    const SomStrList *orig = spec_document_list_items(&original, lst);
-    for (size_t i = 0; i < order->len; i++) {
-      const char *it = order->items[i];
-      long pos = -1;
-      for (size_t k = 0; orig != NULL && k < orig->len; k++) {
-        if (strcmp(orig->items[k], it) == 0) {
-          pos = (long)k;
-          break;
-        }
-      }
-      if (pos != (long)i && som_map_get(&stored_ids, it) == NULL) {
-        const char *id = som_map_get(&ids, it);
-        if (id != NULL) som_map_set(&stored_ids, it, id);
-      }
-    }
-    rename_store(&j.content, &from, &to);
-    rename_store(&j.headlines, &from, &to);
-    rename_store(&j.code_specs, &from, &to);
-    rename_store(&j.units, &from, &to);
-    DocumentJson next;
-    document_json_init(&next);
-    for (size_t i = 0; i < j.forms_len; i++) {
-      char *k = rename_key(j.forms[i].key, &from, &to);
-      SomMap *fields = document_json_form_fields(&next, k);
-      som_map_clear(fields);
-      for (size_t f = 0; f < j.forms[i].fields.len; f++) {
-        som_map_set(fields, j.forms[i].fields.entries[f].key,
-                    j.forms[i].fields.entries[f].val);
-      }
-      free(k);
-    }
-    for (size_t i = 0; i < j.lists_len; i++) {
-      const DocListEntry *value = &j.lists[i];
-      char *k = rename_key(value->key, &from, &to);
-      DocListEntry *e = document_json_list_entry(&next, k);
-      free(k);
-      som_strlist_free(&e->items);
-      som_strlist_init(&e->items);
-      som_map_clear(&e->ids);
-      e->seq = value->seq;
-      if (strcmp(value->key, lst) == 0) {
-        for (size_t o = 0; o < order->len; o++) {
-          char *rk = rename_key(order->items[o], &from, &to);
-          const char *id = som_map_get(&stored_ids, order->items[o]);
-          if (id != NULL) som_map_set(&e->ids, rk, id);
-          som_strlist_push(&e->items, rk);
-        }
-      } else {
-        for (size_t o = 0; o < value->items.len; o++) {
-          som_strlist_push(&e->items, rename_key(value->items.items[o], &from, &to));
-        }
-        for (size_t o = 0; o < value->ids.len; o++) {
-          char *rk = rename_key(value->ids.entries[o].key, &from, &to);
-          som_map_set(&e->ids, rk, value->ids.entries[o].val);
-          free(rk);
-        }
-      }
-    }
-    /* The renamed forms and lists replace the old ones. */
-    SomMap content = j.content, headlines = j.headlines, code_specs = j.code_specs,
-           units = j.units;
-    som_map_init(&j.content);
-    som_map_init(&j.headlines);
-    som_map_init(&j.code_specs);
-    som_map_init(&j.units);
-    document_json_free(&j);
-    j = next;
-    som_map_free(&j.content);
-    som_map_free(&j.headlines);
-    som_map_free(&j.code_specs);
-    som_map_free(&j.units);
-    j.content = content;
-    j.headlines = headlines;
-    j.code_specs = code_specs;
-    j.units = units;
-    som_map_free(&stored_ids);
-    som_strlist_free(&from);
-    som_strlist_free(&to);
-  }
-  spec_document_load_json(w->doc, &j);
-  document_json_free(&j);
-  spec_document_free(&original);
-  som_map_free(&ids);
-  free(idx);
 }
 
 /* The ids to add to and drop from one reference field. */
@@ -822,7 +651,12 @@ static void apply(Backfiller *w, SpecSetFound *const *found, size_t n) {
     som_strlist_free(&item_ids);
     som_map_free(&new_ids);
   }
-  reorder(w, &list_order, orders);
+  /* The lists numbered positionally; each change is reported at the place it
+   * took. */
+  SomMap renamed;
+  spec_list_renumber(w->set->model, w->doc, &list_order, orders, &renamed);
+  rename_changes(w, &renamed);
+  som_map_free(&renamed);
   for (size_t l = 0; l < list_order.len; l++) som_strlist_free(&orders[l]);
   free(orders);
   som_strlist_free(&list_order);
@@ -832,26 +666,6 @@ static void apply(Backfiller *w, SpecSetFound *const *found, size_t n) {
     som_strlist_free(&additions[a].order);
   }
   free(additions);
-  /* Each added element is reported at the place it took. */
-  for (size_t i = 0; i < w->out->changes_len; i++) {
-    SpecBackfillChange *ch = &w->out->changes[i];
-    if (ch->kind != SPEC_BACKFILL_CHANGE_ELEMENT_ADDED) continue;
-    char *lst = list_of_item(ch->path);
-    const SomStrList *items = spec_document_list_items(w->doc, lst);
-    for (size_t k = 0; items != NULL && k < items->len; k++) {
-      char *id = id_of(w, items->items[k]);
-      int hit = strcmp(id, ch->new_value) == 0;
-      free(id);
-      if (hit) {
-        if (strcmp(items->items[k], ch->path) != 0) {
-          free(ch->path);
-          ch->path = som_strdup(items->items[k]);
-        }
-        break;
-      }
-    }
-    free(lst);
-  }
 }
 
 /* Adds one entry to the Blueprint's revision history naming the pairs. */
@@ -1065,6 +879,9 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
     memset(&plain, 0, sizeof(plain));
     SpecDeriveResult derived;
     spec_derive_fields(set->model, &out->blueprint, &plain, &derived);
+    /* spec_derive_fields ends with the lists numbered positionally: the
+     * changes made before it name the paths the document holds now. */
+    rename_changes(&w, &derived.renamed);
     for (size_t i = 0; i < derived.changes_len; i++) {
       const SpecDeriveChange *dc = &derived.changes[i];
       push_change(&w, "", SPEC_BACKFILL_CHANGE_DERIVED, dc->path, dc->field,
