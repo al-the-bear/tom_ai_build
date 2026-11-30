@@ -3523,6 +3523,7 @@ static som::SpecQuestionDraft draft_from_json(const som::JsonRef& j) {
 
 #include "conformance_links.hpp"
 #include "conformance_document_set.hpp"
+#include "conformance_rendition.hpp"
 
 /* Runs one op and returns its result as canonical JSON text — `{"error":true}`
  * when it raised SpecReviewAnnotationError. A `strip` result is returned as
@@ -4343,6 +4344,8 @@ int main(int argc, char** argv) {
   test_document_set(c);
   test_derive_fields(c);
   test_prefill_backfill(c);
+  test_link_rendition(c);
+  test_rendition_schema_tier(c);
 
   return c.finish();
 }

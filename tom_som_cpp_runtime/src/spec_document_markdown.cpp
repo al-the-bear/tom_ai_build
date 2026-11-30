@@ -9,6 +9,7 @@
  * deeper again. The container carries no body of its own; item identity is
  * purely positional. */
 #include "spec_document_markdown.hpp"
+#include "spec_document_markdown_internal.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -780,61 +781,9 @@ std::string formLabel(const std::string& fieldName) {
 
 namespace {
 
-/* One tree per root type, built lazily and cached. */
-class MdCodec {
- public:
-  MdCodec(const SpecModel& model, const SpecDocument* document)
-      : model_(model), document_(document) {}
-
-  const SpecModel& model() const { return model_; }
-  const SpecDocument* document() const { return document_; }
-
-  /* Returns the cached / newly-built tree for `rootType`, or nullptr writing
-   * `*err`. Ownership stays with the codec. */
-  SomMetaTree* treeFor(const std::string& rootType, std::string* err) {
-    auto it = trees_.find(rootType);
-    if (it != trees_.end()) {
-      return it->second.get();
-    }
-    std::unique_ptr<SomMetaTree> tree = somBuildMetaTree(model_, rootType, err);
-    if (tree == nullptr) {
-      return nullptr;
-    }
-    SomMetaTree* raw = tree.get();
-    trees_.emplace(rootType, std::move(tree));
-    return raw;
-  }
-
-  const SpecClass* classNamed(const std::string& name) const {
-    return model_.classNamed(name);
-  }
-
-  /* When non-null, every heading written appends the document path it renders,
-   * in emission order (markdownExportRootWithMap). Borrowed. */
-  std::vector<std::string>* headingPaths = nullptr;
-
-  /* The export's options (markdownExportRootWithOptions): sections deeper
-   * than level 6 as styled-div headings, and the readable header written
-   * after the docspec line. */
-  bool headingDivs = false;
-  std::optional<std::string> readableHeader;
-
-  /* The root the current export renders (the target of same-document links)
-   * and its metadata tree; null outside an export. */
-  const SpecRoot* currentRoot = nullptr;
-  SomMetaTree* currentTree = nullptr;
-  /* The anchors of the current export's headings, by path (SOM §11.2). */
-  std::map<std::string, std::string> anchors;
-  /* The document's keys of one kind, byte-sorted, once per export. */
-  std::map<std::string, std::vector<std::string>> sortedKeys;
-  /* The class names each root reaches, for reference links. */
-  std::map<std::string, std::set<std::string>> reach;
-
- private:
-  const SpecModel& model_;
-  const SpecDocument* document_;
-  std::map<std::string, std::unique_ptr<SomMetaTree>> trees_;
-};
+using mdi::AnchorKind;
+using mdi::MdCodec;
+using mdi::NodeRel;
 
 /* ---- transparency + heading id ------------------------------------------ */
 
@@ -888,12 +837,6 @@ bool isValueLeaf(const char* kind) {
          kindEq(kind, kSomMetaKindScalar) ||
          kindEq(kind, kSomMetaKindEnumValue);
 }
-
-/* mdNodeRel: node + relative path. */
-struct NodeRel {
-  const SomMetaNode* node;
-  std::string rel;
-};
 
 void bodySlotsCollect(MdCodec& c, const SomMetaNode& n, const std::string& prefix,
                       std::vector<NodeRel>& out) {
@@ -968,8 +911,6 @@ std::vector<NodeRel> effectiveChildren(MdCodec& c, const SomMetaNode& node) {
  * `@SameAs` copy, an anchor is the ids from the scope's start joined by `/`;
  * elsewhere it is the id itself. `section` is the id of the nearest heading
  * above that is no list container. */
-enum class AnchorKind { kPlain, kContainer, kItem, kCopy };
-
 std::pair<std::string, std::optional<std::vector<std::string>>> qualifyAnchor(
     const std::optional<std::vector<std::string>>& scope,
     const std::optional<std::string>& section, const std::string& id,
@@ -1029,99 +970,11 @@ bool isCopyNodeOf(const SpecModel& model, const SomMetaNode& n) {
 
 /* ---- reading view: anchors, cells, links (SOM §11.2, §11.4, §11.5) ------- */
 
-/* The heading id of the item at `itemPath` of `listNode`, as the emitter
- * writes it. */
-std::string navItemId(MdCodec& c, const SomMetaNode& listNode,
-                      const std::string& itemPath) {
-  const SpecDocument& d = *c.document();
-  std::size_t slash = itemPath.rfind('/');
-  std::string seg =
-      slash == std::string::npos ? itemPath : itemPath.substr(slash + 1);
-  std::string base;
-  long long seq = 0;
-  specSplitListItemSegment(seg, &base, &seq);
-  std::string listPath =
-      (slash == std::string::npos ? std::string() : itemPath.substr(0, slash + 1)) +
-      base;
-  long long pos = 0;
-  if (const std::vector<std::string>* items = d.listItemsPtr(listPath)) {
-    for (std::size_t i = 0; i < items->size(); i++) {
-      if ((*items)[i] == itemPath) {
-        pos = (long long)i + 1;
-        break;
-      }
-    }
-  }
-  std::string pattern = listNode.sectionIdPattern;
-  if (pattern.empty() && listNode.elementNode != nullptr) {
-    pattern = listNode.elementNode->sectionIdPattern;
-  }
-  return effectiveListItemSectionId(
-      d.itemSectionIdOpt(itemPath), pattern, pos == 0 ? seq : pos,
-      !listNode.memberName.empty() ? listNode.memberName : listNode.segment());
-}
-
 /* The anchor of the heading `path` names in the current export (SOM §11.2):
- * qualified below a list item and in a `@SameAs` copy, else the id itself. */
+ * qualified below a list item and in a `@SameAs` copy, else the id itself;
+ * from the export's navigation (one anchor walk, cached). */
 std::string anchorOf(MdCodec& c, const std::string& path) {
-  auto hit = c.anchors.find(path);
-  if (hit != c.anchors.end()) return hit->second;
-  std::vector<std::string> segs;
-  {
-    std::size_t from = 0;
-    for (;;) {
-      std::size_t sl = path.find('/', from);
-      segs.push_back(path.substr(
-          from, sl == std::string::npos ? std::string::npos : sl - from));
-      if (sl == std::string::npos) break;
-      from = sl + 1;
-    }
-  }
-  const SomMetaNode* node = c.currentTree->root();
-  std::string cur = segs[0];
-  std::string anchor = node->segment();
-  std::optional<std::vector<std::string>> scope;
-  std::optional<std::string> section = node->segment();
-  for (std::size_t i = 1; i < segs.size(); i++) {
-    const std::string& seg = segs[i];
-    const SomMetaNode* child = node->childBySegment(seg);
-    if (child != nullptr) {
-      cur += "/" + seg;
-      node = child;
-      if (isTransparentSection(c, *child) || isTransparentValue(*child)) {
-        continue;
-      }
-      const std::string id = headingIdOf(c, *child);
-      const bool container = kindEq(child->kind, kSomMetaKindList);
-      auto q = qualifyAnchor(
-          scope, section, id,
-          container ? AnchorKind::kContainer
-                    : (isCopyNodeOf(c.model(), *child) ? AnchorKind::kCopy
-                                                       : AnchorKind::kPlain));
-      anchor = q.first;
-      scope = q.second;
-      if (!container) section = id;
-      continue;
-    }
-    std::string base;
-    long long seq = 0;
-    const SomMetaNode* listNode =
-        specSplitListItemSegment(seg, &base, &seq) ? node->childBySegment(base)
-                                                   : nullptr;
-    if (listNode == nullptr || !kindEq(listNode->kind, kSomMetaKindList)) break;
-    const std::string itemPath = cur + "/" + seg;
-    const std::string id = navItemId(c, *listNode, itemPath);
-    auto q = qualifyAnchor(scope, section, id, AnchorKind::kItem);
-    anchor = q.first;
-    scope = q.second;
-    section = id;
-    cur = itemPath;
-    const SomMetaNode* element = listNode->elementNode.get();
-    node = element != nullptr ? element : listNode;
-    if (element == nullptr && i + 1 < segs.size()) break;
-  }
-  c.anchors[path] = anchor;
-  return anchor;
+  return c.nav->anchorOf(c, path);
 }
 
 /* The keys of `sorted` at or below `prefix` (equal, or continuing after a
@@ -1293,10 +1146,17 @@ std::string classBySectionId(MdCodec& c, const std::string& sectionId) {
   return "";
 }
 
-/* The rendition file of `root`: `<root id in lower case>.tomspecs.md`. */
-std::string fileOfRoot(const SpecRoot& root) {
+/* The rendition file of `root`: `<file stem>.<root id in lower
+ * case>.tomspecs.md` (without the stem when it is empty), or the name the
+ * codec's document files give it (keyed by the root's section id, then its
+ * type). */
+std::string fileOfRoot(MdCodec& c, const SpecRoot& root) {
   std::string id = !root.sectionId.empty() ? root.sectionId : root.type;
-  return lowerDup(id) + ".tomspecs.md";
+  auto mapped = c.documentFiles.find(id);
+  if (mapped == c.documentFiles.end()) mapped = c.documentFiles.find(root.type);
+  if (mapped != c.documentFiles.end()) return mapped->second;
+  const std::string name = lowerDup(id) + ".tomspecs.md";
+  return c.fileStem.empty() ? name : c.fileStem + "." + name;
 }
 
 /* The rendition file of the root a reference to `className` points into: the
@@ -1318,7 +1178,7 @@ std::string fileFor(MdCodec& c, const std::string& className) {
                    [&c](const SpecRoot* a, const SpecRoot* b) {
                      return reachedBy(c, *a).size() < reachedBy(c, *b).size();
                    });
-  return fileOfRoot(*candidates.front());
+  return fileOfRoot(c, *candidates.front());
 }
 
 /* `[ID](<file>#ID)` for a reference id of form field `f`, `[ID](#ID)` when the
@@ -1435,11 +1295,15 @@ std::string headingTitle(MdCodec& c, const std::string& path,
  * form when
  * `codeSpec` is empty. When `units` is non-empty it follows as a second key,
  * `units="…"`, after `codeSpec` (SOM §11.2). */
+/* The `linked` marker follows the heading (SOM §11.11), then a generated
+ * table opening its section (SOM §11.12). `sectionTable`: the heading's
+ * children are written as a section table. */
 void mdWriteHeading(MdCodec& c, std::string& b, int depth,
                     const std::string& id, const std::string& title,
                     const std::string& path,
                     const std::string& codeSpec = "",
-                    const std::string& units = "") {
+                    const std::string& units = "",
+                    bool sectionTable = false) {
   if (c.headingPaths != nullptr) {
     c.headingPaths->push_back(path);
   }
@@ -1474,7 +1338,7 @@ void mdWriteHeading(MdCodec& c, std::string& b, int depth,
   // and its keys, so `#<ID>` links jump in every viewer; below a list item or
   // a `@SameAs` copy the anchor is qualified (SOM §11.2).
   b += "<a id=\"";
-  b += c.currentTree != nullptr ? anchorOf(c, path) : id;
+  b += c.nav != nullptr ? anchorOf(c, path) : id;
   b += "\"></a> ";
   // A heading is one line: a stored headline's line breaks travel as `<br>`.
   if (div) {
@@ -1488,6 +1352,31 @@ void mdWriteHeading(MdCodec& c, std::string& b, int depth,
   }
   b.push_back('\n');
   b.push_back('\n');
+  if (c.nav != nullptr && c.linkedMarkers) {
+    const std::vector<std::string> entries = c.nav->entries(c, path, sectionTable);
+    if (!entries.empty()) {
+      b.push_back('[');
+      for (std::size_t i = 0; i < entries.size(); i++) {
+        if (i > 0) b += "; ";
+        b += entries[i];
+      }
+      b += "]{.linked}\n\n";
+    } else if (c.nav->markable(c, path)) {
+      b += mdi::kLinkedPlaceholder;
+      b += "\n\n";
+    }
+  }
+  if (c.gen != nullptr && mdi::isGeneratedPlace(*c.nav, c, path)) {
+    const std::string* block = c.gen->block(c, path);
+    b += block != nullptr ? *block : std::string(mdi::kDerivedPlaceholder);
+    b += "\n\n";
+  }
+}
+
+/* Whether a generated part stands at or beneath `path` of the current export,
+ * which writes its heading even without a value. */
+bool mdForced(MdCodec& c, const std::string& path) {
+  return c.gen != nullptr && c.gen->forces(c, path);
 }
 
 std::string pathFenceErr(const std::string& path) {
@@ -1980,8 +1869,18 @@ bool writeRecordTable(MdCodec& c, std::string& b, const SomMetaNode& node,
     const std::string& itemPath = items[i];
     const std::string id = effectiveListItemSectionId(
         doc.itemSectionIdOpt(itemPath), pattern, (long long)i + 1, member);
-    std::vector<std::string> cells{"<a id=\"" + anchorOf(c, itemPath) +
-                                   "\"></a>" + id};
+    // A summary naming its detail element by its own id links it from the Id
+    // cell (SOM §11.5, §11.11).
+    std::optional<std::string> idCell;
+    if (c.nav != nullptr) {
+      const std::size_t dash = itemPath.rfind('-');
+      idCell = c.nav->summaryIdCell(
+          c, itemPath,
+          dash == std::string::npos ? itemPath : itemPath.substr(0, dash), id);
+    }
+    std::vector<std::string> cells{
+        idCell.has_value() ? *idCell
+                           : "<a id=\"" + anchorOf(c, itemPath) + "\"></a>" + id};
     if (withTitle) {
       cells.push_back(replaceAllStr(
           replaceAllStr(doc.headline(itemPath), "\n", "<br>"), "|", "\\|"));
@@ -2077,11 +1976,13 @@ bool writeSectionTable(MdCodec& c, std::string& b, const SomMetaNode& node,
 void writeListItems(MdCodec& c, std::string& b, const SomMetaNode& node,
                     const std::string& listPath, int depth) {
   const SpecDocument& doc = *c.document();
+  static const std::vector<std::string> kNoItems;
   const std::vector<std::string>* items = doc.listItemsPtr(listPath);
   std::size_t n = items != nullptr ? items->size() : 0;
-  if (n == 0) {
+  if (n == 0 && !mdForced(c, listPath)) {
     return;
   }
+  if (items == nullptr) items = &kNoItems;
   // The container heading: its id is the list's `-LST` @SectionId (else the
   // member segment for a pattern-less list); its title is the member name.
   mdWriteHeading(c, b, depth, headingIdOf(c, node),
@@ -2124,8 +2025,13 @@ void writeListItems(MdCodec& c, std::string& b, const SomMetaNode& node,
     if (title.empty()) {
       title = stem + " " + formatI64(pos);
     }
+    bool sectionTable = false;
+    if (element != nullptr && !element->recursive) {
+      std::string scratch;
+      sectionTable = writeSectionTable(c, scratch, *element, itemPath);
+    }
     mdWriteHeading(c, b, depth + 1, itemId, title, itemPath,
-                   doc.codeSpec(itemPath), doc.units(itemPath));
+                   doc.codeSpec(itemPath), doc.units(itemPath), sectionTable);
     if (element == nullptr) {
       bool present = false;
       std::string v = contentOf(doc, itemPath, &present);
@@ -2148,7 +2054,7 @@ void writeChildren(MdCodec& c, std::string& b, const SomMetaNode& node,
   for (const auto& nr : eff) {
     const SomMetaNode* child = nr.node;
     std::string path = specPathJoin(basePath, nr.rel);
-    if (!doc.hasValuesUnder(path)) {
+    if (!doc.hasValuesUnder(path) && !mdForced(c, path)) {
       continue;
     }
     const char* kind = child->kind;
@@ -2156,6 +2062,10 @@ void writeChildren(MdCodec& c, std::string& b, const SomMetaNode& node,
         kindEq(kind, kSomMetaKindEnumValue)) {
       bool present = false;
       std::string value = contentOf(doc, path, &present);
+      if (!present && mdForced(c, path)) {
+        present = true;
+        value.clear();
+      }
       if (!present) {
         continue;
       }
@@ -2173,9 +2083,11 @@ void writeChildren(MdCodec& c, std::string& b, const SomMetaNode& node,
       writeForm(c, b, doc, *child, path);
     } else if (kindEq(kind, kSomMetaKindSection) ||
                kindEq(kind, kSomMetaKindComplex)) {
+      std::string scratch;
+      const bool sectionTable = writeSectionTable(c, scratch, *child, path);
       mdWriteHeading(c, b, depth, headingIdOf(c, *child),
                      headingTitle(c, path, *child), path, doc.codeSpec(path),
-                     doc.units(path));
+                     doc.units(path), sectionTable);
       writeSectionBody(c, b, *child, path);
       if (!writeSectionTable(c, b, *child, path)) {
         writeChildren(c, b, *child, path, depth + 1);
@@ -2196,7 +2108,19 @@ std::string exportRootImpl(MdCodec& c, const SpecRoot& root) {
   const SomMetaNode* node = tree->root();
   c.currentRoot = &root;
   c.currentTree = tree;
-  c.anchors.clear();
+  c.gen.reset();
+  c.nav = std::make_unique<mdi::MdNav>(c.model(), root, *tree);
+  if (c.generatedParts) c.gen = std::make_unique<mdi::MdGen>(*c.nav);
+  // The export's state goes whether the walk ends or throws.
+  struct Reset {
+    MdCodec& c;
+    ~Reset() {
+      c.gen.reset();
+      c.nav.reset();
+      c.currentRoot = nullptr;
+      c.currentTree = nullptr;
+    }
+  } reset{c};
   c.sortedKeys.clear();
   std::string b;
   std::string kebab = kebabCase(root.title);
@@ -2223,9 +2147,7 @@ std::string exportRootImpl(MdCodec& c, const SpecRoot& root) {
                  c.document()->units(rootSeg));
   writeSectionBody(c, b, *node, rootSeg);
   writeChildren(c, b, *node, rootSeg, 2);
-  c.currentRoot = nullptr;
-  c.currentTree = nullptr;
-  return b;
+  return mdi::resolveLinkedPlaceholders(mdi::resolveDerivedPlaceholders(b));
 }
 
 }  // namespace
@@ -2275,6 +2197,10 @@ SpecMarkdownRendition markdownExportRootWithOptions(
   c.headingPaths = &paths;
   c.headingDivs = options.headingDivs;
   c.readableHeader = options.readableHeader;
+  c.fileStem = options.fileStem;
+  c.documentFiles = options.documentFiles;
+  c.linkedMarkers = options.linkedMarkers;
+  c.generatedParts = options.generatedParts;
   SpecMarkdownRendition r;
   r.markdown = exportRootImpl(c, root);
   // Pair the recorded paths, in order, with the heading lines of the finished
@@ -2468,6 +2394,9 @@ struct MdFrame {
   // For an ignored frame: the blocks of its ignored children, kept after its
   // own block wherever that lands.
   std::vector<KeptRef> deferred;
+  // Whether its body opened with a generated block (SOM §11.12): the heading
+  // stands for the block, so an empty value is no rejection.
+  bool generated = false;
 };
 
 /* The title with the renderer's anchor removed (DI-3): `<a id="X"></a>` at its
@@ -2522,6 +2451,8 @@ class MdParser {
   std::vector<std::string> lines_;  // the source lines
   std::vector<KeptRef> pending_;    // blocks reported and not yet placed
   std::vector<KeptRef> orphans_;    // text before the root heading
+  // The navigation of each root parsed, for its markable places.
+  std::map<std::string, std::unique_ptr<mdi::MdNav>> navs_;
 
   /* Reports a rejection and holds its block for an import that keeps
    * rejected blocks (RN-11): `lines` are the source lines it held, its own
@@ -2651,6 +2582,9 @@ class MdParser {
                     const std::string& path);
   void finalizeBodySlots(MdFrame& frame, const std::vector<NodeRel>& slots);
   void finalizeFrame(MdFrame& frame);
+  mdi::MdNav* navFor(const std::string& path);
+  void stripLinkedMarker(MdFrame& frame);
+  void stripGenerated(MdFrame& frame);
   void finalizeTop();
   void closeTo(int level);
   std::string openItem(int level, const std::string& listPath,
@@ -3869,10 +3803,77 @@ std::optional<std::string> MdParser::nearSection(const SomMetaNode& node,
   return *list + " / " + parts[1];
 }
 
+/* The navigation of the root `path` lies in, for its markable places; one per
+ * root parsed. Null when the root is unknown. */
+mdi::MdNav* MdParser::navFor(const std::string& path) {
+  const std::string seg = path.substr(0, path.find('/'));
+  const SpecRoot* root = nullptr;
+  for (const SpecRoot& r : codec_.model().roots) {
+    if ((!r.sectionId.empty() ? r.sectionId : r.type) == seg) {
+      root = &r;
+      break;
+    }
+  }
+  if (root == nullptr) return nullptr;
+  auto it = navs_.find(root->type);
+  if (it != navs_.end()) return it->second.get();
+  std::string err;
+  SomMetaTree* tree = codec_.treeFor(root->type, &err);
+  if (tree == nullptr) return nullptr;
+  auto nav = std::make_unique<mdi::MdNav>(codec_.model(), *root, *tree);
+  mdi::MdNav* raw = nav.get();
+  navs_.emplace(root->type, std::move(nav));
+  return raw;
+}
+
+/* Removes the `linked` marker (SOM §11.11): the first paragraph of the body
+ * of a markable heading when it is one `linked` span. Its lines are blanked,
+ * not removed, so the body indices kept blocks refer to hold. */
+void MdParser::stripLinkedMarker(MdFrame& frame) {
+  mdi::MdNav* nav = navFor(frame.path);
+  if (nav == nullptr || !nav->markable(codec_, frame.path)) return;
+  std::vector<std::string>& body = frame.body;
+  std::size_t k = 0;
+  while (k < body.size() && trimSpace(body[k]).empty()) k++;
+  std::size_t end = k;
+  while (end < body.size() && !trimSpace(body[end]).empty()) end++;
+  if (end == k) return;
+  std::string para;
+  for (std::size_t i = k; i < end; i++) {
+    if (i > k) para.push_back('\n');
+    para += body[i];
+  }
+  if (!mdi::isLinkedParagraph(para)) return;
+  for (std::size_t i = k; i < end; i++) body[i].clear();
+}
+
+/* Removes a generated part (SOM §11.12): the first block of a generated
+ * place's body, after its marker, when it is a `derived` block. Its lines are
+ * blanked, as the marker's are. */
+void MdParser::stripGenerated(MdFrame& frame) {
+  mdi::MdNav* nav = navFor(frame.path);
+  if (nav == nullptr || !mdi::isGeneratedPlace(*nav, codec_, frame.path)) return;
+  std::vector<std::string>& body = frame.body;
+  std::size_t k = 0;
+  while (k < body.size() && trimSpace(body[k]).empty()) k++;
+  if (k >= body.size() || !mdi::opensDerived(body[k])) return;
+  std::size_t end = k + 1;
+  while (end < body.size() && !mdi::closesDerived(body[k], body[end])) end++;
+  if (end >= body.size()) return;  // unclosed: the value's, reported there
+  for (std::size_t i = k + 1; i <= end; i++) body[i].clear();
+  body[k].clear();
+  frame.generated = true;
+}
+
 void MdParser::finalizeFrame(MdFrame& frame) {
   if (frame.ignored) {
     keepIgnored(frame);
     return;
+  }
+  // A scalar list item's frame has no node; it is markable all the same.
+  if (!frame.path.empty()) {
+    stripLinkedMarker(frame);
+    stripGenerated(frame);
   }
   const SomMetaNode* node = frame.node;
   if (node != nullptr && kindEq(node->kind, kSomMetaKindForm)) {
@@ -3920,7 +3921,7 @@ void MdParser::finalizeFrame(MdFrame& frame) {
     }
     if (!value.empty()) {
       stagedSetContent(frame.path, value);
-    } else if (node != nullptr && isValueLeaf(node->kind)) {
+    } else if (!frame.generated && node != nullptr && isValueLeaf(node->kind)) {
       pushRejection(frame.line, kSpecMarkdownRejectMissingValue,
                     "no value text under this section heading", frame.path);
     }
@@ -4502,5 +4503,89 @@ bool markdownListDivOpen(const std::string& line, std::string* kind) {
 bool markdownDivCloseLine(const std::string& line) {
   return matchDivCloseLine(line);
 }
+
+/* ======================================================================== */
+/* The codec object and the helpers the navigation and the generated parts   */
+/* read (spec_document_markdown_internal.hpp)                                */
+/* ======================================================================== */
+
+namespace mdi {
+
+MdCodec::MdCodec(const SpecModel& model, const SpecDocument* document)
+    : model_(model), document_(document) {}
+
+MdCodec::~MdCodec() = default;
+
+const SpecDocument& MdCodec::doc() {
+  if (document_ != nullptr) return *document_;
+  if (empty_ == nullptr) empty_ = std::make_unique<SpecDocument>();
+  return *empty_;
+}
+
+SomMetaTree* MdCodec::treeFor(const std::string& rootType, std::string* err) {
+  auto it = trees_.find(rootType);
+  if (it != trees_.end()) {
+    return it->second.get();
+  }
+  std::unique_ptr<SomMetaTree> tree = somBuildMetaTree(model_, rootType, err);
+  if (tree == nullptr) {
+    return nullptr;
+  }
+  SomMetaTree* raw = tree.get();
+  trees_.emplace(rootType, std::move(tree));
+  return raw;
+}
+
+const std::pair<std::string, std::vector<SpecSyncPair>>& MdCodec::syncPairs() {
+  if (!sync_.has_value()) {
+    try {
+      const SpecDocumentSet set(model_);
+      sync_.emplace(set.blueprintRoot(), set.pairs());
+    } catch (const std::exception&) {
+      sync_.emplace(std::string(), std::vector<SpecSyncPair>());
+    }
+  }
+  return *sync_;
+}
+
+std::string mdHeadingIdOf(MdCodec& c, const SomMetaNode& node) {
+  return headingIdOf(c, node);
+}
+
+bool mdIsTransparentSection(MdCodec& c, const SomMetaNode& n) {
+  return isTransparentSection(c, n);
+}
+
+bool mdIsTransparentValue(const SomMetaNode& n) { return isTransparentValue(n); }
+
+bool mdIsCopyNode(const MdCodec& c, const SomMetaNode& n) {
+  return isCopyNodeOf(c.model(), n);
+}
+
+std::pair<std::string, std::optional<std::vector<std::string>>> mdQualifyAnchor(
+    const std::optional<std::vector<std::string>>& scope,
+    const std::optional<std::string>& section, const std::string& id,
+    AnchorKind kind) {
+  return qualifyAnchor(scope, section, id, kind);
+}
+
+std::vector<NodeRel> mdBodySlots(MdCodec& c, const SomMetaNode& node) {
+  return bodySlots(c, node);
+}
+
+std::vector<NodeRel> mdEffectiveChildren(MdCodec& c, const SomMetaNode& node) {
+  return effectiveChildren(c, node);
+}
+
+std::string mdLinkedCellText(MdCodec& c, const SomFormFieldMeta& f,
+                             const std::string& value) {
+  return linkedCellText(c, f, value);
+}
+
+std::string mdFileOfRoot(MdCodec& c, const SpecRoot& root) {
+  return fileOfRoot(c, root);
+}
+
+}  // namespace mdi
 
 }  // namespace som

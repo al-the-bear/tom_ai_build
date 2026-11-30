@@ -25,6 +25,13 @@
  * `<br>` in the heading title. Body slots the parser would otherwise bind
  * elsewhere are preceded by a `<!-- slot: <rel> -->` marker (SOM §11.6).
  *
+ * Navigation and generated parts (SOM §11.11, §11.12): a markable heading is
+ * followed by its `linked` marker (`Also in`, `Summary of`, `Summarised in`,
+ * `Derived from`, `Extracted from`, `Copy of`, `Copied to`), and the
+ * requirement views open their sections with a generated table in a `derived`
+ * block. SpecMarkdownExportOptions turns them off; the parser removes both,
+ * and an empty value under a generated block is no missing value.
+ *
  * `markdownParse` does not mutate the document — it returns staged values keyed
  * exactly like DocumentJson plus a rejection report (SOM §11.7); the caller
  * applies them as a full overwrite.
@@ -215,13 +222,28 @@ SpecMarkdownRendition markdownExportRootWithMap(const SpecModel& model,
                                                 const SpecRoot& root);
 
 /* The options of an export beyond the document: the reading view's
- * styled-div headings below level six and a stripped rendition's readable
- * header (SOM §11.1, §11.2). */
+ * styled-div headings below level six, a stripped rendition's readable header
+ * (SOM §11.1, §11.2), the files a link to another document root names, and
+ * the navigation and generated parts (SOM §11.11, §11.12). A default-built
+ * struct is the default: no divs, no header, no stem, markers and generated
+ * parts written. */
 struct SpecMarkdownExportOptions {
   /* Sections deeper than level 6 as `<div class="heading<N>" …>` lines. */
   bool headingDivs = false;
   /* Written after the docspec line; empty for none. */
   std::optional<std::string> readableHeader;
+  /* A link to another document root names `<fileStem>.<root id in lower
+   * case>.tomspecs.md`; "" for no stem (`<root id>.tomspecs.md`). */
+  std::string fileStem;
+  /* The rendition file of a document root, keyed by its section id or its
+   * type; wins over the stem. */
+  std::map<std::string, std::string> documentFiles;
+  /* Writes the `linked` marker after a markable heading (SOM §11.11); the
+   * parser removes it either way. */
+  bool linkedMarkers = true;
+  /* Writes the generated parts (SOM §11.12); the parser removes them either
+   * way, and an empty value under a generated block is no missing value. */
+  bool generatedParts = true;
 };
 
 /* markdownExportRootWithMap with `options`. Throws as markdownExportRoot

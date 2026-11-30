@@ -1529,7 +1529,7 @@ void checkOutput(const SpecModel& model, const DocSpecsSchema* schema,
                  const SpecRoot& root, const std::string& rootType,
                  const KeyPaths& before, const SpecDocument& document,
                  const SpecDocument& copy, const std::string& readable,
-                 SpecStripResult& out) {
+                 const SpecMarkdownExportOptions& codec, SpecStripResult& out) {
   const SpecMarkdownResult parsed = markdownParse(model, readable);
   for (const SpecMarkdownRejection& r : parsed.rejections) {
     pushFinding(out, "parse", "the rendition rejects: " + r.display());
@@ -1562,7 +1562,7 @@ void checkOutput(const SpecModel& model, const DocSpecsSchema* schema,
   if (schema == nullptr) return;
   std::string original;
   try {
-    original = markdownExportRoot(model, document, root);
+    original = markdownExportRootWithOptions(model, document, root, codec).markdown;
   } catch (const std::exception&) {
     return;
   }
@@ -1621,6 +1621,10 @@ SpecStripResult SpecDocumentStrip::strip(const SpecDocument& document,
   const SpecModel* model = extra.model;
   const DocSpecsSchema* schema = extra.schema;
   const std::string& rootType = extra.rootType;
+  // The codec's file stem and document files, for every rendition made.
+  SpecMarkdownExportOptions codec;
+  codec.fileStem = extra.fileStem;
+  codec.documentFiles = extra.documentFiles;
 
   Strip s;
   s.document = &document;
@@ -1679,7 +1683,8 @@ SpecStripResult SpecDocumentStrip::strip(const SpecDocument& document,
   Headings titles;
   if (!entries.empty() && root != nullptr) {
     try {
-      titles = Headings::from(markdownExportRootWithMap(*model, s.copy, *root));
+      titles = Headings::from(
+          markdownExportRootWithOptions(*model, s.copy, *root, codec));
       for (EntryAt& e : entries) {
         const long sec = titles.section(s.refs[e.index].path);
         e.line = sec >= 0 ? titles.lines[(std::size_t)sec] : 0;
@@ -1721,9 +1726,11 @@ SpecStripResult SpecDocumentStrip::strip(const SpecDocument& document,
   out.readableHeader = SpecReadableHeader::format(options, extra.source);
   if (root != nullptr) {
     try {
-      SpecMarkdownExportOptions mo;
+      SpecMarkdownExportOptions mo = codec;
       mo.headingDivs = options.headingDivs;
       mo.readableHeader = out.readableHeader;
+      mo.linkedMarkers = !options.writesNoLinkedMarkers();
+      mo.generatedParts = !options.writesNoGeneratedParts();
       const SpecMarkdownRendition rendition =
           markdownExportRootWithOptions(*model, s.copy, *root, mo);
       if (titles.paths.empty() && !out.appendix.empty()) {
@@ -1738,7 +1745,7 @@ SpecStripResult SpecDocumentStrip::strip(const SpecDocument& document,
     }
     if (out.readable.has_value()) {
       checkOutput(*model, schema, *root, rootType, base, document, s.copy,
-                  *out.readable, out);
+                  *out.readable, codec, out);
     }
   }
   out.document = std::move(s.copy);

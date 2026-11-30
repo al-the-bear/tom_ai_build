@@ -71,7 +71,9 @@ UNIT_SRC := tests/version_check_test.cpp tests/facade_editability_test.cpp \
             tests/spec_links_validator_test.cpp \
             tests/spec_document_set_test.cpp \
             tests/spec_derive_fields_test.cpp \
-            tests/spec_prefill_backfill_test.cpp
+            tests/spec_prefill_backfill_test.cpp \
+            tests/spec_document_markdown_linked_test.cpp \
+            tests/spec_document_markdown_generated_test.cpp
 UNIT_BIN := $(patsubst tests/%.cpp,build/%,$(UNIT_SRC))
 DEP      += $(UNIT_BIN:=.d)
 

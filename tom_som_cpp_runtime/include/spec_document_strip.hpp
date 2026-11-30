@@ -19,6 +19,7 @@
 #ifndef SPEC_DOCUMENT_STRIP_HPP
 #define SPEC_DOCUMENT_STRIP_HPP
 
+#include <map>
 #include <optional>
 #include <set>
 #include <stdexcept>
@@ -236,6 +237,11 @@ struct SpecDocumentStripOptions {
   const DocSpecsSchema* schema = nullptr;  // the schema tier of both checks
   std::string rootType;  // the root rendered; default the single populated one
   const SpecReadableSource* source = nullptr;  // named in the readable header
+  /* The codec's file stem and document files: the files a link to another
+   * document root names (SpecMarkdownExportOptions::fileStem /
+   * documentFiles), for every rendition made. */
+  std::string fileStem;
+  std::map<std::string, std::string> documentFiles;
 };
 
 /* The strip of a whole document (SOM §11.10). */

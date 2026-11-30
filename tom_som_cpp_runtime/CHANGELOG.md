@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+- **Section automation, the rendition** (SOM §11.2, §11.11, §11.12): the
+  navigation (`src/spec_document_markdown_linked.cpp`) — qualified anchors
+  from one anchor walk, the `linked` marker after a markable heading with its
+  entries in the order `Also in`, `Summary of`, `Summarised in`,
+  `Derived from`, `Extracted from`, `Copy of`, `Copied to`, the summary rows'
+  `Id` link cells, the placeholder resolution (`[]{.linked}` before a value
+  that opens with a `linked` span) — and the generated parts
+  (`src/spec_document_markdown_generated.cpp`): the four requirement-view
+  tables in `derived` blocks at the start of their sections, the headings
+  they force out. Both are internal to the codec, sharing its object
+  (`src/spec_document_markdown_internal.hpp`). `SpecMarkdownExportOptions`
+  gains `linkedMarkers` and `generatedParts` (on by default), `fileStem` and
+  `documentFiles` for links to another document root; `SpecDocumentStripOptions`
+  and `SpecStripMergeOptions` gain `fileStem` / `documentFiles`, passed to
+  every rendition the strip and the merge back make, and the strip's `linked`
+  / `derived` kinds dropped or unmarked turn the marker / the generated parts
+  off. The parser removes the marker and a closed `derived` block at a
+  generated place, and an empty value under a generated block is no missing
+  value. The conformance runner replays `link_rendition_cases.json` (the
+  markdown, the given text, rejections, parseMatches, reemitMatches, the keys
+  and the intent tokens) and the real model's schema tier with and without
+  the navigation (`uam_requirements_cut.json` with the `tom_som_dart_v0`
+  schemas) (`tests/conformance_rendition.hpp`; 4379 → 4555 checks);
+  `tests/spec_document_markdown_linked_test.cpp` and
+  `tests/spec_document_markdown_generated_test.cpp` hold the options, the
+  strip kinds, the merge back with a stem, the parser's removal and the
+  modules' helpers.
+
 - **Section automation, second part** (`tom_specs_model_rules.md` §9.7): the
   document set (`spec_document_set.hpp`, `src/spec_document_set.cpp`,
   `src/spec_document_set_check.cpp`): `SpecDocumentSet` (from documents,

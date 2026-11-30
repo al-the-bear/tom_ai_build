@@ -179,6 +179,107 @@ inline bool jsonTextEq(const std::string& a, const std::string& b) {
   return jsonEq(a, som::jsonParse(b, &err));
 }
 
+/* ---- the rendition tests (spec_document_markdown_linked_test.cpp,
+ * spec_document_markdown_generated_test.cpp) ------------------------------ */
+
+/* The `link_rendition_cases.json` case whose intent names a token, with the
+ * model it runs against (an inline one, the real one for a case marked `som`,
+ * else the links fixture) and its document. */
+struct RenditionFixture {
+  som::JsonPtr table;
+  som::JsonRef kase;
+  std::unique_ptr<som::SpecModel> model;
+  som::SpecDocument doc;
+
+  /* The golden rendition of the case. */
+  std::string golden() const {
+    return som::jsonStrOr(som::jsonGet(kase, "expect"), "markdown");
+  }
+};
+
+inline RenditionFixture renditionFixture(const std::string& token) {
+  RenditionFixture f;
+  f.table = table("link_rendition_cases.json");
+  const som::JsonRef cases = som::jsonGet(f.table, "cases");
+  for (std::size_t i = 0; i < som::jsonArrayLen(cases) && f.kase == nullptr; i++) {
+    const som::JsonRef c = som::jsonArrayAt(cases, i);
+    const som::JsonRef intent = som::jsonGet(c, "intent");
+    for (std::size_t k = 0; k < som::jsonArrayLen(intent); k++) {
+      const std::string* t = som::jsonAsStr(som::jsonArrayAt(intent, k));
+      if (t != nullptr && *t == token) f.kase = c;
+    }
+  }
+  if (f.kase == nullptr) {
+    std::fprintf(stderr, "fatal: no rendition case with intent %s\n", token.c_str());
+    std::exit(2);
+  }
+  const som::JsonRef inlineModel = som::jsonGet(f.kase, "inline");
+  if (inlineModel != nullptr && inlineModel->type == som::JsonType::Object) {
+    f.model = som::SpecModel::fromJson(inlineModel);
+  } else if (som::jsonStrOr(f.kase, "model") == "som") {
+    std::string err;
+    f.model = som::SpecModel::fromJsonStr(
+        readFile("../tom_som_dart_v0/meta/spec_model.meta.json"), &err);
+    if (f.model == nullptr) {
+      std::fprintf(stderr, "fatal: the SOM model: %s\n", err.c_str());
+      std::exit(2);
+    }
+  } else {
+    f.model = tableModel(f.table);
+  }
+  f.doc = stateDocument(som::jsonGet(f.kase, "state"));
+  return f;
+}
+
+/* The first root (with a section id) `doc` holds a value under. */
+inline const som::SpecRoot& populatedRoot(const som::SpecModel& model,
+                                          const som::SpecDocument& doc) {
+  for (const som::SpecRoot& r : model.roots) {
+    if (!r.sectionId.empty() && doc.hasValuesUnder(r.sectionId)) return r;
+  }
+  std::fprintf(stderr, "fatal: no populated root\n");
+  std::exit(2);
+}
+
+/* The root with section id `id`. */
+inline const som::SpecRoot& rootWithId(const som::SpecModel& model, const std::string& id) {
+  for (const som::SpecRoot& r : model.roots) {
+    if (r.sectionId == id) return r;
+  }
+  std::fprintf(stderr, "fatal: no root %s\n", id.c_str());
+  std::exit(2);
+}
+
+/* The export options the rendition tests start from: file stem `links`,
+ * markers and generated parts on. */
+inline som::SpecMarkdownExportOptions linksOptions() {
+  som::SpecMarkdownExportOptions o;
+  o.fileStem = "links";
+  return o;
+}
+
+/* `root` of `doc` rendered with `o`. */
+inline std::string renderRoot(const som::SpecModel& model, const som::SpecDocument& doc,
+                              const som::SpecRoot& root,
+                              const som::SpecMarkdownExportOptions& o = linksOptions()) {
+  return som::markdownExportRootWithOptions(model, doc, root, o).markdown;
+}
+
+/* Whether `md` parses back to `doc` without a rejection. */
+inline bool roundTrips(const std::string& md, const som::SpecModel& model,
+                       const som::SpecDocument& doc) {
+  const som::SpecMarkdownImport imp = som::SpecDocument::fromMarkdown(md, model);
+  return imp.result.rejections.empty() && stores(imp.document) == stores(doc);
+}
+
+/* `s` with the first `from` replaced by `to`. */
+inline std::string replaceFirst(const std::string& s, const std::string& from,
+                                const std::string& to) {
+  const std::size_t at = s.find(from);
+  if (at == std::string::npos) return s;
+  return s.substr(0, at) + to + s.substr(at + from.size());
+}
+
 inline std::string joined(const std::vector<std::string>& v) {
   std::string out;
   for (std::size_t i = 0; i < v.size(); i++) {

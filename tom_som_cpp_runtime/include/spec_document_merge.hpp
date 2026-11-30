@@ -10,6 +10,7 @@
 #define SPEC_DOCUMENT_MERGE_HPP
 
 #include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -131,6 +132,10 @@ struct SpecStripMergeOptions {
   /* The base of a stale original from the header's source (its commit);
    * unset when it cannot be read. */
   std::function<std::optional<SpecDocument>(const SpecReadableSource&)> loadBase;
+  /* The codec's file stem and document files (SpecMarkdownExportOptions::
+   * fileStem / documentFiles), passed to the strip the merge checks with. */
+  std::string fileStem;
+  std::map<std::string, std::string> documentFiles;
 };
 
 /* Merging an edited readable rendition back onto its document (SOM §11.10). */

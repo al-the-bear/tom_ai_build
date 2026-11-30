@@ -826,6 +826,8 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
   stripExtra.model = &model;
   stripExtra.schema = schema;
   stripExtra.rootType = rootType;
+  stripExtra.fileStem = extra.fileStem;
+  stripExtra.documentFiles = extra.documentFiles;
   const SpecStripResult strip = SpecDocumentStrip::strip(*origin, opts, stripExtra);
   if (!strip.ok() || !strip.readable.has_value()) {
     std::vector<SpecStripMergeRefusal> r;

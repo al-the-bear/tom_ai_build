@@ -100,7 +100,9 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `spec_codespecs_records.cpp` | Reads Phase-4 output back: `CodeSpecsExtract::fromYaml` (the inverse of `toYaml`), the Stage-B gate record `gate.verdicts.yaml` (`CodeSpecsGateRecord` — read, checked, written byte-stable), and `CodeSpecsExtractSet`, a set of extract files scoped by its gate record. Failures throw `CodeSpecsRecordError`. |
 | `spec_codespecs_gate.cpp` | The Stage-A gate (`CodeSpecsGate`, `codespecs_prompt.md` §4): runs A1 (DocSpecs completeness of the rendered Markdown), A2 (`validateDocument`), A3 (every section routed, then the extraction), A4 (required marker arguments populated, from the catalogue's `gate` tables) and A5 (carriers still in the model) as one, reporting a not-run check as not run. |
 | `spec_document_yaml.cpp` | Byte-stable `*.tomspecs.yaml` codec (`SOM §12`). |
-| `spec_document_markdown.cpp` | Meta-data-driven Markdown import/export codec (`SOM §11`): the emitter writes the reading view's form, record and section tables, reference lines and heading anchors (SOM §11.4, §11.5), a value no cell holds as a `Field:` paragraph, and with `markdownExportRootWithOptions` styled-div headings below level six and a readable header (SOM §11.1, §11.2); the parser reads that layout, styled-div headings and the older `Field:` lines, skips a readable header and stops at the appendix marker; an import accepting rejections keeps each rejected block as a `rejected` div for review (SOM §11.7). |
+| `spec_document_markdown.cpp` | Meta-data-driven Markdown import/export codec (`SOM §11`): the emitter writes the reading view's form, record and section tables, reference lines and heading anchors (SOM §11.4, §11.5), a value no cell holds as a `Field:` paragraph, and with `markdownExportRootWithOptions` styled-div headings below level six and a readable header (SOM §11.1, §11.2), the file stem and document files of links to another document root, and the navigation and generated parts on or off; the parser reads that layout, styled-div headings and the older `Field:` lines, removes the `linked` marker and the generated blocks, skips a readable header and stops at the appendix marker; an import accepting rejections keeps each rejected block as a `rejected` div for review (SOM §11.7). |
+| `spec_document_markdown_linked.cpp` | The rendition's navigation, internal to the codec (`src/spec_document_markdown_internal.hpp`): qualified anchors from one anchor walk, the `linked` marker's entries `Also in`, `Summary of`, `Summarised in`, `Derived from`, `Extracted from`, `Copy of`, `Copied to` (SOM §11.11), the summary rows' `Id` links. |
+| `spec_document_markdown_generated.cpp` | The rendition's generated parts, internal to the codec: the requirement views' tables in `derived` blocks (SOM §11.12), and the headings they force out. |
 | `som_facade.cpp` | Editing-facade base types (`SomNode`, `SomList`, `joinPath`, `checkSomModelVersion`) for the generated `tom_som_cpp_v0`. |
 | `yaml.cpp` | Hand-rolled, dependency-free reader for the constrained docspecs YAML subset. |
 | `som_json.cpp` | Hand-rolled, dependency-free JSON reader/encoder. |
@@ -113,7 +115,7 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `spec_meta_diff.cpp` | `somMetaNodeDiff` — the first difference between two metadata trees, or `""`. |
 | `spec_section_id.cpp` | List-item section ids (AA1): `specGenerateListItemSectionId`, `specEncodeTwoLetterDate`, `specSectionIdPatternPrefix`. |
 | `spec_serialization_order.cpp` | `SpecSerializationOrder` — the model's member order (`orderKey`, `orderPaths`), which every codec writes in. |
-| `docspecs_validator.cpp` | DocSpecs Markdown documents: the schema-free parse (`DocSpecsDocument`) and the schema check (`DocSpecsValidator`; its `tomSpecs` flag for a TomSpecs rendition), the reading notation's nine rules included; it reads the reading view's form tables, list bodies (`refs`, `records`), section tables and styled-div headings. |
+| `docspecs_validator.cpp` | DocSpecs Markdown documents: the schema-free parse (`DocSpecsDocument`) and the schema check (`DocSpecsValidator`; its `tomSpecs` flag for a TomSpecs rendition), the reading notation's nine rules included; it reads the reading view's form tables, list bodies (`refs`, `records`), section tables and styled-div headings, and the rendition's `linked` marker and generated blocks as no text. |
 | `spec_document_strip.cpp` | Stripped renditions (SOM §11.10): `stripNotationText` drops, unmarks or moves to an appendix the secondary prose of named kinds of one value (`SpecStripOptions::fromNames`), reporting the removed pieces with their offsets (`SpecStripTextResult`, `SpecStripPiece`, `SpecAppendixEntry`); `SpecDocumentStrip::strip` strips a whole document with the emptying rule and writes its readable rendition, the readable header (`SpecReadableHeader`) and the appendix *Notes* included (`SpecStripResult`). |
 | `spec_document_merge.cpp` | The merge back of an edited stripped rendition (SOM §11.10): `mergeStrippedValue` puts one value's removed pieces back into its edited text (placed pieces, conflicts); `SpecStripMerge::merge` merges an edited readable rendition onto its document — the switches from the readable header, a stale original merged three ways from a base (`SpecStripMerge::gitShowFile`), structural edits refused, the result checked (`SpecStripMergeResult`, `exitCode()`). |
 | `spec_notation.cpp` | The reading notation's scanner (DocSpecs Reading Notation RN-1 to RN-13): `scanNotation` returns a value's fenced divs, bracketed spans and citation shapes, nested, with UTF-16 offsets, and its findings (`NotationScan`, `NotationElement`, `NotationFinding`). |
@@ -204,16 +206,21 @@ script, and the Phase-4 CodeSpecs extract tier (routing verdicts, the per-area
 extracts and their YAML/Markdown goldens, `ROUTE-TOTAL` refusals). Exit 0 == all
 green.
 
-The section-automation tables of this port so far run in
+The section-automation tables of this port run in
 `tests/conformance_links.hpp` (included by the harness): the link readers and
 the place / filter grammar (`link_reader_cases.json`), `validateLinks`
 (`link_validation_cases.json`) and the typed inline marks (the `typedCases` of
 `inline_mark_cases.json` / `change_mark_cases.json`); and in
 `tests/conformance_document_set.hpp`: the document set, its report and the
 global rename (`document_set_cases.json`), `deriveFields` (`derive_cases.json`),
-`prefill` and `backfill` (`prefill_cases.json`, `backfill_cases.json`) — over
+`prefill` and `backfill` (`prefill_cases.json`, `backfill_cases.json`); and in
+`tests/conformance_rendition.hpp`: the rendition's navigation and generated
+parts (`link_rendition_cases.json`, and the schema tier over the real model's
+renditions with and without them, `uam_requirements_cut.json`) — over
 the fixture model `corpus/links.meta.json` and, for the cases naming it, the real model of
-`tom_som_dart_v0/meta/`.
+`tom_som_dart_v0/meta/`. `tests/spec_document_markdown_linked_test.cpp` and
+`tests/spec_document_markdown_generated_test.cpp` hold the C++ surface around
+the rendition.
 
 The corpus directory can be overridden:
 
@@ -257,7 +264,7 @@ make test CORPUS=/path/to/corpus
 | `deriveFields` | Writes a document's derived places (link ends and rows, derived values, `@SameAs` copies, counts, products, ranks), plain or as marks. |
 | `prefill` / `backfill` | A Phase 3 document started from the Blueprint; the accepted Phase 3 end state carried back into it. |
 | `encodeYaml` / `decodeYaml` | Byte-stable `*.tomspecs.yaml` encode/decode (`specYamlWriteScalar`, `specYamlWriteHeader`, `specYamlKey` are the writer's pieces). |
-| `markdownExportRoot` / `markdownParse` | DocSpecs-conform Markdown export, parse and round-trip (`documentToMarkdown`, `markdownCodeSpecOf`, `markdownUnitsOf`). |
+| `markdownExportRoot` / `markdownParse` | DocSpecs-conform Markdown export, parse and round-trip (`documentToMarkdown`, `markdownCodeSpecOf`, `markdownUnitsOf`); the rendition's navigation (`linked` marker, qualified anchors) and generated parts (SOM §11.11, §11.12). |
 | `SpecQueryEngine` | Lexical/structural search over a document, matching with `SomTextPattern`. |
 | `CodeSpecsExtractor` | The Phase-4 extract generator — one verbatim, cited extract per CodeSpecs area. |
 | `SpecGenerationUnit` | One generation unit of a document's register, with its mapping per area and the standard emitters it ships (`specGenerationUnits`). |
@@ -308,5 +315,5 @@ make test CORPUS=/path/to/corpus
 ## Status
 
 Version **1.13.0**, tracking the TomSpecs model version. Requires a C++17
-compiler. Covered by 22 test files; the conformance runner reports
-**OK: 4379 checks passed** and `./run_tests.sh` is green.
+compiler. Covered by 24 test files; the conformance runner reports
+**OK: 4555 checks passed** and `./run_tests.sh` is green.
