@@ -506,9 +506,20 @@ fn main() {
     let demo_warnings_len = demo_schema.warnings.len();
     let invalid_violations =
         som::DocSpecsValidator::new(demo_schema).validate_markdown(&invalid_md);
+    // The reading notation's nine rules and the reading view's two findings
+    // (`malformedBlock`, `unknownField`; SOM §14) are held by their own corpus
+    // cases (`notation_cases.json`, the `readingView` Markdown cases). The
+    // shared fixture is a plain-layout document holding no notation, so they
+    // are left out of the vocabulary every generator prints and asserts.
+    let vocabulary: Vec<&str> = som::DOCSPECS_ALL_RULES
+        .iter()
+        .copied()
+        .filter(|r| som::NotationFindingCode::from_name(r).is_none())
+        .filter(|r| *r != "malformedBlock" && *r != "unknownField")
+        .collect();
     let reached: HashSet<&str> = invalid_violations.iter().map(|v| v.rule.as_str()).collect();
-    if reached.len() != som::DOCSPECS_ALL_RULES.len() {
-        let unexercised: Vec<&str> = som::DOCSPECS_ALL_RULES
+    if reached.len() != vocabulary.len() {
+        let unexercised: Vec<&str> = vocabulary
             .iter()
             .copied()
             .filter(|r| !reached.contains(r))
@@ -516,14 +527,14 @@ fn main() {
         die(&format!(
             "DOCSPECS RULE COVERAGE: the invalid fixture reaches {} of {} rules; unexercised: {}",
             reached.len(),
-            som::DOCSPECS_ALL_RULES.len(),
+            vocabulary.len(),
             unexercised.join(", ")
         ));
     }
     out.push(format!("DS\troot\t{}", esc(&demo_root_id)));
     out.push(format!("DS\twarnings\t{}", demo_warnings_len));
     out.push(format!("DS\tviolations\t{}", invalid_violations.len()));
-    out.push(format!("DS\tvocabulary\t{}", som::DOCSPECS_ALL_RULES.len()));
+    out.push(format!("DS\tvocabulary\t{}", vocabulary.len()));
     out.push(format!("DS\trules\t{}", reached.len()));
     for v in &invalid_violations {
         out.push(format!("DV\t{}\t{}\t{}", v.rule, esc(&v.section_id), v.line));

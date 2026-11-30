@@ -19,6 +19,7 @@ const _runtimePath = path.resolve(
 );
 const {
   SpecDocument, DocSpecsSchema, DocSpecsValidator, DocSpecsViolationRule,
+  NotationFindingCode,
 } = require(_runtimePath);
 const m = require(path.join(_PROJECT, 'tom_som_javascript_v0.js'));
 
@@ -399,7 +400,15 @@ function main() {
   const invalidMd = fs.readFileSync(DEFAULT_INVALID_SAMPLE_MD, 'utf8');
   const invalidViolations =
     new DocSpecsValidator(demoSchema).validateMarkdown(invalidMd);
-  const vocabulary = Object.values(DocSpecsViolationRule);
+  // The reading notation's nine rules and the reading view's two findings
+  // (`malformedBlock`, `unknownField`; SOM §14) are held by their own corpus
+  // cases (`notation_cases.json`, the `readingView` Markdown cases). The
+  // shared fixture is a plain-layout document holding no notation, so they
+  // are left out of the vocabulary every generator prints and asserts.
+  const notation = new Set(Object.values(NotationFindingCode));
+  const readingView = new Set(['malformedBlock', 'unknownField']);
+  const vocabulary = Object.values(DocSpecsViolationRule).filter(
+    (r) => !notation.has(r) && !readingView.has(r));
   const reached = new Set(invalidViolations.map((v) => v.rule));
   if (reached.size !== vocabulary.length) {
     process.stderr.write(

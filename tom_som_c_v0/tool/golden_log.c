@@ -14,6 +14,7 @@
 #include "tom_som_c_v0.h"
 
 #include "docspecs_validator.h"
+#include "spec_notation.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -740,6 +741,28 @@ int main(int argc, char **argv) {
     docspecs_violation_list_init(&violations);
     docspecs_validator_validate_markdown(&val, invalid_md, &violations);
 
+    /* The reading notation's nine rules and the reading view's two findings
+     * (`malformedBlock`, `unknownField`; SOM §14) are held by their own corpus
+     * cases (`notation_cases.json`, the `readingView` Markdown cases). The
+     * shared fixture is a plain-layout document holding no notation, so they
+     * are left out of the vocabulary every generator prints and asserts. */
+    int in_vocabulary[DOCSPECS_ALL_RULES_COUNT] = {0};
+    size_t vocabulary = 0;
+    for (size_t r = 0; r < DOCSPECS_ALL_RULES_COUNT; r++) {
+      int left_out = strcmp(DOCSPECS_ALL_RULES[r], "malformedBlock") == 0 ||
+                     strcmp(DOCSPECS_ALL_RULES[r], "unknownField") == 0;
+      for (int c = 0; c < SPEC_NOTATION_FINDING_CODE_COUNT && !left_out; c++) {
+        if (strcmp(DOCSPECS_ALL_RULES[r],
+                   spec_notation_finding_code_name(
+                       (SpecNotationFindingCode)c)) == 0) {
+          left_out = 1;
+        }
+      }
+      if (!left_out) {
+        in_vocabulary[r] = 1;
+        vocabulary++;
+      }
+    }
     int reached[DOCSPECS_ALL_RULES_COUNT] = {0};
     size_t reached_count = 0;
     for (size_t i = 0; i < violations.len; i++) {
@@ -751,18 +774,18 @@ int main(int argc, char **argv) {
         }
       }
     }
-    if (reached_count != DOCSPECS_ALL_RULES_COUNT) {
+    if (reached_count != vocabulary) {
       SomBuf unexercised;
       som_buf_init(&unexercised);
       for (size_t r = 0; r < DOCSPECS_ALL_RULES_COUNT; r++) {
-        if (reached[r]) continue;
+        if (reached[r] || !in_vocabulary[r]) continue;
         if (unexercised.len > 0) som_buf_puts(&unexercised, ", ");
         som_buf_puts(&unexercised, DOCSPECS_ALL_RULES[r]);
       }
       char *unexercised_s = som_buf_take(&unexercised);
-      die(fmt("DOCSPECS RULE COVERAGE: the invalid fixture reaches %zu of %d "
+      die(fmt("DOCSPECS RULE COVERAGE: the invalid fixture reaches %zu of %zu "
               "rules; unexercised: %s",
-              reached_count, DOCSPECS_ALL_RULES_COUNT, unexercised_s));
+              reached_count, vocabulary, unexercised_s));
     }
 
     char *root = docspecs_schema_root_section_id(schema);
@@ -772,7 +795,7 @@ int main(int argc, char **argv) {
     free(root);
     som_strlist_push(&out, fmt("DS\twarnings\t%zu", schema->warnings.len));
     som_strlist_push(&out, fmt("DS\tviolations\t%zu", violations.len));
-    som_strlist_push(&out, fmt("DS\tvocabulary\t%d", DOCSPECS_ALL_RULES_COUNT));
+    som_strlist_push(&out, fmt("DS\tvocabulary\t%zu", vocabulary));
     som_strlist_push(&out, fmt("DS\trules\t%zu", reached_count));
     for (size_t i = 0; i < violations.len; i++) {
       const DocSpecsViolation *v = &violations.items[i];

@@ -2153,10 +2153,21 @@ document:
                   WOSUEN-ENTR-1:
                     content:
                       content: Exercise form preamble.
+                      workflowRef: "CUWF-WORK-1"
+                      workflowType: "Exercise value."
+                      frequency: "Exercise value."
+                      stepCount: "1"
+                      manualStepCount: "1"
+                      errorProneStepCount: "1"
               CUWF-WORK-LST workflows:
                 CUWF-WORK-1:
                   content:
                     content: Exercise form preamble.
+                    workflowType: "Exercise value."
+                    frequency: "Exercise value."
+                    stepCount: "1"
+                    manualStepCount: "1"
+                    errorProneStepCount: "1"
                   CUWF-DIAG workflowDiagram: |-
                     ```mermaid
                     flowchart TD
@@ -2172,6 +2183,8 @@ document:
                     WSE-STEP-1:
                       content:
                         content: Exercise form preamble.
+                        isManual: "true"
+                        isErrorProne: "true"
                       WOSTSY-SYST-LST systemsUsed:
                         WOSTSY-SYST-1:
                           content: Exercise text.
@@ -9359,6 +9372,22 @@ document:
         ACPLN acceptancePlan:
           content: Exercise text.
           ACRITL acceptanceCriteria:
+            content: Exercise text.
+            DACEN-ITEM-LST items:
+              DACEN-ITEM-1:
+                content:
+                  content: Exercise form preamble.
+                  criterion: "Exercise value."
+                DACED definition:
+                  content: Exercise form preamble.
+                DACEV verification:
+                  content: Exercise form preamble.
+                DACET traceability:
+                  content: Exercise form preamble.
+                DACEOW ownership:
+                  content: Exercise form preamble.
+                DACES status:
+                  content: Exercise form preamble.
           ACPR1 acceptanceProcess:
             content:
               content: Exercise form preamble.
@@ -9583,14 +9612,20 @@ document:
             STAGSE-STAG-1:
               content:
                 content: Exercise form preamble.
+                stageRef: "STAGE-STAG-1"
                 stageNumber: "Exercise value."
                 scopeSummary: "Exercise value."
               STSUID identity:
                 content: Exercise form preamble.
+                stageCodename: "Exercise value."
               STSUTI timeline:
                 content: Exercise form preamble.
+                plannedStartDate: "Exercise value."
+                plannedEndDate: "Exercise value."
               STSUSC scope:
                 content: Exercise form preamble.
+                featureCount: "Exercise value."
+                storyPointEstimate: "Exercise value."
               STSURE-RESO-LST resources:
                 STSURE-RESO-1:
                   content:
@@ -9603,6 +9638,7 @@ document:
                 content: Exercise form preamble.
               STSUST status:
                 content: Exercise form preamble.
+                currentStatus: "Exercise value."
           stageSummaryNarrative:
             content: Exercise text.
           timelineDiagram:
@@ -9634,12 +9670,19 @@ document:
             content:
               content: Exercise form preamble.
               stageNumber: "Exercise value."
+              currentStatus: "Exercise value."
             STID identity:
               content: Exercise form preamble.
+              stageCodename: "Exercise value."
             STTI timeline:
               content: Exercise form preamble.
+              plannedStartDate: "Exercise value."
+              plannedEndDate: "Exercise value."
             STSC scope:
               content: Exercise form preamble.
+              featureCount: "Exercise value."
+              storyPointEstimate: "Exercise value."
+              scopeSummary: "Exercise value."
             STDE-DEPE-LST dependencies:
               STDE-DEPE-1:
                 content:

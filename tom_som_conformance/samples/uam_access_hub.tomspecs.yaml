@@ -186,6 +186,10 @@ document:
                         critical
                       status: |2-
                         Approved
+              RT traceability:
+                RETRAR artifacts:
+                  relatedScreens: |2-
+                    SCREN-ITEM-SCR-01
             FRE-REQU-DELEGATION:
               headline: |2-
                 Time-boxed delegation with revocation

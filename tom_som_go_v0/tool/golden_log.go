@@ -449,25 +449,40 @@ func main() {
 		die("read invalid sample md failed: " + err.Error())
 	}
 	invalidViolations := som.NewDocSpecsValidator(demoSchema).ValidateMarkdown(string(invalidMd))
+	// The reading notation's nine rules and the reading view's two findings
+	// (`malformedBlock`, `unknownField`; SOM §14) are held by their own corpus
+	// cases (`notation_cases.json`, the `readingView` Markdown cases). The
+	// shared fixture is a plain-layout document holding no notation, so they
+	// are left out of the vocabulary every generator prints and asserts.
+	var vocabulary []string
+	for _, r := range som.DocSpecsAllRules {
+		if _, isNotation := som.NotationFindingCodeFromName(r); isNotation {
+			continue
+		}
+		if r == "malformedBlock" || r == "unknownField" {
+			continue
+		}
+		vocabulary = append(vocabulary, r)
+	}
 	reached := map[string]bool{}
 	for _, v := range invalidViolations {
 		reached[v.Rule] = true
 	}
-	if len(reached) != len(som.DocSpecsAllRules) {
+	if len(reached) != len(vocabulary) {
 		var unexercised []string
-		for _, r := range som.DocSpecsAllRules {
+		for _, r := range vocabulary {
 			if !reached[r] {
 				unexercised = append(unexercised, r)
 			}
 		}
 		die(fmt.Sprintf("DOCSPECS RULE COVERAGE: the invalid fixture reaches %d of %d "+
-			"rules; unexercised: %s", len(reached), len(som.DocSpecsAllRules),
+			"rules; unexercised: %s", len(reached), len(vocabulary),
 			strings.Join(unexercised, ", ")))
 	}
 	out = append(out, "DS\troot\t"+esc(demoSchema.RootSectionID()))
 	out = append(out, fmt.Sprintf("DS\twarnings\t%d", len(demoSchema.Warnings)))
 	out = append(out, fmt.Sprintf("DS\tviolations\t%d", len(invalidViolations)))
-	out = append(out, fmt.Sprintf("DS\tvocabulary\t%d", len(som.DocSpecsAllRules)))
+	out = append(out, fmt.Sprintf("DS\tvocabulary\t%d", len(vocabulary)))
 	out = append(out, fmt.Sprintf("DS\trules\t%d", len(reached)))
 	for _, v := range invalidViolations {
 		out = append(out, fmt.Sprintf("DV\t%s\t%s\t%d", v.Rule, esc(v.SectionID), v.Line))

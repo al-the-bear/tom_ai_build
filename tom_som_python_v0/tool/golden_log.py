@@ -35,6 +35,7 @@ from tom_som_runtime import (  # noqa: E402
     DocSpecsSchema,
     DocSpecsValidator,
     DocSpecsViolationRule,
+    NotationFindingCode,
     SomMetaKind,
     SpecDocument,
 )
@@ -393,7 +394,16 @@ def main() -> None:
         invalid_md = fh.read()
     invalid_violations = DocSpecsValidator(demo_schema).validate_markdown(
         invalid_md)
-    vocabulary = [r.value for r in DocSpecsViolationRule]
+    # The reading notation's nine rules and the reading view's two findings
+    # (``malformedBlock``, ``unknownField``; SOM §14) are held by their own
+    # corpus cases (``notation_cases.json``, the ``readingView`` Markdown
+    # cases). The shared fixture is a plain-layout document holding no
+    # notation, so they are left out of the vocabulary every generator prints
+    # and asserts.
+    notation = {c.value for c in NotationFindingCode}
+    reading_view = {"malformedBlock", "unknownField"}
+    vocabulary = [r.value for r in DocSpecsViolationRule
+                  if r.value not in notation and r.value not in reading_view]
     reached = {v.rule.value for v in invalid_violations}
     if len(reached) != len(vocabulary):
         sys.stderr.write(

@@ -643,6 +643,15 @@ into the lifecycle, recording a reason that is attached to the audit trail.''')
         'the order resumes at the transition that placed it on Hold and the reason is audited',
   );
 
+  // Each screen names the requirements it serves (`SCETR.relatedRequirements`)
+  // and each of those names the screen back (`RETRAR.relatedScreens`, an
+  // inverse link the link checks hold both ends of).
+  fr1.traceability.artifacts.relatedScreens = 'SCREN-ITEM-SCR-01';
+  fr4.traceability.artifacts.relatedScreens = 'SCREN-ITEM-SCR-01';
+  fr5.traceability.artifacts.relatedScreens = 'SCREN-ITEM-SCR-02';
+  fr6.traceability.artifacts.relatedScreens =
+      'SCREN-ITEM-SCR-01, SCREN-ITEM-SCR-02';
+
   // --- Technical requirements (TR) ---------------------------------------
   final tr = reqs.technicalRequirements.requirements;
 
@@ -861,6 +870,7 @@ void _authorActorsAndUseCases(D00SolutionBlueprint sbp) {
     'Human',
     'Primary',
     'Clears the order work list, amends lines, and cancels orders before dispatch.',
+    kind: ActorKind.human,
     unit: 'Order Operations',
     count: '25',
   );
@@ -871,6 +881,7 @@ void _authorActorsAndUseCases(D00SolutionBlueprint sbp) {
     'Human',
     'Primary',
     'Reviews orders on Hold and releases them back into the lifecycle.',
+    kind: ActorKind.human,
     unit: 'Order Operations',
     count: '4',
   );
@@ -881,6 +892,7 @@ void _authorActorsAndUseCases(D00SolutionBlueprint sbp) {
     'Human',
     'Supporting',
     'Maintains the price lists that the synchronous pricing step consumes.',
+    kind: ActorKind.human,
     unit: 'Commercial',
     count: '3',
   );
@@ -891,6 +903,7 @@ void _authorActorsAndUseCases(D00SolutionBlueprint sbp) {
     'System',
     'Primary',
     'Machine account through which the wholesale EDI adapter submits orders.',
+    kind: ActorKind.internalSystem,
     unit: 'Integration',
     count: '1',
   );
@@ -1192,12 +1205,14 @@ void _actor(
   String type,
   String category,
   String description, {
+  required ActorKind kind,
   required String unit,
   required String count,
 }) {
   a.$headline = '$id $name';
   a.identification
     ..actorType = type
+    ..actorKind = kind
     ..category = category
     ..description = description
     ..organizationalUnit = unit
@@ -1803,7 +1818,7 @@ void _authorScreens(D00SolutionBlueprint sbp) {
   // stored section id, so it names the ids the FR entries carry — not their
   // FR-nn headline codes, which are prose.
   wl.traceability
-    ..relatedUseCases = 'UC-01, UC-02'
+    ..relatedUseCases = 'INEN-INTE-UC-01, INEN-INTE-UC-02'
     ..relatedRequirements =
         'FRE-REQU-ORDER-CAPTURE, FRE-REQU-CONFIRM-SLA, '
         'FRE-REQU-HOLD-RELEASE'
@@ -1904,7 +1919,7 @@ void _authorScreens(D00SolutionBlueprint sbp) {
         'the same two roles as the work list it is reached from.';
   detail.access.roleRequirement.roles = 'Order Clerk, Order Supervisor';
   detail.traceability
-    ..relatedUseCases = 'UC-02, UC-03'
+    ..relatedUseCases = 'INEN-INTE-UC-02, INEN-INTE-UC-03'
     ..relatedRequirements = 'FRE-REQU-AMEND-CANCEL, FRE-REQU-HOLD-RELEASE'
     ..dataEntities = 'Order, OrderLine'
     ..primaryAction = 'Amend line';

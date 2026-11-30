@@ -392,12 +392,11 @@ void main(List<String> args) {
   final invalidMd = File(_defaultInvalidSampleMd).readAsStringSync();
   final invalidViolations =
       DocSpecsValidator(demoSchema).validateMarkdown(invalidMd);
-  // The reading notation's nine rules are reported by the Dart and TypeScript
-  // validators only, until the reading view's parity audit (05a_rdv4) brings
-  // the other seven level; the shared fixture holds no notation, so they are
-  // left out of the vocabulary every generator prints. So are the reading
-  // view's two findings (`malformedBlock`, `unknownField`; SOM §14), reported
-  // by the same two validators only and reached by no plain-layout document.
+  // The reading notation's nine rules and the reading view's two findings
+  // (`malformedBlock`, `unknownField`; SOM §14) are held by their own corpus
+  // cases (`notation_cases.json`, the `readingView` Markdown cases). The
+  // shared fixture is a plain-layout document holding no notation, so they
+  // are left out of the vocabulary every generator prints and asserts.
   final notation = {for (final n in NotationFindingCode.values) n.name};
   const readingView = {'malformedBlock', 'unknownField'};
   final vocabulary = [

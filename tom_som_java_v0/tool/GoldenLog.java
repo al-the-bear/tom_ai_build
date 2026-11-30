@@ -23,6 +23,7 @@ import java.util.Set;
 import tom_som_runtime.DocSpecsSchema;
 import tom_som_runtime.DocSpecsValidator;
 import tom_som_runtime.DocSpecsViolation;
+import tom_som_runtime.NotationFindingCode;
 import tom_som_runtime.SomFormFieldMeta;
 import tom_som_runtime.SomFormMeta;
 import tom_som_runtime.SomMetaKind;
@@ -322,26 +323,41 @@ public final class GoldenLog {
         StandardCharsets.UTF_8);
     List<DocSpecsViolation> invalidViolations =
         new DocSpecsValidator(demoSchema).validateMarkdown(invalidMd);
+    // The reading notation's nine rules and the reading view's two findings
+    // (`malformedBlock`, `unknownField`; SOM §14) are held by their own corpus
+    // cases (`notation_cases.json`, the `readingView` Markdown cases). The
+    // shared fixture is a plain-layout document holding no notation, so they
+    // are left out of the vocabulary every generator prints and asserts.
+    Set<String> notation = new HashSet<>();
+    for (NotationFindingCode c : NotationFindingCode.values()) {
+      notation.add(c.value);
+    }
+    List<String> vocabulary = new ArrayList<>();
+    for (String r : DocSpecsViolation.ALL_RULES) {
+      if (!notation.contains(r) && !r.equals("malformedBlock") && !r.equals("unknownField")) {
+        vocabulary.add(r);
+      }
+    }
     Set<String> reached = new HashSet<>();
     for (DocSpecsViolation v : invalidViolations) {
       reached.add(v.rule);
     }
-    if (reached.size() != DocSpecsViolation.ALL_RULES.length) {
+    if (reached.size() != vocabulary.size()) {
       List<String> unexercised = new ArrayList<>();
-      for (String r : DocSpecsViolation.ALL_RULES) {
+      for (String r : vocabulary) {
         if (!reached.contains(r)) {
           unexercised.add(r);
         }
       }
       die("DOCSPECS RULE COVERAGE: the invalid fixture reaches " + reached.size()
-          + " of " + DocSpecsViolation.ALL_RULES.length + " rules; unexercised: "
+          + " of " + vocabulary.size() + " rules; unexercised: "
           + String.join(", ", unexercised));
     }
     String demoRootSid = demoSchema.rootSectionId();
     out.add("DS\troot\t" + esc(demoRootSid == null ? "" : demoRootSid));
     out.add("DS\twarnings\t" + demoSchema.warnings.size());
     out.add("DS\tviolations\t" + invalidViolations.size());
-    out.add("DS\tvocabulary\t" + DocSpecsViolation.ALL_RULES.length);
+    out.add("DS\tvocabulary\t" + vocabulary.size());
     out.add("DS\trules\t" + reached.size());
     for (DocSpecsViolation v : invalidViolations) {
       out.add("DV\t" + v.rule + "\t" + esc(v.sectionId == null ? "" : v.sectionId) + "\t" + v.line);

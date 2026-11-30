@@ -40,6 +40,14 @@
 //   * a `@OneOf` container whose discriminator is required emits one case per
 //     instance — a list one item per case, a single container the next case
 //     at each encounter — so every case subsection is still instantiated;
+//   * the `match` field of a `@SummaryOf` row with `relation: equal`
+//     (`WOSUEN.workflowRef`) is filled like a reference, so the row names its detail element and the
+//     link checks (`validateLinks`) find every detail element summarized,
+//     and the values such a row repeats are filled on both sides (a
+//     repeated `countOf` count with the filter's value on what it counts);
+//   * a `@SameAs` copy and its holder (the other field of that type) carry
+//     the same body: whichever the walk meets first is emitted, the other
+//     repeats it, so the copy equals what it copies;
 //   * the document is emitted twice and the first pass discarded: it records
 //     the id of each class's first instance, which `CLS.@sectionId`
 //     references name.
@@ -114,6 +122,71 @@ void main(List<String> args) {
     }
   }
 
+  // The `match` field of every `@SummaryOf` with `relation: equal`
+  // (`CLS.field`): the reference by which a summary row names its detail
+  // element. Filled like a required field, so no detail element is left
+  // unsummarized.
+  final summaryMatchFields = <String>{};
+  // Both sides of every value an `equal` summary row repeats
+  // (`STAGSE.scopeSummary` and `STSC.scopeSummary`): filled on both, so a
+  // row that names its detail element also agrees with it.
+  final summaryRepeatFields = <String>{};
+  // The types of `@SameAs` fields: a copy and its holder carry one body.
+  final sameAsTypes = <String>{};
+  for (final c in classes.values) {
+    for (final f in ((c as Map<String, dynamic>)['fields'] as List<dynamic>)) {
+      final field = f as Map<String, dynamic>;
+      for (final a in (field['annotations'] as List<dynamic>? ?? const [])) {
+        final ann = a as Map<String, dynamic>;
+        if (ann['name'] == 'SummaryOf') {
+          // Only `relation: equal` asks every detail element to be named.
+          final args = ann['arguments'] as Map<String, dynamic>;
+          final match = args['match'];
+          if (match is String &&
+              '${args['relation']}'.split('.').last == 'equal') {
+            summaryMatchFields.add(match);
+            final repeats = args['repeats'];
+            if (repeats is Map) {
+              for (final MapEntry(:key, :value) in repeats.entries) {
+                summaryRepeatFields
+                  ..add('$key')
+                  ..add('$value');
+              }
+            }
+          }
+        } else if (ann['name'] == 'SameAs' && field['kind'] == 'complex') {
+          sameAsTypes.add(field['type'] as String);
+        }
+      }
+    }
+  }
+
+  // A repeated value that is a `countOf` count (`CUWF.manualStepCount`,
+  // `./WSE.isManual=true`) is filled with 1, so the field the count filters
+  // on is filled with the filter's value on every element it counts:
+  // `WSE.isManual` → `true`.
+  final countFilterValues = <String, String>{};
+  for (final c in classes.values) {
+    final cls = c as Map<String, dynamic>;
+    for (final f in (cls['fields'] as List<dynamic>)) {
+      final field = f as Map<String, dynamic>;
+      for (final ff in (field['formFields'] as List<dynamic>? ?? const [])) {
+        final m = ff as Map<String, dynamic>;
+        final name = m['name'];
+        if (!summaryRepeatFields.contains('${cls['sectionId']}.$name') &&
+            !summaryRepeatFields.contains('${field['sectionId']}.$name')) {
+          continue;
+        }
+        for (final target in (m['countOf'] as List<dynamic>? ?? const [])) {
+          final t = (target as String).replaceFirst('./', '');
+          final eq = t.indexOf('=');
+          if (eq > 0)
+            countFilterValues[t.substring(0, eq)] = t.substring(eq + 1);
+        }
+      }
+    }
+  }
+
   // Filled by a first, discarded emission: the id of the first instance of
   // each class id, which a `CLS.@sectionId` reference names.
   final instanceIds = <String, String>{};
@@ -127,6 +200,9 @@ void main(List<String> args) {
     // subsection is still instantiated somewhere (a list emits one item per
     // case; a single container takes the next case at each encounter).
     final pendingCases = <String, List<String>>{};
+    // The body emitted for a `@SameAs` type, at the indent it was written
+    // at: the copy and its holder repeat it.
+    final sameAsBodies = <String, (int, String)>{};
     classBodies = 0;
     keysEmitted = 0;
 
@@ -232,6 +308,7 @@ void main(List<String> args) {
       Map<String, dynamic>? discriminator,
       String? chosenCase, {
       bool generation = false,
+      String? formId,
     }) {
       out
         ..writeln('$pad$key:')
@@ -242,12 +319,25 @@ void main(List<String> args) {
         final isDiscriminator =
             discriminator != null && discriminator['name'] == name;
         final isTarget =
-            classId != null && refTargetFields.contains('$classId.$name');
+            classId != null &&
+            (refTargetFields.contains('$classId.$name') ||
+                summaryMatchFields.contains('$classId.$name'));
+        // A value an `equal` summary row repeats, on either side: filled on
+        // both, so the row and its detail element agree.
+        final isRepeat =
+            (classId != null &&
+                summaryRepeatFields.contains('$classId.$name')) ||
+            (formId != null && summaryRepeatFields.contains('$formId.$name'));
+        final countFilter =
+            countFilterValues['$classId.$name'] ??
+            countFilterValues['$formId.$name'];
         // Phase 8: a generation unit builds something, a mapping names an
         // area code.
         final isUnitTarget = generation && name == 'deploymentTarget';
         if (ff['required'] != true &&
             !isTarget &&
+            !isRepeat &&
+            countFilter == null &&
             !isDiscriminator &&
             !isUnitTarget) {
           continue;
@@ -257,9 +347,12 @@ void main(List<String> args) {
           ff,
           chosen: isDiscriminator
               ? chosenCase
-              : (generation && name == 'area'
-                    ? 'CE-DB'
-                    : (generation && name == 'emitter' ? 'openapi' : null)),
+              : (countFilter ??
+                    (generation && name == 'area'
+                        ? 'CE-DB'
+                        : (generation && name == 'emitter'
+                              ? 'openapi'
+                              : null))),
         );
         if (isDiscriminator && value.isEmpty) continue;
         out.writeln('$pad  $name: ${jsonEncode(value)}');
@@ -304,6 +397,7 @@ void main(List<String> args) {
               discriminator,
               chosenCase,
               generation: _isGeneration(cls),
+              formId: fieldId,
             );
             if (fieldId != null) keysEmitted++;
           case 'complex':
@@ -337,6 +431,34 @@ void main(List<String> args) {
                     ? pending.removeAt(0)
                     : casesOf(target).first;
                 emitBody(target, indent + 2, chosen);
+              }
+            } else if (sameAsTypes.contains(target)) {
+              // A `@SameAs` copy and its holder: one body, written at the
+              // first encounter and repeated (re-indented) at the other.
+              final cached = sameAsBodies[target];
+              if (cached == null) {
+                visited.add(target);
+                final saved = out.toString();
+                out.clear();
+                emitBody(target, indent + 2, null);
+                final body = out.toString();
+                out
+                  ..clear()
+                  ..write(saved)
+                  ..write(body);
+                sameAsBodies[target] = (indent + 2, body);
+              } else {
+                final (at, body) = cached;
+                final shift = indent + 2 - at;
+                for (final line in const LineSplitter().convert(body)) {
+                  out.writeln(
+                    line.isEmpty
+                        ? line
+                        : (shift >= 0
+                              ? '${' ' * shift}$line'
+                              : line.substring(-shift)),
+                  );
+                }
               }
             } else if (visited.add(target)) {
               emitBody(target, indent + 2, null);

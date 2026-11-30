@@ -14,6 +14,7 @@
 #include "tom_som_cpp_v0_meta.hpp"
 
 #include "docspecs_validator.hpp"
+#include "spec_notation.hpp"
 
 #include <cstddef>
 #include <cstdlib>
@@ -488,14 +489,25 @@ int main(int argc, char** argv) {
     std::vector<som::DocSpecsViolation> invalidViolations;
     validator.validateMarkdown(invalidMd, invalidViolations);
 
+    // The reading notation's nine rules and the reading view's two findings
+    // (`malformedBlock`, `unknownField`; SOM §14) are held by their own corpus
+    // cases (`notation_cases.json`, the `readingView` Markdown cases). The
+    // shared fixture is a plain-layout document holding no notation, so they
+    // are left out of the vocabulary every generator prints and asserts.
+    std::set<std::string> leftOut = {"malformedBlock", "unknownField"};
+    for (const char* code : som::kNotationFindingCodes) leftOut.insert(code);
+    std::vector<std::string> vocabularyRules;
+    for (const char* rule : som::kDocSpecsAllRules) {
+      if (leftOut.count(rule) == 0) vocabularyRules.push_back(rule);
+    }
     std::set<std::string> reached;
     for (const som::DocSpecsViolation& v : invalidViolations) {
       reached.insert(v.rule);
     }
-    const std::size_t vocabulary = std::size(som::kDocSpecsAllRules);
+    const std::size_t vocabulary = vocabularyRules.size();
     if (reached.size() != vocabulary) {
       std::string unexercised;
-      for (const char* rule : som::kDocSpecsAllRules) {
+      for (const std::string& rule : vocabularyRules) {
         if (reached.count(rule) != 0) continue;
         if (!unexercised.empty()) unexercised += ", ";
         unexercised += rule;

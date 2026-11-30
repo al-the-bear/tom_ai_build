@@ -1,6 +1,6 @@
 # TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
 version: 2
-modelVersion: "1.12"
+modelVersion: "1.13"
 document:
   SBP D00SolutionBlueprint:
     content: |2-
@@ -157,6 +157,10 @@ document:
                         critical
                       status: |2-
                         Draft
+              RT traceability:
+                RETRAR artifacts:
+                  relatedScreens: |2-
+                    SCREN-ITEM-SCR-01
             FRE-REQU-SYNC-PRICING:
               headline: |2-
                 FR-02 — Price orders synchronously at capture time
@@ -322,6 +326,10 @@ document:
                         critical
                       status: |2-
                         Draft
+              RT traceability:
+                RETRAR artifacts:
+                  relatedScreens: |2-
+                    SCREN-ITEM-SCR-01
             FRE-REQU-AMEND-CANCEL:
               headline: |2-
                 FR-05 — Amend or cancel an order before dispatch
@@ -382,6 +390,10 @@ document:
                         critical
                       status: |2-
                         Draft
+              RT traceability:
+                RETRAR artifacts:
+                  relatedScreens: |2-
+                    SCREN-ITEM-SCR-02
             FRE-REQU-HOLD-RELEASE:
               headline: |2-
                 FR-06 — Release a manual hold
@@ -424,6 +436,10 @@ document:
                         critical
                       status: |2-
                         Draft
+              RT traceability:
+                RETRAR artifacts:
+                  relatedScreens: |2-
+                    SCREN-ITEM-SCR-01, SCREN-ITEM-SCR-02
         TR1 technicalRequirements:
           TERQ-REQU-LST requirements:
             TERQ-REQU-CONFIRM-LATENCY:
