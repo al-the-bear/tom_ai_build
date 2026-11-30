@@ -201,6 +201,10 @@ unpublished_drift:
     from five), the new members ACEN.actorKind (enum ActorKind),
     INEN.priority and STGMRS.riskRating (DIR-13). 03_sau11: 1.13.0, the
     SerializationOrder restamp, spec_ops.g.dart, the outlines regenerated.
+  tom_core_codespecs: >-
+    forgemods1 (2026-11-25): doc/codespecs_mapping.md names the forge
+    libraries at their new home tom_ai/forge_modules (one path repointed);
+    no code change.
 
 published_from:
   tom_specs_core: {version: '0.5.2', commit: '0f5d4c23'}
