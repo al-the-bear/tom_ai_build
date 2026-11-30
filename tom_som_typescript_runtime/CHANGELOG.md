@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Extracted links resolve a requirement number** (`validateLinks`), as in the Dart runtime: an
+  `@ExtractsLinks` text naming `FR-74` names the entry whose headline starts with that number;
+  a word shaped like the registry's numbers that no entry carries is a `danglingReference`.
 - **Backfill and `deriveFields` end with positional lists** (SOM §12), as in the Dart runtime: both
   remove and add list items, and in memory an item keeps the path it was
   created at, so their result held gaps (`…-LST-7` after `-4`), fresh paths

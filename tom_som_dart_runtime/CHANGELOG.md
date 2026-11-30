@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Extracted links resolve requirement numbers** (1.13.1): an
+  `@ExtractsLinks` text names an entry by its id or by the number its headline
+  starts with — `FR-74` for the entry headed `FR-74 — Item sharing` (a letter,
+  letters or digits, a hyphen, digits, then a space or the end); a number two
+  entries carry names neither, and an id always wins over a number. Tom UAM's
+  texts name requirements by number, so every `namedInText` row was
+  `extractedLinkStale` and `deriveFields` removed it (uamsau1). A word shaped
+  like the registry's numbers (one of their prefixes, a hyphen, digits) that
+  no entry carries is reported as `danglingReference` at the text.
+  `link_validation_cases.json` and `derive_cases.json` hold requirements named
+  by number with and without their row, and an unknown number.
+
 - **Backfill and `deriveFields` end with positional lists** (SOM §12): both
   remove and add list items, and in memory an item keeps the path it was
   created at, so their result held gaps (`…-LST-7` after `-4`), fresh paths

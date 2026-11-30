@@ -31,12 +31,13 @@ use crate::spec_review_annotations::{apply_inline_marks_text, K_SPEC_HEADLINE_FI
 use crate::spec_section_id::{effective_list_item_section_id, K_SECTION_ID_SLOT};
 use crate::spec_typed_values::{is_float_text, is_int_text};
 use crate::spec_validator::{
-    spec_validation_code_index, SpecValidationError, SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS,
-    SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH, SPEC_VALIDATION_CODE_DETAIL_NOT_IN_SUMMARY,
-    SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW, SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING,
-    SPEC_VALIDATION_CODE_EXTRACTED_LINK_STALE, SPEC_VALIDATION_CODE_INVERSE_MISSING,
-    SPEC_VALIDATION_CODE_LINK_VALUE_PENDING, SPEC_VALIDATION_CODE_SAME_AS_MISMATCH,
-    SPEC_VALIDATION_CODE_SUMMARY_DUPLICATE, SPEC_VALIDATION_CODE_SUMMARY_NOT_IN_DETAIL,
+    spec_validation_code_index, SpecValidationError, SPEC_VALIDATION_CODE_DANGLING_REFERENCE,
+    SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS, SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH,
+    SPEC_VALIDATION_CODE_DETAIL_NOT_IN_SUMMARY, SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW,
+    SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING, SPEC_VALIDATION_CODE_EXTRACTED_LINK_STALE,
+    SPEC_VALIDATION_CODE_INVERSE_MISSING, SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
+    SPEC_VALIDATION_CODE_SAME_AS_MISMATCH, SPEC_VALIDATION_CODE_SUMMARY_DUPLICATE,
+    SPEC_VALIDATION_CODE_SUMMARY_NOT_IN_DETAIL,
 };
 
 /// Runs the link checks of `doc` against `model`; the findings sorted by path,
@@ -365,6 +366,50 @@ fn link_id_tokens(text: &str) -> Vec<&str> {
     out
 }
 
+/// How a text names the entries of a registry
+/// ([`SpecLinkValidator::aliases`]).
+#[derive(Clone, Debug, Default)]
+struct LinkAliases {
+    /// Every word that names an entry → the entry's id.
+    ids: HashMap<String, String>,
+    /// The prefixes of the entries' headline numbers (`FR`, `TR`).
+    prefixes: HashSet<String>,
+}
+
+/// The number at the start of an entry's headline (`FR-74 — Item sharing` →
+/// `FR-74`): optional whitespace, a letter, letters and digits, a hyphen and
+/// digits, then whitespace or the end
+/// (`^\s*([A-Za-z][A-Za-z0-9]*-[0-9]+)(?=\s|$)`).
+fn headline_number(headline: &str) -> Option<&str> {
+    let text = headline.trim_start();
+    let b = text.as_bytes();
+    if b.is_empty() || !b[0].is_ascii_alphabetic() {
+        return None;
+    }
+    let mut i = 1;
+    while i < b.len() && b[i].is_ascii_alphanumeric() {
+        i += 1;
+    }
+    // Backtracking: the hyphen ends the letters and digits, so the number's
+    // hyphen is the first one after them.
+    if i >= b.len() || b[i] != b'-' {
+        return None;
+    }
+    let digits = i + 1;
+    let mut j = digits;
+    while j < b.len() && b[j].is_ascii_digit() {
+        j += 1;
+    }
+    if j == digits {
+        return None;
+    }
+    match text[j..].chars().next() {
+        None => Some(&text[..j]),
+        Some(c) if c.is_whitespace() => Some(&text[..j]),
+        _ => None,
+    }
+}
+
 /// One section instance of the document.
 struct LinkInstance<'a> {
     path: String,
@@ -415,6 +460,7 @@ pub struct SpecLinkValidator<'a> {
     items: HashMap<String, bool>,
     forms_by_owner: Option<HashMap<String, Vec<String>>>,
     entries_cache: HashMap<String, BTreeMap<String, String>>,
+    aliases_cache: HashMap<String, LinkAliases>,
     valued: Option<HashSet<String>>,
 }
 
@@ -438,6 +484,7 @@ impl<'a> SpecLinkValidator<'a> {
             items: HashMap::new(),
             forms_by_owner: None,
             entries_cache: HashMap::new(),
+            aliases_cache: HashMap::new(),
             valued: None,
         }
     }
@@ -462,6 +509,7 @@ impl<'a> SpecLinkValidator<'a> {
             items: self.items.clone(),
             forms_by_owner: self.forms_by_owner.clone(),
             entries_cache: self.entries_cache.clone(),
+            aliases_cache: self.aliases_cache.clone(),
             valued: self.valued.clone(),
         }
     }
@@ -477,6 +525,7 @@ impl<'a> SpecLinkValidator<'a> {
         self.items = other.items.clone();
         self.forms_by_owner = other.forms_by_owner.clone();
         self.entries_cache = other.entries_cache.clone();
+        self.aliases_cache = other.aliases_cache.clone();
         self.valued = other.valued.clone();
     }
 
@@ -1248,6 +1297,46 @@ impl<'a> SpecLinkValidator<'a> {
         out
     }
 
+    /// How a text names the entries of `refers_to`: by id, or by the number
+    /// its headline starts with (`FR-74` for `FRE-REQU-ITEM-SHARING`, whose
+    /// headline is `FR-74 — Item sharing`). `ids` maps every word that names
+    /// an entry to its id: each id to itself, and each number one entry
+    /// carries to that entry's id (a number two entries carry names neither,
+    /// and an id is never taken for a number). `prefixes` are the numbers'
+    /// prefixes (`FR`), which make a word a number.
+    fn aliases(&mut self, refers_to: &[String]) -> LinkAliases {
+        let key = refers_to.join(",");
+        if let Some(hit) = self.aliases_cache.get(&key) {
+            return hit.clone();
+        }
+        let entries = self.entries(refers_to);
+        let mut ids: HashMap<String, String> =
+            entries.keys().map(|id| (id.clone(), id.clone())).collect();
+        let mut by_number: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        let mut prefixes: HashSet<String> = HashSet::new();
+        for (id, item) in &entries {
+            let headline = self.headline_value(item);
+            let number = match headline_number(&headline) {
+                Some(n) => n,
+                None => continue,
+            };
+            by_number
+                .entry(number.to_string())
+                .or_default()
+                .insert(id.clone());
+            prefixes.insert(number[..number.rfind('-').unwrap_or(0)].to_string());
+        }
+        for (number, owners) in by_number {
+            if owners.len() == 1 && !ids.contains_key(&number) {
+                let owner = owners.into_iter().next().unwrap_or_default();
+                ids.insert(number, owner);
+            }
+        }
+        let out = LinkAliases { ids, prefixes };
+        self.aliases_cache.insert(key, out.clone());
+        out
+    }
+
     /// How the registry key `target` (`<X>.@sectionId` or `<X>.<field>`)
     /// names the entry at `item`; `None` when it does not.
     pub fn identity(&mut self, item: &str, target: &str) -> Option<String> {
@@ -1579,7 +1668,7 @@ impl<'a> SpecLinkValidator<'a> {
                 Some(r) => r,
                 None => continue,
             };
-            let registry: HashSet<String> = self.entries(&ref_refers).into_keys().collect();
+            let aliases = self.aliases(&ref_refers);
             let mut found: Vec<String> = Vec::new();
             for place in &e.from {
                 let p = if place.starts_with("./") {
@@ -1592,10 +1681,24 @@ impl<'a> SpecLinkValidator<'a> {
                     None => continue,
                 };
                 for path in self.expand(&r.path) {
-                    for id in link_ids_in(&self.value(&r, &path), &registry) {
+                    let text = self.value(&r, &path);
+                    for id in link_ids_in(&text, &aliases.ids) {
                         if !excluded(&id) && !found.contains(&id) {
                             found.push(id);
                         }
+                    }
+                    for number in unknown_numbers_in(&text, &aliases) {
+                        self.report(
+                            SPEC_VALIDATION_CODE_DANGLING_REFERENCE,
+                            &path,
+                            format!(
+                                "{} is named in {} as the number of an entry of {}, but no \
+                                 entry carries it",
+                                number,
+                                place,
+                                ref_refers.join(" / ")
+                            ),
+                        );
                     }
                 }
             }
@@ -1659,14 +1762,14 @@ impl<'a> SpecLinkValidator<'a> {
                     Some(r) => r,
                     None => continue,
                 };
-                let mut registry: HashSet<String> = HashSet::new();
+                let mut ids: HashMap<String, String> = HashMap::new();
                 if let Some(first) = rows.first() {
                     if let Some(ff) = self.at(&e.r#ref, first).and_then(|r| r.form_field) {
-                        registry = self.entries(&ff.refers_to).into_keys().collect();
+                        ids = self.aliases(&ff.refers_to).ids;
                     }
                 }
                 for path in self.expand(&r.path) {
-                    mine.extend(link_ids_in(&self.value(&r, &path), &registry));
+                    mine.extend(link_ids_in(&self.value(&r, &path), &ids));
                 }
             }
             for row in &rows {
@@ -2031,11 +2134,40 @@ fn link_registry_classes(refers_to: &[String]) -> HashSet<String> {
 
 /// The ids of `registry` named in `text`, each matched exactly (not as a part
 /// of a longer id), in order of first appearance.
-fn link_ids_in(text: &str, registry: &HashSet<String>) -> Vec<String> {
+fn link_ids_in(text: &str, aliases: &HashMap<String, String>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for id in link_id_tokens(text) {
-        if registry.contains(id) && !out.iter().any(|o| o == id) {
-            out.push(id.to_string());
+    for word in link_id_tokens(text) {
+        if let Some(id) = aliases.get(word) {
+            if !out.contains(id) {
+                out.push(id.clone());
+            }
+        }
+    }
+    out
+}
+
+/// The words of `text` shaped as a number of `aliases` (a prefix its entries'
+/// numbers use, a hyphen, digits) that no entry carries, in order of first
+/// appearance.
+fn unknown_numbers_in(text: &str, aliases: &LinkAliases) -> Vec<String> {
+    if aliases.prefixes.is_empty() {
+        return Vec::new();
+    }
+    let mut out: Vec<String> = Vec::new();
+    for word in link_id_tokens(text) {
+        let dash = match word.rfind('-') {
+            Some(d) if d > 0 => d,
+            _ => continue,
+        };
+        if aliases.ids.contains_key(word) || !aliases.prefixes.contains(&word[..dash]) {
+            continue;
+        }
+        let digits = &word[dash + 1..];
+        if digits.is_empty() || !digits.bytes().all(|c| c.is_ascii_digit()) {
+            continue;
+        }
+        if !out.iter().any(|o| o == word) {
+            out.push(word.to_string());
         }
     }
     out
@@ -2044,6 +2176,16 @@ fn link_ids_in(text: &str, registry: &HashSet<String>) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn headline_numbers_start_the_headline() {
+        assert_eq!(headline_number("FR-74 — Item sharing"), Some("FR-74"));
+        assert_eq!(headline_number("  TR2-3"), Some("TR2-3"));
+        assert_eq!(headline_number("FR-74a sharing"), None);
+        assert_eq!(headline_number("FR-A-1 x"), None);
+        assert_eq!(headline_number("7R-1 x"), None);
+        assert_eq!(headline_number("Item sharing"), None);
+    }
 
     #[test]
     fn id_tokens_follow_the_reference_pattern() {

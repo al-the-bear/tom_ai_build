@@ -117231,7 +117231,7 @@ static void meta_build_requirement_dependencies_items(SomMetaNode *n) {
   n->extra[0].annotation = som_strdup("StandardReferences");
   n->extra[0].args = som_json_parse("{\"standards\":[\"ISO/IEC/IEEE 29148 §5.2 — requirement dependencies\"],\"connotation\":\"The list of individual dependency entries linking this requirement to others.\"}", NULL);
   n->extra[1].annotation = som_strdup("ExtractsLinks");
-  n->extra[1].args = som_json_parse("{\"from\":[\"FRED.description\"],\"ref\":\"RQDEP-RELA-REF.ref\",\"set\":{\"RQDEP.dependencyType\":\"namedInText\"},\"mode\":\"ExtractMode.generate\",\"note\":\"a requirement named in the description gets a row of its own; an id that already has a row of any type gets none\"}", NULL);
+  n->extra[1].args = som_json_parse("{\"from\":[\"FRED.description\",\"TRED.description\",\"SECRQ.description\",\"ORRQ.description\"],\"ref\":\"RQDEP-RELA-REF.ref\",\"set\":{\"RQDEP.dependencyType\":\"namedInText\"},\"mode\":\"ExtractMode.generate\",\"note\":\"a requirement named in the description — by its id or by the number its headline starts with (FR-74) — gets a row of its own; an id that already has a row of any type gets none. Each requirement class holds its description in its own place: FRED, TRED, or the entry form of SECRQ and ORRQ\"}", NULL);
   n->extra[2].annotation = som_strdup("ExtractsLinks");
   n->extra[2].args = som_json_parse("{\"from\":[\"FREC.constraints\",\"TREC.constraints\"],\"ref\":\"RQDEP-RELA-REF.ref\",\"set\":{\"RQDEP.dependencyType\":\"constrainedBy\"},\"mode\":\"ExtractMode.warn\",\"note\":\"a requirement named in the constraints text without its row is reported: the limit it sets is a constrainedBy row; an id that has its row is a reference to it and is not reported\"}", NULL);
 }

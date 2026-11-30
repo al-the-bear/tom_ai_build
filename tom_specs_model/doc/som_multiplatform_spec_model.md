@@ -761,7 +761,7 @@ by path, then the link checks of one document (phases 9 and 10, below):
 | `missingRequiredField` | 2 | a form the document holds — a class-level form or a form declared on a section member, in a list item or not — that leaves a `required` field empty; an absent form is absence and is not reported |
 | `minItems` | 3 | a populated list below its `@Min` item count |
 | `oneOfCaseMismatch` | 4 | a populated `@Case` subsection the chosen `@OneOf` discriminator does not select, or two selected-and-populated subsections in one container |
-| `danglingReference` | 5 | a `refersTo` value naming an id no entry of its target registries declares in this document (a reference holding inline marks read as its old value, §11.9.3) |
+| `danglingReference` | 5 | a `refersTo` value naming an id no entry of its target registries declares in this document (a reference holding inline marks read as its old value, §11.9.3); also, in phase 10, a word of an `@ExtractsLinks` text shaped like the registry's headline numbers (`FR-97`: a prefix their numbers use, a hyphen, digits) that no entry carries |
 | `multipleReferences` | 5 | a reference field without `multiple` holding a comma-separated list of ids (each id is resolved as well) |
 | `countMismatch` | 6 | a `countOf` value (`tom_specs_model_rules.md` §6.2.2) that is not a whole number, or not the number of entries the document holds |
 | `derivedValueMismatch` | 7 | a `productOf` value that is not a number or not the product of its operands, or a `rankOf` value that is not a rank 1 to n used once, or ranks below an entry scoring lower (`tom_specs_model_rules.md` §6.2.4) |
@@ -775,7 +775,7 @@ by path, then the link checks of one document (phases 9 and 10, below):
 | `derivedLookupMiss` | 9 | a `@DerivedFrom` `lookup` finding no row for its key, or more than one |
 | `duplicateLinkRow` | 10 | two link rows beneath one element naming the same id with the same type (reported at the second) |
 | `inverseMissing` | 10 | a link naming an entry whose other end (`inverseOf`) does not name it back, or a symmetric row without its counterpart; an end whose registry the document does not hold is skipped |
-| `extractedLinkMissing` | 10 | an id named in an `@ExtractsLinks` text without a row (an id with a row of any type is a reference to it) |
+| `extractedLinkMissing` | 10 | an id named in an `@ExtractsLinks` text without a row (an id with a row of any type is a reference to it); a text names an entry by its id or by the number its headline starts with (`FR-74 — …`), a number one entry carries |
 | `extractedLinkStale` | 10 | a generated row (its `@ExtractsLinks` `set` values match) whose id the text no longer names |
 | `summaryNotInDetail` | 10 | a `@SummaryOf` row or id naming no element of its detail list |
 | `detailNotInSummary` | 10 | under `relation: equal`, a detail element no summary row names |

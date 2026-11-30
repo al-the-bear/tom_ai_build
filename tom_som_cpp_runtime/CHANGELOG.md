@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Extracted links resolve a requirement number** (`@ExtractsLinks`): a text
+  may name an entry by the number its headline starts with (`FR-74` for the
+  entry whose headline is `FR-74 — Item sharing`), resolved to its id; a word
+  shaped like the registry's numbers that no entry carries is a
+  `danglingReference`.
+
 - **`backfill` and `deriveFields` end with every list numbered positionally**
   (`<list>-1 ... <list>-n`, the counter at n), so the result is the document
   its YAML reads back as; a `@SameAs` copy's lists take their holder's order.

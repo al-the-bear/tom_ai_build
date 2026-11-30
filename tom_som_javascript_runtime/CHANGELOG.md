@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Extracted links resolve a requirement number** (`@ExtractsLinks`), as
+  in the Dart runtime: a text may name an entry by the number its headline
+  starts with (`FR-74` for the entry headed `FR-74 — Item sharing`), not
+  only by its section id; a word shaped like the registry's numbers that no
+  entry carries is a `danglingReference` at the text.
+
 - **`backfill` and `deriveFields` end with every list numbered
   positionally** (`<list>-1 … <list>-n`, its counter at n), as in the Dart
   and TypeScript runtimes, so the result is the document its YAML reads back

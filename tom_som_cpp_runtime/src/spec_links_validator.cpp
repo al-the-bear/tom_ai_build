@@ -175,18 +175,92 @@ std::vector<std::string> linkIdTokens(const std::string& text) {
   return out;
 }
 
-/* The ids of `registry` named in `text`, each matched exactly (not as a part
- * of a longer id), in order of first appearance. */
+/* The ids named in `text` — by id or by number (`aliases`: word -> id), each
+ * matched as a whole word (not as a part of a longer id) — in order of first
+ * appearance. */
 std::vector<std::string> linkIdsIn(const std::string& text,
-                                   const std::set<std::string>& registry) {
+                                   const std::map<std::string, std::string>& aliases) {
   std::vector<std::string> out;
-  for (const std::string& id : linkIdTokens(text)) {
-    if (registry.count(id) != 0 &&
-        std::find(out.begin(), out.end(), id) == out.end()) {
-      out.push_back(id);
+  for (const std::string& word : linkIdTokens(text)) {
+    auto hit = aliases.find(word);
+    if (hit != aliases.end() &&
+        std::find(out.begin(), out.end(), hit->second) == out.end()) {
+      out.push_back(hit->second);
     }
   }
   return out;
+}
+
+/* The words of `text` shaped as a number of a registry (a prefix of
+ * `prefixes`, a hyphen, digits) that `ids` does not hold, in order of first
+ * appearance. */
+std::vector<std::string> linkUnknownNumbersIn(
+    const std::string& text, const std::map<std::string, std::string>& ids,
+    const std::set<std::string>& prefixes) {
+  std::vector<std::string> out;
+  if (prefixes.empty()) return out;
+  for (const std::string& word : linkIdTokens(text)) {
+    const std::size_t dash = word.rfind('-');
+    if (dash == std::string::npos || dash == 0 || ids.count(word) != 0) continue;
+    if (prefixes.count(word.substr(0, dash)) == 0) continue;
+    const std::string digits = word.substr(dash + 1);
+    if (digits.empty() ||
+        !std::all_of(digits.begin(), digits.end(),
+                     [](char c) { return c >= '0' && c <= '9'; })) {
+      continue;
+    }
+    if (std::find(out.begin(), out.end(), word) == out.end()) out.push_back(word);
+  }
+  return out;
+}
+
+/* The length of the white-space character (`\s` as Dart reads it: ASCII and
+ * Unicode white space, UTF-8 encoded) at `text[i]`; 0 when there is none. */
+std::size_t linkWhitespaceAt(const std::string& text, std::size_t i) {
+  const auto b = [&text](std::size_t k) -> unsigned {
+    return k < text.size() ? static_cast<unsigned char>(text[k]) : 0u;
+  };
+  const unsigned c0 = b(i);
+  if (c0 == ' ' || (c0 >= 0x09 && c0 <= 0x0D)) return 1;
+  if (c0 == 0xC2 && b(i + 1) == 0xA0) return 2;                      // U+00A0
+  if (c0 == 0xE1 && b(i + 1) == 0x9A && b(i + 2) == 0x80) return 3;  // U+1680
+  if (c0 == 0xE2 && b(i + 1) == 0x80) {
+    const unsigned c2 = b(i + 2);
+    // U+2000..U+200A, U+2028, U+2029, U+202F
+    if ((c2 >= 0x80 && c2 <= 0x8A) || c2 == 0xA8 || c2 == 0xA9 || c2 == 0xAF) return 3;
+  }
+  if (c0 == 0xE2 && b(i + 1) == 0x81 && b(i + 2) == 0x9F) return 3;  // U+205F
+  if (c0 == 0xE3 && b(i + 1) == 0x80 && b(i + 2) == 0x80) return 3;  // U+3000
+  if (c0 == 0xEF && b(i + 1) == 0xBB && b(i + 2) == 0xBF) return 3;  // U+FEFF
+  return 0;
+}
+
+/* The number at the start of an entry's headline (`FR-74 — Item sharing` ->
+ * `FR-74`): optional white space, a letter, letters and digits, a hyphen and
+ * digits, then white space or the end
+ * (`^\s*([A-Za-z][A-Za-z0-9]*-[0-9]+)(?=\s|$)`); unset when the headline
+ * starts with none. */
+std::optional<std::string> linkHeadlineNumber(const std::string& headline) {
+  std::size_t i = 0;
+  for (std::size_t w = linkWhitespaceAt(headline, i); w != 0;
+       w = linkWhitespaceAt(headline, i)) {
+    i += w;
+  }
+  const std::size_t start = i;
+  const auto isLetter = [](char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+  };
+  const auto isDigit = [](char c) { return c >= '0' && c <= '9'; };
+  if (i >= headline.size() || !isLetter(headline[i])) return std::nullopt;
+  i++;
+  while (i < headline.size() && (isLetter(headline[i]) || isDigit(headline[i]))) i++;
+  if (i >= headline.size() || headline[i] != '-') return std::nullopt;
+  i++;
+  const std::size_t digits = i;
+  while (i < headline.size() && isDigit(headline[i])) i++;
+  if (i == digits) return std::nullopt;
+  if (i < headline.size() && linkWhitespaceAt(headline, i) == 0) return std::nullopt;
+  return headline.substr(start, i - start);
 }
 
 std::set<std::string> linkRegistryClasses(const std::vector<std::string>& refersTo) {
@@ -1005,6 +1079,29 @@ std::map<std::string, std::string> SpecLinkValidator::entries(
   return out;
 }
 
+const SpecLinkValidator::Aliases& SpecLinkValidator::aliases(
+    const std::vector<std::string>& refersTo) {
+  const std::string key = join(refersTo, ",");
+  auto hit = aliasesCache_.find(key);
+  if (hit != aliasesCache_.end()) return hit->second;
+  const std::map<std::string, std::string> all = entries(refersTo);
+  Aliases out;
+  for (const auto& kv : all) out.ids[kv.first] = kv.first;
+  std::map<std::string, std::set<std::string>> byNumber;
+  for (const auto& [id, item] : all) {
+    const std::optional<std::string> number = linkHeadlineNumber(headlineValue(item));
+    if (!number) continue;
+    byNumber[*number].insert(id);
+    out.prefixes.insert(number->substr(0, number->rfind('-')));
+  }
+  for (const auto& [number, owners] : byNumber) {
+    if (owners.size() == 1 && out.ids.count(number) == 0) {
+      out.ids[number] = *owners.begin();
+    }
+  }
+  return aliasesCache_.emplace(key, std::move(out)).first->second;
+}
+
 std::optional<std::string> SpecLinkValidator::identity(const std::string& item,
                                                        const std::string& target) {
   const std::size_t dot = target.find('.');
@@ -1248,18 +1345,25 @@ void SpecLinkValidator::checkExtracts(const Instance& i, const SpecField& f) {
       if (r && r->formField) refRefers = r->formField->refersTo;
     }
     if (!refRefers) continue;
-    std::set<std::string> registry;
-    for (const auto& kv : entries(*refRefers)) registry.insert(kv.first);
+    const Aliases& names = aliases(*refRefers);
     std::vector<std::string> found;
     for (const std::string& place : e.from) {
       const std::optional<SpecPlaceResolution> r = at(withScope(place), i.path);
       if (!r) continue;
       for (const std::string& path : expand(r->path)) {
-        for (std::string& id : linkIdsIn(value(*r, path), registry)) {
+        const std::string text = value(*r, path);
+        for (std::string& id : linkIdsIn(text, names.ids)) {
           if ((!own || *own != id) &&
               std::find(found.begin(), found.end(), id) == found.end()) {
             found.push_back(std::move(id));
           }
+        }
+        for (const std::string& number :
+             linkUnknownNumbersIn(text, names.ids, names.prefixes)) {
+          report(kSpecValidationCodeDanglingReference, path,
+                 number + " is named in " + place +
+                     " as the number of an entry of " + join(*refRefers, " / ") +
+                     ", but no entry carries it");
         }
       }
     }
@@ -1289,17 +1393,13 @@ void SpecLinkValidator::checkExtracts(const Instance& i, const SpecField& f) {
     for (const std::string& place : e.from) {
       const std::optional<SpecPlaceResolution> r = at(withScope(place), i.path);
       if (!r) continue;
-      std::set<std::string> registry;
+      std::map<std::string, std::string> ids;
       if (!rws.empty()) {
         const std::optional<SpecPlaceResolution> rr = at(e.ref, rws.front());
-        if (rr && rr->formField) {
-          for (const auto& kv : entries(rr->formField->refersTo)) {
-            registry.insert(kv.first);
-          }
-        }
+        if (rr && rr->formField) ids = aliases(rr->formField->refersTo).ids;
       }
       for (const std::string& path : expand(r->path)) {
-        for (std::string& id : linkIdsIn(value(*r, path), registry)) {
+        for (std::string& id : linkIdsIn(value(*r, path), ids)) {
           mine.insert(std::move(id));
         }
       }

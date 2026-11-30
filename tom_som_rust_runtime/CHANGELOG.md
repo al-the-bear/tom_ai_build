@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Extracted links resolve a requirement number**, as in the Dart
+  runtime: an `@ExtractsLinks` text may name an entry by the number its
+  headline starts with (`FR-74` for the entry headed `FR-74 — Item sharing`),
+  not only by its section id; a number shaped like the registry's numbers
+  that no entry carries is reported as `danglingReference`.
+
 - **`backfill` and `derive_fields` end with positional lists** (SOM §12), as
   in the Dart and TypeScript runtimes: both remove and add list items, and an
   item kept the path it was created at, so their result held gaps, fresh

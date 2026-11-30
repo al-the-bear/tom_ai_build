@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -39,6 +40,13 @@ public final class SpecLinkValidator {
   /** An id as text names it: letters, digits and inner hyphens. */
   private static final Pattern ID_TOKEN =
       Pattern.compile("[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9]|[A-Za-z0-9]");
+  /**
+   * The number at the start of an entry's headline ({@code FR-74 — Item
+   * sharing} → {@code FR-74}): letters, a hyphen and digits, then a space or the
+   * end.
+   */
+  private static final Pattern HEADLINE_NUMBER =
+      Pattern.compile("^\\s*([A-Za-z][A-Za-z0-9]*-[0-9]+)(?=\\s|$)");
 
   /** What {@code deriveFields} would write for each finding, collected beside it. */
   public final List<SpecLinkFix> fixes = new ArrayList<>();
@@ -67,6 +75,7 @@ public final class SpecLinkValidator {
   private final Map<String, Boolean> items = new HashMap<>();
   private Map<String, List<String>> formsByOwner;
   private final Map<String, Map<String, String>> entriesCache = new HashMap<>();
+  private final Map<String, Aliases> aliasesCache = new HashMap<>();
   private Set<String> valued;
 
   /** The link checker of {@code doc} against {@code model}. */
@@ -1347,7 +1356,7 @@ public final class SpecLinkValidator {
       if (refSpec == null) {
         continue;
       }
-      Set<String> registry = entries(refSpec.refersTo).keySet();
+      Aliases aliases = aliases(refSpec.refersTo);
       List<String> found = new ArrayList<>();
       for (String place : e.from) {
         String p = place.startsWith("./") ? place : "./" + place;
@@ -1356,11 +1365,19 @@ public final class SpecLinkValidator {
           continue;
         }
         for (String path : expand(r.path)) {
-          for (String id : idsIn(value(r, path), registry)) {
+          String text = value(r, path);
+          for (String id : idsIn(text, aliases.ids)) {
             boolean excluded = own != null && id.equals(own);
             if (!excluded && !found.contains(id)) {
               found.add(id);
             }
+          }
+          for (String number : unknownNumbersIn(text, aliases)) {
+            report(
+                SpecValidationCode.DANGLING_REFERENCE,
+                path,
+                number + " is named in " + place + " as the number of an entry of "
+                    + String.join(" / ", refSpec.refersTo) + ", but no entry carries it");
           }
         }
       }
@@ -1405,15 +1422,15 @@ public final class SpecLinkValidator {
         if (r == null) {
           continue;
         }
-        Set<String> registry = new HashSet<>();
+        Map<String, String> ids = Collections.emptyMap();
         if (!rows.isEmpty()) {
           SpecPlaceResolution refR = at(e.ref, rows.get(0));
           if (refR != null && refR.formField != null) {
-            registry.addAll(entries(refR.formField.refersTo).keySet());
+            ids = aliases(refR.formField.refersTo).ids;
           }
         }
         for (String path : expand(r.path)) {
-          mine.addAll(idsIn(value(r, path), registry));
+          mine.addAll(idsIn(value(r, path), ids));
         }
       }
       for (String row : rows) {
@@ -1466,17 +1483,108 @@ public final class SpecLinkValidator {
     return null;
   }
 
+  /** How a text names the entries of a registry ({@link #aliases}). */
+  private static final class Aliases {
+    /** Every word that names an entry → the entry's id. */
+    final Map<String, String> ids;
+    /** The prefixes of the entries' headline numbers ({@code FR}, {@code TR}). */
+    final Set<String> prefixes;
+
+    Aliases(Map<String, String> ids, Set<String> prefixes) {
+      this.ids = ids;
+      this.prefixes = prefixes;
+    }
+  }
+
   /**
-   * The ids of {@code registry} named in {@code text}, each matched exactly (not
-   * as a part of a longer id), in order of first appearance.
+   * How a text names the entries of {@code refersTo}: by id, or by the number
+   * its headline starts with ({@code FR-74} for {@code FRE-REQU-ITEM-SHARING},
+   * whose headline is {@code FR-74 — Item sharing}). {@code ids} maps every word
+   * that names an entry to its id: each id to itself, and each number one entry
+   * carries to that entry's id (a number two entries carry names neither, and an
+   * id is never taken for a number). {@code prefixes} are the numbers' prefixes
+   * ({@code FR}), which make a word a number.
    */
-  private static List<String> idsIn(String text, Set<String> registry) {
+  private Aliases aliases(List<String> refersTo) {
+    String key = String.join(",", refersTo);
+    Aliases hit = aliasesCache.get(key);
+    if (hit != null) {
+      return hit;
+    }
+    Map<String, String> entries = entries(refersTo);
+    Map<String, String> ids = new LinkedHashMap<>();
+    for (String id : entries.keySet()) {
+      ids.put(id, id);
+    }
+    Map<String, Set<String>> byNumber = new LinkedHashMap<>();
+    Set<String> prefixes = new LinkedHashSet<>();
+    for (Map.Entry<String, String> en : entries.entrySet()) {
+      String headline = headlineValue(en.getValue());
+      if (headline == null) {
+        continue;
+      }
+      Matcher m = HEADLINE_NUMBER.matcher(headline);
+      if (!m.find()) {
+        continue;
+      }
+      String number = m.group(1);
+      byNumber.computeIfAbsent(number, k -> new LinkedHashSet<>()).add(en.getKey());
+      prefixes.add(number.substring(0, number.lastIndexOf('-')));
+    }
+    for (Map.Entry<String, Set<String>> en : byNumber.entrySet()) {
+      if (en.getValue().size() == 1 && !ids.containsKey(en.getKey())) {
+        ids.put(en.getKey(), en.getValue().iterator().next());
+      }
+    }
+    Aliases out = new Aliases(ids, prefixes);
+    aliasesCache.put(key, out);
+    return out;
+  }
+
+  /**
+   * The ids named in {@code text} — by id or by number, each matched as a whole
+   * word (not as a part of a longer id) — in order of first appearance.
+   */
+  private static List<String> idsIn(String text, Map<String, String> aliases) {
     List<String> out = new ArrayList<>();
     Matcher m = ID_TOKEN.matcher(text);
     while (m.find()) {
-      String id = m.group();
-      if (registry.contains(id) && !out.contains(id)) {
+      String id = aliases.get(m.group());
+      if (id != null && !out.contains(id)) {
         out.add(id);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * The words of {@code text} shaped as a number of {@code aliases} (a prefix its
+   * entries' numbers use, a hyphen, digits) that no entry carries, in order of
+   * first appearance.
+   */
+  private static List<String> unknownNumbersIn(String text, Aliases aliases) {
+    List<String> out = new ArrayList<>();
+    if (aliases.prefixes.isEmpty()) {
+      return out;
+    }
+    Matcher m = ID_TOKEN.matcher(text);
+    while (m.find()) {
+      String word = m.group();
+      int dash = word.lastIndexOf('-');
+      if (dash <= 0 || aliases.ids.containsKey(word)) {
+        continue;
+      }
+      if (!aliases.prefixes.contains(word.substring(0, dash))) {
+        continue;
+      }
+      String digits = word.substring(dash + 1);
+      boolean allDigits = !digits.isEmpty();
+      for (int k = 0; k < digits.length() && allDigits; k++) {
+        char c = digits.charAt(k);
+        allDigits = c >= '0' && c <= '9';
+      }
+      if (allDigits && !out.contains(word)) {
+        out.add(word);
       }
     }
     return out;

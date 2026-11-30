@@ -10142,12 +10142,20 @@ class RequirementDependencies extends DocSpecsSection {
   @SectionIdPattern('RQDEP-ITEM-xxx')
   @ContentHelp('Add one entry per dependency on another requirement.')
   @ExtractsLinks(
-    from: ['FRED.description'],
+    from: [
+      'FRED.description',
+      'TRED.description',
+      'SECRQ.description',
+      'ORRQ.description',
+    ],
     ref: 'RQDEP-RELA-REF.ref',
     set: {'RQDEP.dependencyType': 'namedInText'},
     note:
-        'a requirement named in the description gets a row of its own; an '
-        'id that already has a row of any type gets none',
+        'a requirement named in the description — by its id or by the '
+        'number its headline starts with (FR-74) — gets a row of its own; '
+        'an id that already has a row of any type gets none. Each '
+        'requirement class holds its description in its own place: FRED, '
+        'TRED, or the entry form of SECRQ and ORRQ',
   )
   @ExtractsLinks(
     from: ['FREC.constraints', 'TREC.constraints'],

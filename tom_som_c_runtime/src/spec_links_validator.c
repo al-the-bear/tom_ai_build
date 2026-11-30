@@ -396,6 +396,11 @@ struct SpecLinkValidatorCache {
   SomStrList form_paths; /* sorted */
   SomStrList entries_keys;
   SomMap *entries; /* parallel to entries_keys: id -> item path */
+  SomStrList aliases_keys;
+  /* parallel to aliases_keys: every word that names an entry -> its id */
+  SomMap *alias_ids;
+  /* parallel to aliases_keys: the prefixes of the headline numbers (set) */
+  SomMap *alias_prefixes;
   int have_valued;
   SomMap valued;
 };
@@ -418,6 +423,7 @@ void spec_link_validator_init(SpecLinkValidator *v, const SpecModel *model,
   som_map_init(&v->cache->items);
   som_strlist_init(&v->cache->form_paths);
   som_strlist_init(&v->cache->entries_keys);
+  som_strlist_init(&v->cache->aliases_keys);
   som_map_init(&v->cache->valued);
 }
 
@@ -436,6 +442,13 @@ void spec_link_validator_free(SpecLinkValidator *v) {
     for (size_t i = 0; i < c->entries_keys.len; i++) som_map_free(&c->entries[i]);
     free(c->entries);
     som_strlist_free(&c->entries_keys);
+    for (size_t i = 0; i < c->aliases_keys.len; i++) {
+      som_map_free(&c->alias_ids[i]);
+      som_map_free(&c->alias_prefixes[i]);
+    }
+    free(c->alias_ids);
+    free(c->alias_prefixes);
+    som_strlist_free(&c->aliases_keys);
     som_map_free(&c->valued);
     free(c);
   }
@@ -1777,10 +1790,15 @@ static int is_alnum(char c) {
          (c >= '0' && c <= '9');
 }
 
-/* The ids of `registry` named in `text`, each matched exactly (not as a part
- * of a longer id), in order of first appearance. An id as text names it:
- * letters, digits and inner hyphens. */
-static void ids_in(const char *text, const SomMap *registry, SomStrList *out) {
+static int is_letter(char c) {
+  return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+}
+
+static int is_digit(char c) { return c >= '0' && c <= '9'; }
+
+/* The words of `text` that may name an entry, in order: letters, digits and
+ * inner hyphens. Owned. */
+static void tokens_of(const char *text, SomStrList *out) {
   som_strlist_init(out);
   const char *s = text;
   while (*s) {
@@ -1792,18 +1810,138 @@ static void ids_in(const char *text, const SomMap *registry, SomStrList *out) {
     while (is_alnum(*s) || *s == '-') s++;
     const char *end = s;
     while (end > start && end[-1] == '-') end--;
-    char *id = som_strdup_n(start, (size_t)(end - start));
-    if (set_has(registry, id)) push_unique(out, id);
-    free(id);
+    som_strlist_push(out, som_strdup_n(start, (size_t)(end - start)));
     s = end;
   }
 }
 
-static void registry_of(SpecLinkValidator *v, const SomStrList *refers_to,
-                        SomMap *out) {
-  som_map_init(out);
+/* The number at the start of an entry's headline (`FR-74 — Item sharing` ->
+ * `FR-74`): optional whitespace, a letter, letters and digits, a hyphen and
+ * digits, then whitespace or the end. Owned; NULL when the headline starts
+ * with none. */
+static char *headline_number(const char *headline) {
+  const char *s = headline;
+  while (is_space(*s)) s++;
+  if (!is_letter(*s)) return NULL;
+  const char *start = s;
+  s++;
+  while (is_alnum(*s)) s++;
+  if (*s != '-') return NULL;
+  s++;
+  if (!is_digit(*s)) return NULL;
+  while (is_digit(*s)) s++;
+  if (*s != '\0' && !is_space(*s)) return NULL;
+  return som_strdup_n(start, (size_t)(s - start));
+}
+
+/* How a text names the entries of `refers_to`: by id, or by the number its
+ * headline starts with (`FR-74` for the entry whose headline is `FR-74 —
+ * Item sharing`). `*ids` maps every word that names an entry to its id: each
+ * id to itself, and each number one entry carries to that entry's id (a
+ * number two entries carry names neither, and an id is never taken for a
+ * number). `*prefixes` (a set) are the numbers' prefixes (`FR`), which make a
+ * word a number. Borrowed from the cache. */
+static void aliases_of(SpecLinkValidator *v, const SomStrList *refers_to,
+                       const SomMap **ids, const SomMap **prefixes) {
+  char *key = som_strlist_join(refers_to, ",");
+  SpecLinkValidatorCache *c = v->cache;
+  for (size_t i = 0; i < c->aliases_keys.len; i++) {
+    if (strcmp(c->aliases_keys.items[i], key) == 0) {
+      free(key);
+      *ids = &c->alias_ids[i];
+      *prefixes = &c->alias_prefixes[i];
+      return;
+    }
+  }
   const SomMap *entries = entries_of(v, refers_to);
-  for (size_t i = 0; i < entries->len; i++) set_add(out, entries->entries[i].key);
+  SomMap out_ids, out_prefixes, by_number, shared;
+  som_map_init(&out_ids);
+  som_map_init(&out_prefixes);
+  som_map_init(&by_number); /* number -> the id of the first entry carrying it */
+  som_map_init(&shared);    /* numbers two entries carry */
+  SomStrList numbers;       /* in order of first appearance */
+  som_strlist_init(&numbers);
+  for (size_t i = 0; i < entries->len; i++) {
+    som_map_set(&out_ids, entries->entries[i].key, entries->entries[i].key);
+  }
+  for (size_t i = 0; i < entries->len; i++) {
+    const char *id = entries->entries[i].key;
+    char *headline =
+        spec_link_validator_headline_value(v, entries->entries[i].val);
+    char *number = headline_number(headline);
+    free(headline);
+    if (number == NULL) continue;
+    const char *owner = som_map_get(&by_number, number);
+    if (owner == NULL) {
+      som_map_set(&by_number, number, id);
+      som_strlist_push(&numbers, som_strdup(number));
+    } else if (strcmp(owner, id) != 0) {
+      set_add(&shared, number);
+    }
+    char *prefix =
+        som_strdup_n(number, (size_t)(strrchr(number, '-') - number));
+    set_add(&out_prefixes, prefix);
+    free(prefix);
+    free(number);
+  }
+  for (size_t k = 0; k < numbers.len; k++) {
+    const char *number = numbers.items[k];
+    if (set_has(&shared, number) || som_map_get(&out_ids, number) != NULL) {
+      continue;
+    }
+    som_map_set(&out_ids, number, som_map_get(&by_number, number));
+  }
+  som_strlist_free(&numbers);
+  som_map_free(&by_number);
+  som_map_free(&shared);
+  som_strlist_push(&c->aliases_keys, key);
+  size_t n = c->aliases_keys.len;
+  c->alias_ids = (SomMap *)realloc(c->alias_ids, n * sizeof(SomMap));
+  c->alias_prefixes = (SomMap *)realloc(c->alias_prefixes, n * sizeof(SomMap));
+  c->alias_ids[n - 1] = out_ids;
+  c->alias_prefixes[n - 1] = out_prefixes;
+  *ids = &c->alias_ids[n - 1];
+  *prefixes = &c->alias_prefixes[n - 1];
+}
+
+/* The ids named in `text` — by id or by number (`aliases`: word -> id), each
+ * matched as a whole word (not as a part of a longer id) — in order of first
+ * appearance. */
+static void ids_in(const char *text, const SomMap *aliases, SomStrList *out) {
+  som_strlist_init(out);
+  SomStrList words;
+  tokens_of(text, &words);
+  for (size_t k = 0; k < words.len; k++) {
+    const char *id = som_map_get(aliases, words.items[k]);
+    if (id != NULL) push_unique(out, id);
+  }
+  som_strlist_free(&words);
+}
+
+/* The words of `text` shaped as a number of the registry (a prefix of
+ * `prefixes`, a hyphen, digits) that no entry carries (`ids` does not hold
+ * it), in order of first appearance. */
+static void unknown_numbers_in(const char *text, const SomMap *ids,
+                               const SomMap *prefixes, SomStrList *out) {
+  som_strlist_init(out);
+  if (prefixes->len == 0) return;
+  SomStrList words;
+  tokens_of(text, &words);
+  for (size_t k = 0; k < words.len; k++) {
+    const char *word = words.items[k];
+    const char *dash = strrchr(word, '-');
+    if (dash == NULL || dash == word || som_map_get(ids, word) != NULL) continue;
+    char *prefix = som_strdup_n(word, (size_t)(dash - word));
+    int known = set_has(prefixes, prefix);
+    free(prefix);
+    if (!known) continue;
+    const char *d = dash + 1;
+    if (*d == '\0') continue;
+    while (is_digit(*d)) d++;
+    if (*d != '\0') continue;
+    push_unique(out, word);
+  }
+  som_strlist_free(&words);
 }
 
 static const FormFieldSpec *ref_spec_from_model(SpecLinkValidator *v,
@@ -1935,8 +2073,9 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
       }
     }
     if (ref_spec == NULL) continue;
-    SomMap registry;
-    registry_of(v, &ref_spec->refers_to, &registry);
+    const SomMap *alias_ids;
+    const SomMap *prefixes;
+    aliases_of(v, &ref_spec->refers_to, &alias_ids, &prefixes);
     SomStrList found;
     som_strlist_init(&found);
     for (size_t pl = 0; pl < x->from.len; pl++) {
@@ -1948,12 +2087,25 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
         for (size_t k = 0; k < paths.len; k++) {
           char *val = spec_link_validator_value(v, &r, paths.items[k]);
           SomStrList ids;
-          ids_in(val, &registry, &ids);
+          ids_in(val, alias_ids, &ids);
           for (size_t m = 0; m < ids.len; m++) {
             if (own != NULL && strcmp(ids.items[m], own) == 0) continue;
             push_unique(&found, ids.items[m]);
           }
           som_strlist_free(&ids);
+          SomStrList unknown;
+          unknown_numbers_in(val, alias_ids, prefixes, &unknown);
+          if (unknown.len > 0) {
+            char *registries = som_strlist_join(&ref_spec->refers_to, " / ");
+            for (size_t m = 0; m < unknown.len; m++) {
+              report(v, SPEC_VALIDATION_CODE_DANGLING_REFERENCE, paths.items[k],
+                     scat(unknown.items[m], " is named in ", x->from.items[pl],
+                          " as the number of an entry of ", registries,
+                          ", but no entry carries it", NULL));
+            }
+            free(registries);
+          }
+          som_strlist_free(&unknown);
           free(val);
         }
         som_strlist_free(&paths);
@@ -1992,7 +2144,6 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
       free(from);
     }
     som_strlist_free(&found);
-    som_map_free(&registry);
   }
   free(item0);
 
@@ -2006,14 +2157,15 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
       char *p = scoped_place(x->from.items[pl]);
       SpecPlaceResolution r;
       if (at(v, p, i->path, &r)) {
-        SomMap registry;
-        som_map_init(&registry);
+        SomMap none;
+        som_map_init(&none);
+        const SomMap *alias_ids = &none;
         if (rows.len > 0) {
           SpecPlaceResolution ref;
           if (at(v, x->ref, rows.items[0], &ref)) {
             if (ref.form_field != NULL) {
-              som_map_free(&registry);
-              registry_of(v, &ref.form_field->refers_to, &registry);
+              const SomMap *prefixes;
+              aliases_of(v, &ref.form_field->refers_to, &alias_ids, &prefixes);
             }
             spec_place_resolution_free(&ref);
           }
@@ -2023,13 +2175,13 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
         for (size_t k = 0; k < paths.len; k++) {
           char *val = spec_link_validator_value(v, &r, paths.items[k]);
           SomStrList ids;
-          ids_in(val, &registry, &ids);
+          ids_in(val, alias_ids, &ids);
           for (size_t m = 0; m < ids.len; m++) set_add(&mine, ids.items[m]);
           som_strlist_free(&ids);
           free(val);
         }
         som_strlist_free(&paths);
-        som_map_free(&registry);
+        som_map_free(&none);
         spec_place_resolution_free(&r);
       }
       free(p);

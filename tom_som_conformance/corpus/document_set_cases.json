@@ -15299,9 +15299,24 @@
                 "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
               },
               {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingReference",
+                "message": "FR-97 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
+              },
+              {
                 "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FREC",
                 "code": "derivedValueMismatch",
                 "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRED",
+                "code": "danglingReference",
+                "message": "FR-60 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRED",
+                "code": "danglingReference",
+                "message": "FR-74 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
               }
             ]
           ],
@@ -15444,9 +15459,24 @@
                 "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
               },
               {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingReference",
+                "message": "FR-97 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
+              },
+              {
                 "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FREC",
                 "code": "derivedValueMismatch",
                 "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRED",
+                "code": "danglingReference",
+                "message": "FR-60 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRED",
+                "code": "danglingReference",
+                "message": "FR-74 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
               }
             ]
           ]
@@ -16718,6 +16748,11 @@
                 "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FREC",
                 "code": "derivedValueMismatch",
                 "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingReference",
+                "message": "FR-97 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
               }
             ]
           ],
@@ -16860,9 +16895,24 @@
                 "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
               },
               {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingReference",
+                "message": "FR-97 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
+              },
+              {
                 "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FREC",
                 "code": "derivedValueMismatch",
                 "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRED",
+                "code": "danglingReference",
+                "message": "FR-60 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRED",
+                "code": "danglingReference",
+                "message": "FR-74 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
               }
             ]
           ]

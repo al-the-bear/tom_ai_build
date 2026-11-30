@@ -290,6 +290,23 @@ function _numTryParse(text: string): number | null {
   return null;
 }
 
+/** How a text names the entries of a registry (`SpecLinkValidator._aliases`). */
+interface _Aliases {
+  /** Every word that names an entry → the entry's id. */
+  ids: Map<string, string>;
+  /** The prefixes of the entries' headline numbers (`FR`, `TR`). */
+  prefixes: Set<string>;
+}
+
+/** A word of a text that may name an entry: letters, digits and inner hyphens. */
+const _TOKEN = /[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9]|[A-Za-z0-9]/g;
+
+/**
+ * The number at the start of an entry's headline (`FR-74 — Item sharing` →
+ * `FR-74`): letters, a hyphen and digits, then a space or the end.
+ */
+const _HEADLINE_NUMBER = /^\s*([A-Za-z][A-Za-z0-9]*-[0-9]+)(?=\s|$)/;
+
 /**
  * The link checker of one document (internal to the runtime: `validateLinks`
  * runs it, `deriveFields` reads its {@link fixes} and value readers).
@@ -323,6 +340,7 @@ export class SpecLinkValidator {
   private readonly _items = new Map<string, boolean>();
   private _formsByOwner: Map<string, string[]> | null = null;
   private readonly _entriesCache = new Map<string, Map<string, string>>();
+  private readonly _aliasesCache = new Map<string, _Aliases>();
   private _valued: Set<string> | null = null;
 
   constructor(model: SpecModel, doc: SpecDocument, options: { readProposed?: boolean } = {}) {
@@ -1338,7 +1356,7 @@ export class SpecLinkValidator {
       if (refSpec === null) {
         continue;
       }
-      const registry = new Set(this.entries(refSpec.refersTo).keys());
+      const aliases = this._aliases(refSpec.refersTo);
       const found: string[] = [];
       for (const place of e.from) {
         const p = place.startsWith('./') ? place : `./${place}`;
@@ -1347,10 +1365,19 @@ export class SpecLinkValidator {
           continue;
         }
         for (const path of this.expand(r.path)) {
-          for (const id of SpecLinkValidator._idsIn(this.value(r, path), registry)) {
+          const text = this.value(r, path);
+          for (const id of SpecLinkValidator._idsIn(text, aliases.ids)) {
             if (id !== own && !found.includes(id)) {
               found.push(id);
             }
+          }
+          for (const num of SpecLinkValidator._unknownNumbersIn(text, aliases)) {
+            this.report(
+              SpecValidationCode.DANGLING_REFERENCE,
+              path,
+              `${num} is named in ${place} as the number of an entry of ` +
+                `${refSpec.refersTo.join(' / ')}, but no entry carries it`,
+            );
           }
         }
       }
@@ -1393,10 +1420,10 @@ export class SpecLinkValidator {
         }
         const refR = rows.length === 0 ? null : this.at(e.ref, rows[0]);
         const refSpec = refR !== null ? refR.formField : null;
-        const registry =
-          refSpec === null ? new Set<string>() : new Set(this.entries(refSpec.refersTo).keys());
+        const ids =
+          refSpec === null ? new Map<string, string>() : this._aliases(refSpec.refersTo).ids;
         for (const path of this.expand(r.path)) {
-          for (const id of SpecLinkValidator._idsIn(this.value(r, path), registry)) {
+          for (const id of SpecLinkValidator._idsIn(this.value(r, path), ids)) {
             mine.add(id);
           }
         }
@@ -1446,16 +1473,91 @@ export class SpecLinkValidator {
   }
 
   /**
-   * The ids of `registry` named in `text`, each matched exactly (not as a part
-   * of a longer id), in order of first appearance.
+   * How a text names the entries of `refersTo`: by id, or by the number its
+   * headline starts with (`FR-74` for `FRE-REQU-ITEM-SHARING`, whose headline
+   * is `FR-74 — Item sharing`). `ids` maps every word that names an entry to
+   * its id: each id to itself, and each number one entry carries to that
+   * entry's id (a number two entries carry names neither, and an id is never
+   * taken for a number). `prefixes` are the numbers' prefixes (`FR`), which
+   * make a word a number.
    */
-  private static _idsIn(text: string, registry: Set<string>): string[] {
+  private _aliases(refersTo: string[]): _Aliases {
+    const key = refersTo.join(',');
+    const hit = this._aliasesCache.get(key);
+    if (hit !== undefined) {
+      return hit;
+    }
+    const entries = this.entries(refersTo);
+    const ids = new Map<string, string>();
+    for (const id of entries.keys()) {
+      ids.set(id, id);
+    }
+    const byNumber = new Map<string, Set<string>>();
+    const prefixes = new Set<string>();
+    for (const [id, item] of entries) {
+      const m = _HEADLINE_NUMBER.exec(this.headlineValue(item));
+      if (m === null) {
+        continue;
+      }
+      const num = m[1];
+      let owners = byNumber.get(num);
+      if (owners === undefined) {
+        owners = new Set<string>();
+        byNumber.set(num, owners);
+      }
+      owners.add(id);
+      prefixes.add(num.substring(0, num.lastIndexOf('-')));
+    }
+    for (const [num, owners] of byNumber) {
+      if (owners.size === 1 && !ids.has(num)) {
+        ids.set(num, owners.values().next().value as string);
+      }
+    }
+    const out: _Aliases = { ids, prefixes };
+    this._aliasesCache.set(key, out);
+    return out;
+  }
+
+  /**
+   * The ids named in `text` — by id or by number, each matched as a whole word
+   * (not as a part of a longer id) — in order of first appearance.
+   */
+  private static _idsIn(text: string, aliases: Map<string, string>): string[] {
     const out: string[] = [];
-    const token = /[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9]|[A-Za-z0-9]/g;
-    for (const m of text.matchAll(token)) {
-      const id = m[0];
-      if (registry.has(id) && !out.includes(id)) {
+    for (const m of text.matchAll(_TOKEN)) {
+      const id = aliases.get(m[0]);
+      if (id !== undefined && !out.includes(id)) {
         out.push(id);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * The words of `text` shaped as a number of `aliases` (a prefix its entries'
+   * numbers use, a hyphen, digits) that no entry carries, in order of first
+   * appearance.
+   */
+  private static _unknownNumbersIn(text: string, aliases: _Aliases): string[] {
+    if (aliases.prefixes.size === 0) {
+      return [];
+    }
+    const out: string[] = [];
+    for (const m of text.matchAll(_TOKEN)) {
+      const word = m[0];
+      const dash = word.lastIndexOf('-');
+      if (dash <= 0 || aliases.ids.has(word)) {
+        continue;
+      }
+      if (!aliases.prefixes.has(word.substring(0, dash))) {
+        continue;
+      }
+      const digits = word.substring(dash + 1);
+      if (!/^[0-9]+$/.test(digits)) {
+        continue;
+      }
+      if (!out.includes(word)) {
+        out.push(word);
       }
     }
     return out;

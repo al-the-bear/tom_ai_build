@@ -1559,6 +1559,21 @@ SpecDocument _baseBlueprint() {
   return d;
 }
 
+/// The base Blueprint's requirements headed by their numbers, as Tom UAM's
+/// are (`FR-74 — Item sharing`): `R-1 — Export presets`, `R-2 — Import`,
+/// `R-3 — Purge`. A text may name a requirement by that number. The key
+/// requirement's title repeats its requirement's headline, so it follows.
+void _numberHeadlines(SpecDocument d) {
+  d.setHeadline(_ra, 'R-1 — Export presets');
+  d.setHeadline(_rb, 'R-2 — Import');
+  d.setHeadline(_rc, 'R-3 — Purge');
+  d.setFormField(
+    '$_req/keyRequirements/KEY-ITEM-LST-1/content',
+    'title',
+    'R-1 — Export presets',
+  );
+}
+
 /// The table `link_validation_cases.json`, its expectations computed live.
 Map<String, Object?> buildLinkValidationCases(Map<String, dynamic> meta) {
   final model = SpecModel.fromJson(meta);
@@ -1653,6 +1668,40 @@ Map<String, Object?> buildLinkValidationCases(Map<String, dynamic> meta) {
           'constraints',
           'Bounded by REQ-PURGE and REQ-EXPORT.',
         ),
+      ),
+      kase(
+        'requirements named by the number their headline starts with (R-2 '
+        'for REQ-IMPORT, headline "R-2 — Import"): the rows they have are '
+        'references to them, nothing is stale or missing',
+        ['clean'],
+        (d) {
+          _numberHeadlines(d);
+          const text = 'Exports use the formats of R-2 and never run with R-3.';
+          d.setFormField('$_ra/REQD', 'description', text);
+          d.setContent('$_ra/REQAB', text);
+        },
+      ),
+      kase(
+        'a requirement named by its number in a generate-mode text without a '
+        'row',
+        ['extractedLinkMissing'],
+        (d) {
+          _numberHeadlines(d);
+          const text = 'Imports files for R-1.';
+          d.setFormField('$_rb/REQD', 'description', text);
+          d.setContent('$_rb/REQAB', text);
+        },
+      ),
+      kase(
+        'a number shaped like the requirements\' numbers that no requirement '
+        'carries is reported as an unknown reference',
+        ['danglingReference'],
+        (d) {
+          _numberHeadlines(d);
+          const text = 'Imports files, as R-9 asks.';
+          d.setFormField('$_rb/REQD', 'description', text);
+          d.setContent('$_rb/REQAB', text);
+        },
       ),
       kase('a generated row the text no longer names', ['extractedLinkStale'], (
         d,
@@ -1826,6 +1875,28 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
           for (final list in [_holder, _copy]) {
             d.setFormField('$list-1/content', 'relatedRequirements', '');
           }
+        },
+      ),
+      kase(
+        'step 1: requirements named by their headline numbers (R-2, R-3) '
+        'keep their generated rows — nothing is removed or written',
+        ['nothing', 'clean'],
+        (d) {
+          _numberHeadlines(d);
+          const text = 'Exports use the formats of R-2 and never run with R-3.';
+          d.setFormField('$_ra/REQD', 'description', text);
+          d.setContent('$_ra/REQAB', text);
+        },
+      ),
+      kase(
+        'step 1: a row added for a requirement named by its headline number '
+        '(R-1) in a generate-mode text, naming its id',
+        ['step1', 'rowAdded', 'clean', 'idempotent'],
+        (d) {
+          _numberHeadlines(d);
+          const text = 'Imports files for R-1.';
+          d.setFormField('$_rb/REQD', 'description', text);
+          d.setContent('$_rb/REQAB', text);
         },
       ),
       kase(

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Extracted links resolve a requirement number**: an `@ExtractsLinks`
+  text naming `FR-74` names the entry whose headline starts with it, as its
+  id does; a number shaped like the registry's numbers that no entry carries
+  is a `danglingReference`.
 - **`Backfill` and `DeriveFields` end with every list numbered
   positionally** (`<list>-1 … <list>-n`, its counter at n), as in the Dart
   and TypeScript runtimes, so the result is the document its YAML reads back

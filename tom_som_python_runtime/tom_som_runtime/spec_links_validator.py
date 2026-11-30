@@ -221,9 +221,22 @@ def _int_try_parse(text: str) -> Optional[int]:
 
 #: An id as text names it: letters, digits and inner hyphens.
 _ID_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9]|[A-Za-z0-9]")
+#: The number at the start of an entry's headline (``FR-74 — Item sharing`` →
+#: ``FR-74``): letters, a hyphen and digits, then a space or the end.
+_HEADLINE_NUMBER = re.compile(r"^\s*([A-Za-z][A-Za-z0-9]*-[0-9]+)(?=\s|$)")
 
 #: The trailing whitespace of a line (``\s+$``).
 _TRAILING_SPACE = re.compile(r"\s+$")
+
+
+@dataclass
+class _Aliases:
+    """How a text names the entries of a registry (``SpecLinkValidator._aliases``)."""
+
+    #: Every word that names an entry → the entry's id.
+    ids: dict[str, str]
+    #: The prefixes of the entries' headline numbers (``FR``, ``TR``).
+    prefixes: set[str]
 
 
 @dataclass(frozen=True)
@@ -267,6 +280,7 @@ class SpecLinkValidator:
         self._items: dict[str, bool] = {}
         self._forms_by_owner: Optional[dict[str, list[str]]] = None
         self._entries_cache: dict[str, dict[str, str]] = {}
+        self._aliases_cache: dict[str, _Aliases] = {}
         self._valued: Optional[set[str]] = None
         self.model = model
         self.doc = doc
@@ -1063,7 +1077,7 @@ class SpecLinkValidator:
                 ref_spec = r.form_field if r is not None else None
             if ref_spec is None:
                 continue
-            registry = set(self.entries(ref_spec.refers_to))
+            aliases = self._aliases(ref_spec.refers_to)
             found: list[str] = []
             for place in e.from_:
                 p = place if place.startswith("./") else f"./{place}"
@@ -1071,9 +1085,18 @@ class SpecLinkValidator:
                 if r is None:
                     continue
                 for path in self.expand(r.path):
-                    for id_ in SpecLinkValidator._ids_in(self.value(r, path), registry):
+                    text = self.value(r, path)
+                    for id_ in SpecLinkValidator._ids_in(text, aliases.ids):
                         if id_ != own and id_ not in found:
                             found.append(id_)
+                    for number in SpecLinkValidator._unknown_numbers_in(text, aliases):
+                        self.report(
+                            SpecValidationCode.DANGLING_REFERENCE,
+                            path,
+                            f"{number} is named in {place} as the number of an "
+                            f"entry of {' / '.join(ref_spec.refers_to)}, but no "
+                            "entry carries it",
+                        )
             for id_ in found:
                 if id_ in rowed:
                     continue
@@ -1104,11 +1127,9 @@ class SpecLinkValidator:
                     continue
                 ref_r = None if not rows else self.at(e.ref, rows[0])
                 ref_spec = ref_r.form_field if ref_r is not None else None
-                registry = (
-                    set() if ref_spec is None else set(self.entries(ref_spec.refers_to))
-                )
+                ids = {} if ref_spec is None else self._aliases(ref_spec.refers_to).ids
                 for path in self.expand(r.path):
-                    for id_ in SpecLinkValidator._ids_in(self.value(r, path), registry):
+                    for id_ in SpecLinkValidator._ids_in(self.value(r, path), ids):
                         mine.add(id_)
             for row in rows:
                 generated = all(self.place_value(k, row) == v for k, v in e.set.items())
@@ -1142,15 +1163,68 @@ class SpecLinkValidator:
                     return ff
         return None
 
+    def _aliases(self, refers_to: list[str]) -> _Aliases:
+        """How a text names the entries of *refers_to*: by id, or by the number
+        its headline starts with (``FR-74`` for ``FRE-REQU-ITEM-SHARING``,
+        whose headline is ``FR-74 — Item sharing``). ``ids`` maps every word
+        that names an entry to its id: each id to itself, and each number one
+        entry carries to that entry's id (a number two entries carry names
+        neither, and an id is never taken for a number). ``prefixes`` are the
+        numbers' prefixes (``FR``), which make a word a number."""
+        key = ",".join(refers_to)
+        hit = self._aliases_cache.get(key)
+        if hit is not None:
+            return hit
+        entries = self.entries(refers_to)
+        ids: dict[str, str] = {id_: id_ for id_ in entries}
+        by_number: dict[str, set[str]] = {}
+        prefixes: set[str] = set()
+        for id_, item in entries.items():
+            m = _HEADLINE_NUMBER.match(self.headline_value(item))
+            if m is None:
+                continue
+            number = m.group(1)
+            by_number.setdefault(number, set()).add(id_)
+            prefixes.add(number[: number.rindex("-")])
+        for number, owners in by_number.items():
+            if len(owners) == 1 and number not in ids:
+                ids[number] = next(iter(owners))
+        hit = _Aliases(ids, prefixes)
+        self._aliases_cache[key] = hit
+        return hit
+
     @staticmethod
-    def _ids_in(text: str, registry: set[str]) -> list[str]:
-        """The ids of *registry* named in *text*, each matched exactly (not as
-        a part of a longer id), in order of first appearance."""
+    def _ids_in(text: str, aliases: dict[str, str]) -> list[str]:
+        """The ids named in *text* — by id or by number, each matched as a
+        whole word (not as a part of a longer id) — in order of first
+        appearance."""
         out: list[str] = []
         for m in _ID_TOKEN.finditer(text):
-            id_ = m.group(0)
-            if id_ in registry and id_ not in out:
+            id_ = aliases.get(m.group(0))
+            if id_ is not None and id_ not in out:
                 out.append(id_)
+        return out
+
+    @staticmethod
+    def _unknown_numbers_in(text: str, aliases: _Aliases) -> list[str]:
+        """The words of *text* shaped as a number of *aliases* (a prefix its
+        entries' numbers use, a hyphen, digits) that no entry carries, in
+        order of first appearance."""
+        if not aliases.prefixes:
+            return []
+        out: list[str] = []
+        for m in _ID_TOKEN.finditer(text):
+            word = m.group(0)
+            dash = word.rfind("-")
+            if dash <= 0 or word in aliases.ids:
+                continue
+            if word[:dash] not in aliases.prefixes:
+                continue
+            digits = word[dash + 1:]
+            if not digits or any(c < "0" or c > "9" for c in digits):
+                continue
+            if word not in out:
+                out.append(word)
         return out
 
     # -------------------------------------------------------------------------

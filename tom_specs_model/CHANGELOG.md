@@ -1,5 +1,13 @@
 ## Unreleased
 
+- 1.13.1: the requirements' `@ExtractsLinks` (`RQDEP-ITEM-LST`, mode
+  `generate`) reads every requirement class's description —
+  `FRED.description`, `TRED.description`, and the entry form's `description`
+  of `SECRQ` and `ORRQ` —, not `FRED.description` alone: a technical,
+  security or organisational requirement's `namedInText` rows were all stale,
+  their text never read (Tom UAM, uamsau1). Its note says a text names a
+  requirement by its id or by its headline number.
+
 - SOM §9: the instance tier has ten phases; the link checks of one document
   (`validateLinks`) are its phases 9 (derivations) and 10 (summaries,
   extracted links, inverse ends, `@SameAs` copies), reported together after

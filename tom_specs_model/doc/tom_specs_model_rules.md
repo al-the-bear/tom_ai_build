@@ -1817,7 +1817,7 @@ annotations are written into the meta like `@CodeSpecKind`
 | The requirement's own implementation limits | `FREC.constraints`, `TREC.constraints` | — (an id named there without its row is reported, `@ExtractsLinks` in `warn` mode) |
 | A conflict | the rows of type `conflict`, at both ends (`InverseOf.symmetric`) | `FREC.conflictsWith`: the ids of the conflict rows |
 | What must be met first | the rows of type `prerequisite` | `OREP.dependencies`: the ids of the prerequisite rows; a change that is not a requirement belongs in the Blueprint's dependency register (`ACRG` › `DEPRE-DEPS-LST`) |
-| A requirement named in the description | the rows of type `namedInText` | written by `deriveFields` from `FRED.description` (`@ExtractsLinks`, `generate`) |
+| A requirement named in the description | the rows of type `namedInText` | written by `deriveFields` from the description — `FRED.description`, `TRED.description`, or the entry form's `description` of `SECRQ` and `ORRQ` (`@ExtractsLinks`, `generate`); a text names a requirement by its id or by the number its headline starts with (`FR-74` for the requirement headed `FR-74 — Item sharing`) |
 | A use case or screen the requirement serves | both ends: `RT-TRAC.relatedUseCases` ↔ `INTR.relatedRequirements`, `RETRAR.relatedScreens` ↔ `SCETR.relatedRequirements` (`inverseOf`) | — |
 | Which revision last changed the requirement | `FREM` (stored, filled from git) | — |
 

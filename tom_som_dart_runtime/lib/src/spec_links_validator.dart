@@ -121,6 +121,17 @@ class _Instance {
   final String root;
 }
 
+/// How a text names the entries of a registry (`_LinkValidator._aliases`).
+class _Aliases {
+  _Aliases(this.ids, this.prefixes);
+
+  /// Every word that names an entry → the entry's id.
+  final Map<String, String> ids;
+
+  /// The prefixes of the entries' headline numbers (`FR`, `TR`).
+  final Set<String> prefixes;
+}
+
 class _LinkValidator {
   _LinkValidator(this.model, this.doc, {this.readProposed = false})
     : refl = SpecReflection(model);
@@ -924,15 +935,24 @@ class _LinkValidator {
           ? _refSpecFromModel(f, e.ref)
           : _at(e.ref, rows.first)?.formField;
       if (refSpec == null) continue;
-      final registry = _entries(refSpec.refersTo).keys.toSet();
+      final aliases = _aliases(refSpec.refersTo);
       final found = <String>[];
       for (final place in e.from) {
         final p = place.startsWith('./') ? place : './$place';
         final r = _at(p, i.path);
         if (r == null) continue;
         for (final path in _expand(r.path)) {
-          for (final id in _idsIn(_value(r, path), registry)) {
+          final text = _value(r, path);
+          for (final id in _idsIn(text, aliases.ids)) {
             if (id != own && !found.contains(id)) found.add(id);
+          }
+          for (final number in _unknownNumbersIn(text, aliases)) {
+            report(
+              SpecValidationCode.danglingReference,
+              path,
+              '$number is named in $place as the number of an entry of '
+              '${refSpec.refersTo.join(' / ')}, but no entry carries it',
+            );
           }
         }
       }
@@ -965,11 +985,11 @@ class _LinkValidator {
         final r = _at(p, i.path);
         if (r == null) continue;
         final refSpec = rows.isEmpty ? null : _at(e.ref, rows.first)?.formField;
-        final registry = refSpec == null
-            ? const <String>{}
-            : _entries(refSpec.refersTo).keys.toSet();
+        final ids = refSpec == null
+            ? const <String, String>{}
+            : _aliases(refSpec.refersTo).ids;
         for (final path in _expand(r.path)) {
-          mine.addAll(_idsIn(_value(r, path), registry));
+          mine.addAll(_idsIn(_value(r, path), ids));
         }
       }
       for (final row in rows) {
@@ -1008,14 +1028,76 @@ class _LinkValidator {
     return null;
   }
 
-  /// The ids of [registry] named in [text], each matched exactly (not as a
-  /// part of a longer id), in order of first appearance.
-  static List<String> _idsIn(String text, Set<String> registry) {
+  /// A word of a text that may name an entry: letters, digits and inner
+  /// hyphens.
+  static final _token = RegExp(
+    r'[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9]|[A-Za-z0-9]',
+  );
+
+  /// The number at the start of an entry's headline (`FR-74 — Item
+  /// sharing` → `FR-74`): letters, a hyphen and digits, then a space or the
+  /// end.
+  static final _headlineNumber = RegExp(
+    r'^\s*([A-Za-z][A-Za-z0-9]*-[0-9]+)(?=\s|$)',
+  );
+
+  /// How a text names the entries of [refersTo]: by id, or by the number its
+  /// headline starts with (`FR-74` for `FRE-REQU-ITEM-SHARING`, whose
+  /// headline is `FR-74 — Item sharing`). [_Aliases.ids] maps every word that
+  /// names an entry to its id: each id to itself, and each number one entry
+  /// carries to that entry's id (a number two entries carry names neither,
+  /// and an id is never taken for a number). [_Aliases.prefixes] are the
+  /// numbers' prefixes (`FR`), which make a word a number.
+  _Aliases _aliases(List<String> refersTo) =>
+      _aliasesCache.putIfAbsent(refersTo.join(','), () {
+        final entries = _entries(refersTo);
+        final ids = <String, String>{for (final id in entries.keys) id: id};
+        final byNumber = <String, Set<String>>{};
+        final prefixes = <String>{};
+        for (final MapEntry(key: id, value: item) in entries.entries) {
+          final m = _headlineNumber.firstMatch(_headlineValue(item));
+          if (m == null) continue;
+          final number = m.group(1)!;
+          (byNumber[number] ??= {}).add(id);
+          prefixes.add(number.substring(0, number.lastIndexOf('-')));
+        }
+        for (final MapEntry(key: number, value: owners) in byNumber.entries) {
+          if (owners.length == 1 && !ids.containsKey(number)) {
+            ids[number] = owners.single;
+          }
+        }
+        return _Aliases(ids, prefixes);
+      });
+
+  final Map<String, _Aliases> _aliasesCache = {};
+
+  /// The ids named in [text] — by id or by number, each matched as a whole
+  /// word (not as a part of a longer id) — in order of first appearance.
+  static List<String> _idsIn(String text, Map<String, String> aliases) {
     final out = <String>[];
-    final token = RegExp(r'[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9]|[A-Za-z0-9]');
-    for (final m in token.allMatches(text)) {
-      final id = m.group(0)!;
-      if (registry.contains(id) && !out.contains(id)) out.add(id);
+    for (final m in _token.allMatches(text)) {
+      final id = aliases[m.group(0)!];
+      if (id != null && !out.contains(id)) out.add(id);
+    }
+    return out;
+  }
+
+  /// The words of [text] shaped as a number of [aliases] (a prefix its
+  /// entries' numbers use, a hyphen, digits) that no entry carries, in order
+  /// of first appearance.
+  static List<String> _unknownNumbersIn(String text, _Aliases aliases) {
+    if (aliases.prefixes.isEmpty) return const [];
+    final out = <String>[];
+    for (final m in _token.allMatches(text)) {
+      final word = m.group(0)!;
+      final dash = word.lastIndexOf('-');
+      if (dash <= 0 || aliases.ids.containsKey(word)) continue;
+      if (!aliases.prefixes.contains(word.substring(0, dash))) continue;
+      final digits = word.substring(dash + 1);
+      if (digits.isEmpty || digits.codeUnits.any((c) => c < 48 || c > 57)) {
+        continue;
+      }
+      if (!out.contains(word)) out.add(word);
     }
     return out;
   }

@@ -348,6 +348,7 @@ type SpecLinkValidator struct {
 	items        map[string]bool
 	formsByOwner map[string][]string
 	entriesCache map[string]map[string]string
+	aliasesCache map[string]*linkAliases
 	valued       map[string]bool
 }
 
@@ -366,6 +367,7 @@ func NewSpecLinkValidator(model *SpecModel, doc *SpecDocument, readProposed bool
 		derived:      map[string]string{},
 		items:        map[string]bool{},
 		entriesCache: map[string]map[string]string{},
+		aliasesCache: map[string]*linkAliases{},
 	}
 }
 
@@ -1457,10 +1459,7 @@ func (v *SpecLinkValidator) checkExtracts(i linkInstance, f *SpecField) {
 		if refSpec == nil {
 			continue
 		}
-		registry := map[string]bool{}
-		for id := range v.Entries(refSpec.RefersTo) {
-			registry[id] = true
-		}
+		aliases := v.aliases(refSpec.RefersTo)
 		var found []string
 		for _, place := range e.From {
 			p := place
@@ -1472,10 +1471,16 @@ func (v *SpecLinkValidator) checkExtracts(i linkInstance, f *SpecField) {
 				continue
 			}
 			for _, path := range v.Expand(r.Path) {
-				for _, id := range linkIDsIn(v.Value(r, path), registry) {
+				text := v.Value(r, path)
+				for _, id := range linkIDsIn(text, aliases.ids) {
 					if !excluded(id) && !containsString(found, id) {
 						found = append(found, id)
 					}
+				}
+				for _, number := range linkUnknownNumbersIn(text, aliases) {
+					v.Report(SpecValidationCodeDanglingReference, path,
+						number+" is named in "+place+" as the number of an entry of "+
+							strings.Join(refSpec.RefersTo, " / ")+", but no entry carries it")
 				}
 			}
 		}
@@ -1522,16 +1527,14 @@ func (v *SpecLinkValidator) checkExtracts(i linkInstance, f *SpecField) {
 			if r == nil {
 				continue
 			}
-			registry := map[string]bool{}
+			ids := map[string]string{}
 			if len(rows) > 0 {
 				if refR := v.At(e.Ref, rows[0]); refR != nil && refR.FormField != nil {
-					for id := range v.Entries(refR.FormField.RefersTo) {
-						registry[id] = true
-					}
+					ids = v.aliases(refR.FormField.RefersTo).ids
 				}
 			}
 			for _, path := range v.Expand(r.Path) {
-				for _, id := range linkIDsIn(v.Value(r, path), registry) {
+				for _, id := range linkIDsIn(v.Value(r, path), ids) {
 					mine[id] = true
 				}
 			}
@@ -1586,13 +1589,102 @@ func (v *SpecLinkValidator) refSpecFromModel(lst *SpecField, ref string) *FormFi
 	return nil
 }
 
-// linkIDsIn returns the ids of registry named in text, each matched exactly
-// (not as a part of a longer id), in order of first appearance.
-func linkIDsIn(text string, registry map[string]bool) []string {
+// linkAliases is how a text names the entries of a registry
+// (SpecLinkValidator.aliases).
+type linkAliases struct {
+	// ids maps every word that names an entry to the entry's id.
+	ids map[string]string
+	// prefixes are the prefixes of the entries' headline numbers (`FR`, `TR`).
+	prefixes map[string]bool
+}
+
+// linkHeadlineNumber is the number at the start of an entry's headline
+// (`FR-74 — Item sharing` → `FR-74`): letters, a hyphen and digits, then a
+// space or the end.
+var linkHeadlineNumber = regexp.MustCompile(`^\s*([A-Za-z][A-Za-z0-9]*-[0-9]+)(\s|$)`)
+
+// aliases returns how a text names the entries of refersTo: by id, or by the
+// number its headline starts with (`FR-74` for `FRE-REQU-ITEM-SHARING`, whose
+// headline is `FR-74 — Item sharing`). ids maps every word that names an
+// entry to its id: each id to itself, and each number one entry carries to
+// that entry's id (a number two entries carry names neither, and an id is
+// never taken for a number). prefixes are the numbers' prefixes (`FR`), which
+// make a word a number.
+func (v *SpecLinkValidator) aliases(refersTo []string) *linkAliases {
+	key := strings.Join(refersTo, ",")
+	if hit, ok := v.aliasesCache[key]; ok {
+		return hit
+	}
+	entries := v.Entries(refersTo)
+	ids := map[string]string{}
+	for id := range entries {
+		ids[id] = id
+	}
+	byNumber := map[string]map[string]bool{}
+	prefixes := map[string]bool{}
+	for _, id := range sortedKeysOf(entries) {
+		m := linkHeadlineNumber.FindStringSubmatch(v.HeadlineValue(entries[id]))
+		if m == nil {
+			continue
+		}
+		number := m[1]
+		if byNumber[number] == nil {
+			byNumber[number] = map[string]bool{}
+		}
+		byNumber[number][id] = true
+		prefixes[number[:strings.LastIndex(number, "-")]] = true
+	}
+	for number, owners := range byNumber {
+		if _, isID := ids[number]; len(owners) != 1 || isID {
+			continue
+		}
+		for owner := range owners {
+			ids[number] = owner
+		}
+	}
+	out := &linkAliases{ids: ids, prefixes: prefixes}
+	v.aliasesCache[key] = out
+	return out
+}
+
+// linkIDsIn returns the ids named in text — by id or by number, each matched
+// as a whole word (not as a part of a longer id) — in order of first
+// appearance.
+func linkIDsIn(text string, aliases map[string]string) []string {
 	var out []string
-	for _, id := range linkIDToken.FindAllString(text, -1) {
-		if registry[id] && !containsString(out, id) {
+	for _, word := range linkIDToken.FindAllString(text, -1) {
+		if id, ok := aliases[word]; ok && !containsString(out, id) {
 			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// linkUnknownNumbersIn returns the words of text shaped as a number of
+// aliases (a prefix its entries' numbers use, a hyphen, digits) that no entry
+// carries, in order of first appearance.
+func linkUnknownNumbersIn(text string, aliases *linkAliases) []string {
+	if len(aliases.prefixes) == 0 {
+		return nil
+	}
+	var out []string
+	for _, word := range linkIDToken.FindAllString(text, -1) {
+		dash := strings.LastIndex(word, "-")
+		if dash <= 0 {
+			continue
+		}
+		if _, ok := aliases.ids[word]; ok {
+			continue
+		}
+		if !aliases.prefixes[word[:dash]] {
+			continue
+		}
+		digits := word[dash+1:]
+		if digits == "" || strings.IndexFunc(digits, func(c rune) bool { return c < '0' || c > '9' }) >= 0 {
+			continue
+		}
+		if !containsString(out, word) {
+			out = append(out, word)
 		}
 	}
 	return out

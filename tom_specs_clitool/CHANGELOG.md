@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Model 1.13.1 regenerated (`:som-generate`, `tool/model_surface.stamp.json`):
+  the requirements' `@ExtractsLinks` reads every requirement class's
+  description. With `tom_som_dart_runtime` 1.13.1, `:spec-validate` and the
+  document-set commands resolve a requirement named by its headline number
+  (`FR-74`) in a description, so Tom UAM's `namedInText` rows are no longer
+  stale (uamsau1).
+
 - `:spec-validate`'s instance tier, `:spec-sync-report`'s document findings and
   every command reading `validateDocument` report the link checks of the
   document (SOM §9, phases 9 and 10), each finding once.

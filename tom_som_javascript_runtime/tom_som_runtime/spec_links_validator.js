@@ -217,6 +217,15 @@ function _numTryParse(text) {
   return null;
 }
 
+/** A word of a text that may name an entry: letters, digits and inner hyphens. */
+const _TOKEN = /[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9]|[A-Za-z0-9]/g;
+
+/**
+ * The number at the start of an entry's headline (`FR-74 — Item sharing` →
+ * `FR-74`): letters, a hyphen and digits, then a space or the end.
+ */
+const _HEADLINE_NUMBER = /^\s*([A-Za-z][A-Za-z0-9]*-[0-9]+)(?=\s|$)/;
+
 /**
  * The link checker of one document (internal to the runtime: `validateLinks`
  * runs it, `deriveFields` reads its {@link fixes} and value readers).
@@ -240,6 +249,7 @@ class SpecLinkValidator {
     this._items = new Map();
     this._formsByOwner = null;
     this._entriesCache = new Map();
+    this._aliasesCache = new Map();
     this._valued = null;
     this.model = model;
     this.doc = doc;
@@ -1240,7 +1250,7 @@ class SpecLinkValidator {
       if (refSpec === null) {
         continue;
       }
-      const registry = new Set(this.entries(refSpec.refersTo).keys());
+      const aliases = this._aliases(refSpec.refersTo);
       const found = [];
       for (const place of e.from) {
         const p = place.startsWith('./') ? place : `./${place}`;
@@ -1249,10 +1259,19 @@ class SpecLinkValidator {
           continue;
         }
         for (const path of this.expand(r.path)) {
-          for (const id of SpecLinkValidator._idsIn(this.value(r, path), registry)) {
+          const text = this.value(r, path);
+          for (const id of SpecLinkValidator._idsIn(text, aliases.ids)) {
             if (id !== own && !found.includes(id)) {
               found.push(id);
             }
+          }
+          for (const number of SpecLinkValidator._unknownNumbersIn(text, aliases)) {
+            this.report(
+              SpecValidationCode.DANGLING_REFERENCE,
+              path,
+              `${number} is named in ${place} as the number of an entry of ` +
+                `${refSpec.refersTo.join(' / ')}, but no entry carries it`,
+            );
           }
         }
       }
@@ -1295,10 +1314,9 @@ class SpecLinkValidator {
         }
         const refR = rows.length === 0 ? null : this.at(e.ref, rows[0]);
         const refSpec = refR !== null ? refR.formField : null;
-        const registry =
-          refSpec === null ? new Set() : new Set(this.entries(refSpec.refersTo).keys());
+        const ids = refSpec === null ? new Map() : this._aliases(refSpec.refersTo).ids;
         for (const path of this.expand(r.path)) {
-          for (const id of SpecLinkValidator._idsIn(this.value(r, path), registry)) {
+          for (const id of SpecLinkValidator._idsIn(this.value(r, path), ids)) {
             mine.add(id);
           }
         }
@@ -1348,16 +1366,92 @@ class SpecLinkValidator {
   }
 
   /**
-   * The ids of `registry` named in `text`, each matched exactly (not as a part
-   * of a longer id), in order of first appearance.
+   * How a text names the entries of `refersTo`: by id, or by the number its
+   * headline starts with (`FR-74` for `FRE-REQU-ITEM-SHARING`, whose headline
+   * is `FR-74 — Item sharing`). `ids` maps every word that names an entry to
+   * its id: each id to itself, and each number one entry carries to that
+   * entry's id (a number two entries carry names neither, and an id is never
+   * taken for a number). `prefixes` are the numbers' prefixes (`FR`), which
+   * make a word a number.
    */
-  static _idsIn(text, registry) {
+  _aliases(refersTo) {
+    const key = refersTo.join(',');
+    let hit = this._aliasesCache.get(key);
+    if (hit !== undefined) {
+      return hit;
+    }
+    const entries = this.entries(refersTo);
+    const ids = new Map();
+    for (const id of entries.keys()) {
+      ids.set(id, id);
+    }
+    const byNumber = new Map();
+    const prefixes = new Set();
+    for (const [id, item] of entries) {
+      const m = _HEADLINE_NUMBER.exec(this.headlineValue(item) ?? '');
+      if (m === null) {
+        continue;
+      }
+      const number = m[1];
+      let owners = byNumber.get(number);
+      if (owners === undefined) {
+        owners = new Set();
+        byNumber.set(number, owners);
+      }
+      owners.add(id);
+      prefixes.add(number.substring(0, number.lastIndexOf('-')));
+    }
+    for (const [number, owners] of byNumber) {
+      if (owners.size === 1 && !ids.has(number)) {
+        ids.set(number, [...owners][0]);
+      }
+    }
+    hit = { ids, prefixes };
+    this._aliasesCache.set(key, hit);
+    return hit;
+  }
+
+  /**
+   * The ids named in `text` — by id or by number (`aliases`: word → id), each
+   * matched as a whole word (not as a part of a longer id) — in order of first
+   * appearance.
+   */
+  static _idsIn(text, aliases) {
     const out = [];
-    const token = /[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9]|[A-Za-z0-9]/g;
-    for (const m of text.matchAll(token)) {
-      const id = m[0];
-      if (registry.has(id) && !out.includes(id)) {
+    for (const m of text.matchAll(_TOKEN)) {
+      const id = aliases.get(m[0]);
+      if (id !== undefined && !out.includes(id)) {
         out.push(id);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * The words of `text` shaped as a number of `aliases` (a prefix its
+   * entries' numbers use, a hyphen, digits) that no entry carries, in order
+   * of first appearance.
+   */
+  static _unknownNumbersIn(text, aliases) {
+    if (aliases.prefixes.size === 0) {
+      return [];
+    }
+    const out = [];
+    for (const m of text.matchAll(_TOKEN)) {
+      const word = m[0];
+      const dash = word.lastIndexOf('-');
+      if (dash <= 0 || aliases.ids.has(word)) {
+        continue;
+      }
+      if (!aliases.prefixes.has(word.substring(0, dash))) {
+        continue;
+      }
+      const digits = word.substring(dash + 1);
+      if (!/^[0-9]+$/.test(digits)) {
+        continue;
+      }
+      if (!out.includes(word)) {
+        out.push(word);
       }
     }
     return out;

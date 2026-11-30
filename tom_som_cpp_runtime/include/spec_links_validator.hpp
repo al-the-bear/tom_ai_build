@@ -218,6 +218,20 @@ class SpecLinkValidator {
    * `<X>.<field>` by the value its own forms hold in that field. */
   std::map<std::string, std::string> entries(
       const std::vector<std::string>& refersTo);
+  /* How a text names the entries of a registry (`aliases`). */
+  struct Aliases {
+    /* Every word that names an entry -> the entry's id. */
+    std::map<std::string, std::string> ids;
+    /* The prefixes of the entries' headline numbers (`FR`, `TR`). */
+    std::set<std::string> prefixes;
+  };
+  /* How a text names the entries of `refersTo`: by id, or by the number its
+   * headline starts with (`FR-74` for `FRE-REQU-ITEM-SHARING`, whose headline
+   * is `FR-74 — Item sharing`). `ids` maps each id to itself and each number
+   * one entry carries to that entry's id (a number two entries carry names
+   * neither, and an id is never taken for a number); `prefixes` are the
+   * numbers' prefixes (`FR`), which make a word a number. */
+  const Aliases& aliases(const std::vector<std::string>& refersTo);
   /* How the registry key `target` (`<X>.@sectionId` or `<X>.<field>`) names
    * the entry at `item`; unset when it does not. */
   std::optional<std::string> identity(const std::string& item,
@@ -308,6 +322,7 @@ class SpecLinkValidator {
       formsByOwner_;
   std::unordered_map<std::string, std::map<std::string, std::string>>
       entriesCache_;
+  std::unordered_map<std::string, Aliases> aliasesCache_;
   std::optional<std::unordered_set<std::string>> valued_;
 };
 
