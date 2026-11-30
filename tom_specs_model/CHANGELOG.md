@@ -1,3 +1,10 @@
+## Unreleased
+
+- SOM §9: the instance tier has ten phases; the link checks of one document
+  (`validateLinks`) are its phases 9 (derivations) and 10 (summaries,
+  extracted links, inverse ends, `@SameAs` copies), reported together after
+  phase 8 and before the review annotations, with their codes.
+
 ## 1.13.0
 
 Section automation, the model step: the link vocabulary of `tom_specs_core`

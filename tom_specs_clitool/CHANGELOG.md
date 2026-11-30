@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `:spec-validate`'s instance tier, `:spec-sync-report`'s document findings and
+  every command reading `validateDocument` report the link checks of the
+  document (SOM §9, phases 9 and 10), each finding once.
 - The model reader writes a map argument as a JSON object and a constant object
   of a `tom_specs_core` class as a JSON object of its fields (declaration
   order, nulls left out, defaults written), enum values qualified;

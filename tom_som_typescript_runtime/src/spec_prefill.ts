@@ -9,7 +9,6 @@
 import { deriveFields, SpecDeriveResult } from './spec_derive_fields';
 import { SpecDocument } from './spec_document';
 import { SpecDocumentSet, SpecSetCheck, SpecSetSide } from './spec_document_set';
-import { validateLinks } from './spec_links_validator';
 import { K_SPEC_HEADLINE_FIELD } from './spec_review_annotations';
 import { SpecValidationError, validateDocument } from './spec_validator';
 
@@ -47,8 +46,8 @@ export class SpecPrefillResult {
   /** The `deriveFields` run (plain) on the document after the copy. */
   readonly derived: SpecDeriveResult;
   /**
-   * The document's findings after it (`validateDocument`, then
-   * `validateLinks`): the agent's work list.
+   * The document's findings after it (`validateDocument`, its link checks
+   * included): the agent's work list.
    */
   readonly findings: SpecValidationError[];
 
@@ -186,7 +185,7 @@ export function prefill(
     filledPairs: filled,
     skippedPairs: skipped,
     derived,
-    findings: [...validateDocument(set.model, doc), ...validateLinks(set.model, doc)],
+    findings: validateDocument(set.model, doc),
   });
 }
 

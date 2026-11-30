@@ -11,6 +11,7 @@
  */
 
 import { SpecDocument } from './spec_document';
+import { validateLinks } from './spec_links_validator';
 import { SpecReviewAnnotations, applyInlineMarksText } from './spec_review_annotations';
 import {
   FormFieldSpec,
@@ -246,8 +247,11 @@ function _sorted(iterable: Iterable<string>): string[] {
 
 /**
  * Validates `doc` against `model`. Returns an empty array when the document is
- * valid; otherwise one {@link SpecValidationError} per problem, in a stable order
- * (content paths, then forms, then lists; each group sorted by path).
+ * valid; otherwise one {@link SpecValidationError} per problem, in a stable
+ * order: the ten phases of SOM §9 (content paths, forms, lists, `@OneOf`
+ * cases, references, stated counts, derived values, generation units, then the
+ * link checks of {@link validateLinks} as phases 9 and 10), then the
+ * review-annotation findings.
  */
 export function validateDocument(
   model: SpecModel,
@@ -452,6 +456,14 @@ export function validateDocument(
   // section names must be declared, a section carrying units must route
   // something, and the register itself must be well-formed.
   errors.push(..._validateGenerationUnits(refl, doc));
+
+  // 9 and 10. The link checks of one document (`tom_specs_model_rules.md`
+  // §9.7): phase 9 the derivations (`@DerivedFrom`, in dependency order),
+  // phase 10 the links read against them (summaries, extracted links, inverse
+  // ends, `@SameAs` copies). Phase 10 reads the values phase 9 derives and a
+  // pending value is listed once for both, so the two report together, as
+  // `validateLinks` returns them: sorted by path, then by code.
+  errors.push(...validateLinks(model, doc));
 
   // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
   // comment blocks, question blocks and inline marks. Findings, never parse

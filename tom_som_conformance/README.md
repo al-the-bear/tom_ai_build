@@ -824,10 +824,20 @@ warn-mode text without its row, a stale generated row, a summary naming no
 detail element (a row and a field), naming one twice, or leaving one out under
 `equal`, a `@SameAs` copy differing from its holder and lacking one of its
 elements, and a value holding a pending change. Each case is `{name, intent,
-state, errors, instanceErrors}`: `errors` are `validateLinks`' findings,
-`instanceErrors` the instance tier's for the same document, which is where a
-`countOf` with `|` drifting is reported. Findings are `{path, code}`; messages
-are not compared.
+state, errors, instanceErrors, documentErrors}`: `errors` are `validateLinks`'
+findings; `documentErrors` are `validateDocument`'s for the same document —
+the instance tier, which runs the link checks as its phases 9 and 10 (SOM §9)
+and is where a `countOf` with `|` drifting is reported; `instanceErrors` are
+`documentErrors` without the link phases (phases 1 to 8, then the review
+annotations). The three agree: `documentErrors` is `instanceErrors` with
+`errors` placed before its review-annotation findings, which the Dart and
+TypeScript runners assert. `instanceErrors` is what the runners of the
+runtimes whose `validateDocument` does not run the link checks yet (C, C++,
+Go, Java, JavaScript, Python, Rust) compare with it; the Dart and TypeScript
+runners compare `documentErrors`. [`validation_cases.json`](corpus/validation_cases.json)
+needs no link expectations: its model (`model.meta.json`) carries no link
+annotation, so phases 9 and 10 report nothing over it. Findings are
+`{path, code}`; messages are not compared.
 
 [`corpus/document_set_cases.json`](corpus/document_set_cases.json) pins
 `SpecDocumentSet`, `syncReport` and `renameId` over a set of three documents
@@ -854,8 +864,8 @@ the same under review (marked) — the stale row proposed for deletion, a change
 inside fenced code left `unmarkable`. Each case `{name, intent, marked,
 author, at, dryRun, state}` runs `deriveFields` twice: `expect.first` and
 `expect.second` are the two results (changes, unresolved, the document), the
-second proving idempotence; `findingsAfter` the findings of both tiers on the
-document after it, and `given` the document handed in, after both runs.
+second proving idempotence; `findingsAfter` the findings of `validateDocument`
+(the link checks its phases 9 and 10) on the document after it, and `given` the document handed in, after both runs.
 
 [`corpus/backfill_cases.json`](corpus/backfill_cases.json) pins `backfill`
 over the set of `document_set_cases.json`: each resolution it writes (a value

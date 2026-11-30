@@ -54,7 +54,7 @@ the document does not pass.
 |------|----------|-----------------|
 | `decode` | Does the file load against the model? A YAML key the model does not have, a markdown block that resolves to no section. | `SpecDocument.fromYaml` / `SpecDocument.fromMarkdown` |
 | `schema` | Is the document **complete**? Required sections and required form fields, against the generated DocSpecs schema of its root (SOM §13). | `DocSpecsValidator` over the rendition |
-| `instance` | Are its **values** valid? Field kinds, enum values, list minima, references into registries (SOM §9). | `validateDocument` |
+| `instance` | Are its **values** valid? Field kinds, enum values, list minima, references into registries, and the link checks of the document — derived values, summaries, link ends, `@SameAs` copies (SOM §9, phases 9 and 10). | `validateDocument` |
 
 Neither of the last two implies the other. Removing a required form field moves
 the schema tier and not the instance tier — an absent value is not an invalid

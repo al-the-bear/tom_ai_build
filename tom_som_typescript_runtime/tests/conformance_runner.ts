@@ -3435,7 +3435,8 @@ function testLinkReaders(): void {
 }
 
 // `link_validation_cases.json`: each case's state loaded, then `validateLinks`
-// (`errors`) and the instance tier (`instanceErrors`), every finding as
+// (`errors`) and the whole instance tier (`documentErrors`, `validateDocument`
+// with the link checks as its phases 9 and 10), every finding as
 // `{path, code}` (Dart `section_link_conformance_test.dart`, LVC2); every case
 // shows its intent (LVC3); every link code has a provoking case (LVC4).
 function testLinkValidation(): void {
@@ -3454,11 +3455,23 @@ function testLinkValidation(): void {
       doc.loadJson(c.state);
       const errors = pairs(validateLinks(model, doc));
       _check(`${name}.errors`, _deepEqual(errors, c.errors), _jsonMismatch(errors, c.errors));
-      const instance = pairs(validateDocument(model, doc));
+      const document = pairs(validateDocument(model, doc));
       _check(
-        `${name}.instanceErrors`,
-        _deepEqual(instance, c.instanceErrors),
-        _jsonMismatch(instance, c.instanceErrors),
+        `${name}.documentErrors`,
+        _deepEqual(document, c.documentErrors),
+        _jsonMismatch(document, c.documentErrors),
+      );
+      // The tables agree: validateDocument is the instance tier's phases 1 to
+      // 8, then validateLinks' findings (phases 9 and 10), then the review
+      // annotations, which `instanceErrors` holds without the link phases.
+      const annotations = new SpecReviewAnnotations(doc).validate().length;
+      const instance = c.instanceErrors as { path: string; code: string }[];
+      const phases = instance.length - annotations;
+      const agreed = [...instance.slice(0, phases), ...c.errors, ...instance.slice(phases)];
+      _check(
+        `${name}.agree`,
+        _deepEqual(agreed, c.documentErrors),
+        _jsonMismatch(agreed, c.documentErrors),
       );
     } catch (e) {
       _check(name, false, `threw ${String(e)}`);
@@ -3659,10 +3672,7 @@ function _deriveCase(model: SpecModel, c: any): any {
   return {
     first: first.toJson(),
     second: second.toJson(),
-    findingsAfter: pairs([
-      ...validateLinks(model, second.document),
-      ...validateDocument(model, second.document),
-    ]),
+    findingsAfter: pairs(validateDocument(model, second.document)),
     given: doc.toJson(),
   };
 }

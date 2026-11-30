@@ -40,8 +40,8 @@ class SpecPrefillResult {
   /// The `deriveFields` run (plain) on the document after the copy.
   final SpecDeriveResult derived;
 
-  /// The document's findings after it (`validateDocument`, then
-  /// `validateLinks`): the agent's work list.
+  /// The document's findings after it (`validateDocument`, its link checks
+  /// included): the agent's work list.
   final List<SpecValidationError> findings;
 
   /// The parts of a result.
@@ -169,10 +169,7 @@ SpecPrefillResult prefill(
     filledPairs: filled,
     skippedPairs: skipped,
     derived: derived,
-    findings: [
-      ...validateDocument(set.model, doc),
-      ...validateLinks(set.model, doc),
-    ],
+    findings: validateDocument(set.model, doc),
   );
 }
 

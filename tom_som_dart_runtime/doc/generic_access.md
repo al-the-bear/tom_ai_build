@@ -163,7 +163,8 @@ without exactly one row (`derivedLookupMiss`), a link not named back
 (`extractedLinkStale`), a summary out of step with its detail list, and a
 `@SameAs` copy edited apart from its holder (`sameAsMismatch`). A value with
 pending change marks is read with every mark rejected and listed as
-`linkValuePending`.
+`linkValuePending`. `validateDocument` runs these checks as its phases 9 and
+10 (SOM §9), so a caller that wants both calls `validateDocument` alone.
 
 `deriveFields(model, doc)` writes what those checks find derivable, in three
 steps, each reading the one before: the missing link ends and generated rows

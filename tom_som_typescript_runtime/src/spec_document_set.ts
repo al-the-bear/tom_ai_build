@@ -17,7 +17,6 @@ import { readFileSync } from 'fs';
 
 import { deriveFields } from './spec_derive_fields';
 import { SpecDocument } from './spec_document';
-import { validateLinks } from './spec_links_validator';
 import { buildSomMetaTree } from './spec_meta_bridge';
 import { SomMetaTree } from './spec_meta';
 import {
@@ -754,8 +753,8 @@ export class SpecSyncReport {
   /** The findings in pair and path order, `info` entries included. */
   readonly findings: SpecSyncFinding[];
   /**
-   * Each document's own findings (`validateDocument`, then `validateLinks`),
-   * by name, in the set's order.
+   * Each document's own findings (`validateDocument`, its link checks
+   * included), by name, in the set's order.
    */
   readonly documentFindings: Map<string, SpecValidationError[]>;
   /** The Phase 3 roots with no document yet. */
@@ -847,7 +846,7 @@ export function syncReport(set: SpecDocumentSet, options: { pairs?: Iterable<str
   const documentFindings = new Map<string, SpecValidationError[]>();
   for (const name of set.names) {
     const doc = set.get(name)!;
-    documentFindings.set(name, [...validateDocument(set.model, doc), ...validateLinks(set.model, doc)]);
+    documentFindings.set(name, validateDocument(set.model, doc));
   }
   return new SpecSyncReport({
     findings: c.out.map((o) => o.finding),

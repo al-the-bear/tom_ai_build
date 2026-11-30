@@ -234,7 +234,8 @@
         }
       },
       "errors": [],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": []
     },
     {
       "name": "a derived value not written yet is not reported",
@@ -468,7 +469,8 @@
         }
       },
       "errors": [],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": []
     },
     {
       "name": "a copy differing from its source",
@@ -708,7 +710,13 @@
           "code": "derivedValueMismatch"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-1/REQAB",
+          "code": "derivedValueMismatch"
+        }
+      ]
     },
     {
       "name": "collected rows differing from the field",
@@ -948,7 +956,13 @@
           "code": "derivedValueMismatch"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-1/REQC",
+          "code": "derivedValueMismatch"
+        }
+      ]
     },
     {
       "name": "a looked-up value differing",
@@ -1188,7 +1202,13 @@
           "code": "derivedValueMismatch"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-1/content",
+          "code": "derivedValueMismatch"
+        }
+      ]
     },
     {
       "name": "a derived list differing from its rows",
@@ -1428,7 +1448,13 @@
           "code": "derivedValueMismatch"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST",
+          "code": "derivedValueMismatch"
+        }
+      ]
     },
     {
       "name": "a summary row repeating a value its detail element does not hold",
@@ -1668,7 +1694,13 @@
           "code": "derivedValueMismatch"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content",
+          "code": "derivedValueMismatch"
+        }
+      ]
     },
     {
       "name": "a lookup finding no row",
@@ -1903,7 +1935,13 @@
           "code": "derivedLookupMiss"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-3/content",
+          "code": "derivedLookupMiss"
+        }
+      ]
     },
     {
       "name": "a lookup finding two rows",
@@ -2148,7 +2186,13 @@
           "code": "derivedLookupMiss"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-1/content",
+          "code": "derivedLookupMiss"
+        }
+      ]
     },
     {
       "name": "a link row twice",
@@ -2395,7 +2439,13 @@
           "code": "duplicateLinkRow"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-3",
+          "code": "duplicateLinkRow"
+        }
+      ]
     },
     {
       "name": "a symmetric row without its counterpart",
@@ -2625,7 +2675,13 @@
           "code": "inverseMissing"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF",
+          "code": "inverseMissing"
+        }
+      ]
     },
     {
       "name": "a one-way link not named back",
@@ -2863,7 +2919,13 @@
           "code": "inverseMissing"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-1/REQT",
+          "code": "inverseMissing"
+        }
+      ]
     },
     {
       "name": "an id named in a generate-mode text without a row",
@@ -3107,7 +3169,17 @@
           "code": "derivedValueMismatch"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST",
+          "code": "extractedLinkMissing"
+        },
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-2/REQAB",
+          "code": "derivedValueMismatch"
+        }
+      ]
     },
     {
       "name": "an id named in a warn-mode text without a row",
@@ -3347,7 +3419,13 @@
           "code": "extractedLinkMissing"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST",
+          "code": "extractedLinkMissing"
+        }
+      ]
     },
     {
       "name": "a generated row the text no longer names",
@@ -3587,7 +3665,13 @@
           "code": "extractedLinkStale"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+          "code": "extractedLinkStale"
+        }
+      ]
     },
     {
       "name": "a summary row naming no element of the detail list",
@@ -3831,6 +3915,16 @@
         {
           "path": "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content",
           "code": "danglingReference"
+        }
+      ],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content",
+          "code": "danglingReference"
+        },
+        {
+          "path": "BLU/requirements/keyRequirements/KEY-ITEM-LST-1",
+          "code": "summaryNotInDetail"
         }
       ]
     },
@@ -4077,6 +4171,16 @@
           "path": "BLU/requirements/REQS-SUM",
           "code": "danglingReference"
         }
+      ],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQS-SUM",
+          "code": "danglingReference"
+        },
+        {
+          "path": "BLU/requirements/REQS-SUM",
+          "code": "summaryNotInDetail"
+        }
       ]
     },
     {
@@ -4322,7 +4426,13 @@
           "code": "summaryDuplicate"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/keyRequirements/KEY-ITEM-LST-2",
+          "code": "summaryDuplicate"
+        }
+      ]
     },
     {
       "name": "an element missing from an equal summary",
@@ -4562,7 +4672,13 @@
           "code": "detailNotInSummary"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-3",
+          "code": "detailNotInSummary"
+        }
+      ]
     },
     {
       "name": "a copy edited apart from its holder",
@@ -4802,7 +4918,13 @@
           "code": "sameAsMismatch"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content",
+          "code": "sameAsMismatch"
+        }
+      ]
     },
     {
       "name": "a copy missing an element of its holder",
@@ -5036,7 +5158,13 @@
           "code": "sameAsMismatch"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/criteriaSummary/criteria",
+          "code": "sameAsMismatch"
+        }
+      ]
     },
     {
       "name": "a count over alternatives drifting (the instance tier)",
@@ -5272,6 +5400,12 @@
       },
       "errors": [],
       "instanceErrors": [
+        {
+          "path": "BLU/requirements/REQS-SUM",
+          "code": "countMismatch"
+        }
+      ],
+      "documentErrors": [
         {
           "path": "BLU/requirements/REQS-SUM",
           "code": "countMismatch"
@@ -5516,7 +5650,13 @@
           "code": "linkValuePending"
         }
       ],
-      "instanceErrors": []
+      "instanceErrors": [],
+      "documentErrors": [
+        {
+          "path": "BLU/requirements/REQ-ITEM-LST-1/REQD",
+          "code": "linkValuePending"
+        }
+      ]
     }
   ]
 }

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- **The link checks join `validateDocument`** (SOM §9): `validateDocument` runs
+  `validateLinks` as its phases 9 (derivations) and 10 (summaries, extracted
+  links, inverse ends, `@SameAs` copies) after phase 8, the two reported
+  together as `validateLinks` returns them (sorted by path, then by code),
+  before the review-annotation findings. `validateLinks` stays callable on its
+  own. `syncReport`'s `documentFindings` and `prefill`'s `findings` call
+  `validateDocument` alone, so no link finding is reported twice; a document
+  whose values break a link annotation now fails `validateDocument`, and with
+  it the CodeSpecs gate's A2 and the instance tier of every check built on it.
+- `link_validation_cases.json` gains `documentErrors` (`validateDocument` with
+  its link phases); the runner checks that it agrees with `errors` and
+  `instanceErrors`.
+
 ## 1.13.0
 
 - **Section order and unique id paths in the DocSpecs validator** (SOM §14,

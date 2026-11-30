@@ -746,10 +746,10 @@ errors in another — precisely the divergence §19 exists to prevent, and a
 direct contradiction of the "read, write, **validate**, load, save" completeness
 promised per language in §1/§6.
 
-Concretely, all nine emit the same codes, in the same eight phases, in this
+Concretely, all nine emit the same codes, in the same ten phases, in this
 order — content leaves, form sections, lists, `@OneOf` cases, `refersTo`
 references, stated counts, derived values, generation units, each group sorted
-by path:
+by path, then the link checks of one document (phases 9 and 10, below):
 
 | Code | Phase | What it reports |
 | --- | --- | --- |
@@ -771,6 +771,18 @@ by path:
 | `unitBuildsNothing` | 8 | a generation-unit entry with neither a `deploymentTarget` nor a `component` |
 | `unitAreaMalformed` | 8 | a generation-unit mapping whose `area` is not an area code (`CE-` followed by capital letters) |
 | `unitEmitterUnknown` | 8 | a generation-unit emitter whose `emitter` is none of `openapi`, `jsonschema`, `icu`, `asyncapi`, `markdown` (case-sensitive) |
+| `derivedValueMismatch` | 9 | a `@DerivedFrom` / `derivedFrom:` value — a `copy`, the `rows` collected, a `lookup`, a derived list (`map`) — its sources do not give |
+| `derivedLookupMiss` | 9 | a `@DerivedFrom` `lookup` finding no row for its key, or more than one |
+| `duplicateLinkRow` | 10 | two link rows beneath one element naming the same id with the same type (reported at the second) |
+| `inverseMissing` | 10 | a link naming an entry whose other end (`inverseOf`) does not name it back, or a symmetric row without its counterpart; an end whose registry the document does not hold is skipped |
+| `extractedLinkMissing` | 10 | an id named in an `@ExtractsLinks` text without a row (an id with a row of any type is a reference to it) |
+| `extractedLinkStale` | 10 | a generated row (its `@ExtractsLinks` `set` values match) whose id the text no longer names |
+| `summaryNotInDetail` | 10 | a `@SummaryOf` row or id naming no element of its detail list |
+| `detailNotInSummary` | 10 | under `relation: equal`, a detail element no summary row names |
+| `summaryDuplicate` | 10 | two summary rows naming one detail element (reported at the second) |
+| `derivedValueMismatch` | 10 | a value a `@SummaryOf` row repeats (`repeats`) that its detail element does not hold |
+| `sameAsMismatch` | 10 | a `@SameAs` copy holding a value its holder does not, or lacking one it holds |
+| `linkValuePending` | 9, 10 | a value a link check reads that holds pending change marks: it is read with every mark rejected (the reviewed state, §11.9.3) and listed, once |
 
 **Phase 8 — generation units.** A *generation-unit entry* is a list item whose
 class carries `@NoArtifact(generation)` and declares a form field `unitId`; a
@@ -806,7 +818,37 @@ The rules, as the reference implements them:
 - **Order.** Phase 8 is sorted by path, stably, and comes after phase 7; the
   review-annotation findings (§11.9.5) still close the list.
 
-The messages, identical in all nine:
+**Phases 9 and 10 — the link checks of one document.** They hold a
+document's values to the link annotations of the model
+(`tom_specs_model_rules.md` §9.7), and they are the runtime's `validateLinks`
+(Dart, the reference; the same entry point in each of the nine), which stays
+callable on its own:
+
+- **Phase 9 — derivations.** Every `@DerivedFrom` / `derivedFrom:` place is
+  computed from its sources in dependency order (`DERIVE-ACYCLIC` guarantees
+  one) and compared with the stored value.
+- **Phase 10 — the links read against them.** `@SummaryOf` summaries against
+  their detail lists, the ids an `@ExtractsLinks` text names against the link
+  rows, each end of an `inverseOf` link against the other, and each `@SameAs`
+  copy against its holder. Phase 10 reads the values phase 9 derived.
+- **Order.** Because phase 10 reads what phase 9 derives and a pending value is
+  listed once for both, the two phases report **together**: one list sorted by
+  path, then by code (the declaration order of the code enum, the same in all
+  nine), exactly as `validateLinks` returns it. They come after phase 8; the
+  review-annotation findings (§11.9.5) still close the list.
+- **What they leave out.** A `@SummaryOf` that names another document
+  (`document:`) is not checked here; the document set checks it (`syncReport`).
+  The phases need nothing beyond the one document: an end whose registry the
+  document does not hold is skipped.
+- **One finding, once.** `validateDocument` is the one call for both tiers: a
+  caller that wants the instance and the link findings of a document calls it
+  alone (the document set's `documentFindings`, `prefill`'s findings), never
+  `validateLinks` beside it, which would report each link finding twice.
+- **Messages.** The corpus (`link_validation_cases.json`) compares the
+  findings of phases 9 and 10 as `{path, code}`; their messages are prose for
+  the agent and are not compared.
+
+The messages of phase 8, identical in all nine:
 
 | Code | Message |
 | --- | --- |

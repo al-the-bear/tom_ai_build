@@ -616,8 +616,8 @@ class SpecSyncReport {
   /// The findings in pair and path order, `info` entries included.
   final List<SpecSyncFinding> findings;
 
-  /// Each document's own findings (`validateDocument`, then `validateLinks`),
-  /// by name, in the set's order.
+  /// Each document's own findings (`validateDocument`, its link checks
+  /// included), by name, in the set's order.
   final Map<String, List<SpecValidationError>> documentFindings;
 
   /// The Phase 3 roots with no document yet.
@@ -705,10 +705,7 @@ SpecSyncReport syncReport(SpecDocumentSet set, {Set<String>? pairs}) {
     findings: [for (final o in c.out) o.finding],
     documentFindings: {
       for (final name in set.names)
-        name: [
-          ...validateDocument(set.model, set[name]!),
-          ...validateLinks(set.model, set[name]!),
-        ],
+        name: validateDocument(set.model, set[name]!),
     },
     notStarted: set.missingRoots,
     notStartedPairs: c.notStartedPairs,

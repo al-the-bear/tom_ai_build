@@ -508,6 +508,22 @@ void main() {
           c['instanceErrors'],
           reason: c['name'] as String,
         );
+        expect(
+          got['documentErrors'],
+          c['documentErrors'],
+          reason: c['name'] as String,
+        );
+        // The tables agree: validateDocument is the instance tier's phases 1
+        // to 8, then validateLinks' findings, then the review annotations.
+        final instance = (c['instanceErrors'] as List);
+        final annotations = SpecReviewAnnotations(
+          SpecDocument()..loadJson(c['state'] as Map),
+        ).validate().length;
+        expect(c['documentErrors'], [
+          ...instance.take(instance.length - annotations),
+          ...(c['errors'] as List),
+          ...instance.skip(instance.length - annotations),
+        ], reason: '${c['name']}: documentErrors agree');
       }
     });
 
@@ -1410,8 +1426,16 @@ Map<String, dynamic> _olderMeta() => {
 // The table `link_validation_cases.json`
 // ---------------------------------------------------------------------------
 
-/// One validation case: [state] loaded, then `validateLinks` and the instance
-/// tier, each finding as `{path, code}`.
+/// One validation case: [state] loaded, then `validateLinks` (`errors`), the
+/// instance tier without its link phases (`instanceErrors`: phases 1 to 8 and
+/// the review annotations) and the whole instance tier (`documentErrors`:
+/// `validateDocument`, the link checks as its phases 9 and 10), each finding
+/// as `{path, code}`.
+///
+/// `documentErrors` is `instanceErrors` with `errors` placed before the
+/// review-annotation findings: the two tables agree. `instanceErrors` stays
+/// while runtimes whose `validateDocument` does not run the link checks yet
+/// read it.
 Map<String, Object?> linkValidationCase(
   SpecModel model,
   Map<dynamic, dynamic> state,
@@ -1420,9 +1444,17 @@ Map<String, Object?> linkValidationCase(
   List<Map<String, String>> pairs(List<SpecValidationError> errors) => [
     for (final e in errors) {'path': e.path, 'code': e.code.name},
   ];
+  final links = validateLinks(model, doc);
+  final document = validateDocument(model, doc);
+  final annotations = SpecReviewAnnotations(doc).validate().length;
+  final phases = document.length - links.length - annotations;
   return {
-    'errors': pairs(validateLinks(model, doc)),
-    'instanceErrors': pairs(validateDocument(model, doc)),
+    'errors': pairs(links),
+    'instanceErrors': pairs([
+      ...document.take(phases),
+      ...document.skip(phases + links.length),
+    ]),
+    'documentErrors': pairs(document),
   };
 }
 
@@ -1702,8 +1734,9 @@ Map<String, Object?> buildLinkValidationCases(Map<String, dynamic> meta) {
 
 /// One derive case: `deriveFields` run twice on the case's document (the
 /// second run shows idempotence), each as its result, then the findings of
-/// both tiers on the document after it, and the given document after both
-/// runs (unchanged on a dry run).
+/// `validateDocument` (the link checks its phases 9 and 10) on the document
+/// after it, and the given document after both runs (unchanged on a dry
+/// run).
 Map<String, Object?> deriveCase(SpecModel model, Map<String, dynamic> c) {
   final doc = SpecDocument()..loadJson(c['state'] as Map);
   SpecDeriveResult run() => deriveFields(
@@ -1722,10 +1755,7 @@ Map<String, Object?> deriveCase(SpecModel model, Map<String, dynamic> c) {
   return {
     'first': first.toJson(),
     'second': second.toJson(),
-    'findingsAfter': pairs([
-      ...validateLinks(model, second.document),
-      ...validateDocument(model, second.document),
-    ]),
+    'findingsAfter': pairs(validateDocument(model, second.document)),
     'given': doc.toJson(),
   };
 }

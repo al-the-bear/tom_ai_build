@@ -335,6 +335,7 @@ final List<CorpusGuardedEnum> _guarded = [
           for (final e in [
             ...(k['errors'] as List),
             ...(k['instanceErrors'] as List),
+            ...(k['documentErrors'] as List),
           ])
             (e as Map)['code'] as String,
       },
