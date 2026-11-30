@@ -119,6 +119,53 @@ inline constexpr const char* kSpecValidationCodeUnitEmitterUnknown =
  * rules. A tool switches over it exhaustively instead of matching on message
  * text; tests/spec_validation_all_codes_test.cpp reads the constants above and
  * fails when one is missing here. */
+/* The link checks of one document (validateLinks in
+ * `spec_links_validator.hpp`, `tom_specs_model_rules.md` §9.7). A stored
+ * derived value its sources do not give is reported as derivedValueMismatch
+ * above. */
+
+/* A `@DerivedFrom.lookup` finds no row for its key, or more than one. */
+inline constexpr const char* kSpecValidationCodeDerivedLookupMiss =
+    "derivedLookupMiss";
+/* Two link rows beneath one element name the same id with the same type (the
+ * values `@ExtractsLinks` sets); reported at the second. */
+inline constexpr const char* kSpecValidationCodeDuplicateLinkRow =
+    "duplicateLinkRow";
+/* A link names an entry whose other end (`inverseOf`) does not name it back,
+ * or a symmetric row has no counterpart on the entry it names. An end whose
+ * registry the document does not hold is skipped. */
+inline constexpr const char* kSpecValidationCodeInverseMissing =
+    "inverseMissing";
+/* An id named in an `@ExtractsLinks` text has no row. An id that has a row of
+ * any type is a reference to it and is not reported. */
+inline constexpr const char* kSpecValidationCodeExtractedLinkMissing =
+    "extractedLinkMissing";
+/* A generated row (its `@ExtractsLinks` `set` values match) names an id the
+ * text no longer names. */
+inline constexpr const char* kSpecValidationCodeExtractedLinkStale =
+    "extractedLinkStale";
+/* A summary row (`@SummaryOf`) names no element of its detail list. */
+inline constexpr const char* kSpecValidationCodeSummaryNotInDetail =
+    "summaryNotInDetail";
+/* Under `relation: equal`, a detail element no summary row names. */
+inline constexpr const char* kSpecValidationCodeDetailNotInSummary =
+    "detailNotInSummary";
+/* Two summary rows name one detail element; reported at the second. */
+inline constexpr const char* kSpecValidationCodeSummaryDuplicate =
+    "summaryDuplicate";
+/* A `@SameAs` copy holds a value its holder does not (or lacks one it holds):
+ * the two positions of the section were edited apart. */
+inline constexpr const char* kSpecValidationCodeSameAsMismatch =
+    "sameAsMismatch";
+/* A value a link check reads holds pending change marks. It is read with
+ * every mark rejected (the reviewed state) and listed for the user. */
+inline constexpr const char* kSpecValidationCodeLinkValuePending =
+    "linkValuePending";
+/* A change derive-fields would write in a document under review that cannot
+ * be marked exactly (a difference inside fenced code, SOM §11.9.3); it is left
+ * as it was, for the agent. */
+inline constexpr const char* kSpecValidationCodeUnmarkable = "unmarkable";
+
 inline constexpr const char* kSpecValidationAllCodes[] = {
     kSpecValidationCodeDanglingPath,
     kSpecValidationCodeKindMismatch,
@@ -141,7 +188,23 @@ inline constexpr const char* kSpecValidationAllCodes[] = {
     kSpecValidationCodeUnitBuildsNothing,
     kSpecValidationCodeUnitAreaMalformed,
     kSpecValidationCodeUnitEmitterUnknown,
+    kSpecValidationCodeDerivedLookupMiss,
+    kSpecValidationCodeDuplicateLinkRow,
+    kSpecValidationCodeInverseMissing,
+    kSpecValidationCodeExtractedLinkMissing,
+    kSpecValidationCodeExtractedLinkStale,
+    kSpecValidationCodeSummaryNotInDetail,
+    kSpecValidationCodeDetailNotInSummary,
+    kSpecValidationCodeSummaryDuplicate,
+    kSpecValidationCodeSameAsMismatch,
+    kSpecValidationCodeLinkValuePending,
+    kSpecValidationCodeUnmarkable,
 };
+
+/* The declaration order of `code` in kSpecValidationAllCodes (Dart's
+ * `SpecValidationCode.index`), which sorted finding lists follow; -1 for a
+ * code that is not one. */
+int specValidationCodeIndex(const std::string& code);
 
 struct SpecValidationError {
   std::string path;
@@ -158,6 +221,25 @@ struct SpecValidationError {
  * the document is valid. */
 std::vector<SpecValidationError> validateDocument(const SpecModel& model,
                                                   const SpecDocument& doc);
+
+/* One derived number specDerivedNumbers computes: the value the form field
+ * `field` of the form at `path` should hold. */
+struct SpecDerivedNumber {
+  std::string path;
+  std::string field;
+  std::string value;
+};
+
+/* The value every derived number of `doc` should hold, by the rules the
+ * instance tier checks (`countOf`, `productOf`, `rankOf`): one entry per form
+ * field whose value is decidable, whether it is filled or not — counts first,
+ * then products, then ranks (over the products just derived). With
+ * `readProposed`, values holding pending marks are read with the marks
+ * accepted (the proposal derive-fields writes in a document under review),
+ * else with them rejected. derive-fields writes these (its step 3). */
+std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
+                                                  const SpecDocument& doc,
+                                                  bool readProposed);
 
 }  // namespace som
 

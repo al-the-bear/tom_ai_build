@@ -8,6 +8,7 @@
 #include <stdexcept>
 
 #include "som_util.hpp"
+#include "spec_review_annotations.hpp"
 
 namespace som {
 
@@ -150,9 +151,32 @@ bool isFloatText(const std::string& s) {
 
 }  // namespace
 
+/* ---- typed values under review ------------------------------------------ */
+
+std::string somTypedReading(const std::string& raw) {
+  if (raw.find('{') == std::string::npos) {
+    return raw;
+  }
+  const std::string old = applyInlineMarksText(raw, false);
+  if (old == raw) {
+    return raw;
+  }
+  return trimmed(old);
+}
+
+bool somIsTypedField(const std::string& typeName,
+                     const std::vector<std::string>& enumValues) {
+  if (!enumValues.empty()) {
+    return true;
+  }
+  const std::string base = somScalarBase(typeName);
+  return base == "int" || base == "double" || base == "num" || base == "bool";
+}
+
 /* ---- int ---------------------------------------------------------------- */
 
-std::optional<long long> somParseInt(const std::string& raw) {
+std::optional<long long> somParseInt(const std::string& stored) {
+  const std::string raw = somTypedReading(stored);
   if (raw.empty()) {
     return std::nullopt;
   }
@@ -167,7 +191,8 @@ std::string somFormatInt(const std::optional<long long>& value) {
 
 /* ---- double ------------------------------------------------------------- */
 
-std::optional<double> somParseDouble(const std::string& raw) {
+std::optional<double> somParseDouble(const std::string& stored) {
+  const std::string raw = somTypedReading(stored);
   if (raw.empty()) {
     return std::nullopt;
   }
@@ -245,7 +270,8 @@ std::string somFormatDouble(const std::optional<double>& value) {
 
 /* ---- num ---------------------------------------------------------------- */
 
-SomValue somParseNum(const std::string& raw) {
+SomValue somParseNum(const std::string& stored) {
+  const std::string raw = somTypedReading(stored);
   if (raw.empty()) {
     return SomValue::null();
   }
@@ -272,7 +298,8 @@ std::string somFormatNum(const SomValue& value) {
 
 /* ---- bool --------------------------------------------------------------- */
 
-std::optional<bool> somParseBool(const std::string& raw) {
+std::optional<bool> somParseBool(const std::string& stored) {
+  const std::string raw = somTypedReading(stored);
   if (raw == "true") {
     return true;
   }
@@ -292,7 +319,8 @@ std::string somFormatBool(const std::optional<bool>& value) {
 /* ---- enum names --------------------------------------------------------- */
 
 std::optional<std::string> somParseEnumName(
-    const std::string& raw, const std::vector<std::string>& values) {
+    const std::string& stored, const std::vector<std::string>& values) {
+  const std::string raw = somTypedReading(stored);
   if (raw.empty()) {
     return std::nullopt;
   }
@@ -330,7 +358,9 @@ std::string somScalarBase(const std::string& typeName) {
   return typeName;
 }
 
-bool somTypedTextReadable(const std::string& typeName, const std::string& raw) {
+bool somTypedTextReadable(const std::string& typeName,
+                          const std::string& stored) {
+  const std::string raw = somTypedReading(stored);
   if (raw.empty()) {
     return true;
   }

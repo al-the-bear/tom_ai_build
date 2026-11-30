@@ -56,7 +56,9 @@ anything that computes the path rather than knowing it.
 | `SpecDocument` | The sparse, path-keyed store of content, form and list values |
 | `SpecModel` | The exported class graph — roots, classes, fields, annotations |
 | `SpecReflection` | Resolves and enumerates paths against the model **without reading values** |
-| `validateDocument` (`SpecValidationError`) | The instance tier: a filled document's values checked against the model |
+| `validateDocument` (`SpecValidationError`) | The instance tier: a filled document's values checked against the model; a typed value or reference holding inline marks is read as its old value (SOM §11.9.3) |
+| `validateLinks` | The link checks of one document (`tom_specs_model_rules.md` §9.7): derived values against their sources, summaries against their detail lists, each end of a link against the other, ids named in a text against the link rows, `@SameAs` copies against their holders |
+| `SpecPlace`, `SpecPlaceFilter` | The place and filter grammar the link annotations are written in, resolved under an anchor without reading a value; the typed link readers (`syncedWith()`, `summaryOf()`, `derivedFrom()`, `extractsLinks()`, `sameAs()` on a class or a field, the form-field `derivedFrom` / `inverseOf` / `summaryOf`) read its annotations |
 | the YAML and Markdown codecs | `*.tomspecs.yaml` and DocSpecs markdown, byte-stable across all nine languages; the emitter writes the reading view's form, record and section tables and reference lines (SOM §11.4, §11.5), and the parser reads them as well as the older `Field:` lines; an import accepting rejections keeps each rejected block as a `rejected` div for review (SOM §11.7) |
 | `DocSpecsValidator` | The DocSpecs schema check of a rendition, in the `Field:` layout and in the reading view's tables, list bodies and styled-div headings |
 | `stripNotationText` | The strip of one text value (SOM §11.10): secondary prose of named kinds dropped, unmarked or moved to an appendix, with the pieces removed |
@@ -124,6 +126,30 @@ std::cout << "kind=" << res->kind << "  valueLeaf=" << res->isValueLeaf()
 This is the surface that makes generic editing safe rather than blind: before
 writing to a path you can ask whether the model has one, what kind of node it
 is, and whether it is a value leaf.
+
+The links between places (`tom_specs_model_rules.md` §9.7) are model data too:
+the readers return them typed, and a place resolves to where its value is
+stored — list items below the anchor written `<list>-*` — again without a
+document. `validateLinks` then holds a document to them.
+
+```cpp
+if (const som::SpecClass* cls = model->classNamed("AcceptanceCriteriaList")) {
+  if (std::optional<som::SpecSync> sync = cls->syncedWith()) {
+    std::cout << sync->document << "\n";  // the root it is kept in sync with
+  }
+}
+
+// Throws som::SpecPlaceError (problem() names why) when it does not resolve;
+// tryResolve answers unset instead.
+som::SpecPlaceResolution r =
+    som::SpecPlace::parse("FRED.description").resolve(ref, "SBP");
+std::cout << r.kind << " " << r.path << " " << r.field() << "\n";
+// formField SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-*/FRED description
+
+for (const som::SpecValidationError& e : som::validateLinks(*model, doc)) {
+  std::cout << e.code << " " << e.path << " " << e.message << "\n";
+}
+```
 
 ## When to prefer the generic path
 

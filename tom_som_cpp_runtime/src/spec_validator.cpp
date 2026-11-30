@@ -2,6 +2,7 @@
 #include "spec_validator.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
@@ -11,6 +12,7 @@
 #include "som_util.hpp"
 #include "spec_generation_units.hpp"
 #include "spec_paths.hpp"
+#include "spec_place.hpp"
 #include "spec_reflection.hpp"
 #include "spec_review_annotations.hpp"
 #include "spec_section_id.hpp"
@@ -27,6 +29,16 @@ std::string trimmed(const std::string& s) {
   }
   std::size_t e = s.find_last_not_of(" \t\r\n");
   return s.substr(b, e - b + 1);
+}
+
+/* A form field's value as the instance tier reads it: a typed value (an enum,
+ * `int`, `double`, `num`, `bool`) or a reference (`refersTo`) holding inline
+ * marks reads as its old value (SOM §11.9.3); any other value as stored. */
+std::string typedValue(const std::string& raw, const FormFieldSpec& spec) {
+  if (somIsTypedField(spec.type, spec.enumValues) || !spec.refersTo.empty()) {
+    return somTypedReading(raw);
+  }
+  return raw;
 }
 
 const SpecAnnotation* annotationNamed(
@@ -114,8 +126,9 @@ std::vector<SpecValidationError> validateOneOfInstances(
     if (formHolder == nullptr) {
       continue;  // static tier flagged the mismatch
     }
-    std::string chosen = doc.formField(
-        path + "/" + SpecReflection::fieldSegment(*formHolder), discriminator);
+    // The discriminator is an enum: under review it reads as its old value.
+    std::string chosen = somTypedReading(doc.formField(
+        path + "/" + SpecReflection::fieldSegment(*formHolder), discriminator));
     if (chosen.empty()) {
       continue;  // no case chosen yet
     }
@@ -273,7 +286,7 @@ std::vector<SpecValidationError> validateReferenceInstances(
       continue;
     }
     for (const FormFieldSpec& ff : form.field->formFields) {
-      std::string value = trimmed(doc.formField(form.path, ff.name));
+      std::string value = trimmed(typedValue(doc.formField(form.path, ff.name), ff));
       if (value.empty()) {
         continue;
       }
@@ -318,7 +331,7 @@ std::vector<SpecValidationError> validateReferenceInstances(
       if (ff.refersTo.empty()) {
         continue;
       }
-      std::string value = trimmed(doc.formField(form.path, ff.name));
+      std::string value = trimmed(typedValue(doc.formField(form.path, ff.name), ff));
       if (value.empty()) {
         continue;
       }
@@ -407,12 +420,53 @@ std::vector<SpecValidationError> validateReferenceInstances(
   return errors;
 }
 
-/* The section id of a `countOf` target — the part before any `.field=value`,
-   without the `./` scope prefix. */
-std::string countTargetId(std::string target) {
-  if (target.rfind("./", 0) == 0) target = target.substr(2);
-  std::size_t dot = target.find('.');
-  return dot == std::string::npos ? target : target.substr(0, dot);
+using EntriesById = std::map<std::string, std::vector<std::string>>;
+using ValuesByItem =
+    std::map<std::string, std::map<std::string, std::set<std::string>>>;
+
+/* Every `countOf` target read as a SpecPlaceFilter; unset when one is no
+   filter or names entries the document's root cannot reach (`scope`), which
+   makes the count undecidable. */
+std::optional<std::vector<SpecPlaceFilter>> countFilters(
+    const std::vector<std::string>& countOf, const std::set<std::string>& scope) {
+  std::vector<SpecPlaceFilter> out;
+  for (const std::string& t : countOf) {
+    std::optional<SpecPlaceFilter> f = SpecPlaceFilter::tryParse(t);
+    if (!f || scope.count(registrySectionId(f->sectionId)) == 0) {
+      return std::nullopt;
+    }
+    out.push_back(std::move(*f));
+  }
+  return out;
+}
+
+/* The entries one `countOf` filter selects beneath `owner` (a scoped filter)
+   or in the whole document. `X.f=a|b` counts the entries whose `f` holds one
+   of the alternatives. */
+long long countFilterEntries(const SpecPlaceFilter& target,
+                             const std::string& owner,
+                             const EntriesById& entriesById,
+                             const ValuesByItem& valuesByItem) {
+  auto it = entriesById.find(target.sectionId);
+  if (it == entriesById.end()) return 0;
+  const std::string prefix = owner + "/";
+  long long n = 0;
+  for (const std::string& item : it->second) {
+    if (target.scoped && item.rfind(prefix, 0) != 0) continue;
+    if (!target.field.empty()) {
+      std::vector<std::string> stored;
+      auto byItem = valuesByItem.find(item);
+      if (byItem != valuesByItem.end()) {
+        auto byField = byItem->second.find(target.field);
+        if (byField != byItem->second.end()) {
+          stored.assign(byField->second.begin(), byField->second.end());
+        }
+      }
+      if (!target.matches(stored)) continue;
+    }
+    n++;
+  }
+  return n;
 }
 
 /* Whether `s` is a non-empty run of ASCII digits (`^[0-9]+$`). */
@@ -458,7 +512,7 @@ std::vector<SpecValidationError> validateCountInstances(
 
   // Every entry, by its class's section id, with the form values its own form
   // members hold.
-  std::map<std::string, std::vector<std::string>> entriesById;
+  EntriesById entriesById;
   std::vector<std::string> listPaths = doc.listPaths();
   std::sort(listPaths.begin(), listPaths.end());
   for (const std::string& listPath : listPaths) {
@@ -471,8 +525,7 @@ std::vector<SpecValidationError> validateCountInstances(
       entriesById[res->targetClass->sectionId].push_back(item);
     }
   }
-  std::map<std::string, std::map<std::string, std::set<std::string>>>
-      valuesByItem;
+  ValuesByItem valuesByItem;
   for (const std::string& path : doc.formPaths()) {
     std::size_t slash = path.rfind('/');
     if (slash == std::string::npos || slash == 0) {
@@ -484,7 +537,7 @@ std::vector<SpecValidationError> validateCountInstances(
     }
     const std::string owner = path.substr(0, slash);
     for (const FormFieldSpec& ff : res->field->formFields) {
-      std::string v = trimmed(doc.formField(path, ff.name));
+      std::string v = trimmed(typedValue(doc.formField(path, ff.name), ff));
       if (v.empty()) {
         continue;
       }
@@ -492,61 +545,22 @@ std::vector<SpecValidationError> validateCountInstances(
     }
   }
 
-  // A target written `./...` counts only the entries beneath `owner`, the
-  // section holding the form; any other target counts the whole document.
-  auto countTarget = [&](std::string target,
-                         const std::string& owner) -> long long {
-    const bool scoped = target.rfind("./", 0) == 0;
-    if (scoped) target = target.substr(2);
-    const std::string prefix = owner + "/";
-    auto inScope = [&](const std::string& item) {
-      return !scoped || item.rfind(prefix, 0) == 0;
-    };
-    std::size_t dot = target.find('.');
-    if (dot == std::string::npos) {
-      auto it = entriesById.find(target);
-      if (it == entriesById.end()) return 0;
-      return static_cast<long long>(
-          std::count_if(it->second.begin(), it->second.end(), inScope));
-    }
-    const std::string id = target.substr(0, dot);
-    std::size_t eq = target.find('=', dot);
-    const std::string field = target.substr(
-        dot + 1, eq == std::string::npos ? std::string::npos : eq - dot - 1);
-    const std::string value =
-        eq == std::string::npos ? std::string() : target.substr(eq + 1);
-    auto it = entriesById.find(id);
-    if (it == entriesById.end()) {
-      return 0;
-    }
-    long long n = 0;
-    for (const std::string& item : it->second) {
-      if (!inScope(item)) continue;
-      auto byItem = valuesByItem.find(item);
-      if (byItem == valuesByItem.end()) continue;
-      auto byField = byItem->second.find(field);
-      if (byField != byItem->second.end() && byField->second.count(value) != 0) {
-        n++;
-      }
-    }
-    return n;
-  };
-
   std::vector<SpecValidationError> errors;
   for (const FormInstance& form : forms) {
     for (const FormFieldSpec& ff : form.field->formFields) {
       if (ff.countOf.empty()) {
         continue;
       }
-      const std::string stated = trimmed(doc.formField(form.path, ff.name));
+      const std::string stated =
+          trimmed(typedValue(doc.formField(form.path, ff.name), ff));
       if (stated.empty()) {
         continue;
       }
-      bool allInScope = std::all_of(
-          ff.countOf.begin(), ff.countOf.end(), [&](const std::string& t) {
-            return scope.count(registrySectionId(countTargetId(t))) != 0;
-          });
-      if (!allInScope) {
+      // A target that is no filter, or whose entries the root cannot reach,
+      // makes the count undecidable here: skipped, never reported.
+      const std::optional<std::vector<SpecPlaceFilter>> filters =
+          countFilters(ff.countOf, scope);
+      if (!filters) {
         continue;
       }
       const std::size_t lastSlash = form.path.rfind('/');
@@ -555,8 +569,10 @@ std::vector<SpecValidationError> validateCountInstances(
                                     : form.path.substr(0, lastSlash);
       long long counted = 0;
       std::string targets;
+      for (const SpecPlaceFilter& t : *filters) {
+        counted += countFilterEntries(t, owner, entriesById, valuesByItem);
+      }
       for (const std::string& t : ff.countOf) {
-        counted += countTarget(t, owner);
         if (!targets.empty()) targets += " + ";
         targets += t;
       }
@@ -654,7 +670,7 @@ std::vector<SpecValidationError> validateDerivedValues(
   // unreadable.
   auto numberOf = [&](const std::string& formPath,
                       const FormFieldSpec& spec) -> std::optional<double> {
-    const std::string v = trimmed(doc.formField(formPath, spec.name));
+    const std::string v = trimmed(typedValue(doc.formField(formPath, spec.name), spec));
     if (v.empty()) return std::nullopt;
     if (!spec.enumValues.empty()) {
       auto it = std::find(spec.enumValues.begin(), spec.enumValues.end(), v);
@@ -695,7 +711,8 @@ std::vector<SpecValidationError> validateDerivedValues(
         slash == std::string::npos ? std::string() : form.path.substr(0, slash);
     for (const FormFieldSpec& ff : form.field->formFields) {
       if (!ff.productOf.empty()) {
-        const std::string stated = trimmed(doc.formField(form.path, ff.name));
+        const std::string stated =
+            trimmed(typedValue(doc.formField(form.path, ff.name), ff));
         if (!stated.empty()) {
           std::optional<double> product = 1.0;
           for (const std::string& operand : ff.productOf) {
@@ -745,7 +762,8 @@ std::vector<SpecValidationError> validateDerivedValues(
         }
       }
       if (ff.rankOf.has_value()) {
-        const std::string stated = trimmed(doc.formField(form.path, ff.name));
+        const std::string stated =
+            trimmed(typedValue(doc.formField(form.path, ff.name), ff));
         const FormFieldSpec* scoreSpec = specAt(form.path, *ff.rankOf);
         std::optional<double> score =
             scoreSpec == nullptr ? std::nullopt : numberOf(form.path, *scoreSpec);
@@ -1065,7 +1083,7 @@ std::vector<SpecValidationError> validateDocument(const SpecModel& model,
         continue;
       }
       if (spec->enumValues.empty()) {
-        const std::string text = doc.formField(path, name);
+        const std::string text = typedValue(doc.formField(path, name), *spec);
         // A stated count (`countOf`) is checked by countMismatch, a derived
         // value (`productOf` / `rankOf`) by derivedValueMismatch, which already
         // report text that is no number; one finding is enough.
@@ -1078,7 +1096,7 @@ std::vector<SpecValidationError> validateDocument(const SpecModel& model,
         }
         continue;
       }
-      const std::string value = doc.formField(path, name);
+      const std::string value = typedValue(doc.formField(path, name), *spec);
       // Absence is not a bad value.
       if (value.empty()) {
         continue;
@@ -1117,7 +1135,7 @@ std::vector<SpecValidationError> validateDocument(const SpecModel& model,
       if (!ff.required) {
         continue;
       }
-      if (trimmed(doc.formField(path, ff.name)).empty()) {
+      if (trimmed(typedValue(doc.formField(path, ff.name), ff)).empty()) {
         push(path, kSpecValidationCodeMissingRequiredField,
              "form field \"" + ff.name + "\" is required on " + formName +
                  " but empty");
@@ -1189,6 +1207,187 @@ std::vector<SpecValidationError> validateDocument(const SpecModel& model,
     out.push_back(std::move(e));
   }
 
+  return out;
+}
+
+int specValidationCodeIndex(const std::string& code) {
+  int i = 0;
+  for (const char* c : kSpecValidationAllCodes) {
+    if (code == c) return i;
+    i++;
+  }
+  return -1;
+}
+
+std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
+                                                  const SpecDocument& doc,
+                                                  bool readProposed) {
+  const SpecReflection refl(model);
+  const std::vector<FormInstance> forms = resolvedForms(refl, doc);
+
+  // The trimmed value, unset when the form holds no such field.
+  auto read = [&](const std::string& path,
+                  const std::string& name) -> std::optional<std::string> {
+    const std::string* raw = doc.formFieldOpt(path, name);
+    if (raw == nullptr) return std::nullopt;
+    if (raw->find('{') == std::string::npos) return trimmed(*raw);
+    return trimmed(applyInlineMarksText(*raw, readProposed));
+  };
+
+  std::vector<SpecDerivedNumber> out;
+
+  // countOf.
+  const std::set<std::string> scope = registryScope(refl, doc);
+  EntriesById entriesById;
+  std::vector<std::string> listPaths = doc.listPaths();
+  std::sort(listPaths.begin(), listPaths.end());
+  for (const std::string& listPath : listPaths) {
+    for (const std::string& item : doc.listItems(listPath)) {
+      auto res = refl.resolve(item);
+      if (!res.has_value() || res->targetClass == nullptr ||
+          res->targetClass->sectionId.empty()) {
+        continue;
+      }
+      entriesById[res->targetClass->sectionId].push_back(item);
+    }
+  }
+  ValuesByItem valuesByItem;
+  for (const std::string& path : doc.formPaths()) {
+    const std::size_t slash = path.rfind('/');
+    if (slash == std::string::npos || slash == 0) continue;
+    auto res = refl.resolve(path);
+    if (!res.has_value() || res->field == nullptr) continue;
+    for (const FormFieldSpec& ff : res->field->formFields) {
+      const std::string v = read(path, ff.name).value_or("");
+      if (v.empty()) continue;
+      valuesByItem[path.substr(0, slash)][ff.name].insert(v);
+    }
+  }
+  auto ownerOf = [](const std::string& formPath) {
+    const std::size_t slash = formPath.rfind('/');
+    return slash == std::string::npos ? std::string() : formPath.substr(0, slash);
+  };
+  for (const FormInstance& form : forms) {
+    const std::string owner = ownerOf(form.path);
+    for (const FormFieldSpec& ff : form.field->formFields) {
+      if (ff.countOf.empty()) continue;
+      const std::optional<std::vector<SpecPlaceFilter>> targets =
+          countFilters(ff.countOf, scope);
+      if (!targets) continue;
+      long long counted = 0;
+      for (const SpecPlaceFilter& t : *targets) {
+        counted += countFilterEntries(t, owner, entriesById, valuesByItem);
+      }
+      out.push_back({form.path, ff.name, std::to_string(counted)});
+    }
+  }
+
+  // productOf, then rankOf over the products just derived.
+  std::map<std::string, double> products;
+  auto specAt = [&](const std::string& path,
+                    const std::string& name) -> const FormFieldSpec* {
+    auto res = refl.resolve(path);
+    if (!res.has_value() || res->kind != kSpecNodeKindForm ||
+        res->field == nullptr) {
+      return nullptr;
+    }
+    for (const FormFieldSpec& ff : res->field->formFields) {
+      if (ff.name == name) return &ff;
+    }
+    return nullptr;
+  };
+  auto numberOf = [&](const std::string& path,
+                      const FormFieldSpec& spec) -> std::optional<double> {
+    auto derived = products.find(path + "#" + spec.name);
+    if (derived != products.end()) return derived->second;
+    const std::string v = read(path, spec.name).value_or("");
+    if (v.empty()) return std::nullopt;
+    if (!spec.enumValues.empty()) {
+      auto it = std::find(spec.enumValues.begin(), spec.enumValues.end(), v);
+      if (it == spec.enumValues.end()) return std::nullopt;
+      return static_cast<double>(it - spec.enumValues.begin() + 1);
+    }
+    if (!isNumberText(v)) return std::nullopt;
+    return std::strtod(v.c_str(), nullptr);
+  };
+
+  for (const FormInstance& form : forms) {
+    const std::string owner = ownerOf(form.path);
+    for (const FormFieldSpec& ff : form.field->formFields) {
+      if (ff.productOf.empty()) continue;
+      std::optional<double> product = 1.0;
+      for (const std::string& operand : ff.productOf) {
+        const std::size_t dot = operand.find('.');
+        const std::string path = dot == std::string::npos
+                                     ? form.path
+                                     : owner + "/" + operand.substr(0, dot);
+        const std::string name =
+            dot == std::string::npos ? operand : operand.substr(dot + 1);
+        const FormFieldSpec* spec = specAt(path, name);
+        const std::optional<double> n =
+            spec == nullptr ? std::nullopt : numberOf(path, *spec);
+        if (!n) {
+          product.reset();
+          break;
+        }
+        *product *= *n;
+      }
+      if (!product) continue;
+      products[form.path + "#" + ff.name] = *product;
+      // Written as the field's type writes it (`3.0` in a double).
+      const std::string base = somScalarBase(ff.type);
+      std::string text;
+      if (base == "double") {
+        text = somFormatDouble(*product);
+      } else if (base == "int" && *product == std::round(*product)) {
+        text = std::to_string(static_cast<long long>(std::round(*product)));
+      } else {
+        text = formatNumber(*product);
+      }
+      out.push_back({form.path, ff.name, text});
+    }
+  }
+
+  struct RankEntry {
+    std::string path;
+    std::string name;
+    double score;
+    std::optional<long long> had;
+  };
+  std::vector<std::string> groupKeys;
+  std::map<std::string, std::vector<RankEntry>> groups;
+  for (const FormInstance& form : forms) {
+    for (const FormFieldSpec& ff : form.field->formFields) {
+      if (!ff.rankOf) continue;
+      const FormFieldSpec* scoreSpec = specAt(form.path, *ff.rankOf);
+      const std::optional<double> score =
+          scoreSpec == nullptr ? std::nullopt : numberOf(form.path, *scoreSpec);
+      if (!score) continue;
+      // The rank it holds, when it is a whole number (`^[+-]?[0-9]+$`).
+      const std::string hadText = read(form.path, ff.name).value_or("");
+      const std::optional<long long> had =
+          hadText.empty() ? std::nullopt : parseI64(hadText);
+      const std::string key = (form.cls != nullptr ? form.cls->name : "") + "#" +
+                              form.field->name + "#" + ff.name;
+      if (groups.find(key) == groups.end()) groupKeys.push_back(key);
+      groups[key].push_back({form.path, ff.name, *score, had});
+    }
+  }
+  for (const std::string& key : groupKeys) {
+    std::vector<RankEntry>& group = groups[key];
+    // Highest score first; equal scores keep the order their ranks give (the
+    // rule leaves it open), then path order.
+    auto hadKey = [](const RankEntry& e) { return e.had.value_or(1LL << 30); };
+    std::stable_sort(group.begin(), group.end(),
+                     [&](const RankEntry& a, const RankEntry& b) {
+                       if (a.score != b.score) return a.score > b.score;
+                       if (hadKey(a) != hadKey(b)) return hadKey(a) < hadKey(b);
+                       return a.path < b.path;
+                     });
+    for (std::size_t i = 0; i < group.size(); i++) {
+      out.push_back({group[i].path, group[i].name, std::to_string(i + 1)});
+    }
+  }
   return out;
 }
 

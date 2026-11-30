@@ -2,6 +2,44 @@
 
 ## Unreleased
 
+- **Section automation, first part** (`tom_specs_model_rules.md` §9.7): the
+  typed link readers (`spec_model_links.hpp` / `.cpp`: `SpecSync` with its
+  `SpecListRelation`s, `SpecSummaryOf`, `SpecDerivation`, `SpecInverseOf`,
+  `SpecExtractsLinks`, `SpecSameAs`, each with `fromArguments` and `toJson`;
+  `syncedWith()`, `summaryOf()`, `derivedFrom()`, `extractsLinks()`,
+  `sameAs()` and `annotationsNamed()` on `SpecField` and `SpecClass`, the free
+  `specSyncedWith` … `specSameAs` over an annotation vector;
+  `FormFieldSpec` carries the qualifiers `derivedFrom` / `inverseOf` /
+  `summaryOf`; `SpecClass::isCodeSpecsProjection()`; a string → string
+  argument keeps the meta's order as `SpecStringPairs`). The place and filter
+  grammar (`spec_place.hpp` / `.cpp`): `SpecPlace`, `SpecPlaceFilter` with `|`
+  alternatives, `SpecPlaceResolution`, `SpecPlaceError` with the
+  `kSpecPlaceProblem*` and `kSpecPlaceKind*` constants (`resolve` throws,
+  `tryResolve` answers unset), `specSameAsBindings`, `specSectionPositions`.
+  The typed inline marks: `somTypedReading` / `somIsTypedField`; the typed
+  parsers and the instance tier read a typed value, a reference or the
+  `@OneOf` discriminator under review as its old value; a marked headline is a
+  review value under `kSpecHeadlineField` (listed, part of the revision,
+  decided), and a comment or question block in a headline is refused.
+  `countOf` reads its targets as `SpecPlaceFilter`s (`X.f=a|b`). The
+  validator's eleven link codes (`derivedLookupMiss` … `linkValuePending`,
+  `unmarkable`; `specValidationCodeIndex`) and `specDerivedNumbers`. The link
+  checks (`spec_links_validator.hpp` / `.cpp`): `validateLinks`,
+  `SpecLinkValidator` with its value readers and the `SpecLinkFix` each
+  finding carries (an `addRow`'s values and a derived list's tuple places in
+  their write order: `orderedValueKeys()` / `orderedTupleKeys()`),
+  `specExpandPattern`, `specResolvePlaceAt`, `specResolveLinkPlace`,
+  `specLinkIds`, `specLinkFieldOf`. The conformance runner replays
+  `link_reader_cases.json` (with LR1–LR4 and CO1–CO2),
+  `link_validation_cases.json` and the `typedCases` of
+  `inline_mark_cases.json` / `change_mark_cases.json`
+  (`tests/conformance_links.hpp`; 3860 → 4143 checks);
+  `tests/spec_place_test.cpp` and `tests/spec_links_validator_test.cpp` hold
+  the errors, defaults, meta order, fixes, derived numbers and the headline
+  field. Findings, messages, fixes (with their write order) and derived
+  numbers agree with the C and Go runtimes on all 23 link-validation cases,
+  reviewed and proposed.
+
 - **The merge back of a stripped rendition** (`spec_document_merge.hpp`, SOM
   §11.10): `mergeStrippedValue(o, b, e, pieces)` puts the pieces one value's
   strip removed back into its edited text — between unchanged neighbours where

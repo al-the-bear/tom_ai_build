@@ -313,6 +313,7 @@ static SpecField fieldFromJson(const JsonRef& f) {
     ffs_out.code = jsonBoolOr(ff, "code");
     ffs_out.multiple = jsonBoolOr(ff, "multiple");
     ffs_out.multiParagraph = jsonBoolOr(ff, "multiParagraph");
+    specFormFieldLinksFromJson(ff, ffs_out);
     out.formFields.push_back(std::move(ffs_out));
   }
 

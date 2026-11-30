@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "som_json.hpp"
+#include "spec_model_links.hpp"
 
 namespace som {
 
@@ -138,6 +139,36 @@ std::optional<KindLink> specFollowUpKind(
 std::optional<NoArtifactLink> specNoArtifact(
     const std::vector<SpecAnnotation>& annotations);
 
+/* ---- the link readers over an annotation vector (§9.7) -------------------
+ * The shared behaviour of SpecField and SpecClass, like the kind links above;
+ * each reads the annotation's arguments in source order. */
+
+/* Every annotation named `name`, in source order. */
+std::vector<const SpecAnnotation*> specAnnotationsNamed(
+    const std::vector<SpecAnnotation>& annotations, const std::string& name);
+/* `@SyncedWith`, unset when absent. */
+std::optional<SpecSync> specSyncedWith(
+    const std::vector<SpecAnnotation>& annotations);
+/* `@SummaryOf`, unset when absent. */
+std::optional<SpecSummaryOf> specSummaryOf(
+    const std::vector<SpecAnnotation>& annotations);
+/* `@DerivedFrom`, unset when absent. */
+std::optional<SpecDerivation> specDerivedFrom(
+    const std::vector<SpecAnnotation>& annotations);
+/* Every `@ExtractsLinks`, in source order (the annotation is repeatable). */
+std::vector<SpecExtractsLinks> specExtractsLinks(
+    const std::vector<SpecAnnotation>& annotations);
+/* `@SameAs`, unset when absent. */
+std::optional<SpecSameAs> specSameAs(
+    const std::vector<SpecAnnotation>& annotations);
+
+struct FormFieldSpec;
+
+/* Reads the link qualifiers (`derivedFrom`, `inverseOf`, `summaryOf`) of one
+ * `formFields[]` entry into `out`; a qualifier that is no object reads as
+ * absent. */
+void specFormFieldLinksFromJson(const JsonRef& ff, FormFieldSpec& out);
+
 struct FormFieldSpec {
   std::string name;
   std::string label;
@@ -182,6 +213,15 @@ struct FormFieldSpec {
   // paragraph, never as a row of the form table. Omitted from the export when
   // false.
   bool multiParagraph = false;
+  // The derivation this field's value follows (`Field.derivedFrom`,
+  // `tom_specs_model_rules.md` §9.7), unset when it states none.
+  std::optional<SpecDerivation> derivedFrom;
+  // The other ends of the link this reference field is one end of
+  // (`Field.inverseOf`), unset when it states none.
+  std::optional<SpecInverseOf> inverseOf;
+  // The detailed list this multi-valued reference field summarises
+  // (`Field.summaryOf`), unset when it states none.
+  std::optional<SpecSummaryOf> summaryOf;
 };
 
 struct SpecField {
@@ -208,6 +248,27 @@ struct SpecField {
 
   /* Reports whether expanding this field reveals further tree nodes. */
   bool isExpandable() const;
+
+  /* ---- the link readers (`tom_specs_model_rules.md` §9.7) ----------------
+   * Read from the annotation block on every call; the value types are in
+   * `spec_model_links.hpp`. */
+
+  /* Every annotation named `name` on this field, in source order — empty when
+   * absent. Some annotations are repeatable (`@ExtractsLinks`, `@Case`);
+   * reading only the first would drop the rest. */
+  std::vector<const SpecAnnotation*> annotationsNamed(
+      const std::string& name) const;
+  /* The `@SyncedWith` sync, unset when this field carries none. */
+  std::optional<SpecSync> syncedWith() const;
+  /* The `@SummaryOf` link of this member, unset when it carries none. */
+  std::optional<SpecSummaryOf> summaryOf() const;
+  /* The `@DerivedFrom` derivation of this member, unset when it carries none. */
+  std::optional<SpecDerivation> derivedFrom() const;
+  /* Every `@ExtractsLinks` of this member, in source order; empty when it
+   * carries none. */
+  std::vector<SpecExtractsLinks> extractsLinks() const;
+  /* The `@SameAs` copy of this member, unset when it carries none. */
+  std::optional<SpecSameAs> sameAs() const;
 };
 
 struct SpecClass {
@@ -223,6 +284,19 @@ struct SpecClass {
 
   /* Returns the field named `name`, or null. */
   const SpecField* fieldNamed(const std::string& name) const;
+
+  /* The link readers, as on SpecField. A class's `syncedWith()` unset means
+   * "not declared yet" for a `@DetailedIn` class, not "nothing shared". */
+  std::vector<const SpecAnnotation*> annotationsNamed(
+      const std::string& name) const;
+  std::optional<SpecSync> syncedWith() const;
+  std::optional<SpecSummaryOf> summaryOf() const;
+  std::optional<SpecDerivation> derivedFrom() const;
+  std::vector<SpecExtractsLinks> extractsLinks() const;
+  std::optional<SpecSameAs> sameAs() const;
+  /* Whether this class is the CodeSpecs projection root
+   * (`@CodeSpecsProjection`). */
+  bool isCodeSpecsProjection() const;
 };
 
 struct SpecRoot {

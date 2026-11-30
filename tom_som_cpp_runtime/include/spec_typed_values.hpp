@@ -27,7 +27,11 @@
  *     parsing accepts exactly those, anything else reads as no value;
  *   - enums — stored as the constant **name** (e.g. `high`); the generic layer
  *     validates against the field's `enumValues` domain, the generated facade
- *     converts name <-> native constant.
+ *     converts name <-> native constant;
+ *   - a typed value holding inline marks (SOM §11.9.3, a change under review:
+ *     `{~~ 30 ~> 15 ~~}`) reads as its **old** value, every mark rejected,
+ *     until the marks are decided (somTypedReading): every parser below reads
+ *     that value.
  *
  * C++ has no dynamic `Object?`, so the typed positions travel in `SomValue`, a
  * small tagged union. Keeping the tag explicit is what preserves the
@@ -93,6 +97,22 @@ class SomValue {
   bool boolean_ = false;
   std::string str_;
 };
+
+/* ---- typed values under review (SOM §11.9.3) ---------------------------- */
+
+/* The reading of a typed value under review: `raw` with every inline mark
+ * rejected (its old value), trimmed; `raw` itself when it holds no mark.
+ *
+ * A typed value marked as a change is the old value until the change is
+ * accepted: the parsers below, the validator and every typed read see that
+ * value, never the markup. */
+std::string somTypedReading(const std::string& raw);
+
+/* Whether a form field holds a typed value: an enum (`enumValues` not empty),
+ * or `int`, `double`, `num` or `bool` — the values that read as their old
+ * value while marked. */
+bool somIsTypedField(const std::string& typeName,
+                     const std::vector<std::string>& enumValues);
 
 /* ---- the ten boundary helpers ------------------------------------------- */
 

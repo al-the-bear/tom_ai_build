@@ -1742,7 +1742,10 @@ struct Value {
   std::string text;
 };
 
-/* Every value, in document order. */
+/* Every value, in document order: content, form fields, then the headlines
+ * that hold an inline mark, under the reserved field kSpecHeadlineField (SOM
+ * §11.9.3). A headline without a mark is no value here, so a document's
+ * revision is what it was before headlines could be marked. */
 std::vector<Value> valuesOf(const SpecDocument& doc) {
   std::vector<Value> out;
   std::vector<std::string> paths = doc.contentPaths();
@@ -1759,21 +1762,46 @@ std::vector<Value> valuesOf(const SpecDocument& doc) {
       out.push_back({path, f, doc.formField(path, f)});
     }
   }
+  paths = doc.headlinePaths();
+  std::sort(paths.begin(), paths.end());
+  for (const std::string& path : paths) {
+    const std::string text = doc.headline(path);
+    if (text.find('{') == std::string::npos || parse(text).marks.empty()) {
+      continue;
+    }
+    out.push_back({path, std::string(kSpecHeadlineField), text});
+  }
   return out;
+}
+
+bool isHeadlineField(const std::optional<std::string>& field) {
+  return field && *field == kSpecHeadlineField;
 }
 
 std::string getValue(const SpecDocument& doc, const std::string& path,
                      const std::optional<std::string>& field) {
+  if (isHeadlineField(field)) return doc.headline(path);
   return field ? doc.formField(path, *field) : doc.content(path);
 }
 
 void setValue(SpecDocument& doc, const std::string& path,
               const std::optional<std::string>& field,
               const std::string& value) {
-  if (field) {
+  if (isHeadlineField(field)) {
+    doc.setHeadline(path, value);
+  } else if (field) {
     doc.setFormField(path, *field, value);
   } else {
     doc.setContent(path, value);
+  }
+}
+
+/* Refuses a comment or question block in a headline: a headline is one line,
+ * it takes inline marks, never a block. */
+void refuseBlockIn(const std::optional<std::string>& field) {
+  if (isHeadlineField(field)) {
+    throw SpecReviewAnnotationError(
+        "a headline takes inline marks only, not a comment or question block");
   }
 }
 
@@ -2762,6 +2790,7 @@ std::string SpecReviewAnnotations::insertComment(
     const std::optional<std::string>& at) {
   const std::string time = changeTime(at);
   const std::string cid = id ? *id : nextCommentId();
+  refuseBlockIn(field);
   const std::string value = getValue(*doc_, path, field);
   const long long end = paragraphLastLine(value, afterParagraph);
   setValue(*doc_, path, field,
@@ -2775,6 +2804,7 @@ void SpecReviewAnnotations::insertQuestion(
     long long afterParagraph, const SpecQuestionDraft& question,
     const std::optional<std::string>& at) {
   const std::string time = changeTime(at);
+  refuseBlockIn(field);
   const std::string value = getValue(*doc_, path, field);
   const long long end = paragraphLastLine(value, afterParagraph);
   setValue(*doc_, path, field,

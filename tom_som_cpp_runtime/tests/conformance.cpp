@@ -35,7 +35,13 @@
  *     conflict blocks, `open:`, and their findings;
  *   - merging reviewed copies (SOM §11.9.9), SOM documents and Markdown;
  *   - extracting a review round's answers for a step folder (SOM §11.9.7);
- *   - the impact walk of the change mode (spec_impact_walk).
+ *   - the impact walk of the change mode (spec_impact_walk);
+ *   - the section-link readers and the place / filter grammar
+ *     (link_reader_cases.json), the link checks of one document
+ *     (link_validation_cases.json) and the typed values and headlines under
+ *     review (the typedCases of inline_mark_cases.json /
+ *     change_mark_cases.json), `tom_specs_model_rules.md` §9.7
+ *     (tests/conformance_links.hpp).
  *
  * The corpus directory is argv[1], defaulting to
  * "../tom_som_conformance/corpus" relative to the runner's cwd. Exit 0 == all
@@ -3511,6 +3517,8 @@ static som::SpecQuestionDraft draft_from_json(const som::JsonRef& j) {
   return d;
 }
 
+#include "conformance_links.hpp"
+
 /* Runs one op and returns its result as canonical JSON text — `{"error":true}`
  * when it raised SpecReviewAnnotationError. A `strip` result is returned as
  * the stripped document's canonical form (compared against the expected
@@ -3663,6 +3671,11 @@ static std::string run_annotation_op(const som::SpecModel& model,
                                              json_opt_str(op, "at"))
                                  .toJson());
     }
+    // The instance tier's findings as `{path, code}`: a marked typed value is
+    // read as its old value (SOM §11.9.3).
+    if (name == "validate") return json_text_canon(lk_validate_pairs(model, api.doc()));
+    // The typed reading of one value, as the typed accessors read it.
+    if (name == "typedRead") return json_text_canon(lk_typed_read(model, api.doc(), op));
     if (name == "strip") return doc_canonical(api.stripped());
     if (name == "roundTrip") {
       const std::string before = doc_canonical(api.doc());
@@ -3699,14 +3712,15 @@ static const char* const kCorpusNow = "2026-11-07T14:05+01:00";
  * every op runs in order on one document loaded from `state`; each op's
  * result and the final state must equal `expect` (JSON equality). `team`
  * renders the results in their extended form (team_annotation_cases.json). */
-static void run_annotation_cases(Checker& c, const som::SpecModel& model,
-                                 const som::SomMetaTree& tree,
-                                 const std::string& file,
-                                 const std::string& prefix, bool team = false) {
+static void run_annotation_cases_keyed(Checker& c, const som::SpecModel& model,
+                                       const som::SomMetaTree& tree,
+                                       const std::string& file,
+                                       const std::string& key,
+                                       const std::string& prefix, bool team) {
   som::JsonPtr table = read_json(file);
-  som::JsonRef cases = som::jsonGet(table, "cases");
+  som::JsonRef cases = som::jsonGet(table, key);
   const std::size_t n = som::jsonArrayLen(cases);
-  c.check(prefix + ".cases", n > 0, "no cases in " + file);
+  c.check(prefix + ".cases", n > 0, "no " + key + " in " + file);
   for (std::size_t i = 0; i < n; i++) {
     som::JsonRef kase = som::jsonArrayAt(cases, i);
     const std::string label = prefix + "[" + som::jsonStrOr(kase, "name") + "]";
@@ -3739,6 +3753,13 @@ static void run_annotation_cases(Checker& c, const som::SpecModel& model,
     const std::string w = state_canonical(som::jsonGet(expect, "state"));
     c.check(label + ".state", got == w, byte_diff(label + ".state", got, w));
   }
+}
+
+static void run_annotation_cases(Checker& c, const som::SpecModel& model,
+                                 const som::SomMetaTree& tree,
+                                 const std::string& file,
+                                 const std::string& prefix, bool team = false) {
+  run_annotation_cases_keyed(c, model, tree, file, "cases", prefix, team);
 }
 
 /* ---- generation units (spec_generation_units, SOM §11.2) -------------- */
@@ -4101,6 +4122,9 @@ static void test_inline_marks(Checker& c, const som::SpecModel& model,
       c.check(tag, got == want, byte_diff(tag, got, want));
     }
   }
+  // Typed values and headlines under review (SOM §11.9.3).
+  run_annotation_cases_keyed(c, model, tree, "inline_mark_cases.json",
+                             "typedCases", "typedInlineMark", false);
   run_annotation_cases(c, model, tree, "inline_mark_cases.json", "inlineMarks");
 }
 
@@ -4132,6 +4156,9 @@ static void test_change_marks(Checker& c, const som::SpecModel& model,
       c.check(atag, got == w, byte_diff(atag, got, w));
     }
   }
+  // Typed values and headlines written as marks (SOM §11.9.3).
+  run_annotation_cases_keyed(c, model, tree, "change_mark_cases.json",
+                             "typedCases", "typedChangeMark", false);
   run_annotation_cases(c, model, tree, "change_mark_cases.json", "changeMarks");
 }
 
@@ -4306,6 +4333,8 @@ int main(int argc, char** argv) {
   test_generation_units(c, *model);
   test_impact_walk(c);
   test_typed_values(c);
+  test_link_readers(c);
+  test_link_validation(c);
 
   return c.finish();
 }

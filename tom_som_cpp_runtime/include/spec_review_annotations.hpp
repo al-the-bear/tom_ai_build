@@ -404,6 +404,17 @@ struct SpecMarkReport {
   std::string toJson(bool team = false) const;
 };
 
+/* ---- headlines under review (SOM §11.9.3) ------------------------------- */
+
+/* The reserved field name under which a headline is a value of the review
+ * operations (setMarked / markAgainst, the mark listing, the decisions): a
+ * headline takes inline marks (SOM §11.9.3), named as the place grammar names
+ * it (`<SECTIONID>.@headline`). A headline takes no comment or question block:
+ * the inserts refuse one. A headline without a mark is no value of the
+ * listing, so a document's revision is what it was before headlines could be
+ * marked. */
+inline constexpr const char* kSpecHeadlineField = "@headline";
+
 /* ---- text level: one value ---------------------------------------------- */
 
 /* `value` with every inline mark accepted (`accept`) or rejected, and every
