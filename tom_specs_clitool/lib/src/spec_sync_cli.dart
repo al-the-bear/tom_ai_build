@@ -28,6 +28,8 @@ import 'package:args/args.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 
+import 'yaml_layout_merge.dart';
+
 class _UsageError implements Exception {
   const _UsageError(this.message);
   final String message;
@@ -542,9 +544,9 @@ Set<String>? _pairs(ArgResults r) {
 }
 
 /// The documents of a run: the set, each document's files, and what a write
-/// keeps of each (the YAML's model version and review pass).
+/// keeps of each (the YAML's text, model version and review pass).
 class _Set {
-  _Set(this.set, this.files, this.decoded);
+  _Set(this.set, this.files, this.decoded, this.texts);
 
   final SpecDocumentSet set;
 
@@ -554,12 +556,16 @@ class _Set {
   /// Document name → its YAML contents (null for Markdown).
   final Map<String, SpecYamlContents?> decoded;
 
+  /// Document name → the YAML text it was read from (absent for Markdown).
+  final Map<String, String> texts;
+
   static _Set load(List<String> paths, {bool single = false}) {
     if (paths.isEmpty) throw const _UsageError('give the documents');
     final model = somSpecModel;
     final fragments = <String, SpecDocument>{};
     final byName = <String, String>{};
     final decoded = <String, SpecYamlContents?>{};
+    final texts = <String, String>{};
     for (final path in paths) {
       final file = File(path);
       if (!file.existsSync()) throw _UsageError('no such file: $path');
@@ -581,6 +587,7 @@ class _Set {
       final contents = SpecDocumentYaml.decode(text, _tree(root.type));
       fragments[name] = contents.document;
       decoded[name] = contents;
+      texts[name] = text;
     }
     final set = single
         ? SpecDocumentSet(model, fragments)
@@ -595,7 +602,7 @@ class _Set {
           if (_rootsOf(model, e.value).contains(root)) byName[e.key]!,
       ];
     }
-    return _Set(set, files, decoded);
+    return _Set(set, files, decoded, texts);
   }
 
   static SpecRoot? _yamlRoot(String text) => somSpecModel.roots
@@ -658,12 +665,13 @@ class _Set {
     final type = rootType ?? set.rootOf(name)!;
     final root = somSpecModel.roots.firstWhere((r) => r.type == type);
     final contents = decoded[name];
-    final yaml = SpecDocumentYaml.encode(
+    final encoded = SpecDocumentYaml.encode(
       document: doc,
       tree: _tree(type),
       modelVersion: contents?.modelVersion ?? somSpecModel.modelVersionString,
       review: contents?.review,
     );
+    final yaml = _keepLayout(texts[name], encoded, _tree(type));
     final again = SpecDocumentYaml.decode(yaml, _tree(type));
     if (jsonEncode(again.document.toJson()) != jsonEncode(doc.toJson())) {
       throw _Refused({
@@ -703,6 +711,45 @@ class _Set {
     if (stageFolder == null) {
       File(stagedYaml).deleteSync();
       File(stagedMd).deleteSync();
+    }
+  }
+
+  /// [encoded] (the document as the encoder writes it) with the file's own
+  /// text [original] wherever it holds the same values (mergeYamlLayout), so
+  /// a write changes only the places it derives or carries. [encoded] itself
+  /// for a new document, and whenever the merged text would not decode to the
+  /// document [encoded] holds — the same check the extension's store makes.
+  static String _keepLayout(
+    String? original,
+    String encoded,
+    SomMetaTree tree,
+  ) {
+    if (original == null || original == encoded) return encoded;
+    String reencode(String text) {
+      final back = SpecDocumentYaml.decode(text, tree);
+      return SpecDocumentYaml.encode(
+        document: back.document,
+        tree: tree,
+        modelVersion: back.modelVersion,
+        review: back.review,
+      );
+    }
+
+    String? before;
+    try {
+      // The document before the change, by this encoder: where its key order
+      // and the encoding's differ, the change reordered (list items renumbered
+      // or moved) and the merge follows the encoding there.
+      before = reencode(original);
+    } on Object {
+      before = null;
+    }
+    final merged = mergeYamlLayout(original, encoded, before);
+    if (merged == encoded) return encoded;
+    try {
+      return reencode(merged) == encoded ? merged : encoded;
+    } on Object {
+      return encoded;
     }
   }
 

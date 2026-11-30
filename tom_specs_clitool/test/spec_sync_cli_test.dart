@@ -34,6 +34,41 @@ SpecDocument _read(String path, String rootType) => SpecDocumentYaml.decode(
   buildSomMetaTree(somSpecModel, rootType: rootType),
 ).document;
 
+/// The changed lines of [after] against [before], as hunks: each hunk the
+/// lines removed and added between two runs of equal lines. A greedy line
+/// diff: an unequal line of [before] that [after] holds again within a short
+/// window starts the next equal run, else it was removed.
+List<List<String>> _hunks(List<String> before, List<String> after) {
+  const window = 400;
+  final hunks = <List<String>>[];
+  var hunk = <String>[];
+  var i = 0, j = 0;
+  void close() {
+    if (hunk.isNotEmpty) hunks.add(hunk);
+    hunk = <String>[];
+  }
+
+  while (i < before.length || j < after.length) {
+    if (i < before.length && j < after.length && before[i] == after[j]) {
+      close();
+      i++;
+      j++;
+      continue;
+    }
+    final at = i < before.length ? after.indexOf(before[i], j) : -1;
+    if (at >= 0 && at - j <= window) {
+      hunk.addAll(after.sublist(j, at));
+      j = at;
+    } else if (i < before.length) {
+      hunk.add(before[i++]);
+    } else {
+      hunk.add(after[j++]);
+    }
+  }
+  close();
+  return hunks;
+}
+
 const _status = 'RSP/functionalRequirements/FRE-REQU-LST-1/content';
 const _bpStatus =
     'SBP/introductionAndScope/requirements/functionalRequirements/'
@@ -300,6 +335,67 @@ void main() {
 
     test('more than one document is a usage error', () async {
       expect((await run(runSpecDeriveFields, [sbp, rsp])).$1, 2);
+    });
+
+    test('a marked write keeps the file\'s own layout: only the derived '
+        'places change', () async {
+      // The file as another writer laid it out: references as flow scalars,
+      // a form's fields out of the model's order.
+      final flowRef = RegExp(
+        r'^( +ref: )\|2-\n +([A-Z0-9-]+)$',
+        multiLine: true,
+      );
+      var text = File(
+        rsp,
+      ).readAsStringSync().replaceAllMapped(flowRef, (m) => '${m[1]}${m[2]}');
+      const fields =
+          '            requirementType: |2-\n'
+          '              Workflow\n'
+          '            category: |2-\n'
+          '              Platform and tenancy\n';
+      expect(text, contains(fields));
+      text = text.replaceFirst(
+        fields,
+        '            category: |2-\n'
+        '              Platform and tenancy\n'
+        '            requirementType: |2-\n'
+        '              Workflow\n',
+      );
+      // Stamped with an older model version, which a derivation keeps.
+      final stamp = 'modelVersion: "${somSpecModel.modelVersionString}"';
+      expect(text, contains(stamp));
+      text = text.replaceFirst(stamp, 'modelVersion: "1.8"');
+      File(rsp).writeAsStringSync(text);
+      final flowRefs = RegExp(r'^ +ref: [A-Z]', multiLine: true);
+      final before = text.split('\n');
+      expect(flowRefs.allMatches(text), isNotEmpty);
+
+      final (code, out, _) = await run(runSpecDeriveFields, [
+        rsp,
+        '--author',
+        'agent_test',
+      ]);
+      expect(code, anyOf(0, 1));
+      expect(out, contains('wrote $rsp'));
+      final after = File(rsp).readAsStringSync().split('\n');
+
+      // The lines a derivation changed, as hunks: every hunk holds a mark,
+      // so no line outside a derived place moved or was rewritten.
+      final hunks = _hunks(before, after);
+      expect(hunks, isNotEmpty);
+      for (final hunk in hunks) {
+        expect(
+          hunk.any(
+            (l) => l.contains('{++') || l.contains('{--') || l.contains('{~~'),
+          ),
+          isTrue,
+          reason: 'a change outside a derived place:\n${hunk.join('\n')}',
+        );
+      }
+      // And the derivation did not rewrite the document as a whole.
+      expect(hunks.expand((h) => h).length, lessThan(before.length ~/ 10));
+      // The model version stamp is the file's own.
+      expect(after, contains('modelVersion: "1.8"'));
     });
   });
 

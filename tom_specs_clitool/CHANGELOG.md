@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The document-set writers (`:spec-derive-fields`, `:spec-backfill`,
+  `:spec-prefill`, `:spec-rename-id`) change only the places they derive or
+  carry: the new YAML keeps the file's own layout everywhere else — key order,
+  scalar styles, comments, empty list headers, the model-version stamp
+  (`mergeYamlLayout`, the Dart twin of the extension's `yamlLayoutMerge.ts`). A
+  marked derivation on Tom UAM's RSP no longer rewrites the whole document:
+  its diff holds the 129 derived rows only, where it reformatted more than
+  7,000 lines before (uamsau2).
+
 - Model 1.13.1 regenerated (`:som-generate`, `tool/model_surface.stamp.json`):
   the requirements' `@ExtractsLinks` reads every requirement class's
   description. With `tom_som_dart_runtime` 1.13.1, `:spec-validate` and the

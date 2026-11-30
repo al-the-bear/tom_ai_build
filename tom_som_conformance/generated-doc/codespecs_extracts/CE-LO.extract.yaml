@@ -64,7 +64,7 @@ extract:
       routedAt: "ScreenEntry"
       routingNote: "CE-LO + CE-NV — a screen is a routable, laid-out page."
       units: ["meridian_codespec_client"]
-      value: "UC-01, UC-02"
+      value: "INEN-INTE-UC-01, INEN-INTE-UC-02"
     - sectionId: "SCETR"
       headline: "Order Work List"
       instanceId: "SCREN-ITEM-SCR-01"
@@ -304,7 +304,7 @@ extract:
       routedAt: "ScreenEntry"
       routingNote: "CE-LO + CE-NV — a screen is a routable, laid-out page."
       units: ["meridian_codespec_client"]
-      value: "UC-02, UC-03"
+      value: "INEN-INTE-UC-02, INEN-INTE-UC-03"
     - sectionId: "SCETR"
       headline: "Order Detail"
       instanceId: "SCREN-ITEM-SCR-02"

@@ -70,7 +70,7 @@ order-work-list
 - routing note: CE-LO + CE-NV — a screen is a routable, laid-out page.
 
 ``` text
-UC-01, UC-02
+INEN-INTE-UC-01, INEN-INTE-UC-02
 ```
 
 ### 5. `SCETR` — `ScreenEntry.traceability.relatedRequirements`
@@ -330,7 +330,7 @@ order-detail
 - routing note: CE-LO + CE-NV — a screen is a routable, laid-out page.
 
 ``` text
-UC-02, UC-03
+INEN-INTE-UC-02, INEN-INTE-UC-03
 ```
 
 ### 25. `SCETR` — `ScreenEntry.traceability.relatedRequirements`
