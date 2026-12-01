@@ -1,14 +1,17 @@
-# Generic gate checklist — G6, Implementation Complete.
+# Generic gate checklist — G6.1, Implementation Complete.
 #
-# The criteria are tom_specs_project_flow.md §PF-GAT-G6. Run the checks
+# The criteria are tom_specs_project_flow.md §PF-GAT-G6-1. Run the checks
 # fast-failure-first but run them all, so one remediation cycle sees every
-# finding (§PF-GAT-G6, Execution order). Format, location, versioning and the
+# finding (§PF-GAT-G6-1, Execution order). Format, location, versioning and the
 # gate report: tom_specs_gate_checklists.md.
+#
+# G6.1 closes Phase 6.1, the phase's own results; the earlier results are
+# brought level after it, in Phase 6.2, and G6.2.checklist.yaml checks that.
 formatVersion: 1
-gate: G6
+gate: G6.1
 title: Implementation Complete
-checklistVersion: 1.3.0
-criteria: tom_specs_project_flow.md §PF-GAT-G6
+checklistVersion: 2.0.0
+criteria: tom_specs_project_flow.md §PF-GAT-G6-1
 document: the implementation, its tests and its documentation
 items:
   - id: G6-ANALYZE-1
@@ -36,7 +39,7 @@ items:
     criterion: No regressions
     inspect: No test that passed in the baseline fails now.
     method: tool
-    how: The testkit result column against the G5 baseline (the X/OK cells).
+    how: The testkit result column against the G5.1 baseline (the X/OK cells).
     evidence: Every regression with its test id.
     pass: None.
   - id: G6-REVIEW-1
@@ -92,19 +95,11 @@ items:
     parameters: [coverageThreshold]
   - id: G6-RISK-1
     criterion: Risk register reviewed
-    inspect: The risk register was reviewed for this gate, and the risks of every dependency that changed state since G5 were re-assessed.
+    inspect: The risk register was reviewed for this gate, and the risks of every dependency that changed state since G5.1 were re-assessed.
     method: reading
-    how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G5's gate report recorded it, and the risks that name the dependency or its subject.
-    evidence: The review record — the risks added, changed and closed since G5, each dependency that changed state with the risks re-assessed for it, or "no change".
+    how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G5.1's gate report recorded it, and the risks that name the dependency or its subject.
+    evidence: The review record — the risks added, changed and closed since G5.1, each dependency that changed state with the risks re-assessed for it, or "no change".
     pass: The review is recorded, and no dependency that changed state is left without a re-assessment of its risks.
-  - id: G6-EARLIER-1
-    criterion: Earlier results consistent
-    inspect: The earlier phases' results this phase changed were brought up to date with what it settled, as marked changes the user reviewed.
-    method: reading
-    how: consistency.md of the phase's last step before the gate, read against the earlier results it names and their change marks.
-    evidence: consistency.md — each change with the result it changed and what caused it, or "no change".
-    pass: consistency.md exists, every change it lists is in its result and reviewed, and no statement of an earlier result contradicts this phase's.
-
   # ── Change limited to its impact (change mode) ────────────────────────────
   - id: G6-CHANGE-1
     criterion: Change limited to its impact *(change mode)*

@@ -1,15 +1,18 @@
-# Generic gate checklist — G3, Detailed Specifications Complete.
+# Generic gate checklist — G3.1, Detailed Specifications Complete.
 #
-# The criteria are tom_specs_project_flow.md §PF-GAT-G3. G3 inspects the
+# The criteria are tom_specs_project_flow.md §PF-GAT-G3-1. G3.1 inspects the
 # Phase-3 document set: CLA, TOM, IFM, RSP, ISC, ATS, IIS, SAS, XDS, QAP, DRM
 # and TRP (the roots D01–D12), each against the Solution Blueprint (SBP) it
 # expands. Paths are SOM document paths from each document's own root. Format,
 # location, versioning and the gate report: tom_specs_gate_checklists.md.
+#
+# G3.1 closes Phase 3.1, the phase's own results; the earlier results are
+# brought level after it, in Phase 3.2, and G3.2.checklist.yaml checks that.
 formatVersion: 1
-gate: G3
+gate: G3.1
 title: Detailed Specifications Complete
-checklistVersion: 1.3.0
-criteria: tom_specs_project_flow.md §PF-GAT-G3
+checklistVersion: 2.0.0
+criteria: tom_specs_project_flow.md §PF-GAT-G3-1
 document: CLA, TOM, IFM, RSP, ISC, ATS, IIS, SAS, XDS, QAP, DRM, TRP
 items:
   # ── All required documents present ─────────────────────────────────────────
@@ -44,7 +47,7 @@ items:
     method: tool
     how: Stage A of codespecs_prompt.md §4 (A1–A5, CodeSpecsGate in any SOM runtime) over the specification document Phase 4 will read.
     evidence: The gate's per-check result.
-    pass: A1–A5 pass. A failure here is found at G3 rather than as a refused Phase-4 run.
+    pass: A1–A5 pass. A failure here is found at G3.1 rather than as a refused Phase-4 run.
 
   # ── All documents ACCEPTED ─────────────────────────────────────────────────
   - id: G3-ACC-1
@@ -85,7 +88,7 @@ items:
     criterion: Blueprint coverage complete
     inspect: Every SBP region the model marks @MapsTo a Phase-3 document is expanded in that document.
     method: query
-    how: For each SBP section class carrying @MapsTo(<document class>), compare the SBP instances with the target document's corresponding sections — every SBP item has its counterpart, by id or by the name the Blueprint gave it.
+    how: For each SBP section class carrying @MapsTo(<document class>), compare the SBP instances with the target document's corresponding sections — every SBP item has its counterpart, by id or by the name the Blueprint gave it; the mechanical half is the sharedElementOnlyInBlueprint findings and the notStarted roots of tomspecs :spec-sync-report --json.
     evidence: Per @MapsTo region, the SBP items found and those without a counterpart.
     pass: Every SBP item has a counterpart.
   - id: G3-MAP-2
@@ -173,14 +176,6 @@ items:
     how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G2's gate report recorded it, and the risks that name the dependency or its subject.
     evidence: The review record — the risks added, changed and closed since G2, each dependency that changed state with the risks re-assessed for it, or "no change".
     pass: The review is recorded, and no dependency that changed state is left without a re-assessment of its risks.
-  - id: G3-EARLIER-1
-    criterion: Earlier results consistent
-    inspect: The earlier phases' results this phase changed were brought up to date with what it settled, as marked changes the user reviewed.
-    method: reading
-    how: consistency.md of the phase's last step before the gate, read against the earlier results it names and their change marks.
-    evidence: consistency.md — each change with the result it changed and what caused it, or "no change".
-    pass: consistency.md exists, every change it lists is in its result and reviewed, and no statement of an earlier result contradicts this phase's.
-
   # ── Change limited to its impact (change mode) ────────────────────────────
   - id: G3-CHANGE-1
     criterion: Change limited to its impact *(change mode)*

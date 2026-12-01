@@ -2,6 +2,11 @@
 // to tom_specs_gate_checklists.md §3, and to the criteria tables of
 // tom_specs_project_flow.md §PF-GAT-G1..G8 they expand: every criterion has at
 // least one item, and every item names a criterion of its gate.
+//
+// A split phase (3 to 6) has two gates, G<N>.1 and G<N>.2, each with its own
+// checklist (`G3.1.checklist.yaml`) and its own criteria table under the
+// phase's section (`#### PF-GAT-G3-1`). Their item ids keep the phase's
+// prefix (`G3-SBP-1`), so an id stays what it was before the split.
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -33,15 +38,25 @@ const _requiredItemKeys = {
   'pass',
 };
 
-/// The criterion column of the `### PF-GAT-G<n>` table in the project flow.
+/// The flow's section id of [gate]: `G3` → `PF-GAT-G3`, `G3.1` → `PF-GAT-G3-1`
+/// (a section id holds no dot).
+String _sectionOf(String gate) => 'PF-GAT-${gate.replaceAll('.', '-')}';
+
+/// The prefix of [gate]'s item ids: the phase's gate, `G3` for G3.1 and G3.2.
+String _idPrefixOf(String gate) => gate.split('.').first;
+
+/// The criterion column of [gate]'s table in the project flow: the first
+/// table under its heading (`### PF-GAT-G2`, or `#### PF-GAT-G3-1` below a
+/// split phase's `### PF-GAT-G3`), up to the next heading.
 List<String> _criteriaOf(String flow, String gate) {
   final lines = flow.split('\n');
-  final start = lines.indexWhere((l) => l.startsWith('### PF-GAT-$gate '));
+  final heading = RegExp('^#{3,4} ${RegExp.escape(_sectionOf(gate))} ');
+  final start = lines.indexWhere(heading.hasMatch);
   if (start < 0) return const [];
   final criteria = <String>[];
   var inTable = false;
   for (final line in lines.skip(start + 1)) {
-    if (line.startsWith('### ')) break;
+    if (line.startsWith('#')) break;
     if (line.startsWith('|')) {
       final cell = line.split('|')[1].trim();
       if (!inTable) {
@@ -57,6 +72,23 @@ List<String> _criteriaOf(String flow, String gate) {
   return criteria;
 }
 
+/// Every gate of the flow: G1, G2, the two gates of each split phase 3 to 6,
+/// G7, G8.
+const _gates = [
+  'G1',
+  'G2',
+  'G3.1',
+  'G3.2',
+  'G4.1',
+  'G4.2',
+  'G5.1',
+  'G5.2',
+  'G6.1',
+  'G6.2',
+  'G7',
+  'G8',
+];
+
 void main() {
   final flow = File(
     p.join(_docDir, 'tom_specs_project_flow.md'),
@@ -69,25 +101,49 @@ void main() {
           .toList()
         ..sort((a, b) => a.path.compareTo(b.path));
 
-  test('GC-1: every gate G1 to G8 has a generic checklist', () {
-    expect(
-      files.map((f) => p.basename(f.path)),
-      containsAll([for (var n = 1; n <= 8; n++) 'G$n.checklist.yaml']),
-    );
+  test('GC-1: every gate G1 to G8 has a generic checklist, a split phase '
+      'one per gate', () {
+    final names = files.map((f) => p.basename(f.path)).toSet();
+    expect(names, containsAll(_gates.map((g) => '$g.checklist.yaml')));
+    // A split phase has no checklist of its own any more.
+    for (var n = 3; n <= 6; n++) {
+      expect(names, isNot(contains('G$n.checklist.yaml')));
+    }
+  });
+
+  test('GC-5: an item id is unique across all checklists — the two gates of a '
+      'split phase share its prefix', () {
+    final seen = <String, String>{};
+    for (final file in files) {
+      final doc = loadYaml(file.readAsStringSync()) as YamlMap;
+      for (final item in (doc['items'] as YamlList).cast<YamlMap>()) {
+        final id = item['id'] as String;
+        final other = seen[id];
+        expect(
+          other,
+          isNull,
+          reason: '$id is in ${p.basename(file.path)} and $other',
+        );
+        seen[id] = p.basename(file.path);
+      }
+    }
   });
 
   for (final file in files) {
     final name = p.basename(file.path);
     group(name, () {
       final doc = loadYaml(file.readAsStringSync()) as YamlMap;
-      final gate = name.split('.').first;
+      final gate = name.substring(0, name.length - '.checklist.yaml'.length);
 
       test('GC-2: the header is the documented format', () {
         expect(doc['formatVersion'], 1);
         expect(doc['gate'], gate);
         expect(doc['title'], isA<String>());
         expect(doc['checklistVersion'], matches(RegExp(r'^\d+\.\d+\.\d+$')));
-        expect(doc['criteria'], 'tom_specs_project_flow.md §PF-GAT-$gate');
+        expect(
+          doc['criteria'],
+          'tom_specs_project_flow.md §${_sectionOf(gate)}',
+        );
         expect(doc['items'], isA<YamlList>());
       });
 
@@ -99,7 +155,7 @@ void main() {
           final id = item['id'] as String;
           expect(
             id,
-            matches(RegExp('^$gate-[A-Z]+-[0-9]+\$')),
+            matches(RegExp('^${_idPrefixOf(gate)}-[A-Z]+-[0-9]+\$')),
             reason: 'id shape',
           );
           expect(ids.add(id), isTrue, reason: '$id is not unique');
@@ -119,21 +175,24 @@ void main() {
         }
       });
 
-      test('GC-4: items cover exactly the criteria of §PF-GAT-$gate', () {
-        final criteria = _criteriaOf(flow, gate);
-        expect(criteria, isNotEmpty, reason: 'no criteria table found');
-        final named = items.map((i) => i['criterion'] as String).toSet();
-        expect(
-          named.difference(criteria.toSet()),
-          isEmpty,
-          reason: 'items naming a criterion the gate does not have',
-        );
-        expect(
-          criteria.toSet().difference(named),
-          isEmpty,
-          reason: 'criteria with no item',
-        );
-      });
+      test(
+        'GC-4: items cover exactly the criteria of §${_sectionOf(gate)}',
+        () {
+          final criteria = _criteriaOf(flow, gate);
+          expect(criteria, isNotEmpty, reason: 'no criteria table found');
+          final named = items.map((i) => i['criterion'] as String).toSet();
+          expect(
+            named.difference(criteria.toSet()),
+            isEmpty,
+            reason: 'items naming a criterion the gate does not have',
+          );
+          expect(
+            criteria.toSet().difference(named),
+            isEmpty,
+            reason: 'criteria with no item',
+          );
+        },
+      );
     });
   }
 }

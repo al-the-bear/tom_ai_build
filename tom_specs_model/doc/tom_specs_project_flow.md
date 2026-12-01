@@ -76,7 +76,7 @@ implementer can go wrong is small and well understood.
 
 ## PF-FLW The Flow at a Glance
 
-### PF-FLW-OVE Eight Phases, Eight Gates
+### PF-FLW-OVE Eight Phases and Their Gates
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
@@ -95,21 +95,25 @@ implementer can go wrong is small and well understood.
      CLA · TOM · IFM · RSP · ISC · ATS · IIS · SAS · XDS · QAP · DRM · TRP
      derived from the SBP section mapping, with far more detail
         │
-        ▼  ══ G3 ══  human review (business)
+        ▼  ══ G3.1 ══  human review (business)
+        ▼  ══ G3.2 ══  earlier results brought level, collected todos filed
   ④  CODESPECS
      skeletal application: screens, forms, fields+types, validations,
      layouts, REST APIs / server methods, persistence classes, DB schema
         │
-        ▼  ══ G4 ══  human review (software engineering), AI+script supported
+        ▼  ══ G4.1 ══  human review (software engineering), AI+script supported
+        ▼  ══ G4.2 ══  earlier results brought level, collected todos filed
   ⑤  TEST DERIVATION
      test suite for all parts of the system, derived from CodeSpecs code
      combined with the Phase-3 detailed specification
         │
-        ▼  ══ G5 ══  human review (software engineering), AI+script supported
+        ▼  ══ G5.1 ══  human review (software engineering), AI+script supported
+        ▼  ══ G5.2 ══  earlier results brought level, collected todos filed
   ⑥  IMPLEMENTATION
      business code written until all tests pass
         │
-        ▼  ══ G6 ══  human review (software engineering): code quality + security
+        ▼  ══ G6.1 ══  human review (software engineering): code quality + security
+        ▼  ══ G6.2 ══  earlier results brought level, collected todos filed
   ⑦  APPLICATION CANDIDATE
      deployed to a test environment, tested per the QAP quality plan
         │
@@ -120,6 +124,15 @@ implementer can go wrong is small and well understood.
         ▼  ══ G8 ══  deployment readiness
      PRODUCTION  ──►  upgrade cycles (PF-UPG)
 ```
+
+**Phases 3 to 6 have two gates each.** Phase *x*.1 produces the phase's results
+and ends with G*x*.1, which passes them with every change accepted; Phase *x*.2
+does the work after it — the earlier results brought level with them, the todos
+collected for other quests filed, the quest's own todos parked for after G*x*.1
+done — and ends with G*x*.2, which checks that work. Changes after Phase 6 come
+back through the change procedure (PF-UPG-CHG), from the start of the process,
+or as defects and inconsistencies found in Phases 7 and 8, which go back to
+Phase 6.
 
 **Every gate can fail.** A failed gate returns the work to the current phase for
 remediation, and only the failed criteria are re-checked on re-evaluation. This
@@ -189,7 +202,11 @@ The mapping is not editorial — it is encoded in the object model with
 document elaborates a given SBP subtree), and is enforced structurally by the
 model validator. See
 [`tom_specs_model_rules.md`](tom_specs_model_rules.md)
-§10.2.
+§10.2. The shared facts of each `@DetailedIn` pair, their holder and the
+relation of their lists are annotated too (`@SyncedWith`,
+`tom_specs_model_rules.md` §9.7), so the mapping runs both ways: Blueprint to
+document at the start of Phase 3 (`prefill`), document back to the Blueprint as
+Phase 3 settles things (`backfill`, between G3.1 and G3.2).
 
 **Consequence for the process:** Phase 3 is not "write twelve documents from
 scratch". It is "expand each mapped SBP region to specification depth", which is
@@ -202,7 +219,9 @@ documents.
 ## PF-PHA The Phases
 
 Each phase is described with **Purpose · Input · Activities · Output · Gate**.
-The gate criteria themselves are in [PF-GAT](#pf-gat-quality-gates).
+The gate criteria themselves are in [PF-GAT](#pf-gat-quality-gates). Phases 3
+to 6 are split in two: Phase *x*.1 produces the phase's results and ends with
+G*x*.1; Phase *x*.2 does the work after it and ends with G*x*.2 (PF-FLW-OVE).
 
 ### PF-PHA-P1 Phase 1 — Project Idea (PI)
 
@@ -263,6 +282,11 @@ business confirms that what was understood is what was meant.
 
 ### PF-PHA-P3 Phase 3 — Detailed Specifications (DocSpecs)
 
+Phase 3 has two parts: Phase 3.1 produces the twelve documents and ends with G3.1;
+Phase 3.2 brings the earlier results level with them and ends with G3.2.
+
+#### PF-PHA-P3-1 Phase 3.1 — Detailed Specifications (DocSpecs)
+
 **Purpose.** Expand the Blueprint into the twelve specification documents, each
 at the depth needed to derive code and tests without further interpretation.
 
@@ -273,14 +297,19 @@ clarifications from Phase 2.
 
 1. **Expand per mapped region** — for each `@MapsTo` target, generate the target
    document's sections from the corresponding SBP subtree, adding the detail the
-   Blueprint deliberately omitted.
+   Blueprint deliberately omitted. A document starts from
+   `prefill`, which copies the Blueprint's shared sections as the `@SyncedWith`
+   annotations name them; its findings are the first work list.
 2. **Work the dependency order** — documents are not independent. `RSP` feeds
    `TOM`, `ISC`, `SAS` and `QAP`; `IFM` feeds `ATS` and the persistence design;
    `IIS` needs the external-system inventory from `CLA`. Producing a derived
    document routinely reveals a gap in its basis (see
    [PF-ITR-DEP](#pf-itr-dep-dependency-driven-iteration)).
 3. **Resolve cross-document consistency** — same concept, same term, same value,
-   everywhere.
+   everywhere. The documents of a project are validated as one set
+   (`syncReport`, `tomspecs :spec-sync-report`): every shared fact agrees in
+   every document that holds it. After G3.1, `backfill` carries what Phase 3
+   settled back into the Blueprint, checked by G3.2 (Phase 3.2).
 4. **Maintain traceability** — every requirement carries an ID; every downstream
    element references it.
 5. **Iterate each document through its quality sequence** — DRAFT → REVIEWED →
@@ -289,13 +318,46 @@ clarifications from Phase 2.
 
 **Output.** Twelve accepted DocSpecs documents (`CLA`, `TOM`, `IFM`, `RSP`,
 `ISC`, `ATS`, `IIS`, `SAS`, `XDS`, `QAP`, `DRM`, `TRP`), consistent with each
-other and with the Blueprint.
+other and with the Blueprint — the Blueprint brought level in Phase 3.2, its
+document-set validation clean.
 
-**Gate G3** — human review by the **business** side again, now against the
+**Gate G3.1** — human review by the **business** side again, now against the
 detailed specification. Supported by automated schema validation,
 cross-reference resolution and consistency checking.
 
+#### PF-PHA-P3-2 Phase 3.2 — Earlier Results Brought Level
+
+**Purpose.** Bring the earlier results level with what Phase 3.1 settled, and
+finish the work collected for after G3.1, on results a gate has accepted.
+
+**Input.** The results G3.1 passed, every change in them accepted; the todos
+collected during Phase 3.1.
+
+**Activities.** Three standard todos, filed under new names each time:
+
+1. **Bring the earlier results level.** The Blueprint: the document-set
+   validation (`tomspecs :spec-sync-report`), then `tomspecs :spec-backfill`
+   over the whole set, which writes the accepted values into the Blueprint as
+   plain values, once, as one new Blueprint revision. Every finding it leaves
+   for the agent is corrected in the Phase-3 document that holds it, or asked
+   about; a correction in a shared place goes into that document, never only
+   into the Blueprint, and the backfill runs again. The Blueprint is then read
+   top-down as a document of its own. The Project Idea is brought up to date as
+   marked changes the user reviews, recorded in `consistency.md` (PF-ITR-REE).
+2. **File the todos collected for other quests** that this gate files.
+3. **Do the quest's own todos** collected during Phase 3.1 for after its gate.
+
+**Output.** The earlier results consistent with Phase 3.1's, the set
+validation clean, the collected todos filed and the parked ones done.
+
+**Gate G3.2** — checks that work (PF-GAT-G3).
+
 ### PF-PHA-P4 Phase 4 — CodeSpecs
+
+Phase 4 has two parts: Phase 4.1 produces the CodeSpecs trio and ends with G4.1;
+Phase 4.2 brings the earlier results level with them and ends with G4.2.
+
+#### PF-PHA-P4-1 Phase 4.1 — CodeSpecs
 
 **Purpose.** Turn the specification into **code**: a skeletal application that
 **compiles but does not execute**. At the end of Phase 4 the shape of the entire
@@ -351,7 +413,7 @@ one open. The split exists because the two halves fail differently: a mechanical
 rule applied to prose invents structure that is not there, and an author handed
 the whole specification reads the wrong parts of it.
 
-**Phase 4 has a gate at its start as well as at its end.** G4 below reviews the
+**Phase 4 has a gate at its start as well as at its end.** G4.1 below reviews the
 output; the **starting prompt** ([`codespecs_prompt.md`](codespecs_prompt.md))
 reviews the input, as its own first act and before any todo is created. It runs a
 mechanical tier — the document is complete against its schema *and* valid under
@@ -361,7 +423,7 @@ whether that area's extract alone suffices to author it, answering `sufficient`,
 `not applicable` or `insufficient` with the section named that should have
 carried each missing input. The reason it sits before Phase 4 rather than inside
 G4 is that a specification with holes does not produce code with holes: it
-produces code with *inventions*, and by G4 the invention is already something
+produces code with *inventions*, and by G4.1 the invention is already something
 Phase 5 could derive tests from.
 
 **Where the specification does not carry what a derivation needs**, the outcome
@@ -382,11 +444,11 @@ procedure that instantiates them is §1.1.2 of `codespecs_mapping.md`.
 | `<app>_codespec_client` | Client-only: elements, forms, layouts, actions, screens, state, navigation, client config, design system |
 | `<app>_codespec_server` | Server-only: services, database, API handlers, authorization, configuration, migrations, jobs |
 
-**Gate G4** — human review by **software engineers**, with strong AI and script
+**Gate G4.1** — human review by **software engineers**, with strong AI and script
 support: coverage of every specification section, absence of ambiguity markers,
 validity of cross-references, and implementability.
 
-Because pass 2 has a judging producer, G4 reviews **the boundary as well as the
+Because pass 2 has a judging producer, G4.1 reviews **the boundary as well as the
 output**: that the extract copied rather than composed, that the trio obeys the
 derivation contract, that it is what the contract determines rather than what an
 author preferred, and that no open question was closed by an assumption in the
@@ -395,7 +457,36 @@ PF-GAT-G4 for the criteria and their check methods. What is left to the human
 reviewer is the judgement no tool can make: whether the skeleton is a *faithful*
 reading of the specification, and whether it is implementable.
 
+#### PF-PHA-P4-2 Phase 4.2 — Earlier Results Brought Level
+
+**Purpose.** Bring the earlier results level with what Phase 4.1 settled, and
+finish the work collected for after G4.1, on results a gate has accepted.
+
+**Input.** The results G4.1 passed, every change in them accepted; the todos
+collected during Phase 4.1.
+
+**Activities.** Three standard todos, filed under new names each time:
+
+1. **Bring the earlier results level.** The Phase-3 documents Phase 4.1
+   changed are brought up to date as marked changes the user reviews, recorded
+   in `consistency.md` (PF-ITR-REE). Where a Phase-3 document changed, the
+   Blueprint follows it as in Phase 3.2: the document-set validation
+   (`tomspecs :spec-sync-report`), then `tomspecs :spec-backfill`, then the
+   Blueprint read top-down as a document of its own.
+2. **File the todos collected for other quests** that this gate files.
+3. **Do the quest's own todos** collected during Phase 4.1 for after its gate.
+
+**Output.** The earlier results consistent with Phase 4.1's, the set
+validation clean, the collected todos filed and the parked ones done.
+
+**Gate G4.2** — checks that work (PF-GAT-G4).
+
 ### PF-PHA-P5 Phase 5 — Test Derivation
+
+Phase 5 has two parts: Phase 5.1 produces the derived test suite and ends with G5.1;
+Phase 5.2 brings the earlier results level with them and ends with G5.2.
+
+#### PF-PHA-P5-1 Phase 5.1 — Test Derivation
 
 **Purpose.** Produce the test suite that defines "done" for every part of the
 system — **before** any business logic is written.
@@ -435,11 +526,40 @@ it must do, at what boundaries, with what errors).
 **FAIL or SKIP** — there is no implementation yet. A test baseline is recorded
 for Phase 6.
 
-**Gate G5** — human review by **software engineers** for **completeness and
+**Gate G5.1** — human review by **software engineers** for **completeness and
 correctness** of the suite, with strong AI and script support. Complete coverage
 matters more here than elegance: a missing test is a missing requirement.
 
+#### PF-PHA-P5-2 Phase 5.2 — Earlier Results Brought Level
+
+**Purpose.** Bring the earlier results level with what Phase 5.1 settled, and
+finish the work collected for after G5.1, on results a gate has accepted.
+
+**Input.** The results G5.1 passed, every change in them accepted; the todos
+collected during Phase 5.1.
+
+**Activities.** Three standard todos, filed under new names each time:
+
+1. **Bring the earlier results level.** The Phase-3 documents and the CodeSpecs trio Phase 5.1
+   changed are brought up to date as marked changes the user reviews, recorded
+   in `consistency.md` (PF-ITR-REE). Where a Phase-3 document changed, the
+   Blueprint follows it as in Phase 3.2: the document-set validation
+   (`tomspecs :spec-sync-report`), then `tomspecs :spec-backfill`, then the
+   Blueprint read top-down as a document of its own.
+2. **File the todos collected for other quests** that this gate files.
+3. **Do the quest's own todos** collected during Phase 5.1 for after its gate.
+
+**Output.** The earlier results consistent with Phase 5.1's, the set
+validation clean, the collected todos filed and the parked ones done.
+
+**Gate G5.2** — checks that work (PF-GAT-G5).
+
 ### PF-PHA-P6 Phase 6 — Implementation
+
+Phase 6 has two parts: Phase 6.1 produces the implemented system and ends with G6.1;
+Phase 6.2 brings the earlier results level with them and ends with G6.2.
+
+#### PF-PHA-P6-1 Phase 6.1 — Implementation
 
 **Purpose.** Implement the system until all tests pass.
 
@@ -496,19 +616,48 @@ analysis.
 **Output.** A fully implemented system with business tests and unit tests
 passing, and a clean static-analysis result.
 
-**Gate G6** — human review by **software engineers** for **code quality and
+**Gate G6.1** — human review by **software engineers** for **code quality and
 security**, with strong AI and script support. Security review is materially
 cheaper here than in conventional projects: because the Tom Framework supplies
 authentication, authorization, transport, persistence and input handling, only
 **business code** is written by hand, and the surface on which a security defect
 can be introduced during generation is correspondingly small.
 
+#### PF-PHA-P6-2 Phase 6.2 — Earlier Results Brought Level
+
+**Purpose.** Bring the earlier results level with what Phase 6.1 settled, and
+finish the work collected for after G6.1, on results a gate has accepted.
+
+**Input.** The results G6.1 passed, every change in them accepted; the todos
+collected during Phase 6.1.
+
+**Activities.** Three standard todos, filed under new names each time:
+
+1. **Bring the earlier results level.** The Phase-3 documents, the CodeSpecs trio and the test suite Phase 6.1
+   changed are brought up to date as marked changes the user reviews, recorded
+   in `consistency.md` (PF-ITR-REE). Where a Phase-3 document changed, the
+   Blueprint follows it as in Phase 3.2: the document-set validation
+   (`tomspecs :spec-sync-report`), then `tomspecs :spec-backfill`, then the
+   Blueprint read top-down as a document of its own.
+2. **File the todos collected for other quests** that this gate files.
+3. **Do the quest's own todos** collected during Phase 6.1 for after its gate.
+
+**Output.** The earlier results consistent with Phase 6.1's, the set
+validation clean, the collected todos filed and the parked ones done.
+
+**Gate G6.2** — checks that work (PF-GAT-G6).
+
+**After Phase 6.** Changes to the results of Phases 1–6 come back through
+the change procedure (PF-UPG-CHG), from the start of the process, or as
+defects and inconsistencies found in Phases 7 and 8, which go back to
+Phase 6.
+
 ### PF-PHA-P7 Phase 7 — Application Candidate
 
 **Purpose.** Prove the implemented system against the business's own acceptance
 criteria in a real deployment.
 
-Once G6 passes, the implementation is designated an **Application Candidate**
+Once G6.2 passes, the implementation is designated an **Application Candidate**
 and deployed for testing.
 
 **Input.** The implemented system, the `QAP` Quality & Acceptance Plan, the
@@ -623,8 +772,12 @@ work returns to the current phase for rework.
 cheap. A gate that never fails is not evidence of quality — it is evidence that
 the criteria are too weak.
 
+**Two gates for a split phase.** Phases 3 to 6 have two gates each
+(PF-FLW-OVE): G*x*.1 passes the phase's own results, G*x*.2 the work after it.
+Each is a gate like any other — its own criteria, checklist and report.
+
 **Risk review.** The risk register (`SBP` INSC > RIANAS) is reviewed at every
-gate, and again whenever a dependency of the assumptions, constraints and
+gate that passes a phase's results (G*x*.1 of a split phase), and again whenever a dependency of the assumptions, constraints and
 dependencies register (`SBP` ACDP > ACRG) changes state. The steps where
 dependencies move say so: the Phase 2 and 3 iterations, CodeSpecs Stages B and C,
 the Phase 6 build order and the Phase 8 rollout. Every gate checks that the review
@@ -742,7 +895,16 @@ defect that survives G2 is multiplied by the Phase-3 expansion.
 
 ### PF-GAT-G3 G3 — Detailed Specifications Complete
 
-**Transition:** Phase 3 → Phase 4 · **Review type:** business (human review of the specification)
+Phase 3 has two gates (PF-PHA-P3): **G3.1** passes the phase's own
+results, the twelve documents; **G3.2** passes the work after it — the earlier results
+brought level with them, the todos collected for other quests filed, and the
+quest's own todos parked for after G3.1 done. Their generic checklists are
+`G3.1.checklist.yaml` and `G3.2.checklist.yaml`
+([`tom_specs_gate_checklists.md`](tom_specs_gate_checklists.md)).
+
+#### PF-GAT-G3-1 G3.1 — Detailed Specifications Complete
+
+**Transition:** Phase 3.1 → Phase 3.2 · **Review type:** business (human review of the specification)
 
 | Criterion | Check method | Pass condition |
 |-----------|--------------|----------------|
@@ -757,7 +919,6 @@ defect that survives G2 is multiplied by the Phase-3 expansion.
 | Acceptance plan complete | Content check | `QAP` defines the acceptance scenarios and their pass criteria |
 | Cross-document consistency | Consistency check | No contradictions between related sections |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
-| Earlier results consistent | Consistency review | Every earlier phase's result this phase changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of the phase's last step before the gate (or "no change") |
 | Change limited to its impact *(change mode)* | Change review | In change mode: every modification of this phase lies within the change's impact set or an accepted amendment, the accumulated copies against the change's base commit were written for every review, and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase" |
 
 **Consistency check.** A dedicated agent compares related sections across
@@ -770,9 +931,35 @@ documents and reports four classes of defect:
 | **Missing coverage** | `IIS` lists an external system the `CLA` inventory does not mention |
 | **Terminology drift** | the same concept named differently in different documents |
 
+The mechanical part of the four classes — the same fact stated differently where the
+model links the places (`@SyncedWith`, `@SameAs`, `inverseOf`, `@SummaryOf`) — is the
+document-set validation's (`tomspecs :spec-sync-report`); the agent's reading covers
+what no annotation links.
+
+#### PF-GAT-G3-2 G3.2 — Earlier Results Brought Level
+
+**Transition:** Phase 3.2 → Phase 4 · **Review type:** specification quality, AI+script supported
+
+| Criterion | Check method | Pass condition |
+|-----------|--------------|----------------|
+| Blueprint level with the detailed documents | Document-set validation | No finding of the set validation; the Blueprint reads as a document of its own |
+| Earlier results consistent | Consistency review | Every earlier phase's result Phase 3.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 3.2's backfill step (or "no change") |
+| Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
+| Parked todos done | Todo review | Every todo the quest parked for after G3.1 is completed, or moved to a later phase with the reason |
+| Change limited to its impact *(change mode)* | Change review | In change mode: every modification Phase 3.2 made to an earlier result lies within the change's impact set or an accepted amendment, and the change summary lists it — or the phase records "no change in this phase" |
+
 ### PF-GAT-G4 G4 — CodeSpecs Complete
 
-**Transition:** Phase 4 → Phase 5 · **Review type:** software engineering, AI+script supported
+Phase 4 has two gates (PF-PHA-P4): **G4.1** passes the phase's own
+results, the CodeSpecs trio; **G4.2** passes the work after it — the earlier results
+brought level with them, the todos collected for other quests filed, and the
+quest's own todos parked for after G4.1 done. Their generic checklists are
+`G4.1.checklist.yaml` and `G4.2.checklist.yaml`
+([`tom_specs_gate_checklists.md`](tom_specs_gate_checklists.md)).
+
+#### PF-GAT-G4-1 G4.1 — CodeSpecs Complete
+
+**Transition:** Phase 4.1 → Phase 4.2 · **Review type:** software engineering, AI+script supported
 
 | Criterion | Check method | Pass condition |
 |-----------|--------------|----------------|
@@ -798,16 +985,36 @@ documents and reports four classes of defect:
 | No protocol endpoint re-declared | `tomspecs :codespecs-validate` (check 41) | No binding declares a route under a path the framework reserves for a protocol feature |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
 | Generation units mapped | Register check | Every area a unit of the generation-unit register holds that the run routed with a `sufficient` verdict has a mapping in that unit; every mapper and emitter the register names exists |
-| Earlier results consistent | Consistency review | Every earlier phase's result this phase changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of the phase's last step before the gate (or "no change") |
 | Change limited to its impact *(change mode)* | Change review | In change mode: every modification of this phase lies within the change's impact set or an accepted amendment, the accumulated copies against the change's base commit were written for every review, and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase" |
 
 The four rows from *Trio is self-sufficient* to *Output is determined, not preferred* are what PF-PHA-P4's two-pass production model makes checkable:
 pass 1 is verified by comparing extracts against their source, pass 2 by the
 validator and by the determinism the derivation contract obliges it to.
 
+#### PF-GAT-G4-2 G4.2 — Earlier Results Brought Level
+
+**Transition:** Phase 4.2 → Phase 5 · **Review type:** specification quality, AI+script supported
+
+| Criterion | Check method | Pass condition |
+|-----------|--------------|----------------|
+| Blueprint level with the detailed documents | Document-set validation | No finding of the set validation; the Blueprint reads as a document of its own, or the backfill changed nothing in it |
+| Earlier results consistent | Consistency review | Every earlier phase's result Phase 4.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 4.2's backfill step (or "no change") |
+| Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
+| Parked todos done | Todo review | Every todo the quest parked for after G4.1 is completed, or moved to a later phase with the reason |
+| Change limited to its impact *(change mode)* | Change review | In change mode: every modification Phase 4.2 made to an earlier result lies within the change's impact set or an accepted amendment, and the change summary lists it — or the phase records "no change in this phase" |
+
 ### PF-GAT-G5 G5 — Test Suite Derived
 
-**Transition:** Phase 5 → Phase 6 · **Review type:** software engineering, AI+script supported
+Phase 5 has two gates (PF-PHA-P5): **G5.1** passes the phase's own
+results, the derived test suite; **G5.2** passes the work after it — the earlier results
+brought level with them, the todos collected for other quests filed, and the
+quest's own todos parked for after G5.1 done. Their generic checklists are
+`G5.1.checklist.yaml` and `G5.2.checklist.yaml`
+([`tom_specs_gate_checklists.md`](tom_specs_gate_checklists.md)).
+
+#### PF-GAT-G5-1 G5.1 — Test Suite Derived
+
+**Transition:** Phase 5.1 → Phase 5.2 · **Review type:** software engineering, AI+script supported
 
 | Criterion | Check method | Pass condition |
 |-----------|--------------|----------------|
@@ -823,12 +1030,32 @@ validator and by the determinism the derivation contract obliges it to.
 | No redundant coverage | Redundancy check | Tests do not unnecessarily overlap |
 | Baseline recorded | Baseline check | A test baseline exists for Phase 6 comparison |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
-| Earlier results consistent | Consistency review | Every earlier phase's result this phase changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of the phase's last step before the gate (or "no change") |
 | Change limited to its impact *(change mode)* | Change review | In change mode: every modification of this phase lies within the change's impact set or an accepted amendment, the accumulated copies against the change's base commit were written for every review, and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase" |
+
+#### PF-GAT-G5-2 G5.2 — Earlier Results Brought Level
+
+**Transition:** Phase 5.2 → Phase 6 · **Review type:** specification quality, AI+script supported
+
+| Criterion | Check method | Pass condition |
+|-----------|--------------|----------------|
+| Blueprint level with the detailed documents | Document-set validation | No finding of the set validation; the Blueprint reads as a document of its own, or the backfill changed nothing in it |
+| Earlier results consistent | Consistency review | Every earlier phase's result Phase 5.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 5.2's backfill step (or "no change") |
+| Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
+| Parked todos done | Todo review | Every todo the quest parked for after G5.1 is completed, or moved to a later phase with the reason |
+| Change limited to its impact *(change mode)* | Change review | In change mode: every modification Phase 5.2 made to an earlier result lies within the change's impact set or an accepted amendment, and the change summary lists it — or the phase records "no change in this phase" |
 
 ### PF-GAT-G6 G6 — Implementation Complete
 
-**Transition:** Phase 6 → Phase 7 · **Review type:** software engineering (code quality + security), AI+script supported
+Phase 6 has two gates (PF-PHA-P6): **G6.1** passes the phase's own
+results, the implemented system; **G6.2** passes the work after it — the earlier results
+brought level with them, the todos collected for other quests filed, and the
+quest's own todos parked for after G6.1 done. Their generic checklists are
+`G6.1.checklist.yaml` and `G6.2.checklist.yaml`
+([`tom_specs_gate_checklists.md`](tom_specs_gate_checklists.md)).
+
+#### PF-GAT-G6-1 G6.1 — Implementation Complete
+
+**Transition:** Phase 6.1 → Phase 6.2 · **Review type:** software engineering (code quality + security), AI+script supported
 
 The most comprehensive gate — it evaluates the actual code.
 
@@ -846,7 +1073,6 @@ The most comprehensive gate — it evaluates the actual code.
 | No untracked markers | Pattern scan | 0 untracked TODO / FIXME |
 | Coverage adequate | Coverage analysis | Line coverage above the project threshold (default 80%) |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
-| Earlier results consistent | Consistency review | Every earlier phase's result this phase changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of the phase's last step before the gate (or "no change") |
 | Change limited to its impact *(change mode)* | Change review | In change mode: every modification of this phase lies within the change's impact set or an accepted amendment, the accumulated copies against the change's base commit were written for every review, and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase" |
 
 **Execution order.** The orchestrator runs the checks fast-failure-first —
@@ -860,6 +1086,18 @@ persistence access and input handling. Phase 6 writes **business code only**. It
 is therefore virtually impossible to introduce a classic security defect during
 generation — and the security audit can concentrate on the narrow band where
 business logic can still leak data or bypass a rule.
+
+#### PF-GAT-G6-2 G6.2 — Earlier Results Brought Level
+
+**Transition:** Phase 6.2 → Phase 7 · **Review type:** specification quality, AI+script supported
+
+| Criterion | Check method | Pass condition |
+|-----------|--------------|----------------|
+| Blueprint level with the detailed documents | Document-set validation | No finding of the set validation; the Blueprint reads as a document of its own, or the backfill changed nothing in it |
+| Earlier results consistent | Consistency review | Every earlier phase's result Phase 6.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 6.2's backfill step (or "no change") |
+| Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
+| Parked todos done | Todo review | Every todo the quest parked for after G6.1 is completed, or moved to a later phase with the reason |
+| Change limited to its impact *(change mode)* | Change review | In change mode: every modification Phase 6.2 made to an earlier result lies within the change's impact set or an accepted amendment, and the change summary lists it — or the phase records "no change in this phase" |
 
 ### PF-GAT-G7 G7 — Business Acceptance Complete
 
@@ -955,7 +1193,8 @@ gate result can always be replayed against the criteria that were in force when
 it was taken.
 
 The generic checklists are the files in `gate_checklists/` beside this document,
-one per gate (`G2.checklist.yaml`, …). `tom_specs_gate_checklists.md` is the
+one per gate (`G2.checklist.yaml`, …; `G3.1.checklist.yaml` and
+`G3.2.checklist.yaml` for the two gates of a split phase). `tom_specs_gate_checklists.md` is the
 authority for their format and versioning, for the project checklist a project
 derives from one (`<spec-root>/gates/G<N>.checklist.yaml`), and for the gate
 report.
@@ -1307,11 +1546,17 @@ re-enters that phase.
 **Earlier results kept up to date.** Not every change a later phase makes is a
 defect of an earlier one: a phase also settles what an earlier result left
 open or said less precisely. So every phase from Phase 2 on brings the earlier
-phases' results up to date in its last step before the gate — as marked changes
-the user reviews, recorded in `consistency.md` of that step (or "no change") —
-and its gate checks that the earlier results are consistent with its own
-(`G<N>-EARLIER-1`, PF-GAT-G2 … PF-GAT-G8). A finding that is a defect of an
-earlier phase still goes through re-entry as above.
+phases' results up to date — as marked changes the user reviews, recorded in
+`consistency.md` (or "no change") — and a gate checks that the earlier results
+are consistent with its own (`G<N>-EARLIER-1`). Phase 2, 7 and 8 do it in
+their last step before the gate. Phases 3 to 6 do it after their first gate,
+in Phase *x*.2, on results a gate has accepted, and G*x*.2 checks it. In
+Phase 3 the Blueprint is not an earlier result but one of the phase's
+documents: it is brought level by `backfill` between G3.1 and G3.2 and checked
+by `G3-SBP-1`, while `consistency.md` covers the Project Idea. Changes after
+Phase 6 come back through the change procedure (PF-UPG-CHG) or as defects
+into Phase 6. A finding that is a defect of an earlier phase still goes
+through re-entry as above.
 
 **Requirements may change in any phase.** A later phase may find that a
 requirement has to change or that a new one is needed: discovering such aspects
@@ -1438,10 +1683,14 @@ target · — not involved
 |------|-----------|----------|-----------------|
 | G1 Idea captured | PM | PM | — |
 | G2 Blueprint complete | QM-SPEC | PM + BA | BA for requirements, PM for scope |
-| G3 Specifications complete | QM-SPEC + SEC | PM + BA + SA | BA for business, SA for technical |
-| G4 CodeSpecs complete | QM-DES + SEC | SA | SA for architecture, PM for scope |
-| G5 Tests derived | QM-DEV + TM | SA | SA for coverage decisions |
-| G6 Implementation complete | QM-DEV + TM + SEC | SA | SA for technical, PM for schedule |
+| G3.1 Specifications complete | QM-SPEC + SEC | PM + BA + SA | BA for business, SA for technical |
+| G3.2 Earlier results brought level | QM-SPEC | PM + BA | BA for the Blueprint, PM for the todos filed in other quests |
+| G4.1 CodeSpecs complete | QM-DES + SEC | SA | SA for architecture, PM for scope |
+| G4.2 Earlier results brought level | QM-DES | SA | BA for the Blueprint, PM for the todos filed in other quests |
+| G5.1 Tests derived | QM-DEV + TM | SA | SA for coverage decisions |
+| G5.2 Earlier results brought level | QM-DEV | SA | BA for the Blueprint, PM for the todos filed in other quests |
+| G6.1 Implementation complete | QM-DEV + TM + SEC | SA | SA for technical, PM for schedule |
+| G6.2 Earlier results brought level | QM-DEV | SA | BA for the Blueprint, PM for the todos filed in other quests |
 | G7 Business accepted | TM + SEC | PM + BA + USR | PM for the go-live decision |
 | G8 Release ready | SEC + OPS | PM + OPS | OPS for infrastructure |
 
@@ -1526,6 +1775,14 @@ planned the shared AI runtime, Webforge with its quest applications, Webwork's
 Review area and `tom_specs_editor` for authoring — which tool serves each phase
 and activity, and the files they share, is
 [`tom_specs_tooling.md`](tom_specs_tooling.md).
+
+The checks and operations on the documents are commands of one tool,
+`tomspecs` (`tom_specs_clitool`), which the tools wrap: `:spec-validate`
+validates a document on every tier, `:spec-sync-report` validates a project's
+documents as one set, and `:spec-prefill`, `:spec-backfill`,
+`:spec-derive-fields` and `:spec-rename-id` keep the places they share level
+(`tom_specs_model_rules.md` §9.7). The gates name these commands as their
+check methods.
 
 ---
 
@@ -1856,8 +2113,8 @@ are specified elsewhere; that is the division of labour.
 
 | Document | Authority for |
 |----------|---------------|
-| `tom_specs_model_rules.md` | The model-authoring authority: object-model layout, field shapes, field classification, form decomposition, section IDs, headlines, annotations, structural invariants, and the outliner tool (§11) |
-| `som_multiplatform_spec_model.md` | The SOM authority: the nine-language generation, the metadata tree, the generated SOM surfaces, markdown and YAML serialization, schema generation, the embedded validator, and packaging |
+| `tom_specs_model_rules.md` | The model-authoring authority: object-model layout, field shapes, field classification, form decomposition, section IDs, headlines, annotations — the links between places among them (§9) —, structural invariants, and the outliner tool (§11) |
+| `som_multiplatform_spec_model.md` | The SOM authority: the nine-language generation, the metadata tree, the generated SOM surfaces, markdown and YAML serialization, schema generation, the embedded validator, the document-set operations, and packaging |
 | `_ai/quests/doc_specs/doc_specs_specification.md` | The DocSpecs format itself: schemas, section types, validation |
 
 ### PF-REF-CSP CodeSpecs Mechanics

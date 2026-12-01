@@ -27,6 +27,10 @@ form.
 | Generic checklist | `gate_checklists/G<N>.checklist.yaml`, beside this document | The TomSpecs process; every project starts from it |
 | Project checklist | `<spec-root>/gates/G<N>.checklist.yaml` in the project | The project, under the adaptation rules of `tom_specs_project_flow.md` §PF-GAT-CHK |
 
+`G<N>` is the gate as the flow names it: `G2`, or `G3.1` and `G3.2` for the two
+gates of a split phase (§2). A gate report is named after it the same way
+(`G3.1_20261020-1430.gate.yaml`, §5).
+
 A criterion says *what must be true*. An **item** is one concrete inspection
 that contributes to it: what to look at, how, what evidence that leaves, and
 what counts as passing. A criterion has one or more items, and it passes when
@@ -35,7 +39,10 @@ all of its items pass.
 ## 2. Where the generic checklists live
 
 The generic checklists are the files in [`gate_checklists/`](gate_checklists/),
-one per gate: `G1.checklist.yaml`, `G2.checklist.yaml`, …. They sit beside
+one per gate: `G1.checklist.yaml`, `G2.checklist.yaml`, …. Phases 3 to 6 have
+two gates each (`tom_specs_project_flow.md` §PF-FLW-OVE), G*x*.1 for the phase's
+results and G*x*.2 for the work after it, so each has two checklists:
+`G3.1.checklist.yaml` and `G3.2.checklist.yaml`, … `G6.2.checklist.yaml`. They sit beside
 `codespecs_prompt.md`, the prompt template that runs a Phase-4 gate, and ship in
 the `tom_specs_model` package with it. That is what `tom_specs_project_flow.md` §PF-GAT-CHK means by
 checklists being versioned *alongside the prompt templates that execute them*.
@@ -46,14 +53,18 @@ checklists being versioned *alongside the prompt templates that execute them*.
 - **minor** when an item is added;
 - **patch** when wording changes and no result can.
 
+Splitting a checklist in two is **major**: each half has items removed from
+what was one checklist. Both halves continue the old file's version line
+(`G3.checklist.yaml` 1.3.0 became `G3.1` and `G3.2` 2.0.0).
+
 The package version (`tom_specs_model`) identifies the published set. A gate
 report records both versions, so a gate result can be replayed against the
 checklist that was in force: check out that package version and read the file.
 
 **Checked by.** `tom_specs_clitool/test/gate_checklist_test.dart` holds every
 file to this document:
-- the file parses and has the format below, and every gate G1 to G8 has one (G0 and G8C, the change mode's gates, have one too);
-- item ids are unique and well-formed;
+- the file parses and has the format below, and every gate G1 to G8 has one — the two gates of a split phase one each, the phase none of its own (G0 and G8C, the change mode's gates, have one too);
+- item ids are unique and well-formed, across all the files: the two gates of a split phase share the phase's id prefix;
 - every criterion of the gate's criteria table in `tom_specs_project_flow.md`
   has at least one item, and
   every item names a criterion of that table.
@@ -62,10 +73,10 @@ file to this document:
 
 ```yaml
 formatVersion: 1                 # this format; bumped only on a breaking change
-gate: G2                         # G1 … G8
+gate: G2                         # G1, G2, G3.1, G3.2, … G6.2, G7, G8
 title: Solution Blueprint Complete
 checklistVersion: 1.0.0
-criteria: tom_specs_project_flow.md §PF-GAT-G2
+criteria: tom_specs_project_flow.md §PF-GAT-G2   # G3.1: §PF-GAT-G3-1
 document: SBP                    # the document the gate inspects (PI for G1)
 items:
   - id: G2-STAKE-1               # G<N>-<CRITERION KEY>-<n>, never reused
@@ -77,6 +88,11 @@ items:
     pass: At least one entry; every entry has both.
     parameters: []               # optional: project parameters the item reads
 ```
+
+**Item ids of a split phase.** An item id carries the phase's gate, not the
+half's: `G3-SBP-1` is an item of G3.2, `G3-SET-1` one of G3.1. An id never
+changes when its item moves between the halves, so a project checklist or a
+gate report written before the split still names the same items.
 
 **Methods.**
 
@@ -226,10 +242,14 @@ CodeSpecs gate record (`gate.verdicts.yaml`, `codespecs_prompt.md` §6.3).
 |------|-------------------|
 | G1 | [`gate_checklists/G1.checklist.yaml`](gate_checklists/G1.checklist.yaml) |
 | G2 | [`gate_checklists/G2.checklist.yaml`](gate_checklists/G2.checklist.yaml) |
-| G3 | [`gate_checklists/G3.checklist.yaml`](gate_checklists/G3.checklist.yaml) |
-| G4 | [`gate_checklists/G4.checklist.yaml`](gate_checklists/G4.checklist.yaml) |
-| G5 | [`gate_checklists/G5.checklist.yaml`](gate_checklists/G5.checklist.yaml) |
-| G6 | [`gate_checklists/G6.checklist.yaml`](gate_checklists/G6.checklist.yaml) |
+| G3.1 | [`gate_checklists/G3.1.checklist.yaml`](gate_checklists/G3.1.checklist.yaml) |
+| G3.2 | [`gate_checklists/G3.2.checklist.yaml`](gate_checklists/G3.2.checklist.yaml) |
+| G4.1 | [`gate_checklists/G4.1.checklist.yaml`](gate_checklists/G4.1.checklist.yaml) |
+| G4.2 | [`gate_checklists/G4.2.checklist.yaml`](gate_checklists/G4.2.checklist.yaml) |
+| G5.1 | [`gate_checklists/G5.1.checklist.yaml`](gate_checklists/G5.1.checklist.yaml) |
+| G5.2 | [`gate_checklists/G5.2.checklist.yaml`](gate_checklists/G5.2.checklist.yaml) |
+| G6.1 | [`gate_checklists/G6.1.checklist.yaml`](gate_checklists/G6.1.checklist.yaml) |
+| G6.2 | [`gate_checklists/G6.2.checklist.yaml`](gate_checklists/G6.2.checklist.yaml) |
 | G7 | [`gate_checklists/G7.checklist.yaml`](gate_checklists/G7.checklist.yaml) |
 | G0 *(change mode)* | [`gate_checklists/G0.checklist.yaml`](gate_checklists/G0.checklist.yaml) |
 | G8 | [`gate_checklists/G8.checklist.yaml`](gate_checklists/G8.checklist.yaml) |

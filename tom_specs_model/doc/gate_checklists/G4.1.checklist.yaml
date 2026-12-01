@@ -1,15 +1,18 @@
-# Generic gate checklist — G4, CodeSpecs Complete.
+# Generic gate checklist — G4.1, CodeSpecs Complete.
 #
-# The criteria are tom_specs_project_flow.md §PF-GAT-G4. Most of them are
+# The criteria are tom_specs_project_flow.md §PF-GAT-G4-1. Most of them are
 # checks tomspecs :codespecs-validate already runs; an item names the check by its number
 # in codespecs_derivation_contract.md §6 and does not restate it. The trio is
 # the run's three CodeSpecs projects (shared, client, server). Format, location,
 # versioning and the gate report: tom_specs_gate_checklists.md.
+#
+# G4.1 closes Phase 4.1, the phase's own results; the earlier results are
+# brought level after it, in Phase 4.2, and G4.2.checklist.yaml checks that.
 formatVersion: 1
-gate: G4
+gate: G4.1
 title: CodeSpecs Complete
-checklistVersion: 1.3.0
-criteria: tom_specs_project_flow.md §PF-GAT-G4
+checklistVersion: 2.0.0
+criteria: tom_specs_project_flow.md §PF-GAT-G4-1
 document: the CodeSpecs trio, its extracts and the specification document
 items:
   - id: G4-VAL-1
@@ -17,7 +20,7 @@ items:
     inspect: Every codespecs_derivation_contract.md §6 check runs and passes, none of them unrun.
     method: tool
     how: "dart run tom_specs_clitool:tomspecs :codespecs-validate --shared <shared> --client <client> --server <server> --extracts <extracts> --migrations <CE-MG artifacts> --cs-vocabulary <tom_code_specs vocabulary.dart> --core-source <tom_core sources> --regenerated-shared … --json"
-    evidence: The JSON report (format codespecs-validation), stored with the gate report. The other G4 items cite its per-check results.
+    evidence: The JSON report (format codespecs-validation), stored with the gate report. The other G4.1 items cite its per-check results.
     pass: Exit code 0, and no check reported as not run.
   - id: G4-BUILD-1
     criterion: Skeleton compiles
@@ -168,10 +171,10 @@ items:
     pass: Check 41 passes.
   - id: G4-RISK-1
     criterion: Risk register reviewed
-    inspect: The risk register was reviewed for this gate, and the risks of every dependency that changed state since G3 were re-assessed.
+    inspect: The risk register was reviewed for this gate, and the risks of every dependency that changed state since G3.1 were re-assessed.
     method: reading
-    how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G3's gate report recorded it, and the risks that name the dependency or its subject.
-    evidence: The review record — the risks added, changed and closed since G3, each dependency that changed state with the risks re-assessed for it, or "no change".
+    how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G3.1's gate report recorded it, and the risks that name the dependency or its subject.
+    evidence: The review record — the risks added, changed and closed since G3.1, each dependency that changed state with the risks re-assessed for it, or "no change".
     pass: The review is recorded, and no dependency that changed state is left without a re-assessment of its risks.
   - id: G4-UNITS-1
     criterion: Generation units mapped
@@ -180,14 +183,6 @@ items:
     how: "SBP/.../GENUN-UNIT-LST[] read against gate.verdicts.yaml and the extracts; the mapper ids against tomspecs :ir-map --mapper, the emitter ids (openapi, jsonschema, icu, asyncapi) against tomspecs :ir-emit --standard; the specification validated on every tier (an unknown emitter id is a finding)."
     evidence: The register as reviewed in step units-review, with each routed area of each unit and its mapping.
     pass: No routed area of a unit without a mapping, and no unknown mapper or emitter.
-  - id: G4-EARLIER-1
-    criterion: Earlier results consistent
-    inspect: The earlier phases' results this phase changed were brought up to date with what it settled, as marked changes the user reviewed.
-    method: reading
-    how: consistency.md of the phase's last step before the gate, read against the earlier results it names and their change marks.
-    evidence: consistency.md — each change with the result it changed and what caused it, or "no change".
-    pass: consistency.md exists, every change it lists is in its result and reviewed, and no statement of an earlier result contradicts this phase's.
-
   # ── Change limited to its impact (change mode) ────────────────────────────
   - id: G4-CHANGE-1
     criterion: Change limited to its impact *(change mode)*

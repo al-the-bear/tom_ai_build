@@ -1,16 +1,19 @@
-# Generic gate checklist — G5, Test Suite Derived.
+# Generic gate checklist — G5.1, Test Suite Derived.
 #
-# The criteria are tom_specs_project_flow.md §PF-GAT-G5. The suite is derived
+# The criteria are tom_specs_project_flow.md §PF-GAT-G5-1. The suite is derived
 # from the CodeSpecs trio and the Phase-3 documents and is still red: nothing is
 # implemented yet. testkit is the workspace's runner; its baselines live in the
 # gitignored testlog/, so a baseline the gate relies on is copied into the
 # evidence store. Format, location, versioning and the gate report:
 # tom_specs_gate_checklists.md.
+#
+# G5.1 closes Phase 5.1, the phase's own results; the earlier results are
+# brought level after it, in Phase 5.2, and G5.2.checklist.yaml checks that.
 formatVersion: 1
-gate: G5
+gate: G5.1
 title: Test Suite Derived
-checklistVersion: 1.3.0
-criteria: tom_specs_project_flow.md §PF-GAT-G5
+checklistVersion: 2.0.0
+criteria: tom_specs_project_flow.md §PF-GAT-G5-1
 document: the derived test suite, the CodeSpecs trio and RSP, IIS, SAS, QAP
 items:
   - id: G5-CS-1
@@ -93,19 +96,11 @@ items:
     pass: One baseline per test project in the evidence folder.
   - id: G5-RISK-1
     criterion: Risk register reviewed
-    inspect: The risk register was reviewed for this gate, and the risks of every dependency that changed state since G4 were re-assessed.
+    inspect: The risk register was reviewed for this gate, and the risks of every dependency that changed state since G4.1 were re-assessed.
     method: reading
-    how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G4's gate report recorded it, and the risks that name the dependency or its subject.
-    evidence: The review record — the risks added, changed and closed since G4, each dependency that changed state with the risks re-assessed for it, or "no change".
+    how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G4.1's gate report recorded it, and the risks that name the dependency or its subject.
+    evidence: The review record — the risks added, changed and closed since G4.1, each dependency that changed state with the risks re-assessed for it, or "no change".
     pass: The review is recorded, and no dependency that changed state is left without a re-assessment of its risks.
-  - id: G5-EARLIER-1
-    criterion: Earlier results consistent
-    inspect: The earlier phases' results this phase changed were brought up to date with what it settled, as marked changes the user reviewed.
-    method: reading
-    how: consistency.md of the phase's last step before the gate, read against the earlier results it names and their change marks.
-    evidence: consistency.md — each change with the result it changed and what caused it, or "no change".
-    pass: consistency.md exists, every change it lists is in its result and reviewed, and no statement of an earlier result contradicts this phase's.
-
   # ── Change limited to its impact (change mode) ────────────────────────────
   - id: G5-CHANGE-1
     criterion: Change limited to its impact *(change mode)*

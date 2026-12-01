@@ -1,0 +1,67 @@
+# Generic gate checklist — G3.2, Earlier Results Brought Level.
+#
+# The criteria are tom_specs_project_flow.md §PF-GAT-G3-2. G3.2 closes
+# Phase 3.2, the work after G3.1: the earlier results brought level with
+# Phase 3.1's (tomspecs :spec-sync-report, then :spec-backfill over the
+# set), the todos collected for other quests filed, and the quest's own
+# todos parked for after G3.1 done. Format, location, versioning and the
+# gate report: tom_specs_gate_checklists.md.
+formatVersion: 1
+gate: G3.2
+title: Earlier Results Brought Level
+checklistVersion: 2.0.0
+criteria: tom_specs_project_flow.md §PF-GAT-G3-2
+document: SBP and the Phase-3 document set (CLA, TOM, IFM, RSP, ISC, ATS, IIS, SAS, XDS, QAP, DRM, TRP), the Project Idea, and the quest's todos
+items:
+  # ── Blueprint level with the detailed documents ──────────────────────────
+  - id: G3-SBP-1
+    criterion: Blueprint level with the detailed documents
+    inspect: Every fact the Blueprint shares with a Phase-3 document agrees in both, and every shared list holds the elements its relation requires.
+    method: tool
+    how: "tomspecs :spec-sync-report --json <every document of the set> (all fragments of each document in one call)"
+    evidence: The JSON report, stored with the gate report.
+    pass: No finding other than info; notStarted lists only roots the parameter phase3Documents excludes.
+    parameters: [phase3Documents]
+  - id: G3-SBP-2
+    criterion: Blueprint level with the detailed documents
+    inspect: The Blueprint reads as a document of its own after it was brought level.
+    method: reading
+    how: blueprint_readability.md of Phase 3.2's backfill step, read against the Blueprint as the gate sees it.
+    evidence: Each readability finding with the correction made, or "none".
+    pass: The record exists, and no upper level repeats or contradicts what a lower level details.
+
+  # ── Earlier results consistent ─────────────────────────────────────────────
+  - id: G3-EARLIER-1
+    criterion: Earlier results consistent
+    inspect: The earlier phases' results Phase 3.1 changed were brought up to date with what it settled, as marked changes the user reviewed.
+    method: reading
+    how: consistency.md of Phase 3.2's backfill step, read against the earlier results it names and their change marks.
+    evidence: consistency.md — each change with the result it changed and what caused it, or "no change".
+    pass: consistency.md exists, every change it lists is in its result and reviewed, and no statement of an earlier result contradicts Phase 3.1's.
+
+  # ── Collected todos filed ──────────────────────────────────────────────────
+  - id: G3-FILED-1
+    criterion: Collected todos filed
+    inspect: Every todo collected for another quest that this gate files (phaseoq*, tagged collected and target:<quest>) was filed in its target quest, carried forward or cancelled.
+    method: query
+    how: The quest's phaseoq* todos, open and archived, against the todo files of their target quests — each by the id it was filed under.
+    evidence: Each collected todo with its outcome — the quest and id it was filed under, the phaseoq id it was carried forward as, or the reason it was cancelled.
+    pass: No collected todo due at this gate is left open; each filed one exists in its target quest.
+
+  # ── Parked todos done ──────────────────────────────────────────────────────
+  - id: G3-PARKED-1
+    criterion: Parked todos done
+    inspect: The quest's own todos collected during Phase 3.1 for after its gate were done in Phase 3.2.
+    method: query
+    how: The quest's todos recorded for Phase 3.2 (the third standard todo of Phase 3.2 names them) — each one's status.
+    evidence: Each parked todo with its status, or "none parked".
+    pass: Every parked todo is completed, or moved to a later phase with the reason.
+
+  # ── Change limited to its impact (change mode) ────────────────────────────
+  - id: G3-CHANGE-2
+    criterion: Change limited to its impact *(change mode)*
+    inspect: In change mode, every modification Phase 3.2 made to an earlier result lies within the change's impact set or an accepted amendment, and the phase's change summary lists it — or Phase 3.2 records "no change". Not applicable to the initial development.
+    method: reading
+    how: "<spec-root>/changes/<change-id>/impact_evaluation.md (§ Impact set, § Amendments) against the change summary and the branch's diff of Phase 3.2 (git diff <the commit G3.1 inspected> -- <the earlier results>)."
+    evidence: The change summary and the diff, each modification mapped to its impact-set item or amendment.
+    pass: Initial development — not applicable. Change mode — every modification is mapped, or Phase 3.2 records no change.
