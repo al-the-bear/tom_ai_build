@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 35 files
-// Generated: 2026-11-25T08:24:22.351770 by tom_d4rt_generator 1.67.0
+// Generated: 2026-12-01T08:47:42.354731 by tom_d4rt_generator 1.67.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -23662,10 +23662,14 @@ BridgedClass _createSpecDeriveResultBridge() {
               named['unresolved'],
               'unresolved',
             );
+        final renamed = named.containsKey('renamed') && named['renamed'] != null
+            ? D4.coerceMap<String, String>(named['renamed'], 'renamed')
+            : const <String, String>{};
         return $tom_som_dart_runtime_17.SpecDeriveResult(
           document: document,
           changes: changes,
           unresolved: unresolved,
+          renamed: renamed,
         );
       },
     },
@@ -23688,6 +23692,12 @@ BridgedClass _createSpecDeriveResultBridge() {
             'SpecDeriveResult',
           )
           .unresolved,
+      'renamed': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_17.SpecDeriveResult>(
+            target,
+            'SpecDeriveResult',
+          )
+          .renamed,
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
@@ -23699,13 +23709,14 @@ BridgedClass _createSpecDeriveResultBridge() {
       },
     },
     constructorSignatures: {
-      '': 'const SpecDeriveResult({required SpecDocument document, required List<SpecDeriveChange> changes, required List<SpecValidationError> unresolved})',
+      '': 'const SpecDeriveResult({required SpecDocument document, required List<SpecDeriveChange> changes, required List<SpecValidationError> unresolved, Map<String, String> renamed = const {}})',
     },
     methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
     getterSignatures: {
       'document': 'SpecDocument get document',
       'changes': 'List<SpecDeriveChange> get changes',
       'unresolved': 'List<SpecValidationError> get unresolved',
+      'renamed': 'Map<String, String> get renamed',
     },
   );
 }

@@ -225,6 +225,20 @@ class _Deriver {
     for (final f in step1.where((f) => f.kind != 'removeRow')) {
       _apply(f, v);
     }
+    // A row step 1 added may need rows of its own — the other end of a
+    // symmetric row proposed for an unbacked derived id: the additions again
+    // until nothing moves. Removals are not repeated: a row whose values are
+    // proposed for deletion reads as empty and must stay for the review.
+    for (var round = 0; round < 4; round++) {
+      final before = changes.length;
+      v = _check();
+      for (final f in v.fixes.where(
+        (f) => f.step == 1 && f.kind != 'removeRow',
+      )) {
+        _apply(f, v);
+      }
+      if (changes.length == before) break;
+    }
 
     // Step 2: derived values and lists, then (reading them) the repeats and
     // the copies; again until nothing moves, which DERIVE-ACYCLIC bounds.

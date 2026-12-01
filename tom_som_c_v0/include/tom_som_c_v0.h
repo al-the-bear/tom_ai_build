@@ -1293,6 +1293,21 @@ char *parse_spec_document_type(const char *token);
 // parse_status returns the token (owned) when it is a known Status value, else "".
 char *parse_status(const char *token);
 
+// Generated enum tokens for `StepUpRequirement` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// The operation runs at the session's current assurance level.
+#define STEP_UP_REQUIREMENT_NONE "none"
+// Every call asks step-up.
+#define STEP_UP_REQUIREMENT_ALWAYS "always"
+// Only some calls ask step-up: the condition says which (a field changed,
+// a value granted, a secret issued).
+#define STEP_UP_REQUIREMENT_CONDITIONAL "conditional"
+// Step-up is asked where the tenant lists the operation as one that needs
+// it.
+#define STEP_UP_REQUIREMENT_TENANT_LISTED "tenantListed"
+// parse_step_up_requirement returns the token (owned) when it is a known StepUpRequirement value, else "".
+char *parse_step_up_requirement(const char *token);
+
 // Generated enum tokens for `TranslationReviewStatus` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 // Written, not yet reviewed.
@@ -2416,6 +2431,7 @@ typedef struct { SomNode node; } StandardSoftwareRequirements;
 typedef struct { SomNode node; } StandardsComplianceSection;
 typedef struct { SomNode node; } SteeringCommittee;
 typedef struct { SomNode node; } StepUpAuthenticationPolicy;
+typedef struct { SomNode node; } StepUpOperationEntry;
 typedef struct { SomNode node; } StorageEncryptionPolicy;
 typedef struct { SomNode node; } StorageLifecyclePolicy;
 typedef struct { SomNode node; } StrategicAlignment;
@@ -5019,6 +5035,7 @@ typedef struct { SomNode node; } StakeholderRegisterEntryContentForm;
 typedef struct { SomNode node; } StakeholdersAndGovernanceSummaryForm;
 typedef struct { SomNode node; } StakeholdersAndInterestsContentForm;
 typedef struct { SomNode node; } StepUpAuthenticationPolicyContentForm;
+typedef struct { SomNode node; } StepUpOperationEntryContentForm;
 typedef struct { SomNode node; } StorageEncryptionPolicyContentForm;
 typedef struct { SomNode node; } StorageLifecyclePolicyContentForm;
 typedef struct { SomNode node; } StrategicAlignmentAlignmentDetailsForm;
@@ -28879,6 +28896,23 @@ StepUpAuthenticationPolicyContentForm step_up_authentication_policy_content(cons
 // Step-Up Authentication Details (text).
 // Returns the list view; element type: scalar (construct from item paths).
 SomList step_up_authentication_policy_step_up_details(const StepUpAuthenticationPolicy *self);
+// The operations that ask step-up — derived, one entry per operation whose
+// controls ask it (`SVOCT.stepUp`), so the policy cannot lag behind the
+// operations. An entry keeps what is written beneath it.
+// Returns the list view; element type: StepUpOperationEntry (construct from item paths).
+SomList step_up_authentication_policy_step_up_operations(const StepUpAuthenticationPolicy *self);
+
+// An operation that asks step-up (form), derived from the operation's
+// controls (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).
+// Binds a StepUpOperationEntry facade to a document and a path (path copied).
+void step_up_operation_entry_init(StepUpOperationEntry *self, SpecDocument *doc, const char *path);
+void step_up_operation_entry_free(StepUpOperationEntry *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int step_up_operation_entry_can_have_content(const StepUpOperationEntry *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+StepUpOperationEntryContentForm step_up_operation_entry_content(const StepUpOperationEntry *self);
 
 // Storage encryption policy — how files and storage volumes are encrypted
 // at rest and in transit to/from storage.
@@ -65666,6 +65700,8 @@ char *screen_action_entry_content_form_context_type(const ScreenActionEntryConte
 void screen_action_entry_content_form_set_context_type(ScreenActionEntryContentForm *self, const char *value);
 char *screen_action_entry_content_form_description(const ScreenActionEntryContentForm *self);
 void screen_action_entry_content_form_set_description(ScreenActionEntryContentForm *self, const char *value);
+char *screen_action_entry_content_form_operations(const ScreenActionEntryContentForm *self);
+void screen_action_entry_content_form_set_operations(ScreenActionEntryContentForm *self, const char *value);
 
 // ScreenActionEntryVisualForm is the generated section facade for the `visual` @Form section: its own `content` text followed by one typed member per form field.
 void screen_action_entry_visual_form_init(ScreenActionEntryVisualForm *self, SpecDocument *doc, const char *path);
@@ -67240,6 +67276,12 @@ char *server_operation_entry_controls_form_rate_limit_class(const ServerOperatio
 void server_operation_entry_controls_form_set_rate_limit_class(ServerOperationEntryControlsForm *self, const char *value);
 char *server_operation_entry_controls_form_callers(const ServerOperationEntryControlsForm *self);
 void server_operation_entry_controls_form_set_callers(ServerOperationEntryControlsForm *self, const char *value);
+char *server_operation_entry_controls_form_caller_screens(const ServerOperationEntryControlsForm *self);
+void server_operation_entry_controls_form_set_caller_screens(ServerOperationEntryControlsForm *self, const char *value);
+char *server_operation_entry_controls_form_step_up(const ServerOperationEntryControlsForm *self);
+void server_operation_entry_controls_form_set_step_up(ServerOperationEntryControlsForm *self, const char *value);
+char *server_operation_entry_controls_form_step_up_condition(const ServerOperationEntryControlsForm *self);
+void server_operation_entry_controls_form_set_step_up_condition(ServerOperationEntryControlsForm *self, const char *value);
 
 // ServerOperationMemberEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void server_operation_member_entry_content_form_init(ServerOperationMemberEntryContentForm *self, SpecDocument *doc, const char *path);
@@ -69950,6 +69992,19 @@ char *step_up_authentication_policy_content_form_adaptive_auth_provider(const St
 void step_up_authentication_policy_content_form_set_adaptive_auth_provider(StepUpAuthenticationPolicyContentForm *self, const char *value);
 char *step_up_authentication_policy_content_form_continuous_auth_enabled(const StepUpAuthenticationPolicyContentForm *self);
 void step_up_authentication_policy_content_form_set_continuous_auth_enabled(StepUpAuthenticationPolicyContentForm *self, const char *value);
+
+// StepUpOperationEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void step_up_operation_entry_content_form_init(StepUpOperationEntryContentForm *self, SpecDocument *doc, const char *path);
+void step_up_operation_entry_content_form_free(StepUpOperationEntryContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *step_up_operation_entry_content_form_content(const StepUpOperationEntryContentForm *self);
+void step_up_operation_entry_content_form_set_content(StepUpOperationEntryContentForm *self, const char *value);
+char *step_up_operation_entry_content_form_operation(const StepUpOperationEntryContentForm *self);
+void step_up_operation_entry_content_form_set_operation(StepUpOperationEntryContentForm *self, const char *value);
+char *step_up_operation_entry_content_form_step_up(const StepUpOperationEntryContentForm *self);
+void step_up_operation_entry_content_form_set_step_up(StepUpOperationEntryContentForm *self, const char *value);
+char *step_up_operation_entry_content_form_condition(const StepUpOperationEntryContentForm *self);
+void step_up_operation_entry_content_form_set_condition(StepUpOperationEntryContentForm *self, const char *value);
 
 // StorageEncryptionPolicyContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void storage_encryption_policy_content_form_init(StorageEncryptionPolicyContentForm *self, SpecDocument *doc, const char *path);

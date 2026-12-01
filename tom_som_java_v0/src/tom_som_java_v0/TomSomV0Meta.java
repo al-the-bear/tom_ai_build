@@ -82917,7 +82917,8 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("actionType", "String", "Action Type", false, "Submit/Save/Cancel/Delete/Navigate/Export/Import/Print/Refresh", 1),
             new SomFormFieldMeta("owningController", "String", "Owning Controller", true, "The action controller this action belongs to — the source of the controller class name, e.g. Order", 2),
             new SomFormFieldMeta("contextType", "String", "Context Type", true, "The view-model type the action requires as its context, e.g. OrderViewModel", 3),
-            new SomFormFieldMeta("description", "String", "Description", false, "What the action does — the stated behavior of an action no scenario step contributes to", 4, java.util.List.of(), java.util.List.of(), false, true)));
+            new SomFormFieldMeta("description", "String", "Description", false, "What the action does — the stated behavior of an action no scenario step contributes to", 4, java.util.List.of(), java.util.List.of(), false, true),
+            new SomFormFieldMeta("operations", "String", "Operations", false, "The server operations the action calls, by name; each names this screen among its caller screens (SVOCT.callerScreens). Empty for an action that stays on the client.", 5, java.util.List.of(), java.util.List.of("SVOPE.operationName"))));
         out.add(n);
       }
       {
@@ -87070,7 +87071,10 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("idempotency", "OperationIdempotency", "Idempotency", false, "Whether repeating the call repeats its effect", 0, java.util.List.of("idempotent", "idempotentWithKey", "notIdempotent")),
             new SomFormFieldMeta("auditEvent", "String", "Audit Event", false, "The audit event the operation records, if any", 1),
             new SomFormFieldMeta("rateLimitClass", "String", "Rate-Limit Class", false, "The rate-limit class that throttles it", 2),
-            new SomFormFieldMeta("callers", "String", "Callers", false, "Who calls it — client applications, services, roles", 3)));
+            new SomFormFieldMeta("callers", "String", "Callers", false, "Who calls it — client applications, services, roles", 3),
+            new SomFormFieldMeta("callerScreens", "String", "Caller Screens", false, "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.", 4, java.util.List.of(), java.util.List.of("SCREN.@sectionId")),
+            new SomFormFieldMeta("stepUp", "StepUpRequirement", "Step-Up", false, "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)", 5, java.util.List.of("none", "always", "conditional", "tenantListed")),
+            new SomFormFieldMeta("stepUpCondition", "String", "Step-Up Condition", false, "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)", 6)));
         out.add(n);
       }
       return out;
@@ -93087,6 +93091,26 @@ public final class TomSomV0Meta {
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("NIST SP 800-63B — authentication and authenticator lifecycle", "OWASP ASVS V2 — authentication verification requirements"), "connotation", "The catalog of step-up authentication detail entries.")));
         out.add(n);
       }
+      {
+        SomMetaNode n = new SomMetaNode("StepUpAuthenticationPolicy", SomMetaKind.LIST, "StepUpOperationEntry");
+        n.memberName = "stepUpOperations";
+        n.sectionId = "SUOPE-OPER-LST";
+        n.sectionIdPattern = "SUOPE-OPER-xxx";
+        n.serializationOrder = 2;
+        n.contentHelp = "Derived from the operations whose controls ask step-up; edit the operation's Step-Up fields, not this list.";
+        n.docComment = "The operations that ask step-up — derived, one entry per operation whose\ncontrols ask it (`SVOCT.stepUp`), so the policy cannot lag behind the\noperations. An entry keeps what is written beneath it.";
+        n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("NIST SP 800-63B — authentication and authenticator lifecycle"), "connotation", "The operations that ask step-up, derived from their controls.")), new SomMetaExtra("DerivedFrom", metaArgs("kind", "DerivationKind.rows", "source", "SVOPE", "where", "SVOCT.stepUp=always|conditional|tenantListed", "take", Arrays.asList(), "map", metaArgs("SUOPE.operation", "SVOPE.operationName", "SUOPE.stepUp", "SVOCT.stepUp", "SUOPE.condition", "SVOCT.stepUpCondition"), "note", "one entry per operation asking step-up")));
+        n.elementNode = metaCx("StepUpOperationEntry", s, StepUpOperationEntryNav::metaChildren, (r, c) -> {
+          SomMetaNode e = new SomMetaNode("StepUpOperationEntry", SomMetaKind.COMPLEX, "StepUpOperationEntry");
+          e.classSectionId = "SUOPE";
+          e.docComment = "An operation that asks step-up (form), derived from the operation's\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).";
+          e.classDocComment = "An operation that asks step-up (form), derived from the operation's\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).";
+          e.recursive = r;
+          e.children = c;
+          return e;
+        });
+        out.add(n);
+      }
       return out;
     }
 
@@ -93096,6 +93120,42 @@ public final class TomSomV0Meta {
 
     public SomListMetaRef<SomMetaRef> stepUpDetails() {
       return new SomListMetaRef<>(tree, path + "/SUAP-STEP-LST", (t, p) -> new SomMetaRef(t, p));
+    }
+
+    public SomListMetaRef<StepUpOperationEntryNav> stepUpOperations() {
+      return new SomListMetaRef<>(tree, path + "/SUOPE-OPER-LST", (t, p) -> new StepUpOperationEntryNav(t, p));
+    }
+  }
+
+  // StepUpOperationEntryNav holds the dot-notation accessors of `StepUpOperationEntry` (SOM §8).
+  // Every method is one navigable position: `.path` is the absolute document
+  // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
+  // remain valid document positions while `.meta()` throws (the metadata tree
+  // ends there).
+  public static final class StepUpOperationEntryNav extends SomMetaRef {
+    public StepUpOperationEntryNav(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+
+    // The metadata children of `StepUpOperationEntry` (SOM §7.2), bridge-identical.
+    static List<SomMetaNode> metaChildren(Set<String> s) {
+      List<SomMetaNode> out = new ArrayList<>();
+      {
+        SomMetaNode n = new SomMetaNode("StepUpOperationEntry", SomMetaKind.FORM, "String");
+        n.memberName = "content";
+        n.serializationOrder = 0;
+        n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+        n.form = new SomFormMeta(Arrays.asList(
+            new SomFormFieldMeta("operation", "String", "Operation", false, "The operation that asks step-up", 0, java.util.List.of(), java.util.List.of("SVOPE.operationName")),
+            new SomFormFieldMeta("stepUp", "StepUpRequirement", "Step-Up", false, "Always, conditional or where the tenant lists it", 1, java.util.List.of("none", "always", "conditional", "tenantListed")),
+            new SomFormFieldMeta("condition", "String", "Condition", false, "Which calls ask it, when not every call does", 2)));
+        out.add(n);
+      }
+      return out;
+    }
+
+    public SomMetaRef content() {
+      return new SomMetaRef(tree, path + "/content");
     }
   }
 
@@ -117027,6 +117087,10 @@ public final class TomSomV0Meta {
       return new SomListMetaRef<>(tree, path + "/securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST", (t, p) -> new SomMetaRef(t, p));
     }
 
+    public SomListMetaRef<StepUpOperationEntryId> SUOPE_OPER_LST() {
+      return new SomListMetaRef<>(tree, path + "/securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST", (t, p) -> new StepUpOperationEntryId(t, p));
+    }
+
     public SomListMetaRef<LoginFlowStepEntryId> LGFLS_LOGI_LST() {
       return new SomListMetaRef<>(tree, path + "/securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/LGFLS-LOGI-LST", (t, p) -> new LoginFlowStepEntryId(t, p));
     }
@@ -121843,6 +121907,10 @@ public final class TomSomV0Meta {
       return new SomListMetaRef<>(tree, path + "/identificationAndAuthentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST", (t, p) -> new SomMetaRef(t, p));
     }
 
+    public SomListMetaRef<StepUpOperationEntryId> SUOPE_OPER_LST() {
+      return new SomListMetaRef<>(tree, path + "/identificationAndAuthentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST", (t, p) -> new StepUpOperationEntryId(t, p));
+    }
+
     public SomListMetaRef<LoginFlowStepEntryId> LGFLS_LOGI_LST() {
       return new SomListMetaRef<>(tree, path + "/identificationAndAuthentication/authentication/authenticationFlow/LGFLS-LOGI-LST", (t, p) -> new LoginFlowStepEntryId(t, p));
     }
@@ -125923,6 +125991,10 @@ public final class TomSomV0Meta {
 
     public SomListMetaRef<SomMetaRef> SUAP_STEP_LST() {
       return new SomListMetaRef<>(tree, path + "/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST", (t, p) -> new SomMetaRef(t, p));
+    }
+
+    public SomListMetaRef<StepUpOperationEntryId> SUOPE_OPER_LST() {
+      return new SomListMetaRef<>(tree, path + "/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST", (t, p) -> new StepUpOperationEntryId(t, p));
     }
 
     public SomListMetaRef<LoginFlowStepEntryId> LGFLS_LOGI_LST() {
@@ -133250,6 +133322,16 @@ public final class TomSomV0Meta {
   // surface.
   public static final class StakeholdersAndInterestsId extends SomMetaRef {
     public StakeholdersAndInterestsId(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+  }
+
+  // StepUpOperationEntryId holds the ID-tree accessors of `StepUpOperationEntry` (SOM §8): methods
+  // named by section id (`-` → `_`), hoisted through id-less members so every
+  // reachable id is one step. `.path` and `.meta()` agree with the dot-notation
+  // surface.
+  public static final class StepUpOperationEntryId extends SomMetaRef {
+    public StepUpOperationEntryId(SomMetaTree tree, String path) {
       super(tree, path);
     }
   }

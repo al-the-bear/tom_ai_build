@@ -411,6 +411,11 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Check that every functional requirement is linked by one feature',
   ),
   _check(
+    'spec-blueprint-coverage',
+    'blueprint-coverage',
+    "Check the Blueprint's upper-level lists against the lower levels",
+  ),
+  _check(
     'spec-idea-coverage',
     'project-idea-coverage',
     "Check the requirements' coverage of the Project Idea",

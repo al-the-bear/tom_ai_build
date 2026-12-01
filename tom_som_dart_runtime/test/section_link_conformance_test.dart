@@ -562,6 +562,9 @@ void main() {
       const linkCodes = [
         SpecValidationCode.derivedValueMismatch,
         SpecValidationCode.derivedLookupMiss,
+        SpecValidationCode.derivedValueUnbacked,
+        SpecValidationCode.derivedItemMissing,
+        SpecValidationCode.derivedItemUnbacked,
         SpecValidationCode.duplicateLinkRow,
         SpecValidationCode.inverseMissing,
         SpecValidationCode.extractedLinkMissing,
@@ -1608,15 +1611,64 @@ Map<String, Object?> buildLinkValidationCases(Map<String, dynamic> meta) {
       kase('a copy differing from its source', [
         'derivedValueMismatch',
       ], (d) => d.setContent('$_ra/REQAB', 'Exports use other formats.')),
-      kase('collected rows differing from the field', [
-        'derivedValueMismatch',
-      ], (d) => d.setFormField('$_ra/REQC', 'conflictsWith', 'REQ-IMPORT')),
+      kase(
+        'collected rows naming an id the field lacks',
+        ['derivedValueMismatch'],
+        (d) {
+          // REQ-PURGE conflicts with REQ-IMPORT too (rows at both ends), and
+          // REQ-PURGE's field does not name it.
+          for (final (item, ref) in [(_rc, 'REQ-IMPORT'), (_rb, 'REQ-PURGE')]) {
+            final r = d.addListItem('$item/LNK-ITEM-LST');
+            d.setFormField('$r/content', 'linkType', 'conflict');
+            d.setFormField('$r/LNK-REF', 'ref', ref);
+          }
+        },
+      ),
+      kase(
+        'a derived list lacking the item a new row gives: missing, reported '
+        'once at the list; the item it holds keeps its own note',
+        ['derivedItemMissing'],
+        (d) {
+          d.setContent('$_rc/PRE-ITEM-LST-1/PREN', 'Import must run first.');
+          final r = d.addListItem('$_rc/LNK-ITEM-LST');
+          d.setFormField('$r/content', 'linkType', 'prerequisite');
+          d.setFormField('$r/LNK-REF', 'ref', 'REQ-EXPORT');
+        },
+      ),
+      kase(
+        'a collected field naming an id no row gives (REQ-IMPORT has a row of '
+        'another type only): unbacked, not a plain mismatch',
+        ['derivedValueUnbacked'],
+        (d) => d.setFormField('$_ra/REQC', 'conflictsWith', 'REQ-IMPORT'),
+      ),
+      kase(
+        'a keyed collected field (the dependency rows whose `from` is this '
+        'requirement) naming an id no row gives',
+        ['derivedValueUnbacked'],
+        (d) => d.setFormField('$_rb/content', 'dependsOn', 'REQ-EXPORT'),
+      ),
+      kase('a keyed collected field whose rows give it: clean', ['clean'], (d) {
+        final r = d.addListItem('BLU/DEPX-ITEM-LST');
+        d.setFormField('$r/content', 'from', 'REQ-IMPORT');
+        d.setFormField('$r/content', 'to', 'REQ-EXPORT');
+        d.setFormField('$_rb/content', 'dependsOn', 'REQ-EXPORT');
+      }),
+      kase(
+        'a collected field naming a backed id and one no row gives',
+        ['derivedValueUnbacked'],
+        (d) => d.setFormField(
+          '$_ra/REQC',
+          'conflictsWith',
+          'REQ-PURGE, REQ-IMPORT',
+        ),
+      ),
       kase('a looked-up value differing', [
         'derivedValueMismatch',
       ], (d) => d.setFormField('$_ra/content', 'lastVersion', '1.0')),
       kase(
-        'a derived list differing from its rows',
-        ['derivedValueMismatch'],
+        'a derived list differing from its rows, item by item: the row\'s '
+        'item missing, the item no row gives unbacked',
+        ['derivedItemMissing', 'derivedItemUnbacked'],
         (d) =>
             d.setFormField('$_rc/PRE-ITEM-LST-1/content', 'ref', 'REQ-EXPORT'),
       ),
@@ -1866,6 +1918,62 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
           d.removeListItem('$_rc/LNK-ITEM-LST-1');
           d.setFormField('$_rc/REQC', 'conflictsWith', '');
         },
+      ),
+      kase(
+        'step 2: a derived list item by item: the new row\'s item added '
+        '(marked), the item no row gives proposed for deletion, the kept '
+        'item\'s own note untouched',
+        ['step2', 'rowAdded', 'rowRemoved', 'marked', 'idempotent'],
+        (d) {
+          d.setContent('$_rc/PRE-ITEM-LST-1/PREN', 'Import must run first.');
+          final r = d.addListItem('$_rc/LNK-ITEM-LST');
+          d.setFormField('$r/content', 'linkType', 'prerequisite');
+          d.setFormField('$r/LNK-REF', 'ref', 'REQ-EXPORT');
+          final stray = d.addListItem('$_rc/PRE-ITEM-LST');
+          d.setFormField('$stray/content', 'ref', 'REQ-PURGE');
+          d.setContent('$stray/PREN', 'A stray note.');
+        },
+        marked: true,
+      ),
+      kase(
+        'step 1: an id the collected field names but no row gives '
+        '(REQ-IMPORT): a conflict row proposed for it, marked, with the other '
+        'end; the field left as it is',
+        ['step1', 'rowAdded', 'marked', 'idempotent'],
+        (d) => d.setFormField(
+          '$_ra/REQC',
+          'conflictsWith',
+          'REQ-PURGE, REQ-IMPORT',
+        ),
+        marked: true,
+      ),
+      kase(
+        'step 1: an unbacked id of a keyed derivation: one row proposed, '
+        'carrying this requirement as its key, the field left',
+        ['step1', 'rowAdded', 'marked', 'idempotent'],
+        (d) => d.setFormField('$_rb/content', 'dependsOn', 'REQ-EXPORT'),
+        marked: true,
+      ),
+      kase(
+        'step 1: a link unbacked at both ends (REQ-IMPORT dependsOn '
+        'REQ-EXPORT, REQ-EXPORT\'s dependents REQ-IMPORT): one row proposed, '
+        'not two',
+        ['step1', 'rowAdded', 'marked', 'idempotent'],
+        (d) {
+          d.setFormField('$_rb/content', 'dependsOn', 'REQ-EXPORT');
+          d.setFormField('$_ra/content', 'dependents', 'REQ-IMPORT');
+        },
+        marked: true,
+      ),
+      kase(
+        'step 1: an unbacked id in a new document: its row added plainly, '
+        'with the other end',
+        ['step1', 'rowAdded', 'clean', 'idempotent'],
+        (d) => d.setFormField(
+          '$_ra/REQC',
+          'conflictsWith',
+          'REQ-PURGE, REQ-IMPORT',
+        ),
       ),
       kase(
         'step 1: a one-way end written back, step 2 copying it into the '
@@ -3264,6 +3372,9 @@ Map<String, dynamic> buildLinksMeta() {
           }),
         ]),
         _list('revisions', 'REV-ITEM-LST', 'REV-xxx', 'Revision'),
+        // The requirements' dependencies, one shared list keyed by the
+        // dependent requirement (`REQ.dependsOn` reads its own rows).
+        _list('dependencies', 'DEPX-ITEM-LST', 'DEPX-xxx', 'Dependency'),
         _list(
           'revisionHistory',
           'RVENT-REVS-LST',
@@ -3394,6 +3505,30 @@ Map<String, dynamic> buildLinksMeta() {
           'productOf': ['weight', 'effort'],
         }),
         _ff('rank', 'int', {'rankOf': 'score'}),
+        _ff('dependsOn', 'String', {
+          'refersTo': ['REQ.@sectionId'],
+          'multiple': true,
+          'derivedFrom': {
+            'kind': 'rows',
+            'source': 'DEPX',
+            'take': ['DEPX.to'],
+            'key': 'DEPX.from',
+            'by': 'REQ.@sectionId',
+            'map': <String, String>{},
+          },
+        }),
+        _ff('dependents', 'String', {
+          'refersTo': ['REQ.@sectionId'],
+          'multiple': true,
+          'derivedFrom': {
+            'kind': 'rows',
+            'source': 'DEPX',
+            'take': ['DEPX.from'],
+            'key': 'DEPX.to',
+            'by': 'REQ.@sectionId',
+            'map': <String, String>{},
+          },
+        }),
         _ff('lastVersion', 'String', {
           'derivedFrom': {
             'kind': 'lookup',
@@ -3521,6 +3656,8 @@ Map<String, dynamic> buildLinksMeta() {
           'refersTo': ['REQ.@sectionId'],
         }),
       ]),
+      // The item's own subsection, which no row gives: a derivation keeps it.
+      _content('note', 'PREN'),
     ]),
     'RevisionEntry': _cls('RevisionEntry', 'RVENT', [
       _form('content', null, [
@@ -3528,6 +3665,16 @@ Map<String, dynamic> buildLinksMeta() {
         _ff('date', 'String'),
         _ff('author', 'String'),
         _ff('summary', 'String'),
+      ]),
+    ]),
+    'Dependency': _cls('Dependency', 'DEPX', [
+      _form('content', null, [
+        _ff('from', 'String', {
+          'refersTo': ['REQ.@sectionId'],
+        }),
+        _ff('to', 'String', {
+          'refersTo': ['REQ.@sectionId'],
+        }),
       ]),
     ]),
     'Revision': _cls('Revision', 'REV', [

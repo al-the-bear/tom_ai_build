@@ -3059,6 +3059,9 @@ def test_link_validation() -> None:
     for code in (
         SpecValidationCode.DERIVED_VALUE_MISMATCH,
         SpecValidationCode.DERIVED_LOOKUP_MISS,
+        SpecValidationCode.DERIVED_VALUE_UNBACKED,
+        SpecValidationCode.DERIVED_ITEM_MISSING,
+        SpecValidationCode.DERIVED_ITEM_UNBACKED,
         SpecValidationCode.DUPLICATE_LINK_ROW,
         SpecValidationCode.INVERSE_MISSING,
         SpecValidationCode.EXTRACTED_LINK_MISSING,

@@ -4916,6 +4916,68 @@ class StepUpAuthenticationPolicy extends DocSpecsSection {
   @ContentHelp('Add one entry per step-up authentication step.')
   @SerializationOrder(1)
   List<DocSpecsSection> stepUpDetails = [];
+
+  /// The operations that ask step-up — derived, one entry per operation whose
+  /// controls ask it (`SVOCT.stepUp`), so the policy cannot lag behind the
+  /// operations. An entry keeps what is written beneath it.
+  @StandardReferences([
+    'NIST SP 800-63B — authentication and authenticator lifecycle',
+  ], 'The operations that ask step-up, derived from their controls.')
+  @SectionId('SUOPE-OPER-LST')
+  @SectionIdPattern('SUOPE-OPER-xxx')
+  @ContentHelp(
+    'Derived from the operations whose controls ask step-up; edit the '
+    "operation's Step-Up fields, not this list.",
+  )
+  @DerivedFrom.rows(
+    'SVOPE',
+    where: 'SVOCT.stepUp=always|conditional|tenantListed',
+    map: {
+      'SUOPE.operation': 'SVOPE.operationName',
+      'SUOPE.stepUp': 'SVOCT.stepUp',
+      'SUOPE.condition': 'SVOCT.stepUpCondition',
+    },
+    note: 'one entry per operation asking step-up',
+  )
+  @SerializationOrder(2)
+  List<StepUpOperationEntry> stepUpOperations = [];
+}
+
+/// An operation that asks step-up (form), derived from the operation's
+/// controls (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).
+@StandardReferences([
+  'NIST SP 800-63B — authentication and authenticator lifecycle',
+], 'Names an operation that asks step-up and when.')
+@SectionId('SUOPE')
+@NoArtifact(
+  NoArtifactReason.overview,
+  note: 'repeats the operation controls (SVOCT.stepUp), which are routed',
+)
+class StepUpOperationEntry extends DocSpecsSection {
+  @Form([
+    Field(
+      'operation',
+      String,
+      'Operation',
+      hint: 'The operation that asks step-up',
+      refersTo: ['SVOPE.operationName'],
+    ),
+    Field(
+      'stepUp',
+      StepUpRequirement,
+      'Step-Up',
+      hint: 'Always, conditional or where the tenant lists it',
+    ),
+    Field(
+      'condition',
+      String,
+      'Condition',
+      hint: 'Which calls ask it, when not every call does',
+    ),
+  ])
+  @override
+  @SerializationOrder(0)
+  String? content;
 }
 
 /// A login flow step entry (form).

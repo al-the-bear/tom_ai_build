@@ -507,6 +507,16 @@ char *parse_status(const char *token) {
   return som_strdup("");
 }
 
+char *parse_step_up_requirement(const char *token) {
+  if (strcmp(token, STEP_UP_REQUIREMENT_NONE) == 0 ||
+      strcmp(token, STEP_UP_REQUIREMENT_ALWAYS) == 0 ||
+      strcmp(token, STEP_UP_REQUIREMENT_CONDITIONAL) == 0 ||
+      strcmp(token, STEP_UP_REQUIREMENT_TENANT_LISTED) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
 char *parse_translation_review_status(const char *token) {
   if (strcmp(token, TRANSLATION_REVIEW_STATUS_DRAFT) == 0 ||
       strcmp(token, TRANSLATION_REVIEW_STATUS_MACHINE_TRANSLATED) == 0 ||
@@ -43313,6 +43323,31 @@ SomList step_up_authentication_policy_step_up_details(const StepUpAuthentication
   char *path = spec_path_join(self->node.path, "SUAP-STEP-LST");
   SomList out;
   som_list_init_pattern(&out, self->node.doc, path, "SUAP-STEP-xxx");
+  free(path);
+  return out;
+}
+SomList step_up_authentication_policy_step_up_operations(const StepUpAuthenticationPolicy *self) {
+  char *path = spec_path_join(self->node.path, "SUOPE-OPER-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "SUOPE-OPER-xxx");
+  free(path);
+  return out;
+}
+
+void step_up_operation_entry_init(StepUpOperationEntry *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void step_up_operation_entry_free(StepUpOperationEntry *self) {
+  som_node_free(&self->node);
+}
+int step_up_operation_entry_can_have_content(const StepUpOperationEntry *self) {
+  (void)self;
+  return 0;
+}
+StepUpOperationEntryContentForm step_up_operation_entry_content(const StepUpOperationEntry *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  StepUpOperationEntryContentForm out;
+  step_up_operation_entry_content_form_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -143397,6 +143432,13 @@ char *screen_action_entry_content_form_description(const ScreenActionEntryConten
 void screen_action_entry_content_form_set_description(ScreenActionEntryContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "description", value);
 }
+char *screen_action_entry_content_form_operations(const ScreenActionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "operations");
+  return som_strdup(v != NULL ? v : "");
+}
+void screen_action_entry_content_form_set_operations(ScreenActionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "operations", value);
+}
 
 void screen_action_entry_visual_form_init(ScreenActionEntryVisualForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
@@ -147789,6 +147831,27 @@ char *server_operation_entry_controls_form_callers(const ServerOperationEntryCon
 }
 void server_operation_entry_controls_form_set_callers(ServerOperationEntryControlsForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "callers", value);
+}
+char *server_operation_entry_controls_form_caller_screens(const ServerOperationEntryControlsForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "callerScreens");
+  return som_strdup(v != NULL ? v : "");
+}
+void server_operation_entry_controls_form_set_caller_screens(ServerOperationEntryControlsForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "callerScreens", value);
+}
+char *server_operation_entry_controls_form_step_up(const ServerOperationEntryControlsForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "stepUp");
+  return som_strdup(v != NULL ? v : "");
+}
+void server_operation_entry_controls_form_set_step_up(ServerOperationEntryControlsForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "stepUp", value);
+}
+char *server_operation_entry_controls_form_step_up_condition(const ServerOperationEntryControlsForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "stepUpCondition");
+  return som_strdup(v != NULL ? v : "");
+}
+void server_operation_entry_controls_form_set_step_up_condition(ServerOperationEntryControlsForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "stepUpCondition", value);
 }
 
 void server_operation_member_entry_content_form_init(ServerOperationMemberEntryContentForm *self, SpecDocument *doc, const char *path) {
@@ -155567,6 +155630,41 @@ char *step_up_authentication_policy_content_form_continuous_auth_enabled(const S
 }
 void step_up_authentication_policy_content_form_set_continuous_auth_enabled(StepUpAuthenticationPolicyContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "continuousAuthEnabled", value);
+}
+
+void step_up_operation_entry_content_form_init(StepUpOperationEntryContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void step_up_operation_entry_content_form_free(StepUpOperationEntryContentForm *self) {
+  som_node_free(&self->node);
+}
+char *step_up_operation_entry_content_form_content(const StepUpOperationEntryContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void step_up_operation_entry_content_form_set_content(StepUpOperationEntryContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *step_up_operation_entry_content_form_operation(const StepUpOperationEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "operation");
+  return som_strdup(v != NULL ? v : "");
+}
+void step_up_operation_entry_content_form_set_operation(StepUpOperationEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "operation", value);
+}
+char *step_up_operation_entry_content_form_step_up(const StepUpOperationEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "stepUp");
+  return som_strdup(v != NULL ? v : "");
+}
+void step_up_operation_entry_content_form_set_step_up(StepUpOperationEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "stepUp", value);
+}
+char *step_up_operation_entry_content_form_condition(const StepUpOperationEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "condition");
+  return som_strdup(v != NULL ? v : "");
+}
+void step_up_operation_entry_content_form_set_condition(StepUpOperationEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "condition", value);
 }
 
 void storage_encryption_policy_content_form_init(StorageEncryptionPolicyContentForm *self, SpecDocument *doc, const char *path) {

@@ -30,6 +30,7 @@ const Map<String, String> specCheckCommandNames = {
   'required-fields': 'spec-required-fields',
   'question-register': 'spec-question-register',
   'feature-register': 'spec-feature-register',
+  'blueprint-coverage': 'spec-blueprint-coverage',
   'project-idea-coverage': 'spec-idea-coverage',
   'authorization': 'spec-authorization',
   'coverage': 'spec-coverage',
@@ -77,6 +78,11 @@ const Map<String, String> specChecksCommands = {
   'feature-register':
       'feature-register <sbp.tomspecs.yaml> — every functional requirement '
       'linked by exactly one feature',
+  'blueprint-coverage':
+      'blueprint-coverage <sbp.tomspecs.yaml> — the upper-level lists against '
+      'the lower levels: every requirement in one in-scope item, the access '
+      'handlers declared and used, operations and screen actions naming each '
+      'other',
   'project-idea-coverage':
       'project-idea-coverage <project_idea.md> <sbp.tomspecs.yaml> [--exclusions <yaml>] [--all] — '
       "the requirements' coverage of the Project Idea "
@@ -146,6 +152,7 @@ int runSpecChecks(List<String> arguments, {IOSink? out, IOSink? err}) {
       'required-fields' => _requiredFields(args, o, e),
       'question-register' => _questionRegister(args, specRoot, o, e),
       'feature-register' => _featureRegister(args, o, e),
+      'blueprint-coverage' => _blueprintCoverage(args, o, e),
       'project-idea-coverage' => _projectIdeaCoverage(args, specRoot, o, e),
       'authorization' => _authorization(args, specRoot, o, e),
       'coverage' => _coverage(args, specRoot, o, e),
@@ -985,6 +992,25 @@ int _featureRegister(List<String> args, IOSink o, IOSink e) {
     '${report.functionalRequirements} functional requirements, '
     '${report.prototypeFeatures} prototype features — '
     '${report.findings.length} finding(s)',
+  );
+  return report.findings.isEmpty ? 0 : 1;
+}
+
+int _blueprintCoverage(List<String> args, IOSink o, IOSink e) {
+  if (args.length != 1) throw _Usage();
+  final doc = SpecDocumentYaml.decode(
+    _read(args[0]),
+    buildSomMetaTree(somSpecModel, rootType: 'D00SolutionBlueprint'),
+  ).document;
+  final report = checkBlueprintCoverage(somSpecModel, doc);
+  for (final finding in report.findings) {
+    o.writeln('COVERAGE  $finding');
+  }
+  o.writeln(
+    'lists     ${report.requirements} requirements in '
+    '${report.inScopeItems} in-scope items, ${report.handlers} access '
+    'handlers, ${report.operations} operations, ${report.screenActions} '
+    'screen actions — ${report.findings.length} finding(s)',
   );
   return report.findings.isEmpty ? 0 : 1;
 }

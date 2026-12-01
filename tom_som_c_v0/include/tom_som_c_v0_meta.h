@@ -1081,6 +1081,7 @@ typedef struct { SomMetaRef ref; } som_nav_standard_software_requirements;
 typedef struct { SomMetaRef ref; } som_nav_standards_compliance_section;
 typedef struct { SomMetaRef ref; } som_nav_steering_committee;
 typedef struct { SomMetaRef ref; } som_nav_step_up_authentication_policy;
+typedef struct { SomMetaRef ref; } som_nav_step_up_operation_entry;
 typedef struct { SomMetaRef ref; } som_nav_storage_encryption_policy;
 typedef struct { SomMetaRef ref; } som_nav_storage_lifecycle_policy;
 typedef struct { SomMetaRef ref; } som_nav_strategic_alignment;
@@ -1745,6 +1746,7 @@ typedef struct { SomMetaRef ref; } som_id_staging_drivers;
 typedef struct { SomMetaRef ref; } som_id_stakeholder_entry;
 typedef struct { SomMetaRef ref; } som_id_stakeholder_register_entry;
 typedef struct { SomMetaRef ref; } som_id_stakeholders_and_interests;
+typedef struct { SomMetaRef ref; } som_id_step_up_operation_entry;
 typedef struct { SomMetaRef ref; } som_id_sub_function_entry;
 typedef struct { SomMetaRef ref; } som_id_sub_stage_entry;
 typedef struct { SomMetaRef ref; } som_id_success_criterion_entry;
@@ -6186,6 +6188,8 @@ som_nav_committee_charter steering_committee_nav_charter(som_nav_steering_commit
 SomListMetaRef steering_committee_nav_members(som_nav_steering_committee x);
 SomMetaRef step_up_authentication_policy_nav_content(som_nav_step_up_authentication_policy x);
 SomListMetaRef step_up_authentication_policy_nav_step_up_details(som_nav_step_up_authentication_policy x);
+SomListMetaRef step_up_authentication_policy_nav_step_up_operations(som_nav_step_up_authentication_policy x);
+SomMetaRef step_up_operation_entry_nav_content(som_nav_step_up_operation_entry x);
 SomMetaRef storage_encryption_policy_nav_content(som_nav_storage_encryption_policy x);
 SomMetaRef storage_encryption_policy_nav_storage_encryption_details(som_nav_storage_encryption_policy x);
 SomMetaRef storage_lifecycle_policy_nav_content(som_nav_storage_lifecycle_policy x);
@@ -8282,6 +8286,7 @@ SomListMetaRef d00_solution_blueprint_id_idtam_attr_lst(som_id_d00_solution_blue
 SomListMetaRef d00_solution_blueprint_id_mc_mfad_lst(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_atme_item_lst(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_suap_step_lst(som_id_d00_solution_blueprint x);
+SomListMetaRef d00_solution_blueprint_id_suope_oper_lst(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_lgfls_logi_lst(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_mfacrq_mfac_lst(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_azgr_grou_lst(som_id_d00_solution_blueprint x);
@@ -9466,6 +9471,7 @@ SomListMetaRef d08_security_access_specification_id_idtam_attr_lst(som_id_d08_se
 SomListMetaRef d08_security_access_specification_id_mc_mfad_lst(som_id_d08_security_access_specification x);
 SomListMetaRef d08_security_access_specification_id_atme_item_lst(som_id_d08_security_access_specification x);
 SomListMetaRef d08_security_access_specification_id_suap_step_lst(som_id_d08_security_access_specification x);
+SomListMetaRef d08_security_access_specification_id_suope_oper_lst(som_id_d08_security_access_specification x);
 SomListMetaRef d08_security_access_specification_id_lgfls_logi_lst(som_id_d08_security_access_specification x);
 SomListMetaRef d08_security_access_specification_id_mfacrq_mfac_lst(som_id_d08_security_access_specification x);
 SomListMetaRef d08_security_access_specification_id_azgr_grou_lst(som_id_d08_security_access_specification x);
@@ -10474,6 +10480,7 @@ SomListMetaRef d13_code_specs_projection_id_idtam_attr_lst(som_id_d13_code_specs
 SomListMetaRef d13_code_specs_projection_id_mc_mfad_lst(som_id_d13_code_specs_projection x);
 SomListMetaRef d13_code_specs_projection_id_atme_item_lst(som_id_d13_code_specs_projection x);
 SomListMetaRef d13_code_specs_projection_id_suap_step_lst(som_id_d13_code_specs_projection x);
+SomListMetaRef d13_code_specs_projection_id_suope_oper_lst(som_id_d13_code_specs_projection x);
 SomListMetaRef d13_code_specs_projection_id_lgfls_logi_lst(som_id_d13_code_specs_projection x);
 SomListMetaRef d13_code_specs_projection_id_mfacrq_mfac_lst(som_id_d13_code_specs_projection x);
 SomListMetaRef d13_code_specs_projection_id_azgr_grou_lst(som_id_d13_code_specs_projection x);

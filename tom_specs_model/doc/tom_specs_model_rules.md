@@ -1765,6 +1765,26 @@ annotations are written into the meta like `@CodeSpecKind`
   comma-separated; several into a text field write one line per row, the
   values joined by ` — `. A field carries at most one of `derivedFrom`,
   `countOf`, `productOf` and `rankOf`.
+  A stored reference list naming ids of its registry that no source row
+  gives is **unbacked** (`derivedValueUnbacked`, with the ids): deriving it
+  would drop them, so `deriveFields` leaves the value and proposes one source
+  row per id instead, of the type the `where` names and, with `key` and `by`,
+  carrying this element as its key (marked in a document under review); a
+  link unbacked at both ends is one row, proposed once. A reviewer who
+  rejects a row removes its id from the value.
+  A list derived with `map` is held **item by item**: an item a row gives
+  that the list lacks is `derivedItemMissing` (at the list, once per row), an
+  item no row gives is `derivedItemUnbacked` (at the item, unless it holds
+  none of the mapped values yet). `deriveFields` adds the one and proposes the
+  deletion of the other; an item that stays keeps everything beneath it — its
+  headline, its own subsections, the values the `map` does not set. The
+  step-up policy's operations (`SUAP > SUOPE-OPER-LST`) are such a list,
+  derived from the operations whose controls ask step-up (`SVOCT.stepUp`).
+  A list whose items group or select what the lower levels hold, with prose
+  no source gives, is not derived but checked: `tomspecs
+  :spec-blueprint-coverage` holds the in-scope items, the access handler
+  registry and the screen actions to the requirements, the handlers named and
+  the operations' caller screens.
 - **`InverseOf(fields, {where})`** — the reference field is one end of a link
   stored at both ends; `fields` names the other ends, one per registry of the
   field's `refersTo` that has a field pointing back. `InverseOf.symmetric()`

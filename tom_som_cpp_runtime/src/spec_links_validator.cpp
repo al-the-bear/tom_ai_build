@@ -794,6 +794,9 @@ void SpecLinkValidator::checkDerivations(const std::vector<Instance>& instances)
     const std::string& want = *expected[k];
     const std::string have =
         t.field.empty() ? contentValue(t.path) : formValue(t.path, t.field);
+    if (checkUnbacked(t.d, t.anchor, t.root, t.spec, t.path, t.field, have, want)) {
+      continue;
+    }
     const bool same = linkSameValue(have, want, t.spec);
     if (!same) fixes.push_back(SpecLinkFix::set(2, t.path, t.field, want));
     if (have.empty()) continue;  // not derived yet: derive-fields writes it
@@ -805,6 +808,105 @@ void SpecLinkValidator::checkDerivations(const std::vector<Instance>& instances)
                  want + "\", but holds \"" + have + "\"");
     }
   }
+}
+
+/* A stored reference list derived by `@DerivedFrom.rows` naming ids no source
+ * row gives: reported as derivedValueUnbacked, the value left as it is, and
+ * one source row proposed per id the registry knows — the derivation's
+ * `where` value as its type, the id in the `take` place that refers to the
+ * registry. Answers whether it was. */
+bool SpecLinkValidator::checkUnbacked(const SpecDerivation& d,
+                                      const std::string& anchor,
+                                      const std::string& root,
+                                      const FormFieldSpec* spec,
+                                      const std::string& path,
+                                      const std::string& field,
+                                      const std::string& have,
+                                      const std::string& want) {
+  if (d.kind != "rows" || spec == nullptr || !spec->multiple) return false;
+  if (spec->refersTo.empty()) return false;
+  // Ids the field's registry knows: prose or a dangling id is a plain
+  // mismatch, which deriving replaces.
+  const std::map<std::string, std::string> known = aliases(spec->refersTo).ids;
+  const std::vector<std::string> wantIds = specLinkIds(want);
+  const std::set<std::string> given(wantIds.begin(), wantIds.end());
+  std::vector<std::string> unbacked;
+  for (const std::string& id : specLinkIds(have)) {
+    auto hit = known.find(id);
+    if (hit != known.end() && hit->second == id && given.count(id) == 0) {
+      unbacked.push_back(id);
+    }
+  }
+  if (unbacked.empty()) return false;
+  const std::optional<SpecPlaceFilter> where =
+      d.where ? SpecPlaceFilter::tryParse(*d.where) : std::nullopt;
+  report(kSpecValidationCodeDerivedValueUnbacked, path,
+         (field.empty() ? std::string("the content")
+                        : "form field \"" + field + "\"") +
+             " is derived (rows of " + d.source +
+             (d.where ? " where " + *d.where : std::string()) + "), but names " +
+             join(unbacked, ", ") +
+             ", which no row gives: add a row for each, or remove the id from "
+             "the value");
+  // The list the rows are items of, when the source is one list.
+  const std::optional<SpecPlaceResolution> src = global(d.source, root, anchor);
+  if (!src || src->path.size() < 2 ||
+      src->path.compare(src->path.size() - 2, 2, "-*") != 0) {
+    return true;
+  }
+  const std::string list = src->path.substr(0, src->path.size() - 2);
+  if (list.find("-*") != std::string::npos) return true;
+  const std::string probe = list + "-0";
+  auto key = [&](const std::string& place) -> std::optional<std::string> {
+    const std::optional<SpecPlaceResolution> r = at(place, probe);
+    if (!r || !r->formField || r->path.rfind(probe + "/", 0) != 0) {
+      return std::nullopt;
+    }
+    return r->path.substr(probe.size() + 1) + "#" + r->field();
+  };
+  std::optional<std::string> idKey;
+  std::vector<std::string> registry;
+  for (const std::string& t : d.take) {
+    const std::optional<SpecPlaceResolution> r = at(t, probe);
+    if (!r || !r->formField || r->formField->refersTo.empty()) continue;
+    idKey = key(t);
+    registry = r->formField->refersTo;
+    break;
+  }
+  if (!idKey) return true;
+  std::optional<std::string> typeKey;
+  if (where && !where->field.empty()) {
+    typeKey = key(where->sectionId + "." + where->field);
+    if (!typeKey) return true;
+  }
+  // With `key` and `by`, the rows belong to this element by their key field:
+  // a proposed row carries this element's `by` value there, or it would back
+  // nothing.
+  const bool keyed = d.key.has_value() && d.by.has_value();
+  const std::optional<std::string> byKey =
+      keyed ? key(*d.key) : std::optional<std::string>();
+  const std::string byValue = byKey ? placeValue(*d.by, anchor) : std::string();
+  if (keyed && (!byKey || byValue.empty())) return true;
+  const std::map<std::string, std::string> rowIds = aliases(registry).ids;
+  for (const std::string& id : unbacked) {
+    auto hit = rowIds.find(id);
+    // not an id the row's field takes
+    if (hit == rowIds.end() || hit->second != id) continue;
+    SpecLinkFix fix = SpecLinkFix::addRow(1, list, {});
+    fix.putValue(*idKey, id);
+    if (typeKey) fix.putValue(*typeKey, where->values.front());
+    if (byKey) fix.putValue(*byKey, byValue);
+    // The row's signature: the list, then `key=value` in key order (fix.values
+    // is a sorted map).
+    std::string signature = list;
+    for (const auto& [k, val] : fix.values) {
+      signature += '\0';
+      signature += k + "=" + val;
+    }
+    if (!proposedRows_.insert(signature).second) continue;
+    fixes.push_back(std::move(fix));
+  }
+  return true;
 }
 
 std::optional<std::vector<std::string>> SpecLinkValidator::rows(
@@ -931,10 +1033,52 @@ void SpecLinkValidator::checkDerivedList(const Instance& i,
     fixes.push_back(std::move(fix));
   }
   if (elements.empty()) return;  // not derived yet
-  if (want != have) {
-    report(kSpecValidationCodeDerivedValueMismatch, listPath,
-           "the list is derived (rows of " + d.source + ") as [" + join(want, "; ") +
-               "], but holds [" + join(have, "; ") + "]");
+  // Item by item: each row's item, each item's row; an element stays with its
+  // own subsections whatever the derivation does to the others.
+  auto show = [&](const std::map<std::string, std::string>& t) {
+    std::vector<std::string> parts;
+    for (const auto& kv : d.map) {
+      auto it = t.find(kv.first);
+      parts.push_back(kv.first + " = \"" +
+                      (it == t.end() ? std::string() : it->second) + "\"");
+    }
+    return join(parts, ", ");
+  };
+  const std::string where = d.where ? " where " + *d.where : std::string();
+  std::vector<std::string> currentKeys;
+  for (const auto& t : current) currentKeys.push_back(key(t));
+  std::vector<bool> taken(elements.size(), false);
+  for (std::size_t r = 0; r < rs->size(); r++) {
+    const std::string k = key(wanted[r]);
+    std::size_t hit = elements.size();
+    for (std::size_t e = 0; e < elements.size(); e++) {
+      if (!taken[e] && currentKeys[e] == k) {
+        hit = e;
+        break;
+      }
+    }
+    if (hit < elements.size()) {
+      taken[hit] = true;
+      continue;
+    }
+    report(kSpecValidationCodeDerivedItemMissing, listPath,
+           "the list is derived (rows of " + d.source + where + "), and " +
+               (*rs)[r] + " gives an item [" + show(wanted[r]) +
+               "] it does not hold");
+  }
+  for (std::size_t e = 0; e < elements.size(); e++) {
+    if (taken[e]) continue;
+    // An item holding none of the mapped values is not derived yet (an item
+    // proposed under review reads empty until it is accepted).
+    bool allEmpty = true;
+    for (const auto& kv : current[e]) {
+      if (!kv.second.empty()) allEmpty = false;
+    }
+    if (allEmpty) continue;
+    report(kSpecValidationCodeDerivedItemUnbacked, elements[e],
+           "the list is derived (rows of " + d.source + where +
+               "), but no row gives this item [" + show(current[e]) +
+               "]: add the row it stands for, or remove the item");
   }
 }
 

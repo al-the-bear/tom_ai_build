@@ -159,6 +159,28 @@ export const SpecValidationCode = {
   /** A `@DerivedFrom.lookup` finds no row for its key, or more than one. */
   DERIVED_LOOKUP_MISS: 'derivedLookupMiss',
   /**
+   * A stored reference list derived by `@DerivedFrom.rows` names ids that
+   * none of its source rows give (uamsau3): the value holds what the rows
+   * lack, so deriving it would drop those ids. Reported instead of
+   * `derivedValueMismatch`, with the ids. `deriveFields` leaves the value and
+   * proposes one source row per id, typed by the derivation's `where`; a row
+   * whose direction is wrong is rejected and the id removed from the value.
+   */
+  DERIVED_VALUE_UNBACKED: 'derivedValueUnbacked',
+  /**
+   * A list derived by `@DerivedFrom.rows` with `map` (one item per source
+   * row) lacks the item a source row gives (uamsau3); reported at the list,
+   * once per row. `deriveFields` adds the item.
+   */
+  DERIVED_ITEM_MISSING: 'derivedItemMissing',
+  /**
+   * An item of a list derived by `@DerivedFrom.rows` with `map` that no
+   * source row gives (uamsau3); reported at the item, which keeps its own
+   * subsections. `deriveFields` proposes its deletion (marked): a reviewer
+   * who rejects it adds the row the item stands for.
+   */
+  DERIVED_ITEM_UNBACKED: 'derivedItemUnbacked',
+  /**
    * Two link rows beneath one element name the same id with the same type
    * (the values `@ExtractsLinks` sets); reported at the second.
    */

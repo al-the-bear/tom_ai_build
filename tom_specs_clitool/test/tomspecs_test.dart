@@ -32,6 +32,7 @@ const _tsb7 = [
   'spec-required-fields',
   'spec-question-register',
   'spec-feature-register',
+  'spec-blueprint-coverage',
   'spec-idea-coverage',
   'spec-authorization',
   'spec-coverage',

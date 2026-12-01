@@ -186,6 +186,36 @@
           {
             "class": "Requirement",
             "field": "content",
+            "formField": "dependsOn",
+            "derivedFrom": {
+              "kind": "rows",
+              "source": "DEPX",
+              "take": [
+                "DEPX.to"
+              ],
+              "key": "DEPX.from",
+              "by": "REQ.@sectionId",
+              "map": {}
+            }
+          },
+          {
+            "class": "Requirement",
+            "field": "content",
+            "formField": "dependents",
+            "derivedFrom": {
+              "kind": "rows",
+              "source": "DEPX",
+              "take": [
+                "DEPX.from"
+              ],
+              "key": "DEPX.to",
+              "by": "REQ.@sectionId",
+              "map": {}
+            }
+          },
+          {
+            "class": "Requirement",
+            "field": "content",
             "formField": "lastVersion",
             "derivedFrom": {
               "kind": "lookup",
@@ -261,7 +291,7 @@
             "holder": "BLU/acceptance/criteria"
           }
         ],
-        "classCount": 19
+        "classCount": 20
       }
     },
     {

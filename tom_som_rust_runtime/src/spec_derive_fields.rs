@@ -249,6 +249,26 @@ impl<'m> Deriver<'m> {
                 self.apply(doc, f, &mut v);
             }
         }
+        // A row step 1 added may need rows of its own — the other end of a
+        // symmetric row proposed for an unbacked derived id: the additions
+        // again until nothing moves. Removals are not repeated: a row whose
+        // values are proposed for deletion reads as empty and must stay for
+        // the review.
+        for _ in 0..4 {
+            let before = self.changes.len();
+            let snap = doc.clone();
+            let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
+            v.run();
+            let fixes = v.fixes.clone();
+            for f in &fixes {
+                if f.step == 1 && f.kind != SPEC_LINK_FIX_REMOVE_ROW {
+                    self.apply(doc, f, &mut v);
+                }
+            }
+            if self.changes.len() == before {
+                break;
+            }
+        }
 
         // Step 2: derived values and lists, then (reading them) the repeats
         // and the copies; again until nothing moves, which DERIVE-ACYCLIC

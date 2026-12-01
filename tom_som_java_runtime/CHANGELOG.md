@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Unbacked derived ids and per-item derived-list findings** (uamsau3), as
+  in the Dart runtime: a reference list derived by `@DerivedFrom.rows` whose
+  stored value names registry ids no source row gives is reported as
+  `derivedValueUnbacked` (not `derivedValueMismatch`); its value is left as
+  it is and `deriveFields` proposes one step-1 row per id (the id in the
+  first `take` place that refers to a registry, the `where` filter's field
+  set to its first value). A list derived with `map` is checked item by item:
+  `derivedItemMissing` at the list once per row whose item it lacks,
+  `derivedItemUnbacked` at each item no row gives, in place of the one
+  whole-list `derivedValueMismatch`. `deriveFields` repeats step 1's
+  additions (up to four more rounds, removals not repeated) until nothing
+  changes, so the other end of a proposed symmetric row is added in the same
+  run.
+
 - **Extracted links resolve a requirement number** (the start of its
   headline, `FR-74`) to its id; a number shaped like the registry's numbers
   that no entry carries is a `danglingReference`.

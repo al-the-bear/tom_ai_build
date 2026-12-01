@@ -916,6 +916,22 @@ std::optional<std::string> Status::parse(const std::string& token) {
   return std::nullopt;
 }
 
+std::optional<std::string> StepUpRequirement::parse(const std::string& token) {
+  if (token == none) {
+    return token;
+  }
+  if (token == always) {
+    return token;
+  }
+  if (token == conditional) {
+    return token;
+  }
+  if (token == tenantListed) {
+    return token;
+  }
+  return std::nullopt;
+}
+
 std::optional<std::string> TranslationReviewStatus::parse(const std::string& token) {
   if (token == draft) {
     return token;
@@ -17952,6 +17968,15 @@ StepUpAuthenticationPolicyContentForm StepUpAuthenticationPolicy::content() cons
 }
 som::SomList StepUpAuthenticationPolicy::stepUpDetails() const {
   return som::SomList(doc(), som::joinPath(path(), "SUAP-STEP-LST"), "SUAP-STEP-xxx");
+}
+som::SomList StepUpAuthenticationPolicy::stepUpOperations() const {
+  return som::SomList(doc(), som::joinPath(path(), "SUOPE-OPER-LST"), "SUOPE-OPER-xxx");
+}
+
+StepUpOperationEntry::StepUpOperationEntry(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+StepUpOperationEntryContentForm StepUpOperationEntry::content() const {
+  return StepUpOperationEntryContentForm(doc(), som::joinPath(path(), "content"));
 }
 
 StorageEncryptionPolicy::StorageEncryptionPolicy(som::SpecDocument& doc, std::string path)
@@ -94658,6 +94683,12 @@ std::string ScreenActionEntryContentForm::description() const {
 void ScreenActionEntryContentForm::setDescription(const std::string& value) {
   doc().setFormField(path(), "description", value);
 }
+std::string ScreenActionEntryContentForm::operations() const {
+  return doc().formField(path(), "operations");
+}
+void ScreenActionEntryContentForm::setOperations(const std::string& value) {
+  doc().setFormField(path(), "operations", value);
+}
 
 ScreenActionEntryVisualForm::ScreenActionEntryVisualForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
@@ -98115,6 +98146,24 @@ std::string ServerOperationEntryControlsForm::callers() const {
 }
 void ServerOperationEntryControlsForm::setCallers(const std::string& value) {
   doc().setFormField(path(), "callers", value);
+}
+std::string ServerOperationEntryControlsForm::callerScreens() const {
+  return doc().formField(path(), "callerScreens");
+}
+void ServerOperationEntryControlsForm::setCallerScreens(const std::string& value) {
+  doc().setFormField(path(), "callerScreens", value);
+}
+std::string ServerOperationEntryControlsForm::stepUp() const {
+  return doc().formField(path(), "stepUp");
+}
+void ServerOperationEntryControlsForm::setStepUp(const std::string& value) {
+  doc().setFormField(path(), "stepUp", value);
+}
+std::string ServerOperationEntryControlsForm::stepUpCondition() const {
+  return doc().formField(path(), "stepUpCondition");
+}
+void ServerOperationEntryControlsForm::setStepUpCondition(const std::string& value) {
+  doc().setFormField(path(), "stepUpCondition", value);
 }
 
 ServerOperationMemberEntryContentForm::ServerOperationMemberEntryContentForm(som::SpecDocument& doc, std::string path)
@@ -104305,6 +104354,33 @@ std::string StepUpAuthenticationPolicyContentForm::continuousAuthEnabled() const
 }
 void StepUpAuthenticationPolicyContentForm::setContinuousAuthEnabled(const std::string& value) {
   doc().setFormField(path(), "continuousAuthEnabled", value);
+}
+
+StepUpOperationEntryContentForm::StepUpOperationEntryContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string StepUpOperationEntryContentForm::content() const {
+  return doc().content(path());
+}
+void StepUpOperationEntryContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string StepUpOperationEntryContentForm::operation() const {
+  return doc().formField(path(), "operation");
+}
+void StepUpOperationEntryContentForm::setOperation(const std::string& value) {
+  doc().setFormField(path(), "operation", value);
+}
+std::string StepUpOperationEntryContentForm::stepUp() const {
+  return doc().formField(path(), "stepUp");
+}
+void StepUpOperationEntryContentForm::setStepUp(const std::string& value) {
+  doc().setFormField(path(), "stepUp", value);
+}
+std::string StepUpOperationEntryContentForm::condition() const {
+  return doc().formField(path(), "condition");
+}
+void StepUpOperationEntryContentForm::setCondition(const std::string& value) {
+  doc().setFormField(path(), "condition", value);
 }
 
 StorageEncryptionPolicyContentForm::StorageEncryptionPolicyContentForm(som::SpecDocument& doc, std::string path)

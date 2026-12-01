@@ -6,7 +6,9 @@
 /// - the answer import from the rendition into the YAML ([AnswerImporter]);
 /// - the Solution Blueprint's gate checks: required fields
 ///   ([checkRequiredFields]), the question register ([checkQuestionRegister]),
-///   the feature register ([checkFeatureRegister]), the Project Idea's
+///   the feature register ([checkFeatureRegister]), the upper-level lists
+///   against the lower levels they sum up ([checkBlueprintCoverage]), the
+///   Project Idea's
 ///   coverage ([measureProjectIdeaCoverage]), the authorization cross-check
 ///   ([crossCheckAuthorization]) and the model coverage ([measureCoverage]);
 /// - accepting a document's change marks in place ([acceptMarksInPlace]);
@@ -31,6 +33,11 @@ export 'src/spec_checks/authorization_cross_check.dart'
         Step,
         UseCase,
         crossCheckAuthorization;
+export 'src/spec_checks/blueprint_coverage_check.dart'
+    show
+        BlueprintCoverageFinding,
+        BlueprintCoverageReport,
+        checkBlueprintCoverage;
 export 'src/spec_checks/coverage_measurement.dart'
     show CoverageReport, UnfilledSection, measureCoverage;
 export 'src/spec_checks/feature_register_check.dart'

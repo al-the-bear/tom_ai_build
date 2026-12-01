@@ -219,6 +219,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per service-account lifecycle entry.
+  suope-oper-lst:
+    prefix: SUOPE_OPER_LST
+    subsection-types:
+      suope-oper:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Derived from the operations whose controls ask step-up; edit the operation's Step-Up fields, not this list."
   ultre-item-lst:
     prefix: ULTRE_ITEM_LST
     subsection-types:
@@ -518,6 +526,12 @@ section-types:
       error-message: IDs of this section must match SACLC-SERV-xxx
     format: saclc-serv-form
     description: Add one entry per service-account lifecycle entry.
+  suope-oper:
+    prefix: SUOPE_OPER_
+    pattern-check-id:
+      pattern: ^SUOPE-OPER-.+$
+      error-message: IDs of this section must match SUOPE-OPER-xxx
+    description: "Derived from the operations whose controls ask step-up; edit the operation's Step-Up fields, not this list."
   ultre-item:
     prefix: ULTRE_ITEM_
     subsection-types:
@@ -1419,6 +1433,8 @@ section-types:
     prefix: SUAP
     subsection-types:
       suap-step-lst:
+        max-count: 1
+      suope-oper-lst:
         max-count: 1
     format: suap-form
     description: Step-Up and Adaptive Authentication.

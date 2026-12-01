@@ -1901,6 +1901,12 @@ form-types:
         description: The rate-limit class that throttles it
       - fieldname: callers
         description: "Who calls it — client applications, services, roles"
+      - fieldname: callerScreens
+        description: "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers."
+      - fieldname: stepUp
+        description: "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)"
+      - fieldname: stepUpCondition
+        description: "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)"
   scmst-base-form:
     fields:
       - fieldname: createdEntities

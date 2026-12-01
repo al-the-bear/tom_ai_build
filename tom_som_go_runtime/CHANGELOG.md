@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **Unbacked derived ids and per-item derived-list findings** (uamsau3, as
+  in the Dart runtime): a reference list derived by `@DerivedFrom.rows` whose
+  stored value names registry ids no source row gives is reported as the new
+  `SpecValidationCodeDerivedValueUnbacked` (not `derivedValueMismatch`); the
+  value is left as it is and `DeriveFields` proposes one step-1 source row per
+  id (the id in the first `take` place that refers to the registry, the
+  `where` filter's field set to its first value). A list derived with `map`
+  is checked item by item: `SpecValidationCodeDerivedItemMissing` at the list
+  once per row whose item it lacks, `SpecValidationCodeDerivedItemUnbacked`
+  at each item no row gives, in place of the one whole-list
+  `derivedValueMismatch`; the three are in `SpecValidationAllCodes` after
+  `derivedLookupMiss`. `DeriveFields` repeats step 1's additions (not its
+  removals) up to four more rounds until nothing changes, so the other end of
+  a proposed symmetric row is added in the same run.
+
 - **Extracted links resolve a requirement number**: an `@ExtractsLinks`
   text naming `FR-74` names the entry whose headline starts with it, as its
   id does; a number shaped like the registry's numbers that no entry carries

@@ -874,9 +874,12 @@ static void test_link_validation(Checker *c) {
     som_strlist_free(&codes);
     spec_document_free(&d);
   }
-  static const char *const all[11] = {
+  static const char *const all[14] = {
       SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH,
       SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS,
+      SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED,
+      SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING,
+      SPEC_VALIDATION_CODE_DERIVED_ITEM_UNBACKED,
       SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW,
       SPEC_VALIDATION_CODE_INVERSE_MISSING,
       SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING,
@@ -887,7 +890,7 @@ static void test_link_validation(Checker *c) {
       SPEC_VALIDATION_CODE_SAME_AS_MISMATCH,
       SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
   };
-  for (size_t k = 0; k < 11; k++) {
+  for (size_t k = 0; k < 14; k++) {
     snprintf(tag, sizeof(tag), "links.validate.provoked[%s]", all[k]);
     check(c, tag, som_strlist_contains(&provoked, all[k]), "");
   }

@@ -7063,6 +7063,10 @@ document:
                   content: Exercise form preamble.
                 SUAP-STEP-LST stepUpDetails:
                   SUAP-STEP-1: Exercise item.
+                SUOPE-OPER-LST stepUpOperations:
+                  SUOPE-OPER-1:
+                    content:
+                      content: Exercise form preamble.
               LGFLS-LOGI-LST loginFlowSteps:
                 LGFLS-LOGI-1:
                   content:

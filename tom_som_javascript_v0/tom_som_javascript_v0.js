@@ -1811,6 +1811,33 @@ function _parseStatus(token) {
   return null;
 }
 
+// Generated enum for `StepUpRequirement` values.
+const StepUpRequirement = Object.freeze({
+  // The operation runs at the session's current assurance level.
+  "none": "none",
+  // Every call asks step-up.
+  "always": "always",
+  // Only some calls ask step-up: the condition says which (a field changed,
+  // a value granted, a secret issued).
+  "conditional": "conditional",
+  // Step-up is asked where the tenant lists the operation as one that needs
+  // it.
+  "tenantListed": "tenantListed",
+});
+
+// Parses a stored token into a StepUpRequirement value, or null.
+function _parseStepUpRequirement(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(StepUpRequirement)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
 // Generated enum for `TranslationReviewStatus` values.
 const TranslationReviewStatus = Object.freeze({
   // Written, not yet reviewed.
@@ -40560,6 +40587,28 @@ class StepUpAuthenticationPolicy extends SomNode {
   // Step-Up Authentication Details (text).
   get stepUpDetails() {
     return new SomList(this.doc, this.path + "/SUAP-STEP-LST", (d, p) => new SomScalar(d, p), "SUAP-STEP-xxx");
+  }
+
+  // The operations that ask step-up — derived, one entry per operation whose
+  // controls ask it (`SVOCT.stepUp`), so the policy cannot lag behind the
+  // operations. An entry keeps what is written beneath it.
+  get stepUpOperations() {
+    return new SomList(this.doc, this.path + "/SUOPE-OPER-LST", (d, p) => new StepUpOperationEntry(d, p), "SUOPE-OPER-xxx");
+  }
+}
+
+// An operation that asks step-up (form), derived from the operation's
+// controls (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).
+class StepUpOperationEntry extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new StepUpOperationEntryContentForm(this.doc, this.path + "/content");
   }
 }
 
@@ -159477,6 +159526,14 @@ class ScreenActionEntryContentForm extends SomNode {
   set description(value) {
     this.doc.setFormField(this.path, "description", value);
   }
+
+  get operations() {
+    return this.doc.formField(this.path, "operations") || '';
+  }
+
+  set operations(value) {
+    this.doc.setFormField(this.path, "operations", value);
+  }
 }
 
 // Generated section facade for the `visual` @Form section: its own content text followed by one typed member per form field.
@@ -164816,6 +164873,30 @@ class ServerOperationEntryControlsForm extends SomNode {
 
   set callers(value) {
     this.doc.setFormField(this.path, "callers", value);
+  }
+
+  get callerScreens() {
+    return this.doc.formField(this.path, "callerScreens") || '';
+  }
+
+  set callerScreens(value) {
+    this.doc.setFormField(this.path, "callerScreens", value);
+  }
+
+  get stepUp() {
+    return this.doc.formField(this.path, "stepUp") || '';
+  }
+
+  set stepUp(value) {
+    this.doc.setFormField(this.path, "stepUp", value);
+  }
+
+  get stepUpCondition() {
+    return this.doc.formField(this.path, "stepUpCondition") || '';
+  }
+
+  set stepUpCondition(value) {
+    this.doc.setFormField(this.path, "stepUpCondition", value);
   }
 }
 
@@ -174188,6 +174269,49 @@ class StepUpAuthenticationPolicyContentForm extends SomNode {
 
   set continuousAuthEnabled(value) {
     this.doc.setFormField(this.path, "continuousAuthEnabled", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class StepUpOperationEntryContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get operation() {
+    return this.doc.formField(this.path, "operation") || '';
+  }
+
+  set operation(value) {
+    this.doc.setFormField(this.path, "operation", value);
+  }
+
+  get stepUp() {
+    return this.doc.formField(this.path, "stepUp") || '';
+  }
+
+  set stepUp(value) {
+    this.doc.setFormField(this.path, "stepUp", value);
+  }
+
+  get condition() {
+    return this.doc.formField(this.path, "condition") || '';
+  }
+
+  set condition(value) {
+    this.doc.setFormField(this.path, "condition", value);
   }
 }
 
@@ -198925,6 +199049,7 @@ module.exports = {
   ServerCallRole,
   SpecDocumentType,
   Status,
+  StepUpRequirement,
   TranslationReviewStatus,
   UserAttributePlacement,
   AcceptanceCriteriaList,
@@ -199996,6 +200121,7 @@ module.exports = {
   StandardsComplianceSection,
   SteeringCommittee,
   StepUpAuthenticationPolicy,
+  StepUpOperationEntry,
   StorageEncryptionPolicy,
   StorageLifecyclePolicy,
   StrategicAlignment,
@@ -202599,6 +202725,7 @@ module.exports = {
   StakeholdersAndGovernanceSummaryForm,
   StakeholdersAndInterestsContentForm,
   StepUpAuthenticationPolicyContentForm,
+  StepUpOperationEntryContentForm,
   StorageEncryptionPolicyContentForm,
   StorageLifecyclePolicyContentForm,
   StrategicAlignmentAlignmentDetailsForm,

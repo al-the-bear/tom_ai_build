@@ -147,6 +147,12 @@ class _LinkValidator {
 
   /// What `deriveFields` would write for each finding, collected beside it.
   final List<_Fix> fixes = [];
+
+  /// The rows `_checkUnbacked` proposed in this check (the list and its
+  /// sorted values): a link unbacked at both ends — a feature's
+  /// `dependsOnFeatures` and the other feature's `blocksFeatures` — is one
+  /// row, proposed once.
+  final Set<String> _proposedRows = {};
   final List<SpecValidationError> errors = [];
   final Set<String> _reported = {};
   final Set<String> _pending = {};
@@ -429,6 +435,18 @@ class _LinkValidator {
       final have = t.field == null
           ? _contentValue(t.path)
           : _formValue(t.path, t.field!);
+      if (_checkUnbacked(
+        t.d,
+        t.anchor,
+        t.root,
+        t.spec,
+        t.path,
+        t.field,
+        have,
+        want,
+      )) {
+        continue;
+      }
       if (!_sameValue(have, want, t.spec)) {
         fixes.add(_Fix.set(2, t.path, t.field, want));
       }
@@ -443,6 +461,96 @@ class _LinkValidator {
         );
       }
     }
+  }
+
+  /// A stored reference list derived by `@DerivedFrom.rows` naming ids no
+  /// source row gives: reported as [SpecValidationCode.derivedValueUnbacked],
+  /// the value left as it is, and one source row proposed per id the
+  /// registry knows — the derivation's `where` value as its type, the id in
+  /// the `take` place that refers to the registry. Answers whether it was.
+  bool _checkUnbacked(
+    SpecDerivation d,
+    String anchor,
+    String root,
+    FormFieldSpec? spec,
+    String path,
+    String? field,
+    String have,
+    String want,
+  ) {
+    if (d.kind != 'rows' || spec == null || !spec.multiple) return false;
+    if (spec.refersTo.isEmpty) return false;
+    // Ids the field's registry knows: prose or a dangling id is a plain
+    // mismatch, which deriving replaces.
+    final known = _aliases(spec.refersTo).ids;
+    final given = _ids(want).toSet();
+    final unbacked = [
+      for (final id in _ids(have))
+        if (known[id] == id && !given.contains(id)) id,
+    ];
+    if (unbacked.isEmpty) return false;
+    final where = d.where == null ? null : SpecPlaceFilter.tryParse(d.where!);
+    report(
+      SpecValidationCode.derivedValueUnbacked,
+      path,
+      '${field == null ? 'the content' : 'form field "$field"'} is derived '
+      '(rows of ${d.source}${d.where == null ? '' : ' where ${d.where}'}), '
+      'but names ${unbacked.join(', ')}, which no row gives: add a row for '
+      'each, or remove the id from the value',
+    );
+    // The list the rows are items of, when the source is one list.
+    final src = _global(d.source, root, anchor);
+    if (src == null || !src.path.endsWith('-*')) return true;
+    final list = src.path.substring(0, src.path.length - 2);
+    if (list.contains('-*')) return true;
+    final probe = '$list-0';
+    String? key(String place) {
+      final r = _at(place, probe);
+      if (r == null || r.field == null || !r.path.startsWith('$probe/')) {
+        return null;
+      }
+      return '${r.path.substring(probe.length + 1)}#${r.field}';
+    }
+
+    String? idKey;
+    List<String> registry = const [];
+    for (final t in d.take) {
+      final r = _at(t, probe);
+      final refersTo = r?.formField?.refersTo ?? const <String>[];
+      if (refersTo.isEmpty) continue;
+      idKey = key(t);
+      registry = refersTo;
+      break;
+    }
+    if (idKey == null) return true;
+    final typeKey = where?.field == null
+        ? null
+        : key('${where!.sectionId}.${where.field}');
+    if (where?.field != null && typeKey == null) return true;
+    // With `key` and `by`, the rows belong to this element by their key
+    // field: a proposed row carries this element's `by` value there, or it
+    // would back nothing.
+    final byKey = d.key != null && d.by != null ? key(d.key!) : null;
+    final byValue = byKey == null ? null : _placeValue(d.by!, anchor);
+    if (d.key != null && d.by != null && (byKey == null || byValue!.isEmpty)) {
+      return true;
+    }
+    final rowIds = _aliases(registry).ids;
+    for (final id in unbacked) {
+      if (rowIds[id] != id) continue; // not an id the row's field takes
+      final values = {
+        idKey: id,
+        if (typeKey != null) typeKey: where!.values.first,
+        if (byKey != null) byKey: byValue!,
+      };
+      final signature = [
+        list,
+        for (final k in values.keys.toList()..sort()) '$k=${values[k]}',
+      ].join('\u0000');
+      if (!_proposedRows.add(signature)) continue;
+      fixes.add(_Fix.addRow(1, list, values));
+    }
+    return true;
   }
 
   static bool _sameValue(String a, String b, FormFieldSpec? spec) {
@@ -556,21 +664,38 @@ class _LinkValidator {
       fixes.add(_Fix.list(listPath, wanted));
     }
     if (elements.isEmpty) return; // not derived yet
-    String tuple(Iterable<String> values) => values.join(' | ');
-    final want = [
-      for (final row in rows)
-        tuple([for (final e in d.map.entries) _placeValue(e.value, row)]),
-    ]..sort();
-    final have = [
-      for (final el in elements)
-        tuple([for (final e in d.map.entries) _placeValue(e.key, el)]),
-    ]..sort();
-    if (want.join('\n') != have.join('\n')) {
+    // Item by item: each row's item, each item's row; an element stays with
+    // its own subsections whatever the derivation does to the others.
+    String show(Map<String, String> t) =>
+        [for (final e in t.entries) '${e.key} = "${e.value}"'].join(', ');
+    final unmatched = [for (final el in elements) el];
+    final currentKeys = [for (final t in current) key(t)];
+    for (var r = 0; r < rows.length; r++) {
+      final at = currentKeys.indexOf(key(wanted[r]));
+      if (at >= 0) {
+        currentKeys[at] = '\u0000'; // taken
+        unmatched.remove(elements[at]);
+        continue;
+      }
       report(
-        SpecValidationCode.derivedValueMismatch,
+        SpecValidationCode.derivedItemMissing,
         listPath,
-        'the list is derived (rows of ${d.source}) as [${want.join('; ')}], '
-        'but holds [${have.join('; ')}]',
+        'the list is derived (rows of ${d.source}'
+        '${d.where == null ? '' : ' where ${d.where}'}), and ${rows[r]} gives '
+        'an item [${show(wanted[r])}] it does not hold',
+      );
+    }
+    for (final el in unmatched) {
+      // An item holding none of the mapped values is not derived yet (an
+      // item proposed under review reads empty until it is accepted).
+      if (d.map.keys.every((k) => _placeValue(k, el).isEmpty)) continue;
+      report(
+        SpecValidationCode.derivedItemUnbacked,
+        el,
+        'the list is derived (rows of ${d.source}'
+        '${d.where == null ? '' : ' where ${d.where}'}), but no row gives '
+        'this item [${show({for (final e in d.map.entries) e.key: _placeValue(e.key, el)})}]: '
+        'add the row it stands for, or remove the item',
       );
     }
   }

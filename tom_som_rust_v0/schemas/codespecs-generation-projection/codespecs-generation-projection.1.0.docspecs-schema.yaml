@@ -1091,6 +1091,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per shared library.
+  suope-oper-lst:
+    prefix: SUOPE_OPER_LST
+    subsection-types:
+      suope-oper:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Derived from the operations whose controls ask step-up; edit the operation's Step-Up fields, not this list."
   svcst-step-lst:
     prefix: SVCST_STEP_LST
     subsection-types:
@@ -3217,6 +3225,12 @@ section-types:
       pattern: ^SHLCP-SHAR-.+$
       error-message: IDs of this section must match SHLCP-SHAR-xxx
     description: Add one entry per shared library.
+  suope-oper:
+    prefix: SUOPE_OPER_
+    pattern-check-id:
+      pattern: ^SUOPE-OPER-.+$
+      error-message: IDs of this section must match SUOPE-OPER-xxx
+    description: "Derived from the operations whose controls ask step-up; edit the operation's Step-Up fields, not this list."
   svcst-step:
     prefix: SVCST_STEP_
     pattern-check-id:
@@ -11945,6 +11959,8 @@ section-types:
     prefix: SUAP
     subsection-types:
       suap-step-lst:
+        max-count: 1
+      suope-oper-lst:
         max-count: 1
     format: suap-form
     description: Step-Up and Adaptive Authentication.
@@ -23458,6 +23474,12 @@ form-types:
         description: The rate-limit class that throttles it
       - fieldname: callers
         description: "Who calls it — client applications, services, roles"
+      - fieldname: callerScreens
+        description: "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers."
+      - fieldname: stepUp
+        description: "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)"
+      - fieldname: stepUpCondition
+        description: "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)"
   acovna-form:
     fields:
       - fieldname: totalActorCount

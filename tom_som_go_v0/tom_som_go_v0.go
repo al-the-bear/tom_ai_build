@@ -1937,6 +1937,36 @@ func parseStatus(token string) Status {
 	return ""
 }
 
+// StepUpRequirement is the generated named type for `StepUpRequirement` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type StepUpRequirement string
+
+const (
+	// The operation runs at the session's current assurance level.
+	StepUpRequirementNone StepUpRequirement = "none"
+	// Every call asks step-up.
+	StepUpRequirementAlways StepUpRequirement = "always"
+	// Only some calls ask step-up: the condition says which (a field changed,
+	// a value granted, a secret issued).
+	StepUpRequirementConditional StepUpRequirement = "conditional"
+	// Step-up is asked where the tenant lists the operation as one that needs
+	// it.
+	StepUpRequirementTenantListed StepUpRequirement = "tenantListed"
+)
+
+// parseStepUpRequirement returns the StepUpRequirement whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseStepUpRequirement(token string) StepUpRequirement {
+	switch StepUpRequirement(token) {
+	case StepUpRequirementNone, StepUpRequirementAlways, StepUpRequirementConditional, StepUpRequirementTenantListed:
+		return StepUpRequirement(token)
+	}
+	return ""
+}
+
 // TranslationReviewStatus is the generated named type for `TranslationReviewStatus` values. Its underlying type is
 // `string` and its value IS the stored token, byte-identical across every
 // language port, so documents stay cross-compatible while an accessor can still
@@ -45278,6 +45308,33 @@ func (x *StepUpAuthenticationPolicy) StepUpDetails() *som.SomList[*som.SomScalar
 	return som.NewSomList(x.Doc(), x.Path()+"/SUAP-STEP-LST", func(d *som.SpecDocument, p string) *som.SomScalar {
 		return som.NewSomScalar(d, p)
 	}, "SUAP-STEP-xxx")
+}
+
+// The operations that ask step-up — derived, one entry per operation whose
+// controls ask it (`SVOCT.stepUp`), so the policy cannot lag behind the
+// operations. An entry keeps what is written beneath it.
+func (x *StepUpAuthenticationPolicy) StepUpOperations() *som.SomList[*StepUpOperationEntry] {
+	return som.NewSomList(x.Doc(), x.Path()+"/SUOPE-OPER-LST", func(d *som.SpecDocument, p string) *StepUpOperationEntry {
+		return NewStepUpOperationEntry(d, p)
+	}, "SUOPE-OPER-xxx")
+}
+
+// An operation that asks step-up (form), derived from the operation's
+// controls (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).
+type StepUpOperationEntry struct {
+	som.SomNode
+}
+
+// NewStepUpOperationEntry binds a StepUpOperationEntry facade to a document and a path.
+func NewStepUpOperationEntry(doc *som.SpecDocument, path string) *StepUpOperationEntry {
+	return &StepUpOperationEntry{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *StepUpOperationEntry) Content() *StepUpOperationEntryContentForm {
+	return NewStepUpOperationEntryContentForm(x.Doc(), x.Path()+"/content")
 }
 
 // Storage encryption policy — how files and storage volumes are encrypted
@@ -188338,6 +188395,14 @@ func (x *ScreenActionEntryContentForm) SetDescription(value string) {
 	x.Doc().SetFormField(x.Path(), "description", value)
 }
 
+func (x *ScreenActionEntryContentForm) Operations() string {
+	return x.Doc().FormFieldOr(x.Path(), "operations")
+}
+
+func (x *ScreenActionEntryContentForm) SetOperations(value string) {
+	x.Doc().SetFormField(x.Path(), "operations", value)
+}
+
 // ScreenActionEntryVisualForm is the generated section facade for the `visual` @Form section: its own
 // content text followed by one typed member per form field.
 type ScreenActionEntryVisualForm struct {
@@ -194615,6 +194680,30 @@ func (x *ServerOperationEntryControlsForm) Callers() string {
 
 func (x *ServerOperationEntryControlsForm) SetCallers(value string) {
 	x.Doc().SetFormField(x.Path(), "callers", value)
+}
+
+func (x *ServerOperationEntryControlsForm) CallerScreens() string {
+	return x.Doc().FormFieldOr(x.Path(), "callerScreens")
+}
+
+func (x *ServerOperationEntryControlsForm) SetCallerScreens(value string) {
+	x.Doc().SetFormField(x.Path(), "callerScreens", value)
+}
+
+func (x *ServerOperationEntryControlsForm) StepUp() StepUpRequirement {
+	return parseStepUpRequirement(x.Doc().FormFieldOr(x.Path(), "stepUp"))
+}
+
+func (x *ServerOperationEntryControlsForm) SetStepUp(value StepUpRequirement) {
+	x.Doc().SetFormField(x.Path(), "stepUp", string(value))
+}
+
+func (x *ServerOperationEntryControlsForm) StepUpCondition() string {
+	return x.Doc().FormFieldOr(x.Path(), "stepUpCondition")
+}
+
+func (x *ServerOperationEntryControlsForm) SetStepUpCondition(value string) {
+	x.Doc().SetFormField(x.Path(), "stepUpCondition", value)
 }
 
 // ServerOperationMemberEntryContentForm is the generated section facade for the `content` @Form section: its own
@@ -205443,6 +205532,56 @@ func (x *StepUpAuthenticationPolicyContentForm) ContinuousAuthEnabled() string {
 
 func (x *StepUpAuthenticationPolicyContentForm) SetContinuousAuthEnabled(value string) {
 	x.Doc().SetFormField(x.Path(), "continuousAuthEnabled", value)
+}
+
+// StepUpOperationEntryContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type StepUpOperationEntryContentForm struct {
+	som.SomNode
+}
+
+// NewStepUpOperationEntryContentForm binds a StepUpOperationEntryContentForm facade to a document and a path.
+func NewStepUpOperationEntryContentForm(doc *som.SpecDocument, path string) *StepUpOperationEntryContentForm {
+	return &StepUpOperationEntryContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *StepUpOperationEntryContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *StepUpOperationEntryContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *StepUpOperationEntryContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *StepUpOperationEntryContentForm) Operation() string {
+	return x.Doc().FormFieldOr(x.Path(), "operation")
+}
+
+func (x *StepUpOperationEntryContentForm) SetOperation(value string) {
+	x.Doc().SetFormField(x.Path(), "operation", value)
+}
+
+func (x *StepUpOperationEntryContentForm) StepUp() StepUpRequirement {
+	return parseStepUpRequirement(x.Doc().FormFieldOr(x.Path(), "stepUp"))
+}
+
+func (x *StepUpOperationEntryContentForm) SetStepUp(value StepUpRequirement) {
+	x.Doc().SetFormField(x.Path(), "stepUp", string(value))
+}
+
+func (x *StepUpOperationEntryContentForm) Condition() string {
+	return x.Doc().FormFieldOr(x.Path(), "condition")
+}
+
+func (x *StepUpOperationEntryContentForm) SetCondition(value string) {
+	x.Doc().SetFormField(x.Path(), "condition", value)
 }
 
 // StorageEncryptionPolicyContentForm is the generated section facade for the `content` @Form section: its own

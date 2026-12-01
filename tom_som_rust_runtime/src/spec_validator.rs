@@ -105,6 +105,23 @@ pub const SPEC_VALIDATION_CODE_UNIT_EMITTER_UNKNOWN: &str = "unitEmitterUnknown"
 
 /// A `@DerivedFrom.lookup` finds no row for its key, or more than one.
 pub const SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS: &str = "derivedLookupMiss";
+/// A stored reference list derived by `@DerivedFrom.rows` names ids that none
+/// of its source rows give (uamsau3): the value holds what the rows lack, so
+/// deriving it would drop those ids. Reported instead of
+/// [`SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH`], with the ids.
+/// `derive_fields` leaves the value and proposes one source row per id, typed
+/// by the derivation's `where`; a row whose direction is wrong is rejected and
+/// the id removed from the value.
+pub const SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED: &str = "derivedValueUnbacked";
+/// A list derived by `@DerivedFrom.rows` with `map` (one item per source row)
+/// lacks the item a source row gives (uamsau3); reported at the list, once per
+/// row. `derive_fields` adds the item.
+pub const SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING: &str = "derivedItemMissing";
+/// An item of a list derived by `@DerivedFrom.rows` with `map` that no source
+/// row gives (uamsau3); reported at the item, which keeps its own subsections.
+/// `derive_fields` proposes its deletion (marked): a reviewer who rejects it
+/// adds the row the item stands for.
+pub const SPEC_VALIDATION_CODE_DERIVED_ITEM_UNBACKED: &str = "derivedItemUnbacked";
 /// Two link rows beneath one element name the same id with the same type (the
 /// values `@ExtractsLinks` sets); reported at the second.
 pub const SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW: &str = "duplicateLinkRow";
@@ -140,7 +157,7 @@ pub const SPEC_VALIDATION_CODE_UNMARKABLE: &str = "unmarkable";
 /// is for the §14 rules. A tool switches over it exhaustively instead of
 /// matching on message text; a runtime test reads the constants above and
 /// fails when one is missing here.
-pub const SPEC_VALIDATION_ALL_CODES: [&str; 32] = [
+pub const SPEC_VALIDATION_ALL_CODES: [&str; 35] = [
     SPEC_VALIDATION_CODE_DANGLING_PATH,
     SPEC_VALIDATION_CODE_KIND_MISMATCH,
     SPEC_VALIDATION_CODE_UNKNOWN_FORM_FIELD,
@@ -163,6 +180,9 @@ pub const SPEC_VALIDATION_ALL_CODES: [&str; 32] = [
     SPEC_VALIDATION_CODE_UNIT_AREA_MALFORMED,
     SPEC_VALIDATION_CODE_UNIT_EMITTER_UNKNOWN,
     SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS,
+    SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED,
+    SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING,
+    SPEC_VALIDATION_CODE_DERIVED_ITEM_UNBACKED,
     SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW,
     SPEC_VALIDATION_CODE_INVERSE_MISSING,
     SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING,

@@ -81,8 +81,8 @@
         - actions: `ScreenActions`
           - content
           - items: `ScreenActionEntry`[]
-            - content @Form(actionId, actionType, owningController, contextType, description), visual, conditions,
-              behavior
+            - content @Form(actionId, actionType, owningController, contextType, description, operations), visual,
+              conditions, behavior
         - states: `ScreenStates`
           - content
           - items: `ScreenStateEntry`[]

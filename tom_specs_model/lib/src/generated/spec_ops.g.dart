@@ -39488,15 +39488,33 @@ void registerSpecOps() {
             label: 'stepUpDetails',
             sectionId: 'SUAP-STEP-LST',
           ),
+          SpecSlot.list(
+            () => n.stepUpOperations,
+            (v) => n.stepUpOperations = v.cast<StepUpOperationEntry>(),
+            label: 'stepUpOperations',
+            sectionId: 'SUOPE-OPER-LST',
+          ),
         ];
       },
       cloneShallow: (o) {
         final n = o as StepUpAuthenticationPolicy;
         return StepUpAuthenticationPolicy()
           ..content = n.content
-          ..stepUpDetails = n.stepUpDetails;
+          ..stepUpDetails = n.stepUpDetails
+          ..stepUpOperations = n.stepUpOperations;
       },
       yamlScalar: (o) => (o as StepUpAuthenticationPolicy).content,
+    ),
+  );
+  SpecRegistry.register(
+    StepUpOperationEntry,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as StepUpOperationEntry;
+        return StepUpOperationEntry()..content = n.content;
+      },
+      yamlScalar: (o) => (o as StepUpOperationEntry).content,
     ),
   );
   SpecRegistry.register(

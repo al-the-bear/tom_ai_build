@@ -32,12 +32,13 @@ use crate::spec_section_id::{effective_list_item_section_id, K_SECTION_ID_SLOT};
 use crate::spec_typed_values::{is_float_text, is_int_text};
 use crate::spec_validator::{
     spec_validation_code_index, SpecValidationError, SPEC_VALIDATION_CODE_DANGLING_REFERENCE,
+    SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING, SPEC_VALIDATION_CODE_DERIVED_ITEM_UNBACKED,
     SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS, SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH,
-    SPEC_VALIDATION_CODE_DETAIL_NOT_IN_SUMMARY, SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW,
-    SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING, SPEC_VALIDATION_CODE_EXTRACTED_LINK_STALE,
-    SPEC_VALIDATION_CODE_INVERSE_MISSING, SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
-    SPEC_VALIDATION_CODE_SAME_AS_MISMATCH, SPEC_VALIDATION_CODE_SUMMARY_DUPLICATE,
-    SPEC_VALIDATION_CODE_SUMMARY_NOT_IN_DETAIL,
+    SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED, SPEC_VALIDATION_CODE_DETAIL_NOT_IN_SUMMARY,
+    SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW, SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING,
+    SPEC_VALIDATION_CODE_EXTRACTED_LINK_STALE, SPEC_VALIDATION_CODE_INVERSE_MISSING,
+    SPEC_VALIDATION_CODE_LINK_VALUE_PENDING, SPEC_VALIDATION_CODE_SAME_AS_MISMATCH,
+    SPEC_VALIDATION_CODE_SUMMARY_DUPLICATE, SPEC_VALIDATION_CODE_SUMMARY_NOT_IN_DETAIL,
 };
 
 /// Runs the link checks of `doc` against `model`; the findings sorted by path,
@@ -439,6 +440,11 @@ pub struct SpecSubtreeValue {
 pub struct SpecLinkValidator<'a> {
     /// What `deriveFields` would write for each finding, collected beside it.
     pub fixes: Vec<SpecLinkFix>,
+    /// The rows `check_unbacked` proposed in this check (the list and its
+    /// sorted values): a link unbacked at both ends — a feature's
+    /// `dependsOnFeatures` and the other feature's `blocksFeatures` — is one
+    /// row, proposed once.
+    proposed_rows: HashSet<String>,
     /// The findings, in the order they were found.
     pub errors: Vec<SpecValidationError>,
     /// The effective section id per list item path (writable by
@@ -473,6 +479,7 @@ impl<'a> SpecLinkValidator<'a> {
     ) -> SpecLinkValidator<'a> {
         SpecLinkValidator {
             fixes: Vec::new(),
+            proposed_rows: HashSet::new(),
             errors: Vec::new(),
             item_ids: HashMap::new(),
             read_proposed,
@@ -498,6 +505,7 @@ impl<'a> SpecLinkValidator<'a> {
     {
         SpecLinkValidator {
             fixes: self.fixes.clone(),
+            proposed_rows: self.proposed_rows.clone(),
             errors: self.errors.clone(),
             item_ids: self.item_ids.clone(),
             read_proposed: self.read_proposed,
@@ -890,6 +898,11 @@ impl<'a> SpecLinkValidator<'a> {
             } else {
                 self.form_value(&t.path, &t.field)
             };
+            if self.check_unbacked(
+                &t.d, &t.anchor, &t.root, t.spec, &t.path, &t.field, &have, &want,
+            ) {
+                continue;
+            }
             let same = link_same_value(&have, &want, t.spec);
             if !same {
                 self.fixes
@@ -914,6 +927,159 @@ impl<'a> SpecLinkValidator<'a> {
                 );
             }
         }
+    }
+
+    /// A stored reference list derived by `@DerivedFrom.rows` naming ids no
+    /// source row gives: reported as `derivedValueUnbacked`, the value left as
+    /// it is, and one source row proposed per id the registry knows — the
+    /// derivation's `where` value as its type, the id in the `take` place that
+    /// refers to the registry. Answers whether it was.
+    #[allow(clippy::too_many_arguments)]
+    fn check_unbacked(
+        &mut self,
+        d: &SpecDerivation,
+        anchor: &str,
+        root: &str,
+        spec: Option<&FormFieldSpec>,
+        path: &str,
+        field: &str,
+        have: &str,
+        want: &str,
+    ) -> bool {
+        let spec = match spec {
+            Some(s) if d.kind == "rows" && s.multiple => s,
+            _ => return false,
+        };
+        if spec.refers_to.is_empty() {
+            return false;
+        }
+        // Ids the field's registry knows: prose or a dangling id is a plain
+        // mismatch, which deriving replaces.
+        let known = self.aliases(&spec.refers_to).ids;
+        let given: HashSet<String> = spec_link_ids(want).into_iter().collect();
+        let unbacked: Vec<String> = spec_link_ids(have)
+            .into_iter()
+            .filter(|id| known.get(id) == Some(id) && !given.contains(id))
+            .collect();
+        if unbacked.is_empty() {
+            return false;
+        }
+        let filter = if d.r#where.is_empty() {
+            None
+        } else {
+            SpecPlaceFilter::try_parse(&d.r#where)
+        };
+        let what = if field.is_empty() {
+            "the content".to_string()
+        } else {
+            format!("form field \"{}\"", field)
+        };
+        let where_text = if d.r#where.is_empty() {
+            String::new()
+        } else {
+            format!(" where {}", d.r#where)
+        };
+        self.report(
+            SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED,
+            path,
+            format!(
+                "{} is derived (rows of {}{}), but names {}, which no row gives: add a row for \
+                 each, or remove the id from the value",
+                what,
+                d.source,
+                where_text,
+                unbacked.join(", ")
+            ),
+        );
+        // The list the rows are items of, when the source is one list.
+        let src = match self.global(&d.source, root, anchor) {
+            Some(s) if s.path.ends_with("-*") => s,
+            _ => return true,
+        };
+        let list = src.path[..src.path.len() - 2].to_string();
+        if list.contains("-*") {
+            return true;
+        }
+        let probe = format!("{}-0", list);
+        let mut id_key: Option<String> = None;
+        let mut registry: Vec<String> = Vec::new();
+        for t in &d.take {
+            let refers_to = match self.at(t, &probe) {
+                Some(r) => r.form_field.map(|f| f.refers_to).unwrap_or_default(),
+                None => Vec::new(),
+            };
+            if refers_to.is_empty() {
+                continue;
+            }
+            id_key = self.row_key(t, &probe);
+            registry = refers_to;
+            break;
+        }
+        let id_key = match id_key {
+            Some(k) => k,
+            None => return true,
+        };
+        let typed = filter.as_ref().filter(|f| !f.field.is_empty());
+        let type_key = match typed {
+            Some(f) => match self.row_key(&format!("{}.{}", f.section_id, f.field), &probe) {
+                Some(k) => Some((k, f.values.first().cloned().unwrap_or_default())),
+                None => return true,
+            },
+            None => None,
+        };
+        // With `key` and `by`, the rows belong to this element by their key
+        // field: a proposed row carries this element's `by` value there, or it
+        // would back nothing.
+        let by_key = if !d.key.is_empty() && !d.by.is_empty() {
+            match self.row_key(&d.key, &probe) {
+                Some(k) => {
+                    let v = self.place_value(&d.by, anchor);
+                    if v.is_empty() {
+                        return true;
+                    }
+                    Some((k, v))
+                }
+                None => return true,
+            }
+        } else {
+            None
+        };
+        let row_ids = self.aliases(&registry).ids;
+        for id in &unbacked {
+            if row_ids.get(id) != Some(id) {
+                continue; // not an id the row's field takes
+            }
+            let mut values = BTreeMap::new();
+            let mut keys = Vec::new();
+            put_ordered(&mut values, &mut keys, id_key.clone(), id.clone());
+            if let Some((k, v)) = &type_key {
+                put_ordered(&mut values, &mut keys, k.clone(), v.clone());
+            }
+            if let Some((k, v)) = &by_key {
+                put_ordered(&mut values, &mut keys, k.clone(), v.clone());
+            }
+            // `values` is a BTreeMap: its keys iterate sorted.
+            let mut signature = vec![list.clone()];
+            signature.extend(values.iter().map(|(k, v)| format!("{}={}", k, v)));
+            if !self.proposed_rows.insert(signature.join("\u{0}")) {
+                continue;
+            }
+            let mut fix = SpecLinkFix::add_row(1, &list, values);
+            fix.value_keys = keys;
+            self.fixes.push(fix);
+        }
+        true
+    }
+
+    /// The `<relative path>#<field>` of `place` beneath the row `probe`, or
+    /// `None`.
+    fn row_key(&self, place: &str, probe: &str) -> Option<String> {
+        let r = self.at(place, probe)?;
+        let prefix = format!("{}/", probe);
+        if r.form_field.is_none() || !r.path.starts_with(&prefix) {
+            return None;
+        }
+        Some(format!("{}#{}", &r.path[probe.len() + 1..], r.field()))
     }
 
     /// The rows a `rows` / `lookup` derivation reads, in document order;
@@ -1057,10 +1223,8 @@ impl<'a> SpecLinkValidator<'a> {
             out.sort();
             out
         };
-        let mut want = sorted_keys(&wanted);
-        let mut have = sorted_keys(&current);
-        if want != have {
-            let mut fix = SpecLinkFix::list(list_path, wanted);
+        if sorted_keys(&wanted) != sorted_keys(&current) {
+            let mut fix = SpecLinkFix::list(list_path, wanted.clone());
             for (k, _) in &d.map {
                 if !fix.tuple_keys.contains(k) {
                     fix.tuple_keys.push(k.clone());
@@ -1071,17 +1235,66 @@ impl<'a> SpecLinkValidator<'a> {
         if elements.is_empty() {
             return; // not derived yet
         }
-        want.sort();
-        have.sort();
-        if want != have {
+        // Item by item: each row's item, each item's row; an element stays with
+        // its own subsections whatever the derivation does to the others.
+        let show = |t: &BTreeMap<String, String>| {
+            d.map
+                .iter()
+                .map(|(k, _)| {
+                    format!(
+                        "{} = \"{}\"",
+                        k,
+                        t.get(k).cloned().unwrap_or_else(|| "null".to_string())
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        let where_text = if d.r#where.is_empty() {
+            String::new()
+        } else {
+            format!(" where {}", d.r#where)
+        };
+        let mut unmatched: Vec<String> = elements.clone();
+        let mut current_keys: Vec<String> = current.iter().map(key).collect();
+        for (r, row) in rows.iter().enumerate() {
+            let want_key = key(&wanted[r]);
+            if let Some(at) = current_keys.iter().position(|k| *k == want_key) {
+                current_keys[at] = "\u{0}".to_string(); // taken
+                if let Some(u) = unmatched.iter().position(|e| *e == elements[at]) {
+                    unmatched.remove(u);
+                }
+                continue;
+            }
             self.report(
-                SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH,
+                SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING,
                 list_path,
                 format!(
-                    "the list is derived (rows of {}) as [{}], but holds [{}]",
+                    "the list is derived (rows of {}{}), and {} gives an item [{}] it does not \
+                     hold",
                     d.source,
-                    want.join("; "),
-                    have.join("; ")
+                    where_text,
+                    row,
+                    show(&wanted[r])
+                ),
+            );
+        }
+        for el in &unmatched {
+            let t = tuple(self, el, false);
+            // An item holding none of the mapped values is not derived yet (an
+            // item proposed under review reads empty until it is accepted).
+            if t.values().all(|v| v.is_empty()) {
+                continue;
+            }
+            self.report(
+                SPEC_VALIDATION_CODE_DERIVED_ITEM_UNBACKED,
+                el,
+                format!(
+                    "the list is derived (rows of {}{}), but no row gives this item [{}]: add \
+                     the row it stands for, or remove the item",
+                    d.source,
+                    where_text,
+                    show(&t)
                 ),
             );
         }

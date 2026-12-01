@@ -234,6 +234,13 @@ class SpecLinkValidator {
   constructor(model, doc, options = {}) {
     /** What `deriveFields` would write for each finding, collected beside it. */
     this.fixes = [];
+    /**
+     * The rows `_checkUnbacked` proposed in this check (the list and its
+     * sorted values): a link unbacked at both ends — a feature's
+     * `dependsOnFeatures` and the other feature's `blocksFeatures` — is one
+     * row, proposed once.
+     */
+    this._proposedRows = new Set();
     this.errors = [];
     this._reported = new Set();
     this._pending = new Set();
@@ -598,6 +605,9 @@ class SpecLinkValidator {
         continue;
       }
       const have = t.field === null ? this.contentValue(t.path) : this.formValue(t.path, t.field);
+      if (this._checkUnbacked(t.d, t.anchor, t.root, t.spec, t.path, t.field, have, want)) {
+        continue;
+      }
       if (!SpecLinkValidator._sameValue(have, want, t.spec)) {
         this.fixes.push(SpecLinkFix.set(2, t.path, t.field, want));
       }
@@ -614,6 +624,112 @@ class SpecLinkValidator {
         );
       }
     }
+  }
+
+  /**
+   * A stored reference list derived by `@DerivedFrom.rows` naming ids no
+   * source row gives: reported as `derivedValueUnbacked`, the value left as it
+   * is, and one source row proposed per id the registry knows — the
+   * derivation's `where` value as its type, the id in the `take` place that
+   * refers to the registry. Answers whether it was.
+   */
+  _checkUnbacked(d, anchor, root, spec, path, field, have, want) {
+    if (d.kind !== 'rows' || spec === null || !spec.multiple) {
+      return false;
+    }
+    if (spec.refersTo.length === 0) {
+      return false;
+    }
+    // Ids the field's registry knows: prose or a dangling id is a plain
+    // mismatch, which deriving replaces.
+    const known = this._aliases(spec.refersTo).ids;
+    const given = new Set(SpecLinkValidator.ids(want));
+    const unbacked = SpecLinkValidator.ids(have).filter(
+      (id) => known.get(id) === id && !given.has(id),
+    );
+    if (unbacked.length === 0) {
+      return false;
+    }
+    const where = d.where === null ? null : SpecPlaceFilter.tryParse(d.where);
+    this.report(
+      SpecValidationCode.DERIVED_VALUE_UNBACKED,
+      path,
+      `${field === null ? 'the content' : `form field "${field}"`} is derived ` +
+        `(rows of ${d.source}${d.where === null ? '' : ` where ${d.where}`}), ` +
+        `but names ${unbacked.join(', ')}, which no row gives: add a row for ` +
+        'each, or remove the id from the value',
+    );
+    // The list the rows are items of, when the source is one list.
+    const src = this._global(d.source, root, anchor);
+    if (src === null || !src.path.endsWith('-*')) {
+      return true;
+    }
+    const list = src.path.substring(0, src.path.length - 2);
+    if (list.includes('-*')) {
+      return true;
+    }
+    const probe = `${list}-0`;
+    const key = (place) => {
+      const r = this.at(place, probe);
+      if (r === null || r.field === null || !r.path.startsWith(`${probe}/`)) {
+        return null;
+      }
+      return `${r.path.substring(probe.length + 1)}#${r.field}`;
+    };
+    let idKey = null;
+    let registry = [];
+    for (const t of d.take) {
+      const r = this.at(t, probe);
+      const refersTo = r !== null && r.formField !== null ? r.formField.refersTo : [];
+      if (refersTo.length === 0) {
+        continue;
+      }
+      idKey = key(t);
+      registry = refersTo;
+      break;
+    }
+    if (idKey === null) {
+      return true;
+    }
+    const typeKey =
+      where === null || where.field === null ? null : key(`${where.sectionId}.${where.field}`);
+    if (where !== null && where.field !== null && typeKey === null) {
+      return true;
+    }
+    // With `key` and `by`, the rows belong to this element by their key
+    // field: a proposed row carries this element's `by` value there, or it
+    // would back nothing.
+    const keyBy = d.key !== null && d.by !== null;
+    const byKey = keyBy ? key(d.key) : null;
+    const byValue = byKey === null ? null : this.placeValue(d.by, anchor);
+    if (keyBy && (byKey === null || byValue === '')) {
+      return true;
+    }
+    const rowIds = this._aliases(registry).ids;
+    for (const id of unbacked) {
+      if (rowIds.get(id) !== id) {
+        continue; // not an id the row's field takes
+      }
+      const values = { [idKey]: id };
+      if (typeKey !== null) {
+        values[typeKey] = where.values[0];
+      }
+      if (byKey !== null) {
+        values[byKey] = byValue;
+      }
+      const signature = [
+        list,
+        ...Object.keys(values)
+          .sort()
+          .map((k) => `${k}=${values[k]}`),
+      ].join('\u0000');
+      if (this._proposedRows.has(signature)) {
+        continue;
+      }
+      this._proposedRows.add(signature);
+      this.fixes.push(SpecLinkFix.addRow(1, list, values));
+    }
+    return true;
   }
 
   static _sameValue(a, b, spec) {
@@ -774,18 +890,47 @@ class SpecLinkValidator {
     if (elements.length === 0) {
       return; // not derived yet
     }
-    const want = _sortedStrings(
-      rows.map((row) => mapEntries.map(([, v]) => this.placeValue(v, row)).join(' | ')),
-    );
-    const have = _sortedStrings(
-      elements.map((el) => mapEntries.map(([k]) => this.placeValue(k, el)).join(' | ')),
-    );
-    if (want.join('\n') !== have.join('\n')) {
+    // Item by item: each row's item, each item's row; an element stays with
+    // its own subsections whatever the derivation does to the others.
+    const show = (t) =>
+      Object.entries(t)
+        .map(([k, v]) => `${k} = "${v}"`)
+        .join(', ');
+    const unmatched = [...elements];
+    const currentKeys = current.map(key);
+    const whereText = d.where === null ? '' : ` where ${d.where}`;
+    for (let r = 0; r < rows.length; r++) {
+      const at = currentKeys.indexOf(key(wanted[r]));
+      if (at >= 0) {
+        currentKeys[at] = '\u0000'; // taken
+        const u = unmatched.indexOf(elements[at]);
+        if (u >= 0) {
+          unmatched.splice(u, 1);
+        }
+        continue;
+      }
       this.report(
-        SpecValidationCode.DERIVED_VALUE_MISMATCH,
+        SpecValidationCode.DERIVED_ITEM_MISSING,
         listPath,
-        `the list is derived (rows of ${d.source}) as [${want.join('; ')}], ` +
-          `but holds [${have.join('; ')}]`,
+        `the list is derived (rows of ${d.source}${whereText}), and ${rows[r]} gives ` +
+          `an item [${show(wanted[r])}] it does not hold`,
+      );
+    }
+    for (const el of unmatched) {
+      // An item holding none of the mapped values is not derived yet (an
+      // item proposed under review reads empty until it is accepted).
+      if (mapEntries.every(([k]) => this.placeValue(k, el) === '')) {
+        continue;
+      }
+      const t = {};
+      for (const [k] of mapEntries) {
+        t[k] = this.placeValue(k, el);
+      }
+      this.report(
+        SpecValidationCode.DERIVED_ITEM_UNBACKED,
+        el,
+        `the list is derived (rows of ${d.source}${whereText}), but no row gives ` +
+          `this item [${show(t)}]: add the row it stands for, or remove the item`,
       );
     }
   }

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Link checks (uamsau3): a stored reference list derived by `rows` naming
+  ids no source row gives is `derivedValueUnbacked`, not a plain mismatch;
+  `deriveFields` leaves the value and proposes one source row per id (typed
+  by the derivation's `where`, carrying the element as its key with `key` and
+  `by`, marked under review; a link unbacked at both ends is proposed once). A list derived with `map`
+  is reported item by item (`derivedItemMissing`, `derivedItemUnbacked`);
+  an item that stays keeps its own subsections. Step 1 of `deriveFields`
+  repeats its additions until nothing moves, so the other end of a proposed
+  symmetric row comes in the same run.
+- `spec_checks.dart`: `checkBlueprintCoverage`, the Blueprint's upper-level
+  lists (in-scope items, access handler registry, screen actions) held to the
+  lower levels they sum up.
+
 - **Extracted links resolve requirement numbers** (1.13.1): an
   `@ExtractsLinks` text names an entry by its id or by the number its headline
   starts with — `FR-74` for the entry headed `FR-74 — Item sharing` (a letter,

@@ -1422,6 +1422,24 @@ struct Status {
   Status() = delete;
 };
 
+// Generated enum tokens for `StepUpRequirement` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct StepUpRequirement {
+  // The operation runs at the session's current assurance level.
+  static constexpr const char* none = "none";
+  // Every call asks step-up.
+  static constexpr const char* always = "always";
+  // Only some calls ask step-up: the condition says which (a field changed,
+  // a value granted, a secret issued).
+  static constexpr const char* conditional = "conditional";
+  // Step-up is asked where the tenant lists the operation as one that needs
+  // it.
+  static constexpr const char* tenantListed = "tenantListed";
+  // Returns the token when it is a known StepUpRequirement value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  StepUpRequirement() = delete;
+};
+
 // Generated enum tokens for `TranslationReviewStatus` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 struct TranslationReviewStatus {
@@ -2522,6 +2540,7 @@ class StandardSoftwareRequirements;
 class StandardsComplianceSection;
 class SteeringCommittee;
 class StepUpAuthenticationPolicy;
+class StepUpOperationEntry;
 class StorageEncryptionPolicy;
 class StorageLifecyclePolicy;
 class StrategicAlignment;
@@ -5125,6 +5144,7 @@ class StakeholderRegisterEntryContentForm;
 class StakeholdersAndGovernanceSummaryForm;
 class StakeholdersAndInterestsContentForm;
 class StepUpAuthenticationPolicyContentForm;
+class StepUpOperationEntryContentForm;
 class StorageEncryptionPolicyContentForm;
 class StorageLifecyclePolicyContentForm;
 class StrategicAlignmentAlignmentDetailsForm;
@@ -29307,6 +29327,22 @@ class StepUpAuthenticationPolicy : public som::SomNode {
   // Step-Up Authentication Details (text).
   // Returns the list view; element type: scalar (construct from item paths).
   som::SomList stepUpDetails() const;
+  // The operations that ask step-up — derived, one entry per operation whose
+  // controls ask it (`SVOCT.stepUp`), so the policy cannot lag behind the
+  // operations. An entry keeps what is written beneath it.
+  // Returns the list view; element type: StepUpOperationEntry (construct from item paths).
+  som::SomList stepUpOperations() const;
+};
+
+// An operation that asks step-up (form), derived from the operation's
+// controls (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).
+class StepUpOperationEntry : public som::SomNode {
+ public:
+  StepUpOperationEntry(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  StepUpOperationEntryContentForm content() const;
 };
 
 // Storage encryption policy — how files and storage volumes are encrypted
@@ -72577,6 +72613,8 @@ class ScreenActionEntryContentForm : public som::SomNode {
   void setContextType(const std::string& value);
   std::string description() const;
   void setDescription(const std::string& value);
+  std::string operations() const;
+  void setOperations(const std::string& value);
 };
 
 // Generated section facade for the `visual` @Form section: its own `content` text followed by one typed member per form field.
@@ -74475,6 +74513,12 @@ class ServerOperationEntryControlsForm : public som::SomNode {
   void setRateLimitClass(const std::string& value);
   std::string callers() const;
   void setCallers(const std::string& value);
+  std::string callerScreens() const;
+  void setCallerScreens(const std::string& value);
+  std::string stepUp() const;
+  void setStepUp(const std::string& value);
+  std::string stepUpCondition() const;
+  void setStepUpCondition(const std::string& value);
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
@@ -77683,6 +77727,22 @@ class StepUpAuthenticationPolicyContentForm : public som::SomNode {
   void setAdaptiveAuthProvider(const std::string& value);
   std::string continuousAuthEnabled() const;
   void setContinuousAuthEnabled(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class StepUpOperationEntryContentForm : public som::SomNode {
+ public:
+  StepUpOperationEntryContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string operation() const;
+  void setOperation(const std::string& value);
+  std::string stepUp() const;
+  void setStepUp(const std::string& value);
+  std::string condition() const;
+  void setCondition(const std::string& value);
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.

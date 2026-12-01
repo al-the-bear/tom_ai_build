@@ -37,6 +37,7 @@ For the rules that place these members, see
   - [DecisionState](#decisionstate)
   - [RoleMembershipSource](#rolemembershipsource)
   - [OperationIdempotency](#operationidempotency)
+  - [StepUpRequirement](#stepuprequirement)
   - [ContextRelationshipType](#contextrelationshiptype)
   - [TranslationReviewStatus](#translationreviewstatus)
   - [Iso25010Characteristic](#iso25010characteristic)
@@ -45,14 +46,14 @@ For the rules that place these members, see
 
 ## Overview
 
-The module declares **8 classes** and **19 enums** across four files.
+The module declares **8 classes** and **20 enums** across four files.
 
 | File | Holds |
 |------|-------|
 | `document_header.dart` | The document header — `DocumentHeader` |
 | `review_team.dart` | Review teams and the reviewers of a revision — `ReviewTeam`, `ReviewTeamMember`, `DocumentReviewTeamEntry`, `ReviewerRecord` |
 | `authorization_requirement.dart` | Authorization requirements — `AuthorizationRequirementSpec`, `GradedAuthorizationRequirement`, `GradedAccessLevelEntry`, `AuthorizationRequirementKind`, `GradedAccessLevel`, `BasicAuthorizationRequirementKind` |
-| `enums.dart` | Shared enums — `Priority`, `ImportanceBand`, `Status`, `Probability`, `Impact`, `Iso25010Characteristic`, `AlertSeverity`, `ConstraintEnforcement`, `OverridableBy`, `ConfigValueType`, `DecisionState`, `RoleMembershipSource`, `OperationIdempotency`, `ContextRelationshipType`, `TranslationReviewStatus`, `SpecDocumentType` |
+| `enums.dart` | Shared enums — `Priority`, `ImportanceBand`, `Status`, `Probability`, `Impact`, `Iso25010Characteristic`, `AlertSeverity`, `ConstraintEnforcement`, `OverridableBy`, `ConfigValueType`, `DecisionState`, `RoleMembershipSource`, `OperationIdempotency`, `StepUpRequirement`, `ContextRelationshipType`, `TranslationReviewStatus`, `SpecDocumentType` |
 
 ## Class Hierarchy
 
@@ -413,6 +414,17 @@ Whether repeating an operation with the same input repeats its effect.
 | `idempotent` | Repeating it has no further effect. |
 | `idempotentWithKey` | Repeating it has no further effect when the caller sends the same idempotency key. |
 | `notIdempotent` | Each call has its own effect; a retry must be decided by the caller. |
+
+### StepUpRequirement
+
+Whether an operation asks the caller to step up their authentication (raise the assurance level) before it runs.
+
+| Value | Meaning |
+|-------|---------|
+| `none` | The operation runs at the session's current assurance level. |
+| `always` | Every call asks step-up. |
+| `conditional` | Only some calls ask step-up: the condition says which (a field changed, a value granted, a secret issued). |
+| `tenantListed` | Step-up is asked where the tenant lists the operation as one that needs it. |
 
 ### ContextRelationshipType
 

@@ -3289,6 +3289,17 @@ class ScreenActionEntry extends DocSpecsSection {
           'scenario step contributes to',
       multiParagraph: true,
     ),
+    Field(
+      'operations',
+      String,
+      'Operations',
+      hint:
+          'The server operations the action calls, by name; each names this '
+          'screen among its caller screens (SVOCT.callerScreens). Empty for '
+          'an action that stays on the client.',
+      refersTo: ['SVOPE.operationName'],
+      multiple: true,
+    ),
   ])
   @override
   @SerializationOrder(0)

@@ -408,6 +408,24 @@ enum OperationIdempotency {
   notIdempotent,
 }
 
+/// Whether an operation asks the caller to step up their authentication
+/// (raise the assurance level) before it runs.
+enum StepUpRequirement {
+  /// The operation runs at the session's current assurance level.
+  none,
+
+  /// Every call asks step-up.
+  always,
+
+  /// Only some calls ask step-up: the condition says which (a field changed,
+  /// a value granted, a secret issued).
+  conditional,
+
+  /// Step-up is asked where the tenant lists the operation as one that needs
+  /// it.
+  tenantListed,
+}
+
 /// The relationship between two bounded contexts (context mapping, after
 /// Evans and Vernon).
 enum ContextRelationshipType {

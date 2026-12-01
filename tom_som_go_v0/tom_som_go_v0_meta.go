@@ -12759,7 +12759,7 @@ func metaChildrenScopeItemEntry(s map[string]bool) []*som.SomMetaNode {
 
 func metaChildrenScreenActionEntry(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
-		{ClassName: "ScreenActionEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "actionId", TypeName: "String", Description: "Action ID", Required: true, Hint: "The symbol the built screen carries for this action — unique within the screen, e.g. act-submit-order", Order: 0}, {Name: "actionType", TypeName: "String", Description: "Action Type", Hint: "Submit/Save/Cancel/Delete/Navigate/Export/Import/Print/Refresh", Order: 1}, {Name: "owningController", TypeName: "String", Description: "Owning Controller", Required: true, Hint: "The action controller this action belongs to — the source of the controller class name, e.g. Order", Order: 2}, {Name: "contextType", TypeName: "String", Description: "Context Type", Required: true, Hint: "The view-model type the action requires as its context, e.g. OrderViewModel", Order: 3}, {Name: "description", TypeName: "String", Description: "Description", Hint: "What the action does — the stated behavior of an action no scenario step contributes to", Order: 4, MultiParagraph: true}}}},
+		{ClassName: "ScreenActionEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "actionId", TypeName: "String", Description: "Action ID", Required: true, Hint: "The symbol the built screen carries for this action — unique within the screen, e.g. act-submit-order", Order: 0}, {Name: "actionType", TypeName: "String", Description: "Action Type", Hint: "Submit/Save/Cancel/Delete/Navigate/Export/Import/Print/Refresh", Order: 1}, {Name: "owningController", TypeName: "String", Description: "Owning Controller", Required: true, Hint: "The action controller this action belongs to — the source of the controller class name, e.g. Order", Order: 2}, {Name: "contextType", TypeName: "String", Description: "Context Type", Required: true, Hint: "The view-model type the action requires as its context, e.g. OrderViewModel", Order: 3}, {Name: "description", TypeName: "String", Description: "Description", Hint: "What the action does — the stated behavior of an action no scenario step contributes to", Order: 4, MultiParagraph: true}, {Name: "operations", TypeName: "String", Description: "Operations", Hint: "The server operations the action calls, by name; each names this screen among its caller screens (SVOCT.callerScreens). Empty for an action that stays on the client.", Order: 5, RefersTo: []string{"SVOPE.operationName"}}}}},
 		{ClassName: "ScreenActionEntry", MemberName: "visual", SectionID: "SAEV", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(1), DocComment: "Visual presentation of the action.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "labelResource", TypeName: "String", Description: "Label Resource", Hint: "Message key (MSGKR registry) for button label", Order: 0, RefersTo: []string{"MSGKE.key"}}, {Name: "iconResource", TypeName: "String", Description: "Icon Resource", Hint: "Resource key for action icon", Order: 1}, {Name: "placement", TypeName: "String", Description: "Placement", Hint: "App-Bar/Toolbar/FAB/Context-Menu/Overflow-Menu", Order: 2}, {Name: "buttonStyle", TypeName: "String", Description: "Button Style", Hint: "Primary/Secondary/Tertiary/Danger/Icon-Only/Text-Only", Order: 3}}}, Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"ISO 9241-161:2016 — visual presentation of command and action elements", "ISO 9241-125:2017 — visual presentation of information such as labels and icons"}, "connotation": "The visual presentation of a screen action including its label, icon, placement, and style."}}}},
 		{ClassName: "ScreenActionEntry", MemberName: "conditions", SectionID: "SAEC", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(2), DocComment: "Visibility, enablement, and permission rules.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "visibilityCondition", TypeName: "String", Description: "Visibility Condition", Hint: "When this action is shown", Order: 0}, {Name: "enabledCondition", TypeName: "String", Description: "Enabled Condition", Hint: "When this action is active", Order: 1}, {Name: "requiredPermission", TypeName: "String", Description: "Required Permission", Hint: "Permission needed to use this action", Order: 2}}}, Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"ISO 9241-110:2020 — controllability over when an action is available to the user", "ISO 9241-161:2016 — states of command and action elements such as enabled or hidden"}, "connotation": "The visibility, enablement, and permission rules that determine when a screen action is available."}}}},
 		{ClassName: "ScreenActionEntry", MemberName: "behavior", SectionID: "SAEB", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(3), DocComment: "Confirmation, navigation, and feedback behavior.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "confirmationRequired", TypeName: "String", Description: "Confirmation Required", Hint: "Yes/No", Order: 0}, {Name: "confirmationMessageResource", TypeName: "String", Description: "Confirmation Message", Hint: "Message key (MSGKR registry) for confirmation dialog", Order: 1, RefersTo: []string{"MSGKE.key"}}, {Name: "keyboardShortcut", TypeName: "String", Description: "Keyboard Shortcut", Hint: "Shortcut binding, e.g., Ctrl+N", Order: 2}, {Name: "navigateTo", TypeName: "String", Description: "Navigate To", Hint: "Route ID (SCRTEN registry) reached after the action succeeds — when the target depends on the outcome, declare the edges in the screen route map instead", Order: 3, RefersTo: []string{"SCRTEN.routeId"}}, {Name: "successMessageResource", TypeName: "String", Description: "Success Message", Hint: "Message key (MSGKR registry) for success notification", Order: 4, RefersTo: []string{"MSGKE.key"}}}}, Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"ISO 9241-110:2020 — controllability and use error tolerance for action execution", "ISO 9241-161:2016 — command and action user-interface elements"}, "connotation": "The confirmation, navigation, and feedback behavior that governs how a screen action executes."}}}},
@@ -13404,7 +13404,7 @@ func metaChildrenServerOperationEntry(s map[string]bool) []*som.SomMetaNode {
 			})
 			return n
 		}(),
-		{ClassName: "ServerOperationEntry", MemberName: "controls", SectionID: "SVOCT", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(5), DocComment: "Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "idempotency", TypeName: "OperationIdempotency", Description: "Idempotency", Hint: "Whether repeating the call repeats its effect", Order: 0, EnumValues: []string{"idempotent", "idempotentWithKey", "notIdempotent"}}, {Name: "auditEvent", TypeName: "String", Description: "Audit Event", Hint: "The audit event the operation records, if any", Order: 1}, {Name: "rateLimitClass", TypeName: "String", Description: "Rate-Limit Class", Hint: "The rate-limit class that throttles it", Order: 2}, {Name: "callers", TypeName: "String", Description: "Callers", Hint: "Who calls it — client applications, services, roles", Order: 3}}}},
+		{ClassName: "ServerOperationEntry", MemberName: "controls", SectionID: "SVOCT", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(5), DocComment: "Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "idempotency", TypeName: "OperationIdempotency", Description: "Idempotency", Hint: "Whether repeating the call repeats its effect", Order: 0, EnumValues: []string{"idempotent", "idempotentWithKey", "notIdempotent"}}, {Name: "auditEvent", TypeName: "String", Description: "Audit Event", Hint: "The audit event the operation records, if any", Order: 1}, {Name: "rateLimitClass", TypeName: "String", Description: "Rate-Limit Class", Hint: "The rate-limit class that throttles it", Order: 2}, {Name: "callers", TypeName: "String", Description: "Callers", Hint: "Who calls it — client applications, services, roles", Order: 3}, {Name: "callerScreens", TypeName: "String", Description: "Caller Screens", Hint: "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.", Order: 4, RefersTo: []string{"SCREN.@sectionId"}}, {Name: "stepUp", TypeName: "StepUpRequirement", Description: "Step-Up", Hint: "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)", Order: 5, EnumValues: []string{"none", "always", "conditional", "tenantListed"}}, {Name: "stepUpCondition", TypeName: "String", Description: "Step-Up Condition", Hint: "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)", Order: 6}}}},
 	}
 }
 
@@ -14273,6 +14273,19 @@ func metaChildrenStepUpAuthenticationPolicy(s map[string]bool) []*som.SomMetaNod
 	return []*som.SomMetaNode{
 		{ClassName: "StepUpAuthenticationPolicy", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), ContentHelp: "Describe which operations demand a higher assurance level and what signals trigger an adaptive challenge. Say how long an elevated level lasts.", DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "stepUpEnabled", TypeName: "String", Description: "Step-Up Enabled", Hint: "Yes | No — whether step-up authentication is implemented", Order: 0}, {Name: "stepUpTriggers", TypeName: "String", Description: "Step-Up Triggers", Hint: "HighRiskOperation | SensitiveDataAccess | AdminAction | PaymentApproval | SettingsChange", Order: 1}, {Name: "stepUpTargetAal", TypeName: "String", Description: "Step-Up Target AAL", Hint: "AAL2 | AAL3 — target assurance level for step-up authentication", Order: 2}, {Name: "stepUpTimeout", TypeName: "String", Description: "Step-Up Timeout", Hint: "Duration the elevated session lasts (e.g., 5min, 15min, transaction-scoped)", Order: 3}, {Name: "riskBasedAuthEnabled", TypeName: "String", Description: "Risk-Based Auth Enabled", Hint: "Yes | No — whether risk signals influence authentication requirements", Order: 4}, {Name: "riskSignals", TypeName: "String", Description: "Risk Signals", Hint: "GeoLocation | IPReputation | DeviceFingerprint | BehaviorPattern | TimeOfDay", Order: 5}, {Name: "riskScoringMethod", TypeName: "String", Description: "Risk Scoring Method", Hint: "RuleBased | MachineLearning | Hybrid — how risk scores are computed", Order: 6}, {Name: "lowRiskAction", TypeName: "String", Description: "Low Risk Action", Hint: "AllowSilently | NormalAuth — response to low-risk signals", Order: 7}, {Name: "mediumRiskAction", TypeName: "String", Description: "Medium Risk Action", Hint: "RequireMFA | AdditionalVerification — response to medium-risk signals", Order: 8}, {Name: "highRiskAction", TypeName: "String", Description: "High Risk Action", Hint: "Block | RequirePhishingResistant | ManualReview — response to high-risk signals", Order: 9}, {Name: "adaptiveAuthProvider", TypeName: "String", Description: "Adaptive Auth Provider", Hint: "Built-in | Third-party service name — provider of adaptive authentication", Order: 10}, {Name: "continuousAuthEnabled", TypeName: "String", Description: "Continuous Auth Enabled", Hint: "Yes | No — whether session is continuously monitored for risk changes", Order: 11}}}},
 		{ClassName: "StepUpAuthenticationPolicy", MemberName: "stepUpDetails", SectionID: "SUAP-STEP-LST", SectionIDPattern: "SUAP-STEP-xxx", Kind: som.SomMetaKindList, TypeName: "String", SerializationOrder: metaIntPtr(1), ContentHelp: "Add one entry per step-up authentication step.", DocComment: "Step-Up Authentication Details (text).", Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"NIST SP 800-63B — authentication and authenticator lifecycle", "OWASP ASVS V2 — authentication verification requirements"}, "connotation": "The catalog of step-up authentication detail entries."}}}},
+		func() *som.SomMetaNode {
+			n := &som.SomMetaNode{ClassName: "StepUpAuthenticationPolicy", MemberName: "stepUpOperations", SectionID: "SUOPE-OPER-LST", SectionIDPattern: "SUOPE-OPER-xxx", Kind: som.SomMetaKindList, TypeName: "StepUpOperationEntry", SerializationOrder: metaIntPtr(2), ContentHelp: "Derived from the operations whose controls ask step-up; edit the operation's Step-Up fields, not this list.", DocComment: "The operations that ask step-up — derived, one entry per operation whose\ncontrols ask it (`SVOCT.stepUp`), so the policy cannot lag behind the\noperations. An entry keeps what is written beneath it.", Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"NIST SP 800-63B — authentication and authenticator lifecycle"}, "connotation": "The operations that ask step-up, derived from their controls."}}, {Annotation: "DerivedFrom", Args: map[string]interface{}{"kind": "DerivationKind.rows", "source": "SVOPE", "where": "SVOCT.stepUp=always|conditional|tenantListed", "take": []interface{}{}, "map": map[string]interface{}{"SUOPE.operation": "SVOPE.operationName", "SUOPE.stepUp": "SVOCT.stepUp", "SUOPE.condition": "SVOCT.stepUpCondition"}, "note": "one entry per operation asking step-up"}}}}
+			n.ElementNode = metaCx("StepUpOperationEntry", s, metaChildrenStepUpOperationEntry, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+				return &som.SomMetaNode{ClassName: "StepUpOperationEntry", ClassSectionID: "SUOPE", Kind: som.SomMetaKindComplex, TypeName: "StepUpOperationEntry", DocComment: "An operation that asks step-up (form), derived from the operation's\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).", ClassDocComment: "An operation that asks step-up (form), derived from the operation's\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).", Recursive: r, Children: c}
+			})
+			return n
+		}(),
+	}
+}
+
+func metaChildrenStepUpOperationEntry(s map[string]bool) []*som.SomMetaNode {
+	return []*som.SomMetaNode{
+		{ClassName: "StepUpOperationEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "operation", TypeName: "String", Description: "Operation", Hint: "The operation that asks step-up", Order: 0, RefersTo: []string{"SVOPE.operationName"}}, {Name: "stepUp", TypeName: "StepUpRequirement", Description: "Step-Up", Hint: "Always, conditional or where the tenant lists it", Order: 1, EnumValues: []string{"none", "always", "conditional", "tenantListed"}}, {Name: "condition", TypeName: "String", Description: "Condition", Hint: "Which calls ask it, when not every call does", Order: 2}}}},
 	}
 }
 
@@ -50480,6 +50493,30 @@ func (x *StepUpAuthenticationPolicyNav) StepUpDetails() *som.SomListMetaRef[*som
 	})
 }
 
+func (x *StepUpAuthenticationPolicyNav) StepUpOperations() *som.SomListMetaRef[*StepUpOperationEntryNav] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/SUOPE-OPER-LST", func(t *som.SomMetaTree, p string) *StepUpOperationEntryNav {
+		return newStepUpOperationEntryNav(t, p)
+	})
+}
+
+// StepUpOperationEntryNav holds the dot-notation accessors of `StepUpOperationEntry` (SOM §8).
+// Every method is one navigable position: `.Path` is the absolute document
+// path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
+// remain valid document positions while `.Meta()` returns an error (the
+// metadata tree ends there).
+type StepUpOperationEntryNav struct {
+	som.SomMetaRef
+}
+
+// newStepUpOperationEntryNav binds a StepUpOperationEntryNav accessor to a tree and a path.
+func newStepUpOperationEntryNav(tree *som.SomMetaTree, path string) *StepUpOperationEntryNav {
+	return &StepUpOperationEntryNav{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+func (x *StepUpOperationEntryNav) Content() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
+}
+
 // StorageEncryptionPolicyNav holds the dot-notation accessors of `StorageEncryptionPolicy` (SOM §8).
 // Every method is one navigable position: `.Path` is the absolute document
 // path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
@@ -63829,6 +63866,12 @@ func (x *D00SolutionBlueprintID) SUAP_STEP_LST() *som.SomListMetaRef[*som.SomMet
 	})
 }
 
+func (x *D00SolutionBlueprintID) SUOPE_OPER_LST() *som.SomListMetaRef[*StepUpOperationEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST", func(t *som.SomMetaTree, p string) *StepUpOperationEntryID {
+		return newStepUpOperationEntryID(t, p)
+	})
+}
+
 func (x *D00SolutionBlueprintID) LGFLS_LOGI_LST() *som.SomListMetaRef[*LoginFlowStepEntryID] {
 	return som.NewSomListMetaRef(x.Tree, x.Path+"/securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/LGFLS-LOGI-LST", func(t *som.SomMetaTree, p string) *LoginFlowStepEntryID {
 		return newLoginFlowStepEntryID(t, p)
@@ -69211,6 +69254,12 @@ func (x *D08SecurityAccessSpecificationID) SUAP_STEP_LST() *som.SomListMetaRef[*
 	})
 }
 
+func (x *D08SecurityAccessSpecificationID) SUOPE_OPER_LST() *som.SomListMetaRef[*StepUpOperationEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/identificationAndAuthentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST", func(t *som.SomMetaTree, p string) *StepUpOperationEntryID {
+		return newStepUpOperationEntryID(t, p)
+	})
+}
+
 func (x *D08SecurityAccessSpecificationID) LGFLS_LOGI_LST() *som.SomListMetaRef[*LoginFlowStepEntryID] {
 	return som.NewSomListMetaRef(x.Tree, x.Path+"/identificationAndAuthentication/authentication/authenticationFlow/LGFLS-LOGI-LST", func(t *som.SomMetaTree, p string) *LoginFlowStepEntryID {
 		return newLoginFlowStepEntryID(t, p)
@@ -73663,6 +73712,12 @@ func (x *D13CodeSpecsProjectionID) ATME_ITEM_LST() *som.SomListMetaRef[*Authenti
 func (x *D13CodeSpecsProjectionID) SUAP_STEP_LST() *som.SomListMetaRef[*som.SomMetaRef] {
 	return som.NewSomListMetaRef(x.Tree, x.Path+"/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST", func(t *som.SomMetaTree, p string) *som.SomMetaRef {
 		return &som.SomMetaRef{Tree: t, Path: p}
+	})
+}
+
+func (x *D13CodeSpecsProjectionID) SUOPE_OPER_LST() *som.SomListMetaRef[*StepUpOperationEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST", func(t *som.SomMetaTree, p string) *StepUpOperationEntryID {
+		return newStepUpOperationEntryID(t, p)
 	})
 }
 
@@ -82402,6 +82457,19 @@ type StakeholdersAndInterestsID struct {
 // newStakeholdersAndInterestsID binds a StakeholdersAndInterestsID accessor to a tree and a path.
 func newStakeholdersAndInterestsID(tree *som.SomMetaTree, path string) *StakeholdersAndInterestsID {
 	return &StakeholdersAndInterestsID{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+// StepUpOperationEntryID holds the ID-tree accessors of `StepUpOperationEntry` (SOM §8): methods
+// named by section id (`-` → `_`), hoisted through id-less members so every
+// reachable id is one step. `.Path` and `.Meta()` agree with the dot-notation
+// surface.
+type StepUpOperationEntryID struct {
+	som.SomMetaRef
+}
+
+// newStepUpOperationEntryID binds a StepUpOperationEntryID accessor to a tree and a path.
+func newStepUpOperationEntryID(tree *som.SomMetaTree, path string) *StepUpOperationEntryID {
+	return &StepUpOperationEntryID{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
 }
 
 // SubFunctionEntryID holds the ID-tree accessors of `SubFunctionEntry` (SOM §8): methods

@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- **Unbacked derived ids and per-item derived-list findings** (uamsau3), as in
+  the Dart runtime: a stored reference list derived by `@DerivedFrom.rows`
+  that names registry ids no source row gives is reported as the new
+  `derivedValueUnbacked` (not `derivedValueMismatch`); the value is left as it
+  is and `deriveFields` proposes one step-1 source row per id (the id in the
+  first `take` place that refers to the registry, the `where` field set to its
+  first value; with `key` and `by`, the key field set to the element's `by`
+  value, and no row proposed when either is missing; a row is proposed once
+  per check, so a link unbacked at both ends gives one row). A list derived with
+  `map` is checked item by item: the new
+  `derivedItemMissing` at the list once per row whose item is missing, the new
+  `derivedItemUnbacked` at each item no row gives, replacing the single
+  whole-list `derivedValueMismatch`; an item holding none of the mapped
+  values (not derived yet, e.g. proposed under review) is not reported.
+  The conformance runner requires the corpus to provoke the three codes.
+  `deriveFields` repeats step 1's additions (not its removals) up to four
+  more rounds until nothing changes, so the other end of a proposed symmetric
+  row is added in the same run.
+
 - **Extracted links resolve a requirement number** (`validateLinks`), as in the Dart runtime: an
   `@ExtractsLinks` text naming `FR-74` names the entry whose headline starts with that number;
   a word shaped like the registry's numbers that no entry carries is a `danglingReference`.

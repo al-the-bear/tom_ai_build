@@ -3,7 +3,7 @@
   "modelVersion": 1,
   "modelVersionLabel": "links-1.0",
   "generatedAt": "2026-11-24T08:00:00.000000Z",
-  "classCount": 19,
+  "classCount": 20,
   "rootCount": 4,
   "roots": [
     {
@@ -95,6 +95,14 @@
           "sectionId": "REV-ITEM-LST",
           "sectionIdPattern": "REV-xxx",
           "elementType": "Revision",
+          "elementIsComplex": true
+        },
+        {
+          "name": "dependencies",
+          "kind": "list",
+          "sectionId": "DEPX-ITEM-LST",
+          "sectionIdPattern": "DEPX-xxx",
+          "elementType": "Dependency",
           "elementIsComplex": true
         },
         {
@@ -423,6 +431,44 @@
               "rankOf": "score"
             },
             {
+              "name": "dependsOn",
+              "label": "DependsOn",
+              "type": "String",
+              "refersTo": [
+                "REQ.@sectionId"
+              ],
+              "multiple": true,
+              "derivedFrom": {
+                "kind": "rows",
+                "source": "DEPX",
+                "take": [
+                  "DEPX.to"
+                ],
+                "key": "DEPX.from",
+                "by": "REQ.@sectionId",
+                "map": {}
+              }
+            },
+            {
+              "name": "dependents",
+              "label": "Dependents",
+              "type": "String",
+              "refersTo": [
+                "REQ.@sectionId"
+              ],
+              "multiple": true,
+              "derivedFrom": {
+                "kind": "rows",
+                "source": "DEPX",
+                "take": [
+                  "DEPX.from"
+                ],
+                "key": "DEPX.to",
+                "by": "REQ.@sectionId",
+                "map": {}
+              }
+            },
+            {
               "name": "lastVersion",
               "label": "LastVersion",
               "type": "String",
@@ -696,6 +742,12 @@
               ]
             }
           ]
+        },
+        {
+          "name": "note",
+          "kind": "content",
+          "sectionId": "PREN",
+          "contentType": "markdown"
         }
       ]
     },
@@ -734,6 +786,42 @@
               "name": "summary",
               "label": "Summary",
               "type": "String"
+            }
+          ]
+        }
+      ]
+    },
+    "Dependency": {
+      "name": "Dependency",
+      "sectionId": "DEPX",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DEPX"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "from",
+              "label": "From",
+              "type": "String",
+              "refersTo": [
+                "REQ.@sectionId"
+              ]
+            },
+            {
+              "name": "to",
+              "label": "To",
+              "type": "String",
+              "refersTo": [
+                "REQ.@sectionId"
+              ]
             }
           ]
         }

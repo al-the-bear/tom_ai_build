@@ -1,5 +1,12 @@
 ## Unreleased
 
+- 1.13.2 (uamsau3): the step-up policy lists the operations that ask step-up
+  (`SUAP > SUOPE-OPER-LST`, `StepUpOperationEntry`), derived item by item
+  from the operations' controls, which gain `stepUp` (`StepUpRequirement`),
+  `stepUpCondition` and `callerScreens`; a screen action names the operations
+  it calls (`SCRAC.operations`). The existing step-up entries stay as they
+  are.
+
 - 1.13.1: the requirements' `@ExtractsLinks` (`RQDEP-ITEM-LST`, mode
   `generate`) reads every requirement class's description —
   `FRED.description`, `TRED.description`, and the entry form's `description`

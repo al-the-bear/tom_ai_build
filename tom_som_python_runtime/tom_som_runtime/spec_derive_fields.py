@@ -174,6 +174,18 @@ class _Deriver:
         for f in step1:
             if f.kind != "removeRow":
                 self._apply(f, v)
+        # A row step 1 added may need rows of its own — the other end of a
+        # symmetric row proposed for an unbacked derived id: the additions
+        # again until nothing moves. Removals are not repeated: a row whose
+        # values are proposed for deletion reads as empty and must stay for the
+        # review.
+        for _ in range(4):
+            before = len(self.changes)
+            v = self._check()
+            for f in [f for f in v.fixes if f.step == 1 and f.kind != "removeRow"]:
+                self._apply(f, v)
+            if len(self.changes) == before:
+                break
 
         # Step 2: derived values and lists, then (reading them) the repeats
         # and the copies; again until nothing moves, which DERIVE-ACYCLIC

@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-11-25T08:24:34.629599 by tom_d4rt_generator 1.67.0
+// Generated: 2026-12-01T08:47:51.550073 by tom_d4rt_generator 1.67.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -1095,6 +1095,7 @@ class SomV0Bridge {
       _createStandardsComplianceSectionBridge(),
       _createSteeringCommitteeBridge(),
       _createStepUpAuthenticationPolicyBridge(),
+      _createStepUpOperationEntryBridge(),
       _createStorageEncryptionPolicyBridge(),
       _createStorageLifecyclePolicyBridge(),
       _createStrategicAlignmentBridge(),
@@ -3698,6 +3699,7 @@ class SomV0Bridge {
       _createStakeholdersAndGovernanceSummaryFormBridge(),
       _createStakeholdersAndInterestsContentFormBridge(),
       _createStepUpAuthenticationPolicyContentFormBridge(),
+      _createStepUpOperationEntryContentFormBridge(),
       _createStorageEncryptionPolicyContentFormBridge(),
       _createStorageLifecyclePolicyContentFormBridge(),
       _createStrategicAlignmentAlignmentDetailsFormBridge(),
@@ -5220,6 +5222,7 @@ class SomV0Bridge {
       _createStandardsComplianceSection$NavBridge(),
       _createSteeringCommittee$NavBridge(),
       _createStepUpAuthenticationPolicy$NavBridge(),
+      _createStepUpOperationEntry$NavBridge(),
       _createStorageEncryptionPolicy$NavBridge(),
       _createStorageLifecyclePolicy$NavBridge(),
       _createStrategicAlignment$NavBridge(),
@@ -5880,6 +5883,7 @@ class SomV0Bridge {
       _createStakeholderEntry$IdBridge(),
       _createStakeholderRegisterEntry$IdBridge(),
       _createStakeholdersAndInterests$IdBridge(),
+      _createStepUpOperationEntry$IdBridge(),
       _createSubFunctionEntry$IdBridge(),
       _createSubStageEntry$IdBridge(),
       _createSuccessCriterionEntry$IdBridge(),
@@ -7125,6 +7129,7 @@ class SomV0Bridge {
       'StandardsComplianceSection': _createStandardsComplianceSectionBridge,
       'SteeringCommittee': _createSteeringCommitteeBridge,
       'StepUpAuthenticationPolicy': _createStepUpAuthenticationPolicyBridge,
+      'StepUpOperationEntry': _createStepUpOperationEntryBridge,
       'StorageEncryptionPolicy': _createStorageEncryptionPolicyBridge,
       'StorageLifecyclePolicy': _createStorageLifecyclePolicyBridge,
       'StrategicAlignment': _createStrategicAlignmentBridge,
@@ -11718,6 +11723,8 @@ class SomV0Bridge {
           _createStakeholdersAndInterestsContentFormBridge,
       'StepUpAuthenticationPolicyContentForm':
           _createStepUpAuthenticationPolicyContentFormBridge,
+      'StepUpOperationEntryContentForm':
+          _createStepUpOperationEntryContentFormBridge,
       'StorageEncryptionPolicyContentForm':
           _createStorageEncryptionPolicyContentFormBridge,
       'StorageLifecyclePolicyContentForm':
@@ -13925,6 +13932,7 @@ class SomV0Bridge {
       'SteeringCommittee\$Nav': _createSteeringCommittee$NavBridge,
       'StepUpAuthenticationPolicy\$Nav':
           _createStepUpAuthenticationPolicy$NavBridge,
+      'StepUpOperationEntry\$Nav': _createStepUpOperationEntry$NavBridge,
       'StorageEncryptionPolicy\$Nav': _createStorageEncryptionPolicy$NavBridge,
       'StorageLifecyclePolicy\$Nav': _createStorageLifecyclePolicy$NavBridge,
       'StrategicAlignment\$Nav': _createStrategicAlignment$NavBridge,
@@ -14740,6 +14748,7 @@ class SomV0Bridge {
       'StakeholderEntry\$Id': _createStakeholderEntry$IdBridge,
       'StakeholderRegisterEntry\$Id': _createStakeholderRegisterEntry$IdBridge,
       'StakeholdersAndInterests\$Id': _createStakeholdersAndInterests$IdBridge,
+      'StepUpOperationEntry\$Id': _createStepUpOperationEntry$IdBridge,
       'SubFunctionEntry\$Id': _createSubFunctionEntry$IdBridge,
       'SubStageEntry\$Id': _createSubStageEntry$IdBridge,
       'SuccessCriterionEntry\$Id': _createSuccessCriterionEntry$IdBridge,
@@ -16128,6 +16137,7 @@ class SomV0Bridge {
       'SteeringCommittee': $tom_som_dart_v0_1.SteeringCommittee,
       'StepUpAuthenticationPolicy':
           $tom_som_dart_v0_1.StepUpAuthenticationPolicy,
+      'StepUpOperationEntry': $tom_som_dart_v0_1.StepUpOperationEntry,
       'StorageEncryptionPolicy': $tom_som_dart_v0_1.StorageEncryptionPolicy,
       'StorageLifecyclePolicy': $tom_som_dart_v0_1.StorageLifecyclePolicy,
       'StrategicAlignment': $tom_som_dart_v0_1.StrategicAlignment,
@@ -21011,6 +21021,8 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.StakeholdersAndInterestsContentForm,
       'StepUpAuthenticationPolicyContentForm':
           $tom_som_dart_v0_1.StepUpAuthenticationPolicyContentForm,
+      'StepUpOperationEntryContentForm':
+          $tom_som_dart_v0_1.StepUpOperationEntryContentForm,
       'StorageEncryptionPolicyContentForm':
           $tom_som_dart_v0_1.StorageEncryptionPolicyContentForm,
       'StorageLifecyclePolicyContentForm':
@@ -23497,6 +23509,7 @@ class SomV0Bridge {
       'SteeringCommittee\$Nav': $tom_som_dart_v0_2.SteeringCommittee$Nav,
       'StepUpAuthenticationPolicy\$Nav':
           $tom_som_dart_v0_2.StepUpAuthenticationPolicy$Nav,
+      'StepUpOperationEntry\$Nav': $tom_som_dart_v0_2.StepUpOperationEntry$Nav,
       'StorageEncryptionPolicy\$Nav':
           $tom_som_dart_v0_2.StorageEncryptionPolicy$Nav,
       'StorageLifecyclePolicy\$Nav':
@@ -24444,6 +24457,7 @@ class SomV0Bridge {
           $tom_som_dart_v0_2.StakeholderRegisterEntry$Id,
       'StakeholdersAndInterests\$Id':
           $tom_som_dart_v0_2.StakeholdersAndInterests$Id,
+      'StepUpOperationEntry\$Id': $tom_som_dart_v0_2.StepUpOperationEntry$Id,
       'SubFunctionEntry\$Id': $tom_som_dart_v0_2.SubFunctionEntry$Id,
       'SubStageEntry\$Id': $tom_som_dart_v0_2.SubStageEntry$Id,
       'SuccessCriterionEntry\$Id': $tom_som_dart_v0_2.SuccessCriterionEntry$Id,
@@ -25966,6 +25980,7 @@ class SomV0Bridge {
       'SteeringCommittee': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'StepUpAuthenticationPolicy':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'StepUpOperationEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'StorageEncryptionPolicy': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'StorageLifecyclePolicy': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'StrategicAlignment': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -30959,6 +30974,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'StepUpAuthenticationPolicyContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'StepUpOperationEntryContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'StorageEncryptionPolicyContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'StorageLifecyclePolicyContentForm':
@@ -33902,6 +33919,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'StepUpAuthenticationPolicy\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'StepUpOperationEntry\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'StorageEncryptionPolicy\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'StorageLifecyclePolicy\$Nav':
@@ -35163,6 +35182,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'StakeholdersAndInterests\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'StepUpOperationEntry\$Id':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SubFunctionEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SubStageEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -36400,6 +36421,7 @@ class SomV0Bridge {
       'StandardsComplianceSection': ['SomNode'],
       'SteeringCommittee': ['SomNode'],
       'StepUpAuthenticationPolicy': ['SomNode'],
+      'StepUpOperationEntry': ['SomNode'],
       'StorageEncryptionPolicy': ['SomNode'],
       'StorageLifecyclePolicy': ['SomNode'],
       'StrategicAlignment': ['SomNode'],
@@ -39011,6 +39033,7 @@ class SomV0Bridge {
       'StakeholdersAndGovernanceSummaryForm': ['SomNode'],
       'StakeholdersAndInterestsContentForm': ['SomNode'],
       'StepUpAuthenticationPolicyContentForm': ['SomNode'],
+      'StepUpOperationEntryContentForm': ['SomNode'],
       'StorageEncryptionPolicyContentForm': ['SomNode'],
       'StorageLifecyclePolicyContentForm': ['SomNode'],
       'StrategicAlignmentAlignmentDetailsForm': ['SomNode'],
@@ -40532,6 +40555,7 @@ class SomV0Bridge {
       'StandardsComplianceSection\$Nav': ['SomMetaRef'],
       'SteeringCommittee\$Nav': ['SomMetaRef'],
       'StepUpAuthenticationPolicy\$Nav': ['SomMetaRef'],
+      'StepUpOperationEntry\$Nav': ['SomMetaRef'],
       'StorageEncryptionPolicy\$Nav': ['SomMetaRef'],
       'StorageLifecyclePolicy\$Nav': ['SomMetaRef'],
       'StrategicAlignment\$Nav': ['SomMetaRef'],
@@ -41192,6 +41216,7 @@ class SomV0Bridge {
       'StakeholderEntry\$Id': ['SomMetaRef'],
       'StakeholderRegisterEntry\$Id': ['SomMetaRef'],
       'StakeholdersAndInterests\$Id': ['SomMetaRef'],
+      'StepUpOperationEntry\$Id': ['SomMetaRef'],
       'SubFunctionEntry\$Id': ['SomMetaRef'],
       'SubStageEntry\$Id': ['SomMetaRef'],
       'SuccessCriterionEntry\$Id': ['SomMetaRef'],
@@ -41470,6 +41495,10 @@ class SomV0Bridge {
         name: 'Status',
         values: $tom_som_dart_v0_1.Status.values,
       ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.StepUpRequirement>(
+        name: 'StepUpRequirement',
+        values: $tom_som_dart_v0_1.StepUpRequirement.values,
+      ),
       BridgedEnumDefinition<$tom_som_dart_v0_1.TranslationReviewStatus>(
         name: 'TranslationReviewStatus',
         values: $tom_som_dart_v0_1.TranslationReviewStatus.values,
@@ -41532,6 +41561,7 @@ class SomV0Bridge {
       'ServerCallRole': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SpecDocumentType': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'Status': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'StepUpRequirement': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'TranslationReviewStatus': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'UserAttributePlacement': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
     };
@@ -42353,6 +42383,7 @@ class SomV0Bridge {
     'ServerCallRole',
     'SpecDocumentType',
     'Status',
+    'StepUpRequirement',
     'TranslationReviewStatus',
     'UserAttributePlacement',
   ];
@@ -226307,6 +226338,12 @@ BridgedClass _createStepUpAuthenticationPolicyBridge() {
             'StepUpAuthenticationPolicy',
           )
           .stepUpDetails,
+      'stepUpOperations': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpAuthenticationPolicy>(
+            target,
+            'StepUpAuthenticationPolicy',
+          )
+          .stepUpOperations,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.StepUpAuthenticationPolicy>(
             target,
@@ -226404,6 +226441,156 @@ BridgedClass _createStepUpAuthenticationPolicyBridge() {
     getterSignatures: {
       'content': 'StepUpAuthenticationPolicyContentForm get content',
       'stepUpDetails': 'SomList<SomScalar> get stepUpDetails',
+      'stepUpOperations': 'SomList<StepUpOperationEntry> get stepUpOperations',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// StepUpOperationEntry Bridge
+// =============================================================================
+
+BridgedClass _createStepUpOperationEntryBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.StepUpOperationEntry,
+    name: 'StepUpOperationEntry',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.StepUpOperationEntry,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'StepUpOperationEntry');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'StepUpOperationEntry',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'StepUpOperationEntry',
+        );
+        return $tom_som_dart_v0_1.StepUpOperationEntry(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+            target,
+            'StepUpOperationEntry',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+            target,
+            'StepUpOperationEntry',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+            target,
+            'StepUpOperationEntry',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+            target,
+            'StepUpOperationEntry',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+            target,
+            'StepUpOperationEntry',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+            target,
+            'StepUpOperationEntry',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+            target,
+            'StepUpOperationEntry',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+            target,
+            'StepUpOperationEntry',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+            target,
+            'StepUpOperationEntry',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+                target,
+                'StepUpOperationEntry',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+                target,
+                'StepUpOperationEntry',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+                target,
+                'StepUpOperationEntry',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntry>(
+                target,
+                'StepUpOperationEntry',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'StepUpOperationEntry(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'StepUpOperationEntryContentForm get content',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -739780,6 +739967,12 @@ BridgedClass _createScreenActionEntryContentFormBridge() {
             'ScreenActionEntryContentForm',
           )
           .description,
+      'operations': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ScreenActionEntryContentForm>(
+            target,
+            'ScreenActionEntryContentForm',
+          )
+          .operations,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.ScreenActionEntryContentForm>(
             target,
@@ -739884,6 +740077,16 @@ BridgedClass _createScreenActionEntryContentFormBridge() {
             value,
             'description',
           ),
+      'operations': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ScreenActionEntryContentForm>(
+                target,
+                'ScreenActionEntryContentForm',
+              )
+              .operations = D4.extractBridgedArg<String>(
+            value,
+            'operations',
+          ),
       '\$sectionId': (visitor, target, value) =>
           D4
               .validateTarget<$tom_som_dart_v0_1.ScreenActionEntryContentForm>(
@@ -739936,6 +740139,7 @@ BridgedClass _createScreenActionEntryContentFormBridge() {
       'owningController': 'String get owningController',
       'contextType': 'String get contextType',
       'description': 'String get description',
+      'operations': 'String get operations',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -739951,6 +740155,7 @@ BridgedClass _createScreenActionEntryContentFormBridge() {
       'owningController': 'set owningController(String value)',
       'contextType': 'set contextType(String value)',
       'description': 'set description(String value)',
+      'operations': 'set operations(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -763366,6 +763571,24 @@ BridgedClass _createServerOperationEntryControlsFormBridge() {
             'ServerOperationEntryControlsForm',
           )
           .callers,
+      'callerScreens': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(
+            target,
+            'ServerOperationEntryControlsForm',
+          )
+          .callerScreens,
+      'stepUp': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(
+            target,
+            'ServerOperationEntryControlsForm',
+          )
+          .stepUp,
+      'stepUpCondition': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(
+            target,
+            'ServerOperationEntryControlsForm',
+          )
+          .stepUpCondition,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(
             target,
@@ -763456,6 +763679,34 @@ BridgedClass _createServerOperationEntryControlsFormBridge() {
             value,
             'callers',
           ),
+      'callerScreens': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.ServerOperationEntryControlsForm
+              >(target, 'ServerOperationEntryControlsForm')
+              .callerScreens = D4.extractBridgedArg<String>(
+            value,
+            'callerScreens',
+          ),
+      'stepUp': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.ServerOperationEntryControlsForm
+              >(target, 'ServerOperationEntryControlsForm')
+              .stepUp = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.StepUpRequirement>(
+                value,
+                'stepUp',
+              ),
+      'stepUpCondition': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.ServerOperationEntryControlsForm
+              >(target, 'ServerOperationEntryControlsForm')
+              .stepUpCondition = D4.extractBridgedArg<String>(
+            value,
+            'stepUpCondition',
+          ),
       '\$sectionId': (visitor, target, value) =>
           D4
               .validateTarget<
@@ -763503,6 +763754,9 @@ BridgedClass _createServerOperationEntryControlsFormBridge() {
       'auditEvent': 'String get auditEvent',
       'rateLimitClass': 'String get rateLimitClass',
       'callers': 'String get callers',
+      'callerScreens': 'String get callerScreens',
+      'stepUp': 'StepUpRequirement? get stepUp',
+      'stepUpCondition': 'String get stepUpCondition',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -763517,6 +763771,9 @@ BridgedClass _createServerOperationEntryControlsFormBridge() {
       'auditEvent': 'set auditEvent(String value)',
       'rateLimitClass': 'set rateLimitClass(String value)',
       'callers': 'set callers(String value)',
+      'callerScreens': 'set callerScreens(String value)',
+      'stepUp': 'set stepUp(StepUpRequirement? value)',
+      'stepUpCondition': 'set stepUpCondition(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -802852,6 +803109,214 @@ BridgedClass _createStepUpAuthenticationPolicyContentFormBridge() {
       'highRiskAction': 'set highRiskAction(String value)',
       'adaptiveAuthProvider': 'set adaptiveAuthProvider(String value)',
       'continuousAuthEnabled': 'set continuousAuthEnabled(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// StepUpOperationEntryContentForm Bridge
+// =============================================================================
+
+BridgedClass _createStepUpOperationEntryContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.StepUpOperationEntryContentForm,
+    name: 'StepUpOperationEntryContentForm',
+    isAssignable: (v) =>
+        v is $tom_som_dart_v0_1.StepUpOperationEntryContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'StepUpOperationEntryContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'StepUpOperationEntryContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'StepUpOperationEntryContentForm',
+        );
+        return $tom_som_dart_v0_1.StepUpOperationEntryContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntryContentForm>(
+            target,
+            'StepUpOperationEntryContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntryContentForm>(
+            target,
+            'StepUpOperationEntryContentForm',
+          )
+          .content,
+      'operation': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntryContentForm>(
+            target,
+            'StepUpOperationEntryContentForm',
+          )
+          .operation,
+      'stepUp': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntryContentForm>(
+            target,
+            'StepUpOperationEntryContentForm',
+          )
+          .stepUp,
+      'condition': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntryContentForm>(
+            target,
+            'StepUpOperationEntryContentForm',
+          )
+          .condition,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntryContentForm>(
+            target,
+            'StepUpOperationEntryContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntryContentForm>(
+            target,
+            'StepUpOperationEntryContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntryContentForm>(
+            target,
+            'StepUpOperationEntryContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntryContentForm>(
+            target,
+            'StepUpOperationEntryContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntryContentForm>(
+            target,
+            'StepUpOperationEntryContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntryContentForm>(
+            target,
+            'StepUpOperationEntryContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.StepUpOperationEntryContentForm>(
+            target,
+            'StepUpOperationEntryContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.StepUpOperationEntryContentForm
+              >(target, 'StepUpOperationEntryContentForm')
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'operation': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.StepUpOperationEntryContentForm
+              >(target, 'StepUpOperationEntryContentForm')
+              .operation = D4.extractBridgedArg<String>(
+            value,
+            'operation',
+          ),
+      'stepUp': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.StepUpOperationEntryContentForm
+              >(target, 'StepUpOperationEntryContentForm')
+              .stepUp = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.StepUpRequirement>(
+                value,
+                'stepUp',
+              ),
+      'condition': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.StepUpOperationEntryContentForm
+              >(target, 'StepUpOperationEntryContentForm')
+              .condition = D4.extractBridgedArg<String>(
+            value,
+            'condition',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.StepUpOperationEntryContentForm
+              >(target, 'StepUpOperationEntryContentForm')
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.StepUpOperationEntryContentForm
+              >(target, 'StepUpOperationEntryContentForm')
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.StepUpOperationEntryContentForm
+              >(target, 'StepUpOperationEntryContentForm')
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.StepUpOperationEntryContentForm
+              >(target, 'StepUpOperationEntryContentForm')
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'StepUpOperationEntryContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'operation': 'String get operation',
+      'stepUp': 'StepUpRequirement? get stepUp',
+      'condition': 'String get condition',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'operation': 'set operation(String value)',
+      'stepUp': 'set stepUp(StepUpRequirement? value)',
+      'condition': 'set condition(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -1000989,6 +1001454,12 @@ BridgedClass _createStepUpAuthenticationPolicy$NavBridge() {
             'StepUpAuthenticationPolicy\$Nav',
           )
           .stepUpDetails,
+      'stepUpOperations': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.StepUpAuthenticationPolicy$Nav>(
+            target,
+            'StepUpAuthenticationPolicy\$Nav',
+          )
+          .stepUpOperations,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.StepUpAuthenticationPolicy$Nav>(
             target,
@@ -1001014,6 +1001485,74 @@ BridgedClass _createStepUpAuthenticationPolicy$NavBridge() {
     getterSignatures: {
       'content': 'SomMetaRef get content',
       'stepUpDetails': 'SomListMetaRef<SomMetaRef> get stepUpDetails',
+      'stepUpOperations':
+          'SomListMetaRef<StepUpOperationEntry\$Nav> get stepUpOperations',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// StepUpOperationEntry$Nav Bridge
+// =============================================================================
+
+BridgedClass _createStepUpOperationEntry$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.StepUpOperationEntry$Nav,
+    name: 'StepUpOperationEntry\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.StepUpOperationEntry$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'StepUpOperationEntry\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'StepUpOperationEntry\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'StepUpOperationEntry\$Nav',
+        );
+        return $tom_som_dart_v0_2.StepUpOperationEntry$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.StepUpOperationEntry$Nav>(
+            target,
+            'StepUpOperationEntry\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.StepUpOperationEntry$Nav>(
+            target,
+            'StepUpOperationEntry\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.StepUpOperationEntry$Nav>(
+            target,
+            'StepUpOperationEntry\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.StepUpOperationEntry$Nav>(
+            target,
+            'StepUpOperationEntry\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'StepUpOperationEntry\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1032500,6 +1033039,12 @@ BridgedClass _createD00SolutionBlueprint$IdBridge() {
             'D00SolutionBlueprint\$Id',
           )
           .SUAP_STEP_LST,
+      'SUOPE_OPER_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(
+            target,
+            'D00SolutionBlueprint\$Id',
+          )
+          .SUOPE_OPER_LST,
       'LGFLS_LOGI_LST': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(
             target,
@@ -1035840,6 +1036385,8 @@ BridgedClass _createD00SolutionBlueprint$IdBridge() {
       'ATME_ITEM_LST':
           'SomListMetaRef<AuthenticationMethodEntry\$Id> get ATME_ITEM_LST',
       'SUAP_STEP_LST': 'SomListMetaRef<SomMetaRef> get SUAP_STEP_LST',
+      'SUOPE_OPER_LST':
+          'SomListMetaRef<StepUpOperationEntry\$Id> get SUOPE_OPER_LST',
       'LGFLS_LOGI_LST':
           'SomListMetaRef<LoginFlowStepEntry\$Id> get LGFLS_LOGI_LST',
       'MFACRQ_MFAC_LST':
@@ -1041969,6 +1042516,12 @@ BridgedClass _createD08SecurityAccessSpecification$IdBridge() {
             'D08SecurityAccessSpecification\$Id',
           )
           .SUAP_STEP_LST,
+      'SUOPE_OPER_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D08SecurityAccessSpecification$Id>(
+            target,
+            'D08SecurityAccessSpecification\$Id',
+          )
+          .SUOPE_OPER_LST,
       'LGFLS_LOGI_LST': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.D08SecurityAccessSpecification$Id>(
             target,
@@ -1042111,6 +1042664,8 @@ BridgedClass _createD08SecurityAccessSpecification$IdBridge() {
       'ATME_ITEM_LST':
           'SomListMetaRef<AuthenticationMethodEntry\$Id> get ATME_ITEM_LST',
       'SUAP_STEP_LST': 'SomListMetaRef<SomMetaRef> get SUAP_STEP_LST',
+      'SUOPE_OPER_LST':
+          'SomListMetaRef<StepUpOperationEntry\$Id> get SUOPE_OPER_LST',
       'LGFLS_LOGI_LST':
           'SomListMetaRef<LoginFlowStepEntry\$Id> get LGFLS_LOGI_LST',
       'MFACRQ_MFAC_LST':
@@ -1048626,6 +1049181,12 @@ BridgedClass _createD13CodeSpecsProjection$IdBridge() {
             'D13CodeSpecsProjection\$Id',
           )
           .SUAP_STEP_LST,
+      'SUOPE_OPER_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D13CodeSpecsProjection$Id>(
+            target,
+            'D13CodeSpecsProjection\$Id',
+          )
+          .SUOPE_OPER_LST,
       'LGFLS_LOGI_LST': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.D13CodeSpecsProjection$Id>(
             target,
@@ -1049982,6 +1050543,8 @@ BridgedClass _createD13CodeSpecsProjection$IdBridge() {
       'ATME_ITEM_LST':
           'SomListMetaRef<AuthenticationMethodEntry\$Id> get ATME_ITEM_LST',
       'SUAP_STEP_LST': 'SomListMetaRef<SomMetaRef> get SUAP_STEP_LST',
+      'SUOPE_OPER_LST':
+          'SomListMetaRef<StepUpOperationEntry\$Id> get SUOPE_OPER_LST',
       'LGFLS_LOGI_LST':
           'SomListMetaRef<LoginFlowStepEntry\$Id> get LGFLS_LOGI_LST',
       'MFACRQ_MFAC_LST':
@@ -1076819,6 +1077382,65 @@ BridgedClass _createStakeholdersAndInterests$IdBridge() {
     },
     constructorSignatures: {
       '': 'StakeholdersAndInterests\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// StepUpOperationEntry$Id Bridge
+// =============================================================================
+
+BridgedClass _createStepUpOperationEntry$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.StepUpOperationEntry$Id,
+    name: 'StepUpOperationEntry\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.StepUpOperationEntry$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'StepUpOperationEntry\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'StepUpOperationEntry\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'StepUpOperationEntry\$Id',
+        );
+        return $tom_som_dart_v0_2.StepUpOperationEntry$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.StepUpOperationEntry$Id>(
+            target,
+            'StepUpOperationEntry\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.StepUpOperationEntry$Id>(
+            target,
+            'StepUpOperationEntry\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.StepUpOperationEntry$Id>(
+            target,
+            'StepUpOperationEntry\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'StepUpOperationEntry\$Id(SomMetaTree tree, String path)',
     },
     getterSignatures: {
       'tree': 'SomMetaTree get tree',

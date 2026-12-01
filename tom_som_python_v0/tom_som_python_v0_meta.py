@@ -44213,7 +44213,7 @@ def _mc_ScreenActionEntry(s):
             type_name="String",
             serialization_order=0,
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
-            form=SomFormMeta(fields=[SomFormFieldMeta(name="actionId", type_name="String", description="Action ID", required=True, hint="The symbol the built screen carries for this action — unique within the screen, e.g. act-submit-order", order=0), SomFormFieldMeta(name="actionType", type_name="String", description="Action Type", hint="Submit/Save/Cancel/Delete/Navigate/Export/Import/Print/Refresh", order=1), SomFormFieldMeta(name="owningController", type_name="String", description="Owning Controller", required=True, hint="The action controller this action belongs to — the source of the controller class name, e.g. Order", order=2), SomFormFieldMeta(name="contextType", type_name="String", description="Context Type", required=True, hint="The view-model type the action requires as its context, e.g. OrderViewModel", order=3), SomFormFieldMeta(name="description", type_name="String", description="Description", hint="What the action does — the stated behavior of an action no scenario step contributes to", order=4, multi_paragraph=True)])),
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="actionId", type_name="String", description="Action ID", required=True, hint="The symbol the built screen carries for this action — unique within the screen, e.g. act-submit-order", order=0), SomFormFieldMeta(name="actionType", type_name="String", description="Action Type", hint="Submit/Save/Cancel/Delete/Navigate/Export/Import/Print/Refresh", order=1), SomFormFieldMeta(name="owningController", type_name="String", description="Owning Controller", required=True, hint="The action controller this action belongs to — the source of the controller class name, e.g. Order", order=2), SomFormFieldMeta(name="contextType", type_name="String", description="Context Type", required=True, hint="The view-model type the action requires as its context, e.g. OrderViewModel", order=3), SomFormFieldMeta(name="description", type_name="String", description="Description", hint="What the action does — the stated behavior of an action no scenario step contributes to", order=4, multi_paragraph=True), SomFormFieldMeta(name="operations", type_name="String", description="Operations", hint="The server operations the action calls, by name; each names this screen among its caller screens (SVOCT.callerScreens). Empty for an action that stays on the client.", order=5, refers_to=["SVOPE.operationName"])])),
          SomMetaNode(
             class_name="ScreenActionEntry",
             member_name="visual",
@@ -46469,7 +46469,7 @@ def _mc_ServerOperationEntry(s):
             type_name="String",
             serialization_order=5,
             doc_comment="Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.",
-            form=SomFormMeta(fields=[SomFormFieldMeta(name="idempotency", type_name="OperationIdempotency", description="Idempotency", hint="Whether repeating the call repeats its effect", order=0, enum_values=["idempotent", "idempotentWithKey", "notIdempotent"]), SomFormFieldMeta(name="auditEvent", type_name="String", description="Audit Event", hint="The audit event the operation records, if any", order=1), SomFormFieldMeta(name="rateLimitClass", type_name="String", description="Rate-Limit Class", hint="The rate-limit class that throttles it", order=2), SomFormFieldMeta(name="callers", type_name="String", description="Callers", hint="Who calls it — client applications, services, roles", order=3)])),
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="idempotency", type_name="OperationIdempotency", description="Idempotency", hint="Whether repeating the call repeats its effect", order=0, enum_values=["idempotent", "idempotentWithKey", "notIdempotent"]), SomFormFieldMeta(name="auditEvent", type_name="String", description="Audit Event", hint="The audit event the operation records, if any", order=1), SomFormFieldMeta(name="rateLimitClass", type_name="String", description="Rate-Limit Class", hint="The rate-limit class that throttles it", order=2), SomFormFieldMeta(name="callers", type_name="String", description="Callers", hint="Who calls it — client applications, services, roles", order=3), SomFormFieldMeta(name="callerScreens", type_name="String", description="Caller Screens", hint="The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.", order=4, refers_to=["SCREN.@sectionId"]), SomFormFieldMeta(name="stepUp", type_name="StepUpRequirement", description="Step-Up", hint="Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)", order=5, enum_values=["none", "always", "conditional", "tenantListed"]), SomFormFieldMeta(name="stepUpCondition", type_name="String", description="Step-Up Condition", hint="With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)", order=6)])),
     ]
 
 
@@ -49589,6 +49589,31 @@ def _mc_StepUpAuthenticationPolicy(s):
             content_help="Add one entry per step-up authentication step.",
             doc_comment="Step-Up Authentication Details (text).",
             extra=[SomMetaExtra(annotation="StandardReferences", args={"standards": ["NIST SP 800-63B — authentication and authenticator lifecycle", "OWASP ASVS V2 — authentication verification requirements"], "connotation": "The catalog of step-up authentication detail entries."})]),
+         SomMetaNode(
+            class_name="StepUpAuthenticationPolicy",
+            member_name="stepUpOperations",
+            section_id="SUOPE-OPER-LST",
+            section_id_pattern="SUOPE-OPER-xxx",
+            kind=SomMetaKind.LIST,
+            type_name="StepUpOperationEntry",
+            serialization_order=2,
+            content_help="Derived from the operations whose controls ask step-up; edit the operation's Step-Up fields, not this list.",
+            doc_comment="The operations that ask step-up — derived, one entry per operation whose\ncontrols ask it (`SVOCT.stepUp`), so the policy cannot lag behind the\noperations. An entry keeps what is written beneath it.",
+            extra=[SomMetaExtra(annotation="StandardReferences", args={"standards": ["NIST SP 800-63B — authentication and authenticator lifecycle"], "connotation": "The operations that ask step-up, derived from their controls."}), SomMetaExtra(annotation="DerivedFrom", args={"kind": "DerivationKind.rows", "source": "SVOPE", "where": "SVOCT.stepUp=always|conditional|tenantListed", "take": [], "map": {"SUOPE.operation": "SVOPE.operationName", "SUOPE.stepUp": "SVOCT.stepUp", "SUOPE.condition": "SVOCT.stepUpCondition"}, "note": "one entry per operation asking step-up"})],
+            element_node=_cx("StepUpOperationEntry", s, _mc_StepUpOperationEntry, lambda r, c: SomMetaNode(class_name="StepUpOperationEntry", class_section_id="SUOPE", kind=SomMetaKind.COMPLEX, type_name="StepUpOperationEntry", doc_comment="An operation that asks step-up (form), derived from the operation's\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).", class_doc_comment="An operation that asks step-up (form), derived from the operation's\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).", recursive=r, children=c))),
+    ]
+
+
+def _mc_StepUpOperationEntry(s):
+    return [
+         SomMetaNode(
+            class_name="StepUpOperationEntry",
+            member_name="content",
+            kind=SomMetaKind.FORM,
+            type_name="String",
+            serialization_order=0,
+            doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="operation", type_name="String", description="Operation", hint="The operation that asks step-up", order=0, refers_to=["SVOPE.operationName"]), SomFormFieldMeta(name="stepUp", type_name="StepUpRequirement", description="Step-Up", hint="Always, conditional or where the tenant lists it", order=1, enum_values=["none", "always", "conditional", "tenantListed"]), SomFormFieldMeta(name="condition", type_name="String", description="Condition", hint="Which calls ask it, when not every call does", order=2)])),
     ]
 
 
@@ -84147,6 +84172,21 @@ class StepUpAuthenticationPolicyNav(SomMetaRef):
     def stepUpDetails(self):
         return SomListMetaRef(self.tree, f"{self.path}/SUAP-STEP-LST", SomMetaRef)
 
+    @property
+    def stepUpOperations(self):
+        return SomListMetaRef(self.tree, f"{self.path}/SUOPE-OPER-LST", StepUpOperationEntryNav)
+
+
+class StepUpOperationEntryNav(SomMetaRef):
+    """Dot-notation accessors of ``StepUpOperationEntry`` (SOM §8). Every getter is
+    one navigable position: ``.path`` is the absolute document path, ``.meta``
+    the metadata node. Past a recursive re-entry ``.path`` chains remain valid
+    document positions while ``.meta`` raises (the metadata tree ends there)."""
+
+    @property
+    def content(self):
+        return SomMetaRef(self.tree, f"{self.path}/content")
+
 
 class StorageEncryptionPolicyNav(SomMetaRef):
     """Dot-notation accessors of ``StorageEncryptionPolicy`` (SOM §8). Every getter is
@@ -94619,6 +94659,10 @@ class D00SolutionBlueprintId(SomMetaRef):
         return SomListMetaRef(self.tree, f"{self.path}/securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST", SomMetaRef)
 
     @property
+    def SUOPE_OPER_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST", StepUpOperationEntryId)
+
+    @property
     def LGFLS_LOGI_LST(self):
         return SomListMetaRef(self.tree, f"{self.path}/securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/LGFLS-LOGI-LST", LoginFlowStepEntryId)
 
@@ -99411,6 +99455,10 @@ class D08SecurityAccessSpecificationId(SomMetaRef):
         return SomListMetaRef(self.tree, f"{self.path}/identificationAndAuthentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST", SomMetaRef)
 
     @property
+    def SUOPE_OPER_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/identificationAndAuthentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST", StepUpOperationEntryId)
+
+    @property
     def LGFLS_LOGI_LST(self):
         return SomListMetaRef(self.tree, f"{self.path}/identificationAndAuthentication/authentication/authenticationFlow/LGFLS-LOGI-LST", LoginFlowStepEntryId)
 
@@ -103476,6 +103524,10 @@ class D13CodeSpecsProjectionId(SomMetaRef):
     @property
     def SUAP_STEP_LST(self):
         return SomListMetaRef(self.tree, f"{self.path}/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST", SomMetaRef)
+
+    @property
+    def SUOPE_OPER_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST", StepUpOperationEntryId)
 
     @property
     def LGFLS_LOGI_LST(self):
@@ -109757,6 +109809,13 @@ class StakeholderRegisterEntryId(SomMetaRef):
 
 class StakeholdersAndInterestsId(SomMetaRef):
     """ID-tree accessors of ``StakeholdersAndInterests`` (SOM §8): getters named by
+    section id (``-`` → ``_``), hoisted through id-less members so every
+    reachable id is one step. ``.path`` and ``.meta`` agree with the
+    dot-notation surface."""
+
+
+class StepUpOperationEntryId(SomMetaRef):
+    """ID-tree accessors of ``StepUpOperationEntry`` (SOM §8): getters named by
     section id (``-`` → ``_``), hoisted through id-less members so every
     reachable id is one step. ``.path`` and ``.meta`` agree with the
     dot-notation surface."""

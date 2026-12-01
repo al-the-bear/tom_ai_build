@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `:spec-blueprint-coverage`: the Blueprint's upper-level lists held to the
+  lower levels they sum up — every requirement in one in-scope item, the
+  access handlers declared and used, operations and screen actions naming each
+  other (`checkBlueprintCoverage`, uamsau3). Model 1.13.2 regenerated
+  (`:som-generate`, `tool/model_surface.stamp.json`), the reviewer and editor
+  model assets with it.
+
 - The document-set writers (`:spec-derive-fields`, `:spec-backfill`,
   `:spec-prefill`, `:spec-rename-id`) change only the places they derive or
   carry: the new YAML keeps the file's own layout everywhere else — key order,

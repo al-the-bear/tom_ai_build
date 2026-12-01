@@ -350,6 +350,9 @@ type SpecLinkValidator struct {
 	entriesCache map[string]map[string]string
 	aliasesCache map[string]*linkAliases
 	valued       map[string]bool
+	// proposedRows are the rows checkUnbacked proposed in this check (list
+	// and values), so a link unbacked at both ends is proposed once.
+	proposedRows map[string]bool
 }
 
 // NewSpecLinkValidator returns the link checker of doc against model.
@@ -368,6 +371,7 @@ func NewSpecLinkValidator(model *SpecModel, doc *SpecDocument, readProposed bool
 		items:        map[string]bool{},
 		entriesCache: map[string]map[string]string{},
 		aliasesCache: map[string]*linkAliases{},
+		proposedRows: map[string]bool{},
 	}
 }
 
@@ -709,6 +713,9 @@ func (v *SpecLinkValidator) checkDerivations(instances []linkInstance) {
 		} else {
 			have = v.FormValue(t.path, t.field)
 		}
+		if v.checkUnbacked(t.d, t.anchor, t.root, t.spec, t.path, t.field, have, want.value) {
+			continue
+		}
 		same := linkSameValue(have, want.value, t.spec)
 		if !same {
 			v.Fixes = append(v.Fixes, SpecLinkFixOfSet(2, t.path, t.field, want.value))
@@ -726,6 +733,131 @@ func (v *SpecLinkValidator) checkDerivations(instances []linkInstance) {
 					"\", but holds \""+have+"\"")
 		}
 	}
+}
+
+// checkUnbacked reports a stored reference list derived by
+// `@DerivedFrom.rows` naming ids no source row gives as derivedValueUnbacked,
+// leaves the value as it is, and proposes one source row per id the registry
+// knows — the derivation's `where` value as its type, the id in the `take`
+// place that refers to the registry. It answers whether it was.
+func (v *SpecLinkValidator) checkUnbacked(d *SpecDerivation, anchor, root string, spec *FormFieldSpec, path, field, have, want string) bool {
+	if d.Kind != "rows" || spec == nil || !spec.Multiple {
+		return false
+	}
+	if len(spec.RefersTo) == 0 {
+		return false
+	}
+	// Ids the field's registry knows: prose or a dangling id is a plain
+	// mismatch, which deriving replaces.
+	known := v.aliases(spec.RefersTo).ids
+	given := map[string]bool{}
+	for _, id := range SpecLinkIDs(want) {
+		given[id] = true
+	}
+	unbacked := []string{}
+	for _, id := range SpecLinkIDs(have) {
+		if k, ok := known[id]; ok && k == id && !given[id] {
+			unbacked = append(unbacked, id)
+		}
+	}
+	if len(unbacked) == 0 {
+		return false
+	}
+	var where *SpecPlaceFilter
+	whereText := ""
+	if d.Where != "" {
+		where = TryParseSpecPlaceFilter(d.Where)
+		whereText = " where " + d.Where
+	}
+	what := "the content"
+	if field != "" {
+		what = "form field \"" + field + "\""
+	}
+	v.Report(SpecValidationCodeDerivedValueUnbacked, path,
+		what+" is derived (rows of "+d.Source+whereText+"), but names "+
+			strings.Join(unbacked, ", ")+", which no row gives: add a row for "+
+			"each, or remove the id from the value")
+	// The list the rows are items of, when the source is one list.
+	src := v.global(d.Source, root, anchor)
+	if src == nil || !strings.HasSuffix(src.Path, "-*") {
+		return true
+	}
+	lst := src.Path[:len(src.Path)-2]
+	if strings.Contains(lst, "-*") {
+		return true
+	}
+	probe := lst + "-0"
+	key := func(place string) (string, bool) {
+		r := v.At(place, probe)
+		if r == nil || r.Field() == "" || !strings.HasPrefix(r.Path, probe+"/") {
+			return "", false
+		}
+		return r.Path[len(probe)+1:] + "#" + r.Field(), true
+	}
+	idKey, haveIDKey := "", false
+	var registry []string
+	for _, t := range d.Take {
+		r := v.At(t, probe)
+		if r == nil || r.FormField == nil || len(r.FormField.RefersTo) == 0 {
+			continue
+		}
+		idKey, haveIDKey = key(t)
+		registry = r.FormField.RefersTo
+		break
+	}
+	if !haveIDKey {
+		return true
+	}
+	typeKey, haveTypeKey := "", false
+	if where != nil && where.Field != "" {
+		typeKey, haveTypeKey = key(where.SectionID + "." + where.Field)
+		if !haveTypeKey {
+			return true
+		}
+	}
+	// With `key` and `by`, the rows belong to this element by their key
+	// field: a proposed row carries this element's `by` value there, or it
+	// would back nothing.
+	byKey, haveByKey, byValue := "", false, ""
+	if d.Key != "" && d.By != "" {
+		byKey, haveByKey = key(d.Key)
+		if haveByKey {
+			byValue = v.PlaceValue(d.By, anchor)
+		}
+		if !haveByKey || byValue == "" {
+			return true
+		}
+	}
+	rowIDs := v.aliases(registry).ids
+	for _, id := range unbacked {
+		if k, ok := rowIDs[id]; !ok || k != id {
+			continue // not an id the row's field takes
+		}
+		values := map[string]string{}
+		keys := []string{}
+		linkPutOrdered(values, &keys, idKey, id)
+		if haveTypeKey {
+			linkPutOrdered(values, &keys, typeKey, where.Values[0])
+		}
+		if haveByKey {
+			linkPutOrdered(values, &keys, byKey, byValue)
+		}
+		sorted := append([]string{}, keys...)
+		sort.Strings(sorted)
+		parts := []string{lst}
+		for _, k := range sorted {
+			parts = append(parts, k+"="+values[k])
+		}
+		signature := strings.Join(parts, "\x00")
+		if v.proposedRows[signature] {
+			continue
+		}
+		v.proposedRows[signature] = true
+		fix := SpecLinkFixOfAddRow(1, lst, values)
+		fix.ValueKeys = keys
+		v.Fixes = append(v.Fixes, fix)
+	}
+	return true
 }
 
 // linkSameValue reports whether two values agree: as id sets for a
@@ -939,27 +1071,67 @@ func (v *SpecLinkValidator) checkDerivedList(i linkInstance, listPath string, d 
 	if len(elements) == 0 {
 		return // not derived yet
 	}
-	var want, have []string
-	for _, row := range rows {
+	// Item by item: each row's item, each item's row; an element stays with
+	// its own subsections whatever the derivation does to the others.
+	show := func(t map[string]string) string {
 		parts := make([]string, 0, len(d.Map))
+		seen := map[string]bool{}
 		for _, e := range d.Map {
-			parts = append(parts, v.PlaceValue(e.Value, row))
+			if seen[e.Key] {
+				continue
+			}
+			seen[e.Key] = true
+			parts = append(parts, e.Key+" = \""+t[e.Key]+"\"")
 		}
-		want = append(want, strings.Join(parts, " | "))
+		return strings.Join(parts, ", ")
 	}
-	for _, el := range elements {
-		parts := make([]string, 0, len(d.Map))
-		for _, e := range d.Map {
-			parts = append(parts, v.PlaceValue(e.Key, el))
+	whereText := ""
+	if d.Where != "" {
+		whereText = " where " + d.Where
+	}
+	matched := make([]bool, len(elements))
+	currentKeys := make([]string, 0, len(current))
+	for _, t := range current {
+		currentKeys = append(currentKeys, key(t))
+	}
+	for r, row := range rows {
+		at := -1
+		want := key(wanted[r])
+		for k, have := range currentKeys {
+			if have == want {
+				at = k
+				break
+			}
 		}
-		have = append(have, strings.Join(parts, " | "))
+		if at >= 0 {
+			currentKeys[at] = "\x00" // taken
+			matched[at] = true
+			continue
+		}
+		v.Report(SpecValidationCodeDerivedItemMissing, listPath,
+			"the list is derived (rows of "+d.Source+whereText+"), and "+row+
+				" gives an item ["+show(wanted[r])+"] it does not hold")
 	}
-	sort.Strings(want)
-	sort.Strings(have)
-	if !sliceEqual(want, have) {
-		v.Report(SpecValidationCodeDerivedValueMismatch, listPath,
-			"the list is derived (rows of "+d.Source+") as ["+strings.Join(want, "; ")+
-				"], but holds ["+strings.Join(have, "; ")+"]")
+	for k, el := range elements {
+		if matched[k] {
+			continue
+		}
+		// An item holding none of the mapped values is not derived yet (an
+		// item proposed under review reads empty until it is accepted).
+		empty := true
+		for _, val := range current[k] {
+			if val != "" {
+				empty = false
+				break
+			}
+		}
+		if empty {
+			continue
+		}
+		v.Report(SpecValidationCodeDerivedItemUnbacked, el,
+			"the list is derived (rows of "+d.Source+whereText+"), but no row "+
+				"gives this item ["+show(current[k])+"]: add the row it stands "+
+				"for, or remove the item")
 	}
 }
 

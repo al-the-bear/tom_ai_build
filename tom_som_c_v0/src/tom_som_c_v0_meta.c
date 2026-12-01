@@ -1127,6 +1127,7 @@ static SomMetaNode **meta_children_standard_software_requirements(SomStrList *st
 static SomMetaNode **meta_children_standards_compliance_section(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_steering_committee(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_step_up_authentication_policy(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_step_up_operation_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_storage_encryption_policy(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_storage_lifecycle_policy(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_strategic_alignment(SomStrList *stack, size_t *len);
@@ -6179,6 +6180,9 @@ static void meta_build_steering_committee_members(SomMetaNode *n);
 static void meta_build_steering_committee_members_elem(SomMetaNode *n);
 static void meta_build_step_up_authentication_policy_content(SomMetaNode *n);
 static void meta_build_step_up_authentication_policy_step_up_details(SomMetaNode *n);
+static void meta_build_step_up_authentication_policy_step_up_operations(SomMetaNode *n);
+static void meta_build_step_up_authentication_policy_step_up_operations_elem(SomMetaNode *n);
+static void meta_build_step_up_operation_entry_content(SomMetaNode *n);
 static void meta_build_storage_encryption_policy_content(SomMetaNode *n);
 static void meta_build_storage_encryption_policy_storage_encryption_details(SomMetaNode *n);
 static void meta_build_storage_lifecycle_policy_content(SomMetaNode *n);
@@ -9337,6 +9341,11 @@ static void *meta_nav_factory_stakeholders_and_interests(const SomMetaTree *tree
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_step_up_operation_entry(const SomMetaTree *tree, const char *path) {
+  som_nav_step_up_operation_entry *r = (som_nav_step_up_operation_entry *)malloc(sizeof(som_nav_step_up_operation_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_sub_function_entry(const SomMetaTree *tree, const char *path) {
   som_nav_sub_function_entry *r = (som_nav_sub_function_entry *)malloc(sizeof(som_nav_sub_function_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -11944,6 +11953,11 @@ static void *meta_id_factory_stakeholder_register_entry(const SomMetaTree *tree,
 }
 static void *meta_id_factory_stakeholders_and_interests(const SomMetaTree *tree, const char *path) {
   som_id_stakeholders_and_interests *r = (som_id_stakeholders_and_interests *)malloc(sizeof(som_id_stakeholders_and_interests));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_step_up_operation_entry(const SomMetaTree *tree, const char *path) {
+  som_id_step_up_operation_entry *r = (som_id_step_up_operation_entry *)malloc(sizeof(som_id_step_up_operation_entry));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -125766,8 +125780,8 @@ static void meta_build_screen_action_entry_content(SomMetaNode *n) {
   n->serialization_order = 0;
   meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 5;
-  n->form->fields = (SomFormFieldMeta *)calloc(5, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 6;
+  n->form->fields = (SomFormFieldMeta *)calloc(6, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("actionId");
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Action ID");
@@ -125799,6 +125813,15 @@ static void meta_build_screen_action_entry_content(SomMetaNode *n) {
   n->form->fields[4].hint = som_strdup("What the action does — the stated behavior of an action no scenario step contributes to");
   n->form->fields[4].order = 4;
   n->form->fields[4].multi_paragraph = 1;
+  n->form->fields[5].name = som_strdup("operations");
+  n->form->fields[5].type_name = som_strdup("String");
+  n->form->fields[5].description = som_strdup("Operations");
+  n->form->fields[5].required = 0;
+  n->form->fields[5].hint = som_strdup("The server operations the action calls, by name; each names this screen among its caller screens (SVOCT.callerScreens). Empty for an action that stays on the client.");
+  n->form->fields[5].order = 5;
+  n->form->fields[5].refers_to_len = 1;
+  n->form->fields[5].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[5].refers_to[0] = som_strdup("SVOPE.operationName");
 }
 static void meta_build_screen_action_entry_visual(SomMetaNode *n) {
   meta_set(&n->class_name, "ScreenActionEntry");
@@ -131623,8 +131646,8 @@ static void meta_build_server_operation_entry_controls(SomMetaNode *n) {
   n->serialization_order = 5;
   meta_set(&n->doc_comment, "Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 4;
-  n->form->fields = (SomFormFieldMeta *)calloc(4, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 7;
+  n->form->fields = (SomFormFieldMeta *)calloc(7, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("idempotency");
   n->form->fields[0].type_name = som_strdup("OperationIdempotency");
   n->form->fields[0].description = som_strdup("Idempotency");
@@ -131654,6 +131677,33 @@ static void meta_build_server_operation_entry_controls(SomMetaNode *n) {
   n->form->fields[3].required = 0;
   n->form->fields[3].hint = som_strdup("Who calls it — client applications, services, roles");
   n->form->fields[3].order = 3;
+  n->form->fields[4].name = som_strdup("callerScreens");
+  n->form->fields[4].type_name = som_strdup("String");
+  n->form->fields[4].description = som_strdup("Caller Screens");
+  n->form->fields[4].required = 0;
+  n->form->fields[4].hint = som_strdup("The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.");
+  n->form->fields[4].order = 4;
+  n->form->fields[4].refers_to_len = 1;
+  n->form->fields[4].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[4].refers_to[0] = som_strdup("SCREN.@sectionId");
+  n->form->fields[5].name = som_strdup("stepUp");
+  n->form->fields[5].type_name = som_strdup("StepUpRequirement");
+  n->form->fields[5].description = som_strdup("Step-Up");
+  n->form->fields[5].required = 0;
+  n->form->fields[5].hint = som_strdup("Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)");
+  n->form->fields[5].order = 5;
+  n->form->fields[5].enum_values_len = 4;
+  n->form->fields[5].enum_values = (char **)calloc(4, sizeof(char *));
+  n->form->fields[5].enum_values[0] = som_strdup("none");
+  n->form->fields[5].enum_values[1] = som_strdup("always");
+  n->form->fields[5].enum_values[2] = som_strdup("conditional");
+  n->form->fields[5].enum_values[3] = som_strdup("tenantListed");
+  n->form->fields[6].name = som_strdup("stepUpCondition");
+  n->form->fields[6].type_name = som_strdup("String");
+  n->form->fields[6].description = som_strdup("Step-Up Condition");
+  n->form->fields[6].required = 0;
+  n->form->fields[6].hint = som_strdup("With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)");
+  n->form->fields[6].order = 6;
 }
 static void meta_build_server_operation_member_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ServerOperationMemberEntry");
@@ -140736,6 +140786,71 @@ static void meta_build_step_up_authentication_policy_step_up_details(SomMetaNode
   n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
   n->extra[0].annotation = som_strdup("StandardReferences");
   n->extra[0].args = som_json_parse("{\"standards\":[\"NIST SP 800-63B — authentication and authenticator lifecycle\",\"OWASP ASVS V2 — authentication verification requirements\"],\"connotation\":\"The catalog of step-up authentication detail entries.\"}", NULL);
+}
+static void meta_build_step_up_authentication_policy_step_up_operations(SomMetaNode *n) {
+  meta_set(&n->class_name, "StepUpAuthenticationPolicy");
+  meta_set(&n->member_name, "stepUpOperations");
+  meta_set(&n->section_id, "SUOPE-OPER-LST");
+  meta_set(&n->section_id_pattern, "SUOPE-OPER-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "StepUpOperationEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 2;
+  meta_set(&n->content_help, "Derived from the operations whose controls ask step-up; edit the operation's Step-Up fields, not this list.");
+  meta_set(&n->doc_comment, "The operations that ask step-up — derived, one entry per operation whose\ncontrols ask it (`SVOCT.stepUp`), so the policy cannot lag behind the\noperations. An entry keeps what is written beneath it.");
+  n->extra_len = 2;
+  n->extra = (SomMetaExtra *)calloc(2, sizeof(SomMetaExtra));
+  n->extra[0].annotation = som_strdup("StandardReferences");
+  n->extra[0].args = som_json_parse("{\"standards\":[\"NIST SP 800-63B — authentication and authenticator lifecycle\"],\"connotation\":\"The operations that ask step-up, derived from their controls.\"}", NULL);
+  n->extra[1].annotation = som_strdup("DerivedFrom");
+  n->extra[1].args = som_json_parse("{\"kind\":\"DerivationKind.rows\",\"source\":\"SVOPE\",\"where\":\"SVOCT.stepUp=always|conditional|tenantListed\",\"take\":[],\"map\":{\"SUOPE.operation\":\"SVOPE.operationName\",\"SUOPE.stepUp\":\"SVOCT.stepUp\",\"SUOPE.condition\":\"SVOCT.stepUpCondition\"},\"note\":\"one entry per operation asking step-up\"}", NULL);
+}
+static void meta_build_step_up_authentication_policy_step_up_operations_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "StepUpOperationEntry");
+  meta_set(&n->class_section_id, "SUOPE");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "StepUpOperationEntry");
+  meta_set(&n->doc_comment, "An operation that asks step-up (form), derived from the operation's\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).");
+  meta_set(&n->class_doc_comment, "An operation that asks step-up (form), derived from the operation's\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).");
+}
+static void meta_build_step_up_operation_entry_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "StepUpOperationEntry");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 3;
+  n->form->fields = (SomFormFieldMeta *)calloc(3, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("operation");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Operation");
+  n->form->fields[0].required = 0;
+  n->form->fields[0].hint = som_strdup("The operation that asks step-up");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("SVOPE.operationName");
+  n->form->fields[1].name = som_strdup("stepUp");
+  n->form->fields[1].type_name = som_strdup("StepUpRequirement");
+  n->form->fields[1].description = som_strdup("Step-Up");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("Always, conditional or where the tenant lists it");
+  n->form->fields[1].order = 1;
+  n->form->fields[1].enum_values_len = 4;
+  n->form->fields[1].enum_values = (char **)calloc(4, sizeof(char *));
+  n->form->fields[1].enum_values[0] = som_strdup("none");
+  n->form->fields[1].enum_values[1] = som_strdup("always");
+  n->form->fields[1].enum_values[2] = som_strdup("conditional");
+  n->form->fields[1].enum_values[3] = som_strdup("tenantListed");
+  n->form->fields[2].name = som_strdup("condition");
+  n->form->fields[2].type_name = som_strdup("String");
+  n->form->fields[2].description = som_strdup("Condition");
+  n->form->fields[2].required = 0;
+  n->form->fields[2].hint = som_strdup("Which calls ask it, when not every call does");
+  n->form->fields[2].order = 2;
 }
 static void meta_build_storage_encryption_policy_content(SomMetaNode *n) {
   meta_set(&n->class_name, "StorageEncryptionPolicy");
@@ -193057,7 +193172,6 @@ static SomMetaNode **meta_children_steering_committee(SomStrList *stack, size_t 
 }
 
 static SomMetaNode **meta_children_step_up_authentication_policy(SomStrList *stack, size_t *len) {
-  (void)stack;
   SomMetaNode **arr = NULL;
   size_t cap = 0;
   *len = 0;
@@ -193069,6 +193183,25 @@ static SomMetaNode **meta_children_step_up_authentication_policy(SomStrList *sta
   {
     SomMetaNode *n = som_meta_node_new();
     meta_build_step_up_authentication_policy_step_up_details(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_step_up_authentication_policy_step_up_operations(ln);
+    ln->element_node = meta_cx("StepUpOperationEntry", stack, meta_children_step_up_operation_entry, meta_build_step_up_authentication_policy_step_up_operations_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  return arr;
+}
+
+static SomMetaNode **meta_children_step_up_operation_entry(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_step_up_operation_entry_content(n);
     meta_push(&arr, len, &cap, n);
   }
   return arr;
@@ -229582,6 +229715,20 @@ SomListMetaRef step_up_authentication_policy_nav_step_up_details(som_nav_step_up
   free(path);
   return out;
 }
+SomListMetaRef step_up_authentication_policy_nav_step_up_operations(som_nav_step_up_authentication_policy x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SUOPE-OPER-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_step_up_operation_entry);
+  free(path);
+  return out;
+}
+SomMetaRef step_up_operation_entry_nav_content(som_nav_step_up_operation_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef storage_encryption_policy_nav_content(som_nav_storage_encryption_policy x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -244241,6 +244388,13 @@ SomListMetaRef d00_solution_blueprint_id_suap_step_lst(som_id_d00_solution_bluep
   free(path);
   return out;
 }
+SomListMetaRef d00_solution_blueprint_id_suope_oper_lst(som_id_d00_solution_blueprint x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_step_up_operation_entry);
+  free(path);
+  return out;
+}
 SomListMetaRef d00_solution_blueprint_id_lgfls_logi_lst(som_id_d00_solution_blueprint x) {
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/LGFLS-LOGI-LST");
@@ -252529,6 +252683,13 @@ SomListMetaRef d08_security_access_specification_id_suap_step_lst(som_id_d08_sec
   free(path);
   return out;
 }
+SomListMetaRef d08_security_access_specification_id_suope_oper_lst(som_id_d08_security_access_specification x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "identificationAndAuthentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_step_up_operation_entry);
+  free(path);
+  return out;
+}
 SomListMetaRef d08_security_access_specification_id_lgfls_logi_lst(som_id_d08_security_access_specification x) {
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "identificationAndAuthentication/authentication/authenticationFlow/LGFLS-LOGI-LST");
@@ -259582,6 +259743,13 @@ SomListMetaRef d13_code_specs_projection_id_suap_step_lst(som_id_d13_code_specs_
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_leaf_factory);
+  free(path);
+  return out;
+}
+SomListMetaRef d13_code_specs_projection_id_suope_oper_lst(som_id_d13_code_specs_projection x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_step_up_operation_entry);
   free(path);
   return out;
 }

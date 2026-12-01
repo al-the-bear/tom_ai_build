@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- **Unbacked derived ids and per-item derived lists** (uamsau3), as in the
+  Dart runtime. A reference list derived by `@DerivedFrom.rows` whose stored
+  value names registry ids no source row gives is reported as
+  `derivedValueUnbacked` (no longer `derivedValueMismatch`): the value is left
+  as it is and one step-1 `addRow` is proposed per id, the id in the first
+  `take` place that refers to the registry, the `where` filter's field set to
+  its first value and, for a derivation with `key` and `by`, the key field set
+  to this element's `by` value (nothing proposed when the key place does not
+  resolve or the `by` value is empty). A row is proposed once per check: a
+  link unbacked at both ends yields one row, not two. A list derived by `@DerivedFrom.rows` with `map` is checked
+  item by item: `derivedItemMissing` at the list once per row whose item is
+  missing, `derivedItemUnbacked` at each item no row gives (an item holding
+  none of the mapped values is not derived yet and is skipped), in place of
+  the one whole-list `derivedValueMismatch`; the `list` fix is unchanged.
+  `deriveFields` repeats step 1's additions (not its removals) up to four more
+  rounds until nothing changes, so the other end of a proposed symmetric row is
+  added in the same run. `kSpecValidationAllCodes` holds the three new codes
+  after `derivedLookupMiss`.
+
 - **Extracted links resolve a requirement number** (`@ExtractsLinks`): a text
   may name an entry by the number its headline starts with (`FR-74` for the
   entry whose headline is `FR-74 — Item sharing`), resolved to its id; a word

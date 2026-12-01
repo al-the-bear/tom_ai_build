@@ -1678,6 +1678,30 @@ def _parse_Status(token):
             return v
     return None
 
+class StepUpRequirement(Enum):
+    """Generated enum for `StepUpRequirement` values."""
+
+    # The operation runs at the session's current assurance level.
+    none = "none"
+    # Every call asks step-up.
+    always = "always"
+    # Only some calls ask step-up: the condition says which (a field changed,
+    # a value granted, a secret issued).
+    conditional = "conditional"
+    # Step-up is asked where the tenant lists the operation as one that needs
+    # it.
+    tenantListed = "tenantListed"
+
+
+def _parse_StepUpRequirement(token):
+    """Parses a stored token into a StepUpRequirement, or None."""
+    if not token:
+        return None
+    for v in StepUpRequirement:
+        if v.value == token:
+            return v
+    return None
+
 class TranslationReviewStatus(Enum):
     """Generated enum for `TranslationReviewStatus` values."""
 
@@ -38825,6 +38849,27 @@ class StepUpAuthenticationPolicy(SomNode):
     @property
     def stepUpDetails(self):
         return SomList(self.doc, f"{self.path}/SUAP-STEP-LST", lambda d, p: SomScalar(d, p), pattern="SUAP-STEP-xxx")
+
+    # The operations that ask step-up — derived, one entry per operation whose
+    # controls ask it (`SVOCT.stepUp`), so the policy cannot lag behind the
+    # operations. An entry keeps what is written beneath it.
+    @property
+    def stepUpOperations(self):
+        return SomList(self.doc, f"{self.path}/SUOPE-OPER-LST", lambda d, p: StepUpOperationEntry(d, p), pattern="SUOPE-OPER-xxx")
+
+class StepUpOperationEntry(SomNode):
+    """An operation that asks step-up (form), derived from the operation's
+    controls (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).
+    """
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return StepUpOperationEntryContentForm(self.doc, f"{self.path}/content")
 
 class StorageEncryptionPolicy(SomNode):
     """Storage encryption policy — how files and storage volumes are encrypted
@@ -154153,6 +154198,14 @@ class ScreenActionEntryContentForm(SomNode):
     def description(self, value):
         self.doc.set_form_field(self.path, "description", value)
 
+    @property
+    def operations(self) -> str:
+        return self.doc.form_field(self.path, "operations") or ""
+
+    @operations.setter
+    def operations(self, value):
+        self.doc.set_form_field(self.path, "operations", value)
+
 class ScreenActionEntryVisualForm(SomNode):
     """Generated section facade for the `visual` @Form section: its own content text followed by one typed member per form field."""
 
@@ -159321,6 +159374,30 @@ class ServerOperationEntryControlsForm(SomNode):
     @callers.setter
     def callers(self, value):
         self.doc.set_form_field(self.path, "callers", value)
+
+    @property
+    def callerScreens(self) -> str:
+        return self.doc.form_field(self.path, "callerScreens") or ""
+
+    @callerScreens.setter
+    def callerScreens(self, value):
+        self.doc.set_form_field(self.path, "callerScreens", value)
+
+    @property
+    def stepUp(self) -> "StepUpRequirement | None":
+        return _parse_StepUpRequirement(self.doc.form_field(self.path, "stepUp"))
+
+    @stepUp.setter
+    def stepUp(self, value):
+        self.doc.set_form_field(self.path, "stepUp", "" if value is None else value.value)
+
+    @property
+    def stepUpCondition(self) -> str:
+        return self.doc.form_field(self.path, "stepUpCondition") or ""
+
+    @stepUpCondition.setter
+    def stepUpCondition(self, value):
+        self.doc.set_form_field(self.path, "stepUpCondition", value)
 
 class ServerOperationMemberEntryContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
@@ -168451,6 +168528,47 @@ class StepUpAuthenticationPolicyContentForm(SomNode):
     @continuousAuthEnabled.setter
     def continuousAuthEnabled(self, value):
         self.doc.set_form_field(self.path, "continuousAuthEnabled", value)
+
+class StepUpOperationEntryContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def operation(self) -> str:
+        return self.doc.form_field(self.path, "operation") or ""
+
+    @operation.setter
+    def operation(self, value):
+        self.doc.set_form_field(self.path, "operation", value)
+
+    @property
+    def stepUp(self) -> "StepUpRequirement | None":
+        return _parse_StepUpRequirement(self.doc.form_field(self.path, "stepUp"))
+
+    @stepUp.setter
+    def stepUp(self, value):
+        self.doc.set_form_field(self.path, "stepUp", "" if value is None else value.value)
+
+    @property
+    def condition(self) -> str:
+        return self.doc.form_field(self.path, "condition") or ""
+
+    @condition.setter
+    def condition(self, value):
+        self.doc.set_form_field(self.path, "condition", value)
 
 class StorageEncryptionPolicyContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""

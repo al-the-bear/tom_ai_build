@@ -2545,6 +2545,47 @@ public final class TomSomV0 {
     }
   }
 
+  // Generated enum for `StepUpRequirement` values.
+  public enum StepUpRequirement {
+    /**
+     * The operation runs at the session's current assurance level.
+     */
+    none("none"),
+    /**
+     * Every call asks step-up.
+     */
+    always("always"),
+    /**
+     * Only some calls ask step-up: the condition says which (a field changed,
+     * a value granted, a secret issued).
+     */
+    conditional("conditional"),
+    /**
+     * Step-up is asked where the tenant lists the operation as one that needs
+     * it.
+     */
+    tenantListed("tenantListed");
+
+    public final String token;
+
+    StepUpRequirement(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a StepUpRequirement, or null.
+    public static StepUpRequirement parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (StepUpRequirement v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
   // Generated enum for `TranslationReviewStatus` values.
   public enum TranslationReviewStatus {
     /**
@@ -41583,6 +41624,28 @@ public final class TomSomV0 {
     // Step-Up Authentication Details (text).
     public SomList<SomScalar> stepUpDetails() {
       return new SomList<>(doc, path + "/SUAP-STEP-LST", (d, p) -> new SomScalar(d, p), "SUAP-STEP-xxx");
+    }
+
+    // The operations that ask step-up — derived, one entry per operation whose
+    // controls ask it (`SVOCT.stepUp`), so the policy cannot lag behind the
+    // operations. An entry keeps what is written beneath it.
+    public SomList<StepUpOperationEntry> stepUpOperations() {
+      return new SomList<>(doc, path + "/SUOPE-OPER-LST", (d, p) -> new StepUpOperationEntry(d, p), "SUOPE-OPER-xxx");
+    }
+  }
+
+  // An operation that asks step-up (form), derived from the operation's
+  // controls (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).
+  public static final class StepUpOperationEntry extends SomNode {
+    public StepUpOperationEntry(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public StepUpOperationEntryContentForm content() {
+      return new StepUpOperationEntryContentForm(doc, path + "/content");
     }
   }
 
@@ -175608,6 +175671,15 @@ public final class TomSomV0 {
     public void description(String value) {
       doc.setFormField(path, "description", value);
     }
+
+    public String operations() {
+      String v = doc.formField(path, "operations");
+      return v == null ? "" : v;
+    }
+
+    public void operations(String value) {
+      doc.setFormField(path, "operations", value);
+    }
   }
 
   // Generated section facade for the `visual` @Form section: its own content
@@ -181668,6 +181740,32 @@ public final class TomSomV0 {
 
     public void callers(String value) {
       doc.setFormField(path, "callers", value);
+    }
+
+    public String callerScreens() {
+      String v = doc.formField(path, "callerScreens");
+      return v == null ? "" : v;
+    }
+
+    public void callerScreens(String value) {
+      doc.setFormField(path, "callerScreens", value);
+    }
+
+    public StepUpRequirement stepUp() {
+      return StepUpRequirement.parse(doc.formField(path, "stepUp"));
+    }
+
+    public void setStepUp(StepUpRequirement value) {
+      doc.setFormField(path, "stepUp", value == null ? "" : value.token);
+    }
+
+    public String stepUpCondition() {
+      String v = doc.formField(path, "stepUpCondition");
+      return v == null ? "" : v;
+    }
+
+    public void stepUpCondition(String value) {
+      doc.setFormField(path, "stepUpCondition", value);
     }
   }
 
@@ -192294,6 +192392,54 @@ public final class TomSomV0 {
 
     public void continuousAuthEnabled(String value) {
       doc.setFormField(path, "continuousAuthEnabled", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class StepUpOperationEntryContentForm extends SomNode {
+    public StepUpOperationEntryContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String operation() {
+      String v = doc.formField(path, "operation");
+      return v == null ? "" : v;
+    }
+
+    public void operation(String value) {
+      doc.setFormField(path, "operation", value);
+    }
+
+    public StepUpRequirement stepUp() {
+      return StepUpRequirement.parse(doc.formField(path, "stepUp"));
+    }
+
+    public void setStepUp(StepUpRequirement value) {
+      doc.setFormField(path, "stepUp", value == null ? "" : value.token);
+    }
+
+    public String condition() {
+      String v = doc.formField(path, "condition");
+      return v == null ? "" : v;
+    }
+
+    public void condition(String value) {
+      doc.setFormField(path, "condition", value);
     }
   }
 

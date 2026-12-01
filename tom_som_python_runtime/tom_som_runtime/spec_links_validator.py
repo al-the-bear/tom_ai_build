@@ -267,6 +267,9 @@ class SpecLinkValidator:
         #: What ``deriveFields`` would write for each finding, collected beside
         #: it.
         self.fixes: list[SpecLinkFix] = []
+        #: The rows ``_check_unbacked`` proposed in this check (list and
+        #: values), so a link unbacked at both ends is proposed once.
+        self._proposed_rows: set[str] = set()
         self.errors: list[SpecValidationError] = []
         self._reported: set[str] = set()
         self._pending: set[str] = set()
@@ -558,6 +561,8 @@ class SpecLinkValidator:
                 if t.field is None
                 else self.form_value(t.path, t.field)
             )
+            if self._check_unbacked(t.d, t.anchor, t.root, t.spec, t.path, t.field, have, want):
+                continue
             if not SpecLinkValidator._same_value(have, want, t.spec):
                 self.fixes.append(SpecLinkFix.set(2, t.path, t.field, want))
             if have == "":
@@ -570,6 +575,113 @@ class SpecLinkValidator:
                     f"{what} is derived ({t.d.kind} of {t.d.source}) as "
                     f'"{want}", but holds "{have}"',
                 )
+
+    def _check_unbacked(
+        self,
+        d: SpecDerivation,
+        anchor: str,
+        root: str,
+        spec: Optional[FormFieldSpec],
+        path: str,
+        field: Optional[str],
+        have: str,
+        want: str,
+    ) -> bool:
+        """A stored reference list derived by ``@DerivedFrom.rows`` naming ids
+        no source row gives: reported as ``derivedValueUnbacked``, the value
+        left as it is, and one source row proposed per id the registry knows —
+        the derivation's ``where`` value as its type, the id in the ``take``
+        place that refers to the registry. Answers whether it was."""
+        if d.kind != "rows" or spec is None or not spec.multiple:
+            return False
+        if not spec.refers_to:
+            return False
+        # Ids the field's registry knows: prose or a dangling id is a plain
+        # mismatch, which deriving replaces.
+        known = self._aliases(spec.refers_to).ids
+        given = set(SpecLinkValidator.ids(want))
+        unbacked = [
+            id_
+            for id_ in SpecLinkValidator.ids(have)
+            if known.get(id_) == id_ and id_ not in given
+        ]
+        if not unbacked:
+            return False
+        where = None if d.where is None else SpecPlaceFilter.try_parse(d.where)
+        what = "the content" if field is None else f'form field "{field}"'
+        where_text = "" if d.where is None else f" where {d.where}"
+        self.report(
+            SpecValidationCode.DERIVED_VALUE_UNBACKED,
+            path,
+            f"{what} is derived (rows of {d.source}{where_text}), but names "
+            f"{', '.join(unbacked)}, which no row gives: add a row for each, "
+            "or remove the id from the value",
+        )
+        # The list the rows are items of, when the source is one list.
+        src = self._global(d.source, root, anchor)
+        if src is None or not src.path.endswith("-*"):
+            return True
+        lst = src.path[:-2]
+        if "-*" in lst:
+            return True
+        probe = f"{lst}-0"
+
+        def key(place: str) -> Optional[str]:
+            r = self.at(place, probe)
+            if r is None or r.field is None or not r.path.startswith(f"{probe}/"):
+                return None
+            return f"{r.path[len(probe) + 1:]}#{r.field}"
+
+        id_key: Optional[str] = None
+        registry: list[str] = []
+        for t in d.take:
+            r = self.at(t, probe)
+            refers_to = (
+                r.form_field.refers_to
+                if r is not None and r.form_field is not None
+                else []
+            )
+            if not refers_to:
+                continue
+            id_key = key(t)
+            registry = refers_to
+            break
+        if id_key is None:
+            return True
+        type_key = (
+            None
+            if where is None or where.field is None
+            else key(f"{where.section_id}.{where.field}")
+        )
+        if where is not None and where.field is not None and type_key is None:
+            return True
+        # With ``key`` and ``by``, the rows belong to this element by their key
+        # field: a proposed row carries this element's ``by`` value there, or
+        # it would back nothing.
+        keyed = d.key is not None and d.by is not None
+        by_key = key(d.key) if keyed and d.key is not None else None
+        by_value = None if by_key is None else self.place_value(d.by or "", anchor)
+        if keyed and (by_key is None or by_value == ""):
+            return True
+        row_ids = self._aliases(registry).ids
+        for id_ in unbacked:
+            if row_ids.get(id_) != id_:
+                continue  # not an id the row's field takes
+            values = {id_key: id_}
+            if type_key is not None:
+                assert where is not None
+                values[type_key] = where.values[0]
+            if by_key is not None:
+                assert by_value is not None
+                values[by_key] = by_value
+            signature = "\u0000".join(
+                [lst] + [f"{k}={values[k]}" for k in sorted(values)]
+            )
+            if signature in self._proposed_rows:
+                continue
+            self._proposed_rows.add(signature)
+            self.fixes.append(SpecLinkFix.add_row(1, lst, values))
+        return True
 
     @staticmethod
     def _same_value(a: str, b: str, spec: Optional[FormFieldSpec]) -> bool:
@@ -687,18 +799,40 @@ class SpecLinkValidator:
             self.fixes.append(SpecLinkFix.list(list_path, wanted))
         if not elements:
             return  # not derived yet
-        want = sorted(
-            " | ".join(self.place_value(v, row) for _, v in map_entries) for row in rows
-        )
-        have = sorted(
-            " | ".join(self.place_value(k, el) for k, _ in map_entries) for el in elements
-        )
-        if want != have:
+        # Item by item: each row's item, each item's row; an element stays with
+        # its own subsections whatever the derivation does to the others.
+
+        def show(t: dict[str, str]) -> str:
+            return ", ".join(f'{k} = "{v}"' for k, v in t.items())
+
+        where_text = "" if d.where is None else f" where {d.where}"
+        unmatched = list(elements)
+        current_keys = [key(t) for t in current]
+        for r, row in enumerate(rows):
+            want_key = key(wanted[r])
+            if want_key in current_keys:
+                at = current_keys.index(want_key)
+                current_keys[at] = "\u0000"  # taken
+                unmatched.remove(elements[at])
+                continue
             self.report(
-                SpecValidationCode.DERIVED_VALUE_MISMATCH,
+                SpecValidationCode.DERIVED_ITEM_MISSING,
                 list_path,
-                f"the list is derived (rows of {d.source}) as [{'; '.join(want)}], "
-                f"but holds [{'; '.join(have)}]",
+                f"the list is derived (rows of {d.source}{where_text}), and {row} "
+                f"gives an item [{show(wanted[r])}] it does not hold",
+            )
+        for el in unmatched:
+            item = {k: self.place_value(k, el) for k, _ in map_entries}
+            # An item holding none of the mapped values is not derived yet (an
+            # item proposed under review reads empty until it is accepted).
+            if all(v == "" for v in item.values()):
+                continue
+            self.report(
+                SpecValidationCode.DERIVED_ITEM_UNBACKED,
+                el,
+                f"the list is derived (rows of {d.source}{where_text}), but no row "
+                f"gives this item [{show(item)}]: add the row it stands for, or "
+                "remove the item",
             )
 
     # -------------------------------------------------------------------------

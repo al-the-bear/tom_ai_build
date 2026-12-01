@@ -771,7 +771,10 @@ by path, then the link checks of one document (phases 9 and 10, below):
 | `unitBuildsNothing` | 8 | a generation-unit entry with neither a `deploymentTarget` nor a `component` |
 | `unitAreaMalformed` | 8 | a generation-unit mapping whose `area` is not an area code (`CE-` followed by capital letters) |
 | `unitEmitterUnknown` | 8 | a generation-unit emitter whose `emitter` is none of `openapi`, `jsonschema`, `icu`, `asyncapi`, `markdown` (case-sensitive) |
-| `derivedValueMismatch` | 9 | a `@DerivedFrom` / `derivedFrom:` value — a `copy`, the `rows` collected, a `lookup`, a derived list (`map`) — its sources do not give |
+| `derivedValueMismatch` | 9 | a `@DerivedFrom` / `derivedFrom:` value — a `copy`, the `rows` collected, a `lookup` — its sources do not give |
+| `derivedValueUnbacked` | 9 | a reference list collected by `rows` that names ids of its registry no source row gives; reported instead of `derivedValueMismatch`, with the ids. `deriveFields` leaves the value and proposes one row per id, typed by the derivation's `where` (marked in a document under review) |
+| `derivedItemMissing` | 9 | a list derived by `rows` with `map` (one item per row) lacking the item a source row gives; at the list, once per row. `deriveFields` adds the item |
+| `derivedItemUnbacked` | 9 | an item of a list derived by `rows` with `map` that no source row gives; at the item. `deriveFields` proposes its deletion (marked under review); the other items keep their own subsections |
 | `derivedLookupMiss` | 9 | a `@DerivedFrom` `lookup` finding no row for its key, or more than one |
 | `duplicateLinkRow` | 10 | two link rows beneath one element naming the same id with the same type (reported at the second) |
 | `inverseMissing` | 10 | a link naming an entry whose other end (`inverseOf`) does not name it back, or a symmetric row without its counterpart; an end whose registry the document does not hold is skipped |

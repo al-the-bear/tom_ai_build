@@ -41583,7 +41583,7 @@ List<SomMetaNode> _mc$ScreenActionEntry(Set<String> s) => [
           typeName: 'String',
           serializationOrder: 0,
           docComment: 'The section\'s body content. For a `@Form`-annotated member this is the\nform\'s **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section\'s `form`.',
-          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'actionId', typeName: 'String', description: 'Action ID', required: true, hint: 'The symbol the built screen carries for this action — unique within the screen, e.g. act-submit-order', order: 0), SomFormFieldMeta(name: 'actionType', typeName: 'String', description: 'Action Type', hint: 'Submit/Save/Cancel/Delete/Navigate/Export/Import/Print/Refresh', order: 1), SomFormFieldMeta(name: 'owningController', typeName: 'String', description: 'Owning Controller', required: true, hint: 'The action controller this action belongs to — the source of the controller class name, e.g. Order', order: 2), SomFormFieldMeta(name: 'contextType', typeName: 'String', description: 'Context Type', required: true, hint: 'The view-model type the action requires as its context, e.g. OrderViewModel', order: 3), SomFormFieldMeta(name: 'description', typeName: 'String', description: 'Description', hint: 'What the action does — the stated behavior of an action no scenario step contributes to', order: 4, multiParagraph: true)])),
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'actionId', typeName: 'String', description: 'Action ID', required: true, hint: 'The symbol the built screen carries for this action — unique within the screen, e.g. act-submit-order', order: 0), SomFormFieldMeta(name: 'actionType', typeName: 'String', description: 'Action Type', hint: 'Submit/Save/Cancel/Delete/Navigate/Export/Import/Print/Refresh', order: 1), SomFormFieldMeta(name: 'owningController', typeName: 'String', description: 'Owning Controller', required: true, hint: 'The action controller this action belongs to — the source of the controller class name, e.g. Order', order: 2), SomFormFieldMeta(name: 'contextType', typeName: 'String', description: 'Context Type', required: true, hint: 'The view-model type the action requires as its context, e.g. OrderViewModel', order: 3), SomFormFieldMeta(name: 'description', typeName: 'String', description: 'Description', hint: 'What the action does — the stated behavior of an action no scenario step contributes to', order: 4, multiParagraph: true), SomFormFieldMeta(name: 'operations', typeName: 'String', description: 'Operations', hint: 'The server operations the action calls, by name; each names this screen among its caller screens (SVOCT.callerScreens). Empty for an action that stays on the client.', order: 5, refersTo: ['SVOPE.operationName'])])),
        SomMetaNode(
           className: 'ScreenActionEntry',
           memberName: 'visual',
@@ -43703,7 +43703,7 @@ List<SomMetaNode> _mc$ServerOperationEntry(Set<String> s) => [
           typeName: 'String',
           serializationOrder: 5,
           docComment: 'Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.',
-          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'idempotency', typeName: 'OperationIdempotency', description: 'Idempotency', hint: 'Whether repeating the call repeats its effect', order: 0, enumValues: ['idempotent', 'idempotentWithKey', 'notIdempotent']), SomFormFieldMeta(name: 'auditEvent', typeName: 'String', description: 'Audit Event', hint: 'The audit event the operation records, if any', order: 1), SomFormFieldMeta(name: 'rateLimitClass', typeName: 'String', description: 'Rate-Limit Class', hint: 'The rate-limit class that throttles it', order: 2), SomFormFieldMeta(name: 'callers', typeName: 'String', description: 'Callers', hint: 'Who calls it — client applications, services, roles', order: 3)])),
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'idempotency', typeName: 'OperationIdempotency', description: 'Idempotency', hint: 'Whether repeating the call repeats its effect', order: 0, enumValues: ['idempotent', 'idempotentWithKey', 'notIdempotent']), SomFormFieldMeta(name: 'auditEvent', typeName: 'String', description: 'Audit Event', hint: 'The audit event the operation records, if any', order: 1), SomFormFieldMeta(name: 'rateLimitClass', typeName: 'String', description: 'Rate-Limit Class', hint: 'The rate-limit class that throttles it', order: 2), SomFormFieldMeta(name: 'callers', typeName: 'String', description: 'Callers', hint: 'Who calls it — client applications, services, roles', order: 3), SomFormFieldMeta(name: 'callerScreens', typeName: 'String', description: 'Caller Screens', hint: 'The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.', order: 4, refersTo: ['SCREN.@sectionId']), SomFormFieldMeta(name: 'stepUp', typeName: 'StepUpRequirement', description: 'Step-Up', hint: 'Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)', order: 5, enumValues: ['none', 'always', 'conditional', 'tenantListed']), SomFormFieldMeta(name: 'stepUpCondition', typeName: 'String', description: 'Step-Up Condition', hint: 'With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)', order: 6)])),
     ];
 
 List<SomMetaNode> _mc$ServerOperationMemberEntry(Set<String> s) => [
@@ -46658,6 +46658,29 @@ List<SomMetaNode> _mc$StepUpAuthenticationPolicy(Set<String> s) => [
           contentHelp: 'Add one entry per step-up authentication step.',
           docComment: 'Step-Up Authentication Details (text).',
           extra: [SomMetaExtra(annotation: 'StandardReferences', args: {'standards': ['NIST SP 800-63B — authentication and authenticator lifecycle', 'OWASP ASVS V2 — authentication verification requirements'], 'connotation': 'The catalog of step-up authentication detail entries.'})]),
+       SomMetaNode(
+          className: 'StepUpAuthenticationPolicy',
+          memberName: 'stepUpOperations',
+          sectionId: 'SUOPE-OPER-LST',
+          sectionIdPattern: 'SUOPE-OPER-xxx',
+          kind: SomMetaKind.list,
+          typeName: 'StepUpOperationEntry',
+          serializationOrder: 2,
+          contentHelp: 'Derived from the operations whose controls ask step-up; edit the operation\'s Step-Up fields, not this list.',
+          docComment: 'The operations that ask step-up — derived, one entry per operation whose\ncontrols ask it (`SVOCT.stepUp`), so the policy cannot lag behind the\noperations. An entry keeps what is written beneath it.',
+          extra: [SomMetaExtra(annotation: 'StandardReferences', args: {'standards': ['NIST SP 800-63B — authentication and authenticator lifecycle'], 'connotation': 'The operations that ask step-up, derived from their controls.'}), SomMetaExtra(annotation: 'DerivedFrom', args: {'kind': 'DerivationKind.rows', 'source': 'SVOPE', 'where': 'SVOCT.stepUp=always|conditional|tenantListed', 'take': [], 'map': {'SUOPE.operation': 'SVOPE.operationName', 'SUOPE.stepUp': 'SVOCT.stepUp', 'SUOPE.condition': 'SVOCT.stepUpCondition'}, 'note': 'one entry per operation asking step-up'})],
+          elementNode: _cx('StepUpOperationEntry', s, _mc$StepUpOperationEntry, (r, c) => SomMetaNode(className: 'StepUpOperationEntry', classSectionId: 'SUOPE', kind: SomMetaKind.complex, typeName: 'StepUpOperationEntry', docComment: 'An operation that asks step-up (form), derived from the operation\'s\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).', classDocComment: 'An operation that asks step-up (form), derived from the operation\'s\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).', recursive: r, children: c))),
+    ];
+
+List<SomMetaNode> _mc$StepUpOperationEntry(Set<String> s) => [
+       SomMetaNode(
+          className: 'StepUpOperationEntry',
+          memberName: 'content',
+          kind: SomMetaKind.form,
+          typeName: 'String',
+          serializationOrder: 0,
+          docComment: 'The section\'s body content. For a `@Form`-annotated member this is the\nform\'s **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section\'s `form`.',
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'operation', typeName: 'String', description: 'Operation', hint: 'The operation that asks step-up', order: 0, refersTo: ['SVOPE.operationName']), SomFormFieldMeta(name: 'stepUp', typeName: 'StepUpRequirement', description: 'Step-Up', hint: 'Always, conditional or where the tenant lists it', order: 1, enumValues: ['none', 'always', 'conditional', 'tenantListed']), SomFormFieldMeta(name: 'condition', typeName: 'String', description: 'Condition', hint: 'Which calls ask it, when not every call does', order: 2)])),
     ];
 
 List<SomMetaNode> _mc$StorageEncryptionPolicy(Set<String> s) => [
@@ -68999,6 +69022,16 @@ class StepUpAuthenticationPolicy$Nav extends SomMetaRef {
   StepUpAuthenticationPolicy$Nav(super.tree, super.path);
   SomMetaRef get content => SomMetaRef(tree, '$path/content');
   SomListMetaRef<SomMetaRef> get stepUpDetails => SomListMetaRef(tree, '$path/SUAP-STEP-LST', SomMetaRef.new);
+  SomListMetaRef<StepUpOperationEntry$Nav> get stepUpOperations => SomListMetaRef(tree, '$path/SUOPE-OPER-LST', StepUpOperationEntry$Nav.new);
+}
+
+/// Dot-notation accessors of `StepUpOperationEntry` (SOM §8). Every getter is one
+/// navigable position: `.path` is the absolute document path, `.meta` the
+/// metadata node. Past a recursive re-entry `.path` chains remain valid
+/// document positions while `.meta` throws (the metadata tree ends there).
+class StepUpOperationEntry$Nav extends SomMetaRef {
+  StepUpOperationEntry$Nav(super.tree, super.path);
+  SomMetaRef get content => SomMetaRef(tree, '$path/content');
 }
 
 /// Dot-notation accessors of `StorageEncryptionPolicy` (SOM §8). Every getter is one
@@ -73392,6 +73425,7 @@ class D00SolutionBlueprint$Id extends SomMetaRef {
   SomListMetaRef<SomMetaRef> get MC_MFAD_LST => SomListMetaRef(tree, '$path/securityAndAccessModel/accessControl/authentication/authentication/authenticationMethods/mfaConfiguration/MC-MFAD-LST', SomMetaRef.new);
   SomListMetaRef<AuthenticationMethodEntry$Id> get ATME_ITEM_LST => SomListMetaRef(tree, '$path/securityAndAccessModel/accessControl/authentication/authentication/authenticationMethods/ATME-ITEM-LST', AuthenticationMethodEntry$Id.new);
   SomListMetaRef<SomMetaRef> get SUAP_STEP_LST => SomListMetaRef(tree, '$path/securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST', SomMetaRef.new);
+  SomListMetaRef<StepUpOperationEntry$Id> get SUOPE_OPER_LST => SomListMetaRef(tree, '$path/securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST', StepUpOperationEntry$Id.new);
   SomListMetaRef<LoginFlowStepEntry$Id> get LGFLS_LOGI_LST => SomListMetaRef(tree, '$path/securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/LGFLS-LOGI-LST', LoginFlowStepEntry$Id.new);
   SomListMetaRef<MfaCategoryRequirementEntry$Id> get MFACRQ_MFAC_LST => SomListMetaRef(tree, '$path/securityAndAccessModel/accessControl/authentication/authentication/passwordAndCredentialPolicy/MFACRQ-MFAC-LST', MfaCategoryRequirementEntry$Id.new);
   SomListMetaRef<AuthorizationGroupEntry$Id> get AZGR_GROU_LST => SomListMetaRef(tree, '$path/securityAndAccessModel/accessControl/authorization/AZGR-GROU-LST', AuthorizationGroupEntry$Id.new);
@@ -74632,6 +74666,7 @@ class D08SecurityAccessSpecification$Id extends SomMetaRef {
   SomListMetaRef<SomMetaRef> get MC_MFAD_LST => SomListMetaRef(tree, '$path/identificationAndAuthentication/authentication/authenticationMethods/mfaConfiguration/MC-MFAD-LST', SomMetaRef.new);
   SomListMetaRef<AuthenticationMethodEntry$Id> get ATME_ITEM_LST => SomListMetaRef(tree, '$path/identificationAndAuthentication/authentication/authenticationMethods/ATME-ITEM-LST', AuthenticationMethodEntry$Id.new);
   SomListMetaRef<SomMetaRef> get SUAP_STEP_LST => SomListMetaRef(tree, '$path/identificationAndAuthentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST', SomMetaRef.new);
+  SomListMetaRef<StepUpOperationEntry$Id> get SUOPE_OPER_LST => SomListMetaRef(tree, '$path/identificationAndAuthentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST', StepUpOperationEntry$Id.new);
   SomListMetaRef<LoginFlowStepEntry$Id> get LGFLS_LOGI_LST => SomListMetaRef(tree, '$path/identificationAndAuthentication/authentication/authenticationFlow/LGFLS-LOGI-LST', LoginFlowStepEntry$Id.new);
   SomListMetaRef<MfaCategoryRequirementEntry$Id> get MFACRQ_MFAC_LST => SomListMetaRef(tree, '$path/identificationAndAuthentication/authentication/passwordAndCredentialPolicy/MFACRQ-MFAC-LST', MfaCategoryRequirementEntry$Id.new);
   SomListMetaRef<AuthorizationGroupEntry$Id> get AZGR_GROU_LST => SomListMetaRef(tree, '$path/userAuthorization/AZGR-GROU-LST', AuthorizationGroupEntry$Id.new);
@@ -75675,6 +75710,7 @@ class D13CodeSpecsProjection$Id extends SomMetaRef {
   SomListMetaRef<SomMetaRef> get MC_MFAD_LST => SomListMetaRef(tree, '$path/accessControl/authentication/authentication/authenticationMethods/mfaConfiguration/MC-MFAD-LST', SomMetaRef.new);
   SomListMetaRef<AuthenticationMethodEntry$Id> get ATME_ITEM_LST => SomListMetaRef(tree, '$path/accessControl/authentication/authentication/authenticationMethods/ATME-ITEM-LST', AuthenticationMethodEntry$Id.new);
   SomListMetaRef<SomMetaRef> get SUAP_STEP_LST => SomListMetaRef(tree, '$path/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST', SomMetaRef.new);
+  SomListMetaRef<StepUpOperationEntry$Id> get SUOPE_OPER_LST => SomListMetaRef(tree, '$path/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST', StepUpOperationEntry$Id.new);
   SomListMetaRef<LoginFlowStepEntry$Id> get LGFLS_LOGI_LST => SomListMetaRef(tree, '$path/accessControl/authentication/authentication/authenticationFlow/LGFLS-LOGI-LST', LoginFlowStepEntry$Id.new);
   SomListMetaRef<MfaCategoryRequirementEntry$Id> get MFACRQ_MFAC_LST => SomListMetaRef(tree, '$path/accessControl/authentication/authentication/passwordAndCredentialPolicy/MFACRQ-MFAC-LST', MfaCategoryRequirementEntry$Id.new);
   SomListMetaRef<AuthorizationGroupEntry$Id> get AZGR_GROU_LST => SomListMetaRef(tree, '$path/accessControl/authorization/AZGR-GROU-LST', AuthorizationGroupEntry$Id.new);
@@ -79073,6 +79109,13 @@ class StakeholderRegisterEntry$Id extends SomMetaRef {
 /// one step. `.path` and `.meta` agree with the dot-notation surface.
 class StakeholdersAndInterests$Id extends SomMetaRef {
   StakeholdersAndInterests$Id(super.tree, super.path);
+}
+
+/// ID-tree accessors of `StepUpOperationEntry` (SOM §8): getters named by section
+/// id (`-` → `_`), hoisted through id-less members so every reachable id is
+/// one step. `.path` and `.meta` agree with the dot-notation surface.
+class StepUpOperationEntry$Id extends SomMetaRef {
+  StepUpOperationEntry$Id(super.tree, super.path);
 }
 
 /// ID-tree accessors of `SubFunctionEntry` (SOM §8): getters named by section

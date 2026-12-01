@@ -273,6 +273,10 @@ class SpecLinkValidator {
                                     const std::string& root,
                                     const FormFieldSpec* spec,
                                     const std::string& targetPath);
+  bool checkUnbacked(const SpecDerivation& d, const std::string& anchor,
+                     const std::string& root, const FormFieldSpec* spec,
+                     const std::string& path, const std::string& field,
+                     const std::string& have, const std::string& want);
   void checkDerivedList(const Instance& i, const std::string& listPath,
                         const SpecDerivation& d);
 
@@ -312,6 +316,9 @@ class SpecLinkValidator {
   SpecReflection refl_;
 
   std::unordered_set<std::string> reported_;
+  /* The rows proposed so far in this check (their signatures): a link
+   * unbacked at both ends is proposed once. */
+  std::set<std::string> proposedRows_;
   std::unordered_set<std::string> pending_;
   /* The derived values computed so far (`path#field` -> value), read before
    * the stored value so a derivation from a derived place sees its derived

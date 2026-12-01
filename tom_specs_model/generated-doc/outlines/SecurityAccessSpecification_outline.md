@@ -100,6 +100,8 @@
         - stepUpAuthentication: `StepUpAuthenticationPolicy`
           - content
           - stepUpDetails: `String`[]
+          - stepUpOperations: `StepUpOperationEntry`[]
+            - content @Form(operation, stepUp, condition)
         - loginFlowSteps: `LoginFlowStepEntry`[]
           - content @Form(stepOrder, stepType, actor), validation, behavior, protocol
       - `PasswordAndCredentialPolicy`

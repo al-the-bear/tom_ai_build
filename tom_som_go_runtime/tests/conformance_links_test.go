@@ -624,6 +624,9 @@ func testLinkValidation(c *checker, t *testing.T) {
 	for _, code := range []string{
 		som.SpecValidationCodeDerivedValueMismatch,
 		som.SpecValidationCodeDerivedLookupMiss,
+		som.SpecValidationCodeDerivedValueUnbacked,
+		som.SpecValidationCodeDerivedItemMissing,
+		som.SpecValidationCodeDerivedItemUnbacked,
 		som.SpecValidationCodeDuplicateLinkRow,
 		som.SpecValidationCodeInverseMissing,
 		som.SpecValidationCodeExtractedLinkMissing,

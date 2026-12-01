@@ -605,6 +605,24 @@ static void run(Deriver *d, SpecDocument *doc) {
       apply_fix(d, doc, &v.fixes.items[i], &v);
     }
   }
+  /* A row step 1 added may need rows of its own — the other end of a
+   * symmetric row proposed for an unbacked derived id: the additions again
+   * until nothing moves. Removals are not repeated: a row whose values are
+   * proposed for deletion reads as empty and must stay for the review. */
+  for (int round = 0; round < 4; round++) {
+    size_t before = d->out->changes_len;
+    spec_link_validator_free(&v);
+    spec_link_validator_init(&v, d->model, doc, d->marked);
+    spec_link_validator_run(&v);
+    n = v.fixes.len;
+    for (size_t i = 0; i < n; i++) {
+      if (v.fixes.items[i].step == 1 &&
+          strcmp(v.fixes.items[i].kind, SPEC_LINK_FIX_REMOVE_ROW) != 0) {
+        apply_fix(d, doc, &v.fixes.items[i], &v);
+      }
+    }
+    if (d->out->changes_len == before) break;
+  }
 
   /* Step 2: derived values and lists, then (reading them) the repeats and the
    * copies; again until nothing moves, which DERIVE-ACYCLIC bounds. */

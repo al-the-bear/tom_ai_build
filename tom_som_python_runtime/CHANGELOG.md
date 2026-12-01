@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **Unbacked derived ids and per-item derived-list findings** (uamsau3, as
+  in the Dart runtime): a reference list derived by `@DerivedFrom.rows` whose
+  stored value names registry ids no source row gives is reported as the new
+  `derivedValueUnbacked` (not `derivedValueMismatch`); the value is left as it
+  is and `derive_fields` proposes one step-1 source row per id (the id in the
+  first `take` place that refers to the registry, the `where` filter's field
+  set to its first value). A list derived with `map` is checked item by item:
+  `derivedItemMissing` at the list once per row whose item it lacks,
+  `derivedItemUnbacked` at each item no row gives, in place of the one
+  whole-list `derivedValueMismatch`. `derive_fields` repeats step 1's
+  additions (not its removals) up to four more rounds until nothing changes,
+  so the other end of a proposed symmetric row is added in the same run.
+
 - **Extracted links resolve a requirement number** (`@ExtractsLinks`, as in
   the Dart runtime): a text may name an entry by the number its headline
   starts with (`FR-74` for the entry whose headline is `FR-74 — Item

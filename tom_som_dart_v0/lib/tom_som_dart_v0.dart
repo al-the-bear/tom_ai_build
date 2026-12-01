@@ -1851,6 +1851,32 @@ Status? _parseStatus(String? token) {
   return null;
 }
 
+/// Generated enum for `StepUpRequirement` values.
+enum StepUpRequirement {
+  /// The operation runs at the session's current assurance level.
+  none,
+
+  /// Every call asks step-up.
+  always,
+
+  /// Only some calls ask step-up: the condition says which (a field changed,
+  /// a value granted, a secret issued).
+  conditional,
+
+  /// Step-up is asked where the tenant lists the operation as one that needs
+  /// it.
+  tenantListed;
+}
+
+/// Parses a stored token into a [StepUpRequirement], or `null`.
+StepUpRequirement? _parseStepUpRequirement(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in StepUpRequirement.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
 /// Generated enum for `TranslationReviewStatus` values.
 enum TranslationReviewStatus {
   /// Written, not yet reviewed.
@@ -38732,6 +38758,29 @@ class StepUpAuthenticationPolicy extends SomNode {
   ///
   /// **Authoring guidance.** Add one entry per step-up authentication step.
   SomList<SomScalar> get stepUpDetails => SomList<SomScalar>(doc, '$path/SUAP-STEP-LST', (d, p) => SomScalar(d, p), pattern: 'SUAP-STEP-xxx');
+
+  /// The operations that ask step-up — derived, one entry per operation whose
+  /// controls ask it (`SVOCT.stepUp`), so the policy cannot lag behind the
+  /// operations. An entry keeps what is written beneath it.
+  ///
+  /// **Authoring guidance.** Derived from the operations whose controls ask step-up; edit the operation's Step-Up fields, not this list.
+  SomList<StepUpOperationEntry> get stepUpOperations => SomList<StepUpOperationEntry>(doc, '$path/SUOPE-OPER-LST', (d, p) => StepUpOperationEntry(d, p), pattern: 'SUOPE-OPER-xxx');
+}
+
+/// An operation that asks step-up (form), derived from the operation's
+/// controls (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).
+class StepUpOperationEntry extends SomNode {
+  /// Names the `StepUpOperationEntry` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  StepUpOperationEntry(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  StepUpOperationEntryContentForm get content => StepUpOperationEntryContentForm(doc, '$path/content');
 }
 
 /// Storage encryption policy — how files and storage volumes are encrypted
@@ -128907,6 +128956,12 @@ class ScreenActionEntryContentForm extends SomNode {
   /// What the action does — the stated behavior of an action no scenario step contributes to
   String get description => doc.formField(path, 'description') ?? '';
   set description(String value) => doc.setFormField(path, 'description', value);
+
+  /// Operations.
+  ///
+  /// The server operations the action calls, by name; each names this screen among its caller screens (SVOCT.callerScreens). Empty for an action that stays on the client.
+  String get operations => doc.formField(path, 'operations') ?? '';
+  set operations(String value) => doc.setFormField(path, 'operations', value);
 }
 
 /// Generated section facade for the `visual` `@Form` section:
@@ -132963,6 +133018,26 @@ class ServerOperationEntryControlsForm extends SomNode {
   /// Who calls it — client applications, services, roles
   String get callers => doc.formField(path, 'callers') ?? '';
   set callers(String value) => doc.setFormField(path, 'callers', value);
+
+  /// Caller Screens.
+  ///
+  /// The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.
+  String get callerScreens => doc.formField(path, 'callerScreens') ?? '';
+  set callerScreens(String value) => doc.setFormField(path, 'callerScreens', value);
+
+  /// Step-Up.
+  ///
+  /// Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)
+  ///
+  /// Stored as one of: `none`, `always`, `conditional`, `tenantListed`.
+  StepUpRequirement? get stepUp => _parseStepUpRequirement(doc.formField(path, 'stepUp'));
+  set stepUp(StepUpRequirement? value) => doc.setFormField(path, 'stepUp', value?.name ?? '');
+
+  /// Step-Up Condition.
+  ///
+  /// With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)
+  String get stepUpCondition => doc.formField(path, 'stepUpCondition') ?? '';
+  set stepUpCondition(String value) => doc.setFormField(path, 'stepUpCondition', value);
 }
 
 /// Generated section facade for the `content` `@Form` section:
@@ -139997,6 +140072,40 @@ class StepUpAuthenticationPolicyContentForm extends SomNode {
   /// Yes | No — whether session is continuously monitored for risk changes
   String get continuousAuthEnabled => doc.formField(path, 'continuousAuthEnabled') ?? '';
   set continuousAuthEnabled(String value) => doc.setFormField(path, 'continuousAuthEnabled', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class StepUpOperationEntryContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  StepUpOperationEntryContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Operation.
+  ///
+  /// The operation that asks step-up
+  String get operation => doc.formField(path, 'operation') ?? '';
+  set operation(String value) => doc.setFormField(path, 'operation', value);
+
+  /// Step-Up.
+  ///
+  /// Always, conditional or where the tenant lists it
+  ///
+  /// Stored as one of: `none`, `always`, `conditional`, `tenantListed`.
+  StepUpRequirement? get stepUp => _parseStepUpRequirement(doc.formField(path, 'stepUp'));
+  set stepUp(StepUpRequirement? value) => doc.setFormField(path, 'stepUp', value?.name ?? '');
+
+  /// Condition.
+  ///
+  /// Which calls ask it, when not every call does
+  String get condition => doc.formField(path, 'condition') ?? '';
+  set condition(String value) => doc.setFormField(path, 'condition', value);
 }
 
 /// Generated section facade for the `content` `@Form` section:

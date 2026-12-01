@@ -4229,6 +4229,71 @@ pub fn parse_status(token: &str) -> String {
     }
 }
 
+/// Generated enum constants for `StepUpRequirement` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// The operation runs at the session's current assurance level.
+pub const STEP_UP_REQUIREMENT_NONE: &str = "none";
+/// Every call asks step-up.
+pub const STEP_UP_REQUIREMENT_ALWAYS: &str = "always";
+/// Only some calls ask step-up: the condition says which (a field changed,
+/// a value granted, a secret issued).
+pub const STEP_UP_REQUIREMENT_CONDITIONAL: &str = "conditional";
+/// Step-up is asked where the tenant lists the operation as one that needs
+/// it.
+pub const STEP_UP_REQUIREMENT_TENANT_LISTED: &str = "tenantListed";
+
+/// StepUpRequirement is the generated enum for `StepUpRequirement` values.
+///
+/// The stored token is what [StepUpRequirement::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum StepUpRequirement {
+    /// The operation runs at the session's current assurance level.
+    None,
+    /// Every call asks step-up.
+    Always,
+    /// Only some calls ask step-up: the condition says which (a field changed,
+    /// a value granted, a secret issued).
+    Conditional,
+    /// Step-up is asked where the tenant lists the operation as one that needs
+    /// it.
+    TenantListed,
+}
+
+impl StepUpRequirement {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            StepUpRequirement::None => "none",
+            StepUpRequirement::Always => "always",
+            StepUpRequirement::Conditional => "conditional",
+            StepUpRequirement::TenantListed => "tenantListed",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "none" => Some(StepUpRequirement::None),
+            "always" => Some(StepUpRequirement::Always),
+            "conditional" => Some(StepUpRequirement::Conditional),
+            "tenantListed" => Some(StepUpRequirement::TenantListed),
+            _ => None,
+        }
+    }
+}
+
+/// parse_step_up_requirement returns token when it is a known StepUpRequirement value, else "".
+pub fn parse_step_up_requirement(token: &str) -> String {
+    match token {
+        STEP_UP_REQUIREMENT_NONE | STEP_UP_REQUIREMENT_ALWAYS | STEP_UP_REQUIREMENT_CONDITIONAL | STEP_UP_REQUIREMENT_TENANT_LISTED => token.to_string(),
+        _ => String::new(),
+    }
+}
+
 /// Generated enum constants for `TranslationReviewStatus` values. The stored token is byte-
 /// identical across every language port, so documents stay cross-compatible.
 /// Written, not yet reviewed.
@@ -56972,6 +57037,45 @@ impl StepUpAuthenticationPolicy {
             Box::new(som::SomScalar::new),
             "SUAP-STEP-xxx".to_string(),
         )
+    }
+
+    /// The operations that ask step-up — derived, one entry per operation whose
+    /// controls ask it (`SVOCT.stepUp`), so the policy cannot lag behind the
+    /// operations. An entry keeps what is written beneath it.
+    pub fn step_up_operations(&self) -> som::SomList<StepUpOperationEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "SUOPE-OPER-LST"),
+            Box::new(StepUpOperationEntry::new),
+            "SUOPE-OPER-xxx".to_string(),
+        )
+    }
+}
+
+/// An operation that asks step-up (form), derived from the operation's
+/// controls (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).
+pub struct StepUpOperationEntry {
+    pub node: som::SomNode,
+}
+
+impl StepUpOperationEntry {
+    /// Binds a StepUpOperationEntry facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> StepUpOperationEntry {
+        StepUpOperationEntry { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> StepUpOperationEntryContentForm {
+        StepUpOperationEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
     }
 }
 
@@ -211584,6 +211688,15 @@ impl ScreenActionEntryContentForm {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "description", value);
     }
+
+    pub fn operations(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "operations")
+    }
+
+    pub fn set_operations(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "operations", value);
+    }
 }
 
 /// ScreenActionEntryVisualForm is the generated section facade for the `visual` @Form section: its own
@@ -218548,6 +218661,34 @@ impl ServerOperationEntryControlsForm {
     pub fn set_callers(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "callers", value);
+    }
+
+    pub fn caller_screens(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "callerScreens")
+    }
+
+    pub fn set_caller_screens(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "callerScreens", value);
+    }
+
+    pub fn step_up(&self) -> Option<StepUpRequirement> {
+        StepUpRequirement::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "stepUp"))
+    }
+
+    pub fn set_step_up(&self, value: Option<StepUpRequirement>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "stepUp", text);
+    }
+
+    pub fn step_up_condition(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "stepUpCondition")
+    }
+
+    pub fn set_step_up_condition(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "stepUpCondition", value);
     }
 }
 
@@ -230564,6 +230705,64 @@ impl StepUpAuthenticationPolicyContentForm {
     pub fn set_continuous_auth_enabled(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "continuousAuthEnabled", value);
+    }
+}
+
+/// StepUpOperationEntryContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct StepUpOperationEntryContentForm {
+    pub node: som::SomNode,
+}
+
+impl StepUpOperationEntryContentForm {
+    /// Binds a StepUpOperationEntryContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> StepUpOperationEntryContentForm {
+        StepUpOperationEntryContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn operation(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "operation")
+    }
+
+    pub fn set_operation(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "operation", value);
+    }
+
+    pub fn step_up(&self) -> Option<StepUpRequirement> {
+        StepUpRequirement::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "stepUp"))
+    }
+
+    pub fn set_step_up(&self, value: Option<StepUpRequirement>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "stepUp", text);
+    }
+
+    pub fn condition(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "condition")
+    }
+
+    pub fn set_condition(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "condition", value);
     }
 }
 

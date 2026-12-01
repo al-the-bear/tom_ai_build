@@ -99,6 +99,22 @@ const (
 
 	// A `@DerivedFrom.lookup` finds no row for its key, or more than one.
 	SpecValidationCodeDerivedLookupMiss = "derivedLookupMiss"
+	// A stored reference list derived by `@DerivedFrom.rows` names ids that
+	// none of its source rows give (uamsau3): the value holds what the rows
+	// lack, so deriving it would drop those ids. Reported instead of
+	// derivedValueMismatch, with the ids. `deriveFields` leaves the value and
+	// proposes one source row per id, typed by the derivation's `where`; a row
+	// whose direction is wrong is rejected and the id removed from the value.
+	SpecValidationCodeDerivedValueUnbacked = "derivedValueUnbacked"
+	// A list derived by `@DerivedFrom.rows` with `map` (one item per source
+	// row) lacks the item a source row gives (uamsau3); reported at the list,
+	// once per row. `deriveFields` adds the item.
+	SpecValidationCodeDerivedItemMissing = "derivedItemMissing"
+	// An item of a list derived by `@DerivedFrom.rows` with `map` that no
+	// source row gives (uamsau3); reported at the item, which keeps its own
+	// subsections. `deriveFields` proposes its deletion (marked): a reviewer
+	// who rejects it adds the row the item stands for.
+	SpecValidationCodeDerivedItemUnbacked = "derivedItemUnbacked"
 	// Two link rows beneath one element name the same id with the same type
 	// (the values `@ExtractsLinks` sets); reported at the second.
 	SpecValidationCodeDuplicateLinkRow = "duplicateLinkRow"
@@ -158,6 +174,9 @@ var SpecValidationAllCodes = []string{
 	SpecValidationCodeUnitAreaMalformed,
 	SpecValidationCodeUnitEmitterUnknown,
 	SpecValidationCodeDerivedLookupMiss,
+	SpecValidationCodeDerivedValueUnbacked,
+	SpecValidationCodeDerivedItemMissing,
+	SpecValidationCodeDerivedItemUnbacked,
 	SpecValidationCodeDuplicateLinkRow,
 	SpecValidationCodeInverseMissing,
 	SpecValidationCodeExtractedLinkMissing,

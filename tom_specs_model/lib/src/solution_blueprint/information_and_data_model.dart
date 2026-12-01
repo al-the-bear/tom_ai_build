@@ -6519,6 +6519,33 @@ class ServerOperationEntry extends DocSpecsSection {
       'Callers',
       hint: 'Who calls it — client applications, services, roles',
     ),
+    Field(
+      'callerScreens',
+      String,
+      'Caller Screens',
+      hint:
+          'The screens whose actions call it, by id; each names it back in '
+          'an action (SCRAC.operations). Other callers stay in Callers.',
+      refersTo: ['SCREN.@sectionId'],
+      multiple: true,
+    ),
+    Field(
+      'stepUp',
+      StepUpRequirement,
+      'Step-Up',
+      hint:
+          'Whether a call asks the caller to raise their authentication '
+          'assurance first; the step-up policy lists the operations that do '
+          '(SUAP > SUOPE-OPER-LST)',
+    ),
+    Field(
+      'stepUpCondition',
+      String,
+      'Step-Up Condition',
+      hint:
+          'With a conditional or tenant-listed step-up: which calls ask it '
+          '(a field changed, a value granted, a secret issued)',
+    ),
   ])
   @SerializationOrder(5)
   DocSpecsSection? controls;

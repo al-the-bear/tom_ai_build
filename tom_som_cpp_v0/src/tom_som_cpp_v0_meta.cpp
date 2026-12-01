@@ -1105,6 +1105,7 @@ void buildStandardSoftwareRequirementsChildren(som::SomMetaNode& parent, std::ve
 void buildStandardsComplianceSectionChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildSteeringCommitteeChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildStepUpAuthenticationPolicyChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildStepUpOperationEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildStorageEncryptionPolicyChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildStorageLifecyclePolicyChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildStrategicAlignmentChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -72343,6 +72344,7 @@ void buildScreenActionEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).form->fields.push_back(som::SomFormFieldMeta{"owningController", "String", "Owning Controller", true, "The action controller this action belongs to — the source of the controller class name, e.g. Order", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"contextType", "String", "Context Type", true, "The view-model type the action requires as its context, e.g. OrderViewModel", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"description", "String", "Description", false, "What the action does — the stated behavior of an action no scenario step contributes to", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, true});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"operations", "String", "Operations", false, "The server operations the action calls, by name; each names this screen among its caller screens (SVOCT.callerScreens). Empty for an action that stays on the client.", 5, std::vector<std::string>{}, std::vector<std::string>{"SVOPE.operationName"}, false, false});
     parent.addChild(std::move(n));
   }
   {
@@ -75975,6 +75977,9 @@ void buildServerOperationEntryChildren(som::SomMetaNode& parent, std::vector<std
     (*n).form->fields.push_back(som::SomFormFieldMeta{"auditEvent", "String", "Audit Event", false, "The audit event the operation records, if any", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"rateLimitClass", "String", "Rate-Limit Class", false, "The rate-limit class that throttles it", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"callers", "String", "Callers", false, "Who calls it — client applications, services, roles", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"callerScreens", "String", "Caller Screens", false, "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.", 4, std::vector<std::string>{}, std::vector<std::string>{"SCREN.@sectionId"}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"stepUp", "StepUpRequirement", "Step-Up", false, "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)", 5, std::vector<std::string>{"none", "always", "conditional", "tenantListed"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"stepUpCondition", "String", "Step-Up Condition", false, "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)", 6, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
   }
 }
@@ -81171,7 +81176,6 @@ void buildSteeringCommitteeChildren(som::SomMetaNode& parent, std::vector<std::s
 }
 
 void buildStepUpAuthenticationPolicyChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
-  (void)stack;
   {
     auto n = std::make_unique<som::SomMetaNode>();
     (*n).className = "StepUpAuthenticationPolicy";
@@ -81210,6 +81214,51 @@ void buildStepUpAuthenticationPolicyChildren(som::SomMetaNode& parent, std::vect
     (*n).contentHelp = "Add one entry per step-up authentication step.";
     (*n).docComment = "Step-Up Authentication Details (text).";
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"NIST SP 800-63B — authentication and authenticator lifecycle\",\"OWASP ASVS V2 — authentication verification requirements\"],\"connotation\":\"The catalog of step-up authentication detail entries.\"}", nullptr)});
+    parent.addChild(std::move(n));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "StepUpAuthenticationPolicy";
+    (*ln).memberName = "stepUpOperations";
+    (*ln).sectionId = "SUOPE-OPER-LST";
+    (*ln).sectionIdPattern = "SUOPE-OPER-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "StepUpOperationEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 2;
+    (*ln).contentHelp = "Derived from the operations whose controls ask step-up; edit the operation's Step-Up fields, not this list.";
+    (*ln).docComment = "The operations that ask step-up — derived, one entry per operation whose\ncontrols ask it (`SVOCT.stepUp`), so the policy cannot lag behind the\noperations. An entry keeps what is written beneath it.";
+    (*ln).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"NIST SP 800-63B — authentication and authenticator lifecycle\"],\"connotation\":\"The operations that ask step-up, derived from their controls.\"}", nullptr)});
+    (*ln).extra.push_back(som::SomMetaExtra{"DerivedFrom", som::jsonParse("{\"kind\":\"DerivationKind.rows\",\"source\":\"SVOPE\",\"where\":\"SVOCT.stepUp=always|conditional|tenantListed\",\"take\":[],\"map\":{\"SUOPE.operation\":\"SVOPE.operationName\",\"SUOPE.stepUp\":\"SVOCT.stepUp\",\"SUOPE.condition\":\"SVOCT.stepUpCondition\"},\"note\":\"one entry per operation asking step-up\"}", nullptr)});
+    ln->elementNode = metaCx("StepUpOperationEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "StepUpOperationEntry";
+        n.classSectionId = "SUOPE";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "StepUpOperationEntry";
+        n.docComment = "An operation that asks step-up (form), derived from the operation's\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).";
+        n.classDocComment = "An operation that asks step-up (form), derived from the operation's\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).";
+      },
+      buildStepUpOperationEntryChildren);
+    parent.addChild(std::move(ln));
+  }
+}
+
+void buildStepUpOperationEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "StepUpOperationEntry";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"operation", "String", "Operation", false, "The operation that asks step-up", 0, std::vector<std::string>{}, std::vector<std::string>{"SVOPE.operationName"}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"stepUp", "StepUpRequirement", "Step-Up", false, "Always, conditional or where the tenant lists it", 1, std::vector<std::string>{"none", "always", "conditional", "tenantListed"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"condition", "String", "Condition", false, "Which calls ask it, when not every call does", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
   }
 }
@@ -98053,6 +98102,9 @@ void* metaNavFactoryStakeholderRegisterEntry(const som::SomMetaTree* tree, const
 void* metaNavFactoryStakeholdersAndInterests(const som::SomMetaTree* tree, const std::string& path) {
   return new NavStakeholdersAndInterests{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactoryStepUpOperationEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavStepUpOperationEntry{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactorySubFunctionEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavSubFunctionEntry{som::SomMetaRef(tree, path)};
 }
@@ -99618,6 +99670,9 @@ void* metaIdFactoryStakeholderRegisterEntry(const som::SomMetaTree* tree, const 
 }
 void* metaIdFactoryStakeholdersAndInterests(const som::SomMetaTree* tree, const std::string& path) {
   return new IdStakeholdersAndInterests{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactoryStepUpOperationEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdStepUpOperationEntry{som::SomMetaRef(tree, path)};
 }
 void* metaIdFactorySubFunctionEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdSubFunctionEntry{som::SomMetaRef(tree, path)};
@@ -113347,6 +113402,12 @@ som::SomMetaRef navStepUpAuthenticationPolicy_content(NavStepUpAuthenticationPol
 som::SomListMetaRef navStepUpAuthenticationPolicy_stepUpDetails(NavStepUpAuthenticationPolicy x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SUAP-STEP-LST"), metaLeafFactory);
 }
+som::SomListMetaRef navStepUpAuthenticationPolicy_stepUpOperations(NavStepUpAuthenticationPolicy x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SUOPE-OPER-LST"), metaNavFactoryStepUpOperationEntry);
+}
+som::SomMetaRef navStepUpOperationEntry_content(NavStepUpOperationEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
 som::SomMetaRef navStorageEncryptionPolicy_content(NavStorageEncryptionPolicy x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -119630,6 +119691,9 @@ som::SomListMetaRef idD00SolutionBlueprint_ATME_ITEM_LST(IdD00SolutionBlueprint 
 som::SomListMetaRef idD00SolutionBlueprint_SUAP_STEP_LST(IdD00SolutionBlueprint x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST"), metaLeafFactory);
 }
+som::SomListMetaRef idD00SolutionBlueprint_SUOPE_OPER_LST(IdD00SolutionBlueprint x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST"), metaIdFactoryStepUpOperationEntry);
+}
 som::SomListMetaRef idD00SolutionBlueprint_LGFLS_LOGI_LST(IdD00SolutionBlueprint x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "securityAndAccessModel/accessControl/authentication/authentication/authenticationFlow/LGFLS-LOGI-LST"), metaIdFactoryLoginFlowStepEntry);
 }
@@ -123182,6 +123246,9 @@ som::SomListMetaRef idD08SecurityAccessSpecification_ATME_ITEM_LST(IdD08Security
 som::SomListMetaRef idD08SecurityAccessSpecification_SUAP_STEP_LST(IdD08SecurityAccessSpecification x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "identificationAndAuthentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST"), metaLeafFactory);
 }
+som::SomListMetaRef idD08SecurityAccessSpecification_SUOPE_OPER_LST(IdD08SecurityAccessSpecification x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "identificationAndAuthentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST"), metaIdFactoryStepUpOperationEntry);
+}
 som::SomListMetaRef idD08SecurityAccessSpecification_LGFLS_LOGI_LST(IdD08SecurityAccessSpecification x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "identificationAndAuthentication/authentication/authenticationFlow/LGFLS-LOGI-LST"), metaIdFactoryLoginFlowStepEntry);
 }
@@ -126205,6 +126272,9 @@ som::SomListMetaRef idD13CodeSpecsProjection_ATME_ITEM_LST(IdD13CodeSpecsProject
 }
 som::SomListMetaRef idD13CodeSpecsProjection_SUAP_STEP_LST(IdD13CodeSpecsProjection x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUAP-STEP-LST"), metaLeafFactory);
+}
+som::SomListMetaRef idD13CodeSpecsProjection_SUOPE_OPER_LST(IdD13CodeSpecsProjection x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "accessControl/authentication/authentication/authenticationFlow/stepUpAuthentication/SUOPE-OPER-LST"), metaIdFactoryStepUpOperationEntry);
 }
 som::SomListMetaRef idD13CodeSpecsProjection_LGFLS_LOGI_LST(IdD13CodeSpecsProjection x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "accessControl/authentication/authentication/authenticationFlow/LGFLS-LOGI-LST"), metaIdFactoryLoginFlowStepEntry);

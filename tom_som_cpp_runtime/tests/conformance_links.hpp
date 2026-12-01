@@ -618,6 +618,9 @@ static void test_link_validation(Checker& c) {
   for (const char* code :
        {som::kSpecValidationCodeDerivedValueMismatch,
         som::kSpecValidationCodeDerivedLookupMiss,
+        som::kSpecValidationCodeDerivedValueUnbacked,
+        som::kSpecValidationCodeDerivedItemMissing,
+        som::kSpecValidationCodeDerivedItemUnbacked,
         som::kSpecValidationCodeDuplicateLinkRow,
         som::kSpecValidationCodeInverseMissing,
         som::kSpecValidationCodeExtractedLinkMissing,

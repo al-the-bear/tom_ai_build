@@ -78,6 +78,20 @@ class Deriver {
       }
       last = v.errors;
     }
+    // A row step 1 added may need rows of its own — the other end of a
+    // symmetric row proposed for an unbacked derived id: the additions again
+    // until nothing moves. Removals are not repeated: a row whose values are
+    // proposed for deletion reads as empty and must stay for the review.
+    for (int round = 0; round < 4; round++) {
+      const std::size_t before = changes.size();
+      SpecLinkValidator v(model_, doc, marked);
+      v.run();
+      const std::vector<SpecLinkFix> fixes = v.fixes;
+      for (const SpecLinkFix& f : fixes) {
+        if (f.step == 1 && f.kind != kSpecLinkFixRemoveRow) apply(doc, f, v);
+      }
+      if (changes.size() == before) break;
+    }
 
     // Step 2: derived values and lists, then (reading them) the repeats and
     // the copies; again until nothing moves, which DERIVE-ACYCLIC bounds.

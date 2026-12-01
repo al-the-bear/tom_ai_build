@@ -50,6 +50,14 @@ public final class SpecLinkValidator {
 
   /** What {@code deriveFields} would write for each finding, collected beside it. */
   public final List<SpecLinkFix> fixes = new ArrayList<>();
+
+  /**
+   * The rows {@link #checkUnbacked} proposed in this check (the list and its
+   * sorted values): a link unbacked at both ends — a feature's
+   * {@code dependsOnFeatures} and the other feature's {@code blocksFeatures} —
+   * is one row, proposed once.
+   */
+  private final Set<String> proposedRows = new HashSet<>();
   /** The findings, in the order they were found. */
   public final List<SpecValidationError> errors = new ArrayList<>();
   /** The effective section id per list item path (writable by {@code deriveFields}). */
@@ -588,6 +596,9 @@ public final class SpecLinkValidator {
         continue;
       }
       String have = t.field == null ? contentValue(t.path) : formValue(t.path, t.field);
+      if (checkUnbacked(t.d, t.anchor, t.root, t.spec, t.path, t.field, have, want)) {
+        continue;
+      }
       boolean same = sameValue(have, want, t.spec);
       if (!same) {
         fixes.add(SpecLinkFix.ofSet(2, t.path, t.field, want));
@@ -604,6 +615,126 @@ public final class SpecLinkValidator {
                 + "\", but holds \"" + have + "\"");
       }
     }
+  }
+
+  /**
+   * A stored reference list derived by {@code @DerivedFrom.rows} naming ids no
+   * source row gives: reported as {@link SpecValidationCode#DERIVED_VALUE_UNBACKED},
+   * the value left as it is, and one source row proposed per id the registry
+   * knows — the derivation's {@code where} value as its type, the id in the
+   * {@code take} place that refers to the registry. Answers whether it was.
+   */
+  private boolean checkUnbacked(
+      SpecDerivation d,
+      String anchor,
+      String root,
+      FormFieldSpec spec,
+      String path,
+      String field,
+      String have,
+      String want) {
+    if (!d.kind.equals("rows") || spec == null || !spec.multiple) {
+      return false;
+    }
+    if (spec.refersTo.isEmpty()) {
+      return false;
+    }
+    // Ids the field's registry knows: prose or a dangling id is a plain
+    // mismatch, which deriving replaces.
+    Map<String, String> known = aliases(spec.refersTo).ids;
+    Set<String> given = new HashSet<>(linkIds(want));
+    List<String> unbacked = new ArrayList<>();
+    for (String id : linkIds(have)) {
+      if (id.equals(known.get(id)) && !given.contains(id)) {
+        unbacked.add(id);
+      }
+    }
+    if (unbacked.isEmpty()) {
+      return false;
+    }
+    SpecPlaceFilter where = d.where == null ? null : SpecPlaceFilter.tryParse(d.where);
+    String what = field == null ? "the content" : "form field \"" + field + "\"";
+    report(
+        SpecValidationCode.DERIVED_VALUE_UNBACKED,
+        path,
+        what + " is derived (rows of " + d.source
+            + (d.where == null ? "" : " where " + d.where) + "), but names "
+            + String.join(", ", unbacked)
+            + ", which no row gives: add a row for each, or remove the id from the value");
+    // The list the rows are items of, when the source is one list.
+    SpecPlaceResolution src = global(d.source, root, anchor);
+    if (src == null || !src.path.endsWith("-*")) {
+      return true;
+    }
+    String list = src.path.substring(0, src.path.length() - 2);
+    if (list.contains("-*")) {
+      return true;
+    }
+    String probe = list + "-0";
+    String idKey = null;
+    List<String> registry = Collections.emptyList();
+    for (String t : d.take) {
+      SpecPlaceResolution r = at(t, probe);
+      List<String> refersTo =
+          r == null || r.formField == null ? Collections.emptyList() : r.formField.refersTo;
+      if (refersTo.isEmpty()) {
+        continue;
+      }
+      idKey = rowKey(t, probe);
+      registry = refersTo;
+      break;
+    }
+    if (idKey == null) {
+      return true;
+    }
+    boolean typed = where != null && where.field != null;
+    String typeKey = typed ? rowKey(where.sectionId + "." + where.field, probe) : null;
+    if (typed && typeKey == null) {
+      return true;
+    }
+    // With `key` and `by`, the rows belong to this element by their key field:
+    // a proposed row carries this element's `by` value there, or it would back
+    // nothing.
+    boolean keyBy = present(d.key) && present(d.by);
+    String byKey = keyBy ? rowKey(d.key, probe) : null;
+    String byValue = byKey == null ? null : placeValue(d.by, anchor);
+    if (keyBy && (byKey == null || byValue.isEmpty())) {
+      return true;
+    }
+    Map<String, String> rowIds = aliases(registry).ids;
+    for (String id : unbacked) {
+      if (!id.equals(rowIds.get(id))) {
+        continue; // not an id the row's field takes
+      }
+      Map<String, String> values = new LinkedHashMap<>();
+      values.put(idKey, id);
+      if (typeKey != null) {
+        values.put(typeKey, where.values.get(0));
+      }
+      if (byKey != null) {
+        values.put(byKey, byValue);
+      }
+      List<String> sorted = new ArrayList<>(values.keySet());
+      Collections.sort(sorted);
+      StringBuilder signature = new StringBuilder(list);
+      for (String k : sorted) {
+        signature.append('\u0000').append(k).append('=').append(values.get(k));
+      }
+      if (!proposedRows.add(signature.toString())) {
+        continue;
+      }
+      fixes.add(SpecLinkFix.ofAddRow(1, list, values));
+    }
+    return true;
+  }
+
+  /** The {@code <relative path>#<field>} of {@code place} beneath the row {@code probe}, or {@code null}. */
+  private String rowKey(String place, String probe) {
+    SpecPlaceResolution r = at(place, probe);
+    if (r == null || r.field() == null || !r.path.startsWith(probe + "/")) {
+      return null;
+    }
+    return r.path.substring(probe.length() + 1) + "#" + r.field();
   }
 
   /** Dart's {@code num.tryParse} (decimal forms; surrounding whitespace allowed), or {@code null}. */
@@ -816,31 +947,69 @@ public final class SpecLinkValidator {
     if (elements.isEmpty()) {
       return; // not derived yet
     }
-    List<String> want = new ArrayList<>();
-    for (String row : rows) {
-      List<String> parts = new ArrayList<>();
-      for (String v : d.map.values()) {
-        parts.add(placeValue(v, row));
-      }
-      want.add(String.join(" | ", parts));
+    // Item by item: each row's item, each item's row; an element stays with its
+    // own subsections whatever the derivation does to the others.
+    String whereText = d.where == null ? "" : " where " + d.where;
+    List<String> unmatched = new ArrayList<>(elements);
+    List<String> currentKeys = new ArrayList<>();
+    for (Map<String, String> t : current) {
+      currentKeys.add(tupleKey(t, d));
     }
-    List<String> have = new ArrayList<>();
-    for (String el : elements) {
-      List<String> parts = new ArrayList<>();
-      for (String k : d.map.keySet()) {
-        parts.add(placeValue(k, el));
+    for (int r = 0; r < rows.size(); r++) {
+      int at = currentKeys.indexOf(tupleKey(wanted.get(r), d));
+      if (at >= 0) {
+        currentKeys.set(at, "\u0000"); // taken
+        unmatched.remove(elements.get(at));
+        continue;
       }
-      have.add(String.join(" | ", parts));
-    }
-    Collections.sort(want);
-    Collections.sort(have);
-    if (!want.equals(have)) {
       report(
-          SpecValidationCode.DERIVED_VALUE_MISMATCH,
+          SpecValidationCode.DERIVED_ITEM_MISSING,
           listPath,
-          "the list is derived (rows of " + d.source + ") as [" + String.join("; ", want)
-              + "], but holds [" + String.join("; ", have) + "]");
+          "the list is derived (rows of " + d.source + whereText + "), and " + rows.get(r)
+              + " gives an item [" + showTuple(wanted.get(r)) + "] it does not hold");
     }
+    for (String el : unmatched) {
+      Map<String, String> t = new LinkedHashMap<>();
+      for (String k : d.map.keySet()) {
+        t.put(k, placeValue(k, el));
+      }
+      // An item holding none of the mapped values is not derived yet (an item
+      // proposed under review reads empty until it is accepted).
+      boolean allEmpty = true;
+      for (String v : t.values()) {
+        if (!v.isEmpty()) {
+          allEmpty = false;
+          break;
+        }
+      }
+      if (allEmpty) {
+        continue;
+      }
+      report(
+          SpecValidationCode.DERIVED_ITEM_UNBACKED,
+          el,
+          "the list is derived (rows of " + d.source + whereText + "), but no row gives this item ["
+              + showTuple(t) + "]: add the row it stands for, or remove the item");
+    }
+  }
+
+  /** A tuple's values in the order of the derivation's map keys, joined by {@code " | "}. */
+  private static String tupleKey(Map<String, String> t, SpecDerivation d) {
+    List<String> parts = new ArrayList<>();
+    for (String k : d.map.keySet()) {
+      String v = t.get(k);
+      parts.add(v == null ? "null" : v);
+    }
+    return String.join(" | ", parts);
+  }
+
+  /** A tuple as {@code key = "value"} pairs, comma-separated. */
+  private static String showTuple(Map<String, String> t) {
+    List<String> parts = new ArrayList<>();
+    for (Map.Entry<String, String> e : t.entrySet()) {
+      parts.add(e.getKey() + " = \"" + e.getValue() + "\"");
+    }
+    return String.join(", ", parts);
   }
 
   private static List<String> sortedTupleKeys(List<Map<String, String>> ts, SpecDerivation d) {

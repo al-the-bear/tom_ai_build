@@ -403,6 +403,9 @@ struct SpecLinkValidatorCache {
   SomMap *alias_prefixes;
   int have_valued;
   SomMap valued;
+  /* The rows proposed so far in this check (their signatures, a set): a link
+   * unbacked at both ends is proposed once. */
+  SomMap proposed_rows;
 };
 
 void spec_link_validator_init(SpecLinkValidator *v, const SpecModel *model,
@@ -425,6 +428,7 @@ void spec_link_validator_init(SpecLinkValidator *v, const SpecModel *model,
   som_strlist_init(&v->cache->entries_keys);
   som_strlist_init(&v->cache->aliases_keys);
   som_map_init(&v->cache->valued);
+  som_map_init(&v->cache->proposed_rows);
 }
 
 void spec_link_validator_free(SpecLinkValidator *v) {
@@ -450,6 +454,7 @@ void spec_link_validator_free(SpecLinkValidator *v) {
     free(c->alias_prefixes);
     som_strlist_free(&c->aliases_keys);
     som_map_free(&c->valued);
+    som_map_free(&c->proposed_rows);
     free(c);
   }
   memset(v, 0, sizeof(*v));
@@ -1023,6 +1028,20 @@ static char *tuple_key(const SpecDerivation *d, const SpecStringPairs *t) {
   return som_buf_take(&b);
 }
 
+/* A tuple as a finding shows it: `place = "value"`, joined with ", ". */
+static char *show_tuple(const SpecStringPairs *t) {
+  SomBuf b;
+  som_buf_init(&b);
+  for (size_t k = 0; k < t->len; k++) {
+    if (k > 0) som_buf_puts(&b, ", ");
+    som_buf_puts(&b, t->items[k].key);
+    som_buf_puts(&b, " = \"");
+    som_buf_puts(&b, t->items[k].value);
+    som_buf_putc(&b, '"');
+  }
+  return som_buf_take(&b);
+}
+
 /* Checks a `@DerivedFrom.rows` with `map` on a list: one element per row. */
 static void check_derived_list(SpecLinkValidator *v, const LinkInstance *i,
                                const char *list_path,
@@ -1072,21 +1091,248 @@ static void check_derived_list(SpecLinkValidator *v, const LinkInstance *i,
     for (size_t r = 0; r < rows.len; r++) spec_string_pairs_free(&wanted[r]);
     free(wanted);
   }
-  if (elements.len > 0 && differ) {
-    /* The want / have lists are the tuple keys (the same values, in map
-     * order, joined with " | "). */
-    char *want = som_strlist_join(&want_keys, "; ");
-    char *have = som_strlist_join(&have_keys, "; ");
-    report(v, SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH, list_path,
-           scat("the list is derived (rows of ", d->source, ") as [", want,
-                "], but holds [", have, "]", NULL));
-    free(want);
-    free(have);
+  if (elements.len > 0) {
+    /* Item by item: each row's item, each item's row; an element stays with
+     * its own subsections whatever the derivation does to the others. */
+    SomStrList current_keys;
+    som_strlist_init(&current_keys);
+    char *taken = (char *)calloc(elements.len, 1);
+    for (size_t e = 0; e < elements.len; e++) {
+      SpecStringPairs t;
+      map_tuple(v, d, elements.items[e], 0, &t);
+      som_strlist_push(&current_keys, tuple_key(d, &t));
+      spec_string_pairs_free(&t);
+    }
+    const char *where = d->where;
+    for (size_t r = 0; r < rows.len; r++) {
+      SpecStringPairs w;
+      map_tuple(v, d, rows.items[r], 1, &w);
+      char *k = tuple_key(d, &w);
+      size_t hit = elements.len;
+      for (size_t e = 0; e < elements.len; e++) {
+        if (!taken[e] && strcmp(current_keys.items[e], k) == 0) {
+          hit = e;
+          break;
+        }
+      }
+      free(k);
+      if (hit < elements.len) {
+        taken[hit] = 1;
+        spec_string_pairs_free(&w);
+        continue;
+      }
+      char *shown = show_tuple(&w);
+      report(v, SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING, list_path,
+             scat("the list is derived (rows of ", d->source,
+                  where == NULL ? "" : " where ", where == NULL ? "" : where,
+                  "), and ", rows.items[r], " gives an item [", shown,
+                  "] it does not hold", NULL));
+      free(shown);
+      spec_string_pairs_free(&w);
+    }
+    for (size_t e = 0; e < elements.len; e++) {
+      if (taken[e]) continue;
+      SpecStringPairs t;
+      map_tuple(v, d, elements.items[e], 0, &t);
+      /* An item holding none of the mapped values is not derived yet (an
+       * item proposed under review reads empty until it is accepted). */
+      int all_empty = 1;
+      for (size_t k = 0; k < t.len; k++) {
+        if (t.items[k].value[0] != '\0') all_empty = 0;
+      }
+      if (all_empty) {
+        spec_string_pairs_free(&t);
+        continue;
+      }
+      char *shown = show_tuple(&t);
+      report(v, SPEC_VALIDATION_CODE_DERIVED_ITEM_UNBACKED, elements.items[e],
+             scat("the list is derived (rows of ", d->source,
+                  where == NULL ? "" : " where ", where == NULL ? "" : where,
+                  "), but no row gives this item [", shown,
+                  "]: add the row it stands for, or remove the item", NULL));
+      free(shown);
+      spec_string_pairs_free(&t);
+    }
+    free(taken);
+    som_strlist_free(&current_keys);
   }
   som_strlist_free(&want_keys);
   som_strlist_free(&have_keys);
   som_strlist_free(&rows);
   som_strlist_free(&elements);
+}
+
+static void aliases_of(SpecLinkValidator *v, const SomStrList *refers_to,
+                       const SomMap **ids, const SomMap **prefixes);
+
+/* The `<member>#<field>` key of `place` resolved under the probe item
+ * `probe`, as an `addRow` writes it; NULL when the place is no form field of
+ * the item's own subtree. */
+static char *row_key(SpecLinkValidator *v, const char *place,
+                     const char *probe) {
+  SpecPlaceResolution r;
+  if (!at(v, place, probe, &r)) return NULL;
+  char *out = NULL;
+  const char *field = spec_place_resolution_field(&r);
+  size_t n = strlen(probe);
+  if (field != NULL && strncmp(r.path, probe, n) == 0 && r.path[n] == '/') {
+    out = scat(r.path + n + 1, "#", field, NULL);
+  }
+  spec_place_resolution_free(&r);
+  return out;
+}
+
+/* A stored reference list derived by `@DerivedFrom.rows` naming ids no
+ * source row gives: reported as derivedValueUnbacked, the value left as it
+ * is, and one source row proposed per id the registry knows — the
+ * derivation's `where` value as its type, the id in the `take` place that
+ * refers to the registry. Answers whether it was. */
+static int check_unbacked(SpecLinkValidator *v, const SpecDerivation *d,
+                          const char *anchor, const char *root,
+                          const FormFieldSpec *spec, const char *path,
+                          const char *field, const char *have,
+                          const char *want) {
+  if (strcmp(d->kind, "rows") != 0 || spec == NULL || !spec->multiple) return 0;
+  if (spec->refers_to.len == 0) return 0;
+  /* Ids the field's registry knows: prose or a dangling id is a plain
+   * mismatch, which deriving replaces. */
+  const SomMap *known, *prefixes;
+  aliases_of(v, &spec->refers_to, &known, &prefixes);
+  SomStrList given, have_ids, unbacked;
+  spec_link_ids(want, &given);
+  spec_link_ids(have, &have_ids);
+  som_strlist_init(&unbacked);
+  for (size_t k = 0; k < have_ids.len; k++) {
+    const char *id = have_ids.items[k];
+    if (str_eq(som_map_get(known, id), id) &&
+        !som_strlist_contains(&given, id)) {
+      som_strlist_push_copy(&unbacked, id);
+    }
+  }
+  som_strlist_free(&given);
+  som_strlist_free(&have_ids);
+  if (unbacked.len == 0) {
+    som_strlist_free(&unbacked);
+    return 0;
+  }
+  SpecPlaceFilter where;
+  int have_where =
+      d->where != NULL && spec_place_filter_try_parse(d->where, &where);
+  char *what = field == NULL ? som_strdup("the content")
+                             : scat("form field \"", field, "\"", NULL);
+  char *names = som_strlist_join(&unbacked, ", ");
+  report(v, SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED, path,
+         scat(what, " is derived (rows of ", d->source,
+              d->where == NULL ? "" : " where ",
+              d->where == NULL ? "" : d->where, "), but names ", names,
+              ", which no row gives: add a row for each, or remove the id "
+              "from the value",
+              NULL));
+  free(what);
+  free(names);
+  /* The list the rows are items of, when the source is one list. */
+  SpecPlaceResolution src;
+  char *list = NULL;
+  if (global(v, d->source, root, anchor, &src)) {
+    if (ends_with(src.path, "-*")) {
+      list = som_strdup_n(src.path, strlen(src.path) - 2);
+      if (strstr(list, "-*") != NULL) {
+        free(list);
+        list = NULL;
+      }
+    }
+    spec_place_resolution_free(&src);
+  }
+  if (list != NULL) {
+    char *probe = scat(list, "-0", NULL);
+    char *id_key = NULL;
+    const SomStrList *registry = NULL;
+    for (size_t t = 0; t < d->take.len; t++) {
+      SpecPlaceResolution r;
+      if (!at(v, d->take.items[t], probe, &r)) continue;
+      int refers = r.form_field != NULL && r.form_field->refers_to.len > 0;
+      if (refers) registry = &r.form_field->refers_to; /* borrowed: model */
+      spec_place_resolution_free(&r);
+      if (!refers) continue;
+      id_key = row_key(v, d->take.items[t], probe);
+      break;
+    }
+    if (id_key != NULL) {
+      char *type_key = NULL;
+      int typed = have_where && where.field != NULL;
+      if (typed) {
+        char *place = scat(where.section_id, ".", where.field, NULL);
+        type_key = row_key(v, place, probe);
+        free(place);
+      }
+      /* With `key` and `by`, the rows belong to this element by their key
+       * field: a proposed row carries this element's `by` value there, or it
+       * would back nothing. */
+      int keyed = d->key != NULL && d->by != NULL;
+      char *by_key = keyed ? row_key(v, d->key, probe) : NULL;
+      char *by_value =
+          by_key != NULL ? spec_link_validator_place_value(v, d->by, anchor)
+                         : NULL;
+      int by_ok = !keyed || (by_key != NULL && by_value[0] != '\0');
+      if ((!typed || type_key != NULL) && by_ok) {
+        const SomMap *row_ids, *row_prefixes;
+        aliases_of(v, registry, &row_ids, &row_prefixes);
+        for (size_t k = 0; k < unbacked.len; k++) {
+          const char *id = unbacked.items[k];
+          /* not an id the row's field takes */
+          if (!str_eq(som_map_get(row_ids, id), id)) continue;
+          SpecStringPairs values;
+          spec_string_pairs_init(&values);
+          spec_string_pairs_put(&values, id_key, id);
+          if (type_key != NULL) {
+            spec_string_pairs_put(&values, type_key, where.values.items[0]);
+          }
+          if (by_key != NULL) {
+            spec_string_pairs_put(&values, by_key, by_value);
+          }
+          /* The row's signature: the list, then `key=value` in key order,
+           * joined by a byte no id holds. */
+          SomStrList keys;
+          som_strlist_init(&keys);
+          for (size_t m = 0; m < values.len; m++) {
+            som_strlist_push_copy(&keys, values.items[m].key);
+          }
+          sort_list(&keys);
+          SomBuf sig;
+          som_buf_init(&sig);
+          som_buf_puts(&sig, list);
+          for (size_t m = 0; m < keys.len; m++) {
+            som_buf_putc(&sig, '\x01');
+            som_buf_puts(&sig, keys.items[m]);
+            som_buf_putc(&sig, '=');
+            som_buf_puts(&sig, spec_string_pairs_get(&values, keys.items[m]));
+          }
+          som_strlist_free(&keys);
+          char *signature = som_buf_take(&sig);
+          int fresh = !set_has(&v->cache->proposed_rows, signature);
+          if (fresh) {
+            set_add(&v->cache->proposed_rows, signature);
+            SpecLinkFix *fix = fix_push(v, 1, SPEC_LINK_FIX_ADD_ROW, list);
+            for (size_t m = 0; m < values.len; m++) {
+              spec_string_pairs_put(&fix->values, values.items[m].key,
+                                    values.items[m].value);
+            }
+          }
+          free(signature);
+          spec_string_pairs_free(&values);
+        }
+      }
+      free(by_key);
+      free(by_value);
+      free(type_key);
+      free(id_key);
+    }
+    free(probe);
+    free(list);
+  }
+  if (have_where) spec_place_filter_free(&where);
+  som_strlist_free(&unbacked);
+  return 1;
 }
 
 static void check_derivations(SpecLinkValidator *v, const LinkInstances *inst) {
@@ -1173,6 +1419,11 @@ static void check_derivations(SpecLinkValidator *v, const LinkInstances *inst) {
       char *have = t->field == NULL
                        ? spec_link_validator_content_value(v, t->path)
                        : spec_link_validator_form_value(v, t->path, t->field);
+      if (check_unbacked(v, t->d, t->anchor, t->root, t->spec, t->path,
+                         t->field, have, want)) {
+        free(have);
+        continue;
+      }
       int same = same_value(have, want, t->spec);
       if (!same) fix_set(v, 2, t->path, t->field, want);
       /* An empty value is not derived yet: deriveFields writes it. */
