@@ -12,6 +12,7 @@
 #include "som_json.hpp"
 #include "spec_derive_fields.hpp"
 #include "spec_document_set_internal.hpp"
+#include "spec_links_validator.hpp"
 #include "spec_list_order_internal.hpp"
 #include "spec_place.hpp"
 #include "spec_reflection.hpp"
@@ -540,6 +541,78 @@ std::optional<std::vector<std::string>> backfillScope(
 
 }  // namespace
 
+/* `set` with each Phase 3 document replaced by a derived copy (deriveFields,
+ * plain) whose `inverseOf` ends are also completed across the set: an end
+ * whose other end is held in another Phase 3 document gets the id that end
+ * names, as the Blueprint, holding both ends in one document, derives it.
+ * Every document is a copy (the Blueprint unchanged); the documents of `set`
+ * are not changed. */
+static SpecDocumentSet derivedPhase3(const SpecDocumentSet& set,
+                                     const std::string& bpName) {
+  std::vector<SpecNamedDocument> copies;
+  for (const std::string& n : set.names()) {
+    SpecDocument copy;
+    copy.loadJson(set.get(n)->toJson());
+    copies.emplace_back(n, std::move(copy));
+  }
+  SpecDocumentSet derived(set.model(), std::move(copies));
+  const std::vector<std::string> names = derived.names();
+  auto derive = [&]() {
+    SpecDeriveOptions plain;
+    for (const std::string& n : names) {
+      if (n != bpName) deriveFields(set.model(), *derived.getMut(n), plain);
+    }
+  };
+  derive();
+  const SpecReflection refl(set.model());
+  // Each round adds the ids an end names back; a round that adds nothing ends
+  // it. An added id can make a derivation inside its document, so each round
+  // derives again. The rounds are bounded by the ids the set names.
+  while (true) {
+    SpecSetCheck check(derived);
+    check.crossChecks(nullptr, 0);
+    bool added = false;
+    for (const SpecSetFound& o : check.out) {
+      const SpecSyncFinding& f = o.finding;
+      if (f.code != SpecSyncCode::CrossInverseMissing) continue;
+      const SpecSyncPlace& d = f.detail;
+      if (!d.document || *d.document == bpName || d.field.empty() || !d.value) {
+        continue;
+      }
+      SpecDocument* doc = derived.getMut(*d.document);
+      if (doc == nullptr) continue;
+      // Written where the end resolves to its form field, as inside one
+      // document; an end whose entry holds no such place is the agent's.
+      const FormFieldSpec* spec = nullptr;
+      const std::optional<SpecResolution> r = refl.resolve(d.path);
+      if (r && r->field != nullptr) {
+        for (const FormFieldSpec& x : r->field->formFields) {
+          if (x.name == d.field) {
+            spec = &x;
+            break;
+          }
+        }
+      }
+      if (spec == nullptr) continue;
+      std::vector<std::string> ids = specLinkIds(doc->formField(d.path, d.field));
+      if (std::find(ids.begin(), ids.end(), *d.value) != ids.end()) continue;
+      // A single-reference end already naming another id is not written: a
+      // second id would break it.
+      if (!ids.empty() && !spec->multiple) continue;
+      ids.push_back(*d.value);
+      std::string joined;
+      for (std::size_t i = 0; i < ids.size(); i++) {
+        if (i > 0) joined += ", ";
+        joined += ids[i];
+      }
+      doc->setFormField(d.path, d.field, joined);
+      added = true;
+    }
+    if (!added) return derived;
+    derive();
+  }
+}
+
 SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& options) {
   const std::optional<std::set<std::string>> scope = specSetPairScope(options.pairs);
   const std::optional<std::string> bpName = set.nameOf(set.blueprintRoot());
@@ -586,15 +659,25 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
   target.loadJson(set.get(*bpName)->toJson());
   SpecBackfillResult result;
   {
-    SpecSetCheck c(set);
+    // The Blueprint is compared with the Phase 3 documents as derived: the
+    // Blueprint's own derivation, run after the write, would otherwise put
+    // back what the comparison removed, and every run would undo the one
+    // before.
+    const SpecDocumentSet derived = derivedPhase3(set, *bpName);
+    SpecSetCheck c(derived);
     std::size_t index = 0;
-    for (const SpecSyncPair& p : set.pairs()) {
+    for (const SpecSyncPair& p : derived.pairs()) {
       if (!scope || scope->count(p.sectionId) != 0) c.comparePair(p, index);
       index++;
     }
     c.compareLinkRows(scope ? &*scope : nullptr, index++);
-    // The links across two documents are the agent's; they are listed as left.
-    c.crossChecks(scope ? &*scope : nullptr, index);
+    // The links across two documents are the agent's; they are listed as
+    // left, read in the documents as they are.
+    {
+      SpecSetCheck cross(set);
+      cross.crossChecks(scope ? &*scope : nullptr, index);
+      for (SpecSetFound& o : cross.out) c.out.push_back(std::move(o));
+    }
     c.sortOutByCode();
 
     auto inScope = [&](const SpecSyncFinding& f) {
@@ -605,7 +688,7 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
     // run removed its row follows the rows; any other stays and is reported.
     SpecDocument baseline;
     baseline.loadJson(target.toJson());
-    Backfiller w(set, target, *bpName);
+    Backfiller w(derived, target, *bpName);
     std::vector<const SpecSetFound*> apply;
     for (const SpecSetFound& o : c.out) {
       const SpecSyncFinding& f = o.finding;

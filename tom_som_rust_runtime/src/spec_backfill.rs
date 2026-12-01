@@ -16,6 +16,7 @@ use crate::spec_document_set::{
     pair_scope, set_jobj, set_jstr, SpecDocumentSet, SpecSetCheck, SpecSetFound, SpecSyncCode,
     SpecSyncFinding, SpecSyncHolder, SpecSyncPlace, SpecSyncResolution,
 };
+use crate::spec_links_validator::spec_link_ids;
 use crate::spec_list_order::{spec_item_id, spec_renamed_path, spec_renumber_lists};
 use crate::spec_model::SPEC_FIELD_KIND_LIST;
 use crate::spec_place::spec_section_positions;
@@ -264,6 +265,14 @@ pub struct SpecBackfillOptions {
 /// Blueprint's revision history (the `RVENT` list) naming the pairs, and
 /// rewrites the Blueprint's derived places (`derive_fields`, plain). A second
 /// run right after the first writes nothing.
+///
+/// The Phase 3 documents are compared as derived: each a copy with its
+/// derived places derived and its `inverseOf` ends completed across the set
+/// (an end whose other end another Phase 3 document holds gets the id that
+/// end names), as the Blueprint, which holds both ends in one document,
+/// derives them after the write. The documents themselves are not changed;
+/// the links across two documents are still listed as left, read in the
+/// documents as they are.
 pub fn backfill(
     set: &mut SpecDocumentSet<'_>,
     options: &SpecBackfillOptions,
@@ -327,9 +336,14 @@ pub fn backfill(
     let changes;
     let mut left = Vec::new();
     {
-        let mut c = SpecSetCheck::new(set);
+        // The Blueprint is compared with the Phase 3 documents as derived: the
+        // Blueprint's own derivation, run after the write, would otherwise put
+        // back what the comparison removed, and every run would undo the one
+        // before.
+        let derived = derived_phase3(set, &bp_name);
+        let mut c = SpecSetCheck::new(&derived);
         let mut index = 0;
-        for p in set.pairs() {
+        for p in derived.pairs() {
             if scope.as_ref().is_none_or(|s| s.contains(&p.section_id)) {
                 c.compare_pair(p, index);
             }
@@ -338,8 +352,10 @@ pub fn backfill(
         c.compare_link_rows(scope.as_ref(), index);
         index += 1;
         // The links across two documents are the agent's; they are listed as
-        // left.
-        c.cross_checks(scope.as_ref(), index);
+        // left, read in the documents as they are.
+        let mut cross = SpecSetCheck::new(set);
+        cross.cross_checks(scope.as_ref(), index);
+        c.out.append(&mut cross.out);
         c.out.sort_by(|a, b| {
             a.order
                 .cmp(&b.order)
@@ -359,7 +375,7 @@ pub fn backfill(
         let mut baseline = SpecDocument::new();
         baseline.load_json(&target.to_json());
         let mut w = Backfiller {
-            set,
+            set: &derived,
             doc: &mut target,
             name: bp_name.clone(),
             changes: Vec::new(),
@@ -444,6 +460,97 @@ pub fn backfill(
         changes,
         left,
     })
+}
+
+/// `set` with each Phase 3 document replaced by a derived copy
+/// (`derive_fields`, plain) whose `inverseOf` ends are also completed across
+/// the set: an end whose other end is held in another Phase 3 document gets
+/// the id that end names, as the Blueprint, holding both ends in one
+/// document, derives it. The documents of `set` are not changed; the
+/// Blueprint is copied as it is.
+fn derived_phase3<'m>(set: &SpecDocumentSet<'m>, bp_name: &str) -> SpecDocumentSet<'m> {
+    let names = set.names();
+    let documents: Vec<(String, SpecDocument)> = names
+        .iter()
+        .filter_map(|n| {
+            set.get(n).map(|d| {
+                let mut copy = SpecDocument::new();
+                copy.load_json(&d.to_json());
+                (n.clone(), copy)
+            })
+        })
+        .collect();
+    let mut derived =
+        SpecDocumentSet::new(set.model, documents).expect("the set's own documents form a set");
+    let derive = |derived: &mut SpecDocumentSet<'m>| {
+        for n in &names {
+            if n == bp_name {
+                continue;
+            }
+            if let Some(doc) = derived.get_mut(n) {
+                derive_fields(set.model, doc, &SpecDeriveOptions::default());
+            }
+        }
+    };
+    derive(&mut derived);
+    // Each round adds the ids an end names back; a round that adds nothing
+    // ends it. An added id can make a derivation inside its document, so each
+    // round derives again. The rounds are bounded by the ids the set names.
+    loop {
+        let ends: Vec<SpecSyncPlace> = {
+            let mut check = SpecSetCheck::new(&derived);
+            check.cross_checks(None, 0);
+            check
+                .out
+                .into_iter()
+                .filter(|o| o.finding.code == SpecSyncCode::CrossInverseMissing)
+                .map(|o| o.finding.detail)
+                .collect()
+        };
+        let refl = derived.refl();
+        let mut added = false;
+        for d in ends {
+            let document = match &d.document {
+                Some(n) if n != bp_name && !d.field.is_empty() => n.clone(),
+                _ => continue,
+            };
+            let value = match &d.value {
+                Some(v) => v.clone(),
+                None => continue,
+            };
+            // Written where the end resolves to its form field, as inside one
+            // document; an end whose entry holds no such place is the agent's.
+            let multiple = match refl.resolve(&d.path).and_then(|r| r.field).and_then(|f| {
+                f.form_fields
+                    .iter()
+                    .find(|x| x.name == d.field)
+                    .map(|x| x.multiple)
+            }) {
+                Some(m) => m,
+                None => continue,
+            };
+            let doc = match derived.get_mut(&document) {
+                Some(doc) => doc,
+                None => continue,
+            };
+            let mut ids = spec_link_ids(&doc.form_field_or(&d.path, &d.field));
+            if ids.contains(&value) {
+                continue;
+            }
+            // A single-reference end already naming another id is not
+            // written: a second id would break it.
+            if !ids.is_empty() && !multiple {
+                continue;
+            }
+            ids.push(value);
+            doc.set_form_field(&d.path, &d.field, &ids.join(", "));
+            added = true;
+        }
+        if !added {
+            return derived;
+        }
+        derive(&mut derived);
+    }
 }
 
 /// Today's date (UTC) as `YYYY-MM-DD`.

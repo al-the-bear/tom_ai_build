@@ -219,6 +219,10 @@ block (`SpecBackfillError`, `setHasMarks`, the places named), leaves the rest
 in `SpecBackfillResult.left` with the reason, writes only the Blueprint, and
 adds one entry to its revision history when it changed anything. `dryRun`
 writes a copy; `pairs` and `path` scope it; a second run writes nothing.
+It compares the Blueprint with the Phase 3 documents as derived — each a copy
+with its derived places derived and its `inverseOf` ends completed across the
+set — since the Blueprint, holding both ends in one document, derives them
+after the write; the documents themselves are not changed.
 
 `prefill(set, 'RSP')` starts a Phase 3 document from the Blueprint, once:
 it creates the document when the set has none, copies each pair's values,

@@ -157,7 +157,14 @@ struct SpecBackfillOptions {
  * Blueprint (`noBlueprint`). It writes only the Blueprint; when it changed
  * anything it adds one entry to the Blueprint's revision history (the `RVENT`
  * list) naming the pairs, and rewrites the Blueprint's derived places
- * (deriveFields, plain). A second run right after the first writes nothing. */
+ * (deriveFields, plain). A second run right after the first writes nothing.
+ *
+ * The Phase 3 documents are compared as derived: each a copy with its derived
+ * places derived and its `inverseOf` ends completed across the set (an end
+ * whose other end another Phase 3 document holds gets the id that end names),
+ * as the Blueprint, which holds both ends in one document, derives them after
+ * the write. The documents themselves are not changed; the links across two
+ * documents are still listed as left, read in the documents as they are. */
 SpecBackfillResult backfill(SpecDocumentSet& set,
                             const SpecBackfillOptions& options = {});
 

@@ -137,6 +137,14 @@ class SpecBackfillResult {
 /// pairs, by [author] on [date], and rewrites the Blueprint's derived places
 /// (`deriveFields`, plain). [pairs] and [path] (a Blueprint path) scope it;
 /// [dryRun] writes a copy. A second run right after the first writes nothing.
+///
+/// The Phase 3 documents are compared as derived: each a copy with its
+/// derived places derived and its `inverseOf` ends completed across the set
+/// (an end whose other end another Phase 3 document holds gets the id that
+/// end names), as the Blueprint, which holds both ends in one document,
+/// derives them after the write. The documents themselves are not changed;
+/// the links across two documents are still listed as left, read in the
+/// documents as they are.
 SpecBackfillResult backfill(
   SpecDocumentSet set, {
   Set<String>? pairs,
@@ -184,15 +192,20 @@ SpecBackfillResult backfill(
   final target = dryRun
       ? (SpecDocument()..loadJson(set[bpName]!.toJson()))
       : set[bpName]!;
-  final c = _SetCheck(set);
+  // The Blueprint is compared with the Phase 3 documents as derived: the
+  // Blueprint's own derivation, run after the write, would otherwise put back
+  // what the comparison removed, and every run would undo the one before.
+  final derived = _derivedPhase3(set, bpName);
+  final c = _SetCheck(derived);
   var index = 0;
-  for (final p in set.pairs) {
+  for (final p in derived.pairs) {
     if (pairs == null || pairs.contains(p.sectionId)) c.comparePair(p, index);
     index++;
   }
   c.compareLinkRows(pairs, index++);
-  // The links across two documents are the agent's; they are listed as left.
-  c.crossChecks(pairs, index);
+  // The links across two documents are the agent's; they are listed as left,
+  // read in the documents as they are.
+  c.out.addAll((_SetCheck(set)..crossChecks(pairs, index)).out);
   c.out.sort((a, b) {
     final i = a.order.compareTo(b.order);
     if (i != 0) return i;
@@ -207,7 +220,7 @@ SpecBackfillResult backfill(
   // The Blueprint before the run: an id a derived list loses because the run
   // removed its row follows the rows; any other stays and is reported.
   final baseline = SpecDocument()..loadJson(target.toJson());
-  final w = _Backfill(set, target, bpName);
+  final w = _Backfill(derived, target, bpName);
   final left = <SpecBackfillLeft>[];
   final apply = <_Ordered>[];
   for (final o in c.out) {
@@ -261,6 +274,58 @@ SpecBackfillResult backfill(
     }
   }
   return SpecBackfillResult(blueprint: target, changes: w.changes, left: left);
+}
+
+/// [set] with each Phase 3 document replaced by a derived copy (`deriveFields`,
+/// plain) whose `inverseOf` ends are also completed across the set: an end
+/// whose other end is held in another Phase 3 document gets the id that end
+/// names, as the Blueprint, holding both ends in one document, derives it.
+/// The documents of [set] are not changed; the Blueprint is the same object.
+SpecDocumentSet _derivedPhase3(SpecDocumentSet set, String bpName) {
+  final copies = <String, SpecDocument>{
+    for (final n in set.names)
+      n: n == bpName ? set[n]! : (SpecDocument()..loadJson(set[n]!.toJson())),
+  };
+  final derived = SpecDocumentSet(set.model, copies);
+  void derive() {
+    for (final n in derived.names) {
+      if (n != bpName) deriveFields(set.model, copies[n]!, marked: false);
+    }
+  }
+
+  derive();
+  // Each round adds the ids an end names back; a round that adds nothing
+  // ends it. An added id can make a derivation inside its document, so each
+  // round derives again. The rounds are bounded by the ids the set names.
+  while (true) {
+    final check = _SetCheck(derived)..crossChecks(null, 0);
+    var added = false;
+    for (final o in check.out) {
+      final f = o.finding;
+      if (f.code != SpecSyncCode.crossInverseMissing) continue;
+      final d = f.detail;
+      final doc = copies[d.document];
+      if (doc == null || d.document == bpName || d.field == null) continue;
+      // Written where the end resolves to its form field, as inside one
+      // document; an end whose entry holds no such place is the agent's.
+      final spec = derived.refl
+          .resolve(d.path)
+          ?.field
+          ?.formFields
+          .where((x) => x.name == d.field)
+          .firstOrNull;
+      if (spec == null) continue;
+      final ids = _SetCheck._ids(doc.formField(d.path, d.field!) ?? '');
+      if (ids.contains(d.value)) continue;
+      // A single-reference end already naming another id is not written: a
+      // second id would break it.
+      if (ids.isNotEmpty && !spec.multiple) continue;
+      doc.setFormField(d.path, d.field!, [...ids, d.value!].join(', '));
+      added = true;
+    }
+    if (!added) return derived;
+    derive();
+  }
 }
 
 /// The Blueprint paths a run over [pairs] and [path] may write: the selected

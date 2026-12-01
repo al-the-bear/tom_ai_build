@@ -153,7 +153,15 @@ def backfill(
     *author* on *date*, and rewrites the Blueprint's derived places
     (``derive_fields``, plain). *pairs* and *path* (a Blueprint path) scope
     it; *dry_run* writes a copy. A second run right after the first writes
-    nothing."""
+    nothing.
+
+    The Phase 3 documents are compared as derived: each a copy with its
+    derived places derived and its ``inverseOf`` ends completed across the
+    set (an end whose other end another Phase 3 document holds gets the id
+    that end names), as the Blueprint, which holds both ends in one document,
+    derives them after the write. The documents themselves are not changed;
+    the links across two documents are still listed as left, read in the
+    documents as they are."""
     scope = set(pairs) if pairs is not None else None
     bp_root = doc_set.blueprint_root
     bp_name = None if bp_root is None else doc_set.name_of(bp_root)
@@ -191,17 +199,23 @@ def backfill(
         target.load_json(bp_doc.to_json())
     else:
         target = bp_doc
-    c = SpecSetCheck(doc_set)
+    # The Blueprint is compared with the Phase 3 documents as derived: the
+    # Blueprint's own derivation, run after the write, would otherwise put back
+    # what the comparison removed, and every run would undo the one before.
+    derived_set = _derived_phase3(doc_set, bp_name)
+    c = SpecSetCheck(derived_set)
     index = 0
-    for p in doc_set.pairs:
+    for p in derived_set.pairs:
         if scope is None or p.section_id in scope:
             c.compare_pair(p, index)
         index += 1
     c.compare_link_rows(scope, index)
     index += 1
     # The links across two documents are the agent's; they are listed as
-    # left.
-    c.cross_checks(scope, index)
+    # left, read in the documents as they are.
+    cross = SpecSetCheck(doc_set)
+    cross.cross_checks(scope, index)
+    c.out.extend(cross.out)
 
     def compare(a: SpecSetFound, b: SpecSetFound) -> int:
         if a.order != b.order:
@@ -220,7 +234,7 @@ def backfill(
     # removed its row follows the rows; any other stays and is reported.
     baseline = SpecDocument()
     baseline.load_json(target.to_json())
-    w = _Backfill(doc_set, target, bp_name)
+    w = _Backfill(derived_set, target, bp_name)
     left: list[SpecBackfillLeft] = []
     apply: list[SpecSetFound] = []
     for o in c.out:
@@ -269,6 +283,68 @@ def backfill(
                 )
             )
     return SpecBackfillResult(blueprint=target, changes=w.changes, left=left)
+
+
+def _derived_phase3(doc_set: SpecDocumentSet, bp_name: str) -> SpecDocumentSet:
+    """*doc_set* with each Phase 3 document replaced by a derived copy
+    (``derive_fields``, plain) whose ``inverseOf`` ends are also completed
+    across the set: an end whose other end is held in another Phase 3
+    document gets the id that end names, as the Blueprint, holding both ends
+    in one document, derives it. The documents of *doc_set* are not changed;
+    the Blueprint is the same object."""
+    copies: dict[str, SpecDocument] = {}
+    for n in doc_set.names:
+        d = doc_set.get(n)
+        assert d is not None
+        if n == bp_name:
+            copies[n] = d
+        else:
+            c = SpecDocument()
+            c.load_json(d.to_json())
+            copies[n] = c
+    derived = SpecDocumentSet(doc_set.model, copies)
+
+    def derive() -> None:
+        for n in derived.names:
+            if n != bp_name:
+                derive_fields(doc_set.model, copies[n], marked=False)
+
+    derive()
+    # Each round adds the ids an end names back; a round that adds nothing
+    # ends it. An added id can make a derivation inside its document, so each
+    # round derives again. The rounds are bounded by the ids the set names.
+    while True:
+        check = SpecSetCheck(derived)
+        check.cross_checks(None, 0)
+        added = False
+        for o in check.out:
+            f = o.finding
+            if f.code != SpecSyncCode.CROSS_INVERSE_MISSING:
+                continue
+            d = f.detail
+            doc = None if d.document is None else copies.get(d.document)
+            if doc is None or d.document == bp_name or d.field is None:
+                continue
+            # Written where the end resolves to its form field, as inside one
+            # document; an end whose entry holds no such place is the agent's.
+            r = derived.refl.resolve(d.path)
+            spec = None
+            if r is not None and r.field is not None:
+                spec = next((x for x in r.field.form_fields if x.name == d.field), None)
+            if spec is None:
+                continue
+            ids = SpecSetCheck.ids(doc.form_field(d.path, d.field) or "")
+            if d.value in ids:
+                continue
+            # A single-reference end already naming another id is not written:
+            # a second id would break it.
+            if len(ids) > 0 and not spec.multiple:
+                continue
+            doc.set_form_field(d.path, d.field, ", ".join([*ids, d.value or ""]))
+            added = True
+        if not added:
+            return derived
+        derive()
 
 
 def _scope(

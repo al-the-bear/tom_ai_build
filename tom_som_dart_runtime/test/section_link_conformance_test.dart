@@ -269,6 +269,19 @@
 /// * **a scalar list of a pair** (real model) — the reworded entry written,
 ///   the third added with its value (`Audit`), a revision entry; the second
 ///   run writes nothing, the report after it is clean. Correct.
+/// * **link rows at neither end** (reviewed 2026-12-01) — the Detail without
+///   both rows between REQ-IMPORT and REQ-PURGE: neither comes back when the
+///   Detail is derived, so both Blueprint rows stay, left as the agent's
+///   `sharedLinkRowOnlyInBlueprint`; nothing written, on either run. A row
+///   the Detail's own text generates would not do: compared as derived, the
+///   Detail holds it. Correct.
+/// * **inverse ends named at one end only** (real model, 04_sau17, reviewed
+///   2026-12-01) — the design goal's `relatedPrinciples` written with the
+///   principle's `relatedGoals` the XDS derives; the use case's
+///   `relatedRequirements` written with the requirement's `relatedUseCases`
+///   the ISC's end supplies across documents; one revision entry, the header
+///   derived and nothing else. The ISC → RSP link stays the agent's
+///   (`crossInverseMissing`), and the second run writes nothing. Correct.
 ///
 /// ## Manual review of `prefill_cases.json` (DP-part-conformance-1)
 ///
@@ -2558,7 +2571,12 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
         'link rows: a row only the Blueprint holds, at neither end of the '
         'Phase 3 document, stays, left for the agent',
         ['agent', 'idempotent'],
-        (d) => d['detail']!.removeListItem('$_det-1/LNK-ITEM-LST-1'),
+        // The rows between REQ-IMPORT and REQ-PURGE, at both ends: no
+        // derivation of the Detail gives them back (a generated row would
+        // come back, and the Detail is compared as derived).
+        (d) => d['detail']!
+          ..removeListItem('$_det-3/LNK-ITEM-LST-2')
+          ..removeListItem('$_det-2/LNK-ITEM-LST-1'),
       ),
       kase(
         'the real model: the cut of Tom UAM\'s requirements in its shapes '
@@ -2603,6 +2621,18 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
         null,
         som: true,
         documents: _xdsScalarList,
+      ),
+      kase(
+        'the real model: reference fields with an inverse end the Phase 3 '
+        'documents name at one end only — inside one document (a design goal '
+        'naming a principle) and across two (a use case naming a '
+        'requirement) — are compared as derived, so the Blueprint\'s own '
+        'derivation is what the next run finds; the link across two '
+        'documents is left for the agent (04_sau17)',
+        ['value', 'revision', 'derived', 'agent', 'idempotent'],
+        null,
+        som: true,
+        documents: _uamInverseEnds,
       ),
       kase('a set that agrees: nothing written, no revision entry', [
         'nothing',
@@ -3130,6 +3160,70 @@ Map<String, SpecDocument> _xdsScalarList() {
       'Users and groups',
       'Audit',
     ]),
+  };
+}
+
+/// Reference fields with an `inverseOf` end in Tom UAM's shapes, each named
+/// at one end only in the Phase 3 documents (04_sau17): inside one document,
+/// the Experience Design Specification's design goal names a principle that
+/// does not name it back; across two, the Interaction Scenarios' use case
+/// names a requirement whose Requirements Specification entry names no use
+/// case. The Blueprint holds both ends of both in one document, and its
+/// values are older: the goal names no principle and the use case no
+/// requirement.
+Map<String, SpecDocument> _uamInverseEnds() {
+  const fr = 'introductionAndScope/requirements/functionalRequirements';
+  const inen =
+      'targetOperatingModelConcept/processStepsAndActorInteractions/'
+      'interactionCatalog';
+  const vision = 'experienceAndInterfaceDesign/designFollowUp/designVision';
+  void requirement(SpecDocument d, String list) {
+    final r = d.addListItem('$list/FRE-REQU-LST', sectionId: 'FRE-REQU-AUDIT');
+    d.setHeadline(r, 'Audit trail');
+  }
+
+  void useCase(SpecDocument d, String list, String? requirements) {
+    final u = d.addListItem(
+      '$list/INEN-INTE-LST',
+      sectionId: 'INEN-INTE-UC-01',
+    );
+    d.setHeadline(u, 'Review the audit trail');
+    if (requirements != null) {
+      d.setFormField('$u/INTR', 'relatedRequirements', requirements);
+    }
+  }
+
+  void design(SpecDocument d, String list, String? principles) {
+    final p = d.addListItem(
+      '$list/designPrinciples/DPEN-ITEM-LST',
+      sectionId: 'DPEN-ITEM-PLAIN',
+    );
+    d.setHeadline(p, 'Plain language');
+    final g = d.addListItem(
+      '$list/designGoals/DGOEN-ITEM-LST',
+      sectionId: 'DGOEN-ITEM-CALM',
+    );
+    d.setHeadline(g, 'Calm');
+    if (principles != null) {
+      d.setFormField('$g/content', 'relatedPrinciples', principles);
+    }
+  }
+
+  final sbp = SpecDocument();
+  requirement(sbp, 'SBP/$fr');
+  useCase(sbp, 'SBP/$inen', null);
+  design(sbp, 'SBP/$vision', null);
+  final rsp = SpecDocument();
+  requirement(rsp, 'RSP/functionalRequirements');
+  final isc = SpecDocument();
+  useCase(isc, 'ISC/interactionCatalog', 'FRE-REQU-AUDIT');
+  final xds = SpecDocument();
+  design(xds, 'XDS/designVision', 'DPEN-ITEM-PLAIN');
+  return {
+    'tom_uam.sbp.tomspecs.yaml': sbp,
+    'tom_uam.rsp.tomspecs.yaml': rsp,
+    'tom_uam.isc.tomspecs.yaml': isc,
+    'tom_uam.xds.tomspecs.yaml': xds,
   };
 }
 

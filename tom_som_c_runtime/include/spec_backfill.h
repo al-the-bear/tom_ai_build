@@ -152,7 +152,15 @@ typedef struct {
  * adds one entry to the Blueprint's revision history (the `RVENT` list)
  * naming the pairs, and rewrites the Blueprint's derived places
  * (`spec_derive_fields`, plain). A second run right after the first writes
- * nothing. `*out` initialised by the callee in every case. */
+ * nothing.
+ *
+ * The Phase 3 documents are compared as derived: each a copy with its derived
+ * places derived and its `inverseOf` ends completed across the set (an end
+ * whose other end another Phase 3 document holds gets the id that end names),
+ * as the Blueprint, which holds both ends in one document, derives them after
+ * the write. The documents themselves are not changed; the links across two
+ * documents are still listed as left, read in the documents as they are.
+ * `*out` initialised by the callee in every case. */
 int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
                   SpecBackfillResult *out, SpecBackfillError *err);
 

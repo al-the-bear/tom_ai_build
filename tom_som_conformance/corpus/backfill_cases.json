@@ -4603,6 +4603,12 @@
                 "kind": "quality",
                 "text": "Every purge is logged."
               },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
               "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
                 "ref": "REQ-PURGE"
               },
@@ -4628,12 +4634,6 @@
                 "status": "approved",
                 "weight": "2"
               },
-              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
-                "ref": "REQ-PURGE"
-              },
-              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
-                "linkType": "constrainedBy"
-              },
               "DET/requirements/REQ-ITEM-LST-2/REQC": {
                 "constraints": "Bounded by REQ-PURGE."
               },
@@ -4649,12 +4649,6 @@
               },
               "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
                 "linkType": "conflict"
-              },
-              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
-                "ref": "REQ-IMPORT"
-              },
-              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
-                "linkType": "prerequisite"
               },
               "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
                 "ref": "REQ-IMPORT"
@@ -4707,20 +4701,14 @@
               "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
                 "seq": 2,
                 "items": [
+                  "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
                   "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
-                ]
-              },
-              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
-                "seq": 1,
-                "items": [
-                  "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
                 ]
               },
               "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
                 "seq": 2,
                 "items": [
-                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
-                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1"
                 ]
               },
               "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
@@ -4795,7 +4783,31 @@
                 "blueprint": {
                   "document": "blueprint",
                   "root": "BLU",
-                  "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1",
+                  "value": "REQ-PURGE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "detail",
+                  "root": "DET",
+                  "path": "",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row REQ-IMPORT → REQ-PURGE (\"constrainedBy\") is only in blueprint, at neither end of the other document: add it there or remove it here",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "sharedLinkRowOnlyInBlueprint",
+                "pair": "REQS",
+                "blueprint": {
+                  "document": "blueprint",
+                  "root": "BLU",
+                  "path": "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2",
                   "value": "REQ-IMPORT",
                   "pendingMarks": false
                 },
@@ -4807,7 +4819,7 @@
                 },
                 "holder": "detail",
                 "resolution": "agent",
-                "message": "the row REQ-EXPORT → REQ-IMPORT (\"namedInText\") is only in blueprint, at neither end of the other document: add it there or remove it here",
+                "message": "the row REQ-PURGE → REQ-IMPORT (\"prerequisite\") is only in blueprint, at neither end of the other document: add it there or remove it here",
                 "info": false
               },
               "reason": "agent"
@@ -5051,7 +5063,31 @@
                 "blueprint": {
                   "document": "blueprint",
                   "root": "BLU",
-                  "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1",
+                  "value": "REQ-PURGE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "detail",
+                  "root": "DET",
+                  "path": "",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row REQ-IMPORT → REQ-PURGE (\"constrainedBy\") is only in blueprint, at neither end of the other document: add it there or remove it here",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "sharedLinkRowOnlyInBlueprint",
+                "pair": "REQS",
+                "blueprint": {
+                  "document": "blueprint",
+                  "root": "BLU",
+                  "path": "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2",
                   "value": "REQ-IMPORT",
                   "pendingMarks": false
                 },
@@ -5063,7 +5099,7 @@
                 },
                 "holder": "detail",
                 "resolution": "agent",
-                "message": "the row REQ-EXPORT → REQ-IMPORT (\"namedInText\") is only in blueprint, at neither end of the other document: add it there or remove it here",
+                "message": "the row REQ-PURGE → REQ-IMPORT (\"prerequisite\") is only in blueprint, at neither end of the other document: add it there or remove it here",
                 "info": false
               },
               "reason": "agent"
@@ -5301,7 +5337,7 @@
           "countsByCode": [
             [
               "sharedLinkRowOnlyInBlueprint",
-              1
+              2
             ]
           ],
           "clean": false
@@ -5555,6 +5591,12 @@
                   "kind": "quality",
                   "text": "Every purge is logged."
                 },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-IMPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                  "linkType": "namedInText"
+                },
                 "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
                   "ref": "REQ-PURGE"
                 },
@@ -5580,12 +5622,6 @@
                   "status": "approved",
                   "weight": "2"
                 },
-                "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
-                  "ref": "REQ-PURGE"
-                },
-                "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
-                  "linkType": "constrainedBy"
-                },
                 "DET/requirements/REQ-ITEM-LST-2/REQC": {
                   "constraints": "Bounded by REQ-PURGE."
                 },
@@ -5601,12 +5637,6 @@
                 },
                 "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
                   "linkType": "conflict"
-                },
-                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
-                  "ref": "REQ-IMPORT"
-                },
-                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
-                  "linkType": "prerequisite"
                 },
                 "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
                   "ref": "REQ-IMPORT"
@@ -5659,20 +5689,14 @@
                 "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
                   "seq": 2,
                   "items": [
+                    "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
                     "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
-                  ]
-                },
-                "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
-                  "seq": 1,
-                  "items": [
-                    "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
                   ]
                 },
                 "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
                   "seq": 2,
                   "items": [
-                    "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
-                    "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                    "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1"
                   ]
                 },
                 "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
@@ -12198,6 +12222,603 @@
                     "XDS/screens/informationArchitecture/IA-GLOB-LST-3"
                   ]
                 }
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "the real model: reference fields with an inverse end the Phase 3 documents name at one end only — inside one document (a design goal naming a principle) and across two (a use case naming a requirement) — are compared as derived, so the Blueprint's own derivation is what the next run finds; the link across two documents is left for the agent (04_sau17)",
+      "intent": [
+        "value",
+        "revision",
+        "derived",
+        "agent",
+        "idempotent"
+      ],
+      "model": "som",
+      "author": "agent_spec_author",
+      "date": "2026-11-24",
+      "documents": [
+        [
+          "tom_uam.sbp.tomspecs.yaml",
+          {
+            "lists": {
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1": "DGOEN-ITEM-CALM"
+                }
+              },
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1": "DPEN-ITEM-PLAIN"
+                }
+              },
+              "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1"
+                ],
+                "ids": {
+                  "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1": "FRE-REQU-AUDIT"
+                }
+              },
+              "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1"
+                ],
+                "ids": {
+                  "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1": "INEN-INTE-UC-01"
+                }
+              }
+            },
+            "headlines": {
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1": "Calm",
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1": "Plain language",
+              "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1": "Audit trail",
+              "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1": "Review the audit trail"
+            }
+          }
+        ],
+        [
+          "tom_uam.rsp.tomspecs.yaml",
+          {
+            "lists": {
+              "RSP/functionalRequirements/FRE-REQU-LST": {
+                "seq": 1,
+                "items": [
+                  "RSP/functionalRequirements/FRE-REQU-LST-1"
+                ],
+                "ids": {
+                  "RSP/functionalRequirements/FRE-REQU-LST-1": "FRE-REQU-AUDIT"
+                }
+              }
+            },
+            "headlines": {
+              "RSP/functionalRequirements/FRE-REQU-LST-1": "Audit trail"
+            }
+          }
+        ],
+        [
+          "tom_uam.isc.tomspecs.yaml",
+          {
+            "forms": {
+              "ISC/interactionCatalog/INEN-INTE-LST-1/INTR": {
+                "relatedRequirements": "FRE-REQU-AUDIT"
+              }
+            },
+            "lists": {
+              "ISC/interactionCatalog/INEN-INTE-LST": {
+                "seq": 1,
+                "items": [
+                  "ISC/interactionCatalog/INEN-INTE-LST-1"
+                ],
+                "ids": {
+                  "ISC/interactionCatalog/INEN-INTE-LST-1": "INEN-INTE-UC-01"
+                }
+              }
+            },
+            "headlines": {
+              "ISC/interactionCatalog/INEN-INTE-LST-1": "Review the audit trail"
+            }
+          }
+        ],
+        [
+          "tom_uam.xds.tomspecs.yaml",
+          {
+            "forms": {
+              "XDS/designVision/designGoals/DGOEN-ITEM-LST-1/content": {
+                "relatedPrinciples": "DPEN-ITEM-PLAIN"
+              }
+            },
+            "lists": {
+              "XDS/designVision/designGoals/DGOEN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "XDS/designVision/designGoals/DGOEN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "XDS/designVision/designGoals/DGOEN-ITEM-LST-1": "DGOEN-ITEM-CALM"
+                }
+              },
+              "XDS/designVision/designPrinciples/DPEN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "XDS/designVision/designPrinciples/DPEN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "XDS/designVision/designPrinciples/DPEN-ITEM-LST-1": "DPEN-ITEM-PLAIN"
+                }
+              }
+            },
+            "headlines": {
+              "XDS/designVision/designGoals/DGOEN-ITEM-LST-1": "Calm",
+              "XDS/designVision/designPrinciples/DPEN-ITEM-LST-1": "Plain language"
+            }
+          }
+        ]
+      ],
+      "expect": {
+        "first": {
+          "changes": [
+            {
+              "pair": "FR",
+              "kind": "value",
+              "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/traceability/RT-TRAC",
+              "field": "relatedUseCases",
+              "old": "",
+              "new": "INEN-INTE-UC-01"
+            },
+            {
+              "pair": "INCA",
+              "kind": "value",
+              "path": "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1/INTR",
+              "field": "relatedRequirements",
+              "old": "",
+              "new": "FRE-REQU-AUDIT"
+            },
+            {
+              "pair": "DEVIZ",
+              "kind": "value",
+              "path": "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1/content",
+              "field": "relatedPrinciples",
+              "old": "",
+              "new": "DPEN-ITEM-PLAIN"
+            },
+            {
+              "pair": "DEVIZ",
+              "kind": "value",
+              "path": "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1/content",
+              "field": "relatedGoals",
+              "old": "",
+              "new": "DGOEN-ITEM-CALM"
+            },
+            {
+              "pair": "",
+              "kind": "revision",
+              "path": "SBP/documentControl/RVENT-REVS-LST-1",
+              "old": "",
+              "new": "1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
+              "path": "SBP/documentControl/header/content",
+              "field": "version",
+              "old": "",
+              "new": "1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
+              "path": "SBP/documentControl/header/content",
+              "field": "date",
+              "old": "",
+              "new": "2026-11-24"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
+              "path": "SBP/documentControl/header/content",
+              "field": "author",
+              "old": "",
+              "new": "agent_spec_author"
+            }
+          ],
+          "left": [
+            {
+              "finding": {
+                "code": "crossInverseMissing",
+                "pair": "INEN",
+                "blueprint": {
+                  "document": "tom_uam.isc.tomspecs.yaml",
+                  "root": "ISC",
+                  "path": "ISC/interactionCatalog/INEN-INTE-LST-1/INTR",
+                  "field": "relatedRequirements",
+                  "value": "FRE-REQU-AUDIT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/traceability/RT-TRAC",
+                  "field": "relatedUseCases",
+                  "value": "INEN-INTE-UC-01",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"relatedRequirements\" in tom_uam.isc.tomspecs.yaml names FRE-REQU-AUDIT, but FRE-REQU-AUDIT in tom_uam.rsp.tomspecs.yaml does not name INEN-INTE-UC-01 back (RT-TRAC.relatedUseCases)",
+                "info": false
+              },
+              "reason": "agent"
+            }
+          ],
+          "blueprint": {
+            "forms": {
+              "SBP/documentControl/RVENT-REVS-LST-1/content": {
+                "author": "agent_spec_author",
+                "date": "2026-11-24",
+                "summary": "Backfilled from tom_uam.rsp.tomspecs.yaml, tom_uam.isc.tomspecs.yaml, tom_uam.xds.tomspecs.yaml: FR, INCA, DEVIZ",
+                "version": "1"
+              },
+              "SBP/documentControl/header/content": {
+                "author": "agent_spec_author",
+                "date": "2026-11-24",
+                "version": "1"
+              },
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1/content": {
+                "relatedPrinciples": "DPEN-ITEM-PLAIN"
+              },
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1/content": {
+                "relatedGoals": "DGOEN-ITEM-CALM"
+              },
+              "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/traceability/RT-TRAC": {
+                "relatedUseCases": "INEN-INTE-UC-01"
+              },
+              "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1/INTR": {
+                "relatedRequirements": "FRE-REQU-AUDIT"
+              }
+            },
+            "lists": {
+              "SBP/documentControl/RVENT-REVS-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/documentControl/RVENT-REVS-LST-1"
+                ]
+              },
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1": "DGOEN-ITEM-CALM"
+                }
+              },
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1": "DPEN-ITEM-PLAIN"
+                }
+              },
+              "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1"
+                ],
+                "ids": {
+                  "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1": "FRE-REQU-AUDIT"
+                }
+              },
+              "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1"
+                ],
+                "ids": {
+                  "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1": "INEN-INTE-UC-01"
+                }
+              }
+            },
+            "headlines": {
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1": "Calm",
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1": "Plain language",
+              "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1": "Audit trail",
+              "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1": "Review the audit trail"
+            }
+          }
+        },
+        "second": {
+          "changes": [],
+          "left": [
+            {
+              "finding": {
+                "code": "crossInverseMissing",
+                "pair": "INEN",
+                "blueprint": {
+                  "document": "tom_uam.isc.tomspecs.yaml",
+                  "root": "ISC",
+                  "path": "ISC/interactionCatalog/INEN-INTE-LST-1/INTR",
+                  "field": "relatedRequirements",
+                  "value": "FRE-REQU-AUDIT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/traceability/RT-TRAC",
+                  "field": "relatedUseCases",
+                  "value": "INEN-INTE-UC-01",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"relatedRequirements\" in tom_uam.isc.tomspecs.yaml names FRE-REQU-AUDIT, but FRE-REQU-AUDIT in tom_uam.rsp.tomspecs.yaml does not name INEN-INTE-UC-01 back (RT-TRAC.relatedUseCases)",
+                "info": false
+              },
+              "reason": "agent"
+            }
+          ],
+          "blueprint": {
+            "forms": {
+              "SBP/documentControl/RVENT-REVS-LST-1/content": {
+                "author": "agent_spec_author",
+                "date": "2026-11-24",
+                "summary": "Backfilled from tom_uam.rsp.tomspecs.yaml, tom_uam.isc.tomspecs.yaml, tom_uam.xds.tomspecs.yaml: FR, INCA, DEVIZ",
+                "version": "1"
+              },
+              "SBP/documentControl/header/content": {
+                "author": "agent_spec_author",
+                "date": "2026-11-24",
+                "version": "1"
+              },
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1/content": {
+                "relatedPrinciples": "DPEN-ITEM-PLAIN"
+              },
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1/content": {
+                "relatedGoals": "DGOEN-ITEM-CALM"
+              },
+              "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/traceability/RT-TRAC": {
+                "relatedUseCases": "INEN-INTE-UC-01"
+              },
+              "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1/INTR": {
+                "relatedRequirements": "FRE-REQU-AUDIT"
+              }
+            },
+            "lists": {
+              "SBP/documentControl/RVENT-REVS-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/documentControl/RVENT-REVS-LST-1"
+                ]
+              },
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1": "DGOEN-ITEM-CALM"
+                }
+              },
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1": "DPEN-ITEM-PLAIN"
+                }
+              },
+              "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1"
+                ],
+                "ids": {
+                  "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1": "FRE-REQU-AUDIT"
+                }
+              },
+              "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST": {
+                "seq": 1,
+                "items": [
+                  "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1"
+                ],
+                "ids": {
+                  "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1": "INEN-INTE-UC-01"
+                }
+              }
+            },
+            "headlines": {
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1": "Calm",
+              "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1": "Plain language",
+              "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1": "Audit trail",
+              "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1": "Review the audit trail"
+            }
+          }
+        },
+        "reportAfter": {
+          "countsByCode": [
+            [
+              "sharedElementOnlyInBlueprint",
+              2
+            ],
+            [
+              "crossInverseMissing",
+              1
+            ]
+          ],
+          "clean": false
+        },
+        "given": [
+          [
+            "tom_uam.sbp.tomspecs.yaml",
+            {
+              "forms": {
+                "SBP/documentControl/RVENT-REVS-LST-1/content": {
+                  "author": "agent_spec_author",
+                  "date": "2026-11-24",
+                  "summary": "Backfilled from tom_uam.rsp.tomspecs.yaml, tom_uam.isc.tomspecs.yaml, tom_uam.xds.tomspecs.yaml: FR, INCA, DEVIZ",
+                  "version": "1"
+                },
+                "SBP/documentControl/header/content": {
+                  "author": "agent_spec_author",
+                  "date": "2026-11-24",
+                  "version": "1"
+                },
+                "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1/content": {
+                  "relatedPrinciples": "DPEN-ITEM-PLAIN"
+                },
+                "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1/content": {
+                  "relatedGoals": "DGOEN-ITEM-CALM"
+                },
+                "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/traceability/RT-TRAC": {
+                  "relatedUseCases": "INEN-INTE-UC-01"
+                },
+                "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1/INTR": {
+                  "relatedRequirements": "FRE-REQU-AUDIT"
+                }
+              },
+              "lists": {
+                "SBP/documentControl/RVENT-REVS-LST": {
+                  "seq": 1,
+                  "items": [
+                    "SBP/documentControl/RVENT-REVS-LST-1"
+                  ]
+                },
+                "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1"
+                  ],
+                  "ids": {
+                    "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1": "DGOEN-ITEM-CALM"
+                  }
+                },
+                "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1"
+                  ],
+                  "ids": {
+                    "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1": "DPEN-ITEM-PLAIN"
+                  }
+                },
+                "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST": {
+                  "seq": 1,
+                  "items": [
+                    "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1"
+                  ],
+                  "ids": {
+                    "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1": "FRE-REQU-AUDIT"
+                  }
+                },
+                "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST": {
+                  "seq": 1,
+                  "items": [
+                    "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1"
+                  ],
+                  "ids": {
+                    "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1": "INEN-INTE-UC-01"
+                  }
+                }
+              },
+              "headlines": {
+                "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designGoals/DGOEN-ITEM-LST-1": "Calm",
+                "SBP/experienceAndInterfaceDesign/designFollowUp/designVision/designPrinciples/DPEN-ITEM-LST-1": "Plain language",
+                "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1": "Audit trail",
+                "SBP/targetOperatingModelConcept/processStepsAndActorInteractions/interactionCatalog/INEN-INTE-LST-1": "Review the audit trail"
+              }
+            }
+          ],
+          [
+            "tom_uam.rsp.tomspecs.yaml",
+            {
+              "lists": {
+                "RSP/functionalRequirements/FRE-REQU-LST": {
+                  "seq": 1,
+                  "items": [
+                    "RSP/functionalRequirements/FRE-REQU-LST-1"
+                  ],
+                  "ids": {
+                    "RSP/functionalRequirements/FRE-REQU-LST-1": "FRE-REQU-AUDIT"
+                  }
+                }
+              },
+              "headlines": {
+                "RSP/functionalRequirements/FRE-REQU-LST-1": "Audit trail"
+              }
+            }
+          ],
+          [
+            "tom_uam.isc.tomspecs.yaml",
+            {
+              "forms": {
+                "ISC/interactionCatalog/INEN-INTE-LST-1/INTR": {
+                  "relatedRequirements": "FRE-REQU-AUDIT"
+                }
+              },
+              "lists": {
+                "ISC/interactionCatalog/INEN-INTE-LST": {
+                  "seq": 1,
+                  "items": [
+                    "ISC/interactionCatalog/INEN-INTE-LST-1"
+                  ],
+                  "ids": {
+                    "ISC/interactionCatalog/INEN-INTE-LST-1": "INEN-INTE-UC-01"
+                  }
+                }
+              },
+              "headlines": {
+                "ISC/interactionCatalog/INEN-INTE-LST-1": "Review the audit trail"
+              }
+            }
+          ],
+          [
+            "tom_uam.xds.tomspecs.yaml",
+            {
+              "forms": {
+                "XDS/designVision/designGoals/DGOEN-ITEM-LST-1/content": {
+                  "relatedPrinciples": "DPEN-ITEM-PLAIN"
+                }
+              },
+              "lists": {
+                "XDS/designVision/designGoals/DGOEN-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "XDS/designVision/designGoals/DGOEN-ITEM-LST-1"
+                  ],
+                  "ids": {
+                    "XDS/designVision/designGoals/DGOEN-ITEM-LST-1": "DGOEN-ITEM-CALM"
+                  }
+                },
+                "XDS/designVision/designPrinciples/DPEN-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "XDS/designVision/designPrinciples/DPEN-ITEM-LST-1"
+                  ],
+                  "ids": {
+                    "XDS/designVision/designPrinciples/DPEN-ITEM-LST-1": "DPEN-ITEM-PLAIN"
+                  }
+                }
+              },
+              "headlines": {
+                "XDS/designVision/designGoals/DGOEN-ITEM-LST-1": "Calm",
+                "XDS/designVision/designPrinciples/DPEN-ITEM-LST-1": "Plain language"
               }
             }
           ]

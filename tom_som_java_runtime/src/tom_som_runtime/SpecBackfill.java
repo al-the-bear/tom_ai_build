@@ -44,6 +44,14 @@ public final class SpecBackfill {
    * Blueprint's revision history (the {@code RVENT} list) naming the pairs, and
    * rewrites the Blueprint's derived places ({@code deriveFields}, plain). A
    * second run right after the first writes nothing.
+   *
+   * <p>The Phase 3 documents are compared as derived: each a copy with its
+   * derived places derived and its {@code inverseOf} ends completed across the
+   * set (an end whose other end another Phase 3 document holds gets the id that
+   * end names), as the Blueprint, which holds both ends in one document,
+   * derives them after the write. The documents themselves are not changed;
+   * the links across two documents are still listed as left, read in the
+   * documents as they are.
    */
   public static SpecBackfillResult backfill(SpecDocumentSet set, SpecBackfillOptions options) {
     Set<String> scope = SpecDocumentSet.pairScope(options.pairs);
@@ -89,17 +97,24 @@ public final class SpecBackfill {
       target = new SpecDocument();
       target.loadJson(bpDoc.toJson());
     }
-    SpecSetCheck c = new SpecSetCheck(set);
+    // The Blueprint is compared with the Phase 3 documents as derived: the
+    // Blueprint's own derivation, run after the write, would otherwise put back
+    // what the comparison removed, and every run would undo the one before.
+    SpecDocumentSet derived = derivedPhase3(set, bpName);
+    SpecSetCheck c = new SpecSetCheck(derived);
     int index = 0;
-    for (SpecSyncPair p : set.pairs()) {
+    for (SpecSyncPair p : derived.pairs()) {
       if (scope == null || scope.contains(p.sectionId)) {
         c.comparePair(p, index);
       }
       index++;
     }
     c.compareLinkRows(scope, index++);
-    // The links across two documents are the agent's; they are listed as left.
-    c.crossChecks(scope, index);
+    // The links across two documents are the agent's; they are listed as left,
+    // read in the documents as they are.
+    SpecSetCheck cross = new SpecSetCheck(set);
+    cross.crossChecks(scope, index);
+    c.out.addAll(cross.out);
     c.out.sort(
         (a, b) -> {
           if (a.order != b.order) {
@@ -114,7 +129,7 @@ public final class SpecBackfill {
     // removed its row follows the rows; any other stays and is reported.
     SpecDocument baseline = new SpecDocument();
     baseline.loadJson(target.toJson());
-    Writer w = new Writer(set, target, bpName);
+    Writer w = new Writer(derived, target, bpName);
     List<SpecBackfillLeft> left = new ArrayList<>();
     List<SpecSetFound> apply = new ArrayList<>();
     for (SpecSetFound o : c.out) {
@@ -148,16 +163,101 @@ public final class SpecBackfill {
       plain.proposeUnbackedRows = false;
       plain.baseline = baseline;
       plain.scope = scope(set, scope, path);
-      SpecDeriveResult derived = SpecDeriveFields.deriveFields(set.model, target, plain);
+      SpecDeriveResult rederived = SpecDeriveFields.deriveFields(set.model, target, plain);
       // deriveFields ends with the lists numbered positionally: the changes made
       // before it name the paths the document holds now.
-      w.renameChanges(derived.renamed);
-      for (SpecDeriveChange d : derived.changes) {
+      w.renameChanges(rederived.renamed);
+      for (SpecDeriveChange d : rederived.changes) {
         w.changes.add(
             new SpecBackfillChange("", SpecBackfillChange.DERIVED, d.path, d.field, d.oldValue, d.newValue));
       }
     }
     return new SpecBackfillResult(target, w.changes, left);
+  }
+
+  /**
+   * {@code set} with each Phase 3 document replaced by a derived copy
+   * ({@code deriveFields}, plain) whose {@code inverseOf} ends are also
+   * completed across the set: an end whose other end is held in another Phase 3
+   * document gets the id that end names, as the Blueprint, holding both ends in
+   * one document, derives it. The documents of {@code set} are not changed; the
+   * Blueprint is the same object.
+   */
+  private static SpecDocumentSet derivedPhase3(SpecDocumentSet set, String bpName) {
+    Map<String, SpecDocument> copies = new LinkedHashMap<>();
+    List<Map.Entry<String, SpecDocument>> entries = new ArrayList<>();
+    for (String n : set.names()) {
+      SpecDocument doc = set.get(n);
+      if (!n.equals(bpName)) {
+        SpecDocument copy = new SpecDocument();
+        copy.loadJson(doc.toJson());
+        doc = copy;
+      }
+      copies.put(n, doc);
+      entries.add(Map.entry(n, doc));
+    }
+    SpecDocumentSet derived = new SpecDocumentSet(set.model, entries);
+    derivePhase3(set.model, copies, bpName);
+    // Each round adds the ids an end names back; a round that adds nothing
+    // ends it. An added id can make a derivation inside its document, so each
+    // round derives again. The rounds are bounded by the ids the set names.
+    while (true) {
+      SpecSetCheck check = new SpecSetCheck(derived);
+      check.crossChecks(null, 0);
+      boolean added = false;
+      for (SpecSetFound o : check.out) {
+        SpecSyncFinding f = o.finding;
+        if (f.code != SpecSyncCode.CROSS_INVERSE_MISSING) {
+          continue;
+        }
+        SpecSyncPlace d = f.detail;
+        SpecDocument doc = copies.get(d.document);
+        if (doc == null || d.document.equals(bpName) || d.field == null) {
+          continue;
+        }
+        // Written where the end resolves to its form field, as inside one
+        // document; an end whose entry holds no such place is the agent's.
+        SpecResolution res = derived.refl.resolve(d.path);
+        FormFieldSpec spec = null;
+        if (res != null && res.field != null && res.field.formFields != null) {
+          for (FormFieldSpec x : res.field.formFields) {
+            if (x.name.equals(d.field)) {
+              spec = x;
+              break;
+            }
+          }
+        }
+        if (spec == null) {
+          continue;
+        }
+        String stored = doc.formField(d.path, d.field);
+        List<String> ids = SpecLinkValidator.linkIds(stored == null ? "" : stored);
+        if (ids.contains(d.value)) {
+          continue;
+        }
+        // A single-reference end already naming another id is not written: a
+        // second id would break it.
+        if (!ids.isEmpty() && !spec.multiple) {
+          continue;
+        }
+        List<String> next = new ArrayList<>(ids);
+        next.add(d.value);
+        doc.setFormField(d.path, d.field, String.join(", ", next));
+        added = true;
+      }
+      if (!added) {
+        return derived;
+      }
+      derivePhase3(set.model, copies, bpName);
+    }
+  }
+
+  private static void derivePhase3(SpecModel model, Map<String, SpecDocument> copies, String bpName) {
+    for (Map.Entry<String, SpecDocument> e : copies.entrySet()) {
+      if (!e.getKey().equals(bpName)) {
+        SpecDeriveFields.deriveFields(model, e.getValue(), SpecDeriveOptions.plain());
+      }
+    }
   }
 
   /**

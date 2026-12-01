@@ -176,6 +176,14 @@ function _cmp(a: string, b: string): number {
  * `author` on `date`, and rewrites the Blueprint's derived places
  * (`deriveFields`, plain). `pairs` and `path` (a Blueprint path) scope it;
  * `dryRun` writes a copy. A second run right after the first writes nothing.
+ *
+ * The Phase 3 documents are compared as derived: each a copy with its
+ * derived places derived and its `inverseOf` ends completed across the set
+ * (an end whose other end another Phase 3 document holds gets the id that
+ * end names), as the Blueprint, which holds both ends in one document,
+ * derives them after the write. The documents themselves are not changed;
+ * the links across two documents are still listed as left, read in the
+ * documents as they are.
  */
 export function backfill(
   set: SpecDocumentSet,
@@ -228,17 +236,24 @@ export function backfill(
   } else {
     target = set.get(bpName)!;
   }
-  const c = new SpecSetCheck(set);
+  // The Blueprint is compared with the Phase 3 documents as derived: the
+  // Blueprint's own derivation, run after the write, would otherwise put back
+  // what the comparison removed, and every run would undo the one before.
+  const derivedSet = _derivedPhase3(set, bpName);
+  const c = new SpecSetCheck(derivedSet);
   let index = 0;
-  for (const p of set.pairs) {
+  for (const p of derivedSet.pairs) {
     if (pairs === null || pairs.has(p.sectionId)) {
       c.comparePair(p, index);
     }
     index++;
   }
   c.compareLinkRows(pairs, index++);
-  // The links across two documents are the agent's; they are listed as left.
-  c.crossChecks(pairs, index);
+  // The links across two documents are the agent's; they are listed as left,
+  // read in the documents as they are.
+  const cross = new SpecSetCheck(set);
+  cross.crossChecks(pairs, index);
+  c.out.push(...cross.out);
   c.out.sort((a, b) => {
     if (a.order !== b.order) {
       return a.order - b.order;
@@ -253,7 +268,7 @@ export function backfill(
   // removed its row follows the rows; any other stays and is reported.
   const baseline = new SpecDocument();
   baseline.loadJson(target.toJson());
-  const w = new _Backfill(set, target, bpName);
+  const w = new _Backfill(derivedSet, target, bpName);
   const left: SpecBackfillLeft[] = [];
   const apply: SpecSetOrdered[] = [];
   for (const o of c.out) {
@@ -307,6 +322,76 @@ export function backfill(
     }
   }
   return new SpecBackfillResult({ blueprint: target, changes: w.changes, left });
+}
+
+/**
+ * `set` with each Phase 3 document replaced by a derived copy (`deriveFields`,
+ * plain) whose `inverseOf` ends are also completed across the set: an end
+ * whose other end is held in another Phase 3 document gets the id that end
+ * names, as the Blueprint, holding both ends in one document, derives it.
+ * The documents of `set` are not changed; the Blueprint is the same object.
+ */
+function _derivedPhase3(set: SpecDocumentSet, bpName: string): SpecDocumentSet {
+  const copies = new Map<string, SpecDocument>();
+  for (const n of set.names) {
+    if (n === bpName) {
+      copies.set(n, set.get(n)!);
+    } else {
+      const copy = new SpecDocument();
+      copy.loadJson(set.get(n)!.toJson());
+      copies.set(n, copy);
+    }
+  }
+  const derived = new SpecDocumentSet(set.model, copies);
+  const derive = (): void => {
+    for (const n of derived.names) {
+      if (n !== bpName) {
+        deriveFields(set.model, copies.get(n)!, { marked: false });
+      }
+    }
+  };
+
+  derive();
+  // Each round adds the ids an end names back; a round that adds nothing
+  // ends it. An added id can make a derivation inside its document, so each
+  // round derives again. The rounds are bounded by the ids the set names.
+  for (;;) {
+    const check = new SpecSetCheck(derived);
+    check.crossChecks(null, 0);
+    let added = false;
+    for (const o of check.out) {
+      const f = o.finding;
+      if (f.code !== SpecSyncCode.CROSS_INVERSE_MISSING) {
+        continue;
+      }
+      const d = f.detail;
+      const doc = d.document === null ? undefined : copies.get(d.document);
+      if (doc === undefined || d.document === bpName || d.field === null) {
+        continue;
+      }
+      // Written where the end resolves to its form field, as inside one
+      // document; an end whose entry holds no such place is the agent's.
+      const spec = derived.refl.resolve(d.path)?.field?.formFields.find((x) => x.name === d.field);
+      if (spec === undefined) {
+        continue;
+      }
+      const ids = SpecSetCheck.ids(doc.formField(d.path, d.field) ?? '');
+      if (ids.includes(d.value!)) {
+        continue;
+      }
+      // A single-reference end already naming another id is not written: a
+      // second id would break it.
+      if (ids.length > 0 && !spec.multiple) {
+        continue;
+      }
+      doc.setFormField(d.path, d.field, [...ids, d.value!].join(', '));
+      added = true;
+    }
+    if (!added) {
+      return derived;
+    }
+    derive();
+  }
 }
 
 /**

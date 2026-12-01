@@ -167,6 +167,13 @@ type SpecBackfillOptions struct {
 // revision history (the `RVENT` list) naming the pairs, and rewrites the
 // Blueprint's derived places (DeriveFields, plain). A second run right after
 // the first writes nothing.
+//
+// The Phase 3 documents are compared as derived: each a copy with its derived
+// places derived and its `inverseOf` ends completed across the set (an end
+// whose other end another Phase 3 document holds gets the id that end names),
+// as the Blueprint, which holds both ends in one document, derives them after
+// the write. The documents themselves are not changed; the links across two
+// documents are still listed as left, read in the documents as they are.
 func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillResult, error) {
 	scope := pairScope(options.Pairs)
 	bpName, ok := set.NameOf(set.BlueprintRoot)
@@ -218,9 +225,17 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 		target = NewSpecDocument()
 		target.LoadJSON(bpDoc.ToJSON())
 	}
-	c := NewSpecSetCheck(set)
+	// The Blueprint is compared with the Phase 3 documents as derived: the
+	// Blueprint's own derivation, run after the write, would otherwise put
+	// back what the comparison removed, and every run would undo the one
+	// before.
+	derived, err := derivedPhase3(set, bpName)
+	if err != nil {
+		return nil, err
+	}
+	c := NewSpecSetCheck(derived)
 	index := 0
-	for _, p := range set.Pairs() {
+	for _, p := range derived.Pairs() {
 		if scope == nil || scope[p.SectionID] {
 			c.ComparePair(p, index)
 		}
@@ -229,8 +244,10 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 	c.CompareLinkRows(scope, index)
 	index++
 	// The links across two documents are the agent's; they are listed as
-	// left.
-	c.CrossChecks(scope, index)
+	// left, read in the documents as they are.
+	cross := NewSpecSetCheck(set)
+	cross.CrossChecks(scope, index)
+	c.Out = append(c.Out, cross.Out...)
 	sort.SliceStable(c.Out, func(i, j int) bool {
 		a, b := c.Out[i], c.Out[j]
 		if a.Order != b.Order {
@@ -251,7 +268,7 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 	// run removed its row follows the rows; any other stays and is reported.
 	baseline := NewSpecDocument()
 	baseline.LoadJSON(target.ToJSON())
-	w := &specBackfill{set: set, doc: target, name: bpName, changes: []SpecBackfillChange{}, pairs: map[string]bool{}}
+	w := &specBackfill{set: derived, doc: target, name: bpName, changes: []SpecBackfillChange{}, pairs: map[string]bool{}}
 	left := []SpecBackfillLeft{}
 	var apply []SpecSetFound
 	for _, o := range c.Out {
@@ -758,4 +775,85 @@ func SpecBackfillBump(v string) string {
 		return v + ".1"
 	}
 	return v[:start] + strconv.Itoa(n+1) + v[end:]
+}
+
+// derivedPhase3 is set with each Phase 3 document replaced by a derived copy
+// (DeriveFields, plain) whose `inverseOf` ends are also completed across the
+// set: an end whose other end is held in another Phase 3 document gets the id
+// that end names, as the Blueprint, holding both ends in one document,
+// derives it. The documents of set are not changed; the Blueprint is the same
+// object.
+func derivedPhase3(set *SpecDocumentSet, bpName string) (*SpecDocumentSet, error) {
+	copies := map[string]*SpecDocument{}
+	named := []SpecNamedDocument{}
+	for _, n := range set.Names() {
+		d := set.Get(n)
+		if n != bpName {
+			cp := NewSpecDocument()
+			cp.LoadJSON(d.ToJSON())
+			d = cp
+		}
+		copies[n] = d
+		named = append(named, SpecNamedDocument{Name: n, Document: d})
+	}
+	derived, err := NewSpecDocumentSet(set.Model, named)
+	if err != nil {
+		return nil, err
+	}
+	derive := func() {
+		for _, n := range derived.Names() {
+			if n != bpName {
+				DeriveFields(set.Model, copies[n], SpecDeriveOptions{Marked: false})
+			}
+		}
+	}
+	derive()
+	// Each round adds the ids an end names back; a round that adds nothing
+	// ends it. An added id can make a derivation inside its document, so each
+	// round derives again. The rounds are bounded by the ids the set names.
+	for {
+		check := NewSpecSetCheck(derived)
+		check.CrossChecks(nil, 0)
+		added := false
+		for _, o := range check.Out {
+			f := o.Finding
+			if f.Code != SpecSyncCodeCrossInverseMissing {
+				continue
+			}
+			d := f.Detail
+			doc := copies[d.Document]
+			if doc == nil || d.Document == bpName || d.Field == "" || d.Value == nil {
+				continue
+			}
+			// Written where the end resolves to its form field, as inside one
+			// document; an end whose entry holds no such place is the agent's.
+			var spec *FormFieldSpec
+			if r := derived.Refl.Resolve(d.Path); r != nil && r.Field != nil {
+				for _, x := range r.Field.FormFields {
+					if x.Name == d.Field {
+						spec = x
+						break
+					}
+				}
+			}
+			if spec == nil {
+				continue
+			}
+			ids := SpecLinkIDs(doc.FormFieldOr(d.Path, d.Field))
+			if containsString(ids, *d.Value) {
+				continue
+			}
+			// A single-reference end already naming another id is not
+			// written: a second id would break it.
+			if len(ids) > 0 && !spec.Multiple {
+				continue
+			}
+			doc.SetFormField(d.Path, d.Field, strings.Join(append(ids, *d.Value), ", "))
+			added = true
+		}
+		if !added {
+			return derived, nil
+		}
+		derive()
+	}
 }

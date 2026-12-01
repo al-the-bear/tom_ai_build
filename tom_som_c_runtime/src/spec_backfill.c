@@ -10,6 +10,7 @@
 
 #include "spec_derive_fields.h"
 #include "spec_document_set_internal.h"
+#include "spec_links_validator.h"
 #include "spec_list_order_internal.h"
 #include "spec_review_annotations.h"
 
@@ -829,6 +830,92 @@ static void revision_entry(Backfiller *w, const char *author, const char *date) 
 
 /* ---- backfill -------------------------------------------------------------------- */
 
+/* Derives every Phase 3 document of `set` (plain, in place). */
+static void derive_phase3(SpecDocumentSet *set, const char *bp_name) {
+  SpecDeriveOptions plain;
+  memset(&plain, 0, sizeof(plain));
+  for (size_t i = 0; i < set->entries_len; i++) {
+    if (strcmp(set->entries[i].name, bp_name) == 0) continue;
+    SpecDeriveResult r;
+    spec_derive_fields(set->model, set->entries[i].document, &plain, &r);
+    spec_derive_result_free(&r);
+  }
+}
+
+/* `set` with each Phase 3 document replaced by a derived copy
+ * (`spec_derive_fields`, plain) whose `inverseOf` ends are also completed
+ * across the set: an end whose other end is held in another Phase 3 document
+ * gets the id that end names, as the Blueprint, holding both ends in one
+ * document, derives it. Written into `*out` (every document a copy, the
+ * Blueprint unchanged); the documents of `set` are not changed. 0 when the
+ * copies make no set (`*out` then owns nothing). */
+static int derived_phase3(const SpecDocumentSet *set, const char *bp_name,
+                          SpecDocumentSet *out) {
+  SpecNamedDocument *docs = (SpecNamedDocument *)malloc(
+      (set->entries_len ? set->entries_len : 1) * sizeof(SpecNamedDocument));
+  for (size_t i = 0; i < set->entries_len; i++) {
+    docs[i].name = set->entries[i].name;
+    docs[i].document = set->entries[i].document;
+  }
+  int ok = spec_document_set_new(set->model, docs, set->entries_len, out, NULL);
+  free(docs);
+  if (!ok) return 0;
+  derive_phase3(out, bp_name);
+  SpecReflection refl = spec_reflection_make(set->model);
+  /* Each round adds the ids an end names back; a round that adds nothing ends
+   * it. An added id can make a derivation inside its document, so each round
+   * derives again. The rounds are bounded by the ids the set names. */
+  for (;;) {
+    SpecSetCheck check;
+    spec_set_check_init(&check, out);
+    spec_set_check_cross_checks(&check, NULL, 0);
+    int added = 0;
+    for (size_t i = 0; i < check.out_len; i++) {
+      const SpecSyncFinding *f = &check.out[i].finding;
+      if (f->code != SPEC_SYNC_CODE_CROSS_INVERSE_MISSING) continue;
+      const SpecSyncPlace *d = &f->detail;
+      if (d->document == NULL || strcmp(d->document, bp_name) == 0 ||
+          !has_text(d->field) || d->value == NULL) {
+        continue;
+      }
+      SpecDocument *doc = spec_document_set_get_mut(out, d->document);
+      if (doc == NULL) continue;
+      /* Written where the end resolves to its form field, as inside one
+       * document; an end whose entry holds no such place is the agent's. */
+      const FormFieldSpec *spec = NULL;
+      SpecResolution r;
+      if (spec_reflection_resolve(&refl, d->path, &r)) {
+        if (r.field != NULL) {
+          for (size_t k = 0; k < r.field->form_fields_len && spec == NULL; k++) {
+            if (strcmp(r.field->form_fields[k].name, d->field) == 0) {
+              spec = &r.field->form_fields[k];
+            }
+          }
+        }
+        spec_resolution_free(&r);
+      }
+      if (spec == NULL) continue;
+      SomStrList ids;
+      spec_link_ids(or_empty(spec_document_form_field(doc, d->path, d->field)),
+                    &ids);
+      /* A single-reference end already naming another id is not written: a
+       * second id would break it. */
+      if (!som_strlist_contains(&ids, d->value) &&
+          (ids.len == 0 || spec->multiple)) {
+        som_strlist_push_copy(&ids, d->value);
+        char *joined = som_strlist_join(&ids, ", ");
+        spec_document_set_form_field(doc, d->path, d->field, joined);
+        free(joined);
+        added = 1;
+      }
+      som_strlist_free(&ids);
+    }
+    spec_set_check_free(&check);
+    if (!added) return 1;
+    derive_phase3(out, bp_name);
+  }
+}
+
 /* The Blueprint paths a run over `pairs` and `path` may write, into `out`
  * (initialised here): the selected pairs' Blueprint anchors, cut to `path`.
  * 0: everywhere (`out` empty). */
@@ -941,19 +1028,40 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
 
   spec_document_free(&out->blueprint);
   spec_document_copy(&out->blueprint, spec_document_set_get(set, bp_name));
+  /* The Blueprint is compared with the Phase 3 documents as derived: the
+   * Blueprint's own derivation, run after the write, would otherwise put back
+   * what the comparison removed, and every run would undo the one before. */
+  SpecDocumentSet derived_set;
+  int have_derived = derived_phase3(set, bp_name, &derived_set);
+  const SpecDocumentSet *cmp = have_derived ? &derived_set : set;
   SpecSetCheck c;
-  spec_set_check_init(&c, set);
+  spec_set_check_init(&c, cmp);
   size_t index = 0;
-  for (size_t i = 0; i < set->pairs_len; i++) {
-    if (spec_set_in_scope(scope, set->pairs[i].section_id)) {
-      spec_set_check_compare_pair(&c, &set->pairs[i], index);
+  for (size_t i = 0; i < cmp->pairs_len; i++) {
+    if (spec_set_in_scope(scope, cmp->pairs[i].section_id)) {
+      spec_set_check_compare_pair(&c, &cmp->pairs[i], index);
     }
     index++;
   }
   spec_set_check_compare_link_rows(&c, scope, index++);
-  /* The links across two documents are the agent's; they are listed as
-   * left. */
-  spec_set_check_cross_checks(&c, scope, index);
+  /* The links across two documents are the agent's; they are listed as left,
+   * read in the documents as they are. */
+  {
+    SpecSetCheck cross;
+    spec_set_check_init(&cross, set);
+    spec_set_check_cross_checks(&cross, scope, index);
+    if (c.out_len + cross.out_len > c.out_cap) {
+      c.out_cap = c.out_len + cross.out_len;
+      c.out = (SpecSetFound *)realloc(c.out, c.out_cap * sizeof(SpecSetFound));
+    }
+    for (size_t i = 0; i < cross.out_len; i++) {
+      c.out[c.out_len] = cross.out[i];
+      c.out[c.out_len].seq = c.out_len;
+      c.out_len++;
+    }
+    cross.out_len = 0; /* moved into `c` */
+    spec_set_check_free(&cross);
+  }
   spec_set_check_sort_out_by_code(&c);
 
   /* The Blueprint before the run: an id a derived list loses because the run
@@ -961,7 +1069,7 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
   SpecDocument baseline;
   spec_document_copy(&baseline, &out->blueprint);
   Backfiller w;
-  w.set = set;
+  w.set = cmp;
   w.refl = refl;
   w.doc = &out->blueprint;
   w.name = bp_name;
@@ -1029,6 +1137,7 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
   som_map_free(&w.pairs);
   spec_document_free(&baseline);
   spec_set_check_free(&c);
+  if (have_derived) spec_document_set_free(&derived_set);
   if (!options->dry_run) spec_document_set_replace(set, bp_name, &out->blueprint);
   free(bp_name);
   return 1;

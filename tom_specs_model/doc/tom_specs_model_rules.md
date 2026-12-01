@@ -1870,7 +1870,13 @@ the converse copies removed — and loses nothing: a row at neither end, in
 either direction, and a Blueprint row whose text says more than the Phase 3
 row's (longer, and not contained in it, a leading `<type> — ` label aside) are
 left for the agent. After it, a derived reference list follows the levelled
-rows.
+rows. `backfill` compares the Blueprint with the Phase 3 documents as derived:
+each a copy with its derived places derived and its `inverseOf` ends completed
+across the set (an end whose other end another Phase 3 document holds gets the
+id that end names), as the Blueprint, holding both ends in one document,
+derives them after the write. A second run therefore writes nothing; the
+documents themselves are not changed, and a link the two Phase 3 documents
+disagree on stays the agent's (`crossInverseMissing`).
 
 The static validator holds the annotations to these rules before anything is
 generated: invariants `SYNC-PLACE`, `SYNC-ANCHOR`, `SHARED-COVER`,
