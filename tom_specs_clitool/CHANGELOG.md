@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Test: `docspecs_readback_test.dart` pins that tom_doc_specs reads the table
+  rendition of the Meridian Blueprint as it reads its `Field:`-line rendition
+  (the same findings, sections and field values; 05c_rdv4). Its full-rendition
+  case waits for the release of tom_doc_specs' qualified-anchor reading.
+
 - `:spec-sync-report` and `:spec-backfill` compare and level the
   requirements' dependency rows between the Blueprint and the RSP (model
   1.13.3, `tom_som_dart_runtime`'s link-row comparison; uamsau4).
