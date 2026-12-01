@@ -101,10 +101,19 @@ typedef struct {
   int dry_run;
   /* 0 (the default, the reference runtimes' `proposeUnbackedRows: true`): a
    * stored reference list naming ids no source row gives keeps its value and
-   * gets the missing rows proposed. Non-zero: the value follows the rows, as
-   * after `spec_backfill` has levelled the rows from the document that holds
-   * them. */
+   * gets the missing rows proposed. Non-zero: no row is proposed, the value is
+   * left as it is and the ids are listed in `unresolved`
+   * (`derivedValueUnbacked`) — except an id a row of `baseline` gave: the
+   * caller removed that row, and the value follows the rows (as after
+   * `spec_backfill` has levelled them from the document that holds them). */
   int no_unbacked_rows;
+  /* The document before the caller changed its rows (read with
+   * `no_unbacked_rows`); NULL for none. Borrowed. */
+  const SpecDocument *baseline;
+  /* Only places at or below one of these paths are written, the derived
+   * numbers included; a derivation outside stays as it is. NULL: everywhere.
+   * Borrowed. */
+  const SomStrList *scope;
 } SpecDeriveOptions;
 
 /* Recomputes the derived places of `doc` in three steps, each reading the

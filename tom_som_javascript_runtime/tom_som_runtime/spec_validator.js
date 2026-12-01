@@ -1502,6 +1502,14 @@ function specDerivedNumbers(model, doc, options = {}) {
   // productOf, then rankOf over the products just derived.
   const numberPattern = /^-?[0-9]+(\.[0-9]+)?$/;
   const products = new Map();
+  // The fraction digits each product carries: the sum of its operands', so
+  // a product of decimals is written exactly (0.7 × 3 = 2.1, never
+  // 2.0999999999999996).
+  const productDigits = new Map();
+  const digitsOf = (text) => {
+    const dot = text.indexOf('.');
+    return dot < 0 ? 0 : text.length - dot - 1;
+  };
   const specAt = (path, name) => {
     const res = refl.resolve(path);
     if (res === null || res.kind !== SpecNodeKind.FORM || res.field === null) {
@@ -1524,6 +1532,17 @@ function specDerivedNumbers(model, doc, options = {}) {
     }
     return numberPattern.test(v) ? parseFloat(v) : null;
   };
+  /** The fraction digits of the operand `spec` at `path` (0 for an enum). */
+  const fractionDigitsOf = (path, spec) => {
+    const derived = productDigits.get(`${path}#${spec.name}`);
+    if (derived !== undefined) {
+      return derived;
+    }
+    if (spec.enumValues.length > 0) {
+      return 0;
+    }
+    return digitsOf(read(path, spec) ?? '');
+  };
 
   for (const form of forms) {
     const owner = form.path.substring(0, form.path.lastIndexOf('/'));
@@ -1532,6 +1551,7 @@ function specDerivedNumbers(model, doc, options = {}) {
         continue;
       }
       let product = 1;
+      let digits = 0;
       for (const operand of ff.productOf) {
         const dot = operand.indexOf('.');
         const path = dot < 0 ? form.path : `${owner}/${operand.substring(0, dot)}`;
@@ -1543,11 +1563,17 @@ function specDerivedNumbers(model, doc, options = {}) {
           break;
         }
         product = product * n;
+        digits += fractionDigitsOf(path, spec);
       }
       if (product === null) {
         continue;
       }
+      if (digits > 15) {
+        digits = 15;
+      }
+      product = parseFloat(product.toFixed(digits));
       products.set(`${form.path}#${ff.name}`, product);
+      productDigits.set(`${form.path}#${ff.name}`, digits);
       // Written as the field's type writes it (`3.0` in a double).
       const base = somScalarBase(ff.type);
       const text =

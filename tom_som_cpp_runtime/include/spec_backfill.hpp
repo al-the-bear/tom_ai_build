@@ -133,7 +133,8 @@ struct SpecBackfillOptions {
   std::string path;
   /* Writes a copy of the Blueprint; the set's own is left alone. */
   bool dryRun = false;
-  /* The revision entry's author, "" for `backfill`. */
+  /* The revision entry's author; "": the newest entry's author (the
+   * document's author stays the document's). */
   std::string author;
   /* The revision entry's date, "" for today (UTC). */
   std::string date;

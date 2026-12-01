@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **Backfill keeps to its scope, its author and unbacked ids** (uamsau7), as
+  in the Dart runtime. `deriveFields` takes `baseline` (a document) and `scope`
+  (paths): outside every scope path no fix, row removal or derived number is
+  written. With `proposeUnbackedRows: false` an id a derived reference list
+  names and no row gives is kept in the value and listed in `unresolved`
+  (`derivedValueUnbacked`); only an id a row of the baseline gave follows the
+  rows. `backfill` passes the Blueprint before the run as the baseline and the
+  selected pairs' anchors (cut to `path`) as the scope, and its revision entry
+  keeps the newest entry's author when the caller names none. A product of
+  decimals is written with the sum of its factors' fraction digits (0.7 × 3 =
+  2.1). A `@SameAs` copy is only filled: a value it holds or an element only
+  it holds stays, and `sameAsMismatch` then says the copy may be ahead of its
+  holder. The conformance runner reads the derive cases' `proposeUnbackedRows`,
+  `baseline` and `scope` and checks the new intents.
+
 - **Link rows compared across the set** (uamsau4), as in the Dart runtime: `syncReport`
   and `backfill` compare the rows of every list carrying `@ExtractsLinks`
   between the Blueprint and each Phase 3 document by the element a row

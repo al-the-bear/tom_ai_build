@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **Backfill keeps what it did not level** (uamsau7), as in the Dart
+  runtime: `backfill`'s closing `deriveFields` gets the Blueprint as it was
+  before the run (`SpecDeriveOptions.baseline`) and the run's scope
+  (`SpecDeriveOptions.scope`: the selected pairs' Blueprint anchors, cut to
+  `path`), so it writes only inside them; a derived reference list naming an
+  id no row gives keeps it and reports `derivedValueUnbacked` (listed in
+  `unresolved`), unless the run removed the row the baseline had for it. The
+  revision entry names the newest entry's author when the run names none. A
+  `@SameAs` copy is filled, never overwritten (no copy-only element removed,
+  no value of its own replaced or cleared), and `sameAsMismatch` says so
+  when the copy holds the differing value. A `productOf` value is rounded to
+  the sum of its factors' fraction digits (0.7 × 3 = 2.1). The conformance
+  runner reads the derive cases' `proposeUnbackedRows`, `baseline` and
+  `scope`, and checks the new intents.
+
 - **Link rows compared across the document set** (uamsau4), as in the Dart
   runtime: four new `SpecSyncCode` values after `sharedElementMayBeAdded` —
   `sharedLinkRowDiffers`, `sharedLinkRowMissing`,

@@ -1531,6 +1531,29 @@ pub fn spec_derived_numbers(
 
     // productOf, then rankOf over the products just derived.
     let mut products: BTreeMap<String, f64> = BTreeMap::new();
+    // The fraction digits each product carries: the sum of its operands', so
+    // a product of decimals is written exactly (0.7 × 3 = 2.1, never
+    // 2.0999999999999996).
+    let mut product_digits: BTreeMap<String, usize> = BTreeMap::new();
+    let digits_of = |text: &str| -> usize {
+        match text.find('.') {
+            Some(dot) => text.encode_utf16().count() - text[..dot].encode_utf16().count() - 1,
+            None => 0,
+        }
+    };
+    // The fraction digits of the operand `spec` at `path` (0 for an enum).
+    let fraction_digits_of = |product_digits: &BTreeMap<String, usize>,
+                              path: &str,
+                              spec: &FormFieldSpec|
+     -> usize {
+        if let Some(derived) = product_digits.get(&format!("{}#{}", path, spec.name)) {
+            return *derived;
+        }
+        if !spec.enum_values.is_empty() {
+            return 0;
+        }
+        digits_of(&read(path, &spec.name).unwrap_or_default())
+    };
     let spec_at = |path: &str, name: &str| -> Option<FormFieldSpec> {
         let res = refl.resolve(path)?;
         if res.kind != SPEC_NODE_KIND_FORM {
@@ -1563,13 +1586,21 @@ pub fn spec_derived_numbers(
                 continue;
             }
             let mut product = Some(1.0);
+            let mut digits = 0usize;
             for operand in &ff.product_of {
                 let (path, name) = match operand.find('.') {
                     Some(dot) => (format!("{}/{}", owner, &operand[..dot]), &operand[dot + 1..]),
                     None => (form.path.clone(), operand.as_str()),
                 };
-                match spec_at(&path, name).and_then(|spec| number_of(&products, &path, &spec)) {
-                    Some(n) => product = product.map(|p| p * n),
+                let spec = spec_at(&path, name);
+                match spec
+                    .as_ref()
+                    .and_then(|spec| number_of(&products, &path, spec))
+                {
+                    Some(n) => {
+                        product = product.map(|p| p * n);
+                        digits += fraction_digits_of(&product_digits, &path, spec.as_ref().unwrap());
+                    }
                     None => {
                         product = None;
                         break;
@@ -1580,7 +1611,12 @@ pub fn spec_derived_numbers(
                 Some(p) => p,
                 None => continue,
             };
+            let digits = digits.min(15);
+            let product = to_string_as_fixed(product, digits)
+                .parse::<f64>()
+                .unwrap_or(product);
             products.insert(format!("{}#{}", form.path, ff.name), product);
+            product_digits.insert(format!("{}#{}", form.path, ff.name), digits);
             // Written as the field's type writes it (`3.0` in a double).
             let text = match som_scalar_base(Some(&ff.type_)) {
                 Some("double") => som_format_double(Some(product)),
@@ -1653,4 +1689,49 @@ pub fn spec_derived_numbers(
         }
     }
     out
+}
+
+/// Dart's `double.toStringAsFixed(digits)` for a finite value: the exact
+/// binary value rounded to `digits` fraction digits, a tie away from zero
+/// (Rust's own formatting rounds a tie to even).
+fn to_string_as_fixed(v: f64, digits: usize) -> String {
+    if !v.is_finite() {
+        return format!("{}", v);
+    }
+    // Rust prints the exact expansion at a large precision: a tie is a 5
+    // followed by zeros only.
+    let exact = format!("{:.1100}", v.abs());
+    let dot = exact.find('.').unwrap_or(exact.len());
+    let tail = &exact[dot + 1 + digits..];
+    let tie = tail.starts_with('5') && tail[1..].bytes().all(|b| b == b'0');
+    if !tie {
+        return format!("{:.*}", digits, v);
+    }
+    // Round the truncated digits up by one unit in the last place.
+    let mut kept: Vec<u8> = exact[..dot + 1 + digits].bytes().collect();
+    if digits == 0 {
+        kept.pop(); // the dot
+    }
+    let mut i = kept.len();
+    loop {
+        if i == 0 {
+            kept.insert(0, b'1');
+            break;
+        }
+        i -= 1;
+        match kept[i] {
+            b'.' => continue,
+            b'9' => kept[i] = b'0',
+            d => {
+                kept[i] = d + 1;
+                break;
+            }
+        }
+    }
+    let text = String::from_utf8(kept).unwrap_or_default();
+    if v < 0.0 {
+        format!("-{}", text)
+    } else {
+        text
+    }
 }

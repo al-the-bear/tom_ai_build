@@ -315,6 +315,22 @@ static std::string ds_derive_case(const som::SpecModel& model, const som::JsonRe
   options.author = som::jsonStrOr(cc, "author");
   options.at = som::jsonStrOr(cc, "at");
   options.dryRun = som::jsonBoolOr(cc, "dryRun");
+  options.proposeUnbackedRows =
+      som::jsonAsBool(som::jsonGet(cc, "proposeUnbackedRows")).value_or(true);
+  std::optional<som::SpecDocument> baseline;
+  if (som::jsonGet(cc, "baseline") != nullptr) {
+    baseline = ds_state_document(som::jsonGet(cc, "baseline"));
+    options.baseline = &*baseline;
+  }
+  if (const som::JsonRef scope = som::jsonGet(cc, "scope"); scope != nullptr) {
+    std::vector<std::string> paths;
+    for (std::size_t i = 0; i < ds_len(scope); i++) {
+      if (const std::string* sp = som::jsonAsStr(som::jsonArrayAt(scope, i))) {
+        paths.push_back(*sp);
+      }
+    }
+    options.scope = paths;
+  }
   const som::SpecDeriveResult first = som::deriveFields(model, doc, options);
   const som::SpecDeriveResult second = som::deriveFields(model, doc, options);
   // The first run's result is read after the second, as the reference runners
@@ -377,7 +393,45 @@ static std::optional<bool> ds_derive_intent_holds(const std::string& token,
   if (token == "unchanged") {
     return ds_json_eq(som::jsonGet(e, "given"), som::jsonGet(cc, "state"));
   }
-  if (token == "unmarkable" || token == "derivedLookupMiss") return unresolved(token);
+  if (token == "unmarkable" || token == "derivedLookupMiss" ||
+      token == "derivedValueUnbacked") {
+    return unresolved(token);
+  }
+  if (token == "sameAsMismatch") {
+    const som::JsonRef after = som::jsonGet(e, "findingsAfter");
+    for (std::size_t i = 0; i < ds_len(after); i++) {
+      if (som::jsonStrOr(som::jsonArrayAt(after, i), "code") == "sameAsMismatch") {
+        return true;
+      }
+    }
+    return false;
+  }
+  if (token == "inScope") {
+    const som::JsonRef scope = som::jsonGet(cc, "scope");
+    for (std::size_t i = 0; i < ds_len(changes); i++) {
+      const std::string p = som::jsonStrOr(som::jsonArrayAt(changes, i), "path");
+      bool in = false;
+      for (std::size_t k = 0; k < ds_len(scope) && !in; k++) {
+        const std::string* sp = som::jsonAsStr(som::jsonArrayAt(scope, k));
+        in = sp != nullptr && (p == *sp || p.rfind(*sp + "/", 0) == 0);
+      }
+      if (!in) return false;
+    }
+    return true;
+  }
+  if (token == "precise") {
+    // No new value with a run of four 0s or 9s inside a decimal fraction
+    // (`\d\.\d*(0000|9999)\d`).
+    static const std::regex kImprecise(R"(\d\.\d*(0000|9999)\d)");
+    if (ds_len(changes) == 0) return false;
+    for (std::size_t i = 0; i < ds_len(changes); i++) {
+      if (std::regex_search(som::jsonStrOr(som::jsonArrayAt(changes, i), "new"),
+                            kImprecise)) {
+        return false;
+      }
+    }
+    return true;
+  }
   return std::nullopt;
 }
 
@@ -567,6 +621,28 @@ static bool ds_copy_in_holder_order(const som::JsonRef& e) {
   return !holder.empty() && ids(kDsUamCopy) == holder;
 }
 
+/* The document of a backfill case's `expect.given` whose name holds `part`,
+ * or null. */
+static som::JsonRef ds_given_named(const som::JsonRef& e, const std::string& part) {
+  const som::JsonRef given = som::jsonGet(e, "given");
+  for (std::size_t i = 0; i < ds_len(given); i++) {
+    const som::JsonRef g = som::jsonArrayAt(given, i);
+    const std::string* name = som::jsonAsStr(som::jsonArrayAt(g, 0));
+    if (name != nullptr && name->find(part) != std::string::npos) {
+      return som::jsonArrayAt(g, 1);
+    }
+  }
+  return nullptr;
+}
+
+/* A form field of a document's stores JSON, "" when unset. */
+static std::string ds_store_form(const som::JsonRef& doc, const std::string& path,
+                                 const std::string& field) {
+  const std::string* v = som::jsonAsStr(
+      som::jsonGet(som::jsonGet(som::jsonGet(doc, "forms"), path), field));
+  return v != nullptr ? *v : std::string();
+}
+
 static std::optional<bool> ds_backfill_intent_holds(const std::string& token,
                                                     const som::JsonRef& cc) {
   const som::JsonRef e = som::jsonGet(cc, "expect");
@@ -603,6 +679,39 @@ static std::optional<bool> ds_backfill_intent_holds(const std::string& token,
   }
   if (token == "cleanAfter") {
     return ds_is_true(som::jsonGet(som::jsonGet(e, "reportAfter"), "clean"));
+  }
+  if (token == "within") {
+    const som::JsonRef within = som::jsonGet(cc, "within");
+    if (ds_len(changes) == 0) return false;
+    for (std::size_t i = 0; i < ds_len(changes); i++) {
+      const std::string p = som::jsonStrOr(som::jsonArrayAt(changes, i), "path");
+      bool in = false;
+      for (std::size_t k = 0; k < ds_len(within) && !in; k++) {
+        const std::string* w = som::jsonAsStr(som::jsonArrayAt(within, k));
+        in = w != nullptr && p.rfind(*w, 0) == 0;
+      }
+      if (!in) return false;
+    }
+    return true;
+  }
+  if (token == "authorKept") {
+    // The Blueprint's revision entries: the newest names the author of the
+    // oldest (the Dart test's `_revisionAuthors`).
+    const som::JsonRef bp = ds_given_named(e, "blueprint");
+    const som::JsonRef items = som::jsonGet(
+        som::jsonGet(som::jsonGet(bp, "lists"), "BLU/RVENT-REVS-LST"), "items");
+    const std::size_t n = ds_len(items);
+    if (n == 0) return false;
+    const std::string* a = som::jsonAsStr(som::jsonArrayAt(items, 0));
+    const std::string* z = som::jsonAsStr(som::jsonArrayAt(items, n - 1));
+    if (a == nullptr || z == nullptr) return false;
+    return ds_store_form(bp, *a + "/content", "author") ==
+           ds_store_form(bp, *z + "/content", "author");
+  }
+  if (token == "unbackedKept") {
+    const som::JsonRef bp = ds_given_named(e, "blueprint");
+    return ds_store_form(bp, "BLU/requirements/REQ-ITEM-LST-1/REQC", "conflictsWith")
+               .find("REQ-IMPORT") != std::string::npos;
   }
   if (token == "positional") return ds_blueprint_positional(e);
   if (token == "copyInHolderOrder") return ds_copy_in_holder_order(e);

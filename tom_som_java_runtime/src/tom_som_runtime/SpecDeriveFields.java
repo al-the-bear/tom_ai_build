@@ -60,6 +60,10 @@ public final class SpecDeriveFields {
       target.loadJson(doc.toJson());
     }
     Deriver d = new Deriver(model, target, options);
+    if (options.baseline != null && !options.proposeUnbackedRows) {
+      d.baselineValues =
+          new SpecLinkValidator(model, options.baseline, options.marked).run().derivedValues;
+    }
     d.run();
     Map<String, String> renamed = d.renumber();
     if (renamed.isEmpty()) {
@@ -96,12 +100,29 @@ public final class SpecDeriveFields {
     final List<SpecDeriveChange> changes = new ArrayList<>();
     final List<SpecValidationError> unresolved = new ArrayList<>();
     final Set<String> unresolvedKeys = new HashSet<>();
+    /** The derived values of the options' {@code baseline}, by {@code <path>#<field>}. */
+    Map<String, String> baselineValues;
+    /** See {@link SpecDeriveOptions#scope}; {@code null}: everywhere. */
+    final List<String> scope;
+
+    boolean inScope(String path) {
+      if (scope == null) {
+        return true;
+      }
+      for (String s : scope) {
+        if (path.equals(s) || path.startsWith(s + "/")) {
+          return true;
+        }
+      }
+      return false;
+    }
 
     Deriver(SpecModel model, SpecDocument doc, SpecDeriveOptions options) {
       this.model = model;
       this.doc = doc;
       this.marked = options.marked;
       this.proposeUnbackedRows = options.proposeUnbackedRows;
+      this.scope = options.scope == null ? null : new ArrayList<>(options.scope);
       this.author = blankToNull(options.author);
       this.at = blankToNull(options.at);
       String fixed = this.at;
@@ -110,7 +131,8 @@ public final class SpecDeriveFields {
     }
 
     SpecLinkValidator check() {
-      return new SpecLinkValidator(model, doc, marked, proposeUnbackedRows).run();
+      return new SpecLinkValidator(model, doc, marked, proposeUnbackedRows, baselineValues)
+          .run();
     }
 
     void run() {
@@ -125,6 +147,9 @@ public final class SpecDeriveFields {
       }
       for (SpecLinkFix f : step1) {
         if (f.kind.equals(SpecLinkFix.REMOVE_ROW)) {
+          if (!inScope(f.path)) {
+            continue;
+          }
           removeRow(1, f.path, f.empty);
         }
       }
@@ -171,13 +196,19 @@ public final class SpecDeriveFields {
         }
       }
       for (SpecValidationError e : v.errors) {
-        if (e.code == SpecValidationCode.DERIVED_LOOKUP_MISS) {
+        if (e.code == SpecValidationCode.DERIVED_LOOKUP_MISS
+            || (!proposeUnbackedRows
+                && e.code == SpecValidationCode.DERIVED_VALUE_UNBACKED
+                && inScope(e.path))) {
           addUnresolved(e);
         }
       }
 
       // Step 3: counts, products, ranks.
       for (SpecDerivedNumber n : SpecValidator.derivedNumbers(model, doc, marked)) {
+        if (!inScope(n.path)) {
+          continue;
+        }
         write(3, n.path, n.field, n.value);
       }
     }
@@ -340,6 +371,9 @@ public final class SpecDeriveFields {
     }
 
     void apply(SpecLinkFix f, SpecLinkValidator v) {
+      if (!inScope(f.path)) {
+        return;
+      }
       switch (f.kind) {
         case SpecLinkFix.SET:
           write(f.step, f.path, f.field, f.value);
@@ -416,38 +450,23 @@ public final class SpecDeriveFields {
     }
 
     /**
-     * Writes the copy at {@code copyPath} from its holder: every value and
-     * element the holder has, in the copy, and nothing else.
+     * Fills the copy at {@code copyPath} from its holder: every value and
+     * element the holder has and the copy lacks. A value the copy holds
+     * already, and an element only the copy holds, stay as they are.
      */
     void applyCopy(String copyPath, String holder, SpecLinkValidator v) {
       Map<String, SpecLinkValidator.SubtreeValue> theirs = v.subtree(holder);
       Map<String, SpecLinkValidator.SubtreeValue> mine = v.subtree(copyPath);
 
-      // Elements the holder lacks go first, and nothing beneath them is
-      // written.
-      List<String> gone = new ArrayList<>();
-      for (String k : new TreeSet<>(mine.keySet())) {
-        if (!k.startsWith("i:") || theirs.containsKey(k)) {
-          continue;
-        }
-        String rel = k.substring(2);
-        boolean beneath = false;
-        for (String g : gone) {
-          if (rel.startsWith(g + "/")) {
-            beneath = true;
-            break;
-          }
-        }
-        if (beneath) {
-          continue;
-        }
-        gone.add(rel);
-        removeRow(2, mine.get(k).path, false);
-      }
-
+      // The copy is filled, never overwritten: a place it holds a value at, or
+      // an element only it holds, may be the newer side (the Blueprint ahead of
+      // its holder); the validator reports it (`sameAsMismatch`).
       for (String k : new TreeSet<>(theirs.keySet())) {
         if (k.startsWith("i:")) {
           pathIn(copyPath, k.substring(2), true, v);
+          continue;
+        }
+        if (mine.containsKey(k)) {
           continue;
         }
         String[] split = split(k);
@@ -459,19 +478,6 @@ public final class SpecDeriveFields {
           continue;
         }
         write(2, path, split[1], theirs.get(k).value);
-      }
-      for (String k : new TreeSet<>(mine.keySet())) {
-        if (theirs.containsKey(k) || k.startsWith("i:")) {
-          continue;
-        }
-        String[] split = split(k);
-        if (split == null || beneathAny(split[0], gone)) {
-          continue;
-        }
-        String path = pathIn(copyPath, split[0], false, v);
-        if (path != null) {
-          write(2, path, split[1], "");
-        }
       }
     }
 
@@ -524,15 +530,6 @@ public final class SpecDeriveFields {
 
   private static boolean inside(String p, String root) {
     return p.equals(root) || p.startsWith(root + "/");
-  }
-
-  private static boolean beneathAny(String rel, List<String> gone) {
-    for (String g : gone) {
-      if (rel.equals(g) || rel.startsWith(g + "/")) {
-        return true;
-      }
-    }
-    return false;
   }
 
   /** A subtree value key as {@code [rel, field]} (field {@code null}: content), {@code null} for an item key. */

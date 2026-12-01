@@ -415,6 +415,7 @@ void spec_link_validator_init(SpecLinkValidator *v, const SpecModel *model,
   v->errors.len = 0;
   v->errors.cap = 0;
   som_map_init(&v->item_ids);
+  som_map_init(&v->derived_values);
   v->read_proposed = read_proposed;
   v->model = model;
   v->doc = doc;
@@ -436,6 +437,7 @@ void spec_link_validator_free(SpecLinkValidator *v) {
   free(v->fixes.items);
   spec_validation_errors_free(&v->errors);
   som_map_free(&v->item_ids);
+  som_map_free(&v->derived_values);
   if (v->cache != NULL) {
     SpecLinkValidatorCache *c = v->cache;
     som_map_free(&c->reported);
@@ -1192,7 +1194,6 @@ static int check_unbacked(SpecLinkValidator *v, const SpecDerivation *d,
                           const FormFieldSpec *spec, const char *path,
                           const char *field, const char *have,
                           const char *want) {
-  if (v->no_unbacked_rows) return 0;
   if (strcmp(d->kind, "rows") != 0 || spec == NULL || !spec->multiple) return 0;
   if (spec->refers_to.len == 0) return 0;
   /* Ids the field's registry knows: prose or a dangling id is a plain
@@ -1215,6 +1216,72 @@ static int check_unbacked(SpecLinkValidator *v, const SpecDerivation *d,
   if (unbacked.len == 0) {
     som_strlist_free(&unbacked);
     return 0;
+  }
+  if (v->no_unbacked_rows) {
+    /* An id a row of the baseline gave lost its row to the caller: it
+     * follows the rows. Any other is kept, reported, no row proposed. */
+    SomStrList released, kept;
+    som_strlist_init(&released);
+    som_strlist_init(&kept);
+    if (v->baseline_values != NULL) {
+      char *dk = derived_key(path, field);
+      const char *before = som_map_get(v->baseline_values, dk);
+      free(dk);
+      if (before != NULL) {
+        som_strlist_free(&released);
+        spec_link_ids(before, &released);
+      }
+    }
+    for (size_t k = 0; k < unbacked.len; k++) {
+      if (!som_strlist_contains(&released, unbacked.items[k])) {
+        som_strlist_push_copy(&kept, unbacked.items[k]);
+      }
+    }
+    if (kept.len == 0) {
+      som_strlist_free(&released);
+      som_strlist_free(&kept);
+      som_strlist_free(&unbacked);
+      return 0;
+    }
+    /* The value as written, less the released ids, plus the ids a row gives
+     * that it lacks. */
+    SomStrList have_list, want_list, value_ids;
+    spec_link_ids(have, &have_list);
+    spec_link_ids(want, &want_list);
+    som_strlist_init(&value_ids);
+    for (size_t k = 0; k < have_list.len; k++) {
+      const char *id = have_list.items[k];
+      int dropped = som_strlist_contains(&unbacked, id) &&
+                    !som_strlist_contains(&kept, id);
+      if (!dropped) som_strlist_push_copy(&value_ids, id);
+    }
+    for (size_t k = 0; k < want_list.len; k++) {
+      if (!som_strlist_contains(&have_list, want_list.items[k])) {
+        som_strlist_push_copy(&value_ids, want_list.items[k]);
+      }
+    }
+    char *value = som_strlist_join(&value_ids, ", ");
+    if (!same_value(have, value, spec)) fix_set(v, 2, path, field, value);
+    free(value);
+    char *what = field == NULL ? som_strdup("the content")
+                               : scat("form field \"", field, "\"", NULL);
+    char *names = som_strlist_join(&kept, ", ");
+    report(v, SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED, path,
+           scat(what, " is derived (rows of ", d->source,
+                d->where == NULL ? "" : " where ",
+                d->where == NULL ? "" : d->where, "), but names ", names,
+                ", which no row gives: add a row for each, or remove the id "
+                "from the value",
+                NULL));
+    free(what);
+    free(names);
+    som_strlist_free(&have_list);
+    som_strlist_free(&want_list);
+    som_strlist_free(&value_ids);
+    som_strlist_free(&released);
+    som_strlist_free(&kept);
+    som_strlist_free(&unbacked);
+    return 1;
   }
   SpecPlaceFilter where;
   int have_where =
@@ -1417,6 +1484,11 @@ static void check_derivations(SpecLinkValidator *v, const LinkInstances *inst) {
     LinkScalar *t = &scalar[k];
     if (expected_ok[k]) {
       const char *want = expected[k] != NULL ? expected[k] : "";
+      {
+        char *dk = derived_key(t->path, t->field);
+        som_map_set(&v->derived_values, dk, want);
+        free(dk);
+      }
       char *have = t->field == NULL
                        ? spec_link_validator_content_value(v, t->path)
                        : spec_link_validator_form_value(v, t->path, t->field);
@@ -2672,7 +2744,11 @@ static int compare_subtrees(SpecLinkValidator *v, const char *copy_path,
     report(v, SPEC_VALIDATION_CODE_SAME_AS_MISMATCH, at_path,
            scat("the copy of ", holder, " differs in ", what,
                 ": the copy holds \"", has_a ? a : "", "\", the holder \"",
-                has_b ? b : "", "\"", NULL));
+                has_b ? b : "", "\"",
+                has_a ? "; deriveFields does not overwrite the copy, which may "
+                        "be ahead of its holder: carry the newer one over"
+                      : "",
+                NULL));
     free(what);
   }
   som_strlist_free(&one_sided);

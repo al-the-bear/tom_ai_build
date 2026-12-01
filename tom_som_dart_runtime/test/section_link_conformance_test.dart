@@ -1837,6 +1837,11 @@ Map<String, Object?> deriveCase(SpecModel model, Map<String, dynamic> c) {
     author: c['author'] as String?,
     at: c['at'] as String?,
     dryRun: c['dryRun'] as bool? ?? false,
+    proposeUnbackedRows: c['proposeUnbackedRows'] as bool? ?? true,
+    baseline: c['baseline'] == null
+        ? null
+        : (SpecDocument()..loadJson(c['baseline'] as Map)),
+    scope: (c['scope'] as List?)?.cast<String>(),
   );
   final first = run();
   final second = run();
@@ -1863,6 +1868,9 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
     void Function(SpecDocument d)? edit, {
     bool marked = false,
     bool dryRun = false,
+    bool proposeUnbackedRows = true,
+    SpecDocument? baseline,
+    List<String>? scope,
   }) {
     final d = _baseBlueprint();
     edit?.call(d);
@@ -1873,6 +1881,9 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
       if (marked) 'author': author,
       if (marked) 'at': at,
       if (dryRun) 'dryRun': true,
+      if (!proposeUnbackedRows) 'proposeUnbackedRows': false,
+      if (baseline != null) 'baseline': baseline.toJson(),
+      if (scope != null) 'scope': scope,
       'state': d.toJson(),
     };
     return {...c, 'expect': deriveCase(model, jsonDecode(jsonEncode(c)))};
@@ -1884,11 +1895,28 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
     d.setFormField('$_ra/content', 'lastVersion', '');
     d.setFormField('$_req/keyRequirements/KEY-ITEM-LST-1/content', 'title', '');
     d.removeListItem('$_rc/PRE-ITEM-LST-1');
-    d.setFormField('$_copy-1/content', 'text', 'An old copy.');
+    d.setFormField('$_copy-1/content', 'text', '');
     d.removeListItem('$_copy-2');
-    // An element only the copy holds goes.
+  }
+
+  // The copy ahead of its holder: a text of its own, and an element only it
+  // holds.
+  void copyAhead(SpecDocument d) {
+    d.setFormField('$_copy-1/content', 'text', 'A newer text of the copy.');
     final extra = d.addListItem(_copy, sectionId: 'CRIT-EXTRA');
     d.setFormField('$extra/content', 'text', 'Not in the holder.');
+  }
+
+  // REQ-A's conflicts naming REQ-IMPORT, which no row gives.
+  void unbackedConflict(SpecDocument d) =>
+      d.setFormField('$_ra/REQC', 'conflictsWith', 'REQ-PURGE, REQ-IMPORT');
+
+  // The same document after its rows for REQ-IMPORT were written: the
+  // baseline of a caller that has removed them again.
+  SpecDocument withImportRows() {
+    final d = _baseBlueprint();
+    unbackedConflict(d);
+    return deriveFields(model, d, marked: false).document;
   }
 
   void scores(SpecDocument d) {
@@ -2033,9 +2061,46 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
       ], (d) => d.addListItem('$_ra/LNK-ITEM-LST')),
       kase(
         'step 2: a copy, collected rows, a lookup, a derived list, a repeated '
-        'value and a @SameAs copy written',
-        ['step2', 'rowAdded', 'rowRemoved', 'clean', 'idempotent'],
+        'value and a @SameAs copy filled',
+        ['step2', 'rowAdded', 'clean', 'idempotent'],
         clearDerived,
+      ),
+      kase(
+        'step 2: a @SameAs copy ahead of its holder — a text of its own, an '
+        'element only it holds — is neither overwritten nor removed; it is '
+        'reported',
+        ['nothing', 'sameAsMismatch', 'idempotent'],
+        copyAhead,
+      ),
+      kase(
+        'step 2: an empty place of a @SameAs copy is filled beside a text of '
+        'its own, which stays',
+        ['step2', 'sameAsMismatch', 'idempotent'],
+        (d) {
+          copyAhead(d);
+          d.removeListItem('$_copy-2');
+        },
+      ),
+      kase(
+        'without proposed rows: an id the collected field names but no row '
+        'gives is left in the value and reported, no row added',
+        ['nothing', 'derivedValueUnbacked', 'idempotent'],
+        unbackedConflict,
+        proposeUnbackedRows: false,
+      ),
+      kase(
+        'without proposed rows: an id whose rows the caller removed (a row of '
+        'the baseline gave it) leaves the value with them',
+        ['step2', 'clean', 'idempotent'],
+        unbackedConflict,
+        proposeUnbackedRows: false,
+        baseline: withImportRows(),
+      ),
+      kase(
+        'scoped: only the places beneath the scope are written',
+        ['step2', 'inScope', 'idempotent'],
+        clearDerived,
+        scope: [_ra],
       ),
       kase(
         'step 3: counts, products and ranks written',
@@ -2043,6 +2108,17 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
         (d) {
           scores(d);
           d.setFormField('$_req/REQS-SUM', 'total', '');
+          d.setFormField('$_req/REQS-SUM', 'settled', '3');
+        },
+      ),
+      kase(
+        'step 3: a product written with the precision of its factors '
+        '(0.7 × 3 = 2.1)',
+        ['step3', 'precise', 'clean', 'idempotent'],
+        (d) {
+          scores(d);
+          d.setFormField('$_rb/content', 'weight', '0.7');
+          d.setFormField('$_rb/content', 'effort', '3');
           d.setFormField('$_req/REQS-SUM', 'settled', '3');
         },
       ),
@@ -2119,6 +2195,20 @@ bool _deriveIntentHolds(String token, Map<String, dynamic> c) {
     'unchanged' => jsonEncode(e['given']) == jsonEncode(c['state']),
     'unmarkable' => unresolved('unmarkable'),
     'derivedLookupMiss' => unresolved('derivedLookupMiss'),
+    'derivedValueUnbacked' => unresolved('derivedValueUnbacked'),
+    'sameAsMismatch' => (e['findingsAfter'] as List).any(
+      (f) => (f as Map)['code'] == 'sameAsMismatch',
+    ),
+    'inScope' => changes.every((x) {
+      final p = x['path'] as String;
+      return (c['scope'] as List).any((s) => p == s || p.startsWith('$s/'));
+    }),
+    'precise' =>
+      changes.isNotEmpty &&
+          changes.every(
+            (x) =>
+                !RegExp(r'\d\.\d*(0000|9999)\d').hasMatch(x['new'] as String),
+          ),
     _ => throw StateError('unknown intent token "$token"'),
   };
 }
@@ -2315,6 +2405,8 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
     String? path,
     bool dryRun = false,
     bool som = false,
+    bool withAuthor = true,
+    List<String>? within,
     Map<String, SpecDocument> Function()? documents,
   }) {
     final docs = documents?.call() ?? (som ? _uamCut() : _baseSet());
@@ -2326,7 +2418,8 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
       if (pairs != null) 'pairs': pairs,
       if (path != null) 'path': path,
       if (dryRun) 'dryRun': true,
-      'author': 'agent_spec_author',
+      if (within != null) 'within': within,
+      if (withAuthor) 'author': 'agent_spec_author',
       'date': '2026-11-24',
       'documents': _documentsJson(docs),
     };
@@ -2428,8 +2521,8 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
       kase(
         'the real model: a write whose YAML reads back as itself — an '
         'element only in the Blueprint removed from the middle of its list, '
-        'the acceptance criteria\'s copy rewritten from its holder in the '
-        'holder\'s order, every list numbered <list>-1 … <list>-n',
+        'the acceptance criteria\'s copy put in its holder\'s order, every '
+        'list numbered <list>-1 … <list>-n',
         [
           'elementRemoved',
           'elementAdded',
@@ -2583,18 +2676,49 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
         dryRun: true,
       ),
       kase(
-        'scoped to one pair, another pair\'s finding is left alone',
-        ['elementAdded'],
+        'scoped to one pair, another pair\'s finding is left alone, and so '
+        'are the derived places outside the pair (the summary\'s copy of the '
+        'criteria)',
+        ['elementAdded', 'within'],
         (d) {
           statusDone(d);
           legalCriterion(d);
         },
         pairs: ['CRIT'],
+        within: ['BLU/acceptance/criteria/', 'BLU/RVENT-REVS-LST-'],
       ),
-      kase('scoped to a path, only the places beneath it', ['value'], (d) {
-        statusDone(d);
-        legalCriterion(d);
-      }, path: 'BLU/requirements'),
+      kase(
+        'scoped to a path, only the places beneath it, derived places included',
+        ['value', 'within'],
+        (d) {
+          statusDone(d);
+          legalCriterion(d);
+          d['blueprint']!.setFormField('$_req/REQS-SUM', 'total', '');
+        },
+        path: 'BLU/requirements/REQ-ITEM-LST-1',
+        within: ['BLU/requirements/REQ-ITEM-LST-1/', 'BLU/RVENT-REVS-LST-'],
+      ),
+      kase(
+        'a run naming no author: the revision entry names the backfill and '
+        'keeps the author of the entry before it',
+        ['value', 'revision', 'authorKept', 'idempotent'],
+        statusDone,
+        withAuthor: false,
+      ),
+      kase(
+        'an id a derived reference list names and no row gives stays in it '
+        'and no row is proposed for it (the derivation after the levelling)',
+        ['value', 'unbackedKept', 'idempotent'],
+        (d) {
+          statusDone(d);
+          // REQ-A's conflicts: REQ-PURGE (its row) and REQ-IMPORT (no row).
+          d['blueprint']!.setFormField(
+            '$_ra/REQC',
+            'conflictsWith',
+            'REQ-PURGE, REQ-IMPORT',
+          );
+        },
+      ),
     ],
   };
 }
@@ -2625,6 +2749,19 @@ bool _backfillIntentHolds(String token, Map<String, dynamic> c) {
     'unchanged' => jsonEncode(e['given']) == jsonEncode(c['documents']),
     'positional' => _blueprintPositional(e),
     'copyInHolderOrder' => _copyInHolderOrder(e),
+    'within' =>
+      changes.isNotEmpty &&
+          changes.every(
+            (x) => (c['within'] as List).any(
+              (s) => (x['path'] as String).startsWith(s as String),
+            ),
+          ),
+    'authorKept' => _revisionAuthors(e).last == _revisionAuthors(e).first,
+    'unbackedKept' => _blueprintValue(
+      e,
+      '$_ra/REQC',
+      'conflictsWith',
+    ).contains('REQ-IMPORT'),
     'cleanAfter' => (e['reportAfter'] as Map)['clean'] == true,
     _ => throw StateError('unknown intent token "$token"'),
   };
@@ -2652,6 +2789,30 @@ bool _blueprintPositional(Map<String, dynamic> e) {
 }
 
 /// The acceptance criteria's copy holds its holder's ids, in its order.
+/// The authors of the Blueprint's revision entries after the case, oldest
+/// first.
+List<String> _revisionAuthors(Map<String, dynamic> e) {
+  final given = (e['given'] as List).cast<List>();
+  final bp = SpecDocument()
+    ..loadJson(
+      given.firstWhere((g) => '${g[0]}'.contains('blueprint'))[1] as Map,
+    );
+  return [
+    for (final i in bp.listItems('BLU/RVENT-REVS-LST'))
+      bp.formField('$i/content', 'author') ?? '',
+  ];
+}
+
+/// A form field of the Blueprint after the case.
+String _blueprintValue(Map<String, dynamic> e, String path, String field) {
+  final given = (e['given'] as List).cast<List>();
+  final bp = SpecDocument()
+    ..loadJson(
+      given.firstWhere((g) => '${g[0]}'.contains('blueprint'))[1] as Map,
+    );
+  return bp.formField(path, field) ?? '';
+}
+
 bool _copyInHolderOrder(Map<String, dynamic> e) {
   final given = (e['given'] as List).cast<List>();
   final bp = given.firstWhere((g) => '${g[0]}'.contains('.sbp.'))[1] as Map;
@@ -2863,14 +3024,18 @@ const _uamCopy =
 /// gap) and the copy in id order.
 void _uamAcceptanceCopy(Map<String, SpecDocument> d) {
   final bp = d['tom_uam.sbp.tomspecs.yaml']!;
-  for (final (id, text) in [
+  const criteria = [
     ('SELF-SERVICE-TENANT', 'A tenant is set up without the vendor.'),
     ('AUDIT-ANSWER', 'An auditor answers who could do what, when.'),
     ('NO-LOCKOUT', 'No administrator locks the tenant out.'),
-  ]) {
+  ];
+  for (final (id, text) in criteria) {
     final h = bp.addListItem(_uamHolder, sectionId: 'DACEN-ITEM-$id');
     bp.setFormField('$h/content', 'criterion', text);
-    final c = bp.addListItem(_uamCopy, sectionId: 'DACEN-ITEM-SUMMARY-$id');
+  }
+  // The copy holds the same criteria in another order.
+  for (final (id, text) in criteria.reversed) {
+    final c = bp.addListItem(_uamCopy, sectionId: 'DACEN-ITEM-$id');
     bp.setFormField('$c/content', 'criterion', text);
   }
   final only = bp.addListItem(

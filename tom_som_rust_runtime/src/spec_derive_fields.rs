@@ -28,7 +28,7 @@ use crate::spec_review_annotations::{
 };
 use crate::spec_validator::{
     spec_derived_numbers, SpecValidationError, SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS,
-    SPEC_VALIDATION_CODE_UNMARKABLE,
+    SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED, SPEC_VALIDATION_CODE_UNMARKABLE,
 };
 
 /// The kind of a [`SpecDeriveChange`].
@@ -144,7 +144,7 @@ impl SpecDeriveResult {
 }
 
 /// The options of [`derive_fields`].
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct SpecDeriveOptions {
     /// Writes every change as inline marks (SOM §11.9.3), for a document under
     /// review, and reads values as proposed (pending marks accepted); false
@@ -158,10 +158,35 @@ pub struct SpecDeriveOptions {
     pub dry_run: bool,
     /// A stored reference list naming ids no source row gives keeps its
     /// value and gets the missing rows proposed (the default, true); false:
-    /// the value follows the rows, as after `backfill` has levelled the rows
-    /// from the document that holds them.
+    /// no row is proposed, the value is left as it is and the ids are listed
+    /// in [`SpecDeriveResult::unresolved`] (`derivedValueUnbacked`) — except
+    /// an id a row of `baseline` gave: the caller removed that row, and the
+    /// value follows the rows (as after `backfill` has levelled them from the
+    /// document that holds them).
     pub propose_unbacked_rows: bool,
+    /// With `propose_unbacked_rows` false: the document before the caller
+    /// changed its rows; `None`: none.
+    pub baseline: Option<SpecDocument>,
+    /// Only places at or below one of these paths are written, the derived
+    /// numbers included; a derivation outside stays as it is. `None`:
+    /// everywhere.
+    pub scope: Option<Vec<String>>,
 }
+
+impl PartialEq for SpecDeriveOptions {
+    fn eq(&self, other: &Self) -> bool {
+        self.marked == other.marked
+            && self.author == other.author
+            && self.at == other.at
+            && self.dry_run == other.dry_run
+            && self.propose_unbacked_rows == other.propose_unbacked_rows
+            && self.baseline.as_ref().map(SpecDocument::to_json)
+                == other.baseline.as_ref().map(SpecDocument::to_json)
+            && self.scope == other.scope
+    }
+}
+
+impl Eq for SpecDeriveOptions {}
 
 impl Default for SpecDeriveOptions {
     fn default() -> Self {
@@ -171,6 +196,8 @@ impl Default for SpecDeriveOptions {
             at: String::new(),
             dry_run: false,
             propose_unbacked_rows: true,
+            baseline: None,
+            scope: None,
         }
     }
 }
@@ -232,6 +259,10 @@ struct Deriver<'m> {
     author: String,
     at: String,
     propose_unbacked_rows: bool,
+    /// The derived values of the options' `baseline`, by `<path>#<field>`.
+    baseline_values: Option<HashMap<String, String>>,
+    /// See [`SpecDeriveOptions::scope`]; `None`: everywhere.
+    scope: Option<Vec<String>>,
     changes: Vec<SpecDeriveChange>,
     unresolved: Vec<SpecValidationError>,
     unresolved_keys: HashSet<String>,
@@ -245,9 +276,28 @@ impl<'m> Deriver<'m> {
             author: options.author.clone(),
             at: options.at.clone(),
             propose_unbacked_rows: options.propose_unbacked_rows,
+            baseline_values: match &options.baseline {
+                Some(b) if !options.propose_unbacked_rows => {
+                    let mut v = SpecLinkValidator::new(model, b, options.marked);
+                    v.run();
+                    Some(v.derived_values)
+                }
+                _ => None,
+            },
+            scope: options.scope.clone(),
             changes: Vec::new(),
             unresolved: Vec::new(),
             unresolved_keys: HashSet::new(),
+        }
+    }
+
+    /// Whether `path` is at or below one of the scope's paths.
+    fn in_scope(&self, path: &str) -> bool {
+        match &self.scope {
+            None => true,
+            Some(scope) => scope
+                .iter()
+                .any(|s| path == s || path.starts_with(&format!("{}/", s))),
         }
     }
 
@@ -257,10 +307,14 @@ impl<'m> Deriver<'m> {
         let snap = doc.clone();
         let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
         v.propose_unbacked_rows = self.propose_unbacked_rows;
+        v.baseline_values = self.baseline_values.clone();
         v.run();
         let step1: Vec<SpecLinkFix> = v.fixes.iter().filter(|f| f.step == 1).cloned().collect();
         for f in &step1 {
             if f.kind == SPEC_LINK_FIX_REMOVE_ROW {
+                if !self.in_scope(&f.path) {
+                    continue;
+                }
                 self.remove_row(doc, 1, &f.path, f.empty);
             }
         }
@@ -279,6 +333,7 @@ impl<'m> Deriver<'m> {
             let snap = doc.clone();
             let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
             v.propose_unbacked_rows = self.propose_unbacked_rows;
+            v.baseline_values = self.baseline_values.clone();
             v.run();
             let fixes = v.fixes.clone();
             for f in &fixes {
@@ -299,6 +354,7 @@ impl<'m> Deriver<'m> {
             let snap = doc.clone();
             let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
             v.propose_unbacked_rows = self.propose_unbacked_rows;
+            v.baseline_values = self.baseline_values.clone();
             v.run();
             let before = self.changes.len();
             let fixes = v.fixes.clone();
@@ -310,6 +366,7 @@ impl<'m> Deriver<'m> {
             let snap = doc.clone();
             let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
             v.propose_unbacked_rows = self.propose_unbacked_rows;
+            v.baseline_values = self.baseline_values.clone();
             v.run();
             last_errors = v.errors.clone();
             let fixes = v.fixes.clone();
@@ -323,13 +380,20 @@ impl<'m> Deriver<'m> {
             }
         }
         for e in last_errors {
-            if e.code == SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS {
+            if e.code == SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS
+                || (!self.propose_unbacked_rows
+                    && e.code == SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED
+                    && self.in_scope(&e.path))
+            {
                 self.add_unresolved(e);
             }
         }
 
         // Step 3: counts, products, ranks.
         for n in spec_derived_numbers(self.model, doc, self.marked) {
+            if !self.in_scope(&n.path) {
+                continue;
+            }
             self.write(doc, 3, &n.path, &n.field, &n.value);
         }
     }
@@ -558,6 +622,9 @@ impl<'m> Deriver<'m> {
     }
 
     fn apply(&mut self, doc: &mut SpecDocument, f: &SpecLinkFix, v: &mut SpecLinkValidator<'_>) {
+        if !self.in_scope(&f.path) {
+            return;
+        }
         match f.kind.as_str() {
             SPEC_LINK_FIX_SET => self.write(doc, f.step, &f.path, &f.field, &f.value),
             SPEC_LINK_FIX_APPEND => {
@@ -668,8 +735,9 @@ impl<'m> Deriver<'m> {
         }
     }
 
-    /// Writes the copy at `copy_path` from its holder: every value and element
-    /// the holder has, in the copy, and nothing else.
+    /// Fills the copy at `copy_path` from its holder: every value and element
+    /// the holder has and the copy lacks. A value the copy holds already, and
+    /// an element only the copy holds, stay as they are.
     fn apply_copy(
         &mut self,
         doc: &mut SpecDocument,
@@ -753,28 +821,15 @@ impl<'m> Deriver<'m> {
             }
         };
 
-        // Elements the holder lacks go first, and nothing beneath them is
-        // written.
-        let mut gone: Vec<String> = Vec::new();
-        for (k, m) in &mine {
-            if !k.starts_with("i:") || theirs.contains_key(k) {
-                continue;
-            }
-            let rel = &k[2..];
-            if gone.iter().any(|g| rel.starts_with(&format!("{}/", g))) {
-                continue;
-            }
-            gone.push(rel.to_string());
-            self.remove_row(doc, 2, &m.path, false);
-        }
-        let beneath_gone = |rel: &str| {
-            gone.iter()
-                .any(|g| rel == g || rel.starts_with(&format!("{}/", g)))
-        };
-
+        // The copy is filled, never overwritten: a place it holds a value at,
+        // or an element only it holds, may be the newer side (the Blueprint
+        // ahead of its holder); the validator reports it (`sameAsMismatch`).
         for (k, t) in &theirs {
             if let Some(rel) = k.strip_prefix("i:") {
                 path_in(self, doc, rel, true, &mut item_ids);
+                continue;
+            }
+            if mine.contains_key(k) {
                 continue;
             }
             let (rel, field) = match split(k) {
@@ -783,21 +838,6 @@ impl<'m> Deriver<'m> {
             };
             if let Some(path) = path_in(self, doc, &rel, true, &mut item_ids) {
                 self.write(doc, 2, &path, &field, &t.value);
-            }
-        }
-        for k in mine.keys() {
-            if theirs.contains_key(k) || k.starts_with("i:") {
-                continue;
-            }
-            let (rel, field) = match split(k) {
-                Some(x) => x,
-                None => continue,
-            };
-            if beneath_gone(&rel) {
-                continue;
-            }
-            if let Some(path) = path_in(self, doc, &rel, false, &mut item_ids) {
-                self.write(doc, 2, &path, &field, "");
             }
         }
         v.item_ids = item_ids;

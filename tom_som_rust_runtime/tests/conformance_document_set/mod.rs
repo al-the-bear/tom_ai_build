@@ -362,7 +362,16 @@ fn derive_case(model: &SpecModel, cc: &Json) -> Json {
         author: cc.str_or("author"),
         at: cc.str_or("at"),
         dry_run: cc.bool_or("dryRun"),
-        propose_unbacked_rows: true,
+        propose_unbacked_rows: cc
+            .get("proposeUnbackedRows")
+            .and_then(|m| m.as_bool())
+            .unwrap_or(true),
+        baseline: cc.get("baseline").map(state_document),
+        scope: cc.get("scope").and_then(|s| s.as_array()).map(|s| {
+            s.iter()
+                .filter_map(|x| x.as_str().map(str::to_string))
+                .collect()
+        }),
     };
     let first = derive_fields(model, &mut doc, &options);
     let second = derive_fields(model, &mut doc, &options);
@@ -422,7 +431,31 @@ fn derive_intent_holds(token: &str, cc: &Json) -> Option<bool> {
             e.get("given").unwrap_or(&Json::Null),
             cc.get("state").unwrap_or(&Json::Null),
         ),
-        "unmarkable" | "derivedLookupMiss" => unresolved(token),
+        "unmarkable" | "derivedLookupMiss" | "derivedValueUnbacked" => unresolved(token),
+        "sameAsMismatch" => e
+            .get("findingsAfter")
+            .and_then(|f| f.as_array())
+            .unwrap_or(&[])
+            .iter()
+            .any(|f| f.str_or("code") == "sameAsMismatch"),
+        "inScope" => {
+            let scope: Vec<String> = cc
+                .get("scope")
+                .and_then(|s| s.as_array())
+                .unwrap_or(&[])
+                .iter()
+                .filter_map(|x| x.as_str().map(str::to_string))
+                .collect();
+            changes.iter().all(|x| {
+                let p = x.str_or("path");
+                scope
+                    .iter()
+                    .any(|s| p == *s || p.starts_with(&format!("{}/", s)))
+            })
+        }
+        "precise" => {
+            !changes.is_empty() && changes.iter().all(|x| !noisy_number(&x.str_or("new")))
+        }
         _ => return None,
     })
 }
@@ -588,6 +621,34 @@ fn backfill_intent_holds(token: &str, cc: &Json) -> Option<bool> {
         }
         "positional" => blueprint_positional(e),
         "copyInHolderOrder" => copy_in_holder_order(e),
+        "within" => {
+            let within: Vec<String> = cc
+                .get("within")
+                .and_then(|s| s.as_array())
+                .unwrap_or(&[])
+                .iter()
+                .filter_map(|x| x.as_str().map(str::to_string))
+                .collect();
+            !changes.is_empty()
+                && changes.iter().all(|x| {
+                    let p = x.str_or("path");
+                    within.iter().any(|s| p.starts_with(s.as_str()))
+                })
+        }
+        "authorKept" => {
+            let bp = state_document(given_named(e, "blueprint")?);
+            let authors: Vec<String> = bp
+                .list_items("BLU/RVENT-REVS-LST")
+                .iter()
+                .map(|i| bp.form_field_or(&format!("{}/content", i), "author"))
+                .collect();
+            authors.last() == authors.first()
+        }
+        "unbackedKept" => {
+            let bp = state_document(given_named(e, "blueprint")?);
+            bp.form_field_or("BLU/requirements/REQ-ITEM-LST-1/REQC", "conflictsWith")
+                .contains("REQ-IMPORT")
+        }
         _ => return None,
     })
 }
@@ -596,6 +657,46 @@ const UAM_HOLDER: &str =
     "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST";
 const UAM_COPY: &str =
     "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST";
+
+/// Whether `text` holds a number with a run of four 0s or 9s inside its
+/// fraction (`\d\.\d*(0000|9999)\d`): a product written without its
+/// precision.
+fn noisy_number(text: &str) -> bool {
+    let b = text.as_bytes();
+    for i in 0..b.len().saturating_sub(1) {
+        if !b[i].is_ascii_digit() || b[i + 1] != b'.' {
+            continue;
+        }
+        let start = i + 2;
+        let mut end = start;
+        while end < b.len() && b[end].is_ascii_digit() {
+            end += 1;
+        }
+        for p in start..end {
+            if p + 5 > end {
+                break;
+            }
+            let run = &b[p..p + 4];
+            if run == b"0000" || run == b"9999" {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// The state of the document in a backfill expectation's `given` whose name
+/// contains `part`.
+fn given_named<'j>(e: &'j Json, part: &str) -> Option<&'j Json> {
+    e.get("given")?.as_array()?.iter().find_map(|g| {
+        let pair = g.as_array()?;
+        if pair.first()?.as_str()?.contains(part) {
+            pair.get(1)
+        } else {
+            None
+        }
+    })
+}
 
 /// The Blueprint's state in a backfill expectation's `given`.
 fn given_blueprint(e: &Json) -> Option<&Json> {

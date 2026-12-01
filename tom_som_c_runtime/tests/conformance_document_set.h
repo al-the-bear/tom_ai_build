@@ -404,9 +404,33 @@ static char *ds_derive_case(const SpecModel *model, const SomJson *cc) {
   options.author = som_json_str_or(cc, "author");
   options.at = som_json_str_or(cc, "at");
   options.dry_run = som_json_bool_or(cc, "dryRun");
+  int propose = 1;
+  som_json_as_bool(som_json_get(cc, "proposeUnbackedRows"), &propose);
+  options.no_unbacked_rows = !propose;
+  SpecDocument baseline;
+  int has_baseline = som_json_get(cc, "baseline") != NULL;
+  if (has_baseline) {
+    DocumentJson bj;
+    document_json_from_json(som_json_get(cc, "baseline"), &bj);
+    doc_from_state(&baseline, &bj);
+    document_json_free(&bj);
+    options.baseline = &baseline;
+  }
+  SomStrList scope;
+  som_strlist_init(&scope);
+  const SomJson *scope_json = som_json_get(cc, "scope");
+  if (scope_json != NULL) {
+    for (size_t i = 0; i < som_json_array_len(scope_json); i++) {
+      const char *sp = som_json_as_str(som_json_array_at(scope_json, i));
+      if (sp != NULL) som_strlist_push_copy(&scope, sp);
+    }
+    options.scope = &scope;
+  }
   SpecDeriveResult first, second;
   spec_derive_fields(model, &doc, &options, &first);
   spec_derive_fields(model, &doc, &options, &second);
+  som_strlist_free(&scope);
+  if (has_baseline) spec_document_free(&baseline);
   /* The first run's result is read after the second, as the reference runners
    * read it (the same document unless it is a dry run). */
   char *first_json = spec_derive_result_to_json(&first, &doc);
@@ -482,7 +506,52 @@ static int ds_derive_intent_holds(const char *token, const SomJson *cc) {
   if (strcmp(token, "unchanged") == 0) {
     return ds_json_eq(som_json_get(e, "given"), som_json_get(cc, "state"));
   }
-  if (strcmp(token, "unmarkable") == 0 || strcmp(token, "derivedLookupMiss") == 0) {
+  if (strcmp(token, "sameAsMismatch") == 0) {
+    const SomJson *after = som_json_get(e, "findingsAfter");
+    for (size_t i = 0; i < ds_len(after); i++) {
+      if (strcmp(som_json_str_or(som_json_array_at(after, i), "code"),
+                 "sameAsMismatch") == 0) {
+        return 1;
+      }
+    }
+    return 0;
+  }
+  if (strcmp(token, "inScope") == 0) {
+    const SomJson *scope = som_json_get(cc, "scope");
+    for (size_t i = 0; i < n; i++) {
+      const char *p = som_json_str_or(som_json_array_at(changes, i), "path");
+      int in = 0;
+      for (size_t k = 0; k < som_json_array_len(scope) && !in; k++) {
+        const char *sp = som_json_as_str(som_json_array_at(scope, k));
+        size_t m = sp != NULL ? strlen(sp) : 0;
+        in = sp != NULL && strncmp(p, sp, m) == 0 && (p[m] == '\0' || p[m] == '/');
+      }
+      if (!in) return 0;
+    }
+    return 1;
+  }
+  if (strcmp(token, "precise") == 0) {
+    /* No new value with a run of four 0s or 9s inside a decimal fraction
+     * (`\d\.\d*(0000|9999)\d`). */
+    if (n == 0) return 0;
+    for (size_t i = 0; i < n; i++) {
+      const char *v = som_json_str_or(som_json_array_at(changes, i), "new");
+      for (const char *q = v; *q != '\0'; q++) {
+        if (!(q > v && q[-1] >= '0' && q[-1] <= '9' && *q == '.')) continue;
+        const char *r = q + 1;
+        while (*r >= '0' && *r <= '9') {
+          if ((strncmp(r, "0000", 4) == 0 || strncmp(r, "9999", 4) == 0) &&
+              r[4] >= '0' && r[4] <= '9') {
+            return 0;
+          }
+          r++;
+        }
+      }
+    }
+    return 1;
+  }
+  if (strcmp(token, "unmarkable") == 0 || strcmp(token, "derivedLookupMiss") == 0 ||
+      strcmp(token, "derivedValueUnbacked") == 0) {
     const SomJson *u = som_json_get(first, "unresolved");
     for (size_t i = 0; i < ds_len(u); i++) {
       if (strcmp(som_json_str_or(som_json_array_at(u, i), "code"), token) == 0) return 1;
@@ -786,6 +855,26 @@ static int ds_copy_in_holder_order(const SomJson *e) {
   return same;
 }
 
+/* The document of a backfill case's `expect.given` whose name holds `part`,
+ * or NULL. */
+static const SomJson *ds_given_named(const SomJson *e, const char *part) {
+  const SomJson *given = som_json_get(e, "given");
+  for (size_t i = 0; i < som_json_array_len(given); i++) {
+    const SomJson *g = som_json_array_at(given, i);
+    const char *name = som_json_as_str(som_json_array_at(g, 0));
+    if (name != NULL && strstr(name, part) != NULL) return som_json_array_at(g, 1);
+  }
+  return NULL;
+}
+
+/* A form field of a document's stores JSON, "" when unset. */
+static const char *ds_store_form(const SomJson *doc, const char *path,
+                                 const char *field) {
+  const char *v = som_json_as_str(
+      som_json_get(som_json_get(som_json_get(doc, "forms"), path), field));
+  return v != NULL ? v : "";
+}
+
 static int ds_backfill_intent_holds(const char *token, const SomJson *cc) {
   const SomJson *e = som_json_get(cc, "expect");
   const SomJson *first = som_json_get(e, "first");
@@ -828,6 +917,49 @@ static int ds_backfill_intent_holds(const char *token, const SomJson *cc) {
     int v = 0;
     return som_json_as_bool(som_json_get(som_json_get(e, "reportAfter"), "clean"), &v) &&
            v;
+  }
+  if (strcmp(token, "within") == 0) {
+    const SomJson *within = som_json_get(cc, "within");
+    if (ds_len(changes) == 0) return 0;
+    for (size_t i = 0; i < ds_len(changes); i++) {
+      const char *p = som_json_str_or(som_json_array_at(changes, i), "path");
+      int in = 0;
+      for (size_t k = 0; k < som_json_array_len(within) && !in; k++) {
+        const char *w = som_json_as_str(som_json_array_at(within, k));
+        in = w != NULL && strncmp(p, w, strlen(w)) == 0;
+      }
+      if (!in) return 0;
+    }
+    return 1;
+  }
+  if (strcmp(token, "authorKept") == 0) {
+    /* The Blueprint's revision entries: the newest names the author of the
+     * oldest (the Dart test's `_revisionAuthors`). */
+    const SomJson *bp = ds_given_named(e, "blueprint");
+    const SomJson *items = som_json_get(
+        som_json_get(som_json_get(bp, "lists"), "BLU/RVENT-REVS-LST"), "items");
+    size_t len = som_json_array_len(items);
+    if (len == 0) return 0;
+    char *firstp = NULL, *lastp = NULL;
+    const char *a = som_json_as_str(som_json_array_at(items, 0));
+    const char *z = som_json_as_str(som_json_array_at(items, len - 1));
+    if (a == NULL || z == NULL) return 0;
+    size_t na = strlen(a) + 16, nz = strlen(z) + 16;
+    firstp = (char *)malloc(na);
+    lastp = (char *)malloc(nz);
+    snprintf(firstp, na, "%s/content", a);
+    snprintf(lastp, nz, "%s/content", z);
+    int same = strcmp(ds_store_form(bp, firstp, "author"),
+                      ds_store_form(bp, lastp, "author")) == 0;
+    free(firstp);
+    free(lastp);
+    return same;
+  }
+  if (strcmp(token, "unbackedKept") == 0) {
+    const SomJson *bp = ds_given_named(e, "blueprint");
+    return strstr(ds_store_form(bp, "BLU/requirements/REQ-ITEM-LST-1/REQC",
+                                "conflictsWith"),
+                  "REQ-IMPORT") != NULL;
   }
   if (strcmp(token, "positional") == 0) return ds_blueprint_positional(e);
   if (strcmp(token, "copyInHolderOrder") == 0) return ds_copy_in_holder_order(e);

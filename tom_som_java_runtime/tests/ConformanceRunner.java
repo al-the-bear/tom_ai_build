@@ -4486,6 +4486,7 @@ public final class ConformanceRunner {
 
   // --- deriveFields ----------------------------------------------------------
 
+  @SuppressWarnings("unchecked")
   private static Object deriveCase(SpecModel model, Map<String, Object> c) {
     SpecDocument doc = stateDocument(c.get("state"));
     SpecDeriveOptions options = new SpecDeriveOptions();
@@ -4495,6 +4496,19 @@ public final class ConformanceRunner {
     options.author = (String) c.get("author");
     options.at = (String) c.get("at");
     options.dryRun = caseFlag(c, "dryRun");
+    if (c.get("proposeUnbackedRows") instanceof Boolean) {
+      options.proposeUnbackedRows = (Boolean) c.get("proposeUnbackedRows");
+    }
+    if (c.get("baseline") != null) {
+      options.baseline = stateDocument(c.get("baseline"));
+    }
+    if (c.get("scope") instanceof List) {
+      List<String> scope = new ArrayList<>();
+      for (Object x : (List<Object>) c.get("scope")) {
+        scope.add((String) x);
+      }
+      options.scope = scope;
+    }
     SpecDeriveResult first = SpecDeriveFields.deriveFields(model, doc, options);
     SpecDeriveResult second = SpecDeriveFields.deriveFields(model, doc, options);
     // The first run's result is read after the second, as the reference
@@ -4544,7 +4558,38 @@ public final class ConformanceRunner {
         return Objects.equals(e.get("given"), c.get("state"));
       case "unmarkable":
       case "derivedLookupMiss":
+      case "derivedValueUnbacked":
         return anyEntry((List<Object>) first.get("unresolved"), "code", token);
+      case "sameAsMismatch":
+        return anyEntry((List<Object>) e.get("findingsAfter"), "code", token);
+      case "inScope":
+        for (Object x : changes) {
+          String p = (String) ((Map<String, Object>) x).get("path");
+          boolean in = false;
+          for (Object s : (List<Object>) c.get("scope")) {
+            if (p.equals(s) || p.startsWith(s + "/")) {
+              in = true;
+              break;
+            }
+          }
+          if (!in) {
+            return false;
+          }
+        }
+        return true;
+      case "precise":
+        {
+          if (changes.isEmpty()) {
+            return false;
+          }
+          java.util.regex.Pattern noisy = java.util.regex.Pattern.compile("\\d\\.\\d*(0000|9999)\\d");
+          for (Object x : changes) {
+            if (noisy.matcher(String.valueOf(((Map<String, Object>) x).get("new"))).find()) {
+              return false;
+            }
+          }
+          return true;
+        }
       default:
         return null;
     }
@@ -4722,6 +4767,42 @@ public final class ConformanceRunner {
         return blueprintPositional(e);
       case "copyInHolderOrder":
         return copyInHolderOrder(e);
+      case "within":
+        {
+          if (listLen(changes) == 0) {
+            return false;
+          }
+          for (Object x : changes) {
+            String p = (String) ((Map<String, Object>) x).get("path");
+            boolean in = false;
+            for (Object s : (List<Object>) c.get("within")) {
+              if (p.startsWith((String) s)) {
+                in = true;
+                break;
+              }
+            }
+            if (!in) {
+              return false;
+            }
+          }
+          return true;
+        }
+      case "authorKept":
+        {
+          SpecDocument bp = givenBlueprintNamed(e, "blueprint");
+          List<String> authors = new ArrayList<>();
+          for (String i : bp.listItems("BLU/RVENT-REVS-LST")) {
+            String a = bp.formField(i + "/content", "author");
+            authors.add(a == null ? "" : a);
+          }
+          return authors.get(authors.size() - 1).equals(authors.get(0));
+        }
+      case "unbackedKept":
+        {
+          SpecDocument bp = givenBlueprintNamed(e, "blueprint");
+          String v = bp.formField("BLU/requirements/REQ-ITEM-LST-1/REQC", "conflictsWith");
+          return v != null && v.contains("REQ-IMPORT");
+        }
       default:
         return null;
     }
@@ -4731,6 +4812,18 @@ public final class ConformanceRunner {
       "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST";
   private static final String UAM_COPY =
       "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST";
+
+  /** The document of a backfill case's {@code expect.given} whose name contains {@code part}. */
+  @SuppressWarnings("unchecked")
+  private static SpecDocument givenBlueprintNamed(Map<String, Object> e, String part) {
+    for (Object g : (List<Object>) e.get("given")) {
+      List<Object> pair = (List<Object>) g;
+      if (String.valueOf(pair.get(0)).contains(part)) {
+        return stateDocument(pair.get(1));
+      }
+    }
+    throw new IllegalStateException("no " + part + " in expect.given");
+  }
 
   /** The Blueprint of a backfill case's {@code expect.given}. */
   @SuppressWarnings("unchecked")

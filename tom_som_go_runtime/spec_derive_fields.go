@@ -101,7 +101,19 @@ type SpecDeriveOptions struct {
 	// naming ids no source row gives keeps its value and gets the missing
 	// rows proposed. With it set the value follows the rows, as after
 	// Backfill has levelled the rows from the document that holds them.
+	//
+	// With it set no row is proposed, the value is left as it is and the
+	// ids are listed in SpecDeriveResult.Unresolved (derivedValueUnbacked) —
+	// except an id a row of Baseline gave: the caller removed that row, and
+	// the value follows the rows.
 	NoUnbackedRowProposals bool
+	// Baseline (with NoUnbackedRowProposals) is the document before the
+	// caller changed its rows; nil: none.
+	Baseline *SpecDocument
+	// Scope (non-nil) are the paths at or below which places are written,
+	// the derived numbers included; a derivation outside stays as it is.
+	// nil: everywhere.
+	Scope []string
 }
 
 // DeriveFields recomputes the derived places of doc (`tom_specs_model_rules.md`
@@ -141,6 +153,10 @@ func DeriveFields(model *SpecModel, doc *SpecDocument, options SpecDeriveOptions
 		unresolved:      []SpecValidationError{},
 		unresolvedKeys:  map[string]bool{},
 		proposeUnbacked: !options.NoUnbackedRowProposals,
+		scope:           options.Scope,
+	}
+	if options.Baseline != nil && options.NoUnbackedRowProposals {
+		d.baselineValues = NewSpecLinkValidator(model, options.Baseline, options.Marked).Run().DerivedValues
 	}
 	var clock func() string
 	if options.At != "" {
@@ -178,11 +194,29 @@ type specDeriver struct {
 	unresolvedKeys map[string]bool
 	// proposeUnbacked: see SpecDeriveOptions.NoUnbackedRowProposals.
 	proposeUnbacked bool
+	// baselineValues are the derived values of SpecDeriveOptions.Baseline,
+	// by `<path>#<field>`.
+	baselineValues map[string]string
+	// scope: see SpecDeriveOptions.Scope; nil: everywhere.
+	scope []string
+}
+
+func (d *specDeriver) inScope(path string) bool {
+	if d.scope == nil {
+		return true
+	}
+	for _, s := range d.scope {
+		if path == s || strings.HasPrefix(path, s+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 func (d *specDeriver) check() *SpecLinkValidator {
 	v := NewSpecLinkValidator(d.model, d.doc, d.marked)
 	v.ProposeUnbackedRows = d.proposeUnbacked
+	v.BaselineValues = d.baselineValues
 	return v.Run()
 }
 
@@ -197,7 +231,7 @@ func (d *specDeriver) run() {
 		}
 	}
 	for _, f := range step1 {
-		if f.Kind == SpecLinkFixRemoveRow {
+		if f.Kind == SpecLinkFixRemoveRow && d.inScope(f.Path) {
 			d.removeRow(1, f.Path, f.Empty)
 		}
 	}
@@ -244,13 +278,17 @@ func (d *specDeriver) run() {
 		}
 	}
 	for _, e := range v.Errors {
-		if e.Code == SpecValidationCodeDerivedLookupMiss {
+		if e.Code == SpecValidationCodeDerivedLookupMiss ||
+			(!d.proposeUnbacked && e.Code == SpecValidationCodeDerivedValueUnbacked && d.inScope(e.Path)) {
 			d.addUnresolved(e)
 		}
 	}
 
 	// Step 3: counts, products, ranks.
 	for _, n := range SpecDerivedNumbers(d.model, d.doc, d.marked) {
+		if !d.inScope(n.Path) {
+			continue
+		}
 		d.write(3, n.Path, n.Field, n.Value)
 	}
 }
@@ -459,6 +497,9 @@ func (d *specDeriver) removeRow(step int, row string, empty bool) {
 }
 
 func (d *specDeriver) apply(f SpecLinkFix, v *SpecLinkValidator) {
+	if !d.inScope(f.Path) {
+		return
+	}
 	switch f.Kind {
 	case SpecLinkFixSet:
 		d.write(f.Step, f.Path, f.Field, f.Value)
@@ -540,8 +581,9 @@ func (d *specDeriver) applyList(f SpecLinkFix, v *SpecLinkValidator) {
 	}
 }
 
-// applyCopy writes the copy at copyPath from its holder: every value and
-// element the holder has, in the copy, and nothing else.
+// applyCopy fills the copy at copyPath from its holder: every value and
+// element the holder has and the copy lacks. A value the copy holds already,
+// and an element only the copy holds, stay as they are.
 func (d *specDeriver) applyCopy(copyPath, holder string, v *SpecLinkValidator) {
 	theirs := v.Subtree(holder)
 	mine := v.Subtree(copyPath)
@@ -604,39 +646,15 @@ func (d *specDeriver) applyCopy(copyPath, holder string, v *SpecLinkValidator) {
 		return out
 	}
 
-	// Elements the holder lacks go first, and nothing beneath them is
-	// written.
-	var gone []string
-	for _, k := range sortedKeys(mine) {
-		if _, ok := theirs[k]; !strings.HasPrefix(k, "i:") || ok {
-			continue
-		}
-		rel := k[2:]
-		beneath := false
-		for _, g := range gone {
-			if strings.HasPrefix(rel, g+"/") {
-				beneath = true
-				break
-			}
-		}
-		if beneath {
-			continue
-		}
-		gone = append(gone, rel)
-		d.removeRow(2, mine[k].Path, false)
-	}
-	beneathGone := func(rel string) bool {
-		for _, g := range gone {
-			if rel == g || strings.HasPrefix(rel, g+"/") {
-				return true
-			}
-		}
-		return false
-	}
-
+	// The copy is filled, never overwritten: a place it holds a value at, or
+	// an element only it holds, may be the newer side (the Blueprint ahead of
+	// its holder); the validator reports it (`sameAsMismatch`).
 	for _, k := range sortedKeys(theirs) {
 		if strings.HasPrefix(k, "i:") {
 			pathIn(k[2:], true)
+			continue
+		}
+		if _, held := mine[k]; held {
 			continue
 		}
 		rel, field, ok := split(k)
@@ -648,17 +666,5 @@ func (d *specDeriver) applyCopy(copyPath, holder string, v *SpecLinkValidator) {
 			continue
 		}
 		d.write(2, path, field, theirs[k].Value)
-	}
-	for _, k := range sortedKeys(mine) {
-		if _, ok := theirs[k]; ok || strings.HasPrefix(k, "i:") {
-			continue
-		}
-		rel, field, ok := split(k)
-		if !ok || beneathGone(rel) {
-			continue
-		}
-		if path, ok := pathIn(rel, false); ok {
-			d.write(2, path, field, "")
-		}
 	}
 }

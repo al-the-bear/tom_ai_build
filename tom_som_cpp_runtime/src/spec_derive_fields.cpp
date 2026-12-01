@@ -54,7 +54,13 @@ namespace {
 class Deriver {
  public:
   Deriver(const SpecModel& model, const SpecDeriveOptions& options)
-      : model_(model), refl_(model), options_(options) {}
+      : model_(model), refl_(model), options_(options) {
+    if (options.baseline != nullptr && !options.proposeUnbackedRows) {
+      SpecLinkValidator b(model, *options.baseline, options.marked);
+      b.run();
+      baselineValues_ = std::move(b.derivedValues);
+    }
+  }
 
   std::vector<SpecDeriveChange> changes;
   std::vector<SpecValidationError> unresolved;
@@ -66,10 +72,12 @@ class Deriver {
     std::vector<SpecValidationError> last;
     {
       SpecLinkValidator v(model_, doc, marked, options_.proposeUnbackedRows);
+      if (baselineValues_) v.baselineValues = &*baselineValues_;
       v.run();
       const std::vector<SpecLinkFix> fixes = v.fixes;
       for (const SpecLinkFix& f : fixes) {
         if (f.step == 1 && f.kind == kSpecLinkFixRemoveRow) {
+          if (!inScope(f.path)) continue;
           removeRow(doc, 1, f.path, f.empty);
         }
       }
@@ -85,6 +93,7 @@ class Deriver {
     for (int round = 0; round < 4; round++) {
       const std::size_t before = changes.size();
       SpecLinkValidator v(model_, doc, marked, options_.proposeUnbackedRows);
+      if (baselineValues_) v.baselineValues = &*baselineValues_;
       v.run();
       const std::vector<SpecLinkFix> fixes = v.fixes;
       for (const SpecLinkFix& f : fixes) {
@@ -99,6 +108,7 @@ class Deriver {
       const std::size_t before = changes.size();
       {
         SpecLinkValidator v(model_, doc, marked, options_.proposeUnbackedRows);
+        if (baselineValues_) v.baselineValues = &*baselineValues_;
         v.run();
         const std::vector<SpecLinkFix> fixes = v.fixes;
         for (const SpecLinkFix& f : fixes) {
@@ -107,6 +117,7 @@ class Deriver {
       }
       {
         SpecLinkValidator v(model_, doc, marked, options_.proposeUnbackedRows);
+        if (baselineValues_) v.baselineValues = &*baselineValues_;
         v.run();
         last = v.errors;
         const std::vector<SpecLinkFix> fixes = v.fixes;
@@ -117,11 +128,16 @@ class Deriver {
       if (changes.size() == before) break;
     }
     for (const SpecValidationError& e : last) {
-      if (e.code == kSpecValidationCodeDerivedLookupMiss) addUnresolved(e);
+      if (e.code == kSpecValidationCodeDerivedLookupMiss ||
+          (!options_.proposeUnbackedRows &&
+           e.code == kSpecValidationCodeDerivedValueUnbacked && inScope(e.path))) {
+        addUnresolved(e);
+      }
     }
 
     // Step 3: counts, products, ranks.
     for (const SpecDerivedNumber& n : specDerivedNumbers(model_, doc, marked)) {
+      if (!inScope(n.path)) continue;
       write(doc, 3, n.path, n.field, n.value);
     }
   }
@@ -287,7 +303,18 @@ class Deriver {
     }
   }
 
+  /* Whether `path` is at or below one of the scope's paths (no scope: every
+   * path). */
+  bool inScope(const std::string& path) const {
+    if (!options_.scope) return true;
+    for (const std::string& s : *options_.scope) {
+      if (path == s || startsWith(path, s + "/")) return true;
+    }
+    return false;
+  }
+
   void apply(SpecDocument& doc, const SpecLinkFix& f, SpecLinkValidator& v) {
+    if (!inScope(f.path)) return;
     if (f.kind == kSpecLinkFixSet) {
       write(doc, f.step, f.path, f.field, f.value);
     } else if (f.kind == kSpecLinkFixAppend) {
@@ -445,46 +472,26 @@ class Deriver {
     }
   }
 
-  /* Writes the copy at `copyPath` from its holder: every value and element the
-   * holder has, in the copy, and nothing else. */
+  /* Fills the copy at `copyPath` from its holder: every value and element
+   * the holder has and the copy lacks. A value the copy holds already, and an
+   * element only the copy holds, stay as they are. */
   void applyCopy(SpecDocument& doc, const std::string& copyPath,
                  const std::string& holder, SpecLinkValidator& v) {
     const std::map<std::string, SpecSubtreeValue> theirs = v.subtree(holder);
     const std::map<std::string, SpecSubtreeValue> mine = v.subtree(copyPath);
-    auto beneathAny = [](const std::vector<std::string>& gone, const std::string& rel,
-                         bool inclusive) {
-      for (const std::string& g : gone) {
-        if ((inclusive && rel == g) || startsWith(rel, g + "/")) return true;
-      }
-      return false;
-    };
-    // Elements the holder lacks go first, and nothing beneath them is written.
-    std::vector<std::string> gone;
-    for (const auto& kv : mine) {
-      if (!startsWith(kv.first, "i:") || theirs.count(kv.first) != 0) continue;
-      const std::string rel = kv.first.substr(2);
-      if (beneathAny(gone, rel, false)) continue;
-      gone.push_back(rel);
-      removeRow(doc, 2, kv.second.path, false);
-    }
+    // The copy is filled, never overwritten: a place it holds a value at, or
+    // an element only it holds, may be the newer side (the Blueprint ahead of
+    // its holder); the validator reports it (`sameAsMismatch`).
     for (const auto& kv : theirs) {
       if (startsWith(kv.first, "i:")) {
         pathIn(v, doc, copyPath, kv.first.substr(2), true);
         continue;
       }
+      if (mine.count(kv.first) != 0) continue;
       std::string rel, field;
       if (!splitKey(kv.first, rel, field)) continue;
       if (const std::optional<std::string> path = pathIn(v, doc, copyPath, rel, true)) {
         write(doc, 2, *path, field, kv.second.value);
-      }
-    }
-    for (const auto& kv : mine) {
-      if (theirs.count(kv.first) != 0 || startsWith(kv.first, "i:")) continue;
-      std::string rel, field;
-      if (!splitKey(kv.first, rel, field)) continue;
-      if (beneathAny(gone, rel, true)) continue;
-      if (const std::optional<std::string> path = pathIn(v, doc, copyPath, rel, false)) {
-        write(doc, 2, *path, field, "");
       }
     }
   }
@@ -492,6 +499,8 @@ class Deriver {
   const SpecModel& model_;
   SpecReflection refl_;
   SpecDeriveOptions options_;
+  /* The derived values of the options' baseline, by `<path>#<field>`. */
+  std::optional<std::map<std::string, std::string>> baselineValues_;
   std::unordered_set<std::string> unresolvedKeys_;
 };
 

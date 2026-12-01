@@ -138,13 +138,21 @@ class _LinkValidator {
     this.doc, {
     this.readProposed = false,
     this.proposeUnbackedRows = true,
+    this.baselineValues,
   }) : refl = SpecReflection(model);
 
-  /// Whether a stored reference list naming ids no row gives keeps its value
-  /// and gets the missing rows proposed (`derivedValueUnbacked`). Off where
-  /// the rows were just levelled from the document that holds them (the
-  /// Blueprint after `backfill`): the value then follows the rows.
+  /// Whether a stored reference list naming ids no row gives gets the
+  /// missing rows proposed (`derivedValueUnbacked`). Either way the value
+  /// keeps the ids; off, only an id a row of the baseline gave
+  /// ([baselineValues]) follows the rows.
   final bool proposeUnbackedRows;
+
+  /// The derived values of the document before the caller changed its rows
+  /// (`path#field` → value), or null.
+  final Map<String, String>? baselineValues;
+
+  /// Every derived value this check computed (`path#field` → value).
+  final Map<String, String> derivedValues = {};
 
   final SpecModel model;
   final SpecDocument doc;
@@ -442,6 +450,7 @@ class _LinkValidator {
       final t = scalar[k];
       final want = expected[k];
       if (want == null) continue;
+      derivedValues['${t.path}#${t.field ?? ''}'] = want;
       final have = t.field == null
           ? _contentValue(t.path)
           : _formValue(t.path, t.field!);
@@ -488,7 +497,6 @@ class _LinkValidator {
     String have,
     String want,
   ) {
-    if (!proposeUnbackedRows) return false;
     if (d.kind != 'rows' || spec == null || !spec.multiple) return false;
     if (spec.refersTo.isEmpty) return false;
     // Ids the field's registry knows: prose or a dangling id is a plain
@@ -500,6 +508,39 @@ class _LinkValidator {
         if (known[id] == id && !given.contains(id)) id,
     ];
     if (unbacked.isEmpty) return false;
+    if (!proposeUnbackedRows) {
+      // An id a row of the baseline gave lost its row to the caller: it
+      // follows the rows. Any other is kept, reported, no row proposed.
+      final before = baselineValues?['$path#${field ?? ''}'];
+      final released = before == null ? const <String>{} : _ids(before).toSet();
+      final kept = [
+        for (final id in unbacked)
+          if (!released.contains(id)) id,
+      ];
+      if (kept.isEmpty) return false;
+      // The value as written, less the released ids, plus the ids a row
+      // gives that it lacks.
+      final drop = unbacked.toSet().difference(kept.toSet());
+      final haveIds = _ids(have);
+      final value = [
+        for (final id in haveIds)
+          if (!drop.contains(id)) id,
+        for (final id in _ids(want))
+          if (!haveIds.contains(id)) id,
+      ].join(', ');
+      if (!_sameValue(have, value, spec)) {
+        fixes.add(_Fix.set(2, path, field, value));
+      }
+      report(
+        SpecValidationCode.derivedValueUnbacked,
+        path,
+        '${field == null ? 'the content' : 'form field "$field"'} is derived '
+        '(rows of ${d.source}${d.where == null ? '' : ' where ${d.where}'}), '
+        'but names ${kept.join(', ')}, which no row gives: add a row for '
+        'each, or remove the id from the value',
+      );
+      return true;
+    }
     final where = d.where == null ? null : SpecPlaceFilter.tryParse(d.where!);
     report(
       SpecValidationCode.derivedValueUnbacked,
@@ -1348,7 +1389,9 @@ class _LinkValidator {
         SpecValidationCode.sameAsMismatch,
         a?.path ?? copy,
         'the copy of $holder differs in $what: the copy holds '
-        '"${a?.value ?? ''}", the holder "${b?.value ?? ''}"',
+        '"${a?.value ?? ''}", the holder "${b?.value ?? ''}"'
+        '${a == null ? '' : '; deriveFields does not overwrite the copy, '
+                  'which may be ahead of its holder: carry the newer one over'}',
       );
     }
     return differs;

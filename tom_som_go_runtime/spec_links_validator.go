@@ -335,11 +335,17 @@ type SpecLinkValidator struct {
 	// of the reviewed state; no value is then listed as pending.
 	ReadProposed bool
 	// ProposeUnbackedRows is whether a stored reference list naming ids no
-	// row gives keeps its value and gets the missing rows proposed
-	// (`derivedValueUnbacked`); NewSpecLinkValidator sets it. Off where the
-	// rows were just levelled from the document that holds them (the
-	// Blueprint after Backfill): the value then follows the rows.
+	// row gives gets the missing rows proposed (`derivedValueUnbacked`);
+	// NewSpecLinkValidator sets it. Either way the value keeps the ids; off,
+	// only an id a row of the baseline gave (BaselineValues) follows the
+	// rows.
 	ProposeUnbackedRows bool
+	// BaselineValues are the derived values of the document before the
+	// caller changed its rows (`path#field` → value), or nil.
+	BaselineValues map[string]string
+	// DerivedValues are every derived value this check computed
+	// (`path#field` → value).
+	DerivedValues map[string]string
 
 	Model *SpecModel
 	Doc   *SpecDocument
@@ -369,6 +375,7 @@ func NewSpecLinkValidator(model *SpecModel, doc *SpecDocument, readProposed bool
 		ItemIDs:             map[string]string{},
 		ReadProposed:        readProposed,
 		ProposeUnbackedRows: true,
+		DerivedValues:       map[string]string{},
 		Model:               model,
 		Doc:                 doc,
 		Refl:                NewSpecReflection(model),
@@ -714,6 +721,7 @@ func (v *SpecLinkValidator) checkDerivations(instances []linkInstance) {
 		if !want.ok {
 			continue
 		}
+		v.DerivedValues[t.path+"#"+t.field] = want.value
 		var have string
 		if t.field == "" {
 			have = v.ContentValue(t.path)
@@ -748,9 +756,6 @@ func (v *SpecLinkValidator) checkDerivations(instances []linkInstance) {
 // knows — the derivation's `where` value as its type, the id in the `take`
 // place that refers to the registry. It answers whether it was.
 func (v *SpecLinkValidator) checkUnbacked(d *SpecDerivation, anchor, root string, spec *FormFieldSpec, path, field, have, want string) bool {
-	if !v.ProposeUnbackedRows {
-		return false
-	}
 	if d.Kind != "rows" || spec == nil || !spec.Multiple {
 		return false
 	}
@@ -772,6 +777,70 @@ func (v *SpecLinkValidator) checkUnbacked(d *SpecDerivation, anchor, root string
 	}
 	if len(unbacked) == 0 {
 		return false
+	}
+	if !v.ProposeUnbackedRows {
+		// An id a row of the baseline gave lost its row to the caller: it
+		// follows the rows. Any other is kept, reported, no row proposed.
+		released := map[string]bool{}
+		if before, ok := v.BaselineValues[path+"#"+field]; ok {
+			for _, id := range SpecLinkIDs(before) {
+				released[id] = true
+			}
+		}
+		kept := []string{}
+		for _, id := range unbacked {
+			if !released[id] {
+				kept = append(kept, id)
+			}
+		}
+		if len(kept) == 0 {
+			return false
+		}
+		// The value as written, less the released ids, plus the ids a row
+		// gives that it lacks.
+		keptSet := map[string]bool{}
+		for _, id := range kept {
+			keptSet[id] = true
+		}
+		drop := map[string]bool{}
+		for _, id := range unbacked {
+			if !keptSet[id] {
+				drop[id] = true
+			}
+		}
+		haveIDs := SpecLinkIDs(have)
+		haveSet := map[string]bool{}
+		for _, id := range haveIDs {
+			haveSet[id] = true
+		}
+		ids := []string{}
+		for _, id := range haveIDs {
+			if !drop[id] {
+				ids = append(ids, id)
+			}
+		}
+		for _, id := range SpecLinkIDs(want) {
+			if !haveSet[id] {
+				ids = append(ids, id)
+			}
+		}
+		value := strings.Join(ids, ", ")
+		if !linkSameValue(have, value, spec) {
+			v.Fixes = append(v.Fixes, SpecLinkFixOfSet(2, path, field, value))
+		}
+		what := "the content"
+		if field != "" {
+			what = "form field \"" + field + "\""
+		}
+		whereText := ""
+		if d.Where != "" {
+			whereText = " where " + d.Where
+		}
+		v.Report(SpecValidationCodeDerivedValueUnbacked, path,
+			what+" is derived (rows of "+d.Source+whereText+"), but names "+
+				strings.Join(kept, ", ")+", which no row gives: add a row for "+
+				"each, or remove the id from the value")
+		return true
 	}
 	var where *SpecPlaceFilter
 	whereText := ""
@@ -2051,9 +2120,14 @@ func (v *SpecLinkValidator) compareSubtrees(copyPath, holder string) bool {
 		if hasA {
 			at = a.Path
 		}
+		ahead := ""
+		if hasA {
+			ahead = "; deriveFields does not overwrite the copy, which may be " +
+				"ahead of its holder: carry the newer one over"
+		}
 		v.Report(SpecValidationCodeSameAsMismatch, at,
 			"the copy of "+holder+" differs in "+what+": the copy holds \""+a.Value+
-				"\", the holder \""+b.Value+"\"")
+				"\", the holder \""+b.Value+"\""+ahead)
 	}
 	return differs
 }

@@ -110,6 +110,10 @@ public final class SpecBackfill {
         });
 
     String path = options.path == null || options.path.isEmpty() ? null : options.path;
+    // The Blueprint before the run: an id a derived list loses because the run
+    // removed its row follows the rows; any other stays and is reported.
+    SpecDocument baseline = new SpecDocument();
+    baseline.loadJson(target.toJson());
     Writer w = new Writer(set, target, bpName);
     List<SpecBackfillLeft> left = new ArrayList<>();
     List<SpecSetFound> apply = new ArrayList<>();
@@ -132,14 +136,17 @@ public final class SpecBackfill {
     }
     w.apply(apply);
     if (!w.changes.isEmpty()) {
-      String author = options.author == null || options.author.isEmpty() ? "backfill" : options.author;
+      String author = options.author == null || options.author.isEmpty() ? null : options.author;
       String date =
           options.date == null || options.date.isEmpty() ? LocalDate.now().toString() : options.date;
       w.revisionEntry(author, date);
-      // The rows were just levelled from the document that holds them: a
-      // derived reference list follows them, no row is proposed for it.
+      // The rows were just levelled from the document that holds them: no row
+      // is proposed for a derived reference list, and only the ids whose rows
+      // the run removed leave it. The derivation stays inside the pairs / path.
       SpecDeriveOptions plain = SpecDeriveOptions.plain();
       plain.proposeUnbackedRows = false;
+      plain.baseline = baseline;
+      plain.scope = scope(set, scope, path);
       SpecDeriveResult derived = SpecDeriveFields.deriveFields(set.model, target, plain);
       // deriveFields ends with the lists numbered positionally: the changes made
       // before it name the paths the document holds now.
@@ -150,6 +157,33 @@ public final class SpecBackfill {
       }
     }
     return new SpecBackfillResult(target, w.changes, left);
+  }
+
+  /**
+   * The Blueprint paths a run over {@code pairs} and {@code path} may write: the
+   * selected pairs' Blueprint anchors, cut to {@code path}; {@code null}:
+   * everywhere.
+   */
+  private static List<String> scope(SpecDocumentSet set, Set<String> pairs, String path) {
+    if (pairs == null) {
+      return path == null ? null : List.of(path);
+    }
+    List<String> out = new ArrayList<>();
+    for (SpecSyncPair p : set.pairs()) {
+      if (!pairs.contains(p.sectionId)) {
+        continue;
+      }
+      if (path == null || underPath(p.blueprintAnchor, path)) {
+        out.add(p.blueprintAnchor);
+      } else if (underPath(path, p.blueprintAnchor)) {
+        out.add(path);
+      }
+    }
+    return out;
+  }
+
+  private static boolean underPath(String p, String of) {
+    return p.equals(of) || p.startsWith(of + "/");
   }
 
   /**
@@ -537,7 +571,13 @@ public final class SpecBackfill {
       }
     }
 
-    /** Adds one entry to the Blueprint's revision history naming the pairs. */
+    /**
+     * One entry in the Blueprint's revision history naming the pairs: the
+     * history entry of the run, its summary naming the backfill. Its author is
+     * {@code author} when the caller names one ({@code null}: none), else the
+     * newest entry's: the document's author stays the document's (the header's
+     * is derived from the history).
+     */
     void revisionEntry(String author, String date) {
       SpecReflection refl = set.refl;
       String lst = null;
@@ -562,6 +602,11 @@ public final class SpecBackfill {
       String last =
           items.isEmpty() ? "" : SpecSetCheck.or(doc.formField(items.get(items.size() - 1) + "/content", "version"));
       String version = bump(last);
+      String lastAuthor =
+          items.isEmpty()
+              ? ""
+              : SpecSetCheck.or(doc.formField(items.get(items.size() - 1) + "/content", "author"))
+                  .strip();
       String item = doc.addListItem(lst);
       List<String> names = new ArrayList<>();
       for (SpecSyncPair p : set.pairs()) {
@@ -579,7 +624,7 @@ public final class SpecBackfill {
           "Backfilled from " + String.join(", ", others) + ": " + String.join(", ", names);
       doc.setFormField(item + "/content", "version", version);
       doc.setFormField(item + "/content", "date", date);
-      doc.setFormField(item + "/content", "author", author);
+      doc.setFormField(item + "/content", "author", author != null ? author : lastAuthor);
       doc.setFormField(item + "/content", "summary", summary);
       changes.add(new SpecBackfillChange("", SpecBackfillChange.REVISION, item, null, "", version));
     }

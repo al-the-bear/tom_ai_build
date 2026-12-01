@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Backfill and deriveFields keep to their scope and lose nothing**
+  (uamsau7, as in the Dart runtime): `scope` and `baseline` on deriveFields;
+  with unbacked rows not proposed an unbacked id stays in the value and is
+  reported (`derivedValueUnbacked`) unless a row of the baseline gave it; a
+  `@SameAs` copy is filled, never overwritten (`sameAsMismatch` reports the
+  difference); a product is written with the precision of its factors
+  (0.7 × 3 = 2.1); backfill scopes its derivation to its pairs and path and
+  keeps the newest revision entry's author when none is named.
+
 - **A Blueprint link row is matched to its converse by type first**
   (uamsau6, as in the Dart runtime): a leftover Blueprint row whose converse
   end in the Phase 3 document holds a row of its own type is that converse

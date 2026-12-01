@@ -797,6 +797,7 @@ void SpecLinkValidator::checkDerivations(const std::vector<Instance>& instances)
     const Scalar& t = scalar[k];
     if (!expected[k]) continue;
     const std::string& want = *expected[k];
+    derivedValues[t.path + "#" + t.field] = want;
     const std::string have =
         t.field.empty() ? contentValue(t.path) : formValue(t.path, t.field);
     if (checkUnbacked(t.d, t.anchor, t.root, t.spec, t.path, t.field, have, want)) {
@@ -828,7 +829,6 @@ bool SpecLinkValidator::checkUnbacked(const SpecDerivation& d,
                                       const std::string& field,
                                       const std::string& have,
                                       const std::string& want) {
-  if (!proposeUnbackedRows) return false;
   if (d.kind != "rows" || spec == nullptr || !spec->multiple) return false;
   if (spec->refersTo.empty()) return false;
   // Ids the field's registry knows: prose or a dangling id is a plain
@@ -844,6 +844,51 @@ bool SpecLinkValidator::checkUnbacked(const SpecDerivation& d,
     }
   }
   if (unbacked.empty()) return false;
+  if (!proposeUnbackedRows) {
+    // An id a row of the baseline gave lost its row to the caller: it
+    // follows the rows. Any other is kept, reported, no row proposed.
+    std::set<std::string> released;
+    if (baselineValues != nullptr) {
+      auto before = baselineValues->find(path + "#" + field);
+      if (before != baselineValues->end()) {
+        for (const std::string& id : specLinkIds(before->second)) released.insert(id);
+      }
+    }
+    std::vector<std::string> kept;
+    for (const std::string& id : unbacked) {
+      if (released.count(id) == 0) kept.push_back(id);
+    }
+    if (kept.empty()) return false;
+    // The value as written, less the released ids, plus the ids a row gives
+    // that it lacks.
+    std::set<std::string> drop;
+    for (const std::string& id : unbacked) {
+      if (std::find(kept.begin(), kept.end(), id) == kept.end()) drop.insert(id);
+    }
+    const std::vector<std::string> haveIds = specLinkIds(have);
+    std::vector<std::string> valueIds;
+    for (const std::string& id : haveIds) {
+      if (drop.count(id) == 0) valueIds.push_back(id);
+    }
+    for (const std::string& id : wantIds) {
+      if (std::find(haveIds.begin(), haveIds.end(), id) == haveIds.end()) {
+        valueIds.push_back(id);
+      }
+    }
+    const std::string value = join(valueIds, ", ");
+    if (!linkSameValue(have, value, spec)) {
+      fixes.push_back(SpecLinkFix::set(2, path, field, value));
+    }
+    report(kSpecValidationCodeDerivedValueUnbacked, path,
+           (field.empty() ? std::string("the content")
+                          : "form field \"" + field + "\"") +
+               " is derived (rows of " + d.source +
+               (d.where ? " where " + *d.where : std::string()) + "), but names " +
+               join(kept, ", ") +
+               ", which no row gives: add a row for each, or remove the id from "
+               "the value");
+    return true;
+  }
   const std::optional<SpecPlaceFilter> where =
       d.where ? SpecPlaceFilter::tryParse(*d.where) : std::nullopt;
   report(kSpecValidationCodeDerivedValueUnbacked, path,
@@ -1734,7 +1779,12 @@ bool SpecLinkValidator::compareSubtrees(const std::string& copy,
     findings.emplace_back(a != nullptr ? a->path : copy,
                           "the copy of " + holder + " differs in " + what +
                               ": the copy holds \"" + (a != nullptr ? a->value : "") +
-                              "\", the holder \"" + (b != nullptr ? b->value : "") + "\"");
+                              "\", the holder \"" + (b != nullptr ? b->value : "") + "\"" +
+                              (a == nullptr
+                                   ? std::string()
+                                   : std::string("; deriveFields does not overwrite the "
+                                                 "copy, which may be ahead of its "
+                                                 "holder: carry the newer one over")));
   }
   for (const auto& [atPath, message] : findings) {
     report(kSpecValidationCodeSameAsMismatch, atPath, message);

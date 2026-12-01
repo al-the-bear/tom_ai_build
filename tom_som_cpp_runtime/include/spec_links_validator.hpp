@@ -172,11 +172,16 @@ class SpecLinkValidator {
   std::unordered_map<std::string, std::string> itemIds;
   /* See the constructor. */
   bool readProposed = false;
-  /* Whether a stored reference list naming ids no row gives keeps its value
-   * and gets the missing rows proposed (`derivedValueUnbacked`). Off where
-   * the rows were just levelled from the document that holds them (the
-   * Blueprint after backfill): the value then follows the rows. */
+  /* Whether a stored reference list naming ids no row gives gets the
+   * missing rows proposed (`derivedValueUnbacked`). Either way the value
+   * keeps the ids; off, only an id a row of the baseline gave
+   * (`baselineValues`) follows the rows. */
   bool proposeUnbackedRows = true;
+  /* The derived values of the document before the caller changed its rows
+   * (`path#field` -> value), or null. Borrowed; set before run(). */
+  const std::map<std::string, std::string>* baselineValues = nullptr;
+  /* Every derived value this check computed (`path#field` -> value). */
+  std::map<std::string, std::string> derivedValues;
 
   const SpecModel& model() const { return *model_; }
   const SpecDocument& doc() const { return *doc_; }

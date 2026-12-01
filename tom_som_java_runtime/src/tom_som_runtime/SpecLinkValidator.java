@@ -75,6 +75,13 @@ public final class SpecLinkValidator {
    * after {@code backfill}): the value then follows the rows.
    */
   public final boolean proposeUnbackedRows;
+  /**
+   * The derived values of the document before the caller changed its rows
+   * ({@code path#field} → value), or {@code null}.
+   */
+  public final Map<String, String> baselineValues;
+  /** Every derived value this check computed ({@code path#field} → value). */
+  public final Map<String, String> derivedValues = new HashMap<>();
 
   public final SpecModel model;
   public final SpecDocument doc;
@@ -101,6 +108,20 @@ public final class SpecLinkValidator {
   /** The link checker of {@code doc}; see {@link #proposeUnbackedRows}. */
   public SpecLinkValidator(
       SpecModel model, SpecDocument doc, boolean readProposed, boolean proposeUnbackedRows) {
+    this(model, doc, readProposed, proposeUnbackedRows, null);
+  }
+
+  /**
+   * The link checker of {@code doc}; see {@link #proposeUnbackedRows} and
+   * {@link #baselineValues}.
+   */
+  public SpecLinkValidator(
+      SpecModel model,
+      SpecDocument doc,
+      boolean readProposed,
+      boolean proposeUnbackedRows,
+      Map<String, String> baselineValues) {
+    this.baselineValues = baselineValues;
     this.model = model;
     this.doc = doc;
     this.readProposed = readProposed;
@@ -609,6 +630,7 @@ public final class SpecLinkValidator {
       if (want == null) {
         continue;
       }
+      derivedValues.put(t.path + "#" + (t.field == null ? "" : t.field), want);
       String have = t.field == null ? contentValue(t.path) : formValue(t.path, t.field);
       if (checkUnbacked(t.d, t.anchor, t.root, t.spec, t.path, t.field, have, want)) {
         continue;
@@ -647,9 +669,6 @@ public final class SpecLinkValidator {
       String field,
       String have,
       String want) {
-    if (!proposeUnbackedRows) {
-      return false;
-    }
     if (!d.kind.equals("rows") || spec == null || !spec.multiple) {
       return false;
     }
@@ -668,6 +687,54 @@ public final class SpecLinkValidator {
     }
     if (unbacked.isEmpty()) {
       return false;
+    }
+    if (!proposeUnbackedRows) {
+      // An id a row of the baseline gave lost its row to the caller: it follows
+      // the rows. Any other is kept, reported, no row proposed.
+      String before =
+          baselineValues == null
+              ? null
+              : baselineValues.get(path + "#" + (field == null ? "" : field));
+      Set<String> released =
+          before == null ? Collections.emptySet() : new HashSet<>(linkIds(before));
+      List<String> kept = new ArrayList<>();
+      for (String id : unbacked) {
+        if (!released.contains(id)) {
+          kept.add(id);
+        }
+      }
+      if (kept.isEmpty()) {
+        return false;
+      }
+      // The value as written, less the released ids, plus the ids a row gives
+      // that it lacks.
+      Set<String> drop = new HashSet<>(unbacked);
+      drop.removeAll(kept);
+      List<String> haveIds = linkIds(have);
+      List<String> ids = new ArrayList<>();
+      for (String id : haveIds) {
+        if (!drop.contains(id)) {
+          ids.add(id);
+        }
+      }
+      for (String id : linkIds(want)) {
+        if (!haveIds.contains(id)) {
+          ids.add(id);
+        }
+      }
+      String value = String.join(", ", ids);
+      if (!sameValue(have, value, spec)) {
+        fixes.add(SpecLinkFix.ofSet(2, path, field, value));
+      }
+      String what = field == null ? "the content" : "form field \"" + field + "\"";
+      report(
+          SpecValidationCode.DERIVED_VALUE_UNBACKED,
+          path,
+          what + " is derived (rows of " + d.source
+              + (d.where == null ? "" : " where " + d.where) + "), but names "
+              + String.join(", ", kept)
+              + ", which no row gives: add a row for each, or remove the id from the value");
+      return true;
     }
     SpecPlaceFilter where = d.where == null ? null : SpecPlaceFilter.tryParse(d.where);
     String what = field == null ? "the content" : "form field \"" + field + "\"";
@@ -1927,7 +1994,11 @@ public final class SpecLinkValidator {
           SpecValidationCode.SAME_AS_MISMATCH,
           at,
           "the copy of " + holder + " differs in " + what + ": the copy holds \"" + av
-              + "\", the holder \"" + bv + "\"");
+              + "\", the holder \"" + bv + "\""
+              + (a == null
+                  ? ""
+                  : "; deriveFields does not overwrite the copy, which may be ahead of its"
+                      + " holder: carry the newer one over"));
     }
     return differs;
   }

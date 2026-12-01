@@ -204,6 +204,9 @@ SpecBackfillResult backfill(
       f.blueprint.path == path ||
       f.blueprint.path.startsWith('$path/');
 
+  // The Blueprint before the run: an id a derived list loses because the run
+  // removed its row follows the rows; any other stays and is reported.
+  final baseline = SpecDocument()..loadJson(target.toJson());
   final w = _Backfill(set, target, bpName);
   final left = <SpecBackfillLeft>[];
   final apply = <_Ordered>[];
@@ -227,14 +230,17 @@ SpecBackfillResult backfill(
   }
   w.apply(apply);
   if (w.changes.isNotEmpty) {
-    w.revisionEntry(author ?? 'backfill', date ?? _today());
-    // The rows were just levelled from the document that holds them: a
-    // derived reference list follows them, no row is proposed for it.
+    w.revisionEntry(author, date ?? _today());
+    // The rows were just levelled from the document that holds them: no row
+    // is proposed for a derived reference list, and only the ids whose rows
+    // the run removed leave it. The derivation stays inside [pairs] / [path].
     final derived = deriveFields(
       set.model,
       target,
       marked: false,
       proposeUnbackedRows: false,
+      baseline: baseline,
+      scope: _scope(set, pairs, path),
     );
     // deriveFields ends with the lists numbered positionally: the changes
     // made before it name the paths the document holds now.
@@ -253,6 +259,21 @@ SpecBackfillResult backfill(
     }
   }
   return SpecBackfillResult(blueprint: target, changes: w.changes, left: left);
+}
+
+/// The Blueprint paths a run over [pairs] and [path] may write: the selected
+/// pairs' Blueprint anchors, cut to [path]; null: everywhere.
+List<String>? _scope(SpecDocumentSet set, Set<String>? pairs, String? path) {
+  if (pairs == null) return path == null ? null : [path];
+  bool under(String p, String of) => p == of || p.startsWith('$of/');
+  return [
+    for (final p in set.pairs)
+      if (pairs.contains(p.sectionId))
+        if (path == null || under(p.blueprintAnchor, path))
+          p.blueprintAnchor
+        else if (under(path, p.blueprintAnchor))
+          path,
+  ];
 }
 
 String _today() {
@@ -580,8 +601,12 @@ class _Backfill {
     }
   }
 
-  /// One entry in the Blueprint's revision history naming the pairs.
-  void revisionEntry(String author, String date) {
+  /// One entry in the Blueprint's revision history naming the pairs: the
+  /// history entry of the run, its summary naming the backfill. Its
+  /// author is [author] when the caller names one, else the newest entry's:
+  /// the document's author stays the document's (the header's is derived
+  /// from the history).
+  void revisionEntry(String? author, String date) {
     final root = set.blueprintRoot!;
     String? list;
     for (final p in specSectionPositions(refl, root)) {
@@ -599,6 +624,9 @@ class _Backfill {
         ? ''
         : doc.formField('${items.last}/content', 'version') ?? '';
     final version = _bump(last);
+    final lastAuthor = items.isEmpty
+        ? ''
+        : (doc.formField('${items.last}/content', 'author') ?? '').trim();
     final item = doc.addListItem(list);
     final names = [
       for (final p in set.pairs)
@@ -611,7 +639,7 @@ class _Backfill {
     for (final (f, v) in [
       ('version', version),
       ('date', date),
-      ('author', author),
+      ('author', author ?? lastAuthor),
       ('summary', summary),
     ]) {
       doc.setFormField('$item/content', f, v);

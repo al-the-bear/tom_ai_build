@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field as _dc_field, replace
-from typing import Any, Optional
+from typing import Any, Iterable, Optional
 
 from .spec_document import SpecDocument
 from .spec_links_validator import SpecLinkFix, SpecLinkValidator
@@ -95,6 +95,8 @@ def derive_fields(
     at: Optional[str] = None,
     dry_run: bool = False,
     propose_unbacked_rows: bool = True,
+    baseline: Optional[SpecDocument] = None,
+    scope: Optional[Iterable[str]] = None,
 ) -> SpecDeriveResult:
     """Recomputes the derived places of *doc* (`tom_specs_model_rules.md`
     §9.7) in three steps, each reading the result of the one before:
@@ -119,14 +121,25 @@ def derive_fields(
     after the first writes nothing. *dry_run* works on a copy.
     *propose_unbacked_rows* (default true): a stored reference list naming ids
     no source row gives keeps its value and gets the missing rows proposed;
-    without it the value follows the rows, as after ``backfill`` has levelled
-    the rows from the document that holds them."""
+    without it no row is proposed, the value is left as it is and the ids are
+    listed in :attr:`SpecDeriveResult.unresolved` (``derivedValueUnbacked``) —
+    except an id a row of *baseline* gave: the caller removed that row, and
+    the value follows the rows (as after ``backfill`` has levelled them from
+    the document that holds them).
+
+    *scope* (paths): only places at or below one of them are written, the
+    derived numbers included; a derivation outside stays as it is."""
     target = doc
     if dry_run:
         target = SpecDocument()
         target.load_json(doc.to_json())
     d = _Deriver(model, target, marked, author, at)
     d.propose_unbacked_rows = propose_unbacked_rows
+    d.scope = None if scope is None else list(scope)
+    if baseline is not None and not propose_unbacked_rows:
+        d.baseline_values = (
+            SpecLinkValidator(model, baseline, read_proposed=marked).run().derived_values
+        )
     d.run()
     renamed = d.renumber()
     changes = d.changes
@@ -163,9 +176,19 @@ class _Deriver:
         self._unresolved_keys: set[str] = set()
         #: See :func:`derive_fields`' *propose_unbacked_rows*.
         self.propose_unbacked_rows = True
+        #: The derived values of :func:`derive_fields`' *baseline*, by
+        #: ``<path>#<field>``.
+        self.baseline_values: Optional[dict[str, str]] = None
+        #: See :func:`derive_fields`' *scope*; ``None``: everywhere.
+        self.scope: Optional[list[str]] = None
         fixed = at
         self.api = SpecReviewAnnotations(
             doc, clock=None if fixed is None else (lambda: fixed)
+        )
+
+    def _in_scope(self, path: str) -> bool:
+        return self.scope is None or any(
+            path == s or path.startswith(f"{s}/") for s in self.scope
         )
 
     def _check(self) -> SpecLinkValidator:
@@ -174,6 +197,7 @@ class _Deriver:
             self.doc,
             read_proposed=self.marked,
             propose_unbacked_rows=self.propose_unbacked_rows,
+            baseline_values=self.baseline_values,
         ).run()
 
     def run(self) -> None:
@@ -183,6 +207,8 @@ class _Deriver:
         step1 = [f for f in v.fixes if f.step == 1]
         for f in step1:
             if f.kind == "removeRow":
+                if not self._in_scope(f.path):
+                    continue
                 self._remove_row(1, f.path, f.empty)
         for f in step1:
             if f.kind != "removeRow":
@@ -214,11 +240,17 @@ class _Deriver:
             if len(self.changes) == before:
                 break
         for e in v.errors:
-            if e.code == SpecValidationCode.DERIVED_LOOKUP_MISS:
+            if e.code == SpecValidationCode.DERIVED_LOOKUP_MISS or (
+                not self.propose_unbacked_rows
+                and e.code == SpecValidationCode.DERIVED_VALUE_UNBACKED
+                and self._in_scope(e.path)
+            ):
                 self._add_unresolved(e)
 
         # Step 3: counts, products, ranks.
         for n in spec_derived_numbers(self.model, self.doc, read_proposed=self.marked):
+            if not self._in_scope(n.path):
+                continue
             self._write(3, n.path, n.field, n.value)
 
     def renumber(self) -> dict[str, str]:
@@ -377,6 +409,8 @@ class _Deriver:
             self.changes.insert(before, SpecDeriveChange(step=step, kind="rowRemoved", path=row))
 
     def _apply(self, f: SpecLinkFix, v: SpecLinkValidator) -> None:
+        if not self._in_scope(f.path):
+            return
         if f.kind == "set":
             self._write(f.step, f.path, f.field, f.value or "")
         elif f.kind == "append":
@@ -428,8 +462,9 @@ class _Deriver:
             self._add_row(2, f.path, values)
 
     def _apply_copy(self, copy: str, holder: str, v: SpecLinkValidator) -> None:
-        """Writes the copy at *copy* from its *holder*: every value and
-        element the holder has, in the copy, and nothing else."""
+        """Fills the copy at *copy* from its *holder*: every value and element
+        the holder has and the copy lacks. A value the copy holds already, and
+        an element only the copy holds, stay as they are."""
         theirs = v.subtree(holder)
         mine = v.subtree(copy)
         doc = self.doc
@@ -467,24 +502,14 @@ class _Deriver:
                 return body, K_SPEC_HEADLINE_FIELD
             return None
 
-        # Elements the holder lacks go first, and nothing beneath them is
-        # written.
-        gone: list[str] = []
-        for k in sorted(mine.keys()):
-            if not k.startswith("i:") or k in theirs:
-                continue
-            rel = k[2:]
-            if any(rel.startswith(f"{g}/") for g in gone):
-                continue
-            gone.append(rel)
-            self._remove_row(2, mine[k][0])
-
-        def beneath_gone(rel: str) -> bool:
-            return any(rel == g or rel.startswith(f"{g}/") for g in gone)
-
+        # The copy is filled, never overwritten: a place it holds a value at,
+        # or an element only it holds, may be the newer side (the Blueprint
+        # ahead of its holder); the validator reports it (`sameAsMismatch`).
         for k in sorted(theirs.keys()):
             if k.startswith("i:"):
                 path_in(k[2:], True)
+                continue
+            if k in mine:
                 continue
             s = split(k)
             if s is None:
@@ -493,15 +518,6 @@ class _Deriver:
             if path is None:
                 continue
             self._write(2, path, s[1], theirs[k][1])
-        for k in sorted(mine.keys()):
-            if k in theirs or k.startswith("i:"):
-                continue
-            s = split(k)
-            if s is None or beneath_gone(s[0]):
-                continue
-            path = path_in(s[0], False)
-            if path is not None:
-                self._write(2, path, s[1], "")
 
 
 __all__ = ["SpecDeriveChange", "SpecDeriveResult", "derive_fields"]

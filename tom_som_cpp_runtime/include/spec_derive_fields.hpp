@@ -102,6 +102,15 @@ struct SpecDeriveOptions {
    * follows the rows, as after `backfill` has levelled the rows from the
    * document that holds them. */
   bool proposeUnbackedRows = true;
+  /* The document before the caller changed its rows (read with
+   * `proposeUnbackedRows` false): an id a row of it gave follows the rows;
+   * any other unbacked id stays in the value and is listed in `unresolved`
+   * (`derivedValueUnbacked`). Null for none; borrowed. */
+  const SpecDocument* baseline = nullptr;
+  /* Only places at or below one of these paths are written, the derived
+   * numbers included; a derivation outside stays as it is. Unset:
+   * everywhere. */
+  std::optional<std::vector<std::string>> scope;
 };
 
 /* Recomputes the derived places of `doc` (`tom_specs_model_rules.md` §9.7) in

@@ -2096,10 +2096,12 @@ static char *derived_read(const SpecDocument *doc, const char *path,
   return out;
 }
 
-/* The products derived so far, `path#name` -> value. */
+/* The products derived so far, `path#name` -> value, with the fraction digits
+   each carries (the sum of its operands'). */
 typedef struct {
   SomStrList keys;
   double *values;
+  int *digits;
 } DerivedProducts;
 
 static char *product_key(const char *path, const char *name) {
@@ -2144,6 +2146,37 @@ static int derived_number_of(const SpecDocument *doc,
   }
   free(v);
   return ok;
+}
+
+/* The fraction digits of the operand `spec` at `path`: a product derived
+   before carries its own, an enum value 0, a number the digits after its
+   dot. */
+static int derived_fraction_digits(const SpecDocument *doc,
+                                   const DerivedProducts *products,
+                                   const char *path, const FormFieldSpec *spec,
+                                   int read_proposed) {
+  char *key = product_key(path, spec->name);
+  for (size_t i = 0; i < products->keys.len; i++) {
+    if (strcmp(products->keys.items[i], key) == 0) {
+      free(key);
+      return products->digits[i];
+    }
+  }
+  free(key);
+  if (spec->enum_values.len > 0) return 0;
+  char *v = derived_read(doc, path, spec->name, read_proposed);
+  int digits = 0;
+  if (v != NULL) {
+    const char *dot = strchr(v, '.');
+    if (dot != NULL) {
+      /* The characters after it, as a Dart string's length counts them. */
+      for (const unsigned char *u = (const unsigned char *)dot + 1; *u; u++) {
+        if ((*u & 0xC0) != 0x80) digits += *u >= 0xF0 ? 2 : 1;
+      }
+    }
+  }
+  free(v);
+  return digits;
 }
 
 /* Whether `s` is `^[+-]?[0-9]+$`. */
@@ -2248,6 +2281,7 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
   DerivedProducts products;
   som_strlist_init(&products.keys);
   products.values = NULL;
+  products.digits = NULL;
   for (size_t i = 0; i < forms_len; i++) {
     const char *slash = strrchr(forms[i].path, '/');
     char *owner = som_strdup_n(forms[i].path, (size_t)(slash - forms[i].path));
@@ -2255,6 +2289,7 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
       const FormFieldSpec *ff = &forms[i].field->form_fields[j];
       if (ff->product_of.len == 0) continue;
       double product = 1.0;
+      int digits = 0;
       int decidable = 1;
       for (size_t t = 0; t < ff->product_of.len && decidable; t++) {
         const char *operand = ff->product_of.items[t];
@@ -2280,14 +2315,27 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
           decidable = 0;
         } else {
           product *= n;
+          digits += derived_fraction_digits(doc, &products, opath, ospec,
+                                            read_proposed);
         }
         free(opath);
       }
       if (!decidable) continue;
+      /* A product of decimals is written exactly: rounded to the sum of its
+         operands' fraction digits (0.7 x 3 = 2.1, never 2.0999999999999996). */
+      if (digits > 15) digits = 15;
+      {
+        char fixed[512];
+        snprintf(fixed, sizeof(fixed), "%.*f", digits, product);
+        product = strtod(fixed, NULL);
+      }
       som_strlist_push(&products.keys, product_key(forms[i].path, ff->name));
       products.values = (double *)realloc(
           products.values, products.keys.len * sizeof(double));
       products.values[products.keys.len - 1] = product;
+      products.digits =
+          (int *)realloc(products.digits, products.keys.len * sizeof(int));
+      products.digits[products.keys.len - 1] = digits;
       /* Written as the field's type writes it (`3.0` in a double). */
       char *base = som_scalar_base(ff->type);
       char *text;
@@ -2391,5 +2439,6 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
   free(groups);
   som_strlist_free(&products.keys);
   free(products.values);
+  free(products.digits);
   form_instances_free(forms, forms_len);
 }

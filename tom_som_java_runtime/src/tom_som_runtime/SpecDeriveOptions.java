@@ -16,11 +16,27 @@ public final class SpecDeriveOptions {
   public boolean dryRun;
   /**
    * A stored reference list naming ids no source row gives keeps its value and
-   * gets the missing rows proposed (default {@code true}); {@code false}: the
-   * value follows the rows, as after {@code backfill} has levelled the rows
-   * from the document that holds them.
+   * gets the missing rows proposed (default {@code true}); {@code false}: no
+   * row is proposed, the value is left as it is and the ids are listed in
+   * {@link SpecDeriveResult#unresolved} ({@code derivedValueUnbacked}) — except
+   * an id a row of {@link #baseline} gave: the caller removed that row, and the
+   * value follows the rows.
    */
   public boolean proposeUnbackedRows = true;
+  /**
+   * With {@link #proposeUnbackedRows} {@code false}: the document before the
+   * caller changed its rows. An unbacked id a row of it gave follows the rows;
+   * any other is kept in the value and listed in
+   * {@link SpecDeriveResult#unresolved} ({@code derivedValueUnbacked}).
+   * {@code null}: none.
+   */
+  public SpecDocument baseline;
+  /**
+   * Only places at or below one of these paths are written, the derived
+   * numbers included; a derivation outside stays as it is. {@code null}:
+   * everywhere.
+   */
+  public java.util.List<String> scope;
 
   /** Options writing plain values ({@link #marked} {@code false}). */
   public static SpecDeriveOptions plain() {

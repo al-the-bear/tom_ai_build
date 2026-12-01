@@ -112,7 +112,10 @@ func TestBackfill(t *testing.T) {
 			rev = c.Path
 		}
 	}
-	eq(t, "backfill.default.author", d.Blueprint().FormFieldOr(rev+"/content", "author"), "backfill")
+	// The author defaults to the newest entry's before the run.
+	revs := d.Blueprint().ListItems(rev[:strings.LastIndex(rev, "-")])
+	eq(t, "backfill.default.author", d.Blueprint().FormFieldOr(rev+"/content", "author"),
+		strings.TrimSpace(d.Blueprint().FormFieldOr(revs[len(revs)-2]+"/content", "author")))
 	eq(t, "backfill.default.date", d.Blueprint().FormFieldOr(rev+"/content", "date"),
 		time.Now().Format("2006-01-02"))
 

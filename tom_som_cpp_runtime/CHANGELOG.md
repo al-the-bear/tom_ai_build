@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- **Backfill scope, unbacked ids kept, author kept, product precision,
+  `@SameAs` copies filled only** (uamsau7), as in the Dart runtime. A product
+  is rounded to the sum of its factors' fraction digits (a derived factor
+  counts its own, an enum 0; at most 15), so 0.7 x 3 is 2.1. `deriveFields`
+  gains `SpecDeriveOptions::baseline` and `::scope`: outside the scope paths
+  no fix and no derived number is written; without proposed rows an unbacked
+  id stays in the value, is reported (`derivedValueUnbacked`, listed in
+  `unresolved` inside the scope) and gets no row, unless the baseline's
+  derived value named it (its row was removed by the caller), and then it
+  follows the rows. A `@SameAs` copy is filled, never overwritten: no element
+  only it holds is removed, no value it holds is replaced or cleared;
+  `sameAsMismatch` says so when the copy holds the differing value. `backfill`
+  snapshots the Blueprint as the baseline, scopes the closing derivation to
+  the selected pairs' Blueprint anchors (cut to the path) or the path, and
+  names the newest revision entry's author when the caller names none. The
+  conformance runner reads the derive cases' `proposeUnbackedRows`, `baseline`
+  and `scope`.
+
 - **A Blueprint link row matched by type first** (uamsau6), as in the Dart
   runtime: a row with no partner of its type at its end whose converse in the
   Phase 3 document has its own type is that converse

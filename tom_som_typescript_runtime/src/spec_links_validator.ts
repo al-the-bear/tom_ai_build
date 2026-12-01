@@ -324,12 +324,21 @@ export class SpecLinkValidator {
   readonly readProposed: boolean;
 
   /**
-   * Whether a stored reference list naming ids no row gives keeps its value
-   * and gets the missing rows proposed (`derivedValueUnbacked`). Off where
-   * the rows were just levelled from the document that holds them (the
-   * Blueprint after `backfill`): the value then follows the rows.
+   * Whether a stored reference list naming ids no row gives gets the
+   * missing rows proposed (`derivedValueUnbacked`). Either way the value
+   * keeps the ids; off, only an id a row of the baseline gave
+   * ({@link baselineValues}) follows the rows.
    */
   readonly proposeUnbackedRows: boolean;
+
+  /**
+   * The derived values of the document before the caller changed its rows
+   * (`path#field` → value), or null.
+   */
+  readonly baselineValues: Map<string, string> | null;
+
+  /** Every derived value this check computed (`path#field` → value). */
+  readonly derivedValues = new Map<string, string>();
 
   /** What `deriveFields` would write for each finding, collected beside it. */
   readonly fixes: SpecLinkFix[] = [];
@@ -362,13 +371,18 @@ export class SpecLinkValidator {
   constructor(
     model: SpecModel,
     doc: SpecDocument,
-    options: { readProposed?: boolean; proposeUnbackedRows?: boolean } = {},
+    options: {
+      readProposed?: boolean;
+      proposeUnbackedRows?: boolean;
+      baselineValues?: Map<string, string> | null;
+    } = {},
   ) {
     this.model = model;
     this.doc = doc;
     this.refl = new SpecReflection(model);
     this.readProposed = options.readProposed === true;
     this.proposeUnbackedRows = options.proposeUnbackedRows !== false;
+    this.baselineValues = options.baselineValues ?? null;
   }
 
   report(code: SpecValidationCodeValue, path: string, message: string): void {
@@ -712,6 +726,7 @@ export class SpecLinkValidator {
       if (want === null) {
         continue;
       }
+      this.derivedValues.set(`${t.path}#${t.field !== null ? t.field : ''}`, want);
       const have = t.field === null ? this.contentValue(t.path) : this.formValue(t.path, t.field);
       if (this._checkUnbacked(t.d, t.anchor, t.root, t.spec, t.path, t.field, have, want)) {
         continue;
@@ -751,9 +766,6 @@ export class SpecLinkValidator {
     have: string,
     want: string,
   ): boolean {
-    if (!this.proposeUnbackedRows) {
-      return false;
-    }
     if (d.kind !== 'rows' || spec === null || !spec.multiple) {
       return false;
     }
@@ -769,6 +781,41 @@ export class SpecLinkValidator {
     );
     if (unbacked.length === 0) {
       return false;
+    }
+    if (!this.proposeUnbackedRows) {
+      // An id a row of the baseline gave lost its row to the caller: it
+      // follows the rows. Any other is kept, reported, no row proposed.
+      const before =
+        this.baselineValues === null
+          ? undefined
+          : this.baselineValues.get(`${path}#${field !== null ? field : ''}`);
+      const released =
+        before === undefined ? new Set<string>() : new Set(SpecLinkValidator.ids(before));
+      const kept = unbacked.filter((id) => !released.has(id));
+      if (kept.length === 0) {
+        return false;
+      }
+      // The value as written, less the released ids, plus the ids a row
+      // gives that it lacks.
+      const keptSet = new Set(kept);
+      const drop = new Set(unbacked.filter((id) => !keptSet.has(id)));
+      const haveIds = SpecLinkValidator.ids(have);
+      const value = [
+        ...haveIds.filter((id) => !drop.has(id)),
+        ...SpecLinkValidator.ids(want).filter((id) => !haveIds.includes(id)),
+      ].join(', ');
+      if (!SpecLinkValidator._sameValue(have, value, spec)) {
+        this.fixes.push(SpecLinkFix.set(2, path, field, value));
+      }
+      this.report(
+        SpecValidationCode.DERIVED_VALUE_UNBACKED,
+        path,
+        `${field === null ? 'the content' : `form field "${field}"`} is derived ` +
+          `(rows of ${d.source}${d.where === null ? '' : ` where ${d.where}`}), ` +
+          `but names ${kept.join(', ')}, which no row gives: add a row for ` +
+          'each, or remove the id from the value',
+      );
+      return true;
     }
     const where = d.where === null ? null : SpecPlaceFilter.tryParse(d.where);
     this.report(
@@ -1875,7 +1922,11 @@ export class SpecLinkValidator {
         SpecValidationCode.SAME_AS_MISMATCH,
         a !== undefined ? a.path : copy,
         `the copy of ${holder} differs in ${what}: the copy holds ` +
-          `"${av !== null ? av : ''}", the holder "${bv !== null ? bv : ''}"`,
+          `"${av !== null ? av : ''}", the holder "${bv !== null ? bv : ''}"` +
+          (a === undefined
+            ? ''
+            : '; deriveFields does not overwrite the copy, which may be ahead ' +
+              'of its holder: carry the newer one over'),
       );
     }
     return differs;

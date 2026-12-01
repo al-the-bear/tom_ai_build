@@ -460,6 +460,12 @@ pub struct SpecLinkValidator<'a> {
     /// them (the Blueprint after `backfill`): the value then follows the
     /// rows. [`SpecLinkValidator::new`] turns it on.
     pub propose_unbacked_rows: bool,
+    /// The derived values of the document before the caller changed its rows
+    /// (`path#field` → value), or `None`: with `propose_unbacked_rows` off,
+    /// an unbacked id one of them names follows the rows.
+    pub baseline_values: Option<HashMap<String, String>>,
+    /// Every derived value this check computed (`path#field` → value).
+    pub derived_values: HashMap<String, String>,
     pub model: &'a SpecModel,
     pub doc: &'a SpecDocument,
 
@@ -490,6 +496,8 @@ impl<'a> SpecLinkValidator<'a> {
             item_ids: HashMap::new(),
             read_proposed,
             propose_unbacked_rows: true,
+            baseline_values: None,
+            derived_values: HashMap::new(),
             model,
             doc,
             reported: HashSet::new(),
@@ -517,6 +525,8 @@ impl<'a> SpecLinkValidator<'a> {
             item_ids: self.item_ids.clone(),
             read_proposed: self.read_proposed,
             propose_unbacked_rows: self.propose_unbacked_rows,
+            baseline_values: self.baseline_values.clone(),
+            derived_values: self.derived_values.clone(),
             model: self.model,
             doc,
             reported: self.reported.clone(),
@@ -901,6 +911,8 @@ impl<'a> SpecLinkValidator<'a> {
                 Some(w) => w.clone(),
                 None => continue,
             };
+            self.derived_values
+                .insert(format!("{}#{}", t.path, t.field), want.clone());
             let have = if t.field.is_empty() {
                 self.content_value(&t.path)
             } else {
@@ -954,9 +966,6 @@ impl<'a> SpecLinkValidator<'a> {
         have: &str,
         want: &str,
     ) -> bool {
-        if !self.propose_unbacked_rows {
-            return false;
-        }
         let spec = match spec {
             Some(s) if d.kind == "rows" && s.multiple => s,
             _ => return false,
@@ -974,6 +983,65 @@ impl<'a> SpecLinkValidator<'a> {
             .collect();
         if unbacked.is_empty() {
             return false;
+        }
+        if !self.propose_unbacked_rows {
+            // An id a row of the baseline gave lost its row to the caller: it
+            // follows the rows. Any other is kept, reported, no row proposed.
+            let released: HashSet<String> = self
+                .baseline_values
+                .as_ref()
+                .and_then(|b| b.get(&format!("{}#{}", path, field)))
+                .map(|before| spec_link_ids(before).into_iter().collect())
+                .unwrap_or_default();
+            let kept: Vec<String> = unbacked
+                .iter()
+                .filter(|id| !released.contains(*id))
+                .cloned()
+                .collect();
+            if kept.is_empty() {
+                return false;
+            }
+            // The value as written, less the released ids, plus the ids a row
+            // gives that it lacks.
+            let drop: HashSet<&String> = unbacked.iter().filter(|id| !kept.contains(id)).collect();
+            let have_ids = spec_link_ids(have);
+            let mut ids: Vec<String> = have_ids
+                .iter()
+                .filter(|id| !drop.contains(id))
+                .cloned()
+                .collect();
+            for id in spec_link_ids(want) {
+                if !have_ids.contains(&id) {
+                    ids.push(id);
+                }
+            }
+            let value = ids.join(", ");
+            if !link_same_value(have, &value, Some(spec)) {
+                self.fixes.push(SpecLinkFix::set(2, path, field, &value));
+            }
+            let what = if field.is_empty() {
+                "the content".to_string()
+            } else {
+                format!("form field \"{}\"", field)
+            };
+            let where_text = if d.r#where.is_empty() {
+                String::new()
+            } else {
+                format!(" where {}", d.r#where)
+            };
+            self.report(
+                SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED,
+                path,
+                format!(
+                    "{} is derived (rows of {}{}), but names {}, which no row gives: add a row \
+                     for each, or remove the id from the value",
+                    what,
+                    d.source,
+                    where_text,
+                    kept.join(", ")
+                ),
+            );
+            return true;
         }
         let filter = if d.r#where.is_empty() {
             None
@@ -2214,11 +2282,17 @@ impl<'a> SpecLinkValidator<'a> {
             findings.push((
                 at,
                 format!(
-                    "the copy of {} differs in {}: the copy holds \"{}\", the holder \"{}\"",
+                    "the copy of {} differs in {}: the copy holds \"{}\", the holder \"{}\"{}",
                     holder,
                     what,
                     a.map_or("", |x| x.value.as_str()),
-                    b.map_or("", |x| x.value.as_str())
+                    b.map_or("", |x| x.value.as_str()),
+                    if a.is_none() {
+                        ""
+                    } else {
+                        "; deriveFields does not overwrite the copy, which may be ahead of its \
+                         holder: carry the newer one over"
+                    }
                 ),
             ));
         }

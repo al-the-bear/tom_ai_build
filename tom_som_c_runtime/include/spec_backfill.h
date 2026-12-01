@@ -129,7 +129,8 @@ typedef struct {
   const char *path;
   /* Writes a copy of the Blueprint; the set's own is left alone. */
   int dry_run;
-  /* The revision entry's author; NULL or "" for `backfill`. */
+  /* The revision entry's author; NULL or "": the newest entry's author (the
+   * document's author stays the document's). */
   const char *author;
   /* The revision entry's date; NULL or "" for today (UTC). */
   const char *date;

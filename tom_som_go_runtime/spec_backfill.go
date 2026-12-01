@@ -142,7 +142,8 @@ type SpecBackfillOptions struct {
 	Path string
 	// DryRun writes a copy of the Blueprint.
 	DryRun bool
-	// Author is the revision entry's author, "" for `backfill`.
+	// Author is the revision entry's author, "" for the newest entry's (the
+	// document's author stays the document's).
 	Author string
 	// Date is the revision entry's date, "" for today.
 	Date string
@@ -246,6 +247,10 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 			strings.HasPrefix(f.Blueprint.Path, options.Path+"/")
 	}
 
+	// The Blueprint before the run: an id a derived list loses because the
+	// run removed its row follows the rows; any other stays and is reported.
+	baseline := NewSpecDocument()
+	baseline.LoadJSON(target.ToJSON())
 	w := &specBackfill{set: set, doc: target, name: bpName, changes: []SpecBackfillChange{}, pairs: map[string]bool{}}
 	left := []SpecBackfillLeft{}
 	var apply []SpecSetFound
@@ -269,18 +274,20 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 	}
 	w.apply(apply)
 	if len(w.changes) > 0 {
-		author := options.Author
-		if author == "" {
-			author = "backfill"
-		}
 		date := options.Date
 		if date == "" {
 			date = time.Now().Format("2006-01-02")
 		}
-		w.revisionEntry(author, date)
-		// The rows were just levelled from the document that holds them: a
-		// derived reference list follows them, no row is proposed for it.
-		derived := DeriveFields(set.Model, target, SpecDeriveOptions{NoUnbackedRowProposals: true})
+		w.revisionEntry(options.Author, date)
+		// The rows were just levelled from the document that holds them: no
+		// row is proposed for a derived reference list, and only the ids whose
+		// rows the run removed leave it. The derivation stays inside the
+		// pairs / the path.
+		derived := DeriveFields(set.Model, target, SpecDeriveOptions{
+			NoUnbackedRowProposals: true,
+			Baseline:               baseline,
+			Scope:                  backfillScope(set, scope, options.Path),
+		})
 		// DeriveFields ends with the lists numbered positionally: the changes
 		// made before it name the paths the document holds now.
 		w.renameChanges(derived.Renamed)
@@ -645,8 +652,36 @@ func (w *specBackfill) renameChanges(renamed map[string]string) {
 	}
 }
 
+// backfillScope returns the Blueprint paths a run over pairs and path may
+// write: the selected pairs' Blueprint anchors, cut to path; nil: everywhere.
+func backfillScope(set *SpecDocumentSet, pairs map[string]bool, path string) []string {
+	if pairs == nil {
+		if path == "" {
+			return nil
+		}
+		return []string{path}
+	}
+	under := func(p, of string) bool { return p == of || strings.HasPrefix(p, of+"/") }
+	out := []string{}
+	for _, p := range set.Pairs() {
+		if !pairs[p.SectionID] {
+			continue
+		}
+		switch {
+		case path == "" || under(p.BlueprintAnchor, path):
+			out = append(out, p.BlueprintAnchor)
+		case under(path, p.BlueprintAnchor):
+			out = append(out, path)
+		}
+	}
+	return out
+}
+
 // revisionEntry adds one entry to the Blueprint's revision history naming the
-// pairs.
+// pairs: the history entry of the run, its summary naming the backfill. Its
+// author is author when the caller names one, else the newest entry's: the
+// document's author stays the document's (the header's is derived from the
+// history).
 func (w *specBackfill) revisionEntry(author, date string) {
 	doc := w.doc
 	refl := w.set.Refl
@@ -674,6 +709,9 @@ func (w *specBackfill) revisionEntry(author, date string) {
 		last = doc.FormFieldOr(items[len(items)-1]+"/content", "version")
 	}
 	version := SpecBackfillBump(last)
+	if author == "" && len(items) > 0 {
+		author = strings.TrimSpace(doc.FormFieldOr(items[len(items)-1]+"/content", "author"))
+	}
 	item := doc.AddListItem(lst)
 	var names []string
 	for _, p := range w.set.Pairs() {

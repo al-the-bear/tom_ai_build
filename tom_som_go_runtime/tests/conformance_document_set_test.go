@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -354,6 +355,18 @@ func deriveCase(t *testing.T, model *som.SpecModel, cc setCase) any {
 	options := som.SpecDeriveOptions{
 		Marked: marked, Author: cc.str("author"), At: cc.str("at"), DryRun: cc.flag("dryRun"),
 	}
+	if p, ok := cc["proposeUnbackedRows"].(bool); ok && !p {
+		options.NoUnbackedRowProposals = true
+	}
+	if b, ok := cc["baseline"]; ok && b != nil {
+		options.Baseline = stateDocument(t, b)
+	}
+	if sc, ok := cc["scope"].([]any); ok {
+		options.Scope = []string{}
+		for _, x := range sc {
+			options.Scope = append(options.Scope, fmt.Sprint(x))
+		}
+	}
 	first := som.DeriveFields(model, doc, options)
 	second := som.DeriveFields(model, doc, options)
 	// The first run's result is read after the second, as the reference
@@ -409,11 +422,50 @@ func deriveIntentHolds(token string, cc setCase) (holds, known bool) {
 		return listLen(second["changes"]) == 0 && reflect.DeepEqual(second["document"], first["document"]), true
 	case "unchanged":
 		return reflect.DeepEqual(e["given"], cc["state"]), true
-	case "unmarkable", "derivedLookupMiss":
+	case "unmarkable", "derivedLookupMiss", "derivedValueUnbacked":
 		return unresolved(token), true
+	case "sameAsMismatch":
+		after, _ := e["findingsAfter"].([]any)
+		for _, f := range after {
+			if f.(map[string]any)["code"] == "sameAsMismatch" {
+				return true, true
+			}
+		}
+		return false, true
+	case "inScope":
+		scope, _ := cc["scope"].([]any)
+		for _, x := range changes {
+			p := fmt.Sprint(x.(map[string]any)["path"])
+			in := false
+			for _, sc := range scope {
+				s := fmt.Sprint(sc)
+				if p == s || strings.HasPrefix(p, s+"/") {
+					in = true
+					break
+				}
+			}
+			if !in {
+				return false, true
+			}
+		}
+		return true, true
+	case "precise":
+		if len(changes) == 0 {
+			return false, true
+		}
+		for _, x := range changes {
+			if imprecise.MatchString(fmt.Sprint(x.(map[string]any)["new"])) {
+				return false, true
+			}
+		}
+		return true, true
 	}
 	return false, false
 }
+
+// imprecise is a number written with a binary rounding error (the Dart
+// test's `precise` intent).
+var imprecise = regexp.MustCompile(`\d\.\d*(0000|9999)\d`)
 
 func intentDetail(known bool) string {
 	if !known {
@@ -565,8 +617,50 @@ func backfillIntentHolds(models *setModels, token string, cc setCase) (holds, kn
 		return blueprintPositional(models, e), true
 	case "copyInHolderOrder":
 		return copyInHolderOrder(e), true
+	case "within":
+		within, _ := cc["within"].([]any)
+		if len(changes) == 0 {
+			return false, true
+		}
+		for _, x := range changes {
+			p := fmt.Sprint(x.(map[string]any)["path"])
+			in := false
+			for _, w := range within {
+				if strings.HasPrefix(p, fmt.Sprint(w)) {
+					in = true
+					break
+				}
+			}
+			if !in {
+				return false, true
+			}
+		}
+		return true, true
+	case "authorKept":
+		bp := givenBlueprintDocument(models.t, e)
+		var authors []string
+		for _, i := range bp.ListItems("BLU/RVENT-REVS-LST") {
+			authors = append(authors, bp.FormFieldOr(i+"/content", "author"))
+		}
+		return len(authors) > 0 && authors[len(authors)-1] == authors[0], true
+	case "unbackedKept":
+		bp := givenBlueprintDocument(models.t, e)
+		return strings.Contains(bp.FormFieldOr("BLU/requirements/REQ-ITEM-LST-1/REQC", "conflictsWith"), "REQ-IMPORT"), true
 	}
 	return false, false
+}
+
+// givenBlueprintDocument is the Blueprint after a backfill case over the base
+// set (its name holds `blueprint`).
+func givenBlueprintDocument(t *testing.T, e map[string]any) *som.SpecDocument {
+	given, _ := e["given"].([]any)
+	for _, g := range given {
+		pair := g.([]any)
+		if strings.Contains(fmt.Sprint(pair[0]), "blueprint") {
+			return stateDocument(t, pair[1])
+		}
+	}
+	return som.NewSpecDocument()
 }
 
 const (

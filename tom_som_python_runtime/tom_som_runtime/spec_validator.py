@@ -1341,6 +1341,14 @@ def spec_derived_numbers(
 
     # productOf, then rankOf over the products just derived.
     products: dict[str, float] = {}
+    # The fraction digits each product carries: the sum of its operands', so
+    # a product of decimals is written exactly (0.7 × 3 = 2.1, never
+    # 2.0999999999999996).
+    product_digits: dict[str, int] = {}
+
+    def digits_of(text: str) -> int:
+        dot = text.find(".")
+        return 0 if dot < 0 else len(text) - dot - 1
 
     def spec_at(path: str, name: str) -> Optional[FormFieldSpec]:
         res = refl.resolve(path)
@@ -1359,12 +1367,23 @@ def spec_derived_numbers(
             return float(spec.enum_values.index(v) + 1) if v in spec.enum_values else None
         return float(v) if _DECIMAL_NUMBER.fullmatch(v) else None
 
+    def fraction_digits_of(path: str, spec: FormFieldSpec) -> int:
+        """The fraction digits of the operand *spec* at *path* (0 for an
+        enum)."""
+        derived = product_digits.get(f"{path}#{spec.name}")
+        if derived is not None:
+            return derived
+        if spec.enum_values:
+            return 0
+        return digits_of(read(path, spec) or "")
+
     for form_path, _cls, field in forms:
         owner = form_path[: form_path.rfind("/")]
         for ff in field.form_fields:
             if not ff.product_of:
                 continue
             product: Optional[float] = 1.0
+            digits = 0
             for operand in ff.product_of:
                 dot = operand.find(".")
                 path = form_path if dot < 0 else f"{owner}/{operand[:dot]}"
@@ -1375,9 +1394,15 @@ def spec_derived_numbers(
                     product = None
                     break
                 product *= n
+                assert spec is not None
+                digits += fraction_digits_of(path, spec)
             if product is None:
                 continue
+            if digits > 15:
+                digits = 15
+            product = _to_fixed(product, digits)
             products[f"{form_path}#{ff.name}"] = product
+            product_digits[f"{form_path}#{ff.name}"] = digits
             # Written as the field's type writes it (`3.0` in a double).
             base = som_scalar_base(ff.type)
             if base == "double":
@@ -1413,6 +1438,18 @@ def spec_derived_numbers(
         for i, (path, name, _score, _had) in enumerate(ordered):
             out.append(SpecDerivedNumber(path, name, str(i + 1)))
     return out
+
+
+def _to_fixed(value: float, digits: int) -> float:
+    """Dart's ``double.parse(value.toStringAsFixed(digits))``: the exact
+    binary value rounded to *digits* fraction digits, a half away from
+    zero."""
+    import decimal
+
+    q = decimal.Decimal(value).quantize(
+        decimal.Decimal(1).scaleb(-digits), rounding=decimal.ROUND_HALF_UP
+    )
+    return float(q)
 
 
 #: A stated rank read back: an optionally signed run of ASCII digits.

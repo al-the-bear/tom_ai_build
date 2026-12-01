@@ -96,6 +96,8 @@ fn derive_fields_marked() {
         at: at.to_string(),
         dry_run: false,
         propose_unbacked_rows: true,
+        baseline: None,
+        scope: None,
     };
     let r = derive_fields(&model, &mut doc, &options);
     let values: Vec<&SpecDeriveChange> = r

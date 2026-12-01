@@ -118,8 +118,14 @@ class SpecDeriveResult {
  * the first writes nothing. `dryRun` works on a copy.
  * `proposeUnbackedRows` (default true): a stored reference list naming ids no
  * source row gives keeps its value and gets the missing rows proposed;
- * without it the value follows the rows, as after `backfill` has levelled the
- * rows from the document that holds them.
+ * without it no row is proposed, the value is left as it is and the ids are
+ * listed in {@link SpecDeriveResult.unresolved} (`derivedValueUnbacked`) —
+ * except an id a row of `baseline` gave: the caller removed that row, and the
+ * value follows the rows (as after `backfill` has levelled them from the
+ * document that holds them).
+ *
+ * `scope` (paths): only places at or below one of them are written, the
+ * derived numbers included; a derivation outside stays as it is.
  */
 function deriveFields(
   model,
@@ -139,6 +145,12 @@ function deriveFields(
     options.at ?? null,
   );
   d.proposeUnbackedRows = options.proposeUnbackedRows !== false;
+  d.scope = options.scope != null ? Array.from(options.scope) : null;
+  if (options.baseline != null && !d.proposeUnbackedRows) {
+    d.baselineValues = new SpecLinkValidator(model, options.baseline, {
+      readProposed: options.marked !== false,
+    }).run().derivedValues;
+  }
   d.run();
   const renamed = d.renumber();
   return new SpecDeriveResult({
@@ -177,6 +189,14 @@ class _Deriver {
   _unresolvedKeys = new Set();
   /** See {@link deriveFields}' `proposeUnbackedRows`. */
   proposeUnbackedRows = true;
+  /** The derived values of {@link deriveFields}' `baseline`, by `<path>#<field>`. */
+  baselineValues = null;
+  /** See {@link deriveFields}' `scope`; null: everywhere. */
+  scope = null;
+
+  _inScope(path) {
+    return this.scope === null || this.scope.some((s) => path === s || path.startsWith(`${s}/`));
+  }
 
   constructor(
     model,
@@ -200,6 +220,7 @@ class _Deriver {
     return new SpecLinkValidator(this.model, this.doc, {
       readProposed: this.marked,
       proposeUnbackedRows: this.proposeUnbackedRows,
+      baselineValues: this.baselineValues,
     }).run();
   }
 
@@ -209,6 +230,9 @@ class _Deriver {
     let v = this._check();
     const step1 = v.fixes.filter((f) => f.step === 1);
     for (const f of step1.filter((f) => f.kind === 'removeRow')) {
+      if (!this._inScope(f.path)) {
+        continue;
+      }
       this._removeRow(1, f.path, f.empty);
     }
     for (const f of step1.filter((f) => f.kind !== 'removeRow')) {
@@ -246,13 +270,21 @@ class _Deriver {
       }
     }
     for (const e of v.errors) {
-      if (e.code === SpecValidationCode.DERIVED_LOOKUP_MISS) {
+      if (
+        e.code === SpecValidationCode.DERIVED_LOOKUP_MISS ||
+        (!this.proposeUnbackedRows &&
+          e.code === SpecValidationCode.DERIVED_VALUE_UNBACKED &&
+          this._inScope(e.path))
+      ) {
         this._unresolved(e);
       }
     }
 
     // Step 3: counts, products, ranks.
     for (const n of specDerivedNumbers(this.model, this.doc, { readProposed: this.marked })) {
+      if (!this._inScope(n.path)) {
+        continue;
+      }
       this._write(3, n.path, n.field, n.value);
     }
   }
@@ -441,6 +473,9 @@ class _Deriver {
   }
 
   _apply(f, v) {
+    if (!this._inScope(f.path)) {
+      return;
+    }
     switch (f.kind) {
       case 'set':
         this._write(f.step, f.path, f.field, f.value);
@@ -514,8 +549,9 @@ class _Deriver {
   }
 
   /**
-   * Writes the copy at `copy` from its `holder`: every value and element
-   * the holder has, in the copy, and nothing else.
+   * Fills the copy at `copy` from its `holder`: every value and element the
+   * holder has and the copy lacks. A value the copy holds already, and an
+   * element only the copy holds, stay as they are.
    */
   _applyCopy(copy, holder, v) {
     const theirs = v.subtree(holder);
@@ -563,26 +599,15 @@ class _Deriver {
       }
     };
 
-    // Elements the holder lacks go first, and nothing beneath them is
-    // written.
-    const gone = [];
-    for (const k of _sorted(mine.keys())) {
-      if (!k.startsWith('i:') || theirs.has(k)) {
-        continue;
-      }
-      const rel = k.substring(2);
-      if (gone.some((g) => rel.startsWith(`${g}/`))) {
-        continue;
-      }
-      gone.push(rel);
-      this._removeRow(2, mine.get(k).path);
-    }
-    const beneathGone = (rel) =>
-      gone.some((g) => rel === g || rel.startsWith(`${g}/`));
-
+    // The copy is filled, never overwritten: a place it holds a value at,
+    // or an element only it holds, may be the newer side (the Blueprint
+    // ahead of its holder); the validator reports it (`sameAsMismatch`).
     for (const k of _sorted(theirs.keys())) {
       if (k.startsWith('i:')) {
         pathIn(k.substring(2), true);
+        continue;
+      }
+      if (mine.has(k)) {
         continue;
       }
       const s = split(k);
@@ -594,19 +619,6 @@ class _Deriver {
         continue;
       }
       this._write(2, path, s[1], theirs.get(k).value);
-    }
-    for (const k of _sorted(mine.keys())) {
-      if (theirs.has(k) || k.startsWith('i:')) {
-        continue;
-      }
-      const s = split(k);
-      if (s === null || beneathGone(s[0])) {
-        continue;
-      }
-      const path = pathIn(s[0], false);
-      if (path !== null) {
-        this._write(2, path, s[1], '');
-      }
     }
   }
 }

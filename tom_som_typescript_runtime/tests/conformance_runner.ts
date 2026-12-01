@@ -3667,6 +3667,9 @@ function _deriveCase(model: SpecModel, c: any): any {
       author: c.author ?? null,
       at: c.at ?? null,
       dryRun: c.dryRun ?? false,
+      proposeUnbackedRows: c.proposeUnbackedRows ?? true,
+      baseline: c.baseline == null ? null : _docOf(c.baseline),
+      scope: Array.isArray(c.scope) ? c.scope : null,
     });
   const first = run();
   const second = run();
@@ -3707,7 +3710,19 @@ function _deriveIntentHolds(token: string, c: any): boolean | null {
       return _deepEqual(e.given, c.state);
     case 'unmarkable':
     case 'derivedLookupMiss':
+    case 'derivedValueUnbacked':
       return unresolved(token);
+    case 'sameAsMismatch':
+      return (e.findingsAfter as any[]).some((f) => f.code === 'sameAsMismatch');
+    case 'inScope':
+      return changes.every((x) =>
+        (c.scope as string[]).some((s) => x.path === s || x.path.startsWith(`${s}/`)),
+      );
+    case 'precise':
+      return (
+        changes.length > 0 &&
+        changes.every((x) => !/\d\.\d*(0000|9999)\d/.test(x.new as string))
+      );
     default:
       return null;
   }
@@ -3872,6 +3887,23 @@ function _backfillIntentHolds(token: string, c: any): boolean | null {
       return _blueprintPositional(e);
     case 'copyInHolderOrder':
       return _copyInHolderOrder(e);
+    case 'within':
+      return (
+        changes.length > 0 &&
+        changes.every((x) =>
+          (c.within as string[]).some((s) => (x.path as string).startsWith(s)),
+        )
+      );
+    case 'authorKept': {
+      const authors = _revisionAuthors(e);
+      return authors[authors.length - 1] === authors[0];
+    }
+    case 'unbackedKept':
+      return _blueprintValue(
+        e,
+        'BLU/requirements/REQ-ITEM-LST-1/REQC',
+        'conflictsWith',
+      ).includes('REQ-IMPORT');
     default:
       return null;
   }
@@ -3907,6 +3939,31 @@ function _blueprintPositional(e: any): boolean {
 
 // The acceptance criteria's copy holds its holder's ids, in its order (the
 // Dart test's `_copyInHolderOrder`).
+// A document loaded from its JSON form.
+function _docOf(json: any): SpecDocument {
+  const d = new SpecDocument();
+  d.loadJson(json);
+  return d;
+}
+
+// The Blueprint after a backfill case (the Dart test's `_revisionAuthors`
+// and `_blueprintValue` read it).
+function _blueprintAfter(e: any): SpecDocument {
+  return _docOf((e.given as any[]).find((g) => String(g[0]).includes('blueprint'))[1]);
+}
+
+// The authors of the Blueprint's revision entries after the case, oldest
+// first.
+function _revisionAuthors(e: any): string[] {
+  const bp = _blueprintAfter(e);
+  return bp.listItems('BLU/RVENT-REVS-LST').map((i) => bp.formField(`${i}/content`, 'author') ?? '');
+}
+
+// A form field of the Blueprint after the case.
+function _blueprintValue(e: any, path: string, field: string): string {
+  return _blueprintAfter(e).formField(path, field) ?? '';
+}
+
 function _copyInHolderOrder(e: any): boolean {
   const bp = (e.given as any[]).find((g) => String(g[0]).includes('.sbp.'))[1];
   const ids = (list: string): string[] => {

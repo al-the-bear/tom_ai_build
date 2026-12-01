@@ -1295,6 +1295,10 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
 
   // productOf, then rankOf over the products just derived.
   std::map<std::string, double> products;
+  // The fraction digits each product carries: the sum of its operands', so a
+  // product of decimals is written exactly (0.7 x 3 = 2.1, never
+  // 2.0999999999999996).
+  std::map<std::string, int> productDigits;
   auto specAt = [&](const std::string& path,
                     const std::string& name) -> const FormFieldSpec* {
     auto res = refl.resolve(path);
@@ -1322,11 +1326,30 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
     return std::strtod(v.c_str(), nullptr);
   };
 
+  // The fraction digits of the operand `spec` at `path` (0 for an enum), as
+  // a Dart string's length counts them.
+  auto fractionDigitsOf = [&](const std::string& path,
+                              const FormFieldSpec& spec) -> int {
+    auto derived = productDigits.find(path + "#" + spec.name);
+    if (derived != productDigits.end()) return derived->second;
+    if (!spec.enumValues.empty()) return 0;
+    const std::string v = read(path, spec.name).value_or("");
+    const std::size_t dot = v.find('.');
+    if (dot == std::string::npos) return 0;
+    int n = 0;
+    for (std::size_t i = dot + 1; i < v.size(); i++) {
+      const unsigned char c = static_cast<unsigned char>(v[i]);
+      if ((c & 0xC0) != 0x80) n += c >= 0xF0 ? 2 : 1;
+    }
+    return n;
+  };
+
   for (const FormInstance& form : forms) {
     const std::string owner = ownerOf(form.path);
     for (const FormFieldSpec& ff : form.field->formFields) {
       if (ff.productOf.empty()) continue;
       std::optional<double> product = 1.0;
+      int digits = 0;
       for (const std::string& operand : ff.productOf) {
         const std::size_t dot = operand.find('.');
         const std::string path = dot == std::string::npos
@@ -1342,9 +1365,17 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
           break;
         }
         *product *= *n;
+        digits += fractionDigitsOf(path, *spec);
       }
       if (!product) continue;
+      if (digits > 15) digits = 15;
+      {
+        char fixed[512];
+        std::snprintf(fixed, sizeof(fixed), "%.*f", digits, *product);
+        product = std::strtod(fixed, nullptr);
+      }
       products[form.path + "#" + ff.name] = *product;
+      productDigits[form.path + "#" + ff.name] = digits;
       // Written as the field's type writes it (`3.0` in a double).
       const std::string base = somScalarBase(ff.type);
       std::string text;

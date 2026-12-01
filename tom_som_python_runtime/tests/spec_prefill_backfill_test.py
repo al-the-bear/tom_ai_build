@@ -142,7 +142,13 @@ def test_backfill() -> None:
     d = _set(_BACKFILL, "a value the Blueprint leaves empty")
     r = backfill(d)
     rev = next(c.path for c in r.changes if c.kind == "revision")
-    _eq("backfill.default.author", d.blueprint.form_field(f"{rev}/content", "author"), "backfill")
+    # The author defaults to the newest entry's before the run.
+    revs = d.blueprint.list_items(rev[: rev.rfind("-")])
+    _eq(
+        "backfill.default.author",
+        d.blueprint.form_field(f"{rev}/content", "author"),
+        (d.blueprint.form_field(f"{revs[-2]}/content", "author") or "").strip(),
+    )
     _eq("backfill.default.date", d.blueprint.form_field(f"{rev}/content", "date"),
         _dt.date.today().isoformat())
 

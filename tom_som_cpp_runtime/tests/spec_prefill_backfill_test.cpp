@@ -100,7 +100,8 @@ void testBackfill() {
   check("backfill.cleanAfter", som::syncReport(s).clean());
   check("backfill.again", som::backfill(s).changes.empty());
 
-  // The default author; the default date is today's.
+  // The default author is the newest entry's before the run (the document's
+  // author stays the document's); the default date is today's.
   som::SpecDocumentSet d =
       caseSet(*model, caseNamed(t, "cases", "a value the Blueprint leaves empty"));
   const som::SpecBackfillResult dr = som::backfill(d);
@@ -110,7 +111,17 @@ void testBackfill() {
   }
   check("backfill.defaults.revision", !rev.empty());
   const std::string date = d.blueprint()->formField(rev, "date");
-  check("backfill.defaults.author", d.blueprint()->formField(rev, "author") == "backfill");
+  {
+    // The entry before the new one: `<list>-<n-1>`.
+    const std::string item = rev.substr(0, rev.size() - std::string("/content").size());
+    const std::size_t dash = item.rfind('-');
+    const std::string prev = item.substr(0, dash) + "-" +
+                             std::to_string(std::stol(item.substr(dash + 1)) - 1) +
+                             "/content";
+    const std::string before = d.blueprint()->formField(prev, "author");
+    check("backfill.defaults.author",
+          !before.empty() && d.blueprint()->formField(rev, "author") == before);
+  }
   check("backfill.defaults.date", date.size() == 10 && date[4] == '-' && date[7] == '-',
         date);
 

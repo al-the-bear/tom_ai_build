@@ -107,8 +107,15 @@ class SpecDeriveResult {
 /// second run right after the first writes nothing. [dryRun] works on a copy.
 /// [proposeUnbackedRows] (default true): a stored reference list naming ids
 /// no source row gives keeps its value and gets the missing rows proposed;
-/// without it the value follows the rows, as after `backfill` has levelled
-/// the rows from the document that holds them.
+/// without it no row is proposed, the value is left as it is and the ids
+/// are listed in [SpecDeriveResult.unresolved]
+/// ([SpecValidationCode.derivedValueUnbacked]) — except an id a row of
+/// [baseline] gave: the caller removed that row, and the value follows the
+/// rows (as after `backfill` has levelled them from the document that holds
+/// them).
+///
+/// [scope] (paths): only places at or below one of them are written, the
+/// derived numbers included; a derivation outside stays as it is.
 SpecDeriveResult deriveFields(
   SpecModel model,
   SpecDocument doc, {
@@ -117,10 +124,20 @@ SpecDeriveResult deriveFields(
   String? at,
   bool dryRun = false,
   bool proposeUnbackedRows = true,
+  SpecDocument? baseline,
+  Iterable<String>? scope,
 }) {
   final target = dryRun ? (SpecDocument()..loadJson(doc.toJson())) : doc;
   final d = _Deriver(model, target, marked, author, at)
-    ..proposeUnbackedRows = proposeUnbackedRows;
+    ..proposeUnbackedRows = proposeUnbackedRows
+    ..scope = scope?.toList();
+  if (baseline != null && !proposeUnbackedRows) {
+    d.baselineValues = (_LinkValidator(
+      model,
+      baseline,
+      readProposed: marked,
+    )..run()).derivedValues;
+  }
   d.run();
   final renamed = d.renumber();
   return SpecDeriveResult(
@@ -220,11 +237,21 @@ class _Deriver {
   /// See [deriveFields]' `proposeUnbackedRows`.
   bool proposeUnbackedRows = true;
 
+  /// The derived values of [deriveFields]' `baseline`, by `<path>#<field>`.
+  Map<String, String>? baselineValues;
+
+  /// See [deriveFields]' `scope`; null: everywhere.
+  List<String>? scope;
+
+  bool _inScope(String path) =>
+      scope == null || scope!.any((s) => path == s || path.startsWith('$s/'));
+
   _LinkValidator _check() => _LinkValidator(
     model,
     doc,
     readProposed: marked,
     proposeUnbackedRows: proposeUnbackedRows,
+    baselineValues: baselineValues,
   )..run();
 
   void run() {
@@ -233,6 +260,7 @@ class _Deriver {
     var v = _check();
     final step1 = v.fixes.where((f) => f.step == 1).toList();
     for (final f in step1.where((f) => f.kind == 'removeRow')) {
+      if (!_inScope(f.path)) continue;
       _removeRow(1, f.path, empty: f.empty);
     }
     for (final f in step1.where((f) => f.kind != 'removeRow')) {
@@ -268,11 +296,17 @@ class _Deriver {
       if (changes.length == before) break;
     }
     for (final e in v.errors) {
-      if (e.code == SpecValidationCode.derivedLookupMiss) _unresolved(e);
+      if (e.code == SpecValidationCode.derivedLookupMiss ||
+          (!proposeUnbackedRows &&
+              e.code == SpecValidationCode.derivedValueUnbacked &&
+              _inScope(e.path))) {
+        _unresolved(e);
+      }
     }
 
     // Step 3: counts, products, ranks.
     for (final n in specDerivedNumbers(model, doc, readProposed: marked)) {
+      if (!_inScope(n.path)) continue;
       _write(3, n.path, n.field, n.value);
     }
   }
@@ -461,6 +495,7 @@ class _Deriver {
   }
 
   void _apply(_Fix f, _LinkValidator v) {
+    if (!_inScope(f.path)) return;
     switch (f.kind) {
       case 'set':
         _write(f.step, f.path, f.field, f.value!);
@@ -513,8 +548,9 @@ class _Deriver {
     }
   }
 
-  /// Writes the copy at [copy] from its [holder]: every value and element
-  /// the holder has, in the copy, and nothing else.
+  /// Fills the copy at [copy] from its [holder]: every value and element the
+  /// holder has and the copy lacks. A value the copy holds already, and an
+  /// element only the copy holds, stay as they are.
   void _applyCopy(String copy, String holder, _LinkValidator v) {
     final theirs = v._subtree(holder);
     final mine = v._subtree(copy);
@@ -560,36 +596,20 @@ class _Deriver {
       };
     }
 
-    // Elements the holder lacks go first, and nothing beneath them is
-    // written.
-    final gone = <String>[];
-    for (final k in mine.keys.toList()..sort()) {
-      if (!k.startsWith('i:') || theirs.containsKey(k)) continue;
-      final rel = k.substring(2);
-      if (gone.any((g) => rel.startsWith('$g/'))) continue;
-      gone.add(rel);
-      _removeRow(2, mine[k]!.path);
-    }
-    bool beneathGone(String rel) =>
-        gone.any((g) => rel == g || rel.startsWith('$g/'));
-
+    // The copy is filled, never overwritten: a place it holds a value at,
+    // or an element only it holds, may be the newer side (the Blueprint
+    // ahead of its holder); the validator reports it (`sameAsMismatch`).
     for (final k in theirs.keys.toList()..sort()) {
       if (k.startsWith('i:')) {
         pathIn(k.substring(2), create: true);
         continue;
       }
+      if (mine.containsKey(k)) continue;
       final s = split(k);
       if (s == null) continue;
       final path = pathIn(s.$1, create: true);
       if (path == null) continue;
       _write(2, path, s.$2, theirs[k]!.value);
-    }
-    for (final k in mine.keys.toList()..sort()) {
-      if (theirs.containsKey(k) || k.startsWith('i:')) continue;
-      final s = split(k);
-      if (s == null || beneathGone(s.$1)) continue;
-      final path = pathIn(s.$1, create: false);
-      if (path != null) _write(2, path, s.$2, '');
     }
   }
 }

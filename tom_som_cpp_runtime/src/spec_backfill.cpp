@@ -438,7 +438,11 @@ class Backfiller {
     for (SpecBackfillChange& c : changes) c.path = specRenamedPath(renamed, c.path);
   }
 
-  /* Adds one entry to the Blueprint's revision history naming the pairs. */
+  /* One entry in the Blueprint's revision history naming the pairs: the
+   * history entry of the run, its summary naming the backfill. Its author is
+   * `author` when the caller names one (non-empty), else the newest entry's:
+   * the document's author stays the document's (the header's is derived from
+   * the history). */
   void revisionEntry(const std::string& author, const std::string& date) {
     std::string lst;
     for (const SpecSectionPosition& p :
@@ -457,6 +461,9 @@ class Backfiller {
     const std::string last =
         items.empty() ? std::string() : doc_.formField(items.back() + "/content", "version");
     const std::string version = specBackfillBump(last);
+    const std::string lastAuthor =
+        items.empty() ? std::string()
+                      : trimmed(doc_.formField(items.back() + "/content", "author"));
     const std::string item = doc_.addListItem(lst);
     std::vector<std::string> names;
     for (const SpecSyncPair& p : set_.pairs()) {
@@ -473,7 +480,7 @@ class Backfiller {
     const std::string form = item + "/content";
     doc_.setFormField(form, "version", version);
     doc_.setFormField(form, "date", date);
-    doc_.setFormField(form, "author", author);
+    doc_.setFormField(form, "author", author.empty() ? lastAuthor : author);
     doc_.setFormField(form, "summary", summary);
     SpecBackfillChange ch;
     ch.kind = SpecBackfillChangeKind::Revision;
@@ -509,6 +516,27 @@ class Backfiller {
   std::string name_;
   std::unordered_set<std::string> pairs_;
 };
+
+/* The Blueprint paths a run over `pairs` and `path` may write: the selected
+ * pairs' Blueprint anchors, cut to `path`; unset: everywhere. */
+std::optional<std::vector<std::string>> backfillScope(
+    const SpecDocumentSet& set, const std::set<std::string>* pairs,
+    const std::string& path) {
+  if (pairs == nullptr) {
+    if (path.empty()) return std::nullopt;
+    return std::vector<std::string>{path};
+  }
+  std::vector<std::string> out;
+  for (const SpecSyncPair& p : set.pairs()) {
+    if (pairs->count(p.sectionId) == 0) continue;
+    if (path.empty() || underPath(p.blueprintAnchor, path)) {
+      out.push_back(p.blueprintAnchor);
+    } else if (underPath(path, p.blueprintAnchor)) {
+      out.push_back(path);
+    }
+  }
+  return out;
+}
 
 }  // namespace
 
@@ -573,6 +601,10 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
       return options.path.empty() || underPath(f.blueprint.path, options.path);
     };
 
+    // The Blueprint before the run: an id a derived list loses because the
+    // run removed its row follows the rows; any other stays and is reported.
+    SpecDocument baseline;
+    baseline.loadJson(target.toJson());
     Backfiller w(set, target, *bpName);
     std::vector<const SpecSetFound*> apply;
     for (const SpecSetFound& o : c.out) {
@@ -595,12 +627,15 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
     }
     w.apply(apply);
     if (!w.changes.empty()) {
-      w.revisionEntry(options.author.empty() ? "backfill" : options.author,
-                      options.date.empty() ? today() : options.date);
-      // The rows were just levelled from the document that holds them: a
-      // derived reference list follows them, no row is proposed for it.
+      w.revisionEntry(options.author, options.date.empty() ? today() : options.date);
+      // The rows were just levelled from the document that holds them: no
+      // row is proposed for a derived reference list, and only the ids whose
+      // rows the run removed leave it. The derivation stays inside the pairs
+      // / path.
       SpecDeriveOptions plain;
       plain.proposeUnbackedRows = false;
+      plain.baseline = &baseline;
+      plain.scope = backfillScope(set, scope ? &*scope : nullptr, options.path);
       const SpecDeriveResult derived = deriveFields(set.model(), target, plain);
       // deriveFields ends with the lists numbered positionally: the changes
       // made before it name the paths the document holds now.

@@ -1370,6 +1370,15 @@ List<({String path, String field, String value})> specDerivedNumbers(
   // productOf, then rankOf over the products just derived.
   final numberPattern = RegExp(r'^-?[0-9]+(\.[0-9]+)?$');
   final products = <String, double>{};
+  // The fraction digits each product carries: the sum of its operands', so
+  // a product of decimals is written exactly (0.7 × 3 = 2.1, never
+  // 2.0999999999999996).
+  final productDigits = <String, int>{};
+  int digitsOf(String text) {
+    final dot = text.indexOf('.');
+    return dot < 0 ? 0 : text.length - dot - 1;
+  }
+
   FormFieldSpec? specAt(String path, String name) {
     final res = refl.resolve(path);
     if (res == null || res.kind != SpecNodeKind.form) return null;
@@ -1391,11 +1400,20 @@ List<({String path, String field, String value})> specDerivedNumbers(
     return numberPattern.hasMatch(v) ? double.parse(v) : null;
   }
 
+  /// The fraction digits of the operand [spec] at [path] (0 for an enum).
+  int fractionDigitsOf(String path, FormFieldSpec spec) {
+    final derived = productDigits['$path#${spec.name}'];
+    if (derived != null) return derived;
+    if (spec.enumValues.isNotEmpty) return 0;
+    return digitsOf(read(path, spec) ?? '');
+  }
+
   for (final form in forms) {
     final owner = form.path.substring(0, form.path.lastIndexOf('/'));
     for (final ff in form.field.formFields) {
       if (ff.productOf.isEmpty) continue;
       double? product = 1;
+      var digits = 0;
       for (final operand in ff.productOf) {
         final dot = operand.indexOf('.');
         final path = dot < 0
@@ -1409,9 +1427,13 @@ List<({String path, String field, String value})> specDerivedNumbers(
           break;
         }
         product = product! * n;
+        digits += fractionDigitsOf(path, spec!);
       }
       if (product == null) continue;
+      if (digits > 15) digits = 15;
+      product = double.parse(product.toStringAsFixed(digits));
       products['${form.path}#${ff.name}'] = product;
+      productDigits['${form.path}#${ff.name}'] = digits;
       // Written as the field's type writes it (`3.0` in a double).
       final text = switch (somScalarBase(ff.type)) {
         'double' => somFormatDouble(product),

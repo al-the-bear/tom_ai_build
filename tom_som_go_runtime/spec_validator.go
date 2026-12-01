@@ -12,6 +12,7 @@ package somruntime
 
 import (
 	"math"
+	"math/big"
 	"regexp"
 	"sort"
 	"strconv"
@@ -1507,6 +1508,17 @@ func SpecDerivedNumbers(model *SpecModel, doc *SpecDocument, readProposed bool) 
 
 	// productOf, then rankOf over the products just derived.
 	products := map[string]float64{}
+	// The fraction digits each product carries: the sum of its operands', so
+	// a product of decimals is written exactly (0.7 × 3 = 2.1, never
+	// 2.0999999999999996).
+	productDigits := map[string]int{}
+	digitsOf := func(text string) int {
+		dot := strings.Index(text, ".")
+		if dot < 0 {
+			return 0
+		}
+		return len(text) - dot - 1
+	}
 	specAt := func(path, name string) *FormFieldSpec {
 		res := refl.Resolve(path)
 		if res == nil || res.Kind != SpecNodeKindForm || res.Field == nil {
@@ -1542,6 +1554,19 @@ func SpecDerivedNumbers(model *SpecModel, doc *SpecDocument, readProposed bool) 
 		return f, err == nil
 	}
 
+	// fractionDigitsOf is the fraction digits of the operand spec at path (0
+	// for an enum).
+	fractionDigitsOf := func(path string, spec *FormFieldSpec) int {
+		if derived, ok := productDigits[path+"#"+spec.Name]; ok {
+			return derived
+		}
+		if len(spec.EnumValues) > 0 {
+			return 0
+		}
+		v, _ := read(path, spec)
+		return digitsOf(v)
+	}
+
 	for _, form := range forms {
 		owner := form.path[:strings.LastIndex(form.path, "/")]
 		for _, ff := range form.field.FormFields {
@@ -1549,6 +1574,7 @@ func SpecDerivedNumbers(model *SpecModel, doc *SpecDocument, readProposed bool) 
 				continue
 			}
 			product := 1.0
+			digits := 0
 			decidable := true
 			for _, operand := range ff.ProductOf {
 				path, name := form.path, operand
@@ -1567,11 +1593,17 @@ func SpecDerivedNumbers(model *SpecModel, doc *SpecDocument, readProposed bool) 
 					break
 				}
 				product *= n
+				digits += fractionDigitsOf(path, spec)
 			}
 			if !decidable {
 				continue
 			}
+			if digits > 15 {
+				digits = 15
+			}
+			product = specToFixed(product, digits)
 			products[form.path+"#"+ff.Name] = product
+			productDigits[form.path+"#"+ff.Name] = digits
 			// Written as the field's type writes it (`3.0` in a double).
 			var text string
 			switch base := SomScalarBase(ff.Type); {
@@ -1644,6 +1676,29 @@ func SpecDerivedNumbers(model *SpecModel, doc *SpecDocument, readProposed bool) 
 		for i, e := range group {
 			out = append(out, SpecDerivedNumber{Path: e.path, Field: e.name, Value: strconv.Itoa(i + 1)})
 		}
+	}
+	return out
+}
+
+// specToFixed is Dart's `double.parse(value.toStringAsFixed(digits))`: the
+// exact binary value rounded to digits fraction digits, a half away from
+// zero.
+func specToFixed(value float64, digits int) float64 {
+	if math.IsNaN(value) || math.IsInf(value, 0) {
+		return value
+	}
+	r := new(big.Rat).SetFloat64(value)
+	neg := r.Sign() < 0
+	if neg {
+		r.Neg(r)
+	}
+	scale := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(digits)), nil)
+	r.Mul(r, new(big.Rat).SetInt(scale))
+	r.Add(r, big.NewRat(1, 2))
+	q := new(big.Int).Quo(r.Num(), r.Denom())
+	out, _ := new(big.Rat).SetFrac(q, scale).Float64()
+	if neg {
+		out = -out
 	}
 	return out
 }

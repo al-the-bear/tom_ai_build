@@ -3229,6 +3229,10 @@ def _derive_case(model: SpecModel, c: dict) -> dict:
     of both tiers on the document after it, and the given document after both
     runs (unchanged on a dry run). The Dart test's ``deriveCase``."""
     doc = _document_from_state(json.loads(json.dumps(c["state"])))
+    baseline = None
+    if c.get("baseline") is not None:
+        baseline = SpecDocument()
+        baseline.load_json(json.loads(json.dumps(c["baseline"])))
 
     def run():
         return derive_fields(
@@ -3238,6 +3242,11 @@ def _derive_case(model: SpecModel, c: dict) -> dict:
             author=c.get("author"),
             at=c.get("at"),
             dry_run=bool(c.get("dryRun") or False),
+            propose_unbacked_rows=(
+                c["proposeUnbackedRows"] if c.get("proposeUnbackedRows") is not None else True
+            ),
+            baseline=baseline,
+            scope=[str(x) for x in c["scope"]] if c.get("scope") is not None else None,
         )
 
     first = run()
@@ -3279,8 +3288,19 @@ def _derive_intent_holds(token: str, c: dict):
         )
     if token == "unchanged":
         return _deep_equal(e["given"], c["state"])
-    if token in ("unmarkable", "derivedLookupMiss"):
+    if token in ("unmarkable", "derivedLookupMiss", "derivedValueUnbacked"):
         return unresolved(token)
+    if token == "sameAsMismatch":
+        return any(f["code"] == "sameAsMismatch" for f in e["findingsAfter"])
+    if token == "inScope":
+        return all(
+            any(x["path"] == sc or x["path"].startswith(f"{sc}/") for sc in c["scope"])
+            for x in changes
+        )
+    if token == "precise":
+        return len(changes) > 0 and all(
+            re.search(r"\d\.\d*(0000|9999)\d", x["new"]) is None for x in changes
+        )
     return None
 
 
@@ -3430,7 +3450,42 @@ def _backfill_intent_holds(token: str, c: dict):
         return _blueprint_positional(e)
     if token == "copyInHolderOrder":
         return _copy_in_holder_order(e)
+    if token == "within":
+        return len(changes) > 0 and all(
+            any(x["path"].startswith(w) for w in c["within"]) for x in changes
+        )
+    if token == "authorKept":
+        authors = _revision_authors(e)
+        return authors[-1] == authors[0]
+    if token == "unbackedKept":
+        return "REQ-IMPORT" in _blueprint_value(
+            e, "BLU/requirements/REQ-ITEM-LST-1/REQC", "conflictsWith"
+        )
     return None
+
+
+def _given_blueprint_document(e: dict) -> SpecDocument:
+    """The Blueprint after a backfill case over the base set (its name holds
+    ``blueprint``)."""
+    doc = SpecDocument()
+    doc.load_json(next(g for g in e["given"] if "blueprint" in str(g[0]))[1])
+    return doc
+
+
+def _revision_authors(e: dict) -> list[str]:
+    """The authors of the Blueprint's revision entries after the case, oldest
+    first (the Dart test's ``_revisionAuthors``)."""
+    bp = _given_blueprint_document(e)
+    return [
+        bp.form_field(f"{i}/content", "author") or ""
+        for i in bp.list_items("BLU/RVENT-REVS-LST")
+    ]
+
+
+def _blueprint_value(e: dict, path: str, field: str) -> str:
+    """A form field of the Blueprint after the case (the Dart test's
+    ``_blueprintValue``)."""
+    return _given_blueprint_document(e).form_field(path, field) or ""
 
 
 _UAM_HOLDER = (

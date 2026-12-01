@@ -127,8 +127,11 @@ public final class SpecPrefillBackfillTest {
     eq("backfill.clean", SpecDocumentSet.syncReport(s).clean(), true);
     eq("backfill.again", SpecBackfill.backfill(s).changes.size(), 0);
 
-    // Default author and date.
+    // Default author (the newest revision entry's) and date.
     SpecDocumentSet d = caseSet(model, table, "a value the Blueprint leaves empty");
+    List<String> revs = d.blueprint().listItems("BLU/RVENT-REVS-LST");
+    String lastAuthor =
+        formField(d.blueprint(), revs.get(revs.size() - 1) + "/content", "author").strip();
     r = SpecBackfill.backfill(d);
     rev = "";
     for (SpecBackfillChange c : r.changes) {
@@ -136,7 +139,7 @@ public final class SpecPrefillBackfillTest {
         rev = c.path;
       }
     }
-    eq("backfill.default.author", formField(d.blueprint(), rev + "/content", "author"), "backfill");
+    eq("backfill.default.author", formField(d.blueprint(), rev + "/content", "author"), lastAuthor);
     eq("backfill.default.date", formField(d.blueprint(), rev + "/content", "date"),
         LocalDate.now().toString());
 

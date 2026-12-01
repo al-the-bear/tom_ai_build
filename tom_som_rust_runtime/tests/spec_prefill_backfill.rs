@@ -127,11 +127,22 @@ fn backfill_writes_leaves_and_refuses() {
     let again = backfill(&mut s, &SpecBackfillOptions::default()).expect("again");
     assert!(again.changes.is_empty());
 
-    // The default author; the default date is today's.
+    // The default author (the newest revision entry's); the default date is
+    // today's.
     let mut d = case_set(
         &model,
         case_named(&t, "cases", "a value the Blueprint leaves empty"),
     );
+    let last_author = {
+        let bp = d.blueprint().expect("blueprint");
+        let revs = bp.list_items("BLU/RVENT-REVS-LST");
+        bp.form_field_or(
+            &format!("{}/content", revs.last().expect("an entry")),
+            "author",
+        )
+        .trim()
+        .to_string()
+    };
     let r = backfill(&mut d, &SpecBackfillOptions::default()).expect("defaults");
     let rev = r
         .changes
@@ -140,7 +151,7 @@ fn backfill_writes_leaves_and_refuses() {
         .map(|c| format!("{}/content", c.path))
         .expect("revision");
     let bp = d.blueprint().expect("blueprint");
-    assert_eq!(bp.form_field_or(&rev, "author"), "backfill");
+    assert_eq!(bp.form_field_or(&rev, "author"), last_author);
     let date = bp.form_field_or(&rev, "date");
     assert!(date.len() == 10 && date.as_bytes()[4] == b'-' && date.as_bytes()[7] == b'-');
 

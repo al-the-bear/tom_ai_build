@@ -216,6 +216,10 @@ def backfill(
     def in_scope(f: SpecSyncFinding) -> bool:
         return path is None or f.blueprint.path == path or f.blueprint.path.startswith(f"{path}/")
 
+    # The Blueprint before the run: an id a derived list loses because the run
+    # removed its row follows the rows; any other stays and is reported.
+    baseline = SpecDocument()
+    baseline.load_json(target.to_json())
     w = _Backfill(doc_set, target, bp_name)
     left: list[SpecBackfillLeft] = []
     apply: list[SpecSetFound] = []
@@ -236,13 +240,20 @@ def backfill(
     w.apply(apply)
     if len(w.changes) > 0:
         w.revision_entry(
-            author if author is not None else "backfill",
+            author,
             date if date is not None else _dt.date.today().isoformat(),
         )
-        # The rows were just levelled from the document that holds them: a
-        # derived reference list follows them, no row is proposed for it.
+        # The rows were just levelled from the document that holds them: no
+        # row is proposed for a derived reference list, and only the ids whose
+        # rows the run removed leave it. The derivation stays inside *pairs* /
+        # *path*.
         derived = derive_fields(
-            doc_set.model, target, marked=False, propose_unbacked_rows=False
+            doc_set.model,
+            target,
+            marked=False,
+            propose_unbacked_rows=False,
+            baseline=baseline,
+            scope=_scope(doc_set, scope, path),
         )
         # derive_fields ends with the lists numbered positionally: the changes
         # made before it name the paths the document holds now.
@@ -259,6 +270,28 @@ def backfill(
                 )
             )
     return SpecBackfillResult(blueprint=target, changes=w.changes, left=left)
+
+
+def _scope(
+    doc_set: SpecDocumentSet, pairs: Optional[set[str]], path: Optional[str]
+) -> Optional[list[str]]:
+    """The Blueprint paths a run over *pairs* and *path* may write: the
+    selected pairs' Blueprint anchors, cut to *path*; ``None``: everywhere."""
+    if pairs is None:
+        return None if path is None else [path]
+
+    def under(p: str, of: str) -> bool:
+        return p == of or p.startswith(f"{of}/")
+
+    out: list[str] = []
+    for p in doc_set.pairs:
+        if p.section_id not in pairs:
+            continue
+        if path is None or under(p.blueprint_anchor, path):
+            out.append(p.blueprint_anchor)
+        elif under(path, p.blueprint_anchor):
+            out.append(path)
+    return out
 
 
 _LAST_NUMBER = re.compile(r"(\d+)(?!.*\d)")
@@ -560,8 +593,12 @@ class _Backfill:
                 new_value=c.new_value,
             )
 
-    def revision_entry(self, author: str, date: str) -> None:
-        """One entry in the Blueprint's revision history naming the pairs."""
+    def revision_entry(self, author: Optional[str], date: str) -> None:
+        """One entry in the Blueprint's revision history naming the pairs: the
+        history entry of the run, its summary naming the backfill. Its author
+        is *author* when the caller names one, else the newest entry's: the
+        document's author stays the document's (the header's is derived from
+        the history)."""
         doc = self.doc
         refl = self.refl
         root = self.set.blueprint_root
@@ -581,6 +618,11 @@ class _Backfill:
         items = doc.list_items(lst)
         last = "" if len(items) == 0 else (doc.form_field(f"{items[-1]}/content", "version") or "")
         version = _Backfill._bump(last)
+        last_author = (
+            ""
+            if len(items) == 0
+            else (doc.form_field(f"{items[-1]}/content", "author") or "").strip()
+        )
         item = doc.add_list_item(lst)
         names = list(
             dict.fromkeys(p.section_id for p in self.set.pairs if p.section_id in self._pairs)
@@ -589,7 +631,7 @@ class _Backfill:
             f"Backfilled from {', '.join(n for n in self.set.names if n != self.name)}: "
             + ", ".join(names)
         )
-        for f, v in (("version", version), ("date", date), ("author", author), ("summary", summary)):
+        for f, v in (("version", version), ("date", date), ("author", author if author is not None else last_author), ("summary", summary)):
             doc.set_form_field(f"{item}/content", f, v)
         self.changes.append(
             SpecBackfillChange(pair="", kind="revision", path=item, new_value=version)

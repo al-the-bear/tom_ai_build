@@ -353,6 +353,11 @@ pub fn backfill(
                 || f.blueprint.path.starts_with(&format!("{}/", options.path))
         };
 
+        // The Blueprint before the run: an id a derived list loses because the
+        // run removed its row follows the rows; any other stays and is
+        // reported.
+        let mut baseline = SpecDocument::new();
+        baseline.load_json(&target.to_json());
         let mut w = Backfiller {
             set,
             doc: &mut target,
@@ -385,24 +390,32 @@ pub fn backfill(
         w.apply(&apply);
         if !w.changes.is_empty() {
             let author = if options.author.is_empty() {
-                "backfill".to_string()
+                None
             } else {
-                options.author.clone()
+                Some(options.author.as_str())
             };
             let date = if options.date.is_empty() {
                 spec_today()
             } else {
                 options.date.clone()
             };
-            w.revision_entry(&author, &date);
+            w.revision_entry(author, &date);
             // The rows were just levelled from the document that holds them:
-            // a derived reference list follows them, no row is proposed for
-            // it.
+            // no row is proposed for a derived reference list, and only the
+            // ids whose rows the run removed leave it. The derivation stays
+            // inside the pairs / path.
+            let path = if options.path.is_empty() {
+                None
+            } else {
+                Some(options.path.as_str())
+            };
             let derived = derive_fields(
                 set.model,
                 w.doc,
                 &SpecDeriveOptions {
                     propose_unbacked_rows: false,
+                    baseline: Some(baseline),
+                    scope: backfill_scope(set, scope.as_ref(), path),
                     ..SpecDeriveOptions::default()
                 },
             );
@@ -825,8 +838,12 @@ impl Backfiller<'_, '_> {
         }
     }
 
-    /// Adds one entry to the Blueprint's revision history naming the pairs.
-    fn revision_entry(&mut self, author: &str, date: &str) {
+    /// One entry in the Blueprint's revision history naming the pairs: the
+    /// history entry of the run, its summary naming the backfill. Its author
+    /// is `author` when the caller names one, else the newest entry's: the
+    /// document's author stays the document's (the header's is derived from
+    /// the history).
+    fn revision_entry(&mut self, author: Option<&str>, date: &str) {
         let refl = self.set.refl();
         let mut lst = String::new();
         for p in spec_section_positions(&refl, &self.set.blueprint_root) {
@@ -855,6 +872,16 @@ impl Backfiller<'_, '_> {
             .map(|i| self.doc.form_field_or(&format!("{}/content", i), "version"))
             .unwrap_or_default();
         let version = spec_backfill_bump(&last);
+        let last_author = items
+            .last()
+            .map(|i| {
+                self.doc
+                    .form_field_or(&format!("{}/content", i), "author")
+                    .trim()
+                    .to_string()
+            })
+            .unwrap_or_default();
+        let author = author.unwrap_or(last_author.as_str()).to_string();
         let item = self.doc.add_list_item(&lst);
         let mut names: Vec<String> = Vec::new();
         for p in self.set.pairs() {
@@ -877,7 +904,7 @@ impl Backfiller<'_, '_> {
         for (field, value) in [
             ("version", version.as_str()),
             ("date", date),
-            ("author", author),
+            ("author", author.as_str()),
             ("summary", summary.as_str()),
         ] {
             self.doc.set_form_field(&form, field, value);
@@ -886,6 +913,33 @@ impl Backfiller<'_, '_> {
         ch.new_value = version;
         self.changes.push(ch);
     }
+}
+
+/// The Blueprint paths a run over `pairs` and `path` may write: the selected
+/// pairs' Blueprint anchors, cut to `path`; `None`: everywhere.
+fn backfill_scope(
+    set: &SpecDocumentSet,
+    pairs: Option<&HashSet<String>>,
+    path: Option<&str>,
+) -> Option<Vec<String>> {
+    let pairs = match pairs {
+        Some(p) => p,
+        None => return path.map(|p| vec![p.to_string()]),
+    };
+    let under = |p: &str, of: &str| p == of || p.starts_with(&format!("{}/", of));
+    let mut out = Vec::new();
+    for p in set.pairs() {
+        if !pairs.contains(&p.section_id) {
+            continue;
+        }
+        match path {
+            None => out.push(p.blueprint_anchor.clone()),
+            Some(path) if under(&p.blueprint_anchor, path) => out.push(p.blueprint_anchor.clone()),
+            Some(path) if under(path, &p.blueprint_anchor) => out.push(path.to_string()),
+            Some(_) => {}
+        }
+    }
+    Some(out)
 }
 
 /// The version after `v`: its last number raised by one (`1.2` → `1.3`), `1`

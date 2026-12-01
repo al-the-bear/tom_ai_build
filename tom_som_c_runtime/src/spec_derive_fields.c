@@ -156,6 +156,11 @@ typedef struct {
   int marked;
   /* See SpecDeriveOptions.no_unbacked_rows. */
   int no_unbacked_rows;
+  /* The derived values of SpecDeriveOptions.baseline (`path#field` ->
+   * value), or NULL. Owned. */
+  SomMap *baseline_values;
+  /* See SpecDeriveOptions.scope; NULL: everywhere. Borrowed. */
+  const SomStrList *scope;
   const char *author; /* NULL for none */
   const char *at;     /* NULL for now */
   SpecDeriveResult *out;
@@ -495,36 +500,17 @@ static int split_key(const char *key, char **rel, const char **field) {
   }
 }
 
-static int beneath_any(const SomStrList *gone, const char *rel, int inclusive) {
-  for (size_t g = 0; g < gone->len; g++) {
-    size_t n = strlen(gone->items[g]);
-    if (strncmp(rel, gone->items[g], n) == 0 &&
-        (rel[n] == '/' || (inclusive && rel[n] == '\0'))) {
-      return 1;
-    }
-  }
-  return 0;
-}
-
-/* Writes the copy at `copy_path` from its holder: every value and element the
- * holder has, in the copy, and nothing else. */
+/* Fills the copy at `copy_path` from its holder: every value and element the
+ * holder has and the copy lacks. A value the copy holds already, and an
+ * element only the copy holds, stay as they are. */
 static void apply_copy(Deriver *d, SpecDocument *doc, const char *copy_path,
                        const char *holder, SpecLinkValidator *v) {
   SomMap theirs, theirs_paths, mine, mine_paths;
   spec_link_validator_subtree(v, holder, &theirs, &theirs_paths);
   spec_link_validator_subtree(v, copy_path, &mine, &mine_paths);
-  /* Elements the holder lacks go first, and nothing beneath them is
-   * written. */
-  SomStrList gone;
-  som_strlist_init(&gone);
-  for (size_t i = 0; i < mine.len; i++) {
-    const char *k = mine.entries[i].key;
-    if (strncmp(k, "i:", 2) != 0 || som_map_get(&theirs, k) != NULL) continue;
-    const char *rel = k + 2;
-    if (beneath_any(&gone, rel, 0)) continue;
-    som_strlist_push_copy(&gone, rel);
-    remove_row(d, doc, 2, som_map_get(&mine_paths, k), 0);
-  }
+  /* The copy is filled, never overwritten: a place it holds a value at, or
+   * an element only it holds, may be the newer side (the Blueprint ahead of
+   * its holder); the validator reports it (`sameAsMismatch`). */
   for (size_t i = 0; i < theirs.len; i++) {
     const char *k = theirs.entries[i].key;
     if (strncmp(k, "i:", 2) == 0) {
@@ -532,6 +518,7 @@ static void apply_copy(Deriver *d, SpecDocument *doc, const char *copy_path,
       free(p);
       continue;
     }
+    if (som_map_get(&mine, k) != NULL) continue;
     char *rel;
     const char *field;
     if (!split_key(k, &rel, &field)) continue;
@@ -540,28 +527,29 @@ static void apply_copy(Deriver *d, SpecDocument *doc, const char *copy_path,
     free(path);
     free(rel);
   }
-  for (size_t i = 0; i < mine.len; i++) {
-    const char *k = mine.entries[i].key;
-    if (som_map_get(&theirs, k) != NULL || strncmp(k, "i:", 2) == 0) continue;
-    char *rel;
-    const char *field;
-    if (!split_key(k, &rel, &field)) continue;
-    if (!beneath_any(&gone, rel, 1)) {
-      char *path = path_in(d, v, doc, copy_path, rel, 0);
-      if (path != NULL) write_value(d, doc, 2, path, field, "");
-      free(path);
-    }
-    free(rel);
-  }
-  som_strlist_free(&gone);
   som_map_free(&theirs);
   som_map_free(&theirs_paths);
   som_map_free(&mine);
   som_map_free(&mine_paths);
 }
 
+/* Whether `path` is at or below one of the scope's paths (no scope: every
+ * path). */
+static int in_scope(const Deriver *d, const char *path) {
+  if (d->scope == NULL) return 1;
+  for (size_t i = 0; i < d->scope->len; i++) {
+    const char *s = d->scope->items[i];
+    size_t n = strlen(s);
+    if (strncmp(path, s, n) == 0 && (path[n] == '\0' || path[n] == '/')) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 static void apply_fix(Deriver *d, SpecDocument *doc, const SpecLinkFix *f,
                       SpecLinkValidator *v) {
+  if (!in_scope(d, f->path)) return;
   const char *kind = f->kind;
   if (strcmp(kind, SPEC_LINK_FIX_SET) == 0) {
     write_value(d, doc, f->step, f->path, or_empty(f->field), or_empty(f->value));
@@ -594,11 +582,13 @@ static void run(Deriver *d, SpecDocument *doc) {
   SpecLinkValidator v;
   spec_link_validator_init(&v, d->model, doc, d->marked);
   v.no_unbacked_rows = d->no_unbacked_rows;
+  v.baseline_values = d->baseline_values;
   spec_link_validator_run(&v);
   size_t n = v.fixes.len;
   for (size_t i = 0; i < n; i++) {
     const SpecLinkFix *f = &v.fixes.items[i];
     if (f->step == 1 && strcmp(f->kind, SPEC_LINK_FIX_REMOVE_ROW) == 0) {
+      if (!in_scope(d, f->path)) continue;
       remove_row(d, doc, 1, f->path, f->empty);
     }
   }
@@ -617,6 +607,7 @@ static void run(Deriver *d, SpecDocument *doc) {
     spec_link_validator_free(&v);
     spec_link_validator_init(&v, d->model, doc, d->marked);
     v.no_unbacked_rows = d->no_unbacked_rows;
+    v.baseline_values = d->baseline_values;
     spec_link_validator_run(&v);
     n = v.fixes.len;
     for (size_t i = 0; i < n; i++) {
@@ -641,6 +632,7 @@ static void run(Deriver *d, SpecDocument *doc) {
     SpecLinkValidator v2;
     spec_link_validator_init(&v2, d->model, doc, d->marked);
     v2.no_unbacked_rows = d->no_unbacked_rows;
+    v2.baseline_values = d->baseline_values;
     spec_link_validator_run(&v2);
     size_t before = d->out->changes_len;
     n = v2.fixes.len;
@@ -654,6 +646,7 @@ static void run(Deriver *d, SpecDocument *doc) {
     SpecLinkValidator v3;
     spec_link_validator_init(&v3, d->model, doc, d->marked);
     v3.no_unbacked_rows = d->no_unbacked_rows;
+    v3.baseline_values = d->baseline_values;
     spec_link_validator_run(&v3);
     spec_validation_errors_free(&last);
     memset(&last, 0, sizeof(last));
@@ -672,7 +665,10 @@ static void run(Deriver *d, SpecDocument *doc) {
     if (d->out->changes_len == before) break;
   }
   for (size_t i = 0; i < last.len; i++) {
-    if (strcmp(last.items[i].code, SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS) == 0) {
+    if (strcmp(last.items[i].code, SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS) == 0 ||
+        (d->no_unbacked_rows &&
+         strcmp(last.items[i].code, SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED) == 0 &&
+         in_scope(d, last.items[i].path))) {
       add_unresolved(d, last.items[i].path, last.items[i].code,
                      last.items[i].message);
     }
@@ -683,6 +679,7 @@ static void run(Deriver *d, SpecDocument *doc) {
   SpecDerivedNumbers numbers;
   spec_derived_numbers(d->model, doc, d->marked, &numbers);
   for (size_t i = 0; i < numbers.len; i++) {
+    if (!in_scope(d, numbers.items[i].path)) continue;
     write_value(d, doc, 3, numbers.items[i].path, numbers.items[i].field,
                 numbers.items[i].value);
   }
@@ -847,6 +844,17 @@ static void derive_into(const SpecModel *model, SpecDocument *doc,
   d.refl = spec_reflection_make(model);
   d.marked = options != NULL && options->marked;
   d.no_unbacked_rows = options != NULL && options->no_unbacked_rows;
+  d.scope = options != NULL ? options->scope : NULL;
+  d.baseline_values = NULL;
+  if (options != NULL && options->baseline != NULL && d.no_unbacked_rows) {
+    SpecLinkValidator bv;
+    spec_link_validator_init(&bv, model, options->baseline, d.marked);
+    spec_link_validator_run(&bv);
+    d.baseline_values = (SomMap *)malloc(sizeof(SomMap));
+    *d.baseline_values = bv.derived_values;
+    som_map_init(&bv.derived_values);
+    spec_link_validator_free(&bv);
+  }
   d.author = options != NULL && has_text(options->author) ? options->author : NULL;
   d.at = options != NULL && has_text(options->at) ? options->at : NULL;
   d.out = out;
@@ -866,6 +874,10 @@ static void derive_into(const SpecModel *model, SpecDocument *doc,
     }
   }
   som_map_free(&d.unresolved_keys);
+  if (d.baseline_values != NULL) {
+    som_map_free(d.baseline_values);
+    free(d.baseline_values);
+  }
 }
 
 void spec_derive_fields(const SpecModel *model, SpecDocument *doc,

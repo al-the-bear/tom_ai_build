@@ -754,7 +754,11 @@ static void apply(Backfiller *w, SpecSetFound *const *found, size_t n) {
   free(additions);
 }
 
-/* Adds one entry to the Blueprint's revision history naming the pairs. */
+/* Adds one entry to the Blueprint's revision history naming the pairs: the
+ * history entry of the run, its summary naming the backfill. Its author is
+ * `author` when the caller names one (non-empty), else the newest entry's: the
+ * document's author stays the document's (the header's is derived from the
+ * history). */
 static void revision_entry(Backfiller *w, const char *author, const char *date) {
   SpecSectionPositionList positions;
   spec_section_positions(&w->refl, w->set->blueprint_root, &positions);
@@ -775,10 +779,13 @@ static void revision_entry(Backfiller *w, const char *author, const char *date) 
   if (lst == NULL) return;
   const SomStrList *items = spec_document_list_items(w->doc, lst);
   char *last = som_strdup("");
+  char *last_author = som_strdup("");
   if (items != NULL && items->len > 0) {
     char *form = scat(items->items[items->len - 1], "/content", NULL);
     free(last);
     last = som_strdup(or_empty(spec_document_form_field(w->doc, form, "version")));
+    free(last_author);
+    last_author = trim_dup(or_empty(spec_document_form_field(w->doc, form, "author")));
     free(form);
   }
   char *version = spec_backfill_bump(last);
@@ -804,10 +811,12 @@ static void revision_entry(Backfiller *w, const char *author, const char *date) 
   char *form = scat(item, "/content", NULL);
   spec_document_set_form_field(w->doc, form, "version", version);
   spec_document_set_form_field(w->doc, form, "date", date);
-  spec_document_set_form_field(w->doc, form, "author", author);
+  spec_document_set_form_field(w->doc, form, "author",
+                               has_text(author) ? author : last_author);
   spec_document_set_form_field(w->doc, form, "summary", summary);
   push_change(w, "", SPEC_BACKFILL_CHANGE_REVISION, item, "", NULL, version);
   free(form);
+  free(last_author);
   free(summary);
   free(others_j);
   free(names_j);
@@ -819,6 +828,32 @@ static void revision_entry(Backfiller *w, const char *author, const char *date) 
 }
 
 /* ---- backfill -------------------------------------------------------------------- */
+
+/* The Blueprint paths a run over `pairs` and `path` may write, into `out`
+ * (initialised here): the selected pairs' Blueprint anchors, cut to `path`.
+ * 0: everywhere (`out` empty). */
+static int backfill_scope(const SpecDocumentSet *set, const SomStrList *pairs,
+                          const char *path, SomStrList *out) {
+  som_strlist_init(out);
+  int has_path = has_text(path);
+  if (pairs == NULL) {
+    if (!has_path) return 0;
+    som_strlist_push_copy(out, path);
+    return 1;
+  }
+#define UNDER(p, of) (strcmp((p), (of)) == 0 || beneath_path((p), (of)))
+  for (size_t i = 0; i < set->pairs_len; i++) {
+    const SpecSyncPair *p = &set->pairs[i];
+    if (!som_strlist_contains(pairs, p->section_id)) continue;
+    if (!has_path || UNDER(p->blueprint_anchor, path)) {
+      som_strlist_push_copy(out, p->blueprint_anchor);
+    } else if (UNDER(path, p->blueprint_anchor)) {
+      som_strlist_push_copy(out, path);
+    }
+  }
+#undef UNDER
+  return 1;
+}
 
 int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
                   SpecBackfillResult *out, SpecBackfillError *err) {
@@ -921,6 +956,10 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
   spec_set_check_cross_checks(&c, scope, index);
   spec_set_check_sort_out_by_code(&c);
 
+  /* The Blueprint before the run: an id a derived list loses because the run
+   * removed its row follows the rows; any other stays and is reported. */
+  SpecDocument baseline;
+  spec_document_copy(&baseline, &out->blueprint);
   Backfiller w;
   w.set = set;
   w.refl = refl;
@@ -960,13 +999,19 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
   free(to_apply);
   if (out->changes_len > 0) {
     char *date = has_text(options->date) ? som_strdup(options->date) : spec_today();
-    revision_entry(&w, has_text(options->author) ? options->author : "backfill", date);
+    revision_entry(&w, options->author, date);
     free(date);
-    /* The rows were just levelled from the document that holds them: a
-     * derived reference list follows them, no row is proposed for it. */
+    /* The rows were just levelled from the document that holds them: no row
+     * is proposed for a derived reference list, and only the ids whose rows
+     * the run removed leave it. The derivation stays inside the pairs /
+     * path. */
+    SomStrList scope;
+    int scoped = backfill_scope(set, options->pairs, options->path, &scope);
     SpecDeriveOptions plain;
     memset(&plain, 0, sizeof(plain));
     plain.no_unbacked_rows = 1;
+    plain.baseline = &baseline;
+    plain.scope = scoped ? &scope : NULL;
     SpecDeriveResult derived;
     spec_derive_fields(set->model, &out->blueprint, &plain, &derived);
     /* spec_derive_fields ends with the lists numbered positionally: the
@@ -978,8 +1023,10 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
                   som_strdup(dc->old_value), som_strdup(dc->new_value));
     }
     spec_derive_result_free(&derived);
+    som_strlist_free(&scope);
   }
   som_map_free(&w.pairs);
+  spec_document_free(&baseline);
   spec_set_check_free(&c);
   if (!options->dry_run) spec_document_set_replace(set, bp_name, &out->blueprint);
   free(bp_name);

@@ -267,13 +267,18 @@ class SpecLinkValidator:
         doc: SpecDocument,
         read_proposed: bool = False,
         propose_unbacked_rows: bool = True,
+        baseline_values: Optional[dict[str, str]] = None,
     ) -> None:
-        #: Whether a stored reference list naming ids no row gives keeps its
-        #: value and gets the missing rows proposed (``derivedValueUnbacked``).
-        #: Off where the rows were just levelled from the document that holds
-        #: them (the Blueprint after ``backfill``): the value then follows the
-        #: rows.
+        #: Whether a stored reference list naming ids no row gives gets the
+        #: missing rows proposed (``derivedValueUnbacked``). Either way the
+        #: value keeps the ids; off, only an id a row of the baseline gave
+        #: (:attr:`baseline_values`) follows the rows.
         self.propose_unbacked_rows = propose_unbacked_rows
+        #: The derived values of the document before the caller changed its
+        #: rows (``path#field`` → value), or ``None``.
+        self.baseline_values = baseline_values
+        #: Every derived value this check computed (``path#field`` → value).
+        self.derived_values: dict[str, str] = {}
         #: What ``deriveFields`` would write for each finding, collected beside
         #: it.
         self.fixes: list[SpecLinkFix] = []
@@ -566,6 +571,7 @@ class SpecLinkValidator:
             want = expected.get(k)
             if want is None:
                 continue
+            self.derived_values[f"{t.path}#{t.field if t.field is not None else ''}"] = want
             have = (
                 self.content_value(t.path)
                 if t.field is None
@@ -602,8 +608,6 @@ class SpecLinkValidator:
         left as it is, and one source row proposed per id the registry knows —
         the derivation's ``where`` value as its type, the id in the ``take``
         place that refers to the registry. Answers whether it was."""
-        if not self.propose_unbacked_rows:
-            return False
         if d.kind != "rows" or spec is None or not spec.multiple:
             return False
         if not spec.refers_to:
@@ -619,6 +623,38 @@ class SpecLinkValidator:
         ]
         if not unbacked:
             return False
+        if not self.propose_unbacked_rows:
+            # An id a row of the baseline gave lost its row to the caller: it
+            # follows the rows. Any other is kept, reported, no row proposed.
+            before = (
+                None
+                if self.baseline_values is None
+                else self.baseline_values.get(f"{path}#{field if field is not None else ''}")
+            )
+            released = set() if before is None else set(SpecLinkValidator.ids(before))
+            kept = [id_ for id_ in unbacked if id_ not in released]
+            if not kept:
+                return False
+            # The value as written, less the released ids, plus the ids a row
+            # gives that it lacks.
+            drop = set(unbacked) - set(kept)
+            have_ids = SpecLinkValidator.ids(have)
+            value = ", ".join(
+                [id_ for id_ in have_ids if id_ not in drop]
+                + [id_ for id_ in SpecLinkValidator.ids(want) if id_ not in have_ids]
+            )
+            if not SpecLinkValidator._same_value(have, value, spec):
+                self.fixes.append(SpecLinkFix.set(2, path, field, value))
+            what = "the content" if field is None else f'form field "{field}"'
+            where_text = "" if d.where is None else f" where {d.where}"
+            self.report(
+                SpecValidationCode.DERIVED_VALUE_UNBACKED,
+                path,
+                f"{what} is derived (rows of {d.source}{where_text}), but names "
+                f"{', '.join(kept)}, which no row gives: add a row for each, "
+                "or remove the id from the value",
+            )
+            return True
         where = None if d.where is None else SpecPlaceFilter.try_parse(d.where)
         what = "the content" if field is None else f'form field "{field}"'
         where_text = "" if d.where is None else f" where {d.where}"
@@ -1489,7 +1525,13 @@ class SpecLinkValidator:
                 a[0] if a is not None else copy,
                 f"the copy of {holder} differs in {what}: the copy holds "
                 f'"{av if av is not None else ""}", the holder '
-                f'"{bv if bv is not None else ""}"',
+                f'"{bv if bv is not None else ""}"'
+                + (
+                    ""
+                    if a is None
+                    else "; deriveFields does not overwrite the copy, which may be "
+                    "ahead of its holder: carry the newer one over"
+                ),
             )
         return differs
 

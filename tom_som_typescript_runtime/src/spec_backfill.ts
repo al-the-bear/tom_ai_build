@@ -249,6 +249,10 @@ export function backfill(
   const inScope = (f: SpecSyncFinding): boolean =>
     path === null || f.blueprint.path === path || f.blueprint.path.startsWith(`${path}/`);
 
+  // The Blueprint before the run: an id a derived list loses because the run
+  // removed its row follows the rows; any other stays and is reported.
+  const baseline = new SpecDocument();
+  baseline.loadJson(target.toJson());
   const w = new _Backfill(set, target, bpName);
   const left: SpecBackfillLeft[] = [];
   const apply: SpecSetOrdered[] = [];
@@ -274,12 +278,15 @@ export function backfill(
   }
   w.apply(apply);
   if (w.changes.length > 0) {
-    w.revisionEntry(options.author ?? 'backfill', options.date ?? _today());
-    // The rows were just levelled from the document that holds them: a
-    // derived reference list follows them, no row is proposed for it.
+    w.revisionEntry(options.author ?? null, options.date ?? _today());
+    // The rows were just levelled from the document that holds them: no row
+    // is proposed for a derived reference list, and only the ids whose rows
+    // the run removed leave it. The derivation stays inside `pairs` / `path`.
     const derived = deriveFields(set.model, target, {
       marked: false,
       proposeUnbackedRows: false,
+      baseline,
+      scope: _scope(set, pairs, path),
     });
     // deriveFields ends with the lists numbered positionally: the changes made
     // before it name the paths the document holds now.
@@ -298,6 +305,29 @@ export function backfill(
     }
   }
   return new SpecBackfillResult({ blueprint: target, changes: w.changes, left });
+}
+
+/**
+ * The Blueprint paths a run over `pairs` and `path` may write: the selected
+ * pairs' Blueprint anchors, cut to `path`; null: everywhere.
+ */
+function _scope(set: SpecDocumentSet, pairs: Set<string> | null, path: string | null): string[] | null {
+  if (pairs === null) {
+    return path === null ? null : [path];
+  }
+  const under = (p: string, of: string): boolean => p === of || p.startsWith(`${of}/`);
+  const out: string[] = [];
+  for (const p of set.pairs) {
+    if (!pairs.has(p.sectionId)) {
+      continue;
+    }
+    if (path === null || under(p.blueprintAnchor, path)) {
+      out.push(p.blueprintAnchor);
+    } else if (under(path, p.blueprintAnchor)) {
+      out.push(path);
+    }
+  }
+  return out;
 }
 
 function _today(): string {
@@ -671,8 +701,14 @@ class _Backfill {
     }
   }
 
-  /** One entry in the Blueprint's revision history naming the pairs. */
-  revisionEntry(author: string, date: string): void {
+  /**
+   * One entry in the Blueprint's revision history naming the pairs: the
+   * history entry of the run, its summary naming the backfill. Its author is
+   * `author` when the caller names one, else the newest entry's: the
+   * document's author stays the document's (the header's is derived from the
+   * history).
+   */
+  revisionEntry(author: string | null, date: string): void {
     const doc = this.doc;
     const refl = this.refl;
     const root = this.set.blueprintRoot!;
@@ -698,6 +734,10 @@ class _Backfill {
     const last =
       items.length === 0 ? '' : (doc.formField(`${items[items.length - 1]}/content`, 'version') ?? '');
     const version = _Backfill._bump(last);
+    const lastAuthor =
+      items.length === 0
+        ? ''
+        : (doc.formField(`${items[items.length - 1]}/content`, 'author') ?? '').trim();
     const item = doc.addListItem(list);
     const names = Array.from(
       new Set(this.set.pairs.filter((p) => this._pairs.has(p.sectionId)).map((p) => p.sectionId)),
@@ -708,7 +748,7 @@ class _Backfill {
     for (const [f, v] of [
       ['version', version],
       ['date', date],
-      ['author', author],
+      ['author', author ?? lastAuthor],
       ['summary', summary],
     ] as const) {
       doc.setFormField(`${item}/content`, f, v);

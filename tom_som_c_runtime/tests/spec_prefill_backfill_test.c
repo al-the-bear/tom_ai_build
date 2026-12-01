@@ -145,7 +145,8 @@ static void test_backfill(void) {
   spec_backfill_result_free(&r);
   spec_document_set_free(&s);
 
-  /* The default author; the default date is today's. */
+  /* The default author is the newest entry's before the run (the document's
+   * author stays the document's); the default date is today's. */
   case_set(model, case_named(t, "cases", "a value the Blueprint leaves empty"), &s);
   check("backfill.defaults", spec_backfill(&s, &defaults, &r, &err), NULL);
   const SpecBackfillChange *rev = NULL;
@@ -159,7 +160,15 @@ static void test_backfill(void) {
     const SpecDocument *bp = spec_document_set_blueprint(&s);
     const char *author = spec_document_form_field(bp, form, "author");
     const char *date = spec_document_form_field(bp, form, "date");
-    check("backfill.defaults.author", author != NULL && strcmp(author, "backfill") == 0,
+    /* The entry before the new one: `<list>-<n-1>`. */
+    const char *dash = strrchr(rev->path, '-');
+    char prev[256];
+    snprintf(prev, sizeof(prev), "%.*s-%ld/content", (int)(dash - rev->path),
+             rev->path, strtol(dash + 1, NULL, 10) - 1);
+    const char *before_author = spec_document_form_field(bp, prev, "author");
+    check("backfill.defaults.author",
+          author != NULL && before_author != NULL && before_author[0] != '\0' &&
+              strcmp(author, before_author) == 0,
           author);
     check("backfill.defaults.date",
           date != NULL && strlen(date) == 10 && date[4] == '-' && date[7] == '-', date);

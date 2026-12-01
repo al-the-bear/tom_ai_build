@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Backfill and deriveFields (uamsau7): `deriveFields` takes `scope` (paths;
+  outside every one nothing is written, derived numbers included) and
+  `baseline` (the document before the caller's change). With
+  `proposeUnbackedRows: false` an id a derived reference list names and no
+  row gives stays in the value and is listed in `unresolved`
+  (`derivedValueUnbacked`); only an id a row of the baseline gave follows the
+  rows. A `@SameAs` copy is filled, never overwritten: a value it holds and an
+  element only it holds stay, reported as `sameAsMismatch`. A product is
+  written with the precision of its factors (0.7 × 3 = 2.1). `backfill`
+  scopes its derivation to the selected pairs and path, passes the Blueprint
+  before the run as the baseline, and its revision entry keeps the newest
+  entry's author when the caller names none.
+
 - Link rows (uamsau6): a Blueprint row is matched to the Phase 3 row of its
   own type first, the converse at the other end included, and judged against
   that row's text; a converse copy beside a row of another type is no longer

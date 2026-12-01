@@ -1139,6 +1139,10 @@ public final class SpecValidator {
 
     // productOf, then rankOf over the products just derived.
     Map<String, Double> products = new HashMap<>();
+    // The fraction digits each product carries: the sum of its operands', so a
+    // product of decimals is written exactly (0.7 × 3 = 2.1, never
+    // 2.0999999999999996).
+    Map<String, Integer> productDigits = new HashMap<>();
     for (FormInstance form : forms) {
       String owner = form.path.substring(0, form.path.lastIndexOf('/'));
       for (FormFieldSpec ff : form.field.formFields) {
@@ -1146,6 +1150,7 @@ public final class SpecValidator {
           continue;
         }
         Double product = 1.0;
+        int digits = 0;
         for (String operand : ff.productOf) {
           int dot = operand.indexOf('.');
           String path = dot < 0 ? form.path : owner + "/" + operand.substring(0, dot);
@@ -1157,11 +1162,17 @@ public final class SpecValidator {
             break;
           }
           product = product * n;
+          digits += fractionDigitsOf(doc, path, spec, readProposed, productDigits);
         }
         if (product == null) {
           continue;
         }
+        if (digits > 15) {
+          digits = 15;
+        }
+        product = Double.parseDouble(toStringAsFixed(product, digits));
         products.put(form.path + "#" + ff.name, product);
+        productDigits.put(form.path + "#" + ff.name, digits);
         // Written as the field's type writes it (`3.0` in a double).
         String base = SpecTypedValues.somScalarBase(ff.type);
         String text;
@@ -1263,6 +1274,38 @@ public final class SpecValidator {
    * before, else its enum position or decimal value; {@code null} when empty or
    * unreadable.
    */
+  /** The fraction digits of the operand {@code spec} at {@code path} (0 for an enum). */
+  private static int fractionDigitsOf(
+      SpecDocument doc,
+      String path,
+      FormFieldSpec spec,
+      boolean readProposed,
+      Map<String, Integer> productDigits) {
+    Integer derived = productDigits.get(path + "#" + spec.name);
+    if (derived != null) {
+      return derived;
+    }
+    if (!spec.enumValues.isEmpty()) {
+      return 0;
+    }
+    String text = readNumberSource(doc, path, spec, readProposed);
+    if (text == null) {
+      text = "";
+    }
+    int dot = text.indexOf('.');
+    return dot < 0 ? 0 : text.length() - dot - 1;
+  }
+
+  /** Dart's {@code double.toStringAsFixed(digits)} for a finite value (ties away from zero). */
+  private static String toStringAsFixed(double v, int digits) {
+    if (Double.isNaN(v) || Double.isInfinite(v)) {
+      return Double.toString(v);
+    }
+    return new java.math.BigDecimal(v)
+        .setScale(digits, java.math.RoundingMode.HALF_UP)
+        .toPlainString();
+  }
+
   private static Double proposedNumberOf(
       SpecDocument doc,
       String path,
