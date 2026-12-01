@@ -1591,6 +1591,50 @@ static char *owner_in(SpecSetCheck *c, const SpecDocument *doc, const char *id) 
 
 #define ARROW " \xE2\x86\x92 "
 
+/* Whether `d` holds a row at the other end of `x` (its converse) of `x`'s own
+ * type. */
+static int has_converse_of_type(const LinkRows *d, const LinkRow *x) {
+  for (size_t i = 0; i < d->len; i++) {
+    const LinkRow *r = &d->items[i];
+    if (strcmp(r->owner, x->ref) == 0 && strcmp(r->ref, x->owner) == 0 &&
+        strcmp(r->type, x->type) == 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/* Emits `x` as the converse of the rows `idx` (`n` > 0) of `d`, judged
+ * against their proposed text; takes `key`. */
+static void emit_converse(SpecSetCheck *c, const SomStrList *pairs,
+                          size_t order, const LinkRows *d, const LinkRow *x,
+                          const char *who, char *key, const size_t *idx,
+                          size_t n) {
+  const LinkRow *y = &d->items[idx[0]];
+  char *xt = pairs_values_joined(&x->text);
+  int covered = 0;
+  for (size_t q = 0; q < n && !covered; q++) {
+    char *pt = pairs_values_joined(&d->items[idx[q]].proposed);
+    covered = covered_by(xt, pt);
+    free(pt);
+  }
+  free(xt);
+  SpecSyncPlace pb, pd;
+  row_place(c, x, NULL, NULL, som_strdup(x->ref), &pb);
+  row_place(c, y, NULL, NULL, som_strdup(y->ref), &pd);
+  row_emit(c, pairs, order, SPEC_SYNC_CODE_SHARED_LINK_ROW_CONVERSE, x->pair,
+           key, &pb, &pd,
+           covered ? SPEC_SYNC_RESOLUTION_BACKFILL : SPEC_SYNC_RESOLUTION_AGENT,
+           covered ? scat("the row ", who, " is held in ", y->document,
+                          " at the other end (", y->owner, ARROW, y->ref,
+                          "); ", x->document, " keeps it once", NULL)
+                   : scat("the row ", who, " is held in ", y->document,
+                          " at the other end (", y->owner, ARROW, y->ref,
+                          "), but says more here: carry its text over by "
+                          "hand before it goes",
+                          NULL));
+}
+
 static void compare_rows(SpecSetCheck *c, const LinkRows *b, const LinkRows *d,
                          const SomStrList *pairs, size_t order,
                          const SpecDocument *bp, const char *dt_name,
@@ -1621,6 +1665,8 @@ static void compare_rows(SpecSetCheck *c, const LinkRows *b, const LinkRows *d,
   size_t *unmatched_b = (size_t *)malloc((b->len ? b->len : 1) * sizeof(size_t));
   size_t *unmatched_d = (size_t *)malloc((d->len ? d->len : 1) * sizeof(size_t));
   size_t n_ub = 0, n_ud = 0;
+  size_t *tl = (size_t *)malloc((d->len ? d->len : 1) * sizeof(size_t));
+  size_t *st = (size_t *)malloc((d->len ? d->len : 1) * sizeof(size_t));
   size_t *mx = (size_t *)malloc((b->len ? b->len : 1) * sizeof(size_t));
   size_t *my = (size_t *)malloc((b->len ? b->len : 1) * sizeof(size_t));
   for (size_t ei = 0; ei < ends.len; ei++) {
@@ -1646,6 +1692,14 @@ static void compare_rows(SpecSetCheck *c, const LinkRows *b, const LinkRows *d,
           d_alive[j] = 0;
           break;
         }
+      }
+    }
+    /* A row the Phase 3 document holds at the other end with its own type
+     * is that converse, not a row of another type here. */
+    for (size_t q = 0; q < nb; q++) {
+      if (b_alive[q] && has_converse_of_type(d, &b->items[bl[q]])) {
+        unmatched_b[n_ub++] = bl[q];
+        b_alive[q] = 0;
       }
     }
     size_t i = 0, j = 0;
@@ -1737,6 +1791,19 @@ static void compare_rows(SpecSetCheck *c, const LinkRows *b, const LinkRows *d,
     const LinkRow *x = &b->items[unmatched_b[u]];
     char *who = scat(x->owner, ARROW, x->ref, NULL);
     char *key = scat("r:", x->owner, "/", x->ref, "/", x->type, NULL);
+    /* The row it stands for, matched by type first: the converse of its own
+     * type at the other end, else a row of another type at this end (a
+     * second row), else any converse; its text is judged against that row. */
+    size_t nt = rows_at(d, x->ref, x->owner, tl);
+    size_t n_st = 0;
+    for (size_t q = 0; q < nt; q++) {
+      if (strcmp(d->items[tl[q]].type, x->type) == 0) st[n_st++] = tl[q];
+    }
+    if (n_st > 0) {
+      emit_converse(c, pairs, order, d, x, who, key, st, n_st);
+      free(who);
+      continue;
+    }
     /* A second row at an end the Phase 3 document holds once (another type,
      * or two rows it merged): it goes when that row says as much. */
     size_t ns = rows_at(d, x->owner, x->ref, dl);
@@ -1768,7 +1835,6 @@ static void compare_rows(SpecSetCheck *c, const LinkRows *b, const LinkRows *d,
       free(who);
       continue;
     }
-    size_t nt = rows_at(d, x->ref, x->owner, dl);
     if (nt == 0) {
       SpecSyncPlace pb, pd;
       row_place(c, x, NULL, NULL, som_strdup(x->ref), &pb);
@@ -1788,29 +1854,7 @@ static void compare_rows(SpecSetCheck *c, const LinkRows *b, const LinkRows *d,
       free(who);
       continue;
     }
-    const LinkRow *y = &d->items[dl[0]];
-    char *xt = pairs_values_joined(&x->text);
-    int covered = 0;
-    for (size_t q = 0; q < nt && !covered; q++) {
-      char *pt = pairs_values_joined(&d->items[dl[q]].proposed);
-      covered = covered_by(xt, pt);
-      free(pt);
-    }
-    free(xt);
-    SpecSyncPlace pb, pd;
-    row_place(c, x, NULL, NULL, som_strdup(x->ref), &pb);
-    row_place(c, y, NULL, NULL, som_strdup(y->ref), &pd);
-    row_emit(c, pairs, order, SPEC_SYNC_CODE_SHARED_LINK_ROW_CONVERSE, x->pair,
-             key, &pb, &pd,
-             covered ? SPEC_SYNC_RESOLUTION_BACKFILL : SPEC_SYNC_RESOLUTION_AGENT,
-             covered ? scat("the row ", who, " is held in ", y->document,
-                            " at the other end (", y->owner, ARROW, y->ref,
-                            "); ", x->document, " keeps it once", NULL)
-                     : scat("the row ", who, " is held in ", y->document,
-                            " at the other end (", y->owner, ARROW, y->ref,
-                            "), but says more here: carry its text over by "
-                            "hand before it goes",
-                            NULL));
+    emit_converse(c, pairs, order, d, x, who, key, tl, nt);
     free(who);
   }
   const char *bp_root = c->set->blueprint_root;
@@ -1852,6 +1896,8 @@ static void compare_rows(SpecSetCheck *c, const LinkRows *b, const LinkRows *d,
   free(d_alive);
   free(unmatched_b);
   free(unmatched_d);
+  free(tl);
+  free(st);
   free(mx);
   free(my);
   som_map_free(&b_owners);

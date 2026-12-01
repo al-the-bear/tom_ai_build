@@ -2109,6 +2109,53 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
         );
     }
 
+    /// `x` as the converse of `rows` (the first named), its text judged
+    /// against them.
+    #[allow(clippy::too_many_arguments)]
+    fn link_as_converse(
+        &mut self,
+        pairs: Option<&HashSet<String>>,
+        order: usize,
+        x: &SetLinkRow,
+        who: &str,
+        xt: &str,
+        rows: &[&SetLinkRow],
+    ) {
+        let y = rows[0];
+        let covered = rows
+            .iter()
+            .any(|r| Self::covered_by(xt, &r.proposed.values().join("\n")));
+        let bp_place = self.link_place(x, None, None, Some(x.r#ref.clone()));
+        let dt_place = self.link_place(y, None, None, Some(y.r#ref.clone()));
+        let message = if covered {
+            format!(
+                "the row {} is held in {} at the other end ({} → {}); {} keeps it once",
+                who, y.document, y.owner, y.r#ref, x.document
+            )
+        } else {
+            format!(
+                "the row {} is held in {} at the other end ({} → {}), but says more here: carry its text over by hand before it goes",
+                who, y.document, y.owner, y.r#ref
+            )
+        };
+        let resolution = if covered {
+            SpecSyncResolution::Backfill
+        } else {
+            SpecSyncResolution::Agent
+        };
+        self.link_emit(
+            pairs,
+            order,
+            SpecSyncCode::SharedLinkRowConverse,
+            &x.pair,
+            format!("r:{}/{}/{}", x.owner, x.r#ref, x.type_),
+            bp_place,
+            dt_place,
+            resolution,
+            message,
+        );
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn compare_rows(
         &mut self,
@@ -2167,6 +2214,19 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
                 matched.push((x, y));
                 if let Some(xi) = bl.iter().position(|r| std::ptr::eq(*r, x)) {
                     bl.remove(xi);
+                }
+            }
+            // A row the Phase 3 document holds at the other end with its own
+            // type is that converse, not a row of another type here.
+            for x in bl.clone() {
+                let is_converse = d_at
+                    .get(&converse(x))
+                    .is_some_and(|l| l.iter().any(|r| r.type_ == x.type_));
+                if is_converse {
+                    if let Some(xi) = bl.iter().position(|r| std::ptr::eq(*r, x)) {
+                        bl.remove(xi);
+                    }
+                    unmatched_b.push(x);
                 }
             }
             while !bl.is_empty() && !dl.is_empty() {
@@ -2264,11 +2324,25 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
         }
         for x in unmatched_b {
             let who = format!("{} → {}", x.owner, x.r#ref);
+            let xt = x.text.values().join("\n");
+            let there: Vec<&SetLinkRow> = d_at.get(&converse(x)).cloned().unwrap_or_default();
+            // The row it stands for, matched by type first: the converse of
+            // its own type at the other end, else a row of another type at
+            // this end (a second row), else any converse; its text is judged
+            // against that row.
+            let same_type: Vec<&SetLinkRow> = there
+                .iter()
+                .copied()
+                .filter(|r| r.type_ == x.type_)
+                .collect();
+            if !same_type.is_empty() {
+                self.link_as_converse(pairs, order, x, &who, &xt, &same_type);
+                continue;
+            }
             // A second row at an end the Phase 3 document holds once (another
             // type, or two rows it merged): it goes when that row says as
             // much.
             if let Some(same) = d_at.get(&end(x)).filter(|s| !s.is_empty()) {
-                let xt = x.text.values().join("\n");
                 let covered = same
                     .iter()
                     .any(|y| Self::covered_by(&xt, &y.proposed.values().join("\n")));
@@ -2299,62 +2373,31 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
                 );
                 continue;
             }
-            let there = match d_at.get(&converse(x)).filter(|s| !s.is_empty()) {
-                Some(t) => t,
-                None => {
-                    let bp_place = self.link_place(x, None, None, Some(x.r#ref.clone()));
-                    let dt_place = SpecSyncPlace {
-                        document: Some(dt_name.to_string()),
-                        root: self.root_seg(dt_root),
-                        path: String::new(),
-                        ..SpecSyncPlace::default()
-                    };
-                    self.link_emit(
-                        pairs,
-                        order,
-                        SpecSyncCode::SharedLinkRowOnlyInBlueprint,
-                        &x.pair,
-                        format!("r:{}/{}/{}", x.owner, x.r#ref, x.type_),
-                        bp_place,
-                        dt_place,
-                        SpecSyncResolution::Agent,
-                        format!(
-                            "the row {} (\"{}\") is only in {}, at neither end of the other document: add it there or remove it here",
-                            who, x.type_, x.document
-                        ),
-                    );
-                    continue;
-                }
-            };
-            let y = there[0];
-            let xt = x.text.values().join("\n");
-            let covered = there
-                .iter()
-                .any(|r| Self::covered_by(&xt, &r.proposed.values().join("\n")));
-            let bp_place = self.link_place(x, None, None, Some(x.r#ref.clone()));
-            let dt_place = self.link_place(y, None, None, Some(y.r#ref.clone()));
-            let message = if covered {
-                format!(
-                    "the row {} is held in {} at the other end ({} → {}); {} keeps it once",
-                    who, y.document, y.owner, y.r#ref, x.document
-                )
-            } else {
-                format!(
-                    "the row {} is held in {} at the other end ({} → {}), but says more here: carry its text over by hand before it goes",
-                    who, y.document, y.owner, y.r#ref
-                )
-            };
-            self.link_emit(
-                pairs,
-                order,
-                SpecSyncCode::SharedLinkRowConverse,
-                &x.pair,
-                format!("r:{}/{}/{}", x.owner, x.r#ref, x.type_),
-                bp_place,
-                dt_place,
-                both(SpecSyncResolution::Backfill, covered),
-                message,
-            );
+            if there.is_empty() {
+                let bp_place = self.link_place(x, None, None, Some(x.r#ref.clone()));
+                let dt_place = SpecSyncPlace {
+                    document: Some(dt_name.to_string()),
+                    root: self.root_seg(dt_root),
+                    path: String::new(),
+                    ..SpecSyncPlace::default()
+                };
+                self.link_emit(
+                    pairs,
+                    order,
+                    SpecSyncCode::SharedLinkRowOnlyInBlueprint,
+                    &x.pair,
+                    format!("r:{}/{}/{}", x.owner, x.r#ref, x.type_),
+                    bp_place,
+                    dt_place,
+                    SpecSyncResolution::Agent,
+                    format!(
+                        "the row {} (\"{}\") is only in {}, at neither end of the other document: add it there or remove it here",
+                        who, x.type_, x.document
+                    ),
+                );
+                continue;
+            }
+            self.link_as_converse(pairs, order, x, &who, &xt, &there);
         }
         for y in unmatched_d {
             let who = format!("{} → {}", y.owner, y.r#ref);

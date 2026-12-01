@@ -647,6 +647,16 @@ void SpecSetCheck::compareRows(const std::vector<LinkRow>& b,
       bl.erase(std::find(bl.begin(), bl.end(), x));
       dl.erase(y);
     }
+    // A row the Phase 3 document holds at the other end with its own type is
+    // that converse, not a row of another type here.
+    for (const LinkRow* x : std::vector<const LinkRow*>(bl)) {
+      const std::vector<const LinkRow*> there = rowsAt(dAt, converse(*x));
+      if (std::any_of(there.begin(), there.end(),
+                      [&](const LinkRow* r) { return r->type == x->type; })) {
+        bl.erase(std::find(bl.begin(), bl.end(), x));
+        unmatchedB.push_back(x);
+      }
+    }
     while (!bl.empty() && !dl.empty()) {
       matched.emplace_back(bl.front(), dl.front());
       bl.erase(bl.begin());
@@ -696,11 +706,41 @@ void SpecSetCheck::compareRows(const std::vector<LinkRow>& b,
   for (const LinkRow* x : unmatchedB) {
     const std::string who = x->owner + kArrow + x->ref;
     const std::string key = "r:" + x->owner + "/" + x->ref + "/" + x->type;
+    const std::string xt = valuesJoined(x->text);
+    const std::vector<const LinkRow*> there = rowsAt(dAt, converse(*x));
+    // The row it stands for, matched by type first: the converse of its own
+    // type at the other end, else a row of another type at this end (a second
+    // row), else any converse; its text is judged against that row.
+    auto asConverse = [&](const std::vector<const LinkRow*>& rows) {
+      const LinkRow& y = *rows.front();
+      bool covered = false;
+      for (const LinkRow* r : rows) {
+        if (coveredBy(xt, valuesJoined(r->proposed))) covered = true;
+      }
+      emitRow(SpecSyncCode::SharedLinkRowConverse, x->pair, key,
+              placeOf(*x, std::nullopt, std::nullopt, x->ref),
+              placeOf(y, std::nullopt, std::nullopt, y.ref),
+              covered ? SpecSyncResolution::Backfill : SpecSyncResolution::Agent,
+              covered ? "the row " + who + " is held in " + y.document +
+                            " at the other end (" + y.owner + kArrow + y.ref +
+                            "); " + x->document + " keeps it once"
+                      : "the row " + who + " is held in " + y.document +
+                            " at the other end (" + y.owner + kArrow + y.ref +
+                            "), but says more here: carry its text over by hand "
+                            "before it goes");
+    };
+    std::vector<const LinkRow*> sameType;
+    for (const LinkRow* r : there) {
+      if (r->type == x->type) sameType.push_back(r);
+    }
+    if (!sameType.empty()) {
+      asConverse(sameType);
+      continue;
+    }
     // A second row at an end the Phase 3 document holds once (another type,
     // or two rows it merged): it goes when that row says as much.
     const std::vector<const LinkRow*> same = rowsAt(dAt, end(*x));
     if (!same.empty()) {
-      const std::string xt = valuesJoined(x->text);
       bool covered = false;
       for (const LinkRow* y : same) {
         if (coveredBy(xt, valuesJoined(y->proposed))) covered = true;
@@ -719,7 +759,6 @@ void SpecSetCheck::compareRows(const std::vector<LinkRow>& b,
                             "by hand before it goes");
       continue;
     }
-    const std::vector<const LinkRow*> there = rowsAt(dAt, converse(*x));
     if (there.empty()) {
       SpecSyncPlace none;
       none.document = dtName;
@@ -733,23 +772,7 @@ void SpecSetCheck::compareRows(const std::vector<LinkRow>& b,
                   "remove it here");
       continue;
     }
-    const LinkRow& y = *there.front();
-    const std::string xt = valuesJoined(x->text);
-    bool covered = false;
-    for (const LinkRow* r : there) {
-      if (coveredBy(xt, valuesJoined(r->proposed))) covered = true;
-    }
-    emitRow(SpecSyncCode::SharedLinkRowConverse, x->pair, key,
-            placeOf(*x, std::nullopt, std::nullopt, x->ref),
-            placeOf(y, std::nullopt, std::nullopt, y.ref),
-            covered ? SpecSyncResolution::Backfill : SpecSyncResolution::Agent,
-            covered ? "the row " + who + " is held in " + y.document +
-                          " at the other end (" + y.owner + kArrow + y.ref +
-                          "); " + x->document + " keeps it once"
-                    : "the row " + who + " is held in " + y.document +
-                          " at the other end (" + y.owner + kArrow + y.ref +
-                          "), but says more here: carry its text over by hand "
-                          "before it goes");
+    asConverse(there);
   }
   const std::string& bpRoot = set_->blueprintRoot();
   for (const LinkRow* y : unmatchedD) {

@@ -16,7 +16,10 @@
   `backfill` levels the rows first (removals, then type and text, then the
   rows held only at the other end, copied whole) and its closing
   `deriveFields` runs with the new `SpecDeriveOptions.proposeUnbackedRows`
-  off, so a derived reference list follows the rows.
+  off, so a derived reference list follows the rows. A Blueprint row whose
+  converse end holds a row of its own type is that converse (uamsau6): it is
+  not paired with a row of another type at its end, and is judged as
+  `sharedLinkRowConverse` against those same-type rows first.
 
 - **Unbacked derived ids and per-item derived-list findings** (uamsau3), as
   in the Dart runtime: a reference list derived by `@DerivedFrom.rows` whose

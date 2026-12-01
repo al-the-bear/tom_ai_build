@@ -2368,6 +2368,28 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
         },
       ),
       kase(
+        'link rows: a second row that is the converse of a Phase 3 row of its '
+        'type goes, the Phase 3 row comes in; nothing is left (uamsau6)',
+        ['elementRemoved', 'elementAdded', 'idempotent', 'cleanAfter'],
+        (d) {
+          _linkRow(
+            d['blueprint']!,
+            '$_ra/LNK-ITEM-LST',
+            'prerequisite',
+            'REQ-IMPORT',
+            'Exports read the presets the import wrote.',
+          );
+          _linkRow(
+            d['detail']!,
+            '$_det-2/LNK-ITEM-LST',
+            'prerequisite',
+            'REQ-EXPORT',
+            'Imports run first; from REQ-EXPORT\'s side: Exports read the '
+                'presets the import wrote.',
+          );
+        },
+      ),
+      kase(
         'link rows: a converse saying more than its near end stays, left for '
         'the agent',
         ['agent', 'idempotent'],
@@ -3151,6 +3173,29 @@ Map<String, Object?> buildDocumentSetCases(Map<String, dynamic> meta) {
           'Exports read the presets the import wrote, so the import comes '
               'first.',
         ),
+      ),
+      report(
+        'a second Blueprint row at an end the Phase 3 document holds once, '
+        'whose type the Phase 3 document holds at the other end: matched to '
+        'that converse by its type and judged against its text (uamsau6)',
+        ['sharedLinkRowConverse', 'sharedLinkRowMissing', 'backfill'],
+        (d) {
+          _linkRow(
+            d['blueprint']!,
+            '$_ra/LNK-ITEM-LST',
+            'prerequisite',
+            'REQ-IMPORT',
+            'Exports read the presets the import wrote.',
+          );
+          _linkRow(
+            d['detail']!,
+            '$_det-2/LNK-ITEM-LST',
+            'prerequisite',
+            'REQ-EXPORT',
+            'Imports run first; from REQ-EXPORT\'s side: Exports read the '
+                'presets the import wrote.',
+          );
+        },
       ),
       report(
         'a link row only the Blueprint holds, at neither end of the Phase 3 '

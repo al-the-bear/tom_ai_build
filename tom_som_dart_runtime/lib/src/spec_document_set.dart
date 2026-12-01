@@ -1339,6 +1339,14 @@ class _SetCheck {
         bl.remove(x);
         dl.remove(y);
       }
+      // A row the Phase 3 document holds at the other end with its own type
+      // is that converse, not a row of another type here.
+      for (final x in [...bl]) {
+        if (dAt[converse(x)]?.any((r) => r.type == x.type) ?? false) {
+          bl.remove(x);
+          unmatchedB.add(x);
+        }
+      }
       while (bl.isNotEmpty && dl.isNotEmpty) {
         matched.add((bl.removeAt(0), dl.removeAt(0)));
       }
@@ -1384,11 +1392,42 @@ class _SetCheck {
     }
     for (final x in unmatchedB) {
       final who = '${x.owner} → ${x.ref}';
+      final xt = x.text.values.join('\n');
+      final there = dAt[converse(x)] ?? const <_LinkRow>[];
+      // The row it stands for, matched by type first: the converse of its own
+      // type at the other end, else a row of another type at this end (a
+      // second row), else any converse; its text is judged against that row.
+      void asConverse(List<_LinkRow> rows) {
+        final y = rows.first;
+        final covered = rows.any((r) => _coveredBy(xt, r.proposedText));
+        emit(
+          SpecSyncCode.sharedLinkRowConverse,
+          x.pair,
+          'r:${x.owner}/${x.ref}/${x.type}',
+          placeOf(x, value: x.ref),
+          placeOf(y, value: y.ref),
+          covered ? SpecSyncResolution.backfill : SpecSyncResolution.agent,
+          covered
+              ? 'the row $who is held in ${y.document} at the other end '
+                    '(${y.owner} → ${y.ref}); ${x.document} keeps it once'
+              : 'the row $who is held in ${y.document} at the other end '
+                    '(${y.owner} → ${y.ref}), but says more here: carry its '
+                    'text over by hand before it goes',
+        );
+      }
+
+      final sameType = [
+        for (final r in there)
+          if (r.type == x.type) r,
+      ];
+      if (sameType.isNotEmpty) {
+        asConverse(sameType);
+        continue;
+      }
       // A second row at an end the Phase 3 document holds once (another
       // type, or two rows it merged): it goes when that row says as much.
       final same = dAt[end(x)];
       if (same != null && same.isNotEmpty) {
-        final xt = x.text.values.join('\n');
         final covered = same.any((y) => _coveredBy(xt, y.proposedText));
         emit(
           SpecSyncCode.sharedLinkRowOnlyInBlueprint,
@@ -1407,8 +1446,7 @@ class _SetCheck {
         );
         continue;
       }
-      final there = dAt[converse(x)];
-      if (there == null || there.isEmpty) {
+      if (there.isEmpty) {
         emit(
           SpecSyncCode.sharedLinkRowOnlyInBlueprint,
           x.pair,
@@ -1421,24 +1459,7 @@ class _SetCheck {
         );
         continue;
       }
-      final y = there.first;
-      final covered = there.any(
-        (r) => _coveredBy(x.text.values.join('\n'), r.proposedText),
-      );
-      emit(
-        SpecSyncCode.sharedLinkRowConverse,
-        x.pair,
-        'r:${x.owner}/${x.ref}/${x.type}',
-        placeOf(x, value: x.ref),
-        placeOf(y, value: y.ref),
-        covered ? SpecSyncResolution.backfill : SpecSyncResolution.agent,
-        covered
-            ? 'the row $who is held in ${y.document} at the other end '
-                  '(${y.owner} → ${y.ref}); ${x.document} keeps it once'
-            : 'the row $who is held in ${y.document} at the other end '
-                  '(${y.owner} → ${y.ref}), but says more here: carry its '
-                  'text over by hand before it goes',
-      );
+      asConverse(there);
     }
     for (final y in unmatchedD) {
       final who = '${y.owner} → ${y.ref}';

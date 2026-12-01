@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Link rows (uamsau6): a Blueprint row is matched to the Phase 3 row of its
+  own type first, the converse at the other end included, and judged against
+  that row's text; a converse copy beside a row of another type is no longer
+  taken for a second row.
+
 - Document set (uamsau4): link rows (lists carrying `@ExtractsLinks`) are
   compared across the pairs by the element they belong to and the one they
   name, at the same end or as the converse: `sharedLinkRowDiffers`,

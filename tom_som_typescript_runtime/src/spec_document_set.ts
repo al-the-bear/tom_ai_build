@@ -1710,6 +1710,15 @@ export class SpecSetCheck {
         bl.splice(bl.indexOf(x), 1);
         dl.splice(dl.indexOf(y), 1);
       }
+      // A row the Phase 3 document holds at the other end with its own type
+      // is that converse, not a row of another type here.
+      for (const x of [...bl]) {
+        const c = dAt.get(converse(x));
+        if (c !== undefined && c.some((r) => r.type === x.type)) {
+          bl.splice(bl.indexOf(x), 1);
+          unmatchedB.push(x);
+        }
+      }
       while (bl.length > 0 && dl.length > 0) {
         matched.push([bl.shift()!, dl.shift()!]);
       }
@@ -1757,11 +1766,38 @@ export class SpecSetCheck {
     }
     for (const x of unmatchedB) {
       const who = `${x.owner} → ${x.ref}`;
+      const xt = [...x.text.values()].join('\n');
+      const there = dAt.get(converse(x)) ?? [];
+      // The row it stands for, matched by type first: the converse of its own
+      // type at the other end, else a row of another type at this end (a
+      // second row), else any converse; its text is judged against that row.
+      const asConverse = (rows: _LinkRow[]): void => {
+        const y = rows[0];
+        const covered = rows.some((r) => SpecSetCheck._coveredBy(xt, r.proposedText));
+        emit(
+          SpecSyncCode.SHARED_LINK_ROW_CONVERSE,
+          x.pair,
+          `r:${x.owner}/${x.ref}/${x.type}`,
+          placeOf(x, { value: x.ref }),
+          placeOf(y, { value: y.ref }),
+          covered ? SpecSyncResolution.BACKFILL : SpecSyncResolution.AGENT,
+          covered
+            ? `the row ${who} is held in ${y.document} at the other end ` +
+                `(${y.owner} → ${y.ref}); ${x.document} keeps it once`
+            : `the row ${who} is held in ${y.document} at the other end ` +
+                `(${y.owner} → ${y.ref}), but says more here: carry its ` +
+                'text over by hand before it goes',
+        );
+      };
+      const sameType = there.filter((r) => r.type === x.type);
+      if (sameType.length > 0) {
+        asConverse(sameType);
+        continue;
+      }
       // A second row at an end the Phase 3 document holds once (another
       // type, or two rows it merged): it goes when that row says as much.
       const same = dAt.get(end(x));
       if (same !== undefined && same.length > 0) {
-        const xt = [...x.text.values()].join('\n');
         const covered = same.some((y) => SpecSetCheck._coveredBy(xt, y.proposedText));
         emit(
           SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
@@ -1779,8 +1815,7 @@ export class SpecSetCheck {
         );
         continue;
       }
-      const there = dAt.get(converse(x));
-      if (there === undefined || there.length === 0) {
+      if (there.length === 0) {
         emit(
           SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
           x.pair,
@@ -1793,24 +1828,7 @@ export class SpecSetCheck {
         );
         continue;
       }
-      const y = there[0];
-      const covered = there.some((r) =>
-        SpecSetCheck._coveredBy([...x.text.values()].join('\n'), r.proposedText),
-      );
-      emit(
-        SpecSyncCode.SHARED_LINK_ROW_CONVERSE,
-        x.pair,
-        `r:${x.owner}/${x.ref}/${x.type}`,
-        placeOf(x, { value: x.ref }),
-        placeOf(y, { value: y.ref }),
-        covered ? SpecSyncResolution.BACKFILL : SpecSyncResolution.AGENT,
-        covered
-          ? `the row ${who} is held in ${y.document} at the other end ` +
-              `(${y.owner} → ${y.ref}); ${x.document} keeps it once`
-          : `the row ${who} is held in ${y.document} at the other end ` +
-              `(${y.owner} → ${y.ref}), but says more here: carry its ` +
-              'text over by hand before it goes',
-      );
+      asConverse(there);
     }
     for (const y of unmatchedD) {
       const who = `${y.owner} → ${y.ref}`;

@@ -19,7 +19,10 @@
   `SpecDeriveOptions::propose_unbacked_rows: false` (default true, now
   through a hand-written `Default`), with which `SpecLinkValidator`
   (`propose_unbacked_rows`) reports a derived reference list naming ids no
-  row gives as a plain mismatch and derives it from the rows.
+  row gives as a plain mismatch and derives it from the rows. A Blueprint
+  row whose converse end holds a row of its own type is that converse
+  (uamsau6): it is not paired with a row of another type at its end, and is
+  judged as `SharedLinkRowConverse` against those same-type rows first.
 
 - **Unbacked derived ids and per-item derived-list findings** (uamsau3), as
   in the Dart runtime: a reference list derived by `@DerivedFrom.rows` whose

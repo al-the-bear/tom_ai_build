@@ -1831,6 +1831,22 @@ func (c *SpecSetCheck) compareRows(b, d []*setLinkRow, pairs map[string]bool, or
 				}
 			}
 		}
+		// A row the Phase 3 document holds at the other end with its own type
+		// is that converse, not a row of another type here.
+		for _, x := range append([]*setLinkRow{}, bl...) {
+			for _, r := range dAt[converse(x)] {
+				if r.typ == x.typ {
+					for i, o := range bl {
+						if o == x {
+							bl = append(bl[:i:i], bl[i+1:]...)
+							break
+						}
+					}
+					unmatchedB = append(unmatchedB, x)
+					break
+				}
+			}
+		}
 		for len(bl) > 0 && len(dl) > 0 {
 			matched = append(matched, match{bl[0], dl[0]})
 			bl, dl = bl[1:], dl[1:]
@@ -1880,10 +1896,44 @@ func (c *SpecSetCheck) compareRows(b, d []*setLinkRow, pairs map[string]bool, or
 	for _, x := range unmatchedB {
 		who := x.owner + " → " + x.ref
 		key := "r:" + x.owner + "/" + x.ref + "/" + x.typ
+		xt := x.textJoined()
+		there := dAt[converse(x)]
+		// The row it stands for, matched by type first: the converse of its own
+		// type at the other end, else a row of another type at this end (a
+		// second row), else any converse; its text is judged against that row.
+		asConverse := func(rows []*setLinkRow) {
+			y := rows[0]
+			covered := false
+			for _, r := range rows {
+				if setCoveredBy(xt, r.proposedText()) {
+					covered = true
+					break
+				}
+			}
+			message := "the row " + who + " is held in " + y.document + " at the other end (" +
+				y.owner + " → " + y.ref + "), but says more here: carry its text over by hand " +
+				"before it goes"
+			if covered {
+				message = "the row " + who + " is held in " + y.document + " at the other end (" +
+					y.owner + " → " + y.ref + "); " + x.document + " keeps it once"
+			}
+			emit(SpecSyncCodeSharedLinkRowConverse, x.pair, key,
+				placeOf(x, x.path, "", x.ref), placeOf(y, y.path, "", y.ref),
+				resolutionOf(covered), message)
+		}
+		var sameType []*setLinkRow
+		for _, r := range there {
+			if r.typ == x.typ {
+				sameType = append(sameType, r)
+			}
+		}
+		if len(sameType) > 0 {
+			asConverse(sameType)
+			continue
+		}
 		// A second row at an end the Phase 3 document holds once (another
 		// type, or two rows it merged): it goes when that row says as much.
 		if same := dAt[end(x)]; len(same) > 0 {
-			xt := x.textJoined()
 			covered := false
 			for _, y := range same {
 				if setCoveredBy(xt, y.proposedText()) {
@@ -1903,7 +1953,6 @@ func (c *SpecSetCheck) compareRows(b, d []*setLinkRow, pairs map[string]bool, or
 				resolutionOf(covered), message)
 			continue
 		}
-		there := dAt[converse(x)]
 		if len(there) == 0 {
 			emit(SpecSyncCodeSharedLinkRowOnlyInBlueprint, x.pair, key,
 				placeOf(x, x.path, "", x.ref),
@@ -1913,25 +1962,7 @@ func (c *SpecSetCheck) compareRows(b, d []*setLinkRow, pairs map[string]bool, or
 					"end of the other document: add it there or remove it here")
 			continue
 		}
-		y := there[0]
-		xt := x.textJoined()
-		covered := false
-		for _, r := range there {
-			if setCoveredBy(xt, r.proposedText()) {
-				covered = true
-				break
-			}
-		}
-		message := "the row " + who + " is held in " + y.document + " at the other end (" +
-			y.owner + " → " + y.ref + "), but says more here: carry its text over by hand " +
-			"before it goes"
-		if covered {
-			message = "the row " + who + " is held in " + y.document + " at the other end (" +
-				y.owner + " → " + y.ref + "); " + x.document + " keeps it once"
-		}
-		emit(SpecSyncCodeSharedLinkRowConverse, x.pair, key,
-			placeOf(x, x.path, "", x.ref), placeOf(y, y.path, "", y.ref),
-			resolutionOf(covered), message)
+		asConverse(there)
 	}
 	bpName, _ := c.Set.NameOf(c.Set.BlueprintRoot)
 	for _, y := range unmatchedD {

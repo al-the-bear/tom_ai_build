@@ -1862,7 +1862,9 @@ names, held at the same end or as its converse (on the element it names, naming
 this one). The set validation reports a type or text that differs at the same
 end, a row the Blueprint holds only as the converse of a Phase 3 row, a second
 row at an end the Phase 3 document holds once, and a row only one document
-holds at neither end. `backfill` levels the Blueprint's rows with the Phase 3
+holds at neither end. A Blueprint row is matched to the Phase 3 row of its own
+type first, the converse at the other end included, and its text is judged
+against that row. `backfill` levels the Blueprint's rows with the Phase 3
 document's — its types and texts, the rows held only at the other end added,
 the converse copies removed — and loses nothing: a row at neither end, in
 either direction, and a Blueprint row whose text says more than the Phase 3

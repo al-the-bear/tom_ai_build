@@ -831,6 +831,15 @@ public final class SpecSetCheck {
         bl.remove(x);
         dl.remove(y);
       }
+      // A row the Phase 3 document holds at the other end with its own type is
+      // that converse, not a row of another type here.
+      for (LinkRow x : new ArrayList<>(bl)) {
+        List<LinkRow> conv = dAt.get(converse(x));
+        if (conv != null && conv.stream().anyMatch(r -> r.type.equals(x.type))) {
+          bl.remove(x);
+          unmatchedB.add(x);
+        }
+      }
       while (!bl.isEmpty() && !dl.isEmpty()) {
         matched.add(new LinkRow[] {bl.remove(0), dl.remove(0)});
       }
@@ -884,11 +893,25 @@ public final class SpecSetCheck {
     }
     for (LinkRow x : unmatchedB) {
       String who = x.owner + " → " + x.ref;
+      String xt = x.textJoined();
+      List<LinkRow> there = dAt.getOrDefault(converse(x), List.of());
+      // The row it stands for, matched by type first: the converse of its own
+      // type at the other end, else a row of another type at this end (a
+      // second row), else any converse; its text is judged against that row.
+      List<LinkRow> sameType = new ArrayList<>();
+      for (LinkRow r : there) {
+        if (r.type.equals(x.type)) {
+          sameType.add(r);
+        }
+      }
+      if (!sameType.isEmpty()) {
+        asConverse(pairs, order, x, who, xt, sameType);
+        continue;
+      }
       // A second row at an end the Phase 3 document holds once (another type,
       // or two rows it merged): it goes when that row says as much.
       List<LinkRow> same = dAt.get(end(x));
       if (same != null && !same.isEmpty()) {
-        String xt = x.textJoined();
         boolean covered = false;
         for (LinkRow y : same) {
           if (coveredBy(xt, y.proposedText())) {
@@ -914,8 +937,7 @@ public final class SpecSetCheck {
                     + "hand before it goes");
         continue;
       }
-      List<LinkRow> there = dAt.get(converse(x));
-      if (there == null || there.isEmpty()) {
+      if (there.isEmpty()) {
         emitRow(
             pairs,
             order,
@@ -929,30 +951,7 @@ public final class SpecSetCheck {
                 + ", at neither end of the other document: add it there or remove it here");
         continue;
       }
-      LinkRow y = there.get(0);
-      String xt = x.textJoined();
-      boolean covered = false;
-      for (LinkRow r : there) {
-        if (coveredBy(xt, r.proposedText())) {
-          covered = true;
-          break;
-        }
-      }
-      emitRow(
-          pairs,
-          order,
-          SpecSyncCode.SHARED_LINK_ROW_CONVERSE,
-          x.pair,
-          "r:" + x.owner + "/" + x.ref + "/" + x.type,
-          placeOf(x, null, null, x.ref),
-          placeOf(y, null, null, y.ref),
-          covered ? SpecSyncResolution.BACKFILL : SpecSyncResolution.AGENT,
-          covered
-              ? "the row " + who + " is held in " + y.document + " at the other end ("
-                  + y.owner + " → " + y.ref + "); " + x.document + " keeps it once"
-              : "the row " + who + " is held in " + y.document + " at the other end ("
-                  + y.owner + " → " + y.ref + "), but says more here: carry its text over by "
-                  + "hand before it goes");
+      asConverse(pairs, order, x, who, xt, there);
     }
     for (LinkRow y : unmatchedD) {
       String who = y.owner + " → " + y.ref;
@@ -983,6 +982,34 @@ public final class SpecSetCheck {
               : "the row " + who + " (\"" + y.type + "\") is only in " + y.document
                   + ", at neither end of the Blueprint: add it there or remove it here");
     }
+  }
+
+  /** {@code x} as the converse of {@code rows} (the first named), its text judged against them. */
+  private void asConverse(
+      Set<String> pairs, int order, LinkRow x, String who, String xt, List<LinkRow> rows) {
+    LinkRow y = rows.get(0);
+    boolean covered = false;
+    for (LinkRow r : rows) {
+      if (coveredBy(xt, r.proposedText())) {
+        covered = true;
+        break;
+      }
+    }
+    emitRow(
+        pairs,
+        order,
+        SpecSyncCode.SHARED_LINK_ROW_CONVERSE,
+        x.pair,
+        "r:" + x.owner + "/" + x.ref + "/" + x.type,
+        placeOf(x, null, null, x.ref),
+        placeOf(y, null, null, y.ref),
+        covered ? SpecSyncResolution.BACKFILL : SpecSyncResolution.AGENT,
+        covered
+            ? "the row " + who + " is held in " + y.document + " at the other end ("
+                + y.owner + " → " + y.ref + "); " + x.document + " keeps it once"
+            : "the row " + who + " is held in " + y.document + " at the other end ("
+                + y.owner + " → " + y.ref + "), but says more here: carry its text over by "
+                + "hand before it goes");
   }
 
   /** The path of the list item with section id {@code id} in {@code doc}, or {@code null}. */

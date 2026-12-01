@@ -18,6 +18,9 @@
   with the pair (`collect`'s `withLinkRows`). `deriveFields` takes
   `proposeUnbackedRows` (default true; `backfill` passes false, so a derived
   reference list follows the levelled rows).
+  A Blueprint row whose converse of the same type is held at the other end
+  is that converse (uamsau6): it is set aside before the rows of one end are
+  paired in order, and judged against the same-type converse first.
 
 - **Unbacked derived ids and per-item derived-list findings** (uamsau3), as in
   the Dart runtime: a stored reference list derived by `@DerivedFrom.rows`

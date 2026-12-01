@@ -1455,6 +1455,12 @@ class SpecSetCheck:
                 matched.append((x, y))
                 bl.remove(x)
                 dl.remove(y)
+            # A row the Phase 3 document holds at the other end with its own
+            # type is that converse, not a row of another type here.
+            for x in list(bl):
+                if any(r.type == x.type for r in d_at.get(converse(x), [])):
+                    bl.remove(x)
+                    unmatched_b.append(x)
             while bl and dl:
                 matched.append((bl.pop(0), dl.pop(0)))
             unmatched_b.extend(bl)
@@ -1497,11 +1503,39 @@ class SpecSetCheck:
                     )
         for x in unmatched_b:
             who = f"{x.owner} → {x.ref}"
+            xt = "\n".join(x.text.values())
+            there = d_at.get(converse(x), [])
+
+            # The row it stands for, matched by type first: the converse of its
+            # own type at the other end, else a row of another type at this end
+            # (a second row), else any converse; its text is judged against
+            # that row.
+            def as_converse(rows: list[_LinkRow], x: _LinkRow = x, xt: str = xt, who: str = who) -> None:
+                y = rows[0]
+                covered = any(SpecSetCheck._covered_by(xt, r.proposed_text) for r in rows)
+                emit(
+                    SpecSyncCode.SHARED_LINK_ROW_CONVERSE,
+                    x.pair,
+                    f"r:{x.owner}/{x.ref}/{x.type}",
+                    place_of(x, value=x.ref),
+                    place_of(y, value=y.ref),
+                    SpecSyncResolution.BACKFILL if covered else SpecSyncResolution.AGENT,
+                    f"the row {who} is held in {y.document} at the other end "
+                    f"({y.owner} → {y.ref}); {x.document} keeps it once"
+                    if covered
+                    else f"the row {who} is held in {y.document} at the other end "
+                    f"({y.owner} → {y.ref}), but says more here: carry its text over "
+                    "by hand before it goes",
+                )
+
+            same_type = [r for r in there if r.type == x.type]
+            if same_type:
+                as_converse(same_type)
+                continue
             # A second row at an end the Phase 3 document holds once (another
             # type, or two rows it merged): it goes when that row says as much.
             same = d_at.get(end(x))
             if same:
-                xt = "\n".join(x.text.values())
                 covered = any(SpecSetCheck._covered_by(xt, y.proposed_text) for y in same)
                 emit(
                     SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
@@ -1518,7 +1552,6 @@ class SpecSetCheck:
                     "over by hand before it goes",
                 )
                 continue
-            there = d_at.get(converse(x))
             if not there:
                 emit(
                     SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
@@ -1531,23 +1564,7 @@ class SpecSetCheck:
                     "end of the other document: add it there or remove it here",
                 )
                 continue
-            y = there[0]
-            xt = "\n".join(x.text.values())
-            covered = any(SpecSetCheck._covered_by(xt, r.proposed_text) for r in there)
-            emit(
-                SpecSyncCode.SHARED_LINK_ROW_CONVERSE,
-                x.pair,
-                f"r:{x.owner}/{x.ref}/{x.type}",
-                place_of(x, value=x.ref),
-                place_of(y, value=y.ref),
-                SpecSyncResolution.BACKFILL if covered else SpecSyncResolution.AGENT,
-                f"the row {who} is held in {y.document} at the other end "
-                f"({y.owner} → {y.ref}); {x.document} keeps it once"
-                if covered
-                else f"the row {who} is held in {y.document} at the other end "
-                f"({y.owner} → {y.ref}), but says more here: carry its text over "
-                "by hand before it goes",
-            )
+            as_converse(there)
         bp_root = self.set.blueprint_root
         assert bp_root is not None
         for y in unmatched_d:

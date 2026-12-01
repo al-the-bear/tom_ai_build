@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **A Blueprint link row is matched to its converse by type first**
+  (uamsau6, as in the Dart runtime): a leftover Blueprint row whose converse
+  end in the Phase 3 document holds a row of its own type is that converse
+  (`sharedLinkRowConverse`, judged against the same-type rows), not a row of
+  another type at this end; only then the second-row and neither-end
+  findings, else any converse.
+
 - **Link rows compared across the documents** (uamsau4, as in the Dart
   runtime): four new `SpecSyncCode` values after `sharedElementMayBeAdded` —
   `sharedLinkRowDiffers`, `sharedLinkRowMissing`,
