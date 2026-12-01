@@ -559,9 +559,9 @@ totality outright.
 a Markdown import does with a block it **cannot** place. It arrived after the same
 trap as the tier above: `SpecMarkdownRejectReason` was declared in all nine
 runtimes and asked about by nothing, because the export goldens
-([`expected.tables.md`](corpus/expected.tables.md), the table layout Dart and
-TypeScript emit, and [`expected.tomspecs.md`](corpus/expected.tomspecs.md), the
-`Field:` lines the other seven emit; each runner states its layout) are
+([`expected.tables.md`](corpus/expected.tables.md), the table layout every
+runtime emits, and [`expected.tomspecs.md`](corpus/expected.tomspecs.md), the
+older `Field:` lines every runtime still parses) are
 byte-goldens of a *successful* export and the three markdown tiers all assert
 `isClean()`. The failure that hid behind that is the worst one SOM §11.7 exists to
 prevent — a port that silently **drops** an unplaceable block is

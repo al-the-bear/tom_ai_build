@@ -31,9 +31,14 @@ so that happens once, not once per port.
 
 ## What you should see
 
-Exactly what the Dart sample prints: its [`expected_output.txt`](../expected_output.txt),
-which the samples driver compares this port against too. The two renditions are
-written to `build/`, byte for byte the ones the Dart sample writes.
+What the Dart sample prints, except two lines, so the port has its own
+[`expected_output.txt`](expected_output.txt): the port runs the checkout's
+runtime at model 1.13, where the Dart sample resolves the published
+`tom_som_dart_runtime` ^1.12.2. The object model version reads 1.13, not 1.12,
+and the Markdown rendition has 26 lines, not 22: the 1.13 emitter follows each
+of the two operational metrics' headings with its `linked` marker (SOM §11.11)
+and a blank line. The two renditions in `build/` differ from the Dart sample's
+in the same places: the model version stamp and the two markers.
 
 The facade crate ships the model as a file, not as an accessor: the port reads
 `tom_som_rust_v0/meta/spec_model.meta.json` from the checkout, found from

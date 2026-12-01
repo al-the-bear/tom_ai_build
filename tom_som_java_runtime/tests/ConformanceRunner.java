@@ -256,7 +256,7 @@ public final class ConformanceRunner {
         check(name, false, "threw " + e);
         continue;
       }
-      check(name, got.equals(expectFor(c)), jsonMismatch(got, expectFor(c)));
+      check(name, got.equals(c.get("expect")), jsonMismatch(got, c.get("expect")));
     }
   }
 
@@ -861,16 +861,6 @@ public final class ConformanceRunner {
   static final String EMITTED_LAYOUT = "tables";
   static final String EXPORT_GOLDEN = "expected." + EMITTED_LAYOUT + ".md";
 
-  /**
-   * The expectation of case {@code c} for this runtime's layout: {@code expectTables} when the
-   * case has one (its renditions' lines differ by layout), else {@code expect}.
-   */
-  private static Object expectFor(Map<String, Object> c) {
-    return "tables".equals(EMITTED_LAYOUT) && c.containsKey("expectTables")
-        ? c.get("expectTables")
-        : c.get("expect");
-  }
-
   private static void testMarkdownExport(SpecModel model) throws IOException {
     SpecDocument doc = documentFromState(readJsonObject("state.json"));
     String expected = read(EXPORT_GOLDEN);
@@ -1257,7 +1247,7 @@ public final class ConformanceRunner {
     for (Object caseObj : (List<Object>) table.get("cases")) {
       Map<String, Object> c = (Map<String, Object>) caseObj;
       Map<String, Object> got = runAnswerCase(model, c);
-      Map<String, Object> expect = (Map<String, Object>) expectFor(c);
+      Map<String, Object> expect = (Map<String, Object>) c.get("expect");
       String name = "answers[" + c.get("name") + "]";
       check(
           name + ".extracts",

@@ -10,7 +10,7 @@
  *   - YAML encode == expected.tomspecs.yaml (byte-for-byte);
  *   - YAML decode -> memory -> encode is byte-stable + preserves the stamp;
  *   - the YAML `review:` pass (write-back round trip + stale review paths);
- *   - Markdown export == expected.tomspecs.md (byte-for-byte);
+ *   - Markdown export == expected.tables.md (byte-for-byte);
  *   - Markdown parse -> memory -> export is clean + byte-stable;
  *   - the Markdown route lands the fixture in the same memory as the YAML
  * route;
@@ -527,21 +527,9 @@ static void test_yaml_review(Checker& c, const som::SpecModel& model,
 }
 
 // The layout this runtime emits: `tables` (SOM §11.4, §11.5). Its export
-// golden is `expected.tables.md`; `expected.tomspecs.md`, the `Field:`-line
-// layout, is parsed only.
-static const char* const kEmittedLayout = "tables";
+// golden is `expected.tables.md`; `expected.tomspecs.md`, the older
+// `Field:`-line layout, is parsed only.
 static const char* const kExportGolden = "expected.tables.md";
-
-/* The expectation of case `kase` for this runtime's layout: `expectTables`
- * when the case has one (its renditions' lines differ by layout), else
- * `expect`. */
-static som::JsonRef expect_for(const som::JsonRef& kase) {
-  som::JsonRef tables = som::jsonGet(kase, "expectTables");
-  if (std::string(kEmittedLayout) == "tables" && tables != nullptr) {
-    return tables;
-  }
-  return som::jsonGet(kase, "expect");
-}
 
 static void test_markdown_export(Checker& c, const som::SpecModel& model) {
   som::JsonPtr sj = read_json("state.json");
@@ -2892,7 +2880,7 @@ static void test_codespecs_gate(Checker& c) {
     som::JsonRef cc = som::jsonArrayAt(cases, i);
     std::string tag = "codespecsGate[" + som::jsonStrOr(cc, "name") + "]";
     std::string got = run_gate_case(table, cc, meta);
-    std::string want = json_text(expect_for(cc));
+    std::string want = json_text(som::jsonGet(cc, "expect"));
     c.check(tag, got == want, byte_diff(tag, got, want));
   }
 }
@@ -4190,7 +4178,7 @@ static void test_answers(Checker& c, const som::SpecModel& model) {
         ok = false;
       }
     }
-    som::JsonRef expect = expect_for(kase);
+    som::JsonRef expect = som::jsonGet(kase, "expect");
     std::string gotJson = "[";
     for (std::size_t k = 0; k < extracts.size(); k++) {
       if (k > 0) gotJson += ',';

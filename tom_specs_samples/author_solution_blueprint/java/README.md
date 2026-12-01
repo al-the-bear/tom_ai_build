@@ -27,16 +27,24 @@ mvn -q compile exec:java
 ```
 
 The installs are needed once per model version; `run_all_samples.sh` does them
-once per run. `exec:java` comes from `exec-maven-plugin`, which Maven fetches
+once per run. The pom's two dependency versions are the checkout's
+(`tom_som_java_runtime/pom.xml`, `tom_som_java_v0/pom.xml`): a pom left on an
+older version resolves that version's jar from the local repository instead,
+an older object model that refuses the newer documents of the checkout. `exec:java` comes from `exec-maven-plugin`, which Maven fetches
 like any other plugin the first time. The pom passes the checkout to the program
 as the system property `tomspecs.checkout` (`${project.basedir}/../../..`), so it
 finds the files it reads wherever Maven is started.
 
 ## What you should see
 
-Exactly what the Dart sample prints: its [`expected_output.txt`](../expected_output.txt),
-which the samples driver compares this port against too. The two renditions are
-written to `build/`, byte for byte the ones the Dart sample writes.
+What the Dart sample prints, except two lines, so the port has its own
+[`expected_output.txt`](expected_output.txt): the port runs the checkout's
+runtime at model 1.13, where the Dart sample resolves the published
+`tom_som_dart_runtime` ^1.12.2. The object model version reads 1.13, not 1.12,
+and the Markdown rendition has 26 lines, not 22: the 1.13 emitter follows each
+of the two operational metrics' headings with its `linked` marker (SOM §11.11)
+and a blank line. The two renditions in `build/` differ from the Dart sample's
+in the same places: the model version stamp and the two markers.
 
 The facade jar ships the model as a file in the checkout, not inside the jar:
 the port reads `tom_som_java_v0/meta/spec_model.meta.json`.

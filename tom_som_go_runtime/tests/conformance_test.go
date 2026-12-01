@@ -628,16 +628,6 @@ const (
 	exportGolden  = "expected." + emittedLayout + ".md"
 )
 
-// expectFor returns the expectation of a case for this runtime's layout:
-// `expectTables` when the case has one (its renditions' lines differ by
-// layout), else `expect`.
-func expectFor(expect, expectTables json.RawMessage) json.RawMessage {
-	if emittedLayout == "tables" && expectTables != nil {
-		return expectTables
-	}
-	return expect
-}
-
 func testMarkdownExport(c *checker, t *testing.T, model *som.SpecModel) {
 	var state som.DocumentJson
 	readJSON(t, "state.json", &state)
@@ -3124,7 +3114,7 @@ func testCodeSpecsGate(c *checker, t *testing.T) {
 			c.check(tag, false, err.Error())
 			continue
 		}
-		want := jsonAny(t, expectFor(cs["expect"], cs["expectTables"]))
+		want := jsonAny(t, cs["expect"])
 		c.check(tag, reflect.DeepEqual(got, want), canonJSON(t, got)+" != "+canonJSON(t, want))
 	}
 }
@@ -3668,7 +3658,6 @@ type answerCase struct {
 	IncludeMarks bool            `json:"includeMarks"`
 	Title        *string         `json:"title"`
 	Expect       json.RawMessage `json:"expect"`
-	ExpectTables json.RawMessage `json:"expectTables"`
 }
 
 // answerExpect is the expectation of an answer case.
@@ -3710,7 +3699,7 @@ func testAnswers(c *checker, t *testing.T, model *som.SpecModel) {
 			continue
 		}
 		var expect answerExpect
-		if err := json.Unmarshal(expectFor(cc.Expect, cc.ExpectTables), &expect); err != nil {
+		if err := json.Unmarshal(cc.Expect, &expect); err != nil {
 			t.Fatalf("answers[%s]: decode expect: %v", cc.Name, err)
 		}
 		got := toGenericJSON(t, extractsJSON)

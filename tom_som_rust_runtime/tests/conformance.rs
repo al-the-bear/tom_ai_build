@@ -551,19 +551,7 @@ fn test_yaml_decode_round_trip(c: &mut Checker, tree: &SomMetaTree) {
 // The layout this runtime emits: `tables` (SOM §11.4, §11.5). Its export
 // golden is expected.tables.md; expected.tomspecs.md, the `Field:`-line
 // layout, is parsed only.
-const EMITTED_LAYOUT: &str = "tables";
 const EXPORT_GOLDEN: &str = "expected.tables.md";
-
-/// The expectation of `case` for this runtime's layout: `expectTables` when
-/// the case has one (its renditions' lines differ by layout), else `expect`.
-fn expect_for(case: &Json) -> Option<&Json> {
-    if EMITTED_LAYOUT == "tables" {
-        if let Some(t) = case.get("expectTables") {
-            return Some(t);
-        }
-    }
-    case.get("expect")
-}
 
 fn test_markdown_export(c: &mut Checker, model: &SpecModel) {
     let state = DocumentJson::from_json(&read_json("state.json"));
@@ -3632,7 +3620,7 @@ fn test_codespecs_gate(c: &mut Checker) {
         .expect("codespecs_gate_cases has cases")
     {
         let at = format!("codespecsGate[{}]", case.str_or("name"));
-        let want = expect_for(case).expect("a gate case has an expect");
+        let want = case.get("expect").expect("a gate case has an expect");
         match run_gate_case(&table, case, &meta) {
             Ok(got) => c.check(&at, json_eq(&got, want), &format!("{:?} != {:?}", got, want)),
             Err(e) => c.check(&at, false, &e),
@@ -4033,7 +4021,7 @@ fn test_answers(c: &mut Checker, model: &SpecModel) {
             c.check(&format!("answers[{}].extract", name), false, &e);
             continue;
         }
-        let expect = expect_for(cc).expect("answer case expect");
+        let expect = cc.get("expect").expect("answer case expect");
         let got = Json::Array(extracts.iter().map(SpecAnswerExtract::to_json).collect());
         let want = expect.get("extracts").unwrap_or(&Json::Null);
         c.check(

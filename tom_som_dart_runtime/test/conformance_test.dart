@@ -51,9 +51,9 @@ void main() {
     model,
     doc,
   ).exportRoot(model.roots.first);
-  // The `Field:`-line golden: no runtime that emits tables can write it, so it
-  // is never regenerated here. It stays as the parse-only fixture of the older
-  // layout, and the runtimes that still emit `Field:` lines are held to it.
+  // The `Field:`-line golden: the older layout, which every runtime still reads
+  // and none writes, so it is never regenerated. It is the parse-only fixture
+  // of that layout: parsed, it lands the same document as the tables golden.
   final mdFieldsGolden = File(
     '${corpusDir.path}/expected.tomspecs.md',
   ).readAsStringSync();
@@ -83,11 +83,10 @@ void main() {
   final assemblyCases = _assemblyCases(state);
   final listMoveCases = _listMoveCases(model, state);
   final docSpecsPathCases = _docSpecsPathCases(model);
-  final codeSpecsGateCases = _withFieldsExpect(
-    corpusDir,
-    'codespecs_gate_cases.json',
-    _codeSpecsGateCases(meta, state, codeSpecsExtractCases),
-    update: update,
+  final codeSpecsGateCases = _codeSpecsGateCases(
+    meta,
+    state,
+    codeSpecsExtractCases,
   );
   final cursorScript = _cursorScript(model);
   final nodeCreationCases = _nodeCreationCases(model);
@@ -95,12 +94,7 @@ void main() {
   final annotationCases = _annotationCases(model, tree);
   final inlineMarkCases = _inlineMarkCases(model, tree);
   final changeMarkCases = _changeMarkCases(model, tree);
-  final answerCases = _withFieldsExpect(
-    corpusDir,
-    'answer_cases.json',
-    _answerCases(model),
-    update: update,
-  );
+  final answerCases = _answerCases(model);
 
   setUpAll(() {
     if (!update) return;
@@ -542,6 +536,8 @@ void main() {
   // against the committed golden so every language port reproduces the identical
   // container structure.
   group('list-container structure (SOM §11.2)', () {
+    // The heading form of a list (the `Field:`-line golden; the table layout
+    // writes a list's items as a `records` table, pinned by the export test).
     final md = read('expected.tomspecs.md');
     final lines = md.split('\n');
 
@@ -1272,10 +1268,7 @@ void main() {
         : jsonDecode(read('answer_cases.json')) as Map<String, dynamic>;
     for (final c in (table['cases'] as List).cast<Map<String, dynamic>>()) {
       test('answers: ${c['name']}', () {
-        expect(
-          jsonDecode(jsonEncode(_runAnswerCase(model, c))),
-          _expectFor(emittedLayout, c),
-        );
+        expect(jsonDecode(jsonEncode(_runAnswerCase(model, c))), c['expect']);
       });
     }
   });
@@ -1618,7 +1611,7 @@ void main() {
       test('gate: ${c['name']}', () {
         expect(
           jsonDecode(jsonEncode(_runGateCase(table, c, meta))),
-          _expectFor(emittedLayout, c),
+          c['expect'],
         );
       });
     }
@@ -11066,86 +11059,6 @@ Map<String, dynamic> _changeMarkCases(SpecModel model, SomMetaTree tree) {
 // ---------------------------------------------------------------------------
 // answer_cases.json — a review round's answers as answers.md (SOM §11.9.7).
 // ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Layout-dependent expectations: the cases whose runtime renders a document
-// itself and reports rendition lines (answer_cases.json,
-// codespecs_gate_cases.json).
-// ---------------------------------------------------------------------------
-
-/// The expectation of case [c] for a runtime emitting [layout]: `expectTables`
-/// when the case has one and the runtime emits tables, else `expect`.
-Object? _expectFor(String layout, Map<String, dynamic> c) =>
-    layout == 'tables' && c.containsKey('expectTables')
-    ? c['expectTables']
-    : c['expect'];
-
-/// [table] (computed by this runtime, which emits the table layout) with every
-/// case's `expect` taken from the committed [fileName]: that is the
-/// expectation of the `Field:`-line layout, which the runtimes still emitting
-/// it are held to and which no runtime emitting tables can recompute. The
-/// computed expectation is written as `expectTables` when it differs.
-///
-/// A case is matched by name; its inputs (every key but `expect` and
-/// `expectTables`) must be unchanged, and a case the committed file does not
-/// hold has no `Field:`-line expectation — both throw, so a frozen
-/// expectation never goes stale silently. Without [update] [table] is
-/// returned as computed (the tests read the committed file then).
-Map<String, dynamic> _withFieldsExpect(
-  Directory corpusDir,
-  String fileName,
-  Map<String, dynamic> table, {
-  required bool update,
-}) {
-  if (!update) return table;
-  final committed =
-      jsonDecode(File('${corpusDir.path}/$fileName').readAsStringSync())
-          as Map<String, dynamic>;
-  final byName = {
-    for (final c in (committed['cases'] as List).cast<Map<String, dynamic>>())
-      c['name'] as String: c,
-  };
-  Map<String, dynamic> inputs(Map<String, dynamic> c) =>
-      jsonDecode(
-            jsonEncode({
-              for (final e in c.entries)
-                if (e.key != 'expect' && e.key != 'expectTables')
-                  e.key: e.value,
-            }),
-          )
-          as Map<String, dynamic>;
-  final cases = <Map<String, dynamic>>[];
-  for (final c in (table['cases'] as List).cast<Map<String, dynamic>>()) {
-    final name = c['name'] as String;
-    final old = byName[name];
-    if (old == null) {
-      throw StateError(
-        '$fileName: case "$name" is new, and its expectation in the Field:-line '
-        'layout cannot be computed by a runtime that emits tables. Write its '
-        '`expect` by a runtime that still emits Field: lines (or wait until '
-        'every runtime emits tables, tspubnondart70..76).',
-      );
-    }
-    if (jsonEncode(inputs(old)) != jsonEncode(inputs(c))) {
-      throw StateError(
-        '$fileName: the inputs of case "$name" changed, so its committed '
-        'Field:-line `expect` no longer holds. Recompute it by a runtime that '
-        'still emits Field: lines.',
-      );
-    }
-    final tables = jsonDecode(jsonEncode(c['expect']));
-    final fields = old['expect'];
-    cases.add({
-      for (final e in c.entries)
-        if (e.key == 'expect') ...{
-          'expect': fields,
-          if (jsonEncode(tables) != jsonEncode(fields)) 'expectTables': tables,
-        } else
-          e.key: e.value,
-    });
-  }
-  return {...table, 'cases': cases};
-}
 
 Map<String, dynamic> _answerCases(SpecModel model) {
   final a = _annotationState();

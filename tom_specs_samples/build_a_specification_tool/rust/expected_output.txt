@@ -20,8 +20,8 @@ THE TWO VERSION STAMPS. They answer different questions and a tool
 that checks one for the other will accept a file it cannot read:
   modelVersion      = 1  — WHICH MODEL this snapshot describes
   metaSchemaVersion = 1  — the FILE FORMAT the snapshot itself is written in
-  modelVersionLabel = 1.12.3+41.c13e1608
-  generatedAt       = 2026-11-23T19:29:11.382343Z
+  modelVersionLabel = 1.13.3+45.7aafa400
+  generatedAt       = 2026-12-01T09:34:20.171250Z
 
 A tool reads `metaSchemaVersion` to decide whether it can parse the
 file at all, and `modelVersion` to decide whether the documents it
@@ -30,7 +30,7 @@ build label for humans — never branch on it.
 
 SNAPSHOT CHECK (`check_stamp`), against a fixed clock:
   age                 : 3 days (aged: false)
-  classes  declared/actual : 1274/1274  disagrees: false
+  classes  declared/actual : 1275/1275  disagrees: false
   roots    declared/actual : 14/14  disagrees: false
   Declared-vs-actual is not redundant: the declared value is what
   the exporter recorded, the actual value is what survived to the
@@ -38,7 +38,7 @@ SNAPSHOT CHECK (`check_stamp`), against a fixed clock:
 
 SHAPE:
   document roots : 14
-  classes        : 1274
+  classes        : 1275
   container root : DocSpecsProject — the one true tree root, which is not itself a document
 
 FIELDS of D00SolutionBlueprint (15 total, first 4):
@@ -138,7 +138,7 @@ a JSON-Schema validator will not find one, because the artifact the
 schema governs is not JSON.
 
   root section id : SBP
-  section types   : 3957
+  section types   : 3959
 
   That count is large because a Solution Blueprint SEEDS the twelve
   Phase-3 documents: its own section classes ARE those documents'
@@ -183,7 +183,7 @@ runs BOTH.
 THE FIXTURE, both tiers:
   instance tier : 1 error(s)
   document tier : 1 violation(s)
-    line 40: missingRequiredField [DAENT-CLAS] required form field "aggregateRoot" of "daent-clas-fo…
+    line 47: missingRequiredField [DAENT-CLAS] required form field "aggregateRoot" of "daent-clas-fo…
 
 A DELIBERATELY BROKEN COPY — one path the model does not have, one
 form slot the form does not declare:
@@ -194,11 +194,14 @@ form slot the form does not declare:
 THE CLOSED VERDICT SETS. Rust has them as closed lists of string
 constants, so a tool switches over them exhaustively rather than
 matching on message text:
-  SPEC_VALIDATION_ALL_CODES (21): danglingPath, kindMismatch, unknownFormField, minItems, oneOfCaseMismatch, danglingReference, enumValueUnknown, countMismatch, valueTypeMismatch, derivedValueMismatch, missingRequiredField, multipleReferences, annotationMisplaced, annotationMalformed, duplicateAnnotationId, unknownUnit, unitsUnrouted, duplicateUnitId, unitBuildsNothing, unitAreaMalformed, unitEmitterUnknown
-  DOCSPECS_ALL_RULES (11):
+  SPEC_VALIDATION_ALL_CODES (35): danglingPath, kindMismatch, unknownFormField, minItems, oneOfCaseMismatch, danglingReference, enumValueUnknown, countMismatch, valueTypeMismatch, derivedValueMismatch, missingRequiredField, multipleReferences, annotationMisplaced, annotationMalformed, duplicateAnnotationId, unknownUnit, unitsUnrouted, duplicateUnitId, unitBuildsNothing, unitAreaMalformed, unitEmitterUnknown, derivedLookupMiss, derivedValueUnbacked, derivedItemMissing, derivedItemUnbacked, duplicateLinkRow, inverseMissing, extractedLinkMissing, extractedLinkStale, summaryNotInDetail, detailNotInSummary, summaryDuplicate, sameAsMismatch, linkValuePending, unmarkable
+  DOCSPECS_ALL_RULES (24):
     unknownSection, missingRequiredSection, idPatternMismatch, tooFewItems
     tooManyItems, missingRequiredField, fieldPatternMismatch, textRequired
-    textLengthOut, formatMismatch, malformedHeading
+    textLengthOut, formatMismatch, malformedHeading, sectionOutOfOrder
+    duplicateIdPath, unclosedDiv, strayClosingFence, unclosedSpan
+    divWithoutKind, unknownKind, markAcrossNotation, annotationInsideDiv
+    divInsideAnnotation, rejectedBlock, malformedBlock, unknownField
 
 ==========================================================================
 5. A tool: the completeness report
@@ -221,12 +224,12 @@ and answering it means walking the model and asking the document.
   SBP.8 Information & Data Model             1 /    51    2%
   SBP.9 Requirements (functional + NFR …     0 /    55    0%
   SBP.11 Solution Architecture & Techno…     0 /  2542    0%
-  SBP.12 Security & Access Model             0 /  1081    0%
+  SBP.12 Security & Access Model             0 /  1082    0%
   SBP.13 Experience & Interface Design       0 /   488    0%
   SBP.14 Quality & Acceptance Model          0 /   518    0%
   SBP.15 Delivery, Transition & Rollout      0 /   372    0%
   -------------------------------------- -------------------
-  TOTAL                                      4 /  6215    0%
+  TOTAL                                      4 /  6216    0%
 
   SBP.11 offers 2542 positions because a Solution Blueprint SEEDS
   the twelve Phase-3 documents: its section classes ARE those
@@ -237,6 +240,6 @@ and answering it means walking the model and asking the document.
 
   Required-and-missing, from the schema tier, for contrast:
     1 missing required field(s) — the only gaps a validator
-    will name, out of 6211 unwritten positions.
+    will name, out of 6212 unwritten positions.
 
 That gap between the two numbers is the tool's reason to exist.

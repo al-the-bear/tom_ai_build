@@ -27,16 +27,26 @@ mvn -q compile exec:java
 ```
 
 The installs are needed once per model version; `run_all_samples.sh` does them
-once per run. `exec:java` comes from `exec-maven-plugin`, which Maven fetches
+once per run. The pom's two dependency versions are the checkout's
+(`tom_som_java_runtime/pom.xml`, `tom_som_java_v0/pom.xml`): a pom left on an
+older version resolves that version's jar from the local repository instead. `exec:java` comes from `exec-maven-plugin`, which Maven fetches
 like any other plugin the first time. The pom passes the checkout to the program
 as the system property `tomspecs.checkout` (`${project.basedir}/../../..`), so it
 finds the files it reads wherever Maven is started.
 
 ## What you should see
 
-Five numbered sections; every number is the Dart sample's. The text is in this
-port's own [`expected_output.txt`](expected_output.txt), because it differs from
-the Dart sample's:
+Five numbered sections. The text is in this port's own
+[`expected_output.txt`](expected_output.txt), because it differs from the Dart
+sample's:
+
+* the numbers are the checkout's model 1.13.3, where the Dart sample runs the
+  published 1.12 runtime: the model version label and generation time, the
+  class and section-type counts (`StepUpOperationEntry` and its list came
+  with 1.13.2), the validation codes and DocSpecs rules the runtime knows (the
+  link checks, the reading notation and table-form rules), the coverage
+  positions, and the line of the document tier's finding (the reading view's
+  tables and three `linked` markers before it, SOM §11.11);
 
 * where the Dart text names a Dart-only surface, as in the other ports: the
   fixture function is `authorFixture`, the annotation display semantics

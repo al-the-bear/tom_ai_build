@@ -32,7 +32,7 @@ schema) from the checkout; the path is compiled in as `TOMSPECS_CHECKOUT`.
 
 ## What you should see
 
-Five numbered sections; every number is the Dart sample's. The text is in this
+Five numbered sections. The text is in this
 port's own [`expected_output.txt`](expected_output.txt), because it differs from
 the Dart sample's:
 
@@ -43,6 +43,17 @@ the Dart sample's:
   `som_meta_tree_by_id`, `som_meta_tree_by_path`, the navigation functions);
 * C has no enum for the two closed verdict sets: they are the runtime's
   lists of string constants, `SPEC_VALIDATION_ALL_CODES` and `DOCSPECS_ALL_RULES`.
+
+The model and runtime differ from the Dart sample's too: the Dart sample is
+built against the published `tom_som_dart_runtime` and `tom_som_dart_v0` at
+model 1.12, this port builds the workspace's runtime and facade at model 1.13.
+So the snapshot stamp (`modelVersionLabel`, `generatedAt`), the class count
+(one more: `StepUpOperationEntry`), the section types and the coverage
+positions (one more in SBP.12) are model 1.13's; the runtime's validation-code
+list holds the link checks (35 codes) and its DocSpecs rule list every
+reading-notation and table-form rule (24 rules); and the schema finding's line
+(`line 47`) counts the table layout (SOM §11.4) and the `linked` markers
+(SOM §11.11) above it.
 
 `generatedAt` is printed as the snapshot writes it (the model holds epoch
 seconds). The stamp check takes its age threshold as an argument; the port

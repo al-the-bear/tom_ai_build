@@ -318,8 +318,9 @@
   another root links to its rendition file, named by the new
   `SpecDocumentMarkdown.FileStem` / `DocumentFiles` fields. The conformance
   runner's emitted layout is `tables`: the export is held to
-  `expected.tables.md` and `answer_cases.json` / `codespecs_gate_cases.json`
-  are read from their `expectTables` results (1912 checks).
+  `expected.tables.md`, and `answer_cases.json` / `codespecs_gate_cases.json`
+  carry the table layout as their one `expect` (`expected.tomspecs.md`, the
+  `Field:` layout, is parsed only).
 
 - **The DocSpecs validator reads the reading view** (DocSpecs specification,
   List Bodies; Findings in list bodies and tables): form tables give a

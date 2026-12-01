@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Conformance (rvclose2): `answer_cases.json` and `codespecs_gate_cases.json`
+  carry one `expect`, the table layout; the runner reads it directly (no
+  `expectTables`). `expected.tomspecs.md` stays as the parse-only fixture of
+  the older `Field:` layout.
+
 - The conformance runner validates the `docspecs_cases.json` cases flagged
   `tomSpecs` with a TomSpecs-mode DocSpecs validator (rvclose1), and the
   rule coverage comes from that table alone (no longer borrowing

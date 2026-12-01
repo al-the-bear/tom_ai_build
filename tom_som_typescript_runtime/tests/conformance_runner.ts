@@ -511,16 +511,6 @@ function testYamlReview(model: SpecModel, tree: SomMetaTree): void {
 const EMITTED_LAYOUT = 'tables';
 const EXPORT_GOLDEN = `expected.${EMITTED_LAYOUT}.md`;
 
-/**
- * The expectation of case `c` for this runtime's layout: `expectTables` when
- * the case has one (its renditions' lines differ by layout), else `expect`.
- */
-function _expectFor(c: any): any {
-  return EMITTED_LAYOUT === 'tables' && 'expectTables' in c
-    ? c.expectTables
-    : c.expect;
-}
-
 function testMarkdownExport(model: SpecModel): void {
   const doc = _documentFromState(_readJson('state.json'));
   const expected = _read(EXPORT_GOLDEN);
@@ -1303,7 +1293,7 @@ function testAnswers(model: SpecModel): void {
     const name = `answers[${c.name}]`;
     try {
       const got = _runAnswerCase(model, c);
-      const want = _expectFor(c);
+      const want = c.expect;
       _check(
         `${name}.extracts`,
         _deepEqual(got.extracts, want.extracts),
@@ -3108,7 +3098,7 @@ function testCodeSpecsGate(meta: any): void {
           })),
         })),
       };
-      _check(name, _deepEqual(got, _expectFor(c)), _jsonMismatch(got, _expectFor(c)));
+      _check(name, _deepEqual(got, c.expect), _jsonMismatch(got, c.expect));
     } catch (e) {
       _check(name, false, `threw ${String(e)}`);
     }

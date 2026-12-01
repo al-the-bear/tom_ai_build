@@ -285,8 +285,9 @@
   13). `SpecDocumentMarkdown(model, document, file_stem=None,
   document_files=None)` names the files a reference to another root links
   to. The conformance runner's emitted layout is `tables`: the export is held
-  to `expected.tables.md` and `answer_cases.json` /
-  `codespecs_gate_cases.json` are read from their `expectTables` results.
+  to `expected.tables.md`, and `answer_cases.json` /
+  `codespecs_gate_cases.json` carry the table layout as their one `expect`
+  (`expected.tomspecs.md`, the `Field:` layout, is parsed only).
 - **The DocSpecs validator reads the reading view** (DocSpecs specification,
   List Bodies): form tables give a section's fields (a field missing from table
   and paragraphs is `missingRequiredField`, a pattern mismatch points at its

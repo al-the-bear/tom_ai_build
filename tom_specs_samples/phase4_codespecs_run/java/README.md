@@ -31,7 +31,9 @@ mvn -q compile exec:java
 ```
 
 The installs are needed once per model version; `run_all_samples.sh` does them
-once per run. `exec:java` comes from `exec-maven-plugin`, which Maven fetches
+once per run. The pom's two dependency versions are the checkout's
+(`tom_som_java_runtime/pom.xml`, `tom_som_java_v0/pom.xml`): a pom left on an
+older version resolves that version's jar from the local repository instead. `exec:java` comes from `exec-maven-plugin`, which Maven fetches
 like any other plugin the first time. The pom passes the checkout to the program
 as the system property `tomspecs.checkout` (`${project.basedir}/../../..`), so it
 finds the files it reads wherever Maven is started.
@@ -48,5 +50,10 @@ Variant A passing the gate and producing 27 extracts (3 populated), variant B
 rejected with six findings. The text is in this port's own
 [`expected_output.txt`](expected_output.txt): stages 1 and 2 and variant B are
 the Dart sample's lines, and stages 3 and 4 are replaced by the note above.
+Variant B's two A1 findings name lines 28 and 97 where the Dart sample's name
+26 and 89: the port runs the checkout's runtime at model 1.13, whose emitter
+writes a `linked` marker (SOM §11.11) after each markable heading, one before
+the first classification and four before the second; the Dart sample runs the
+published 1.12 runtime.
 The 54 extract files in `build/codespecs_extracts/` are byte for byte the ones
 the Dart sample writes.

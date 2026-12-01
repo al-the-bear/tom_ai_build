@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Conformance (rvclose2): `answer_cases.json` and `codespecs_gate_cases.json`
+  carry one `expect`, the table layout; the runner reads it directly (no
+  `expectTables`). `expected.tomspecs.md` stays as the parse-only fixture of
+  the older `Field:` layout.
+
 - Conformance (rvclose1): `docspecs_cases.json` holds a case for each of the
   nine reading-notation rules (`test/notation_docspecs_cases.dart`); a case
   flagged `tomSpecs` is validated as a TomSpecs rendition. The enum-coverage

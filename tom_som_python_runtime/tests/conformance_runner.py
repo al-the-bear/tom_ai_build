@@ -483,15 +483,6 @@ EMITTED_LAYOUT = "tables"
 EXPORT_GOLDEN = f"expected.{EMITTED_LAYOUT}.md"
 
 
-def _expect_for(case: dict):
-    """The expectation of *case* for this runtime's layout: ``expectTables``
-    when the case has one (its renditions' lines differ by layout), else
-    ``expect``."""
-    if EMITTED_LAYOUT == "tables" and "expectTables" in case:
-        return case["expectTables"]
-    return case["expect"]
-
-
 def test_markdown_export(model: SpecModel) -> None:
     doc = _document_from_state(_read_json("state.json"))
     expected = _read(EXPORT_GOLDEN)
@@ -1892,7 +1883,7 @@ def test_answers(model: SpecModel) -> None:
     (SOM §11.9.7)."""
     for case in _read_json("answer_cases.json")["cases"]:
         got = _run_answer_case(model, case)
-        want = _expect_for(case)
+        want = case["expect"]
         _check(
             f"answers[{case['name']}].extracts",
             got["extracts"] == want["extracts"],
@@ -2400,8 +2391,8 @@ def test_codespecs_gate() -> None:
     for case in table["cases"]:
         name = case["name"]
         got = _run_gate_case(table, case, meta)
-        _check(f"codespecs_gate[{name}]", got == _expect_for(case),
-               _json_mismatch(got, _expect_for(case)))
+        _check(f"codespecs_gate[{name}]", got == case["expect"],
+               _json_mismatch(got, case["expect"]))
 
 
 def test_codespecs_records() -> None:

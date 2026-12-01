@@ -8,7 +8,7 @@
  *   - state.json loads and re-serialises identically;
  *   - YAML encode == expected.tomspecs.yaml (byte-for-byte);
  *   - YAML decode -> memory -> encode is byte-stable + preserves the stamp;
- *   - Markdown export == expected.tomspecs.md (byte-for-byte);
+ *   - Markdown export == expected.tables.md (byte-for-byte);
  *   - Markdown parse -> memory -> export is clean + byte-stable;
  *   - the Markdown route lands the fixture in the same memory as the YAML
  * route;
@@ -532,18 +532,9 @@ static void test_yaml_decode_round_trip(Checker *c, const SomMetaTree *tree) {
 
 /* The layout this runtime emits: `tables` (the reading view's form, record
  * and section tables of SOM §11.4, §11.5), held to expected.tables.md like
- * Dart and TypeScript. expected.tomspecs.md, the `Field:`-line layout, stays
- * the frozen parse-only fixture: it lands the same document. */
-#define EMITTED_LAYOUT "tables"
+ * Dart and TypeScript. expected.tomspecs.md, the older `Field:`-line layout,
+ * stays a parse-only fixture: it lands the same document. */
 #define EXPORT_GOLDEN "expected.tables.md"
-
-/* A case's expectation for this layout: `expectTables` where the table layout
- * gives another result than the frozen `Field:`-layout `expect`. */
-static const SomJson *expect_for(const SomJson *kase) {
-  const SomJson *t = som_json_get(kase, "expectTables");
-  if (strcmp(EMITTED_LAYOUT, "tables") == 0 && t != NULL) return t;
-  return som_json_get(kase, "expect");
-}
 
 /* Markdown conformance (md.export / md.parse.* / md.land.*). */
 static void test_markdown_export(Checker *c, const SpecModel *model) {
@@ -3714,7 +3705,7 @@ static void test_codespecs_gate(Checker *c) {
     char tag[512];
     snprintf(tag, sizeof(tag), "codespecsGate[%s]", som_json_str_or(cc, "name"));
     char *got = run_gate_case(table, cc, meta);
-    char *want = json_text(expect_for(cc));
+    char *want = json_text(som_json_get(cc, "expect"));
     char *d = byte_diff(tag, got, want);
     check(c, tag, strcmp(got, want) == 0, d);
     free(d);
@@ -5388,7 +5379,7 @@ static void test_answers(Checker *c, const SpecModel *model) {
       free(xj);
     }
     som_buf_putc(&got_json, ']');
-    const SomJson *expect = expect_for(kase);
+    const SomJson *expect = som_json_get(kase, "expect");
     char *got_text = som_buf_take(&got_json);
     char *got = json_text_canon(got_text);
     char *w = json_canon(som_json_get(expect, "extracts"));
