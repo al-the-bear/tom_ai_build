@@ -1191,12 +1191,20 @@ fn test_docspecs(c: &mut Checker) {
         &schema.root_section_id(),
     );
 
+    // The cases flagged `tomSpecs` are read in TomSpecs mode (the reading
+    // notation's kinds).
+    let tom_specs_validator = DocSpecsValidator::with_tom_specs(schema.clone(), true);
     let validator = DocSpecsValidator::new(schema);
     let cases = read_json("docspecs_cases.json");
     let mut covered: Vec<String> = Vec::new();
     for cc in cases.as_array().unwrap() {
         let name = cc.str_or("name");
-        let got: Vec<(String, String, i64)> = validator
+        let case_validator = if cc.get("tomSpecs").and_then(|t| t.as_bool()) == Some(true) {
+            &tom_specs_validator
+        } else {
+            &validator
+        };
+        let got: Vec<(String, String, i64)> = case_validator
             .validate_markdown(&cc.str_or("markdown"))
             .iter()
             .map(|v| (v.rule.clone(), v.section_id.clone(), v.line as i64))
@@ -1220,14 +1228,6 @@ fn test_docspecs(c: &mut Checker) {
         );
     }
 
-    // The reading notation's rules are exercised by notation_cases.json's
-    // validator cases (test_notation), not by the nine-runtime table.
-    let notation = read_json("notation_cases.json");
-    for cc in notation.get("validatorCases").and_then(|v| v.as_array()).unwrap_or(&[]) {
-        for v in cc.get("violations").and_then(|v| v.as_array()).unwrap_or(&[]) {
-            covered.push(v.str_or("rule"));
-        }
-    }
     let uncovered: Vec<&str> = DOCSPECS_ALL_RULES
         .iter()
         .copied()

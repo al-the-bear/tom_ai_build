@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Conformance (rvclose1): `docspecs_cases.json` holds a case for each of the
+  nine reading-notation rules (`test/notation_docspecs_cases.dart`); a case
+  flagged `tomSpecs` is validated as a TomSpecs rendition. The enum-coverage
+  waiver of the notation rules is gone.
+
 - deriveFields and the markdown reader (uamsau8): a row `deriveFields`
   adds stores a generated id (`<prefix><two-letter date><n>`, dated `at`),
   which no position can mean, so its YAML key is that id rather than the

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The conformance runner reads `docspecs_cases.json`'s cases with
+  `tomSpecs: true` with the DocSpecs validator in TomSpecs mode (rvclose1),
+  and takes the rule coverage from that table alone (no longer from
+  `notation_cases.json`'s `validatorCases`).
+
 - **Derived rows store generated ids, single-reference inverses,
   required-field gaps, Markdown item numbering** (uamsau8), as in the Dart
   runtime. A row `deriveFields` adds stores the list's generated id

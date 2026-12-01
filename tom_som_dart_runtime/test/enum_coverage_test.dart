@@ -352,21 +352,9 @@ final List<CorpusGuardedEnum> _guarded = [
         for (final v in (k['violations'] as List).cast<Map<String, dynamic>>())
           v['rule'] as String,
     },
-    // The reading notation's nine rules are reported by all nine validators
-    // (Dart, TypeScript, C, C++, JavaScript, Java, Python, Rust and Go);
-    // notation_cases.json exercises them (`validatorCases`, and
-    // NotationFindingCode below, which they mirror constant for constant).
-    // The nine rules get `docspecs_cases.json` cases next, and this waiver
-    // ends (rvclose1).
-    // `rejectedBlock`, `unclosedDiv` (an unclosed `refs` fence), `malformedBlock` and `unknownField` are
-    // exercised here by the reading view's cases (`readingView: true`),
-    // which all nine runners run.
-    waived: {
-      for (final n in NotationFindingCode.values)
-        if (n != NotationFindingCode.rejectedBlock &&
-            n != NotationFindingCode.unclosedDiv)
-          n.name: 'rvclose1_akyo-notation-rules-in-docspecs-cases',
-    },
+    // The reading notation's nine rules have a case each
+    // (`notation_docspecs_cases.dart`), the reading view's rules theirs
+    // (`readingView: true`); all nine runners run every case.
     why:
         'a §14 DocSpecs rule that eight runtimes need not implement — the '
         'exact gap that let all eleven rules go unexercised until tscomp8',
@@ -826,10 +814,8 @@ void main() {
   });
 
   group('ECG3: no waiver outlives its cause [2026-08-09]', () {
-    // The waivers today are DocSpecsViolationRule's reading-notation rules,
-    // which docspecs_cases.json (run by all nine runtimes) cannot hold until
-    // the other seven runtimes report them. With no waiver this group emits no
-    // tests, which is the goal state.
+    // A waiver names the todo that ends it. With no waiver this group emits
+    // no tests, which is the goal state.
     for (final g in _guarded.where((g) => g.waived.isNotEmpty)) {
       test(g.enumName, () {
         final exercised = exercisedBy(g);

@@ -1065,19 +1065,19 @@ def test_docspecs() -> None:
     _check("docspecs.schemaWarnings", schema.warnings == [], str(schema.warnings))
     _check("docspecs.rootSectionId", schema.root_section_id == "D00")
     validator = DocSpecsValidator(schema)
+    # A case flagged `tomSpecs` (the reading notation's TomSpecs-only rules)
+    # is validated in TomSpecs mode.
+    tom_specs_validator = DocSpecsValidator(schema, tom_specs=True)
     covered: set[str] = set()
     for case in _read_json("docspecs_cases.json"):
         name = case["name"]
+        v_for = tom_specs_validator if case.get("tomSpecs") is True else validator
         got = [
             (v.rule.value, v.section_id, v.line)
-            for v in validator.validate_markdown(case["markdown"])
+            for v in v_for.validate_markdown(case["markdown"])
         ]
         want = [(v["rule"], v["sectionId"], v["line"]) for v in case["violations"]]
         _check(f"docspecs[{name}]", got == want, f"{got} != {want}")
-        covered.update(v["rule"] for v in case["violations"])
-    # The reading notation's rules are exercised by notation_cases.json's
-    # validator cases (test_notation), not by the nine-runtime table.
-    for case in _read_json("notation_cases.json")["validatorCases"]:
         covered.update(v["rule"] for v in case["violations"])
     uncovered = sorted(
         r.value for r in DocSpecsViolationRule if r.value not in covered

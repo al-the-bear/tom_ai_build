@@ -1911,12 +1911,14 @@ function testDocSpecs(): void {
     String(schema.warnings));
   _check('docspecs.rootSectionId', schema.rootSectionId === 'D00');
   const validator = new DocSpecsValidator(schema);
+  // A case flagged `tomSpecs` reads the notation's TomSpecs-only rules.
+  const tomSpecsValidator = new DocSpecsValidator(schema, { tomSpecs: true });
   const covered = new Set<string>();
   // The reading view's cases (`readingView`: table forms, list bodies, styled-div
   // headings) run here as in Dart; the other seven runners skip them until the
   // parity audit (05a_rdv4) ports them.
   for (const c of _readJson('docspecs_cases.json')) {
-    const got = validator
+    const got = (c.tomSpecs === true ? tomSpecsValidator : validator)
       .validateMarkdown(c.markdown)
       .map((v) => [v.rule, v.sectionId, v.line]);
     const want = c.violations.map(
@@ -1924,13 +1926,6 @@ function testDocSpecs(): void {
     );
     _check(`docspecs[${c.name}]`, _deepEqual(got, want),
       `${JSON.stringify(got)} != ${JSON.stringify(want)}`);
-    for (const v of c.violations) {
-      covered.add(v.rule);
-    }
-  }
-  // The reading notation's rules are exercised by notation_cases.json's
-  // validator cases (testNotation), not by the nine-runtime table.
-  for (const c of _readJson('notation_cases.json').validatorCases) {
     for (const v of c.violations) {
       covered.add(v.rule);
     }

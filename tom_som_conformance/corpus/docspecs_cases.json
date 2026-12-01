@@ -614,5 +614,106 @@
         "line": 15
       }
     ]
+  },
+  {
+    "name": "notation: unclosedDiv — a div the next heading closes",
+    "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\n::: {.provenance}\nTaken from the workshop.\n\n## <!--[D00-HDR]--> Header\n\nAuthor: Alice\nReviewer: Bob\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n",
+    "violations": [
+      {
+        "rule": "unclosedDiv",
+        "sectionId": "D00-OVR",
+        "line": 8
+      }
+    ]
+  },
+  {
+    "name": "notation: unclosedSpan — a span without its closing brace",
+    "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\nThe limit [per order]{.aside label=\"x\".\n\n## <!--[D00-HDR]--> Header\n\nAuthor: Alice\nReviewer: Bob\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n",
+    "violations": [
+      {
+        "rule": "unclosedSpan",
+        "sectionId": "D00-OVR",
+        "line": 8
+      }
+    ]
+  },
+  {
+    "name": "notation: strayClosingFence — a closing fence with no div open",
+    "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\nSome overview text.\n:::\n\n## <!--[D00-HDR]--> Header\n\nAuthor: Alice\nReviewer: Bob\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n",
+    "violations": [
+      {
+        "rule": "strayClosingFence",
+        "sectionId": "D00-OVR",
+        "line": 9
+      }
+    ]
+  },
+  {
+    "name": "notation: divWithoutKind — a div naming no kind in a TomSpecs rendition",
+    "tomSpecs": true,
+    "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\nSome overview text.\n\n::: {#n1}\nNo kind.\n:::\n\n## <!--[D00-HDR]--> Header\n\nAuthor: Alice\nReviewer: Bob\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n",
+    "violations": [
+      {
+        "rule": "divWithoutKind",
+        "sectionId": "D00-OVR",
+        "line": 10
+      }
+    ]
+  },
+  {
+    "name": "notation: unknownKind — a span of a kind the notation does not know in a TomSpecs rendition",
+    "tomSpecs": true,
+    "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\nSome [noted]{.vendor-span} overview text.\n\n## <!--[D00-HDR]--> Header\n\nAuthor: Alice\nReviewer: Bob\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n",
+    "violations": [
+      {
+        "rule": "unknownKind",
+        "sectionId": "D00-OVR",
+        "line": 8
+      }
+    ]
+  },
+  {
+    "name": "notation: annotationInsideDiv — a comment block inside a div",
+    "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\n::: {.editorial}\n> ⬆️ **C-12** (alice, 2026-11-19T10:05+01:00): Still true?\n:::\n\n## <!--[D00-HDR]--> Header\n\nAuthor: Alice\nReviewer: Bob\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n",
+    "violations": [
+      {
+        "rule": "annotationInsideDiv",
+        "sectionId": "D00-OVR",
+        "line": 9
+      }
+    ]
+  },
+  {
+    "name": "notation: divInsideAnnotation — a div inside a comment block",
+    "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\n> ⬆️ **C-13** (alice, 2026-11-19T10:06+01:00): Move?\n> ::: {.aside}\n> A note.\n> :::\n\n## <!--[D00-HDR]--> Header\n\nAuthor: Alice\nReviewer: Bob\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n",
+    "violations": [
+      {
+        "rule": "divInsideAnnotation",
+        "sectionId": "D00-OVR",
+        "line": 9
+      }
+    ]
+  },
+  {
+    "name": "notation: markAcrossNotation — a review mark crossing a span",
+    "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\nBacked by [the review {++of March]{.aside} and April++}.\n\n## <!--[D00-HDR]--> Header\n\nAuthor: Alice\nReviewer: Bob\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n",
+    "violations": [
+      {
+        "rule": "markAcrossNotation",
+        "sectionId": "D00-OVR",
+        "line": 8
+      }
+    ]
+  },
+  {
+    "name": "notation: rejectedBlock — a block the import kept as rejected",
+    "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\n::: {.rejected reason=\"malformedBlock\"}\nOwner: Platform team\n:::\n\n## <!--[D00-HDR]--> Header\n\nAuthor: Alice\nReviewer: Bob\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n",
+    "violations": [
+      {
+        "rule": "rejectedBlock",
+        "sectionId": "D00-OVR",
+        "line": 8
+      }
+    ]
   }
 ]

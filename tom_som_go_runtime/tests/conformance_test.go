@@ -986,6 +986,7 @@ type docSpecsViolationCase struct {
 type docSpecsCase struct {
 	Name        string                  `json:"name"`
 	ReadingView bool                    `json:"readingView"`
+	TomSpecs    bool                    `json:"tomSpecs"`
 	Markdown    string                  `json:"markdown"`
 	Violations  []docSpecsViolationCase `json:"violations"`
 }
@@ -1003,6 +1004,9 @@ func testDocSpecs(c *checker, t *testing.T) {
 	c.check("docspecs.rootSectionId", schema.RootSectionID() == "D00", schema.RootSectionID())
 
 	validator := som.NewDocSpecsValidator(schema)
+	// A case flagged `tomSpecs` (the reading notation's TomSpecs-only rules)
+	// is validated in TomSpecs mode.
+	tomSpecsValidator := som.NewDocSpecsValidatorWithTomSpecs(schema, true)
 	var cases []docSpecsCase
 	readJSON(t, "docspecs_cases.json", &cases)
 	covered := map[string]bool{}
@@ -1010,7 +1014,11 @@ func testDocSpecs(c *checker, t *testing.T) {
 		// The reading view's cases (`readingView`: table forms, list bodies,
 		// styled-div headings) run here as in Dart and TypeScript (tspubnondart65).
 		var got [][3]string
-		for _, v := range validator.ValidateMarkdown(cc.Markdown) {
+		use := validator
+		if cc.TomSpecs {
+			use = tomSpecsValidator
+		}
+		for _, v := range use.ValidateMarkdown(cc.Markdown) {
 			got = append(got, [3]string{v.Rule, v.SectionID, itoa(v.Line)})
 		}
 		var want [][3]string
@@ -1020,16 +1028,6 @@ func testDocSpecs(c *checker, t *testing.T) {
 		}
 		c.check("docspecs["+cc.Name+"]", triplesEq(got, want),
 			canonJSON(t, got)+" != "+canonJSON(t, want))
-	}
-
-	// The reading notation's rules are exercised by notation_cases.json's
-	// validator cases (testNotation), not by the nine-runtime table.
-	var notation notationTable
-	readJSON(t, "notation_cases.json", &notation)
-	for _, cc := range notation.ValidatorCases {
-		for _, v := range cc.Violations {
-			covered[v.Rule] = true
-		}
 	}
 
 	var uncovered []string

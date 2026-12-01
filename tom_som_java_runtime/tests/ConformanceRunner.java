@@ -2314,12 +2314,17 @@ public final class ConformanceRunner {
     check("docspecs.rootSectionId", "D00".equals(schema.rootSectionId()), schema.rootSectionId());
 
     DocSpecsValidator validator = new DocSpecsValidator(schema);
+    // The cases flagged `tomSpecs` are read in TomSpecs mode (the reading
+    // notation's kinds).
+    DocSpecsValidator tomSpecsValidator = new DocSpecsValidator(schema, true);
     List<String> covered = new ArrayList<>();
     for (Object caseObj : readJsonArray("docspecs_cases.json")) {
       Map<String, Object> c = (Map<String, Object>) caseObj;
       String name = (String) c.get("name");
       List<String> got = new ArrayList<>();
-      for (DocSpecsViolation v : validator.validateMarkdown((String) c.get("markdown"))) {
+      DocSpecsValidator caseValidator =
+          Boolean.TRUE.equals(c.get("tomSpecs")) ? tomSpecsValidator : validator;
+      for (DocSpecsViolation v : caseValidator.validateMarkdown((String) c.get("markdown"))) {
         got.add(v.rule + "|" + v.sectionId + "|" + v.line);
       }
       List<String> want = new ArrayList<>();
@@ -2330,14 +2335,6 @@ public final class ConformanceRunner {
         covered.add(rule);
       }
       check("docspecs[" + name + "]", got.equals(want), got + " != " + want);
-    }
-
-    // The reading notation's rules are exercised by notation_cases.json's
-    // validator cases (testNotation), not by the nine-runtime table.
-    for (Object caseObj : (List<Object>) readJsonObject("notation_cases.json").get("validatorCases")) {
-      for (Object vObj : (List<Object>) ((Map<String, Object>) caseObj).get("violations")) {
-        covered.add((String) ((Map<String, Object>) vObj).get("rule"));
-      }
     }
 
     List<String> uncovered = new ArrayList<>();

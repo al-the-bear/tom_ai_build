@@ -1336,6 +1336,9 @@ static void test_docspecs(Checker& c) {
           schema->rootSectionId());
 
   som::DocSpecsValidator validator(*schema);
+  // A case with `tomSpecs: true` is read as a TomSpecs rendition (the reading
+  // notation's TomSpecs-only rules).
+  som::DocSpecsValidator tomSpecsValidator(*schema, true);
   som::JsonPtr cases = read_json("docspecs_cases.json");
   std::set<std::string> covered;
   std::size_t n = som::jsonArrayLen(cases);
@@ -1346,7 +1349,8 @@ static void test_docspecs(Checker& c) {
     std::string name = som::jsonStrOr(cc, "name");
 
     std::vector<som::DocSpecsViolation> violations;
-    validator.validateMarkdown(som::jsonStrOr(cc, "markdown"), violations);
+    (som::jsonBoolOr(cc, "tomSpecs") ? tomSpecsValidator : validator)
+        .validateMarkdown(som::jsonStrOr(cc, "markdown"), violations);
     // "rule|sectionId|line" joined by '/' — one string per side, so a length
     // mismatch is as visible as a value mismatch.
     std::string got_s;
@@ -1370,17 +1374,6 @@ static void test_docspecs(Checker& c) {
     }
 
     c.check("docspecs[" + name + "]", got_s == want_s, got_s + " != " + want_s);
-  }
-
-  // The reading notation's rules are exercised by notation_cases.json's
-  // validatorCases (run in test_notation), as the Dart runner counts them.
-  som::JsonPtr notation = read_json("notation_cases.json");
-  som::JsonRef ncases = som::jsonGet(notation, "validatorCases");
-  for (std::size_t i = 0; i < som::jsonArrayLen(ncases); i++) {
-    som::JsonRef warr = som::jsonGet(som::jsonArrayAt(ncases, i), "violations");
-    for (std::size_t k = 0; k < som::jsonArrayLen(warr); k++) {
-      covered.insert(som::jsonStrOr(som::jsonArrayAt(warr, k), "rule"));
-    }
   }
 
   std::vector<std::string> uncovered;

@@ -1943,6 +1943,9 @@ static void test_docspecs(Checker *c) {
   free(root_id);
 
   DocSpecsValidator val = docspecs_validator_new(schema);
+  /* A case with `tomSpecs: true` is read as a TomSpecs rendition (the
+   * reading notation's TomSpecs-only rules). */
+  DocSpecsValidator tom_val = docspecs_validator_new_with(schema, 1);
   SomJson *cases = read_json("docspecs_cases.json");
   int covered[DOCSPECS_ALL_RULES_COUNT] = {0};
   size_t n = som_json_array_len(cases);
@@ -1952,7 +1955,10 @@ static void test_docspecs(Checker *c) {
 
     DocSpecsViolationList got_list;
     docspecs_violation_list_init(&got_list);
-    docspecs_validator_validate_markdown(&val, som_json_str_or(cc, "markdown"),
+    int tom_specs = 0;
+    som_json_as_bool(som_json_get(cc, "tomSpecs"), &tom_specs);
+    docspecs_validator_validate_markdown(tom_specs ? &tom_val : &val,
+                                         som_json_str_or(cc, "markdown"),
                                          &got_list);
     /* "rule|sectionId|line" joined by '/' — one string per side, so a length
      * mismatch is as visible as a value mismatch. */
@@ -2001,22 +2007,6 @@ static void test_docspecs(Checker *c) {
     free(got_s);
     free(want_s);
   }
-
-  /* The reading notation's rules are exercised by notation_cases.json's
-   * validatorCases (run in test_notation), as the Dart runner counts them. */
-  SomJson *notation = read_json("notation_cases.json");
-  const SomJson *ncases = som_json_get(notation, "validatorCases");
-  for (size_t i = 0; i < som_json_array_len(ncases); i++) {
-    const SomJson *warr =
-        som_json_get(som_json_array_at(ncases, i), "violations");
-    for (size_t k = 0; k < som_json_array_len(warr); k++) {
-      const char *rule = som_json_str_or(som_json_array_at(warr, k), "rule");
-      for (size_t r = 0; r < DOCSPECS_ALL_RULES_COUNT; r++) {
-        if (strcmp(rule, DOCSPECS_ALL_RULES[r]) == 0) covered[r] = 1;
-      }
-    }
-  }
-  som_json_free(notation);
 
   SomBuf uncovered;
   som_buf_init(&uncovered);

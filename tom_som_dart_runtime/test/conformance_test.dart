@@ -20,6 +20,7 @@ import 'package:test/test.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:yaml/yaml.dart';
 
+import 'notation_docspecs_cases.dart';
 import 'reading_view_docspecs_cases.dart';
 import 'reading_view_markdown_import_cases.dart';
 import 'strip_case_runner.dart';
@@ -1106,8 +1107,12 @@ void main() {
 
     test('cases match the committed rule/sectionId/line expectations', () {
       final validator = committedValidator();
+      final tomSpecsValidator = DocSpecsValidator(
+        DocSpecsSchema.fromYamlText(read('docspecs_schema.yaml')),
+        tomSpecs: true,
+      );
       for (final c in committedCases()) {
-        final got = validator
+        final got = (c['tomSpecs'] == true ? tomSpecsValidator : validator)
             .validateMarkdown(c['markdown'] as String)
             .map(
               (v) => {
@@ -6359,25 +6364,31 @@ List<Map<String, String>> _docSpecsMarkdownCases() {
 /// carried: it is prose, and pinning it across nine languages would make
 /// rewording a nine-package change for no contractual gain.
 List<Map<String, Object?>> _docSpecsCases() {
-  final validator = DocSpecsValidator(
-    DocSpecsSchema.fromYamlText(_docSpecsSchemaYaml),
-  );
-  Map<String, Object?> entry(Map<String, String> c, {bool rv = false}) => {
-    'name': c['name'],
-    if (rv) 'readingView': true,
-    'markdown': c['markdown'],
-    'violations': [
-      for (final v in validator.validateMarkdown(c['markdown']!))
-        {'rule': v.rule.name, 'sectionId': v.sectionId, 'line': v.line},
-    ],
-  };
+  final schema = DocSpecsSchema.fromYamlText(_docSpecsSchemaYaml);
+  // A case carrying `tomSpecs` is validated as a TomSpecs rendition.
+  Map<String, Object?> entry(Map<String, Object> c, {bool rv = false}) {
+    final tomSpecs = c['tomSpecs'] == true;
+    final validator = DocSpecsValidator(schema, tomSpecs: tomSpecs);
+    return {
+      'name': c['name'],
+      if (rv) 'readingView': true,
+      if (tomSpecs) 'tomSpecs': true,
+      'markdown': c['markdown'],
+      'violations': [
+        for (final v in validator.validateMarkdown(c['markdown']! as String))
+          {'rule': v.rule.name, 'sectionId': v.sectionId, 'line': v.line},
+      ],
+    };
+  }
+
   return [
     for (final c in _docSpecsMarkdownCases()) entry(c),
-    // The reading view's table forms and list bodies (04a_rdv2): read by the
-    // Dart and TypeScript validators, skipped by the other seven runners until
-    // their ports (tspubnondart63..69, runtime_parity.md § Reading view).
+    // The reading view's table forms and list bodies (04a_rdv2), which all
+    // nine runners read.
     for (final c in readingViewDocSpecsCases(_docSpecsValidDoc))
       entry(c, rv: true),
+    // The reading notation's nine rules, one case each.
+    for (final c in notationDocSpecsCases(_docSpecsValidDoc)) entry(c),
   ];
 }
 
