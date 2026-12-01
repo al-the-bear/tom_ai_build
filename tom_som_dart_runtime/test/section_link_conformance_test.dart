@@ -1651,6 +1651,7 @@ Map<String, Object?> buildLinkValidationCases(Map<String, dynamic> meta) {
         final r = d.addListItem('BLU/DEPX-ITEM-LST');
         d.setFormField('$r/content', 'from', 'REQ-IMPORT');
         d.setFormField('$r/content', 'to', 'REQ-EXPORT');
+        d.setFormField('$r/content', 'kind', 'requires');
         d.setFormField('$_rb/content', 'dependsOn', 'REQ-EXPORT');
       }),
       kase(
@@ -1879,7 +1880,8 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
       'intent': intent,
       'marked': marked,
       if (marked) 'author': author,
-      if (marked) 'at': at,
+      // Also the date the ids of added rows carry.
+      'at': at,
       if (dryRun) 'dryRun': true,
       if (!proposeUnbackedRows) 'proposeUnbackedRows': false,
       if (baseline != null) 'baseline': baseline.toJson(),
@@ -1916,7 +1918,7 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
   SpecDocument withImportRows() {
     final d = _baseBlueprint();
     unbackedConflict(d);
-    return deriveFields(model, d, marked: false).document;
+    return deriveFields(model, d, marked: false, at: at).document;
   }
 
   void scores(SpecDocument d) {
@@ -1977,8 +1979,17 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
       ),
       kase(
         'step 1: an unbacked id of a keyed derivation: one row proposed, '
-        'carrying this requirement as its key, the field left',
-        ['step1', 'rowAdded', 'marked', 'idempotent'],
+        'carrying this requirement as its key and a generated id of its '
+        'own, the field left; its required kind, which no source gives, is '
+        'listed for the agent',
+        [
+          'step1',
+          'rowAdded',
+          'marked',
+          'storedIds',
+          'missingRequiredField',
+          'idempotent',
+        ],
         (d) => d.setFormField('$_rb/content', 'dependsOn', 'REQ-EXPORT'),
         marked: true,
       ),
@@ -2002,6 +2013,30 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
           'conflictsWith',
           'REQ-PURGE, REQ-IMPORT',
         ),
+      ),
+      kase(
+        'step 1: an inverse written back into an empty single-reference '
+        'field',
+        ['step1', 'clean', 'idempotent'],
+        (d) {
+          for (final list in [_holder, _copy]) {
+            d.setFormField('$list-1/content', 'mainFor', 'REQ-EXPORT');
+          }
+        },
+      ),
+      kase(
+        'step 1: a single-reference field naming another entry keeps it — no '
+        'second id is written; the missing inverse is left reported',
+        ['nothing', 'inverseMissing', 'idempotent'],
+        (d) {
+          for (final list in [_holder, _copy]) {
+            d.setFormField('$list-1/content', 'mainFor', 'REQ-EXPORT');
+          }
+          d.setFormField('$_ra/REQT', 'mainCriterion', 'CRIT-AUDIT');
+          for (final list in [_holder, _copy]) {
+            d.setFormField('$list-2/content', 'mainFor', 'REQ-EXPORT');
+          }
+        },
       ),
       kase(
         'step 1: a one-way end written back, step 2 copying it into the '
@@ -2196,6 +2231,11 @@ bool _deriveIntentHolds(String token, Map<String, dynamic> c) {
     'unmarkable' => unresolved('unmarkable'),
     'derivedLookupMiss' => unresolved('derivedLookupMiss'),
     'derivedValueUnbacked' => unresolved('derivedValueUnbacked'),
+    'missingRequiredField' => unresolved('missingRequiredField'),
+    'inverseMissing' => (e['findingsAfter'] as List).any(
+      (f) => (f as Map)['code'] == 'inverseMissing',
+    ),
+    'storedIds' => _addedRowsStoreIds(first),
     'sameAsMismatch' => (e['findingsAfter'] as List).any(
       (f) => (f as Map)['code'] == 'sameAsMismatch',
     ),
@@ -2211,6 +2251,22 @@ bool _deriveIntentHolds(String token, Map<String, dynamic> c) {
           ),
     _ => throw StateError('unknown intent token "$token"'),
   };
+}
+
+/// Every row the run added stores an id no position can mean (not
+/// `<prefix><number>`).
+bool _addedRowsStoreIds(Map<String, dynamic> first) {
+  final added = [
+    for (final x in (first['changes'] as List).cast<Map<String, dynamic>>())
+      if (x['kind'] == 'rowAdded') x['path'] as String,
+  ];
+  final lists = (first['document'] as Map)['lists'] as Map;
+  return added.isNotEmpty &&
+      added.every((p) {
+        final list = p.substring(0, p.lastIndexOf('-'));
+        final id = ((lists[list] as Map?)?['ids'] as Map?)?[p] as String?;
+        return id != null && !RegExp(r'-[0-9]+$').hasMatch(id);
+      });
 }
 
 // ---------------------------------------------------------------------------
@@ -2229,6 +2285,7 @@ Map<String, Object?> prefillCase(SpecModel model, Map<String, dynamic> c) {
         c['root'] as String,
         name: c['name_'] as String?,
         pairs: pairs,
+        date: c['date'] as String?,
       ).toJson();
     } on SpecPrefillError catch (e) {
       return {'refused': e.code};
@@ -2268,6 +2325,8 @@ Map<String, Object?> buildPrefillCases(Map<String, dynamic> meta) {
       'root': root,
       if (docName != null) 'name_': docName,
       if (pairs != null) 'pairs': pairs,
+      // The date the ids of rows the derivation adds carry.
+      'date': '2026-11-24',
       'documents': _documentsJson(pick(_baseSet())),
     };
     return {...c, 'expect': prefillCase(model, jsonDecode(jsonEncode(c)))};
@@ -3901,6 +3960,10 @@ Map<String, dynamic> buildLinksMeta() {
             'fields': ['CRITE.relatedRequirements'],
           },
         }),
+        // A single reference, the inverse end of `CRITE.mainFor`.
+        _ff('mainCriterion', 'String', {
+          'refersTo': ['CRITE.@sectionId'],
+        }),
       ]),
       _form('rationale', 'REQX', [_ff('rationale', 'String')]),
       _content(
@@ -4006,6 +4069,8 @@ Map<String, dynamic> buildLinksMeta() {
         _ff('to', 'String', {
           'refersTo': ['REQ.@sectionId'],
         }),
+        // Required, and given by no source: a proposed row lacks it.
+        _ff('kind', 'String', {'required': true}),
       ]),
     ]),
     'Revision': _cls('Revision', 'REV', [
@@ -4064,6 +4129,13 @@ Map<String, dynamic> buildLinksMeta() {
           'multiple': true,
           'inverseOf': {
             'fields': ['REQT.relatedCriteria'],
+          },
+        }),
+        _ff('mainFor', 'String', {
+          'refersTo': ['REQ.@sectionId'],
+          'multiple': true,
+          'inverseOf': {
+            'fields': ['REQT.mainCriterion'],
           },
         }),
       ]),

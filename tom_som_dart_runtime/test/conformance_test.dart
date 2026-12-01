@@ -5534,6 +5534,51 @@ Map<String, dynamic> _markdownImportCases() {
       ),
       c(
         name:
+            'a stored id shaped like a position that an item read already '
+            'holds is the next item, carrying its id (tom_specs uamsau8)',
+        markdown: [
+          '# <!--[DEMO]--> Demo Document',
+          '',
+          '## <!--[CARD-LST]--> Cards',
+          '',
+          '### <!--[CARD-FIRST]--> Card 1',
+          '',
+          'Note: first card',
+          '',
+          '### <!--[CARD-2]--> Card 2',
+          '',
+          'Note: second card',
+          '',
+          '### <!--[CARD-1]--> Card 3',
+          '',
+          'Note: third card',
+        ],
+        rejections: [],
+        document: {
+          'forms': {
+            'DEMO/CARD-LST-1/content': {'note': 'first card'},
+            'DEMO/CARD-LST-2/content': {'note': 'second card'},
+            'DEMO/CARD-LST-3/content': {'note': 'third card'},
+          },
+          'lists': {
+            'DEMO/CARD-LST': {
+              'seq': 3,
+              'items': [
+                'DEMO/CARD-LST-1',
+                'DEMO/CARD-LST-2',
+                'DEMO/CARD-LST-3',
+              ],
+              'ids': {
+                'DEMO/CARD-LST-1': 'CARD-FIRST',
+                'DEMO/CARD-LST-2': 'CARD-2',
+                'DEMO/CARD-LST-3': 'CARD-1',
+              },
+            },
+          },
+        },
+      ),
+      c(
+        name:
             'a quoted codeSpec or units value is read trimmed, double- or '
             'single-quoted',
         markdown: [

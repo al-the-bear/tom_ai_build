@@ -144,6 +144,7 @@ public final class SpecBackfill {
       // is proposed for a derived reference list, and only the ids whose rows
       // the run removed leave it. The derivation stays inside the pairs / path.
       SpecDeriveOptions plain = SpecDeriveOptions.plain();
+      plain.at = date;
       plain.proposeUnbackedRows = false;
       plain.baseline = baseline;
       plain.scope = scope(set, scope, path);

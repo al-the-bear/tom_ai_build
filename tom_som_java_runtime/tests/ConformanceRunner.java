@@ -4559,7 +4559,12 @@ public final class ConformanceRunner {
       case "unmarkable":
       case "derivedLookupMiss":
       case "derivedValueUnbacked":
+      case "missingRequiredField":
         return anyEntry((List<Object>) first.get("unresolved"), "code", token);
+      case "inverseMissing":
+        return anyEntry((List<Object>) e.get("findingsAfter"), "code", token);
+      case "storedIds":
+        return addedRowsStoreIds(first);
       case "sameAsMismatch":
         return anyEntry((List<Object>) e.get("findingsAfter"), "code", token);
       case "inScope":
@@ -4593,6 +4598,33 @@ public final class ConformanceRunner {
       default:
         return null;
     }
+  }
+
+  /** Every row the run added stores an id no position can mean (not {@code <prefix><number>}). */
+  @SuppressWarnings("unchecked")
+  private static boolean addedRowsStoreIds(Map<String, Object> first) {
+    List<String> added = new ArrayList<>();
+    for (Object x : (List<Object>) first.get("changes")) {
+      Map<String, Object> m = (Map<String, Object>) x;
+      if ("rowAdded".equals(m.get("kind"))) {
+        added.add((String) m.get("path"));
+      }
+    }
+    Map<String, Object> lists =
+        (Map<String, Object>) ((Map<String, Object>) first.get("document")).get("lists");
+    if (added.isEmpty()) {
+      return false;
+    }
+    for (String p : added) {
+      String list = p.substring(0, p.lastIndexOf('-'));
+      Object spec = lists == null ? null : lists.get(list);
+      Object ids = spec instanceof Map ? ((Map<String, Object>) spec).get("ids") : null;
+      Object id = ids instanceof Map ? ((Map<String, Object>) ids).get(p) : null;
+      if (!(id instanceof String) || ((String) id).matches(".*-[0-9]+")) {
+        return false;
+      }
+    }
+    return true;
   }
 
   @SuppressWarnings("unchecked")
@@ -4631,6 +4663,7 @@ public final class ConformanceRunner {
   private static Object prefillCase(SpecModel model, Map<String, Object> c) {
     SpecDocumentSet s = new SpecDocumentSet(model, setDocuments(c.get("documents")));
     SpecPrefillOptions options = new SpecPrefillOptions();
+    options.date = (String) c.get("date");
     options.name = (String) c.get("name_");
     options.pairs = casePairs(c);
     Object[] runs = new Object[2];

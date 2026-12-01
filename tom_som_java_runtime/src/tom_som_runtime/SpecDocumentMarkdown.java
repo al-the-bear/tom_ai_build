@@ -2677,10 +2677,10 @@ public final class SpecDocumentMarkdown {
      * records row's or a section-table row's: the item number it names (or
      * {@code null} for the next free one) and the id it stores (or
      * {@code null}). The {@code <member>-<n>} fallback id is positional and
-     * stores nothing; the {@code @SectionIdPattern} resolved with a number
-     * names item {@code <n>} and is stored, the section id being the item's
-     * identity and the path only its position (SOM §11.6); any other id is the
-     * next item, carrying it (YRD3).
+     * stores nothing; any other id — the {@code @SectionIdPattern} resolved with
+     * a number included — is stored, on the next item (YRD3: stored ids
+     * round-trip through md as well as yaml; the path is only the item's
+     * position, SOM §11.6).
      */
     ItemIdentity itemIdentity(SomMetaNode listNode, String id) {
       String member = listNode.memberName;
@@ -2692,23 +2692,6 @@ public final class SpecDocumentMarkdown {
           .matcher(id);
       if (anon.matches()) {
         return new ItemIdentity(Integer.valueOf(anon.group(1)), null);
-      }
-      SomMetaNode element = listNode.elementNode;
-      String pattern = listNode.sectionIdPattern;
-      if ((pattern == null || pattern.isEmpty()) && element != null) {
-        pattern = element.sectionIdPattern;
-      }
-      if (pattern != null && !pattern.isEmpty()) {
-        String[] parts = splitAll(pattern, "xxx");
-        if (parts.length == 2) {
-          Matcher numbered = Pattern
-              .compile("^" + Pattern.quote(parts[0]) + "([0-9]+)"
-                  + Pattern.quote(parts[1]) + "$")
-              .matcher(id);
-          if (numbered.matches()) {
-            return new ItemIdentity(Integer.valueOf(numbered.group(1)), id);
-          }
-        }
       }
       return new ItemIdentity(null, id);
     }

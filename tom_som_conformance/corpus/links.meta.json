@@ -559,6 +559,14 @@
                   "CRITE.relatedRequirements"
                 ]
               }
+            },
+            {
+              "name": "mainCriterion",
+              "label": "MainCriterion",
+              "type": "String",
+              "refersTo": [
+                "CRITE.@sectionId"
+              ]
             }
           ]
         },
@@ -822,6 +830,12 @@
               "refersTo": [
                 "REQ.@sectionId"
               ]
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "type": "String",
+              "required": true
             }
           ]
         }
@@ -992,6 +1006,20 @@
               "inverseOf": {
                 "fields": [
                   "REQT.relatedCriteria"
+                ]
+              }
+            },
+            {
+              "name": "mainFor",
+              "label": "MainFor",
+              "type": "String",
+              "refersTo": [
+                "REQ.@sectionId"
+              ],
+              "multiple": true,
+              "inverseOf": {
+                "fields": [
+                  "REQT.mainCriterion"
                 ]
               }
             }

@@ -239,10 +239,8 @@ def backfill(
             left.append(SpecBackfillLeft(f, reason))
     w.apply(apply)
     if len(w.changes) > 0:
-        w.revision_entry(
-            author,
-            date if date is not None else _dt.date.today().isoformat(),
-        )
+        day = date if date is not None else _dt.date.today().isoformat()
+        w.revision_entry(author, day)
         # The rows were just levelled from the document that holds them: no
         # row is proposed for a derived reference list, and only the ids whose
         # rows the run removed leave it. The derivation stays inside *pairs* /
@@ -251,6 +249,7 @@ def backfill(
             doc_set.model,
             target,
             marked=False,
+            at=day,
             propose_unbacked_rows=False,
             baseline=baseline,
             scope=_scope(doc_set, scope, path),

@@ -83,7 +83,8 @@ class SpecPrefillResult {
  * second run writes nothing. The document's front matter is left empty for
  * the agent. When the set has no document of the root, it is created as
  * `name` (default: the root's type name) and added to the set once it holds
- * a value. `pairs` keeps those pairs (by section id) only.
+ * a value. `pairs` keeps those pairs (by section id) only. `date`
+ * (`YYYY-MM-DD`, default today) dates the ids of rows the derivation adds.
  */
 function prefill(
   set,
@@ -162,7 +163,7 @@ function prefill(
   if (created) {
     set.put(docName, doc);
   }
-  const derived = deriveFields(set.model, doc, { marked: false });
+  const derived = deriveFields(set.model, doc, { marked: false, at: options.date ?? null });
   return new SpecPrefillResult({
     document: doc,
     name: docName,

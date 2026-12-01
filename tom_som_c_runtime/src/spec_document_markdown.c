@@ -3375,8 +3375,6 @@ static void staged_set_form(MdParser *p, const char *form_path,
 
 static int anon_member_match(const char *member, const char *id,
                              long long *num);
-static int numbered_pattern_match(const char *pattern, const char *id,
-                                  long long *num);
 static char *parser_open_item(MdParser *p, int level, const char *list_path,
                               const SomMetaNode *list_node, long long n,
                               const char *stored_id, int has_n,
@@ -3765,9 +3763,10 @@ static const SomMetaNode *item_form(MdCodec *c, const SomMetaNode *element,
 /* How an item `id` of `list_node` is read, as a heading's, a records row's or
  * a section-table row's: the item number it names (`*has_n`; else the next
  * free one) and the id it stores (`*stored`, borrowed from `id`, or ""). The
- * `<member>-<n>` fallback id is positional and stores nothing; the
- * `@SectionIdPattern` resolved with a number names item `<n>` and is stored
- * (SOM §11.6); any other id is the next item, carrying it (YRD3). */
+ * `<member>-<n>` fallback id is positional and stores nothing; any other id —
+ * the `@SectionIdPattern` resolved with a number included — is stored, on the
+ * next item (YRD3: stored ids round-trip through md as well as yaml; the path
+ * is only the item's position, SOM §11.6). */
 static void item_identity(const SomMetaNode *list_node, const char *id,
                           long long *n, int *has_n, const char **stored) {
   const char *member = list_node->member_name[0] != '\0'
@@ -3777,16 +3776,6 @@ static void item_identity(const SomMetaNode *list_node, const char *id,
   if (anon_member_match(member, id, n)) {
     *has_n = 1;
     *stored = "";
-    return;
-  }
-  const SomMetaNode *element = list_node->element_node;
-  const char *pattern = list_node->section_id_pattern;
-  if (pattern[0] == '\0' && element != NULL) {
-    pattern = element->section_id_pattern;
-  }
-  if (pattern[0] != '\0' && numbered_pattern_match(pattern, id, n)) {
-    *has_n = 1;
-    *stored = id;
     return;
   }
   *n = 0;
@@ -5236,46 +5225,6 @@ static int anon_member_match(const char *member, const char *id,
   return som_parse_i64(tail, num);
 }
 
-/* Numbered pattern id: parts[0] <digits> parts[1] → item n. */
-static int numbered_pattern_match(const char *pattern, const char *id,
-                                  long long *num) {
-  const char *xxx = strstr(pattern, "xxx");
-  if (xxx == NULL) {
-    return 0;
-  }
-  /* require exactly one "xxx" (strings.Split len == 2) */
-  if (strstr(xxx + 3, "xxx") != NULL) {
-    return 0;
-  }
-  size_t pre_len = (size_t)(xxx - pattern);
-  const char *post = xxx + 3;
-  size_t post_len = strlen(post);
-  if (strncmp(id, pattern, pre_len) != 0) {
-    return 0;
-  }
-  size_t idn = strlen(id);
-  if (idn < pre_len + post_len) {
-    return 0;
-  }
-  if (strcmp(id + (idn - post_len), post) != 0) {
-    return 0;
-  }
-  const char *digits_start = id + pre_len;
-  size_t digits_len = idn - pre_len - post_len;
-  if (digits_len == 0) {
-    return 0;
-  }
-  for (size_t i = 0; i < digits_len; i++) {
-    if (!is_digit(digits_start[i])) {
-      return 0;
-    }
-  }
-  char *ds = som_strdup_n(digits_start, digits_len);
-  int ok = som_parse_i64(ds, num);
-  free(ds);
-  return ok;
-}
-
 /* ---- open heading ------------------------------------------------------- */
 
 static void parser_open_root(MdParser *p, int level, const char *id,
@@ -5284,10 +5233,9 @@ static void parser_open_root(MdParser *p, int level, const char *id,
 
 /* Opens a list-item frame under a `-LST` container frame (SOM §11.2). The
    heading `id` is matched positionally against the container's list: the
-   `<member>-<n>` fallback id (positional, nothing stored), the
-   `@SectionIdPattern` resolved with a number (`GOAL-ITEM-3`, parses back as
-   item <n> carrying that id), a pattern-shaped stored id, or — for any other
-   id — an anonymous next item carrying the stored id. */
+   `<member>-<n>` fallback id (positional, nothing stored), or — for any other
+   id, a pattern-numbered one (`GOAL-ITEM-3`) included — the next item
+   carrying the stored id (its path is its position). */
 static void parser_open_item_heading(MdParser *p, int level,
                                      const char *list_path,
                                      const SomMetaNode *list_node,

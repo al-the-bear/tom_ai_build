@@ -2717,10 +2717,10 @@ func (p *mdParser) openItemHeading(
 // itemIdentity reads an item id of listNode, as a heading's, a records row's
 // or a section-table row's: the item number it names (hasN false: the next
 // free one) and the id it stores ("" with hasN: none). The `<member>-<n>`
-// fallback id is positional and stores nothing; the `@SectionIdPattern`
-// resolved with a number names item `<n>` and is stored, the section id being
-// the item's identity and the path only its position (SOM §11.6); any other id
-// is the next item, carrying it (YRD3).
+// fallback id is positional and stores nothing; any other id — the
+// `@SectionIdPattern` resolved with a number included — is stored, on the next
+// item (YRD3: stored ids round-trip through md as well as yaml; the path is
+// only the item's position, SOM §11.6).
 func (p *mdParser) itemIdentity(listNode *SomMetaNode, id string) (n int, hasN bool, storedID string) {
 	member := listNode.MemberName
 	if member == "" {
@@ -2730,23 +2730,6 @@ func (p *mdParser) itemIdentity(listNode *SomMetaNode, id string) (n int, hasN b
 	if err == nil {
 		if anon := anonRE.FindStringSubmatch(id); anon != nil {
 			return atoi(anon[1]), true, ""
-		}
-	}
-	element := listNode.ElementNode
-	pattern := listNode.SectionIDPattern
-	if pattern == "" && element != nil {
-		pattern = element.SectionIDPattern
-	}
-	if pattern != "" {
-		parts := strings.Split(pattern, "xxx")
-		if len(parts) == 2 {
-			numberedRE, err := regexp.Compile("^" + regexp.QuoteMeta(parts[0]) +
-				"([0-9]+)" + regexp.QuoteMeta(parts[1]) + "$")
-			if err == nil {
-				if numbered := numberedRE.FindStringSubmatch(id); numbered != nil {
-					return atoi(numbered[1]), true, id
-				}
-			}
 		}
 	}
 	return 0, false, id

@@ -627,13 +627,15 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
     }
     w.apply(apply);
     if (!w.changes.empty()) {
-      w.revisionEntry(options.author, options.date.empty() ? today() : options.date);
+      const std::string day = options.date.empty() ? today() : options.date;
+      w.revisionEntry(options.author, day);
       // The rows were just levelled from the document that holds them: no
       // row is proposed for a derived reference list, and only the ids whose
       // rows the run removed leave it. The derivation stays inside the pairs
       // / path.
       SpecDeriveOptions plain;
       plain.proposeUnbackedRows = false;
+      plain.at = day;
       plain.baseline = &baseline;
       plain.scope = backfillScope(set, scope ? &*scope : nullptr, options.path);
       const SpecDeriveResult derived = deriveFields(set.model(), target, plain);

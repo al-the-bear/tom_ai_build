@@ -8,4 +8,9 @@ public final class SpecPrefillOptions {
   public String name;
   /** Keeps those pairs (by section id) only; {@code null} for every pair. */
   public List<String> pairs;
+  /**
+   * The date ({@code YYYY-MM-DD}) the ids of rows the derivation adds carry;
+   * {@code null} for today.
+   */
+  public String date;
 }

@@ -4813,22 +4813,13 @@ fn md_anon_item_number(member: &str, id: &str) -> Option<i64> {
     rest.parse::<i64>().ok()
 }
 
-/// `^<prefix>([0-9]+)<suffix>$` — the pattern with `xxx` as a number.
-fn md_pattern_numbered(prefix: &str, suffix: &str, id: &str) -> Option<i64> {
-    let mid = id.strip_prefix(prefix)?.strip_suffix(suffix)?;
-    if mid.is_empty() || !mid.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    mid.parse::<i64>().ok()
-}
-
 /// How an item `id` of `list_node` is read, as a heading's, a records row's or
 /// a section-table row's: `(n, stored_id, has_n)` — the item number it names
 /// (`has_n`; else the next free one) and the id it stores (`""` for none). The
-/// `<member>-<n>` fallback id is positional and stores nothing; the
-/// `@SectionIdPattern` resolved with a number names item `<n>` and is stored,
-/// the section id being the item's identity and the path only its position
-/// (SOM §11.6); any other id is the next item, carrying it (YRD3).
+/// `<member>-<n>` fallback id is positional and stores nothing; any other id
+/// — the `@SectionIdPattern` resolved with a number included — is stored, on
+/// the next item (YRD3: stored ids round-trip through md as well as yaml; the
+/// path is only the item's position, SOM §11.6).
 fn md_item_identity(list_node: &SomMetaNode, id: &str) -> (i64, String, bool) {
     let member = if list_node.member_name.is_empty() {
         list_node.segment()
@@ -4837,13 +4828,6 @@ fn md_item_identity(list_node: &SomMetaNode, id: &str) -> (i64, String, bool) {
     };
     if let Some(n) = md_anon_item_number(member, id) {
         return (n, String::new(), true);
-    }
-    let pattern = md_item_pattern(list_node);
-    let parts: Vec<&str> = pattern.split("xxx").collect();
-    if !pattern.is_empty() && parts.len() == 2 {
-        if let Some(n) = md_pattern_numbered(parts[0], parts[1], id) {
-            return (n, id.to_string(), true);
-        }
     }
     (0, id.to_string(), false)
 }

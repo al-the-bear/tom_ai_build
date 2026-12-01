@@ -1000,7 +1000,6 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
   if (out->changes_len > 0) {
     char *date = has_text(options->date) ? som_strdup(options->date) : spec_today();
     revision_entry(&w, options->author, date);
-    free(date);
     /* The rows were just levelled from the document that holds them: no row
      * is proposed for a derived reference list, and only the ids whose rows
      * the run removed leave it. The derivation stays inside the pairs /
@@ -1010,6 +1009,7 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
     SpecDeriveOptions plain;
     memset(&plain, 0, sizeof(plain));
     plain.no_unbacked_rows = 1;
+    plain.at = date;
     plain.baseline = &baseline;
     plain.scope = scoped ? &scope : NULL;
     SpecDeriveResult derived;
@@ -1024,6 +1024,7 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
     }
     spec_derive_result_free(&derived);
     som_strlist_free(&scope);
+    free(date);
   }
   som_map_free(&w.pairs);
   spec_document_free(&baseline);

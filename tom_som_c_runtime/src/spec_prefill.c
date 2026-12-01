@@ -390,6 +390,7 @@ int spec_prefill(SpecDocumentSet *set, const char *root_type,
   }
   SpecDeriveOptions plain;
   memset(&plain, 0, sizeof(plain));
+  plain.at = options != NULL ? options->date : NULL;
   spec_derive_fields(set->model, doc, &plain, &out->derived);
   if (existing != NULL || out->created) spec_document_set_replace(set, doc_name, doc);
   validate_document(set->model, doc, &out->findings);

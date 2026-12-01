@@ -3263,6 +3263,20 @@ def _derive_case(model: SpecModel, c: dict) -> dict:
     }
 
 
+def _added_rows_store_ids(first: dict) -> bool:
+    """Every row the run added stores an id no position can mean (not
+    ``<prefix><number>``; the Dart test's ``_addedRowsStoreIds``)."""
+    added = [x["path"] for x in first["changes"] if x["kind"] == "rowAdded"]
+    lists = first["document"].get("lists") or {}
+
+    def stores(p: str) -> bool:
+        spec = lists.get(p[: p.rfind("-")]) or {}
+        id_ = (spec.get("ids") or {}).get(p)
+        return isinstance(id_, str) and re.search(r"-[0-9]+$", id_) is None
+
+    return len(added) > 0 and all(stores(p) for p in added)
+
+
 def _derive_intent_holds(token: str, c: dict):
     """Whether the derive-case intent *token* holds (the Dart test's
     ``_deriveIntentHolds``); an unknown token is ``None``."""
@@ -3288,8 +3302,17 @@ def _derive_intent_holds(token: str, c: dict):
         )
     if token == "unchanged":
         return _deep_equal(e["given"], c["state"])
-    if token in ("unmarkable", "derivedLookupMiss", "derivedValueUnbacked"):
+    if token in (
+        "unmarkable",
+        "derivedLookupMiss",
+        "derivedValueUnbacked",
+        "missingRequiredField",
+    ):
         return unresolved(token)
+    if token == "inverseMissing":
+        return any(f["code"] == "inverseMissing" for f in e["findingsAfter"])
+    if token == "storedIds":
+        return _added_rows_store_ids(e["first"])
     if token == "sameAsMismatch":
         return any(f["code"] == "sameAsMismatch" for f in e["findingsAfter"])
     if token == "inScope":
@@ -3340,7 +3363,9 @@ def _prefill_case(model: SpecModel, c: dict) -> dict:
 
     def run() -> dict:
         try:
-            return prefill(s, c["root"], name=c.get("name_"), pairs=pairs).to_json()
+            return prefill(
+                s, c["root"], name=c.get("name_"), pairs=pairs, date=c.get("date")
+            ).to_json()
         except SpecPrefillError as e:
             return {"refused": e.code}
 

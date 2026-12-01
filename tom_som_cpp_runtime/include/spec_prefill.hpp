@@ -77,6 +77,9 @@ struct SpecPrefillOptions {
   std::string name;
   /* Set: keeps those pairs (by section id) only. */
   std::optional<std::vector<std::string>> pairs;
+  /* `YYYY-MM-DD`: the date the ids of rows the derivation adds carry; "" for
+   * today. */
+  std::string date;
 };
 
 /* Fills the pairs of `rootType` (a root's type name or section id) that hold

@@ -1404,7 +1404,12 @@ public final class SpecLinkValidator {
         }
         resolved = true;
         List<String> ends = expand(r.path);
-        if (!ends.isEmpty() && writablePath == null) {
+        // A single-reference end holding another id already is not written: a
+        // second id would break it (`multipleReferences`); the missing inverse
+        // is left for the agent.
+        if (!ends.isEmpty()
+            && writablePath == null
+            && (r.formField.multiple || formValue(ends.get(0), r.field()).isEmpty())) {
           writablePath = ends.get(0);
           writableField = r.field();
         }

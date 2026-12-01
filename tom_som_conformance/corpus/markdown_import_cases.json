@@ -382,6 +382,39 @@
       }
     },
     {
+      "name": "a stored id shaped like a position that an item read already holds is the next item, carrying its id (tom_specs uamsau8)",
+      "markdown": "# <!--[DEMO]--> Demo Document\n\n## <!--[CARD-LST]--> Cards\n\n### <!--[CARD-FIRST]--> Card 1\n\nNote: first card\n\n### <!--[CARD-2]--> Card 2\n\nNote: second card\n\n### <!--[CARD-1]--> Card 3\n\nNote: third card\n",
+      "rejections": [],
+      "document": {
+        "forms": {
+          "DEMO/CARD-LST-1/content": {
+            "note": "first card"
+          },
+          "DEMO/CARD-LST-2/content": {
+            "note": "second card"
+          },
+          "DEMO/CARD-LST-3/content": {
+            "note": "third card"
+          }
+        },
+        "lists": {
+          "DEMO/CARD-LST": {
+            "seq": 3,
+            "items": [
+              "DEMO/CARD-LST-1",
+              "DEMO/CARD-LST-2",
+              "DEMO/CARD-LST-3"
+            ],
+            "ids": {
+              "DEMO/CARD-LST-1": "CARD-FIRST",
+              "DEMO/CARD-LST-2": "CARD-2",
+              "DEMO/CARD-LST-3": "CARD-1"
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "a quoted codeSpec or units value is read trimmed, double- or single-quoted",
       "markdown": "# <!--[DEMO]--> Demo Document\n\n## <!--[TTL] codeSpec=\"  DemoTitle  \" units=\" demo_server \"--> Document Title\n\nHello\n\n## <!--[SUM] codeSpec='  DemoSummary '--> Executive Summary\n\nA summary.\n",
       "rejections": [],
@@ -958,20 +991,23 @@
       ],
       "document": {
         "forms": {
-          "DEMO/CARD-LST-2/content": {
+          "DEMO/CARD-LST-1/content": {
             "note": "two"
           }
         },
         "lists": {
           "DEMO/CARD-LST": {
-            "seq": 2,
+            "seq": 1,
             "items": [
-              "DEMO/CARD-LST-2"
+              "DEMO/CARD-LST-1"
             ],
             "ids": {
-              "DEMO/CARD-LST-2": "CARD-2"
+              "DEMO/CARD-LST-1": "CARD-2"
             }
           }
+        },
+        "headlines": {
+          "DEMO/CARD-LST-1": "Card 2"
         }
       }
     },

@@ -284,6 +284,7 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 		// rows the run removed leave it. The derivation stays inside the
 		// pairs / the path.
 		derived := DeriveFields(set.Model, target, SpecDeriveOptions{
+			At:                     date,
 			NoUnbackedRowProposals: true,
 			Baseline:               baseline,
 			Scope:                  backfillScope(set, scope, options.Path),

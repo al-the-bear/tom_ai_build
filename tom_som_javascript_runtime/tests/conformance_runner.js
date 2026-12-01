@@ -3424,6 +3424,24 @@ function _deriveCase(model, c) {
 
 // Whether the derive-case intent `token` holds (the Dart test's
 // `_deriveIntentHolds`); an unknown token is `null`.
+// Every row the run added stores an id no position can mean (not
+// `<prefix><number>`); the Dart test's `_addedRowsStoreIds`.
+function _addedRowsStoreIds(first) {
+  const added = (first.changes)
+    .filter((x) => x.kind === 'rowAdded')
+    .map((x) => x.path);
+  const lists = first.document.lists ?? {};
+  return (
+    added.length > 0 &&
+    added.every((p) => {
+      const list = p.substring(0, p.lastIndexOf('-'));
+      const ids = lists[list] !== undefined ? lists[list].ids : undefined;
+      const id = ids !== undefined && ids !== null ? ids[p] : undefined;
+      return typeof id === 'string' && !/-[0-9]+$/.test(id);
+    })
+  );
+}
+
 function _deriveIntentHolds(token, c) {
   const e = c.expect;
   const changes = e.first.changes;
@@ -3450,7 +3468,12 @@ function _deriveIntentHolds(token, c) {
     case 'unmarkable':
     case 'derivedLookupMiss':
     case 'derivedValueUnbacked':
+    case 'missingRequiredField':
       return unresolved(token);
+    case 'inverseMissing':
+      return (e.findingsAfter).some((f) => f.code === 'inverseMissing');
+    case 'storedIds':
+      return _addedRowsStoreIds(e.first);
     case 'sameAsMismatch':
       return (e.findingsAfter).some((f) => f.code === 'sameAsMismatch');
     case 'inScope':
@@ -3503,7 +3526,7 @@ function _prefillCase(model, c) {
   const pairs = Array.isArray(c.pairs) ? c.pairs : null;
   const run = () => {
     try {
-      return prefill(set, c.root, { name: c.name_ ?? null, pairs }).toJson();
+      return prefill(set, c.root, { name: c.name_ ?? null, pairs, date: c.date ?? null }).toJson();
     } catch (e) {
       if (e instanceof SpecPrefillError) {
         return { refused: e.code };

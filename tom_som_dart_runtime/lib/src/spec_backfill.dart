@@ -230,7 +230,8 @@ SpecBackfillResult backfill(
   }
   w.apply(apply);
   if (w.changes.isNotEmpty) {
-    w.revisionEntry(author, date ?? _today());
+    final day = date ?? _today();
+    w.revisionEntry(author, day);
     // The rows were just levelled from the document that holds them: no row
     // is proposed for a derived reference list, and only the ids whose rows
     // the run removed leave it. The derivation stays inside [pairs] / [path].
@@ -238,6 +239,7 @@ SpecBackfillResult backfill(
       set.model,
       target,
       marked: false,
+      at: day,
       proposeUnbackedRows: false,
       baseline: baseline,
       scope: _scope(set, pairs, path),

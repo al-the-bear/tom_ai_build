@@ -13,6 +13,7 @@ from .spec_links_validator import SpecLinkFix, SpecLinkValidator
 from .spec_list_order import spec_item_id, spec_renamed_path, spec_renumber_lists
 from .spec_model import SpecModel
 from .spec_reflection import SpecReflection
+from .spec_section_id import generate_list_item_section_id
 from .spec_review_annotations import (
     K_SPEC_HEADLINE_FIELD,
     SpecReviewAnnotations,
@@ -376,13 +377,72 @@ class _Deriver:
         values: dict[str, str],
         section_id: Optional[str] = None,
     ) -> None:
-        item = self.doc.add_list_item(lst, section_id)
+        item = self.doc.add_list_item(
+            lst, section_id if section_id is not None else self._new_id(lst)
+        )
         self.changes.append(SpecDeriveChange(step=step, kind="rowAdded", path=item))
         for k, value in values.items():
             hash_ = k.find("#")
             rel = k if hash_ < 0 else k[:hash_]
             field = None if hash_ < 0 else k[hash_ + 1:]
             self._write(step, f"{item}/{rel}", field, value)
+        self._report_required_gaps(item)
+
+    def _report_required_gaps(self, item: str) -> None:
+        """The required fields of a row it added that no source gives: listed
+        in :attr:`unresolved` (``missingRequiredField``), so the agent fills
+        them rather than the row failing the required-fields check
+        unexplained."""
+        refl = SpecReflection(self.model)
+        for form in sorted(self.doc.form_paths):
+            if not form.startswith(f"{item}/"):
+                continue
+            res = refl.resolve(form)
+            field = res.field if res is not None else None
+            if field is None:
+                continue
+            for ff in field.form_fields:
+                if not ff.required:
+                    continue
+                if (self.doc.form_field(form, ff.name) or "").strip() != "":
+                    continue
+                self._add_unresolved(
+                    SpecValidationError(
+                        path=form,
+                        code=SpecValidationCode.MISSING_REQUIRED_FIELD,
+                        message=f'form field "{ff.name}" is required, but no source '
+                        "gives it for the row deriveFields added: fill it",
+                    )
+                )
+
+    def _new_id(self, lst: str) -> Optional[str]:
+        """The id a row added to *lst* stores: the list's generated id
+        (``<prefix><two-letter date><n>``, dated :attr:`at`, else today),
+        which no position can mean — an anonymous item would take the
+        positional id ``<prefix><position>``, which a sibling may store
+        already and which a later insert moves; ``None`` for a list without a
+        section-id pattern."""
+        import datetime as _dt
+
+        refl = SpecReflection(self.model)
+        res = refl.resolve(lst)
+        pattern = res.field.section_id_pattern if res is not None and res.field is not None else None
+        if pattern is None:
+            return None
+        date: Optional[_dt.date] = None
+        if self.at is not None and len(self.at) >= 10:
+            try:
+                date = _dt.date.fromisoformat(self.at[:10])
+            except ValueError:
+                date = None
+        if date is None:
+            date = _dt.date.today()
+        return generate_list_item_section_id(
+            pattern,
+            date.month,
+            date.day,
+            [spec_item_id(refl, self.doc, i) for i in self.doc.list_items(lst)],
+        )
 
     def _remove_row(self, step: int, row: str, empty: bool = False) -> None:
         if not self.marked or empty:

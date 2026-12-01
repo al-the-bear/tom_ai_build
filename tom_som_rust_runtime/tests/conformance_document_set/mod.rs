@@ -431,7 +431,16 @@ fn derive_intent_holds(token: &str, cc: &Json) -> Option<bool> {
             e.get("given").unwrap_or(&Json::Null),
             cc.get("state").unwrap_or(&Json::Null),
         ),
-        "unmarkable" | "derivedLookupMiss" | "derivedValueUnbacked" => unresolved(token),
+        "unmarkable" | "derivedLookupMiss" | "derivedValueUnbacked" | "missingRequiredField" => {
+            unresolved(token)
+        }
+        "inverseMissing" => e
+            .get("findingsAfter")
+            .and_then(|f| f.as_array())
+            .unwrap_or(&[])
+            .iter()
+            .any(|f| f.str_or("code") == "inverseMissing"),
+        "storedIds" => added_rows_store_ids(first),
         "sameAsMismatch" => e
             .get("findingsAfter")
             .and_then(|f| f.as_array())
@@ -497,6 +506,7 @@ fn prefill_case(model: &SpecModel, cc: &Json) -> Json {
     let options = SpecPrefillOptions {
         name: cc.str_or("name_"),
         pairs: case_pairs(cc),
+        date: cc.str_or("date"),
     };
     let run = |s: &mut SpecDocumentSet<'_>| match prefill(s, &cc.str_or("root"), &options) {
         Ok(r) => r.to_json(),
@@ -657,6 +667,36 @@ const UAM_HOLDER: &str =
     "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/acceptanceCriteria/DACEN-ITEM-LST";
 const UAM_COPY: &str =
     "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/detailedCriteria/DACEN-ITEM-LST";
+
+/// Every row the run added stores an id no position can mean (not
+/// `<prefix><number>`).
+fn added_rows_store_ids(first: &Json) -> bool {
+    let added: Vec<String> = first
+        .get("changes")
+        .and_then(|c| c.as_array())
+        .unwrap_or(&[])
+        .iter()
+        .filter(|x| x.str_or("kind") == "rowAdded")
+        .map(|x| x.str_or("path"))
+        .collect();
+    let lists = first.get("document").and_then(|d| d.get("lists"));
+    !added.is_empty()
+        && added.iter().all(|p| {
+            let list = &p[..p.rfind('-').unwrap_or(0)];
+            let id = lists
+                .and_then(|l| l.get(list))
+                .and_then(|l| l.get("ids"))
+                .and_then(|ids| ids.get(p))
+                .and_then(|id| id.as_str());
+            match id {
+                None => false,
+                Some(id) => {
+                    let digits = id.bytes().rev().take_while(u8::is_ascii_digit).count();
+                    !(digits > 0 && id.as_bytes().get(id.len() - digits - 1) == Some(&b'-'))
+                }
+            }
+        })
+}
 
 /// Whether `text` holds a number with a run of four 0s or 9s inside its
 /// fraction (`\d\.\d*(0000|9999)\d`): a product written without its

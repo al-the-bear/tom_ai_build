@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Derived rows store generated ids** (uamsau8), as in the Dart runtime: a
+  row `derive_fields` adds to a list with a section-id pattern stores the
+  list's generated id (`<prefix><two-letter date><n>`, dated `at`, else
+  today) instead of taking a positional one, and each required form field
+  of it no source gives is listed in `unresolved` (`missingRequiredField`).
+  An `inverseOf` end is written back only when it is multiple or empty: a
+  single-reference end naming another id keeps it, `inverseMissing` still
+  reported. `backfill` dates the ids with its run's date, and `prefill`
+  takes a `date` option (`SpecPrefillOptions::date`, default today). The
+  Markdown reader reads any stored item id other than `<member>-<n>` — a
+  pattern-numbered one included — as the next item, carrying its id. The
+  conformance runner passes the prefill cases' `date` and checks the derive
+  intents `storedIds`, `missingRequiredField` and `inverseMissing`.
+
 - **Backfill keeps what it did not level** (uamsau7), as in the Dart
   runtime: `backfill`'s closing `derive_fields` gets the Blueprint as it was
   before the run (`SpecDeriveOptions::baseline`) and the run's scope

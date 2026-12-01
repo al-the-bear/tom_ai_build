@@ -12,6 +12,7 @@
 #include "spec_list_order_internal.hpp"
 #include "spec_reflection.hpp"
 #include "spec_review_annotations.hpp"
+#include "spec_section_id.hpp"
 
 namespace som {
 
@@ -270,9 +271,59 @@ class Deriver {
 
   /* Adds a row to `lst`, then writes `values` (`<rel>#<field>` -> value) in
    * their order beneath it. */
+  /* The id a row added to `lst` stores: the list's generated id
+   * (`<prefix><two-letter date><n>`, dated the options' `at`, else today),
+   * which no position can mean — an anonymous item would take the positional
+   * id `<prefix><position>`, which a sibling may store already and which a
+   * later insert moves; unset for a list without a section-id pattern. */
+  std::optional<std::string> newRowId(const SpecDocument& doc, const std::string& lst) {
+    const std::optional<SpecResolution> r = refl_.resolve(lst);
+    if (!r || r->field == nullptr || r->field->sectionIdPattern.empty()) {
+      return std::nullopt;
+    }
+    std::pair<long long, long long> md = specTodayMonthDay();
+    const std::string& at = options_.at;
+    bool dated = at.size() >= 10;
+    for (int i = 0; dated && i < 10; i++) {
+      const char ch = at[static_cast<std::size_t>(i)];
+      dated = (i == 4 || i == 7) ? ch == '-' : (ch >= '0' && ch <= '9');
+    }
+    if (dated) {
+      const long long m = (at[5] - '0') * 10 + (at[6] - '0');
+      const long long d = (at[8] - '0') * 10 + (at[9] - '0');
+      if (m >= 1 && m <= 12 && d >= 1 && d <= 31) md = {m, d};
+    }
+    std::vector<std::string> ids;
+    for (const std::string& i : doc.listItems(lst)) ids.push_back(specItemId(refl_, doc, i));
+    return specGenerateListItemSectionId(r->field->sectionIdPattern, md.first, md.second,
+                                         ids);
+  }
+
+  /* The required fields of a row it added that no source gives: listed in
+   * `unresolved` (`missingRequiredField`), so the agent fills them rather
+   * than the row failing the required-fields check unexplained. */
+  void reportRequiredGaps(const SpecDocument& doc, const std::string& item) {
+    std::vector<std::string> forms = doc.formPaths();
+    std::sort(forms.begin(), forms.end());
+    for (const std::string& form : forms) {
+      if (!startsWith(form, item + "/")) continue;
+      const std::optional<SpecResolution> r = refl_.resolve(form);
+      if (!r || r->field == nullptr) continue;
+      for (const FormFieldSpec& ff : r->field->formFields) {
+        if (!ff.required) continue;
+        if (!trimmed(doc.formField(form, ff.name)).empty()) continue;
+        addUnresolved(SpecValidationError{
+            form, kSpecValidationCodeMissingRequiredField,
+            "form field \"" + ff.name +
+                "\" is required, but no source gives it for the row deriveFields "
+                "added: fill it"});
+      }
+    }
+  }
+
   void addRow(SpecDocument& doc, long long step, const std::string& lst,
               const SpecStringPairs& values) {
-    const std::string item = doc.addListItem(lst);
+    const std::string item = specSetAddItem(doc, lst, newRowId(doc, lst));
     pushRow(step, SpecDeriveChangeKind::RowAdded, item, changes.size());
     for (const SpecStringPair& kv : values) {
       const std::size_t h = kv.first.find('#');
@@ -280,6 +331,7 @@ class Deriver {
       const std::string field = h == std::string::npos ? "" : kv.first.substr(h + 1);
       write(doc, step, item + "/" + rel, field, kv.second);
     }
+    reportRequiredGaps(doc, item);
   }
 
   void removeRow(SpecDocument& doc, long long step, const std::string& row, bool empty) {

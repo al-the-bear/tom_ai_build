@@ -331,7 +331,7 @@ public final class SpecDeriveFields {
     }
 
     void addRow(int step, String lst, List<String> keys, Map<String, String> values) {
-      String item = doc.addListItem(lst);
+      String item = doc.addListItem(lst, newId(lst));
       changes.add(SpecDeriveChange.row(step, SpecDeriveChange.ROW_ADDED, item));
       for (String k : keys) {
         int hash = k.indexOf('#');
@@ -339,6 +339,74 @@ public final class SpecDeriveFields {
         String field = hash >= 0 ? k.substring(hash + 1) : null;
         write(step, item + "/" + rel, field, values.get(k));
       }
+      reportRequiredGaps(item);
+    }
+
+    /**
+     * The required fields of a row it added that no source gives: listed in
+     * {@link #unresolved} ({@code missingRequiredField}), so the agent fills
+     * them rather than the row failing the required-fields check unexplained.
+     */
+    void reportRequiredGaps(String item) {
+      SpecReflection refl = new SpecReflection(model);
+      for (String form : new TreeSet<>(doc.formPaths())) {
+        if (!form.startsWith(item + "/")) {
+          continue;
+        }
+        SpecResolution res = refl.resolve(form);
+        if (res == null || res.field == null) {
+          continue;
+        }
+        for (FormFieldSpec ff : res.field.formFields) {
+          if (!ff.required) {
+            continue;
+          }
+          String v = doc.formField(form, ff.name);
+          if (v != null && !v.strip().isEmpty()) {
+            continue;
+          }
+          addUnresolved(
+              new SpecValidationError(
+                  form,
+                  SpecValidationCode.MISSING_REQUIRED_FIELD,
+                  "form field \"" + ff.name + "\" is required, but no source gives it for the row"
+                      + " deriveFields added: fill it"));
+        }
+      }
+    }
+
+    /**
+     * The id a row added to {@code lst} stores: the list's generated id
+     * ({@code <prefix><two-letter date><n>}, dated {@code at}, else today),
+     * which no position can mean — an anonymous item would take the positional
+     * id {@code <prefix><position>}, which a sibling may store already and
+     * which a later insert moves; {@code null} for a list without a section-id
+     * pattern.
+     */
+    String newId(String lst) {
+      SpecReflection refl = new SpecReflection(model);
+      SpecResolution res = refl.resolve(lst);
+      String pattern = res == null || res.field == null ? null : res.field.sectionIdPattern;
+      if (pattern == null) {
+        return null;
+      }
+      java.time.LocalDate date = null;
+      if (at != null && at.length() >= 10) {
+        try {
+          date = java.time.LocalDate.parse(at.substring(0, 10));
+        } catch (java.time.format.DateTimeParseException e) {
+          date = null;
+        }
+      }
+      if (date == null) {
+        date = java.time.LocalDate.now();
+      }
+      List<String> ids = new ArrayList<>();
+      for (String i : doc.listItems(lst)) {
+        ids.add(SpecListOrder.itemId(refl, doc, i));
+      }
+      return SpecSectionId.generateListItemSectionId(
+          pattern, date.getMonthValue(), date.getDayOfMonth(), ids);
     }
 
     void removeRow(int step, String row, boolean empty) {

@@ -1123,7 +1123,17 @@ class SpecLinkValidator:
                     continue
                 resolved = True
                 ends = self.expand(r.path)
-                if ends and writable is None:
+                # A single-reference end holding another id already is not
+                # written: a second id would break it (`multipleReferences`);
+                # the missing inverse is left for the agent.
+                if (
+                    ends
+                    and writable is None
+                    and (
+                        (r.form_field is not None and r.form_field.multiple)
+                        or self.form_value(ends[0], r.field or "") == ""
+                    )
+                ):
                     writable = (ends[0], r.field)
                 for p in ends:
                     if a_id in SpecLinkValidator.ids(self.form_value(p, r.field or "")):

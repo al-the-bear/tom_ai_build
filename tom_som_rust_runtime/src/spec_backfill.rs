@@ -413,6 +413,7 @@ pub fn backfill(
                 set.model,
                 w.doc,
                 &SpecDeriveOptions {
+                    at: date.clone(),
                     propose_unbacked_rows: false,
                     baseline: Some(baseline),
                     scope: backfill_scope(set, scope.as_ref(), path),

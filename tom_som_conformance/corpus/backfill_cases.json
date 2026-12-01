@@ -2132,7 +2132,10 @@
                 "seq": 1,
                 "items": [
                   "BLU/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1"
-                ]
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1": "PRE-KX1"
+                }
               },
               "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
                 "seq": 2,
@@ -2387,7 +2390,10 @@
                 "seq": 1,
                 "items": [
                   "BLU/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1"
-                ]
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1": "PRE-KX1"
+                }
               },
               "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
                 "seq": 2,
@@ -2646,7 +2652,10 @@
                   "seq": 1,
                   "items": [
                     "BLU/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1"
-                  ]
+                  ],
+                  "ids": {
+                    "BLU/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1": "PRE-KX1"
+                  }
                 },
                 "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
                   "seq": 2,

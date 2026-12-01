@@ -393,8 +393,35 @@ static std::optional<bool> ds_derive_intent_holds(const std::string& token,
   if (token == "unchanged") {
     return ds_json_eq(som::jsonGet(e, "given"), som::jsonGet(cc, "state"));
   }
+  if (token == "inverseMissing") {
+    const som::JsonRef after = som::jsonGet(e, "findingsAfter");
+    for (std::size_t i = 0; i < ds_len(after); i++) {
+      if (som::jsonStrOr(som::jsonArrayAt(after, i), "code") == "inverseMissing") {
+        return true;
+      }
+    }
+    return false;
+  }
+  if (token == "storedIds") {
+    // Every row the run added stores an id no position can mean (not
+    // `<prefix><number>`).
+    const som::JsonRef lists = som::jsonGet(som::jsonGet(first, "document"), "lists");
+    static const std::regex kPositional(R"(-[0-9]+$)");
+    bool any = false;
+    for (std::size_t i = 0; i < ds_len(changes); i++) {
+      const som::JsonRef x = som::jsonArrayAt(changes, i);
+      if (som::jsonStrOr(x, "kind") != "rowAdded") continue;
+      any = true;
+      const std::string path = som::jsonStrOr(x, "path");
+      const std::string list = path.substr(0, path.rfind('-'));
+      const std::string* id = som::jsonAsStr(
+          som::jsonGet(som::jsonGet(som::jsonGet(lists, list), "ids"), path));
+      if (id == nullptr || std::regex_search(*id, kPositional)) return false;
+    }
+    return any;
+  }
   if (token == "unmarkable" || token == "derivedLookupMiss" ||
-      token == "derivedValueUnbacked") {
+      token == "derivedValueUnbacked" || token == "missingRequiredField") {
     return unresolved(token);
   }
   if (token == "sameAsMismatch") {
@@ -463,6 +490,7 @@ static std::string ds_prefill_case(const som::SpecModel& model, const som::JsonR
   som::SpecDocumentSet s(model, ds_documents(som::jsonGet(cc, "documents")));
   som::SpecPrefillOptions options;
   options.name = som::jsonStrOr(cc, "name_");
+  options.date = som::jsonStrOr(cc, "date");
   options.pairs = ds_case_pairs(cc);
   auto run = [&]() -> std::string {
     try {

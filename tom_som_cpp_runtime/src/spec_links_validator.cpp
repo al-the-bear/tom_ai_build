@@ -1363,7 +1363,13 @@ void SpecLinkValidator::checkInverse(const std::string& form, const FormFieldSpe
       if (!aId) continue;
       resolved = true;
       const std::vector<std::string> ends = expand(r->path);
-      if (!writable && !ends.empty()) writable.emplace(ends.front(), r->field());
+      // A single-reference end holding another id already is not written: a
+      // second id would break it (`multipleReferences`); the missing inverse
+      // is left for the agent.
+      if (!writable && !ends.empty() &&
+          (r->formField->multiple || formValue(ends.front(), r->field()).empty())) {
+        writable.emplace(ends.front(), r->field());
+      }
       for (const std::string& p : ends) {
         const std::vector<std::string> ids = specLinkIds(formValue(p, r->field()));
         if (std::find(ids.begin(), ids.end(), *aId) != ids.end()) namesBack = true;

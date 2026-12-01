@@ -550,8 +550,47 @@ static int ds_derive_intent_holds(const char *token, const SomJson *cc) {
     }
     return 1;
   }
+  if (strcmp(token, "inverseMissing") == 0) {
+    const SomJson *after = som_json_get(e, "findingsAfter");
+    for (size_t i = 0; i < ds_len(after); i++) {
+      if (strcmp(som_json_str_or(som_json_array_at(after, i), "code"),
+                 "inverseMissing") == 0) {
+        return 1;
+      }
+    }
+    return 0;
+  }
+  if (strcmp(token, "storedIds") == 0) {
+    /* Every row the run added stores an id no position can mean (not
+     * `<prefix><number>`). */
+    const SomJson *lists = som_json_get(som_json_get(first, "document"), "lists");
+    int any = 0;
+    for (size_t i = 0; i < n; i++) {
+      const SomJson *x = som_json_array_at(changes, i);
+      if (strcmp(som_json_str_or(x, "kind"), "rowAdded") != 0) continue;
+      any = 1;
+      const char *path = som_json_str_or(x, "path");
+      const char *dash = strrchr(path, '-');
+      if (dash == NULL) return 0;
+      char list[1024];
+      snprintf(list, sizeof(list), "%.*s", (int)(dash - path), path);
+      const char *id =
+          som_json_as_str(som_json_get(som_json_get(som_json_get(lists, list), "ids"), path));
+      if (id == NULL) return 0;
+      const char *idash = strrchr(id, '-');
+      if (idash != NULL && idash[1] != '\0') {
+        int digits = 1;
+        for (const char *q = idash + 1; *q != '\0'; q++) {
+          if (*q < '0' || *q > '9') digits = 0;
+        }
+        if (digits) return 0;
+      }
+    }
+    return any;
+  }
   if (strcmp(token, "unmarkable") == 0 || strcmp(token, "derivedLookupMiss") == 0 ||
-      strcmp(token, "derivedValueUnbacked") == 0) {
+      strcmp(token, "derivedValueUnbacked") == 0 ||
+      strcmp(token, "missingRequiredField") == 0) {
     const SomJson *u = som_json_get(first, "unresolved");
     for (size_t i = 0; i < ds_len(u); i++) {
       if (strcmp(som_json_str_or(som_json_array_at(u, i), "code"), token) == 0) return 1;
@@ -621,6 +660,7 @@ static char *ds_prefill_case(const SpecModel *model, const SomJson *cc) {
   memset(&options, 0, sizeof(options));
   options.name = som_json_str_or(cc, "name_");
   options.pairs = scoped ? &pairs : NULL;
+  options.date = som_json_str_or(cc, "date");
   char *first = ds_prefill_run(&s, cc, &options);
   char *second = ds_prefill_run(&s, cc, &options);
   SpecSyncReport after;

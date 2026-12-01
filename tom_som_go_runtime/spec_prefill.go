@@ -81,6 +81,9 @@ type SpecPrefillOptions struct {
 	Name string
 	// Pairs (non-nil) keeps those pairs (by section id) only.
 	Pairs []string
+	// Date (`YYYY-MM-DD`, "" for today) dates the ids of rows the derivation
+	// adds.
+	Date string
 }
 
 // Prefill fills the pairs of rootType (a root's type name or section id) that
@@ -185,7 +188,7 @@ func Prefill(set *SpecDocumentSet, rootType string, options SpecPrefillOptions) 
 			return nil, err
 		}
 	}
-	derived := DeriveFields(set.Model, doc, SpecDeriveOptions{})
+	derived := DeriveFields(set.Model, doc, SpecDeriveOptions{At: options.Date})
 	return &SpecPrefillResult{
 		Document:     doc,
 		Name:         docName,

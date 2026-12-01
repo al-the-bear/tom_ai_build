@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Derived rows store generated ids, single-reference inverses,
+  required-field gaps, Markdown item numbering** (uamsau8), as in the Dart
+  runtime. A row `deriveFields` adds stores the list's generated id
+  (`<prefix><two-letter date><n>`, dated `at`, else today; a list without a
+  section-id pattern stays anonymous), and each required form field of it that
+  no source gives is listed in `unresolved` (`missingRequiredField`). An
+  inverse end is written back only into a multiple field or an empty single
+  reference; a single reference naming another id keeps it and the
+  `inverseMissing` stays reported. `backfill` dates its closing derivation
+  with the run's date, and `prefill` (`SpecPrefillOptions::date`) takes a
+  `date` it passes as `at`. The Markdown reader reads every id but the
+  `<member>-<n>` fallback as stored on the next item, a pattern-numbered one
+  included: the path is the item's position. The conformance runner passes the
+  prefill cases' `date` and checks the derive intents `storedIds`,
+  `missingRequiredField` and `inverseMissing`.
+
 - **Backfill scope, unbacked ids kept, author kept, product precision,
   `@SameAs` copies filled only** (uamsau7), as in the Dart runtime. A product
   is rounded to the sum of its factors' fraction digits (a derived factor

@@ -9,6 +9,7 @@ package somruntime
 import (
 	"sort"
 	"strings"
+	"time"
 )
 
 // The kinds of SpecDeriveChange.
@@ -454,7 +455,7 @@ func specAddItem(doc *SpecDocument, lst string, id *string) string {
 }
 
 func (d *specDeriver) addRow(step int, lst string, keys []string, values map[string]string) {
-	item := d.doc.AddListItem(lst)
+	item := specAddItem(d.doc, lst, d.newID(lst))
 	d.changes = append(d.changes, SpecDeriveChange{Step: step, Kind: SpecDeriveChangeRowAdded, Path: item})
 	for _, k := range keys {
 		rel, field := k, ""
@@ -463,6 +464,62 @@ func (d *specDeriver) addRow(step int, lst string, keys []string, values map[str
 		}
 		d.write(step, item+"/"+rel, field, values[k])
 	}
+	d.reportRequiredGaps(item)
+}
+
+// reportRequiredGaps lists the required fields of a row it added that no
+// source gives in unresolved (`missingRequiredField`), so the agent fills them
+// rather than the row failing the required-fields check unexplained.
+func (d *specDeriver) reportRequiredGaps(item string) {
+	refl := NewSpecReflection(d.model)
+	for _, form := range sortedCopy(d.doc.FormPaths()) {
+		if !strings.HasPrefix(form, item+"/") {
+			continue
+		}
+		res := refl.Resolve(form)
+		if res == nil || res.Field == nil {
+			continue
+		}
+		for _, ff := range res.Field.FormFields {
+			if !ff.Required {
+				continue
+			}
+			if v, _ := d.doc.FormField(form, ff.Name); strings.TrimSpace(v) != "" {
+				continue
+			}
+			d.addUnresolved(SpecValidationError{
+				Path: form,
+				Code: SpecValidationCodeMissingRequiredField,
+				Message: "form field \"" + ff.Name + "\" is required, but no source gives it " +
+					"for the row deriveFields added: fill it",
+			})
+		}
+	}
+}
+
+// newID is the id a row added to lst stores: the list's generated id
+// (`<prefix><two-letter date><n>`, dated d.at, else today), which no position
+// can mean — an anonymous item would take the positional id
+// `<prefix><position>`, which a sibling may store already and which a later
+// insert moves; nil for a list without a section-id pattern.
+func (d *specDeriver) newID(lst string) *string {
+	refl := NewSpecReflection(d.model)
+	res := refl.Resolve(lst)
+	if res == nil || res.Field == nil || res.Field.SectionIDPattern == "" {
+		return nil
+	}
+	date := time.Now()
+	if len(d.at) >= 10 {
+		if t, err := time.Parse("2006-01-02", d.at[:10]); err == nil {
+			date = t
+		}
+	}
+	var ids []string
+	for _, i := range d.doc.ListItems(lst) {
+		ids = append(ids, specItemID(refl, d.doc, i))
+	}
+	id := GenerateListItemSectionID(res.Field.SectionIDPattern, int(date.Month()), date.Day(), ids)
+	return &id
 }
 
 func (d *specDeriver) removeRow(step int, row string, empty bool) {

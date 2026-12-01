@@ -1265,7 +1265,14 @@ class SpecLinkValidator {
         }
         resolved = true;
         const ends = this.expand(r.path);
-        if (ends.length > 0 && writable === null) {
+        // A single-reference end holding another id already is not written:
+        // a second id would break it (`multipleReferences`); the missing
+        // inverse is left for the agent.
+        if (
+          ends.length > 0 &&
+          writable === null &&
+          (r.formField.multiple || this.formValue(ends[0], r.field) === '')
+        ) {
           writable = [ends[0], r.field];
         }
         for (const p of ends) {

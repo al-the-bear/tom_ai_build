@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- deriveFields and the markdown reader (uamsau8): a row `deriveFields`
+  adds stores a generated id (`<prefix><two-letter date><n>`, dated `at`),
+  which no position can mean, so its YAML key is that id rather than the
+  anonymous `<member>-<n>`; a required field no source gives is listed in
+  `unresolved` (`missingRequiredField`). A derived inverse is not written
+  into a single-reference field naming another entry (the `inverseMissing`
+  stays). `prefill` takes a `date` for those ids; `backfill` passes its
+  own. The markdown reader puts an item carrying a stored id on the next
+  position, whatever number its id holds, so a stored `FDE-ITEM-1` on the
+  13th item no longer lands on the first and paths agree with the YAML's.
+  `checkRequiredFields` types a value under review with its marks accepted
+  and rejected.
+
 - Backfill and deriveFields (uamsau7): `deriveFields` takes `scope` (paths;
   outside every one nothing is written, derived numbers included) and
   `baseline` (the document before the caller's change). With

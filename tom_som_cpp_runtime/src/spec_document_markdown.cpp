@@ -4013,46 +4013,6 @@ bool anonMemberMatch(const std::string& member, const std::string& id,
   return true;
 }
 
-/* Numbered pattern id: parts[0] <digits> parts[1] → item n. */
-bool numberedPatternMatch(const std::string& pattern, const std::string& id,
-                          long long* num) {
-  std::size_t xxx = pattern.find("xxx");
-  if (xxx == std::string::npos) {
-    return false;
-  }
-  if (pattern.find("xxx", xxx + 3) != std::string::npos) {
-    return false;  // require exactly one "xxx"
-  }
-  std::size_t preLen = xxx;
-  std::string post = pattern.substr(xxx + 3);
-  std::size_t postLen = post.size();
-  if (id.size() < preLen || id.compare(0, preLen, pattern, 0, preLen) != 0) {
-    return false;
-  }
-  if (id.size() < preLen + postLen) {
-    return false;
-  }
-  if (id.compare(id.size() - postLen, postLen, post) != 0) {
-    return false;
-  }
-  std::size_t digitsLen = id.size() - preLen - postLen;
-  if (digitsLen == 0) {
-    return false;
-  }
-  std::string digits = id.substr(preLen, digitsLen);
-  for (char c : digits) {
-    if (!isDigit(c)) {
-      return false;
-    }
-  }
-  auto v = parseI64(digits);
-  if (!v.has_value()) {
-    return false;
-  }
-  *num = *v;
-  return true;
-}
-
 // Opens a list-item frame under a `-LST` container frame (SOM §11.2). The
 // heading [id] is matched positionally against the container's list: the
 // `<member>-<n>` fallback id (positional, nothing stored), the
@@ -4091,18 +4051,9 @@ void MdParser::itemIdentity(const SomMetaNode& listNode, const std::string& id,
     *hasN = true;
     return;
   }
-  const SomMetaNode* element = listNode.elementNode.get();
-  std::string pattern = listNode.sectionIdPattern;
-  if (pattern.empty() && element != nullptr) {
-    pattern = element->sectionIdPattern;
-  }
-  long long num = 0;
-  if (!pattern.empty() && numberedPatternMatch(pattern, id, &num)) {
-    *n = num;
-    *storedId = id;
-    *hasN = true;
-    return;
-  }
+  // Any other id — the `@SectionIdPattern` resolved with a number included —
+  // is stored, on the next item (YRD3: stored ids round-trip through md as
+  // well as yaml; the path is only the item's position, SOM §11.6).
   *storedId = id;
 }
 

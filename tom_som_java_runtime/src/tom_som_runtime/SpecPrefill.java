@@ -121,7 +121,9 @@ public final class SpecPrefill {
     if (created) {
       set.put(docName, doc);
     }
-    SpecDeriveResult derived = SpecDeriveFields.deriveFields(set.model, doc, SpecDeriveOptions.plain());
+    SpecDeriveOptions plain = SpecDeriveOptions.plain();
+    plain.at = options.date;
+    SpecDeriveResult derived = SpecDeriveFields.deriveFields(set.model, doc, plain);
     List<SpecValidationError> findings = SpecValidator.validateDocument(set.model, doc);
     return new SpecPrefillResult(doc, docName, created, filled, skipped, derived, findings);
   }

@@ -1733,6 +1733,7 @@
         "forms": {
           "BLU/DEPX-ITEM-LST-1/content": {
             "from": "REQ-IMPORT",
+            "kind": "requires",
             "to": "REQ-EXPORT"
           },
           "BLU/FOC": {

@@ -12,6 +12,7 @@
 #include "spec_links_validator.h"
 #include "spec_list_order_internal.h"
 #include "spec_review_annotations.h"
+#include "spec_section_id.h"
 
 /* ---- small helpers ----------------------------------------------------------- */
 
@@ -262,9 +263,94 @@ static void write_value(Deriver *d, SpecDocument *doc, long long step,
 
 /* Adds a row to `lst`, then writes `values` (`<rel>#<field>` -> value) in
  * their order beneath it. */
+/* Whether `s` is a `YYYY-MM-DD` date: `*month` and `*day` set. */
+static int parse_day(const char *s, long long *month, long long *day) {
+  if (s == NULL || strlen(s) < 10) return 0;
+  for (int i = 0; i < 10; i++) {
+    if (i == 4 || i == 7) {
+      if (s[i] != '-') return 0;
+    } else if (s[i] < '0' || s[i] > '9') {
+      return 0;
+    }
+  }
+  long long m = (s[5] - '0') * 10 + (s[6] - '0');
+  long long dd = (s[8] - '0') * 10 + (s[9] - '0');
+  if (m < 1 || m > 12 || dd < 1 || dd > 31) return 0;
+  *month = m;
+  *day = dd;
+  return 1;
+}
+
+/* The id a row added to `lst` stores: the list's generated id
+ * (`<prefix><two-letter date><n>`, dated `at`, else today), which no position
+ * can mean — an anonymous item would take the positional id
+ * `<prefix><position>`, which a sibling may store already and which a later
+ * insert moves; NULL for a list without a section-id pattern. Owned. */
+static char *new_row_id(Deriver *d, const SpecDocument *doc, const char *lst) {
+  SpecResolution r;
+  if (!spec_reflection_resolve(&d->refl, lst, &r)) return NULL;
+  const char *pattern =
+      r.field != NULL && r.field->section_id_pattern != NULL &&
+              r.field->section_id_pattern[0] != '\0'
+          ? r.field->section_id_pattern
+          : NULL;
+  char *out = NULL;
+  if (pattern != NULL) {
+    long long month = 0, day = 0;
+    if (!parse_day(d->at, &month, &day)) spec_today_month_day(&month, &day);
+    SomStrList ids;
+    som_strlist_init(&ids);
+    const SomStrList *items = spec_document_list_items(doc, lst);
+    for (size_t i = 0; items != NULL && i < items->len; i++) {
+      som_strlist_push(&ids, spec_list_item_id(&d->refl, doc, items->items[i]));
+    }
+    out = spec_generate_list_item_section_id(pattern, month, day, &ids);
+    som_strlist_free(&ids);
+  }
+  spec_resolution_free(&r);
+  return out;
+}
+
+/* The required fields of a row it added that no source gives: listed in
+ * `unresolved` (`missingRequiredField`), so the agent fills them rather than
+ * the row failing the required-fields check unexplained. */
+static void report_required_gaps(Deriver *d, const SpecDocument *doc,
+                                 const char *item) {
+  SomStrList forms;
+  spec_document_form_paths(doc, &forms);
+  size_t n = strlen(item);
+  for (size_t i = 0; i < forms.len; i++) {
+    const char *form = forms.items[i];
+    if (strncmp(form, item, n) != 0 || form[n] != '/') continue;
+    SpecResolution r;
+    if (!spec_reflection_resolve(&d->refl, form, &r)) continue;
+    const SpecField *field = r.field;
+    for (size_t k = 0; field != NULL && k < field->form_fields_len; k++) {
+      const FormFieldSpec *ff = &field->form_fields[k];
+      if (!ff->required) continue;
+      const char *v = spec_document_form_field(doc, form, ff->name);
+      int empty = 1;
+      for (const char *q = v != NULL ? v : ""; *q != '\0' && empty; q++) {
+        if (!(*q == ' ' || (*q >= '\t' && *q <= '\r'))) empty = 0;
+      }
+      if (!empty) continue;
+      char *message = scat("form field \"", ff->name,
+                           "\" is required, but no source gives it for the row "
+                           "deriveFields added: fill it",
+                           NULL);
+      add_unresolved(d, form, SPEC_VALIDATION_CODE_MISSING_REQUIRED_FIELD, message);
+      free(message);
+    }
+    spec_resolution_free(&r);
+  }
+  som_strlist_free(&forms);
+}
+
 static void add_row(Deriver *d, SpecDocument *doc, long long step,
                     const char *lst, const SpecStringPairs *values) {
-  char *item = spec_document_add_list_item(doc, lst);
+  char *id = new_row_id(d, doc, lst);
+  char *item = spec_set_add_item(doc, lst, id);
+  free(id);
   push_row(d, step, SPEC_DERIVE_CHANGE_ROW_ADDED, item);
   for (size_t i = 0; i < values->len; i++) {
     const char *k = values->items[i].key;
@@ -277,6 +363,7 @@ static void add_row(Deriver *d, SpecDocument *doc, long long step,
     free(path);
     free(rel);
   }
+  report_required_gaps(d, doc, item);
   free(item);
 }
 

@@ -26,9 +26,11 @@ use crate::spec_reflection::SpecReflection;
 use crate::spec_review_annotations::{
     apply_inline_marks_text, mark_change_text, SpecReviewAnnotations, K_SPEC_HEADLINE_FIELD,
 };
+use crate::spec_section_id::{generate_list_item_section_id, today_month_day};
 use crate::spec_validator::{
     spec_derived_numbers, SpecValidationError, SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS,
-    SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED, SPEC_VALIDATION_CODE_UNMARKABLE,
+    SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED, SPEC_VALIDATION_CODE_MISSING_REQUIRED_FIELD,
+    SPEC_VALIDATION_CODE_UNMARKABLE,
 };
 
 /// The kind of a [`SpecDeriveChange`].
@@ -567,7 +569,8 @@ impl<'m> Deriver<'m> {
         keys: &[String],
         values: &BTreeMap<String, String>,
     ) {
-        let item = doc.add_list_item(lst);
+        let id = self.new_id(doc, lst);
+        let item = spec_add_item(doc, lst, id.as_deref());
         self.changes.push(SpecDeriveChange::row(
             step,
             SpecDeriveChangeKind::RowAdded,
@@ -581,6 +584,68 @@ impl<'m> Deriver<'m> {
             let value = values.get(k).cloned().unwrap_or_default();
             self.write(doc, step, &format!("{}/{}", item, rel), field, &value);
         }
+        self.report_required_gaps(doc, &item);
+    }
+
+    /// The required fields of a row it added that no source gives: listed in
+    /// `unresolved` (`missingRequiredField`), so the agent fills them rather
+    /// than the row failing the required-fields check unexplained.
+    fn report_required_gaps(&mut self, doc: &SpecDocument, item: &str) {
+        let refl = SpecReflection::new(self.model);
+        let prefix = format!("{}/", item);
+        let mut forms: Vec<String> = doc
+            .form_paths()
+            .into_iter()
+            .filter(|f| f.starts_with(&prefix))
+            .collect();
+        forms.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+        for form in forms {
+            let field = match refl.resolve(&form).and_then(|r| r.field) {
+                Some(f) => f,
+                None => continue,
+            };
+            for ff in &field.form_fields {
+                if !ff.required {
+                    continue;
+                }
+                if !doc.form_field_or(&form, &ff.name).trim().is_empty() {
+                    continue;
+                }
+                self.add_unresolved(SpecValidationError {
+                    path: form.clone(),
+                    code: SPEC_VALIDATION_CODE_MISSING_REQUIRED_FIELD.to_string(),
+                    message: format!(
+                        "form field \"{}\" is required, but no source gives it for the row \
+                         deriveFields added: fill it",
+                        ff.name
+                    ),
+                });
+            }
+        }
+    }
+
+    /// The id a row added to `lst` stores: the list's generated id
+    /// (`<prefix><two-letter date><n>`, dated `at`, else today), which no
+    /// position can mean — an anonymous item would take the positional id
+    /// `<prefix><position>`, which a sibling may store already and which a
+    /// later insert moves; `None` for a list without a section-id pattern.
+    fn new_id(&self, doc: &SpecDocument, lst: &str) -> Option<String> {
+        let refl = SpecReflection::new(self.model);
+        let pattern = refl.resolve(lst).and_then(|r| r.field)?.section_id_pattern;
+        if pattern.is_empty() {
+            return None;
+        }
+        let (month, day) = self
+            .at
+            .get(..10)
+            .and_then(parse_month_day)
+            .unwrap_or_else(today_month_day);
+        let ids: Vec<String> = doc
+            .list_items(lst)
+            .iter()
+            .map(|i| spec_item_id(&refl, doc, i))
+            .collect();
+        Some(generate_list_item_section_id(&pattern, month, day, &ids))
     }
 
     fn remove_row(&mut self, doc: &mut SpecDocument, step: i64, row: &str, empty: bool) {
@@ -874,4 +939,26 @@ pub(crate) fn spec_add_item(doc: &mut SpecDocument, lst: &str, id: Option<&str>)
             .add_list_item_with_section_id(lst, id)
             .unwrap_or_else(|e| panic!("{:?}", e)),
     }
+}
+
+/// The month and day of a `YYYY-MM-DD` date, `None` when it is not one.
+fn parse_month_day(day: &str) -> Option<(i64, i64)> {
+    let b = day.as_bytes();
+    if b.len() != 10 || b[4] != b'-' || b[7] != b'-' {
+        return None;
+    }
+    let num = |s: &str| -> Option<i64> {
+        if s.bytes().all(|c| c.is_ascii_digit()) {
+            s.parse().ok()
+        } else {
+            None
+        }
+    };
+    num(&day[..4])?;
+    let month = num(&day[5..7])?;
+    let d = num(&day[8..10])?;
+    if !(1..=12).contains(&month) || !(1..=31).contains(&d) {
+        return None;
+    }
+    Some((month, d))
 }

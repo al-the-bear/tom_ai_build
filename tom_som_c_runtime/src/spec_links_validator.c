@@ -2071,7 +2071,21 @@ static void check_inverse(SpecLinkValidator *v, const char *form,
       resolved = 1;
       SomStrList ends;
       expand(v, r.path, &ends);
+      /* A single-reference end holding another id already is not written: a
+       * second id would break it (`multipleReferences`); the missing inverse
+       * is left for the agent. */
+      int open_end = 0;
       if (ends.len > 0 && !has_writable) {
+        if (r.form_field->multiple) {
+          open_end = 1;
+        } else {
+          char *now = spec_link_validator_form_value(
+              v, ends.items[0], spec_place_resolution_field(&r));
+          open_end = now[0] == '\0';
+          free(now);
+        }
+      }
+      if (open_end) {
         writable_path = som_strdup(ends.items[0]);
         writable_field = spec_place_resolution_field(&r);
         has_writable = 1;

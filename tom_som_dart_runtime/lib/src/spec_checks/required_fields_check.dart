@@ -9,6 +9,8 @@ import 'dart:convert';
 
 import 'package:yaml/yaml.dart';
 
+import '../spec_review_annotations.dart';
+
 /// The check's result: how many forms it read and what they lack.
 class RequiredFieldsReport {
   /// The number of forms the walk checked.
@@ -52,20 +54,25 @@ RequiredFieldsReport checkRequiredFields(
         report.missing.add('$path: $name');
       }
       if (!present) continue;
-      final text = '$v'.trim();
-      if (f['type'] == 'int' &&
-          !(v is int || RegExp(r'^-?\d+$').hasMatch(text))) {
-        report.badTypes.add('$path: $name = $v');
-      }
-      if (f['type'] == 'bool' &&
-          !(v is bool || text == 'true' || text == 'false')) {
-        report.badTypes.add('$path: $name = $v');
-      }
+      // A value under review is typed as it reads with its marks accepted
+      // and with them rejected, as the instance tier reads it; a state in
+      // which it is empty is not set, not a bad value.
+      final states = {
+        for (final accept in const [true, false])
+          applyInlineMarksText('$v', accept: accept).trim(),
+      }..remove('');
       final enumValues = f['enumValues'] as List?;
-      if (enumValues != null &&
-          enumValues.isNotEmpty &&
-          !enumValues.contains(text)) {
-        report.badTypes.add('$path: $name = $v');
+      for (final text in states) {
+        final bad =
+            (f['type'] == 'int' && !RegExp(r'^-?\d+$').hasMatch(text)) ||
+            (f['type'] == 'bool' && text != 'true' && text != 'false') ||
+            (enumValues != null &&
+                enumValues.isNotEmpty &&
+                !enumValues.contains(text));
+        if (bad) {
+          report.badTypes.add('$path: $name = $v');
+          break;
+        }
       }
     }
   }

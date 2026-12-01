@@ -9,6 +9,7 @@ import { specItemId, specRenamedPath, specRenumberLists } from './spec_list_orde
 import { SpecLinkFix, SpecLinkValidator } from './spec_links_validator';
 import { SpecModel } from './spec_model';
 import { SpecReflection } from './spec_reflection';
+import { generateListItemSectionId } from './spec_section_id';
 import {
   K_SPEC_HEADLINE_FIELD,
   SpecReviewAnnotations,
@@ -454,7 +455,7 @@ class _Deriver {
     values: Record<string, string>,
     sectionId: string | null = null,
   ): void {
-    const item = this.doc.addListItem(list, sectionId);
+    const item = this.doc.addListItem(list, sectionId ?? this._newId(list));
     this.changes.push(new SpecDeriveChange({ step, kind: 'rowAdded', path: item }));
     for (const [k, value] of Object.entries(values)) {
       const hash = k.indexOf('#');
@@ -462,6 +463,73 @@ class _Deriver {
       const field = hash < 0 ? null : k.substring(hash + 1);
       this._write(step, `${item}/${rel}`, field, value);
     }
+    this._reportRequiredGaps(item);
+  }
+
+  /**
+   * The required fields of a row it added that no source gives: listed in
+   * `unresolved` (`missingRequiredField`), so the agent fills them rather
+   * than the row failing the required-fields check unexplained.
+   */
+  private _reportRequiredGaps(item: string): void {
+    const refl = new SpecReflection(this.model);
+    for (const form of _sorted(this.doc.formPaths)) {
+      if (!form.startsWith(`${item}/`)) {
+        continue;
+      }
+      const res = refl.resolve(form);
+      const field = res !== null ? res.field : null;
+      if (field === null) {
+        continue;
+      }
+      for (const ff of field.formFields) {
+        if (!ff.required) {
+          continue;
+        }
+        if ((this.doc.formField(form, ff.name) ?? '').trim() !== '') {
+          continue;
+        }
+        this._unresolved(
+          new SpecValidationError(
+            form,
+            SpecValidationCode.MISSING_REQUIRED_FIELD,
+            `form field "${ff.name}" is required, but no source gives it ` +
+              'for the row deriveFields added: fill it',
+          ),
+        );
+      }
+    }
+  }
+
+  /**
+   * The id a row added to `list` stores: the list's generated id
+   * (`<prefix><two-letter date><n>`, dated `at`, else today), which no
+   * position can mean — an anonymous item would take the positional id
+   * `<prefix><position>`, which a sibling may store already and which a
+   * later insert moves; null for a list without a section-id pattern.
+   */
+  private _newId(list: string): string | null {
+    const refl = new SpecReflection(this.model);
+    const res = refl.resolve(list);
+    const pattern = res !== null && res.field !== null ? res.field.sectionIdPattern : null;
+    if (pattern === null || pattern === undefined) {
+      return null;
+    }
+    const day = this.at !== null && this.at.length >= 10 ? this.at.substring(0, 10) : null;
+    const m = day === null ? null : /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+    let month = m === null ? 0 : parseInt(m[2], 10);
+    let dayOfMonth = m === null ? 0 : parseInt(m[3], 10);
+    if (month < 1 || month > 12 || dayOfMonth < 1 || dayOfMonth > 31) {
+      const now = new Date();
+      month = now.getMonth() + 1;
+      dayOfMonth = now.getDate();
+    }
+    return generateListItemSectionId(
+      pattern,
+      month,
+      dayOfMonth,
+      this.doc.listItems(list).map((i) => specItemId(refl, this.doc, i)),
+    );
   }
 
   private _removeRow(step: number, row: string, empty = false): void {

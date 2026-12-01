@@ -77,6 +77,7 @@ def prefill(
     root_type: str,
     name: Optional[str] = None,
     pairs: Optional[Iterable[str]] = None,
+    date: Optional[str] = None,
 ) -> SpecPrefillResult:
     """Fills the pairs of *root_type* (a root's type name or section id) that
     hold nothing yet from the Blueprint, once, at the start of a Phase 3
@@ -156,7 +157,7 @@ def prefill(
     created = existing is None and doc.has_values_under(doc_set.refl.root_segment(root))
     if created:
         doc_set.put(doc_name, doc)
-    derived = derive_fields(doc_set.model, doc, marked=False)
+    derived = derive_fields(doc_set.model, doc, marked=False, at=date)
     return SpecPrefillResult(
         document=doc,
         name=doc_name,

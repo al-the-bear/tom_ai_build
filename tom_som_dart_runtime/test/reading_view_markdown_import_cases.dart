@@ -494,15 +494,18 @@ const List<Map<String, Object?>> readingViewMarkdownImportCases = [
     ],
     "document": {
       "forms": {
-        "DEMO/CARD-LST-2/content": {"note": "two"},
+        "DEMO/CARD-LST-1/content": {"note": "two"},
       },
       "lists": {
         "DEMO/CARD-LST": {
-          "seq": 2,
-          "items": ["DEMO/CARD-LST-2"],
-          "ids": {"DEMO/CARD-LST-2": "CARD-2"},
+          "seq": 1,
+          "items": ["DEMO/CARD-LST-1"],
+          "ids": {"DEMO/CARD-LST-1": "CARD-2"},
         },
       },
+      // The one item that landed is at position 1: its heading's title is
+      // not that position's default, so it is kept.
+      "headlines": {"DEMO/CARD-LST-1": "Card 2"},
     },
   },
   {

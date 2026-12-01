@@ -457,7 +457,7 @@ class _Deriver {
     Map<String, String> values, {
     String? sectionId,
   }) {
-    final item = doc.addListItem(list, sectionId: sectionId);
+    final item = doc.addListItem(list, sectionId: sectionId ?? _newId(list));
     changes.add(SpecDeriveChange(step: step, kind: 'rowAdded', path: item));
     for (final e in values.entries) {
       final hash = e.key.indexOf('#');
@@ -465,6 +465,49 @@ class _Deriver {
       final field = hash < 0 ? null : e.key.substring(hash + 1);
       _write(step, '$item/$rel', field, e.value);
     }
+    _reportRequiredGaps(item);
+  }
+
+  /// The required fields of a row it added that no source gives: listed in
+  /// [unresolved] (`missingRequiredField`), so the agent fills them rather
+  /// than the row failing the required-fields check unexplained.
+  void _reportRequiredGaps(String item) {
+    final refl = SpecReflection(model);
+    for (final form in doc.formPaths.toList()..sort()) {
+      if (!form.startsWith('$item/')) continue;
+      final field = refl.resolve(form)?.field;
+      if (field == null) continue;
+      for (final ff in field.formFields) {
+        if (!ff.required) continue;
+        if ((doc.formField(form, ff.name) ?? '').trim().isNotEmpty) continue;
+        _unresolved(
+          SpecValidationError(
+            path: form,
+            code: SpecValidationCode.missingRequiredField,
+            message:
+                'form field "${ff.name}" is required, but no source gives it '
+                'for the row deriveFields added: fill it',
+          ),
+        );
+      }
+    }
+  }
+
+  /// The id a row added to [list] stores: the list's generated id
+  /// (`<prefix><two-letter date><n>`, dated [at], else today), which no
+  /// position can mean — an anonymous item would take the positional id
+  /// `<prefix><position>`, which a sibling may store already and which a
+  /// later insert moves; null for a list without a section-id pattern.
+  String? _newId(String list) {
+    final refl = SpecReflection(model);
+    final pattern = refl.resolve(list)?.field?.sectionIdPattern;
+    if (pattern == null) return null;
+    final day = at != null && at!.length >= 10 ? at!.substring(0, 10) : null;
+    final date =
+        (day == null ? null : DateTime.tryParse(day)) ?? DateTime.now();
+    return generateListItemSectionId(pattern, date, [
+      for (final i in doc.listItems(list)) specItemId(refl, doc, i),
+    ]);
   }
 
   void _removeRow(int step, String row, {bool empty = false}) {

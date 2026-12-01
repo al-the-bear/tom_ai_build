@@ -2494,11 +2494,10 @@ class _Parser:
         """How an item *id* of *list_node* is read, as a heading's, a records
         row's or a section-table row's: the item number it names (or ``None``
         for the next free one) and the id it stores (or ``None``). The
-        ``<member>-<n>`` fallback id is positional and stores nothing; the
-        ``@SectionIdPattern`` resolved with a number names item ``<n>`` and is
-        stored, the section id being the item's identity and the path only its
-        position (SOM §11.6); any other id is the next item, carrying it
-        (YRD3)."""
+        ``<member>-<n>`` fallback id is positional and stores nothing; any
+        other id — the ``@SectionIdPattern`` resolved with a number included —
+        is stored, on the next item (YRD3: stored ids round-trip through md as
+        well as yaml; the path is only the item's position, SOM §11.6)."""
         anon = re.match(
             "^"
             + re.escape(list_node.member_name or list_node.segment)
@@ -2507,20 +2506,6 @@ class _Parser:
         )
         if anon is not None:
             return int(anon.group(1)), None
-        element = list_node.element_node
-        pattern = list_node.section_id_pattern or (
-            element.section_id_pattern if element is not None else None
-        )
-        if pattern:
-            parts = pattern.split("xxx")
-            if len(parts) == 2:
-                numbered = re.match(
-                    "^" + re.escape(parts[0]) + "([0-9]+)"
-                    + re.escape(parts[1]) + "$",
-                    id,
-                )
-                if numbered is not None:
-                    return int(numbered.group(1)), id
         return None, id
 
     def _open_root(

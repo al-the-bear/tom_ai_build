@@ -173,6 +173,16 @@
             }
           },
           {
+            "class": "Criterion",
+            "field": "content",
+            "formField": "mainFor",
+            "inverseOf": {
+              "fields": [
+                "REQT.mainCriterion"
+              ]
+            }
+          },
+          {
             "class": "Link",
             "field": "ref",
             "formField": "ref",

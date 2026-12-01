@@ -90,12 +90,14 @@ class SpecPrefillResult {
 /// outside the pairs: its header, its revision history) is left empty for
 /// the agent. When the set has no document of the root, it is created as
 /// [name] (default: the root's type name) and added to the set once it holds
-/// a value. [pairs] keeps those pairs (by section id) only.
+/// a value. [pairs] keeps those pairs (by section id) only. [date]
+/// (`YYYY-MM-DD`, default today) dates the ids of rows the derivation adds.
 SpecPrefillResult prefill(
   SpecDocumentSet set,
   String rootType, {
   String? name,
   Set<String>? pairs,
+  String? date,
 }) {
   final bpRoot = set.blueprintRoot;
   final bpName = bpRoot == null ? null : set.nameOf(bpRoot);
@@ -162,7 +164,7 @@ SpecPrefillResult prefill(
   final created =
       existing == null && doc.hasValuesUnder(set.refl.rootSegment(root));
   if (created) set.put(docName, doc);
-  final derived = deriveFields(set.model, doc, marked: false);
+  final derived = deriveFields(set.model, doc, marked: false, at: date);
   return SpecPrefillResult(
     document: doc,
     name: docName,

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Derived rows store generated ids** (uamsau8), as in the Dart and
+  TypeScript runtimes: a row `deriveFields` adds without a given id stores
+  the list's generated id (`<prefix><two-letter date><n>`, dated by `at`,
+  else today), and each
+  required form field of the new row that no source fills is listed in
+  `unresolved` (`missingRequiredField`). An inverse is written back into a
+  single-reference end only when that end is empty (`inverseMissing` stays
+  reported otherwise). `backfill` passes its run date as `at`; `prefill` takes
+  an optional `date` (`YYYY-MM-DD`, default today). The Markdown reader takes
+  every stored id, a pattern-numbered one included, as the next item: its path
+  is its position. The conformance runner passes the prefill cases' `date` and
+  checks the derive intents `storedIds`, `missingRequiredField` and
+  `inverseMissing`.
+
 - **Backfill keeps to its scope, its author and unbacked ids** (uamsau7), as
   in the Dart and TypeScript runtimes. `deriveFields` takes `baseline` (a
   document) and `scope` (paths): outside every scope path no fix, row removal or derived number is

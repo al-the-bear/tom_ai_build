@@ -114,6 +114,9 @@ pub struct SpecPrefillOptions {
     pub name: String,
     /// `Some`: keeps those pairs (by section id) only.
     pub pairs: Option<Vec<String>>,
+    /// The date (`YYYY-MM-DD`) the ids of rows the derivation adds carry; `""`
+    /// for today.
+    pub date: String,
 }
 
 /// Fills the pairs of `root_type` (a root's type name or section id) that
@@ -127,7 +130,8 @@ pub struct SpecPrefillOptions {
 /// second run writes nothing. The document's front matter is left empty for
 /// the agent. When the set has no document of the root, it is created as
 /// `options.name` (default: the root's type name) and added to the set once it
-/// holds a value.
+/// holds a value. `options.date` (`YYYY-MM-DD`, default today) dates the ids
+/// of rows the derivation adds.
 pub fn prefill(
     set: &mut SpecDocumentSet<'_>,
     root_type: &str,
@@ -241,7 +245,14 @@ pub fn prefill(
         set.put(&doc_name, doc.clone())
             .unwrap_or_else(|e| panic!("{}", e));
     }
-    let derived = derive_fields(set.model, &mut doc, &SpecDeriveOptions::default());
+    let derived = derive_fields(
+        set.model,
+        &mut doc,
+        &SpecDeriveOptions {
+            at: options.date.clone(),
+            ..SpecDeriveOptions::default()
+        },
+    );
     if existing.is_some() || created {
         set.replace(&doc_name, doc.clone());
     }

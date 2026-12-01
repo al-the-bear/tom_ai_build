@@ -422,8 +422,18 @@ func deriveIntentHolds(token string, cc setCase) (holds, known bool) {
 		return listLen(second["changes"]) == 0 && reflect.DeepEqual(second["document"], first["document"]), true
 	case "unchanged":
 		return reflect.DeepEqual(e["given"], cc["state"]), true
-	case "unmarkable", "derivedLookupMiss", "derivedValueUnbacked":
+	case "unmarkable", "derivedLookupMiss", "derivedValueUnbacked", "missingRequiredField":
 		return unresolved(token), true
+	case "inverseMissing":
+		after, _ := e["findingsAfter"].([]any)
+		for _, f := range after {
+			if f.(map[string]any)["code"] == "inverseMissing" {
+				return true, true
+			}
+		}
+		return false, true
+	case "storedIds":
+		return addedRowsStoreIDs(first), true
 	case "sameAsMismatch":
 		after, _ := e["findingsAfter"].([]any)
 		for _, f := range after {
@@ -463,6 +473,33 @@ func deriveIntentHolds(token string, cc setCase) (holds, known bool) {
 	return false, false
 }
 
+// addedRowsStoreIDs: every row the run added stores an id no position can
+// mean (not `<prefix><number>`; the Dart test's `_addedRowsStoreIds`).
+func addedRowsStoreIDs(first map[string]any) bool {
+	changes, _ := first["changes"].([]any)
+	doc, _ := first["document"].(map[string]any)
+	lists, _ := doc["lists"].(map[string]any)
+	added := 0
+	for _, x := range changes {
+		c := x.(map[string]any)
+		if c["kind"] != "rowAdded" {
+			continue
+		}
+		added++
+		p := fmt.Sprint(c["path"])
+		spec, _ := lists[p[:strings.LastIndex(p, "-")]].(map[string]any)
+		ids, _ := spec["ids"].(map[string]any)
+		id, ok := ids[p].(string)
+		if !ok || positionalTail.MatchString(id) {
+			return false
+		}
+	}
+	return added > 0
+}
+
+// positionalTail is the `-<number>` end of a positional id.
+var positionalTail = regexp.MustCompile(`-[0-9]+$`)
+
 // imprecise is a number written with a binary rounding error (the Dart
 // test's `precise` intent).
 var imprecise = regexp.MustCompile(`\d\.\d*(0000|9999)\d`)
@@ -492,7 +529,7 @@ func testDeriveFields(c *checker, t *testing.T) {
 func prefillCase(t *testing.T, model *som.SpecModel, cc setCase) any {
 	s := mustSet(model, setDocuments(t, cc["documents"]))
 	run := func() any {
-		r, err := som.Prefill(s, cc.str("root"), som.SpecPrefillOptions{Name: cc.str("name_"), Pairs: cc.pairs()})
+		r, err := som.Prefill(s, cc.str("root"), som.SpecPrefillOptions{Name: cc.str("name_"), Pairs: cc.pairs(), Date: cc.str("date")})
 		if err != nil {
 			var pe *som.SpecPrefillError
 			if errors.As(err, &pe) {

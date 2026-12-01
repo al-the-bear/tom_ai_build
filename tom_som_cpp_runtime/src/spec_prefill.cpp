@@ -216,7 +216,9 @@ SpecPrefillResult prefill(SpecDocumentSet& set, const std::string& rootType,
   result.created =
       !existing && doc.hasValuesUnder(SpecReflection::rootSegment(*root));
   if (result.created) set.put(docName, doc);
-  result.derived = deriveFields(set.model(), doc);
+  SpecDeriveOptions plain;
+  plain.at = options.date;
+  result.derived = deriveFields(set.model(), doc, plain);
   if (existing || result.created) set.replace(docName, doc);
   result.findings = validateDocument(set.model(), doc);
   result.document = std::move(doc);

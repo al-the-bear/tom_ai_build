@@ -251,12 +251,14 @@ function backfill(
   }
   w.apply(apply);
   if (w.changes.length > 0) {
-    w.revisionEntry(options.author ?? null, options.date ?? _today());
+    const day = options.date ?? _today();
+    w.revisionEntry(options.author ?? null, day);
     // The rows were just levelled from the document that holds them: no row
     // is proposed for a derived reference list, and only the ids whose rows
     // the run removed leave it. The derivation stays inside `pairs` / `path`.
     const derived = deriveFields(set.model, target, {
       marked: false,
+      at: day,
       proposeUnbackedRows: false,
       baseline,
       scope: _scope(set, pairs, path),

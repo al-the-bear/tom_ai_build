@@ -964,7 +964,14 @@ class _LinkValidator {
         if (aId == null) continue;
         resolved = true;
         final ends = _expand(r.path);
-        if (ends.isNotEmpty) writable ??= (ends.first, r.field!);
+        // A single-reference end holding another id already is not written:
+        // a second id would break it (`multipleReferences`); the missing
+        // inverse is left for the agent.
+        if (ends.isNotEmpty &&
+            (r.formField!.multiple ||
+                _formValue(ends.first, r.field!).isEmpty)) {
+          writable ??= (ends.first, r.field!);
+        }
         for (final p in ends) {
           if (_ids(_formValue(p, r.field!)).contains(aId)) namesBack = true;
         }

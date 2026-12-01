@@ -2331,32 +2331,16 @@ class _Parser {
   /// How an item [id] of [listNode] is read, as a heading's, a records row's
   /// or a section-table row's: the item number it names (or null for the next
   /// free one) and the id it stores (or null). The `<member>-<n>` fallback id
-  /// is positional and stores nothing; the `@SectionIdPattern` resolved with a
-  /// number names item `<n>` and is stored; any other id is the next item,
-  /// carrying it.
+  /// is positional and stores nothing; any other id — the
+  /// `@SectionIdPattern` resolved with a number included — is stored, on the
+  /// next item (YRD3: stored ids round-trip through md as well as yaml; the
+  /// path is only the item's position, SOM §11.6).
   (int?, String?) _itemIdentity(SomMetaNode listNode, String id) {
     final anon = RegExp(
       '^${RegExp.escape(listNode.memberName ?? listNode.segment)}'
       '-([0-9]+)\$',
     ).firstMatch(id);
     if (anon != null) return (int.parse(anon.group(1)!), null);
-    final pattern =
-        listNode.sectionIdPattern ?? listNode.elementNode?.sectionIdPattern;
-    if (pattern != null) {
-      // The pattern with `xxx` as a number parses back as item <n> AND is
-      // stored: the section id is the item's identity and the path only its
-      // position, so an id that happens to equal the positional default must
-      // survive a later move or insert (SOM §11.6).
-      final numbered = RegExp(
-        '^${pattern.split('xxx').map(RegExp.escape).join('([0-9]+)')}\$',
-      ).firstMatch(id);
-      if (numbered != null && numbered.groupCount == 1) {
-        return (int.parse(numbered.group(1)!), id);
-      }
-    }
-    // A pattern-shaped id or any other id under the container is an anonymous
-    // next item carrying the stored id (YRD3: stored ids round-trip through md
-    // as well as yaml).
     return (null, id);
   }
 
@@ -2415,7 +2399,8 @@ class _Parser {
   }
 
   /// Opens a list-item frame. [n] is the anonymous heading number (also the
-  /// path number); a stored-id item gets the next free number instead. The
+  /// path number); a stored-id item gets the next free number instead, the
+  /// number its id may hold included. The
   /// heading [title] is staged as a stored headline when it differs from the
   /// default item title `<stem> <number>` (YRD3).
   String _openItem(
@@ -2431,6 +2416,9 @@ class _Parser {
     bool push = true,
   }) {
     final state = lists.putIfAbsent(listPath, _ListState.new);
+    // An item carrying a stored id is the next item, whatever number its id
+    // holds ([_itemIdentity]): the path is its position, as the writer's
+    // default title (`<stem> <position>`) and the YAML reader take it.
     final number = n ?? state.maxN + 1;
     if (number > state.maxN) state.maxN = number;
     final itemPath = '$listPath-$number';

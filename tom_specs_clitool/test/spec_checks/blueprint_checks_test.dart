@@ -469,6 +469,29 @@ document:
       expect(r.badTypes, hasLength(2));
     });
 
+    test('BCK-4.3: a value under review is typed with its marks accepted '
+        'and rejected; a state in which it is empty is not set', () {
+      const yaml = '''
+document:
+  X Root:
+    P part:
+      content:
+        title: An item
+        level: "{++ high ++}{@ana 2026-12-01T10:00+01:00}"
+        count: "{~~ 3 ~> 4 ~~}"
+      P-LST items:
+        P-1:
+          content:
+            title: Another
+            level: "{~~ low ~> medium ~~}"
+''';
+      final r = checkRequiredFields(yaml, meta, rootClass: 'Root');
+      expect(r.missing, isEmpty);
+      expect(r.badTypes, [
+        'SBP/part/P-1/content: level = {~~ low ~> medium ~~}',
+      ]);
+    });
+
     test('BCK-4.2: the real Blueprint holds every required field', () {
       final ab = Platform.environment['AI_BUILD'] ?? '..';
       final m = File('$ab/tom_som_dart_v0/meta/spec_model.meta.json');

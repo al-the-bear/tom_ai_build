@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Derived rows store generated ids; single-reference inverses; required
+  gaps; markdown item numbering** (uamsau8, as in the Dart runtime): a row
+  `DeriveFields` adds to a list with a section-id pattern stores the list's
+  generated id (dated `At`, else today) instead of taking a positional one,
+  and each required form field of it no source gives is listed in
+  `Unresolved` as `missingRequiredField`. An `inverseOf` end is written back
+  only when its field is multiple or still empty (a single reference naming
+  another id keeps it; `inverseMissing` stays reported). `Backfill` passes its
+  run date to the closing `DeriveFields`; `SpecPrefillOptions` gains `Date`.
+  The Markdown reader takes a stored id shaped like a position as the next
+  item, carrying the id.
+
 - **Backfill and deriveFields keep to their scope and lose nothing**
   (uamsau7, as in the Dart runtime): `scope` and `baseline` on deriveFields;
   with unbacked rows not proposed an unbacked id stays in the value and is

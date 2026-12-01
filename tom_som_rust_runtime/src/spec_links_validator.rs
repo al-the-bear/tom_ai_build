@@ -1708,9 +1708,15 @@ impl<'a> SpecLinkValidator<'a> {
                 };
                 resolved = true;
                 let ends = self.expand(&r.path);
+                // A single-reference end holding another id already is not
+                // written: a second id would break it (`multipleReferences`);
+                // the missing inverse is left for the agent.
                 if writable.is_none() {
                     if let Some(first) = ends.first() {
-                        writable = Some((first.clone(), r.field().to_string()));
+                        let multiple = r.form_field.as_ref().is_some_and(|f| f.multiple);
+                        if multiple || self.form_value(first, r.field()).is_empty() {
+                            writable = Some((first.clone(), r.field().to_string()));
+                        }
                     }
                 }
                 for p in &ends {

@@ -2621,9 +2621,10 @@ class _Parser {
    * How an item `id` of `listNode` is read, as a heading's, a records row's or
    * a section-table row's: the item number it names (or `null` for the next
    * free one) and the id it stores (or `null`). The `<member>-<n>` fallback id
-   * is positional and stores nothing; the `@SectionIdPattern` resolved with a
-   * number names item `<n>` and is stored (SOM §11.6); any other id is the
-   * next item, carrying it (YRD3).
+   * is positional and stores nothing; any other id — the `@SectionIdPattern`
+   * resolved with a number included — is stored, on the next item (YRD3:
+   * stored ids round-trip through md as well as yaml; the path is only the
+   * item's position, SOM §11.6).
    */
   private _itemIdentity(
     listNode: SomMetaNode,
@@ -2634,24 +2635,6 @@ class _Parser {
     ).exec(id);
     if (anon !== null) {
       return [parseInt(anon[1], 10), null];
-    }
-    const element = listNode.elementNode;
-    const pattern =
-      listNode.sectionIdPattern ||
-      (element !== null && element !== undefined
-        ? element.sectionIdPattern
-        : null) ||
-      null;
-    if (pattern !== null) {
-      const parts = pattern.split('xxx');
-      if (parts.length === 2) {
-        const numbered = new RegExp(
-          '^' + parts.map(_escapeRegExp).join('([0-9]+)') + '$',
-        ).exec(id);
-        if (numbered !== null) {
-          return [parseInt(numbered[1], 10), id];
-        }
-      }
     }
     return [null, id];
   }
@@ -2726,6 +2709,9 @@ class _Parser {
       state = new _ListState();
       this.lists.set(listPath, state);
     }
+    // An item carrying a stored id is the next item, whatever number its id
+    // holds (`_itemIdentity`): the path is its position, as the writer's
+    // default title (`<stem> <position>`) and the YAML reader take it.
     const number = n !== null ? n : state.maxN + 1;
     if (number > state.maxN) {
       state.maxN = number;

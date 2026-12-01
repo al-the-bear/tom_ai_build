@@ -65,6 +65,9 @@ typedef struct {
   const char *name;
   /* Non-NULL: keeps those pairs (by section id) only. Borrowed. */
   const SomStrList *pairs;
+  /* `YYYY-MM-DD`: the date the ids of rows the derivation adds carry; NULL
+   * or "" for today. */
+  const char *date;
 } SpecPrefillOptions;
 
 /* Fills the pairs of `root_type` (a root's type name or section id) that hold

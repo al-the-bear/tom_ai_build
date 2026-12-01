@@ -1508,7 +1508,11 @@ func (v *SpecLinkValidator) checkInverse(form string, ff *FormFieldSpec) {
 			}
 			resolved = true
 			ends := v.Expand(r.Path)
-			if len(ends) > 0 && !hasWritable {
+			// A single-reference end holding another id already is not
+			// written: a second id would break it (`multipleReferences`); the
+			// missing inverse is left for the agent.
+			if len(ends) > 0 && !hasWritable &&
+				(r.FormField.Multiple || v.FormValue(ends[0], r.Field()) == "") {
 				writablePath, writableField, hasWritable = ends[0], r.Field(), true
 			}
 			for _, p := range ends {
