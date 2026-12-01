@@ -161,7 +161,7 @@ func Prefill(set *SpecDocumentSet, rootType string, options SpecPrefillOptions) 
 					beneath = append(beneath, p)
 				}
 			}
-			side := c.Collect(bpName, bp, bpRoot, ba, pair, beneath)
+			side := c.Collect(bpName, bp, bpRoot, ba, pair, beneath, true)
 			if prefillCopy(c, bp, side, doc, da) {
 				wrote = true
 			} else {

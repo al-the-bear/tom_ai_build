@@ -94,6 +94,25 @@ pub enum SpecSyncCode {
     /// Under `subset`, an element (or id) only in the Phase 3 document: it may
     /// be added to the Blueprint, and is not carried in.
     SharedElementMayBeAdded,
+    /// A link row (an element of a list carrying `@ExtractsLinks`, such as a
+    /// requirement's dependency rows) both documents hold at the same end
+    /// differs in its type or its text. `backfill` takes the Phase 3 values,
+    /// unless the Blueprint's text says more than the Phase 3 document's
+    /// (resolution `agent`).
+    SharedLinkRowDiffers,
+    /// A link row only the Phase 3 document holds at its end. When the
+    /// Blueprint holds it at the other end (its converse, on the element it
+    /// names), `backfill` adds it here; at neither end it is the agent's.
+    SharedLinkRowMissing,
+    /// A link row only the Blueprint holds: at neither end of the Phase 3
+    /// document (the agent's, never removed by `backfill`), or as a second row
+    /// at an end the Phase 3 document holds once (`backfill` removes it when
+    /// the Phase 3 row says at least as much; otherwise it is the agent's).
+    SharedLinkRowOnlyInBlueprint,
+    /// A link row the Blueprint holds at the other end of the Phase 3
+    /// document's row (its converse). `backfill` removes it when the Phase 3
+    /// row's text says at least as much; otherwise it is the agent's.
+    SharedLinkRowConverse,
     /// A `@SummaryOf(document:)` whose summary and detail sit in two documents
     /// does not hold.
     CrossSummaryMismatch,
@@ -108,13 +127,17 @@ pub enum SpecSyncCode {
 
 impl SpecSyncCode {
     /// Every code, in declaration order.
-    pub const ALL: [SpecSyncCode; 10] = [
+    pub const ALL: [SpecSyncCode; 14] = [
         SpecSyncCode::SharedValueDiffers,
         SpecSyncCode::SharedValueMissing,
         SpecSyncCode::SharedValueOnlyInBlueprint,
         SpecSyncCode::SharedElementMissing,
         SpecSyncCode::SharedElementOnlyInBlueprint,
         SpecSyncCode::SharedElementMayBeAdded,
+        SpecSyncCode::SharedLinkRowDiffers,
+        SpecSyncCode::SharedLinkRowMissing,
+        SpecSyncCode::SharedLinkRowOnlyInBlueprint,
+        SpecSyncCode::SharedLinkRowConverse,
         SpecSyncCode::CrossSummaryMismatch,
         SpecSyncCode::CrossInverseMissing,
         SpecSyncCode::PendingReview,
@@ -130,6 +153,10 @@ impl SpecSyncCode {
             SpecSyncCode::SharedElementMissing => "sharedElementMissing",
             SpecSyncCode::SharedElementOnlyInBlueprint => "sharedElementOnlyInBlueprint",
             SpecSyncCode::SharedElementMayBeAdded => "sharedElementMayBeAdded",
+            SpecSyncCode::SharedLinkRowDiffers => "sharedLinkRowDiffers",
+            SpecSyncCode::SharedLinkRowMissing => "sharedLinkRowMissing",
+            SpecSyncCode::SharedLinkRowOnlyInBlueprint => "sharedLinkRowOnlyInBlueprint",
+            SpecSyncCode::SharedLinkRowConverse => "sharedLinkRowConverse",
             SpecSyncCode::CrossSummaryMismatch => "crossSummaryMismatch",
             SpecSyncCode::CrossInverseMissing => "crossInverseMissing",
             SpecSyncCode::PendingReview => "pendingReview",
@@ -1075,6 +1102,8 @@ pub fn sync_report(set: &SpecDocumentSet<'_>, pairs: Option<&[String]>) -> SpecS
         }
         index += 1;
     }
+    c.compare_link_rows(scope.as_ref(), index);
+    index += 1;
     c.cross_checks(scope.as_ref(), index);
     if scope.is_none() {
         c.pending_scan(index + 1);
@@ -1330,6 +1359,97 @@ fn doc_key(doc: &SpecDocument) -> usize {
     doc as *const SpecDocument as usize
 }
 
+/// Whether `c` is whitespace to a Dart `RegExp(r'\s')` (ECMAScript `\s`).
+fn set_regexp_space(c: char) -> bool {
+    matches!(
+        c,
+        '\t' | '\n' | '\u{0B}' | '\u{0C}' | '\r' | ' ' | '\u{A0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200A}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202F}'
+                | '\u{205F}'
+                | '\u{3000}'
+                | '\u{FEFF}'
+    )
+}
+
+/// `s` with Dart's `String.trim` (Unicode White_Space, U+0085 and the BOM).
+fn set_dart_trim(s: &str) -> &str {
+    s.trim_matches(|c: char| set_regexp_space(c) || c == '\u{85}')
+}
+
+/// Dart's `s.replaceAll(RegExp(r'\s+'), ' ').trim()`.
+fn set_norm_space(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut in_space = false;
+    for c in s.chars() {
+        if set_regexp_space(c) {
+            if !in_space {
+                out.push(' ');
+            }
+            in_space = true;
+        } else {
+            out.push(c);
+            in_space = false;
+        }
+    }
+    set_dart_trim(&out).to_string()
+}
+
+/// A text map in insertion order (a Dart `Map<String, String>` literal).
+#[derive(Debug, Clone, Default)]
+struct SetTextMap {
+    keys: Vec<String>,
+    values: HashMap<String, String>,
+}
+
+impl SetTextMap {
+    fn put(&mut self, key: String, value: String) {
+        if !self.values.contains_key(&key) {
+            self.keys.push(key.clone());
+        }
+        self.values.insert(key, value);
+    }
+
+    fn get(&self, key: &str) -> Option<&str> {
+        self.values.get(key).map(String::as_str)
+    }
+
+    /// The values in insertion order.
+    fn values(&self) -> Vec<String> {
+        self.keys.iter().map(|k| self.values[k].clone()).collect()
+    }
+}
+
+/// One link row of a document, for one id it names.
+#[derive(Debug, Clone)]
+struct SetLinkRow {
+    document: String,
+    root: String,
+    pair: String,
+    /// The element the row belongs to: its id and path.
+    owner: String,
+    owner_path: String,
+    /// The list's path below the element.
+    list_rel: String,
+    /// The row's path.
+    path: String,
+    /// The id it names.
+    r#ref: String,
+    /// The values of the `@ExtractsLinks` `set` places, ` | `-joined, and the
+    /// first of them.
+    type_: String,
+    type_path: Option<String>,
+    type_field: Option<String>,
+    /// Its other values, by their place below the row (`/sub#field`), with
+    /// pending marks rejected (`text`, what the document says now) and
+    /// accepted (`proposed`, what it says once the review accepts them: the
+    /// text a Blueprint row is held to before it may go).
+    text: SetTextMap,
+    proposed: SetTextMap,
+}
+
 /// One class instance of a document: its path and class.
 struct SetInstance<'m> {
     path: String,
@@ -1523,7 +1643,10 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
 
     /// The values beneath `anchor` in `doc`, with what the pair does not
     /// compare left out: `detailOnly` places, nested pairs, `@SameAs` copies
-    /// and derived places.
+    /// and derived places. The rows of a list carrying `@ExtractsLinks` are
+    /// left out too ([`SpecSetCheck::compare_link_rows`] compares them),
+    /// unless `with_link_rows` (`prefill`, which writes a pair whole).
+    #[allow(clippy::too_many_arguments)]
     pub fn collect(
         &mut self,
         name: &str,
@@ -1532,6 +1655,7 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
         anchor: &str,
         pair: &SpecSyncPair,
         nested: &[String],
+        with_link_rows: bool,
     ) -> SpecSetSide {
         let refl = SpecReflection::new(self.set.model);
         let mut side = SpecSetSide::new(name, root, anchor);
@@ -1587,12 +1711,18 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
             if !under(lst) || outside(lst, &excluded) {
                 continue;
             }
-            if refl
-                .resolve(lst)
-                .and_then(|r| r.field)
-                .is_some_and(|f| f.derived_from().is_some())
-            {
+            let f = refl.resolve(lst).and_then(|r| r.field);
+            // Derived lists are never shared; link rows are compared by the
+            // element they name, across the pairs (`compare_link_rows`), and
+            // copied like any list only where a pair is written whole
+            // (`with_link_rows`).
+            if f.as_ref().is_some_and(|f| {
+                f.derived_from().is_some() || (!with_link_rows && !f.extracts_links().is_empty())
+            }) {
+                // A list's items are its siblings in the path (`<list>-<n>`),
+                // not beneath it: each is left out with everything beneath it.
                 excluded.push(lst.clone());
+                excluded.extend(doc.list_items(lst));
                 continue;
             }
             for item in doc.list_items(lst) {
@@ -1708,6 +1838,585 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
     // --- one pair -------------------------------------------------------------
 
     /// Compares one pair, adding its findings at `order`.
+    // --- link rows ----------------------------------------------------------------
+
+    /// The link rows (elements of a list carrying `@ExtractsLinks`) `doc`
+    /// holds beneath the anchors of `pairs` on its side, outside their
+    /// `detailOnly` places: one entry per id a row names.
+    fn link_rows(
+        &mut self,
+        name: &str,
+        doc: &SpecDocument,
+        root: &str,
+        pairs: &[SpecSyncPair],
+        blueprint_side: bool,
+    ) -> Vec<SetLinkRow> {
+        let mut rows = Vec::new();
+        for pair in pairs {
+            let pattern = if blueprint_side {
+                &pair.blueprint_anchor
+            } else {
+                &pair.detail_anchor
+            };
+            let detail_only: Vec<String> = pair
+                .sync
+                .as_ref()
+                .map(|s| s.detail_only.clone())
+                .unwrap_or_default();
+            for anchor in self.expand(doc, pattern) {
+                let skip = self.places(doc, &detail_only, &anchor);
+                let anchor_prefix = format!("{}/", anchor);
+                for list in doc.list_paths() {
+                    if !list.starts_with(&anchor_prefix) {
+                        continue;
+                    }
+                    if set_under_any(&list, &skip.prefixes) {
+                        continue;
+                    }
+                    let uses = self
+                        .refl
+                        .resolve(&list)
+                        .and_then(|r| r.field)
+                        .map(|f| f.extracts_links())
+                        .unwrap_or_default();
+                    if uses.is_empty() {
+                        continue;
+                    }
+                    // The element the rows belong to: the nearest list item
+                    // above.
+                    let mut owner = list[..list.rfind('/').unwrap_or(0)].to_string();
+                    while owner.contains('/') && !self.is_item(&owner) {
+                        owner = owner[..owner.rfind('/').unwrap_or(0)].to_string();
+                    }
+                    if !self.is_item(&owner) {
+                        continue;
+                    }
+                    let owner_id = self.item_id(doc, &owner);
+                    let set_keys: Vec<String> = uses
+                        .iter()
+                        .flat_map(|e| e.set.iter().map(|(k, _)| k.clone()))
+                        .collect::<BTreeSet<String>>()
+                        .into_iter()
+                        .collect();
+                    for row in doc.list_items(&list) {
+                        let mut refs: Vec<String> = Vec::new();
+                        let mut skip_fields: HashSet<String> = HashSet::new();
+                        for e in &uses {
+                            let r = match spec_resolve_place_at(&self.refl, &e.r#ref, &row) {
+                                Some(r) => r,
+                                None => continue,
+                            };
+                            for p in self.expand(doc, &r.path) {
+                                skip_fields.insert(format!("{}#{}", p, r.field()));
+                                refs.extend(spec_link_ids(&spec_set_reviewed(
+                                    &doc.form_field_or(&p, r.field()),
+                                )));
+                            }
+                        }
+                        let mut type_path: Option<String> = None;
+                        let mut type_field: Option<String> = None;
+                        let mut types: Vec<String> = Vec::new();
+                        for k in &set_keys {
+                            let r = match spec_resolve_place_at(&self.refl, k, &row) {
+                                Some(r) => r,
+                                None => continue,
+                            };
+                            if type_path.is_none() {
+                                type_path = Some(r.path.clone());
+                            }
+                            if type_field.is_none() {
+                                type_field = Some(r.field().to_string());
+                            }
+                            skip_fields.insert(format!("{}#{}", r.path, r.field()));
+                            types.push(spec_set_reviewed(&doc.form_field_or(&r.path, r.field())));
+                        }
+                        let mut text = SetTextMap::default();
+                        let mut proposed = SetTextMap::default();
+                        let mut keep = |key: String, raw: &str| {
+                            let v = spec_set_reviewed(raw);
+                            if !v.is_empty() {
+                                text.put(key.clone(), v);
+                            }
+                            let w = apply_inline_marks_text(raw, true).trim().to_string();
+                            if !w.is_empty() {
+                                proposed.put(key, w);
+                            }
+                        };
+                        let row_prefix = format!("{}/", row);
+                        for p in doc.form_paths() {
+                            if p != row && !p.starts_with(&row_prefix) {
+                                continue;
+                            }
+                            for f in doc.form_field_names(&p) {
+                                if skip_fields.contains(&format!("{}#{}", p, f)) {
+                                    continue;
+                                }
+                                keep(
+                                    format!("{}#{}", &p[row.len()..], f),
+                                    &doc.form_field_or(&p, &f),
+                                );
+                            }
+                        }
+                        for p in doc.content_paths() {
+                            if p != row && !p.starts_with(&row_prefix) {
+                                continue;
+                            }
+                            keep(p[row.len()..].to_string(), &doc.content_or(&p));
+                        }
+                        let mut seen: HashSet<String> = HashSet::new();
+                        for r in &refs {
+                            if !seen.insert(r.clone()) {
+                                continue;
+                            }
+                            rows.push(SetLinkRow {
+                                document: name.to_string(),
+                                root: root.to_string(),
+                                pair: pair.section_id.clone(),
+                                owner: owner_id.clone(),
+                                owner_path: owner.clone(),
+                                list_rel: list[owner.len() + 1..].to_string(),
+                                path: row.clone(),
+                                r#ref: r.clone(),
+                                type_: types.join(" | "),
+                                type_path: type_path.clone(),
+                                type_field: type_field.clone(),
+                                text: text.clone(),
+                                proposed: proposed.clone(),
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        rows
+    }
+
+    /// Whether the Blueprint's text `b` may give way to the Phase 3 text `d`
+    /// without losing detail: it is empty, `d` contains it, or it is no longer
+    /// than `d`. A leading label up to the first ` — ` (a row type written out
+    /// in prose, `Depends on — …`, which the Phase 3 row states as its type)
+    /// is not detail: the text after it is held to the same test.
+    fn covered_by(b: &str, d: &str) -> bool {
+        let x = set_norm_space(b);
+        let y = set_norm_space(d);
+        let y_len = y.encode_utf16().count();
+        let covers = |t: &str| t.is_empty() || y.contains(t) || t.encode_utf16().count() <= y_len;
+        if covers(&x) {
+            return true;
+        }
+        const SEP: &str = " — ";
+        match x.find(SEP) {
+            Some(dash) => covers(set_dart_trim(&x[dash + SEP.len()..])),
+            None => false,
+        }
+    }
+
+    /// The link rows the Blueprint and each Phase 3 document hold, compared
+    /// across the pairs of that document: a row is the element it belongs to
+    /// and the element it names, and it may be held at the other end (its
+    /// converse: on the element it names, naming this one). `pairs` (`Some`)
+    /// keeps the findings of those pairs; `order` places them after the
+    /// pairs'.
+    pub fn compare_link_rows(&mut self, pairs: Option<&HashSet<String>>, order: usize) {
+        let set = self.set;
+        if set.blueprint_root.is_empty() {
+            return;
+        }
+        let bp_root = set.blueprint_root.clone();
+        let bp_name = match set.name_of(&bp_root) {
+            Some(n) => n,
+            None => return,
+        };
+        let bp = &set.documents[&bp_name];
+        let mut by_detail: Vec<(String, Vec<SpecSyncPair>)> = Vec::new();
+        for p in set.pairs() {
+            match by_detail.iter_mut().find(|(r, _)| *r == p.detail_root) {
+                Some((_, l)) => l.push(p.clone()),
+                None => by_detail.push((p.detail_root.clone(), vec![p.clone()])),
+            }
+        }
+        for (detail_root, detail_pairs) in by_detail {
+            let dt_name = match set.name_of(&detail_root) {
+                Some(n) => n,
+                None => continue,
+            };
+            let dt = &set.documents[&dt_name];
+            // A pair the Phase 3 document has not written is not compared.
+            let started: Vec<SpecSyncPair> = detail_pairs
+                .into_iter()
+                .filter(|p| {
+                    self.expand(dt, &p.detail_anchor)
+                        .iter()
+                        .any(|a| dt.has_values_under(a))
+                })
+                .collect();
+            let b = self.link_rows(&bp_name, bp, &bp_root, &started, true);
+            let d = self.link_rows(&dt_name, dt, &detail_root, &started, false);
+            if b.is_empty() && d.is_empty() {
+                continue;
+            }
+            self.compare_rows(&b, &d, pairs, order, bp, &dt_name, &detail_root);
+        }
+    }
+
+    fn link_place(
+        &self,
+        r: &SetLinkRow,
+        path: Option<&str>,
+        field: Option<&str>,
+        value: Option<String>,
+    ) -> SpecSyncPlace {
+        SpecSyncPlace {
+            document: Some(r.document.clone()),
+            root: self.root_seg(&r.root),
+            path: path.unwrap_or(&r.path).to_string(),
+            field: field.unwrap_or("").to_string(),
+            value,
+            pending_marks: false,
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn link_emit(
+        &mut self,
+        pairs: Option<&HashSet<String>>,
+        order: usize,
+        code: SpecSyncCode,
+        pair: &str,
+        key: String,
+        blueprint: SpecSyncPlace,
+        detail: SpecSyncPlace,
+        resolution: SpecSyncResolution,
+        message: String,
+    ) {
+        if pairs.is_some_and(|p| !p.contains(pair)) {
+            return;
+        }
+        self.add(
+            order,
+            key,
+            SpecSyncFinding {
+                code,
+                pair: pair.to_string(),
+                blueprint,
+                detail,
+                holder: SpecSyncHolder::Detail,
+                resolution,
+                message,
+            },
+            None,
+            None,
+        );
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn compare_rows(
+        &mut self,
+        b: &[SetLinkRow],
+        d: &[SetLinkRow],
+        pairs: Option<&HashSet<String>>,
+        order: usize,
+        bp: &SpecDocument,
+        dt_name: &str,
+        dt_root: &str,
+    ) {
+        let end = |r: &SetLinkRow| format!("{}\u{0}{}", r.owner, r.r#ref);
+        let converse = |r: &SetLinkRow| format!("{}\u{0}{}", r.r#ref, r.owner);
+        let mut b_at: HashMap<String, Vec<&SetLinkRow>> = HashMap::new();
+        let mut d_at: HashMap<String, Vec<&SetLinkRow>> = HashMap::new();
+        for r in b {
+            b_at.entry(end(r)).or_default().push(r);
+        }
+        for r in d {
+            d_at.entry(end(r)).or_default().push(r);
+        }
+        // Owner id → its element path in the Blueprint, for a row to be added.
+        let mut b_owners: HashMap<String, String> = HashMap::new();
+        for r in b {
+            b_owners.insert(r.owner.clone(), r.owner_path.clone());
+        }
+        let both = |r: SpecSyncResolution, covered: bool| {
+            if covered {
+                r
+            } else {
+                SpecSyncResolution::Agent
+            }
+        };
+
+        let mut unmatched_b: Vec<&SetLinkRow> = Vec::new();
+        let mut unmatched_d: Vec<&SetLinkRow> = Vec::new();
+        let mut ends: Vec<String> = b_at
+            .keys()
+            .chain(d_at.keys())
+            .cloned()
+            .collect::<HashSet<String>>()
+            .into_iter()
+            .collect();
+        ends.sort_by(|x, y| x.encode_utf16().cmp(y.encode_utf16()));
+        for k in &ends {
+            let mut bl: Vec<&SetLinkRow> = b_at.get(k).cloned().unwrap_or_default();
+            let mut dl: Vec<&SetLinkRow> = d_at.get(k).cloned().unwrap_or_default();
+            let mut matched: Vec<(&SetLinkRow, &SetLinkRow)> = Vec::new();
+            // The same type first, then the rest in order.
+            for x in bl.clone() {
+                let yi = match dl.iter().position(|r| r.type_ == x.type_) {
+                    Some(i) => i,
+                    None => continue,
+                };
+                let y = dl.remove(yi);
+                matched.push((x, y));
+                if let Some(xi) = bl.iter().position(|r| std::ptr::eq(*r, x)) {
+                    bl.remove(xi);
+                }
+            }
+            while !bl.is_empty() && !dl.is_empty() {
+                matched.push((bl.remove(0), dl.remove(0)));
+            }
+            unmatched_b.extend(bl);
+            unmatched_d.extend(dl);
+            for (x, y) in matched {
+                let who = format!("{} → {}", x.owner, x.r#ref);
+                if x.type_ != y.type_ && x.type_path.is_some() {
+                    let bp_place = self.link_place(
+                        x,
+                        x.type_path.as_deref(),
+                        x.type_field.as_deref(),
+                        Some(x.type_.clone()),
+                    );
+                    let dt_place = self.link_place(
+                        y,
+                        y.type_path.as_deref(),
+                        y.type_field.as_deref(),
+                        Some(y.type_.clone()),
+                    );
+                    self.link_emit(
+                        pairs,
+                        order,
+                        SpecSyncCode::SharedLinkRowDiffers,
+                        &x.pair,
+                        format!("r:{}/{}/{}#type", x.owner, x.r#ref, x.type_),
+                        bp_place,
+                        dt_place,
+                        SpecSyncResolution::Backfill,
+                        format!(
+                            "the row {} is typed \"{}\" in {} and \"{}\" in {}",
+                            who, x.type_, x.document, y.type_, y.document
+                        ),
+                    );
+                }
+                let mut keys: Vec<String> = x
+                    .text
+                    .keys
+                    .iter()
+                    .chain(y.text.keys.iter())
+                    .cloned()
+                    .collect::<HashSet<String>>()
+                    .into_iter()
+                    .collect();
+                keys.sort_by(|p, q| p.encode_utf16().cmp(q.encode_utf16()));
+                for t in &keys {
+                    let xv = x.text.get(t).unwrap_or("").to_string();
+                    let yv = y.text.get(t).unwrap_or("").to_string();
+                    if xv == yv {
+                        continue;
+                    }
+                    let (rel, field) = match t.find('#') {
+                        Some(h) => (&t[..h], Some(&t[h + 1..])),
+                        None => (t.as_str(), None),
+                    };
+                    let covered = Self::covered_by(&xv, y.proposed.get(t).unwrap_or(yv.as_str()));
+                    let bp_place = self.link_place(
+                        x,
+                        Some(&format!("{}{}", x.path, rel)),
+                        field,
+                        Some(xv.clone()),
+                    );
+                    let dt_place = self.link_place(
+                        y,
+                        Some(&format!("{}{}", y.path, rel)),
+                        field,
+                        Some(yv.clone()),
+                    );
+                    let message = if covered {
+                        format!(
+                            "the row {} says \"{}\" in {} and \"{}\" in {}",
+                            who, yv, y.document, xv, x.document
+                        )
+                    } else {
+                        format!(
+                            "the row {} says more in {} (\"{}\") than in {} (\"{}\"): carry it over by hand",
+                            who, x.document, xv, y.document, yv
+                        )
+                    };
+                    self.link_emit(
+                        pairs,
+                        order,
+                        SpecSyncCode::SharedLinkRowDiffers,
+                        &x.pair,
+                        format!("r:{}/{}/{}{}", x.owner, x.r#ref, x.type_, t),
+                        bp_place,
+                        dt_place,
+                        both(SpecSyncResolution::Backfill, covered),
+                        message,
+                    );
+                }
+            }
+        }
+        for x in unmatched_b {
+            let who = format!("{} → {}", x.owner, x.r#ref);
+            // A second row at an end the Phase 3 document holds once (another
+            // type, or two rows it merged): it goes when that row says as
+            // much.
+            if let Some(same) = d_at.get(&end(x)).filter(|s| !s.is_empty()) {
+                let xt = x.text.values().join("\n");
+                let covered = same
+                    .iter()
+                    .any(|y| Self::covered_by(&xt, &y.proposed.values().join("\n")));
+                let first = same[0];
+                let bp_place = self.link_place(x, None, None, Some(x.r#ref.clone()));
+                let dt_place = self.link_place(first, None, None, Some(first.r#ref.clone()));
+                let message = if covered {
+                    format!(
+                        "the row {} (\"{}\") is a second row at an end {} holds once; {} keeps it once",
+                        who, x.type_, first.document, x.document
+                    )
+                } else {
+                    format!(
+                        "the row {} (\"{}\") is a second row at an end {} holds once, and says more: carry its text over by hand before it goes",
+                        who, x.type_, first.document
+                    )
+                };
+                self.link_emit(
+                    pairs,
+                    order,
+                    SpecSyncCode::SharedLinkRowOnlyInBlueprint,
+                    &x.pair,
+                    format!("r:{}/{}/{}", x.owner, x.r#ref, x.type_),
+                    bp_place,
+                    dt_place,
+                    both(SpecSyncResolution::Backfill, covered),
+                    message,
+                );
+                continue;
+            }
+            let there = match d_at.get(&converse(x)).filter(|s| !s.is_empty()) {
+                Some(t) => t,
+                None => {
+                    let bp_place = self.link_place(x, None, None, Some(x.r#ref.clone()));
+                    let dt_place = SpecSyncPlace {
+                        document: Some(dt_name.to_string()),
+                        root: self.root_seg(dt_root),
+                        path: String::new(),
+                        ..SpecSyncPlace::default()
+                    };
+                    self.link_emit(
+                        pairs,
+                        order,
+                        SpecSyncCode::SharedLinkRowOnlyInBlueprint,
+                        &x.pair,
+                        format!("r:{}/{}/{}", x.owner, x.r#ref, x.type_),
+                        bp_place,
+                        dt_place,
+                        SpecSyncResolution::Agent,
+                        format!(
+                            "the row {} (\"{}\") is only in {}, at neither end of the other document: add it there or remove it here",
+                            who, x.type_, x.document
+                        ),
+                    );
+                    continue;
+                }
+            };
+            let y = there[0];
+            let xt = x.text.values().join("\n");
+            let covered = there
+                .iter()
+                .any(|r| Self::covered_by(&xt, &r.proposed.values().join("\n")));
+            let bp_place = self.link_place(x, None, None, Some(x.r#ref.clone()));
+            let dt_place = self.link_place(y, None, None, Some(y.r#ref.clone()));
+            let message = if covered {
+                format!(
+                    "the row {} is held in {} at the other end ({} → {}); {} keeps it once",
+                    who, y.document, y.owner, y.r#ref, x.document
+                )
+            } else {
+                format!(
+                    "the row {} is held in {} at the other end ({} → {}), but says more here: carry its text over by hand before it goes",
+                    who, y.document, y.owner, y.r#ref
+                )
+            };
+            self.link_emit(
+                pairs,
+                order,
+                SpecSyncCode::SharedLinkRowConverse,
+                &x.pair,
+                format!("r:{}/{}/{}", x.owner, x.r#ref, x.type_),
+                bp_place,
+                dt_place,
+                both(SpecSyncResolution::Backfill, covered),
+                message,
+            );
+        }
+        for y in unmatched_d {
+            let who = format!("{} → {}", y.owner, y.r#ref);
+            let converse_in_b = b_at.get(&converse(y)).is_some_and(|l| !l.is_empty());
+            let owner_b = match b_owners.get(&y.owner) {
+                Some(o) => Some(o.clone()),
+                None => self.owner_in(bp, &y.owner),
+            };
+            let bp_root = self.set.blueprint_root.clone();
+            let bp_place = SpecSyncPlace {
+                document: self.set.name_of(&bp_root),
+                root: self.root_seg(&bp_root),
+                path: match &owner_b {
+                    Some(o) => format!("{}/{}", o, y.list_rel),
+                    None => String::new(),
+                },
+                value: Some(y.r#ref.clone()),
+                ..SpecSyncPlace::default()
+            };
+            let dt_place = self.link_place(y, None, None, Some(y.r#ref.clone()));
+            let resolution = if converse_in_b && owner_b.is_some() {
+                SpecSyncResolution::Backfill
+            } else {
+                SpecSyncResolution::Agent
+            };
+            let message = if converse_in_b {
+                format!(
+                    "the row {} (\"{}\") is in {} and held in the Blueprint only at the other end",
+                    who, y.type_, y.document
+                )
+            } else {
+                format!(
+                    "the row {} (\"{}\") is only in {}, at neither end of the Blueprint: add it there or remove it here",
+                    who, y.type_, y.document
+                )
+            };
+            self.link_emit(
+                pairs,
+                order,
+                SpecSyncCode::SharedLinkRowMissing,
+                &y.pair,
+                format!("r:{}/{}/{}", y.owner, y.r#ref, y.type_),
+                bp_place,
+                dt_place,
+                resolution,
+                message,
+            );
+        }
+    }
+
+    /// The path of the list item with section id `id` in `doc`, or `None`.
+    fn owner_in(&mut self, doc: &SpecDocument, id: &str) -> Option<String> {
+        for list in doc.list_paths() {
+            for item in doc.list_items(&list) {
+                if self.item_id(doc, &item) == id {
+                    return Some(item);
+                }
+            }
+        }
+        None
+    }
+
     pub fn compare_pair(&mut self, pair: &SpecSyncPair, order: usize) {
         let set = self.set;
         let (bp_name, dt_name) = match (
@@ -1779,8 +2488,16 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
                 .map_or((Vec::new(), Vec::new()), |(b, d)| {
                     (beneath(b, &ba), beneath(d, &da))
                 });
-            let b = self.collect(&bp_name, bp, &bp_root, &ba, pair, &bp_nested);
-            let d = self.collect(&dt_name, dt, &pair.detail_root, &da, pair, &dt_nested);
+            let b = self.collect(&bp_name, bp, &bp_root, &ba, pair, &bp_nested, false);
+            let d = self.collect(
+                &dt_name,
+                dt,
+                &pair.detail_root,
+                &da,
+                pair,
+                &dt_nested,
+                false,
+            );
             self.compare(pair, order, Rc::new(b), Rc::new(d), bp, dt);
         }
     }

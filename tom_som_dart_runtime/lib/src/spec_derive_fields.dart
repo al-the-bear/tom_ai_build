@@ -105,6 +105,10 @@ class SpecDeriveResult {
 /// and listed as `unmarkable`. It never writes another document: an end
 /// whose registry the document does not hold stays the set's finding. A
 /// second run right after the first writes nothing. [dryRun] works on a copy.
+/// [proposeUnbackedRows] (default true): a stored reference list naming ids
+/// no source row gives keeps its value and gets the missing rows proposed;
+/// without it the value follows the rows, as after `backfill` has levelled
+/// the rows from the document that holds them.
 SpecDeriveResult deriveFields(
   SpecModel model,
   SpecDocument doc, {
@@ -112,9 +116,11 @@ SpecDeriveResult deriveFields(
   String? author,
   String? at,
   bool dryRun = false,
+  bool proposeUnbackedRows = true,
 }) {
   final target = dryRun ? (SpecDocument()..loadJson(doc.toJson())) : doc;
-  final d = _Deriver(model, target, marked, author, at);
+  final d = _Deriver(model, target, marked, author, at)
+    ..proposeUnbackedRows = proposeUnbackedRows;
   d.run();
   final renamed = d.renumber();
   return SpecDeriveResult(
@@ -211,8 +217,15 @@ class _Deriver {
   final List<SpecValidationError> unresolved = [];
   final Set<String> _unresolvedKeys = {};
 
-  _LinkValidator _check() =>
-      _LinkValidator(model, doc, readProposed: marked)..run();
+  /// See [deriveFields]' `proposeUnbackedRows`.
+  bool proposeUnbackedRows = true;
+
+  _LinkValidator _check() => _LinkValidator(
+    model,
+    doc,
+    readProposed: marked,
+    proposeUnbackedRows: proposeUnbackedRows,
+  )..run();
 
   void run() {
     // Step 1: link ends and rows. Removals first, so a row removed and a row

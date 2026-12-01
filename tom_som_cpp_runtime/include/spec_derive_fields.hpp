@@ -97,6 +97,11 @@ struct SpecDeriveOptions {
   std::string at;
   /* Works on a copy of the document. */
   bool dryRun = false;
+  /* A stored reference list naming ids no source row gives keeps its value
+   * and gets the missing rows proposed (the default); false: the value
+   * follows the rows, as after `backfill` has levelled the rows from the
+   * document that holds them. */
+  bool proposeUnbackedRows = true;
 };
 
 /* Recomputes the derived places of `doc` (`tom_specs_model_rules.md` §9.7) in

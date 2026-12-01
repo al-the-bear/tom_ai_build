@@ -65,6 +65,26 @@ class SpecSyncCode:
     #: Under ``subset``, an element (or id) only in the Phase 3 document: it
     #: may be added to the Blueprint, and is not carried in.
     SHARED_ELEMENT_MAY_BE_ADDED = "sharedElementMayBeAdded"
+    #: A link row (an element of a list carrying ``@ExtractsLinks``, such as a
+    #: requirement's dependency rows) both documents hold at the same end
+    #: differs in its type or its text. ``backfill`` takes the Phase 3 values,
+    #: unless the Blueprint's text says more than the Phase 3 document's
+    #: (resolution ``agent``).
+    SHARED_LINK_ROW_DIFFERS = "sharedLinkRowDiffers"
+    #: A link row only the Phase 3 document holds at its end. When the
+    #: Blueprint holds it at the other end (its converse, on the element it
+    #: names), ``backfill`` adds it here; at neither end it is the agent's.
+    SHARED_LINK_ROW_MISSING = "sharedLinkRowMissing"
+    #: A link row only the Blueprint holds: at neither end of the Phase 3
+    #: document (the agent's, never removed by ``backfill``), or as a second
+    #: row at an end the Phase 3 document holds once (``backfill`` removes it
+    #: when the Phase 3 row says at least as much; otherwise it is the
+    #: agent's).
+    SHARED_LINK_ROW_ONLY_IN_BLUEPRINT = "sharedLinkRowOnlyInBlueprint"
+    #: A link row the Blueprint holds at the other end of the Phase 3
+    #: document's row (its converse). ``backfill`` removes it when the Phase 3
+    #: row's text says at least as much; otherwise it is the agent's.
+    SHARED_LINK_ROW_CONVERSE = "sharedLinkRowConverse"
     #: A ``@SummaryOf(document:)`` whose summary and detail sit in two
     #: documents does not hold.
     CROSS_SUMMARY_MISMATCH = "crossSummaryMismatch"
@@ -84,6 +104,10 @@ class SpecSyncCode:
         SHARED_ELEMENT_MISSING,
         SHARED_ELEMENT_ONLY_IN_BLUEPRINT,
         SHARED_ELEMENT_MAY_BE_ADDED,
+        SHARED_LINK_ROW_DIFFERS,
+        SHARED_LINK_ROW_MISSING,
+        SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
+        SHARED_LINK_ROW_CONVERSE,
         CROSS_SUMMARY_MISMATCH,
         CROSS_INVERSE_MISSING,
         PENDING_REVIEW,
@@ -696,6 +720,8 @@ def sync_report(
         if scope is None or p.section_id in scope:
             c.compare_pair(p, index)
         index += 1
+    c.compare_link_rows(scope, index)
+    index += 1
     c.cross_checks(scope, index)
     if scope is None:
         c.pending_scan(index + 1)
@@ -753,6 +779,49 @@ class SpecSetSide:
         self.values: dict[str, SpecSetValue] = {}
         #: item key -> item path, and the anchor's own key ''.
         self.items: dict[str, str] = {}
+
+
+@dataclass(eq=False)
+class _LinkRow:
+    """One link row of a document, for one id it names (compared by
+    identity)."""
+
+    document: str
+    root: str
+    pair: str
+    #: The element the row belongs to: its id and path.
+    owner: str
+    owner_path: str
+    #: The list's path below the element.
+    list_rel: str
+    #: The row's path.
+    path: str
+    #: The id it names.
+    ref: str
+    #: The values of the ``@ExtractsLinks`` ``set`` places, `` | ``-joined,
+    #: and the first of them.
+    type: str
+    type_path: Optional[str]
+    type_field: Optional[str]
+    #: Its other values, by their place below the row (``/sub#field``), with
+    #: pending marks rejected (*text*, what the document says now) and
+    #: accepted (*proposed*, what it says once the review accepts them: the
+    #: text a Blueprint row is held to before it may go).
+    text: dict[str, str]
+    proposed: dict[str, str]
+
+    @property
+    def proposed_text(self) -> str:
+        """*proposed*'s values, joined."""
+        return "\n".join(self.proposed.values())
+
+
+_WHITESPACE_RUN = re.compile(r"\s+")
+
+
+def _utf16_length(s: str) -> int:
+    """Dart's ``String.length``: UTF-16 code units."""
+    return len(s.encode("utf-16-le")) // 2
 
 
 @dataclass
@@ -975,10 +1044,14 @@ class SpecSetCheck:
         anchor: str,
         pair: SpecSyncPair,
         nested: list[str],
+        with_link_rows: bool = False,
     ) -> SpecSetSide:
         """The values beneath *anchor* in *doc*, with what the pair does not
         compare left out: ``detailOnly`` places, nested pairs, ``@SameAs``
-        copies and derived places."""
+        copies and derived places. Link rows (lists carrying
+        ``@ExtractsLinks``) are compared across the pairs
+        (:meth:`compare_link_rows`) and left out too, unless *with_link_rows*
+        (a pair written whole, as ``prefill`` does)."""
         refl = self.refl
         side = SpecSetSide(name, root, anchor)
         skip = self.places(doc, pair.sync.detail_only if pair.sync is not None else [], anchor)
@@ -1017,8 +1090,18 @@ class SpecSetCheck:
             if not under(lst) or outside(lst):
                 continue
             res = refl.resolve(lst)
-            if res is not None and res.field is not None and res.field.derived_from is not None:
+            f = res.field if res is not None else None
+            # Derived lists are never shared; link rows are compared by the
+            # element they name, across the pairs (`compare_link_rows`), and
+            # copied like any list only where a pair is written whole
+            # (*with_link_rows*).
+            if f is not None and (
+                f.derived_from is not None or (not with_link_rows and len(f.extracts_links) > 0)
+            ):
+                # A list's items are its siblings in the path (`<list>-<n>`),
+                # not beneath it: each is left out with everything beneath it.
                 excluded.append(lst)
+                excluded.extend(doc.list_items(lst))
                 continue
             for item in doc.list_items(lst):
                 side.items[self.key(doc, anchor, item)] = item
@@ -1110,6 +1193,398 @@ class SpecSetCheck:
     def ids(value: str) -> list[str]:
         """The comma-separated ids of *value*, trimmed, empty ones dropped."""
         return [s.strip() for s in value.split(",") if s.strip() != ""]
+
+    # --- link rows ----------------------------------------------------------
+
+    def _link_rows(
+        self,
+        name: str,
+        doc: SpecDocument,
+        root: str,
+        pairs: list[SpecSyncPair],
+        blueprint_side: bool,
+    ) -> list[_LinkRow]:
+        """The link rows (elements of a list carrying ``@ExtractsLinks``) *doc*
+        holds beneath the anchors of *pairs* on its side, outside their
+        ``detailOnly`` places: one entry per id a row names."""
+        rows: list[_LinkRow] = []
+        for pair in pairs:
+            pattern = pair.blueprint_anchor if blueprint_side else pair.detail_anchor
+            for anchor in self.expand(doc, pattern):
+                skip = self.places(
+                    doc, pair.sync.detail_only if pair.sync is not None else [], anchor
+                )
+                for lst in list(doc.list_paths):
+                    if not lst.startswith(f"{anchor}/"):
+                        continue
+                    if _under_any(lst, skip.prefixes):
+                        continue
+                    res = self.refl.resolve(lst)
+                    uses = (
+                        res.field.extracts_links
+                        if res is not None and res.field is not None
+                        else []
+                    )
+                    if not uses:
+                        continue
+                    # The element the rows belong to: the nearest list item
+                    # above.
+                    owner = lst[: lst.rfind("/")]
+                    while "/" in owner and not self.is_item(owner):
+                        owner = owner[: owner.rfind("/")]
+                    if not self.is_item(owner):
+                        continue
+                    owner_id = self.item_id(doc, owner)
+                    set_keys = sorted({k for e in uses for k in e.set.keys()})
+                    for row in doc.list_items(lst):
+                        refs: list[str] = []
+                        skip_fields: set[str] = set()
+                        for e in uses:
+                            r = self._at(e.ref, row)
+                            if r is None:
+                                continue
+                            for p in self.expand(doc, r.path):
+                                skip_fields.add(f"{p}#{r.field}")
+                                refs.extend(
+                                    SpecSetCheck.ids(
+                                        SpecSetCheck.reviewed(doc.form_field(p, r.field or "") or "")
+                                    )
+                                )
+                        type_path: Optional[str] = None
+                        type_field: Optional[str] = None
+                        types: list[str] = []
+                        for k in set_keys:
+                            r = self._at(k, row)
+                            if r is None:
+                                continue
+                            if type_path is None:
+                                type_path = r.path
+                            if type_field is None:
+                                type_field = r.field
+                            skip_fields.add(f"{r.path}#{r.field}")
+                            types.append(
+                                SpecSetCheck.reviewed(doc.form_field(r.path, r.field or "") or "")
+                            )
+                        text: dict[str, str] = {}
+                        proposed: dict[str, str] = {}
+
+                        def keep(key: str, raw: str) -> None:
+                            v = SpecSetCheck.reviewed(raw)
+                            if v != "":
+                                text[key] = v
+                            w = apply_inline_marks_text(raw, accept=True).strip()
+                            if w != "":
+                                proposed[key] = w
+
+                        for p in list(doc.form_paths):
+                            if p != row and not p.startswith(f"{row}/"):
+                                continue
+                            for fname in list(doc.form_field_names(p)):
+                                if f"{p}#{fname}" in skip_fields:
+                                    continue
+                                keep(f"{p[len(row):]}#{fname}", doc.form_field(p, fname) or "")
+                        for p in list(doc.content_paths):
+                            if p != row and not p.startswith(f"{row}/"):
+                                continue
+                            keep(p[len(row):], doc.content(p) or "")
+                        for ref in dict.fromkeys(refs):
+                            rows.append(
+                                _LinkRow(
+                                    document=name,
+                                    root=root,
+                                    pair=pair.section_id,
+                                    owner=owner_id,
+                                    owner_path=owner,
+                                    list_rel=lst[len(owner) + 1:],
+                                    path=row,
+                                    ref=ref,
+                                    type=" | ".join(types),
+                                    type_path=type_path,
+                                    type_field=type_field,
+                                    text=text,
+                                    proposed=proposed,
+                                )
+                            )
+        return rows
+
+    def _at(self, place: str, anchor: str) -> Optional[Any]:
+        """*place* resolved at the concrete *anchor*, or ``None``."""
+        try:
+            return SpecPlace.parse(place).resolve(self.refl, anchor)
+        except SpecPlaceException:
+            return None
+
+    @staticmethod
+    def _covered_by(b: str, d: str) -> bool:
+        """Whether the Blueprint's text *b* may give way to the Phase 3 text
+        *d* without losing detail: it is empty, *d* contains it, or it is no
+        longer than *d*. A leading label up to the first `` — `` (a row type
+        written out in prose, ``Depends on — …``, which the Phase 3 row states
+        as its type) is not detail: the text after it is held to the same
+        test."""
+
+        def norm(s: str) -> str:
+            return _WHITESPACE_RUN.sub(" ", s).strip()
+
+        x = norm(b)
+        y = norm(d)
+
+        def covers(t: str) -> bool:
+            return t == "" or t in y or _utf16_length(t) <= _utf16_length(y)
+
+        if covers(x):
+            return True
+        dash = x.find(" — ")
+        return dash >= 0 and covers(x[dash + 3:].strip())
+
+    def compare_link_rows(self, pairs: Optional[set[str]], order: int) -> None:
+        """The link rows the Blueprint and each Phase 3 document hold,
+        compared across the pairs of that document: a row is the element it
+        belongs to and the element it names, and it may be held at the other
+        end (its converse: on the element it names, naming this one). *pairs*
+        keeps the findings of those pairs; *order* places them after the
+        pairs'."""
+        doc_set = self.set
+        bp_root = doc_set.blueprint_root
+        if bp_root is None:
+            return
+        bp_name = doc_set.name_of(bp_root)
+        if bp_name is None:
+            return
+        bp = doc_set.get(bp_name)
+        assert bp is not None
+        by_detail: dict[str, list[SpecSyncPair]] = {}
+        for p in doc_set.pairs:
+            by_detail.setdefault(p.detail_root, []).append(p)
+        for detail_root, detail_pairs in by_detail.items():
+            dt_name = doc_set.name_of(detail_root)
+            if dt_name is None:
+                continue
+            dt = doc_set.get(dt_name)
+            assert dt is not None
+            # A pair the Phase 3 document has not written is not compared.
+            started = [
+                p
+                for p in detail_pairs
+                if any(dt.has_values_under(a) for a in self.expand(dt, p.detail_anchor))
+            ]
+            b = self._link_rows(bp_name, bp, bp_root, started, blueprint_side=True)
+            d = self._link_rows(dt_name, dt, detail_root, started, blueprint_side=False)
+            if not b and not d:
+                continue
+            self._compare_rows(b, d, pairs, order, bp, dt_name, detail_root)
+
+    def _compare_rows(
+        self,
+        b: list[_LinkRow],
+        d: list[_LinkRow],
+        pairs: Optional[set[str]],
+        order: int,
+        bp: SpecDocument,
+        dt_name: str,
+        dt_root: str,
+    ) -> None:
+        def end(r: _LinkRow) -> str:
+            return f"{r.owner}\u0000{r.ref}"
+
+        def converse(r: _LinkRow) -> str:
+            return f"{r.ref}\u0000{r.owner}"
+
+        b_at: dict[str, list[_LinkRow]] = {}
+        d_at: dict[str, list[_LinkRow]] = {}
+        for r in b:
+            b_at.setdefault(end(r), []).append(r)
+        for r in d:
+            d_at.setdefault(end(r), []).append(r)
+        # Owner id → its element path in the Blueprint, for a row to be added.
+        b_owners: dict[str, str] = {}
+        for r in b:
+            b_owners[r.owner] = r.owner_path
+
+        def place_of(
+            r: _LinkRow,
+            path: Optional[str] = None,
+            field: Optional[str] = None,
+            value: Optional[str] = None,
+        ) -> SpecSyncPlace:
+            return SpecSyncPlace(
+                document=r.document,
+                root=self.root_seg(r.root),
+                path=path if path is not None else r.path,
+                field=field,
+                value=value,
+            )
+
+        def emit(
+            code: str,
+            pair: str,
+            key: str,
+            blueprint: SpecSyncPlace,
+            detail: SpecSyncPlace,
+            resolution: str,
+            message: str,
+        ) -> None:
+            if pairs is not None and pair not in pairs:
+                return
+            self.add(
+                order,
+                key,
+                SpecSyncFinding(
+                    code=code,
+                    pair=pair,
+                    blueprint=blueprint,
+                    detail=detail,
+                    holder=SpecSyncHolder.DETAIL,
+                    resolution=resolution,
+                    message=message,
+                ),
+            )
+
+        unmatched_b: list[_LinkRow] = []
+        unmatched_d: list[_LinkRow] = []
+        ends = sorted(set(b_at) | set(d_at))
+        for k in ends:
+            bl = list(b_at.get(k, []))
+            dl = list(d_at.get(k, []))
+            matched: list[tuple[_LinkRow, _LinkRow]] = []
+            # The same type first, then the rest in order.
+            for x in list(bl):
+                y = next((r for r in dl if r.type == x.type), None)
+                if y is None:
+                    continue
+                matched.append((x, y))
+                bl.remove(x)
+                dl.remove(y)
+            while bl and dl:
+                matched.append((bl.pop(0), dl.pop(0)))
+            unmatched_b.extend(bl)
+            unmatched_d.extend(dl)
+            for x, y in matched:
+                who = f"{x.owner} → {x.ref}"
+                if x.type != y.type and x.type_path is not None:
+                    emit(
+                        SpecSyncCode.SHARED_LINK_ROW_DIFFERS,
+                        x.pair,
+                        f"r:{x.owner}/{x.ref}/{x.type}#type",
+                        place_of(x, path=x.type_path, field=x.type_field, value=x.type),
+                        place_of(y, path=y.type_path, field=y.type_field, value=y.type),
+                        SpecSyncResolution.BACKFILL,
+                        f'the row {who} is typed "{x.type}" in {x.document} and '
+                        f'"{y.type}" in {y.document}',
+                    )
+                keys = sorted(set(x.text) | set(y.text))
+                for t in keys:
+                    xv = x.text.get(t, "")
+                    yv = y.text.get(t, "")
+                    if xv == yv:
+                        continue
+                    hash_ = t.find("#")
+                    rel = t if hash_ < 0 else t[:hash_]
+                    fld = None if hash_ < 0 else t[hash_ + 1:]
+                    covered = SpecSetCheck._covered_by(xv, y.proposed.get(t, yv))
+                    emit(
+                        SpecSyncCode.SHARED_LINK_ROW_DIFFERS,
+                        x.pair,
+                        f"r:{x.owner}/{x.ref}/{x.type}{t}",
+                        place_of(x, path=f"{x.path}{rel}", field=fld, value=xv),
+                        place_of(y, path=f"{y.path}{rel}", field=fld, value=yv),
+                        SpecSyncResolution.BACKFILL if covered else SpecSyncResolution.AGENT,
+                        f'the row {who} says "{yv}" in {y.document} and "{xv}" in '
+                        f"{x.document}"
+                        if covered
+                        else f'the row {who} says more in {x.document} ("{xv}") than '
+                        f'in {y.document} ("{yv}"): carry it over by hand',
+                    )
+        for x in unmatched_b:
+            who = f"{x.owner} → {x.ref}"
+            # A second row at an end the Phase 3 document holds once (another
+            # type, or two rows it merged): it goes when that row says as much.
+            same = d_at.get(end(x))
+            if same:
+                xt = "\n".join(x.text.values())
+                covered = any(SpecSetCheck._covered_by(xt, y.proposed_text) for y in same)
+                emit(
+                    SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
+                    x.pair,
+                    f"r:{x.owner}/{x.ref}/{x.type}",
+                    place_of(x, value=x.ref),
+                    place_of(same[0], value=same[0].ref),
+                    SpecSyncResolution.BACKFILL if covered else SpecSyncResolution.AGENT,
+                    f'the row {who} ("{x.type}") is a second row at an end '
+                    f"{same[0].document} holds once; {x.document} keeps it once"
+                    if covered
+                    else f'the row {who} ("{x.type}") is a second row at an end '
+                    f"{same[0].document} holds once, and says more: carry its text "
+                    "over by hand before it goes",
+                )
+                continue
+            there = d_at.get(converse(x))
+            if not there:
+                emit(
+                    SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
+                    x.pair,
+                    f"r:{x.owner}/{x.ref}/{x.type}",
+                    place_of(x, value=x.ref),
+                    SpecSyncPlace(document=dt_name, root=self.root_seg(dt_root), path=""),
+                    SpecSyncResolution.AGENT,
+                    f'the row {who} ("{x.type}") is only in {x.document}, at neither '
+                    "end of the other document: add it there or remove it here",
+                )
+                continue
+            y = there[0]
+            xt = "\n".join(x.text.values())
+            covered = any(SpecSetCheck._covered_by(xt, r.proposed_text) for r in there)
+            emit(
+                SpecSyncCode.SHARED_LINK_ROW_CONVERSE,
+                x.pair,
+                f"r:{x.owner}/{x.ref}/{x.type}",
+                place_of(x, value=x.ref),
+                place_of(y, value=y.ref),
+                SpecSyncResolution.BACKFILL if covered else SpecSyncResolution.AGENT,
+                f"the row {who} is held in {y.document} at the other end "
+                f"({y.owner} → {y.ref}); {x.document} keeps it once"
+                if covered
+                else f"the row {who} is held in {y.document} at the other end "
+                f"({y.owner} → {y.ref}), but says more here: carry its text over "
+                "by hand before it goes",
+            )
+        bp_root = self.set.blueprint_root
+        assert bp_root is not None
+        for y in unmatched_d:
+            who = f"{y.owner} → {y.ref}"
+            converse_in_b = bool(b_at.get(converse(y)))
+            owner_b = b_owners.get(y.owner)
+            if owner_b is None:
+                owner_b = self._owner_in(bp, y.owner)
+            emit(
+                SpecSyncCode.SHARED_LINK_ROW_MISSING,
+                y.pair,
+                f"r:{y.owner}/{y.ref}/{y.type}",
+                SpecSyncPlace(
+                    document=self.set.name_of(bp_root),
+                    root=self.root_seg(bp_root),
+                    path="" if owner_b is None else f"{owner_b}/{y.list_rel}",
+                    value=y.ref,
+                ),
+                place_of(y, value=y.ref),
+                SpecSyncResolution.BACKFILL
+                if converse_in_b and owner_b is not None
+                else SpecSyncResolution.AGENT,
+                f'the row {who} ("{y.type}") is in {y.document} and held in the '
+                "Blueprint only at the other end"
+                if converse_in_b
+                else f'the row {who} ("{y.type}") is only in {y.document}, at '
+                "neither end of the Blueprint: add it there or remove it here",
+            )
+
+    def _owner_in(self, doc: SpecDocument, id_: str) -> Optional[str]:
+        """The path of the list item with section id *id_* in *doc*, or
+        ``None``."""
+        for lst in list(doc.list_paths):
+            for item in doc.list_items(lst):
+                if self.item_id(doc, item) == id_:
+                    return item
+        return None
 
     # --- one pair -----------------------------------------------------------
 

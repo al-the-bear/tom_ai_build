@@ -305,6 +305,14 @@
               {
                 "step": 2,
                 "kind": "value",
+                "path": "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content",
+                "field": "ref",
+                "old": "",
+                "new": "REQ-IMPORT"
+              },
+              {
+                "step": 2,
+                "kind": "value",
                 "path": "DET/requirements/REQ-ITEM-LST-1/REQC",
                 "field": "conflictsWith",
                 "old": "",

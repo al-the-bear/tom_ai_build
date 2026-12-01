@@ -197,6 +197,8 @@ def backfill(
         if scope is None or p.section_id in scope:
             c.compare_pair(p, index)
         index += 1
+    c.compare_link_rows(scope, index)
+    index += 1
     # The links across two documents are the agent's; they are listed as
     # left.
     c.cross_checks(scope, index)
@@ -237,7 +239,11 @@ def backfill(
             author if author is not None else "backfill",
             date if date is not None else _dt.date.today().isoformat(),
         )
-        derived = derive_fields(doc_set.model, target, marked=False)
+        # The rows were just levelled from the document that holds them: a
+        # derived reference list follows them, no row is proposed for it.
+        derived = derive_fields(
+            doc_set.model, target, marked=False, propose_unbacked_rows=False
+        )
         # derive_fields ends with the lists numbered positionally: the changes
         # made before it name the paths the document holds now.
         w.rename_changes(derived.renamed)
@@ -311,7 +317,81 @@ class _Backfill:
         hash_ = body.find("#")
         return body if hash_ < 0 else body[:hash_]
 
+    def _apply_link_rows(self, found: list[SpecSetFound]) -> None:
+        """The link rows: a converse the Phase 3 row says at least as much as
+        goes, a row held only at the other end comes in with every value the
+        Phase 3 row holds, and a row held at both ends takes the Phase 3 type
+        and text. A row at neither end, or one saying more here, is the
+        agent's and never reaches this."""
+        doc = self.doc
+        for o in found:
+            f = o.finding
+            if f.code not in (
+                SpecSyncCode.SHARED_LINK_ROW_CONVERSE,
+                SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
+            ):
+                continue
+            if not doc.remove_list_item(f.blueprint.path):
+                continue
+            self._pairs.add(f.pair)
+            self.changes.append(
+                SpecBackfillChange(
+                    pair=f.pair,
+                    kind="elementRemoved",
+                    path=f.blueprint.path,
+                    old_value=f.blueprint.value or "",
+                )
+            )
+        for o in found:
+            f = o.finding
+            if f.code != SpecSyncCode.SHARED_LINK_ROW_DIFFERS:
+                continue
+            self._write(f.pair, f.blueprint.path, f.blueprint.field, f.detail.value or "")
+        for o in found:
+            f = o.finding
+            if f.code != SpecSyncCode.SHARED_LINK_ROW_MISSING:
+                continue
+            assert f.detail.document is not None
+            source = self.set.get(f.detail.document)
+            assert source is not None
+            row = f.detail.path
+            item = doc.add_list_item(f.blueprint.path)
+            self._pairs.add(f.pair)
+            self.changes.append(
+                SpecBackfillChange(
+                    pair=f.pair,
+                    kind="elementAdded",
+                    path=item,
+                    new_value=f.detail.value or "",
+                )
+            )
+
+            def under(p: str, row: str = row) -> bool:
+                return p == row or p.startswith(f"{row}/")
+
+            for p in list(source.form_paths):
+                if not under(p):
+                    continue
+                for fname in list(source.form_field_names(p)):
+                    v = source.form_field(p, fname) or ""
+                    if v != "":
+                        doc.set_form_field(f"{item}{p[len(row):]}", fname, v)
+            for p in list(source.content_paths):
+                if not under(p):
+                    continue
+                v = source.content(p) or ""
+                if v != "":
+                    doc.set_content(f"{item}{p[len(row):]}", v)
+            for p in list(source.headline_paths):
+                if not under(p):
+                    continue
+                v = source.headline(p) or ""
+                if v != "":
+                    doc.set_headline(f"{item}{p[len(row):]}", v)
+
     def apply(self, found: list[SpecSetFound]) -> None:
+        self._apply_link_rows(found)
+
         doc = self.doc
         # 1. Elements only in the Blueprint go, first.
         for o in found:

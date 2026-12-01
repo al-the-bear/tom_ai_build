@@ -94,6 +94,7 @@ def derive_fields(
     author: Optional[str] = None,
     at: Optional[str] = None,
     dry_run: bool = False,
+    propose_unbacked_rows: bool = True,
 ) -> SpecDeriveResult:
     """Recomputes the derived places of *doc* (`tom_specs_model_rules.md`
     §9.7) in three steps, each reading the result of the one before:
@@ -115,12 +116,17 @@ def derive_fields(
     values as proposed (pending marks accepted). Without it values are written
     plain. A change it cannot mark exactly is left as it was and listed as
     ``unmarkable``. It never writes another document. A second run right
-    after the first writes nothing. *dry_run* works on a copy."""
+    after the first writes nothing. *dry_run* works on a copy.
+    *propose_unbacked_rows* (default true): a stored reference list naming ids
+    no source row gives keeps its value and gets the missing rows proposed;
+    without it the value follows the rows, as after ``backfill`` has levelled
+    the rows from the document that holds them."""
     target = doc
     if dry_run:
         target = SpecDocument()
         target.load_json(doc.to_json())
     d = _Deriver(model, target, marked, author, at)
+    d.propose_unbacked_rows = propose_unbacked_rows
     d.run()
     renamed = d.renumber()
     changes = d.changes
@@ -155,13 +161,20 @@ class _Deriver:
         self.changes: list[SpecDeriveChange] = []
         self.unresolved: list[SpecValidationError] = []
         self._unresolved_keys: set[str] = set()
+        #: See :func:`derive_fields`' *propose_unbacked_rows*.
+        self.propose_unbacked_rows = True
         fixed = at
         self.api = SpecReviewAnnotations(
             doc, clock=None if fixed is None else (lambda: fixed)
         )
 
     def _check(self) -> SpecLinkValidator:
-        return SpecLinkValidator(self.model, self.doc, read_proposed=self.marked).run()
+        return SpecLinkValidator(
+            self.model,
+            self.doc,
+            read_proposed=self.marked,
+            propose_unbacked_rows=self.propose_unbacked_rows,
+        ).run()
 
     def run(self) -> None:
         # Step 1: link ends and rows. Removals first, so a row removed and a

@@ -350,7 +350,8 @@ int spec_prefill(SpecDocumentSet *set, const char *root_type,
           if (beneath_path(nested.items[k], ba)) som_strlist_push_copy(&beneath, nested.items[k]);
         }
         SpecSetSide *side =
-            spec_set_check_collect(&c, bp_name, bp, bp_root, ba, pair, &beneath);
+            spec_set_check_collect(&c, bp_name, bp, bp_root, ba, pair, &beneath,
+                                   1);
         if (copy_side(&c, bp, side, doc, da)) {
           wrote = 1;
         } else {

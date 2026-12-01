@@ -1,5 +1,9 @@
 ## Unreleased
 
+- 1.13.3 (uamsau4): a requirement's dependency rows (`REQDEP`) are shared
+  between the Blueprint and the Requirements Specification, which holds them:
+  `REQDEP` is no longer a `detailOnly` place of the four requirement pairs.
+
 - 1.13.2 (uamsau3): the step-up policy lists the operations that ask step-up
   (`SUAP > SUOPE-OPER-LST`, `StepUpOperationEntry`), derived item by item
   from the operations' controls, which gain `stepUp` (`StepUpRequirement`),

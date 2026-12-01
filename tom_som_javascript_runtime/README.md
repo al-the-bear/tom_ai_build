@@ -272,6 +272,6 @@ wrapper (`tests/conformance.test.js`).
 
 ## Status
 
-Version **1.13.2**, tracking the TomSpecs model version. Requires Node.js ≥ 18
+Version **1.13.3**, tracking the TomSpecs model version. Requires Node.js ≥ 18
 (verified with Node 22.x). Covered by 13 test files; the conformance runner
 reports **OK: 2302 checks passed** and `./run_tests.sh` is green.

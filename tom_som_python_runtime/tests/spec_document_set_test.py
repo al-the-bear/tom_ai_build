@@ -203,7 +203,7 @@ def test_helpers() -> None:
     _check("is_pending", SpecSetCheck.is_pending("a {++b++}"))
     _check("is_pending.plain", not SpecSetCheck.is_pending("a b"))
     _eq("code_index.first", spec_sync_code_index(SpecSyncCode.SHARED_VALUE_DIFFERS), 0)
-    _eq("code_index.last", spec_sync_code_index(SpecSyncCode.UNMARKABLE), 9)
+    _eq("code_index.last", spec_sync_code_index(SpecSyncCode.UNMARKABLE), 13)
     _eq("code_index.unknown", spec_sync_code_index("nope"), -1)
 
 

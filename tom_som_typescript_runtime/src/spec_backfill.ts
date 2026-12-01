@@ -236,6 +236,7 @@ export function backfill(
     }
     index++;
   }
+  c.compareLinkRows(pairs, index++);
   // The links across two documents are the agent's; they are listed as left.
   c.crossChecks(pairs, index);
   c.out.sort((a, b) => {
@@ -274,7 +275,12 @@ export function backfill(
   w.apply(apply);
   if (w.changes.length > 0) {
     w.revisionEntry(options.author ?? 'backfill', options.date ?? _today());
-    const derived = deriveFields(set.model, target, { marked: false });
+    // The rows were just levelled from the document that holds them: a
+    // derived reference list follows them, no row is proposed for it.
+    const derived = deriveFields(set.model, target, {
+      marked: false,
+      proposeUnbackedRows: false,
+    });
     // deriveFields ends with the lists numbered positionally: the changes made
     // before it name the paths the document holds now.
     w.renameChanges(derived.renamed);
@@ -352,6 +358,93 @@ class _Backfill {
     );
   }
 
+  /**
+   * The link rows: a converse the Phase 3 row says at least as much as
+   * goes, a row held only at the other end comes in with every value the
+   * Phase 3 row holds, and a row held at both ends takes the Phase 3 type
+   * and text. A row at neither end, or one saying more here, is the agent's
+   * and never reaches this.
+   */
+  private _applyLinkRows(found: SpecSetOrdered[]): void {
+    const doc = this.doc;
+    for (const o of found) {
+      const f = o.finding;
+      if (
+        f.code !== SpecSyncCode.SHARED_LINK_ROW_CONVERSE &&
+        f.code !== SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT
+      ) {
+        continue;
+      }
+      if (!doc.removeListItem(f.blueprint.path)) {
+        continue;
+      }
+      this._pairs.add(f.pair);
+      this.changes.push(
+        new SpecBackfillChange({
+          pair: f.pair,
+          kind: 'elementRemoved',
+          path: f.blueprint.path,
+          oldValue: f.blueprint.value ?? '',
+        }),
+      );
+    }
+    for (const o of found) {
+      const f = o.finding;
+      if (f.code !== SpecSyncCode.SHARED_LINK_ROW_DIFFERS) {
+        continue;
+      }
+      this._write(f.pair, f.blueprint.path, f.blueprint.field, f.detail.value ?? '');
+    }
+    for (const o of found) {
+      const f = o.finding;
+      if (f.code !== SpecSyncCode.SHARED_LINK_ROW_MISSING) {
+        continue;
+      }
+      const source = this.set.get(f.detail.document!)!;
+      const row = f.detail.path;
+      const item = doc.addListItem(f.blueprint.path);
+      this._pairs.add(f.pair);
+      this.changes.push(
+        new SpecBackfillChange({
+          pair: f.pair,
+          kind: 'elementAdded',
+          path: item,
+          newValue: f.detail.value ?? '',
+        }),
+      );
+      const under = (p: string): boolean => p === row || p.startsWith(`${row}/`);
+      for (const p of source.formPaths) {
+        if (!under(p)) {
+          continue;
+        }
+        for (const field of source.formFieldNames(p)) {
+          const v = source.formField(p, field) ?? '';
+          if (v !== '') {
+            doc.setFormField(`${item}${p.substring(row.length)}`, field, v);
+          }
+        }
+      }
+      for (const p of source.contentPaths) {
+        if (!under(p)) {
+          continue;
+        }
+        const v = source.content(p) ?? '';
+        if (v !== '') {
+          doc.setContent(`${item}${p.substring(row.length)}`, v);
+        }
+      }
+      for (const p of source.headlinePaths) {
+        if (!under(p)) {
+          continue;
+        }
+        const v = source.headline(p) ?? '';
+        if (v !== '') {
+          doc.setHeadline(`${item}${p.substring(row.length)}`, v);
+        }
+      }
+    }
+  }
+
   private _idOf(item: string): string {
     return this._idIn(this.doc, item);
   }
@@ -368,6 +461,8 @@ class _Backfill {
   }
 
   apply(found: SpecSetOrdered[]): void {
+    this._applyLinkRows(found);
+
     const doc = this.doc;
     // 1. Elements only in the Blueprint go, first.
     for (const o of found) {

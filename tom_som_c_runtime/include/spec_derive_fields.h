@@ -99,6 +99,12 @@ typedef struct {
   const char *at;
   /* Works on a copy of the document. */
   int dry_run;
+  /* 0 (the default, the reference runtimes' `proposeUnbackedRows: true`): a
+   * stored reference list naming ids no source row gives keeps its value and
+   * gets the missing rows proposed. Non-zero: the value follows the rows, as
+   * after `spec_backfill` has levelled the rows from the document that holds
+   * them. */
+  int no_unbacked_rows;
 } SpecDeriveOptions;
 
 /* Recomputes the derived places of `doc` in three steps, each reading the

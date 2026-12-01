@@ -454,6 +454,12 @@ pub struct SpecLinkValidator<'a> {
     /// `deriveFields` does in a document under review, instead of the
     /// reviewed state; no value is then listed as pending.
     pub read_proposed: bool,
+    /// Whether a stored reference list naming ids no row gives keeps its
+    /// value and gets the missing rows proposed (`derivedValueUnbacked`).
+    /// Off where the rows were just levelled from the document that holds
+    /// them (the Blueprint after `backfill`): the value then follows the
+    /// rows. [`SpecLinkValidator::new`] turns it on.
+    pub propose_unbacked_rows: bool,
     pub model: &'a SpecModel,
     pub doc: &'a SpecDocument,
 
@@ -483,6 +489,7 @@ impl<'a> SpecLinkValidator<'a> {
             errors: Vec::new(),
             item_ids: HashMap::new(),
             read_proposed,
+            propose_unbacked_rows: true,
             model,
             doc,
             reported: HashSet::new(),
@@ -509,6 +516,7 @@ impl<'a> SpecLinkValidator<'a> {
             errors: self.errors.clone(),
             item_ids: self.item_ids.clone(),
             read_proposed: self.read_proposed,
+            propose_unbacked_rows: self.propose_unbacked_rows,
             model: self.model,
             doc,
             reported: self.reported.clone(),
@@ -946,6 +954,9 @@ impl<'a> SpecLinkValidator<'a> {
         have: &str,
         want: &str,
     ) -> bool {
+        if !self.propose_unbacked_rows {
+            return false;
+        }
         let spec = match spec {
             Some(s) if d.kind == "rows" && s.multiple => s,
             _ => return false,

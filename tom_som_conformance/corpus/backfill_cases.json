@@ -2,15 +2,4257 @@
   "model": "links.meta.json",
   "cases": [
     {
-      "name": "the real model: the cut of Tom UAM's requirements in its shapes is brought level with the RSP, a revision entry naming FRE",
+      "name": "link rows: a row the Blueprint holds only at the other end comes in with its values, the converse goes, a type follows the Phase 3 document; nothing is left",
+      "intent": [
+        "elementAdded",
+        "elementRemoved",
+        "value",
+        "idempotent",
+        "cleanAfter"
+      ],
+      "author": "agent_spec_author",
+      "date": "2026-11-24",
+      "documents": [
+        [
+          "blueprint",
+          {
+            "content": {
+              "BLU/criteriaSummary/content": "The criteria at a glance.",
+              "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "BLU/FOC": {
+                "focusScreens": "SCRN-LOGIN"
+              },
+              "BLU/REV-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "version": "1.1"
+              },
+              "BLU/REV-ITEM-LST-2/content": {
+                "requirementRef": "REQ-IMPORT",
+                "version": "1.0"
+              },
+              "BLU/REV-ITEM-LST-3/content": {
+                "requirementRef": "REQ-PURGE",
+                "version": "0.9"
+              },
+              "BLU/RVENT-REVS-LST-1/content": {
+                "author": "ana",
+                "date": "2026-11-01",
+                "summary": "First version.",
+                "version": "1.0"
+              },
+              "BLU/acceptance/content": {
+                "owner": "quality team"
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content": {
+                "linkType": "namedInText"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "BLU/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              },
+              "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                "screenRef": "SCRN-LOGIN"
+              }
+            },
+            "lists": {
+              "BLU/REV-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/REV-ITEM-LST-1",
+                  "BLU/REV-ITEM-LST-2",
+                  "BLU/REV-ITEM-LST-3"
+                ]
+              },
+              "BLU/RVENT-REVS-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/RVENT-REVS-LST-1"
+                ]
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2",
+                  "BLU/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              },
+              "BLU/screenOverview/OVR-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/screenOverview/OVR-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+              "BLU/requirements/REQ-ITEM-LST-2": "Import",
+              "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        ],
+        [
+          "detail",
+          {
+            "content": {
+              "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "DET/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "DET/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "DET/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQX": {
+                "rationale": "Presets save the export settings once."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "DET/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "DET/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "description": "Purge needs the import first.",
+                "linkType": "prerequisite"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "DET/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "DET/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              }
+            },
+            "lists": {
+              "DET/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/criteria/CRIT-ITEM-LST-1",
+                  "DET/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "DET/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "DET/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "DET/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-2",
+                  "DET/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "DET/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "DET/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "DET/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "DET/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "DET/requirements/REQ-ITEM-LST-1": "Export presets",
+              "DET/requirements/REQ-ITEM-LST-2": "Import",
+              "DET/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        ],
+        [
+          "screens",
+          {
+            "forms": {
+              "SCR/SCRN-ITEM-LST-1/content": {
+                "purpose": "Sign in.",
+                "relatedRequirements": "REQ-EXPORT"
+              },
+              "SCR/acceptance/content": {
+                "owner": "quality team"
+              },
+              "SCR/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "text": "Every screen is reachable by key."
+              }
+            },
+            "lists": {
+              "SCR/SCRN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SCR/SCRN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SCR/SCRN-ITEM-LST-1": "SCRN-LOGIN"
+                }
+              },
+              "SCR/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SCR/acceptance/criteria/CRIT-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SCR/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-UX"
+                }
+              }
+            },
+            "headlines": {
+              "SCR/SCRN-ITEM-LST-1": "Login"
+            }
+          }
+        ]
+      ],
+      "expect": {
+        "first": {
+          "changes": [
+            {
+              "pair": "REQS",
+              "kind": "elementRemoved",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2",
+              "old": "REQ-EXPORT",
+              "new": ""
+            },
+            {
+              "pair": "REQS",
+              "kind": "value",
+              "path": "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content",
+              "field": "description",
+              "old": "",
+              "new": "Purge needs the import first."
+            },
+            {
+              "pair": "REQS",
+              "kind": "elementAdded",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2",
+              "old": "",
+              "new": "REQ-IMPORT"
+            },
+            {
+              "pair": "",
+              "kind": "revision",
+              "path": "BLU/RVENT-REVS-LST-2",
+              "old": "",
+              "new": "1.1"
+            }
+          ],
+          "left": [],
+          "blueprint": {
+            "content": {
+              "BLU/criteriaSummary/content": "The criteria at a glance.",
+              "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "BLU/FOC": {
+                "focusScreens": "SCRN-LOGIN"
+              },
+              "BLU/REV-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "version": "1.1"
+              },
+              "BLU/REV-ITEM-LST-2/content": {
+                "requirementRef": "REQ-IMPORT",
+                "version": "1.0"
+              },
+              "BLU/REV-ITEM-LST-3/content": {
+                "requirementRef": "REQ-PURGE",
+                "version": "0.9"
+              },
+              "BLU/RVENT-REVS-LST-1/content": {
+                "author": "ana",
+                "date": "2026-11-01",
+                "summary": "First version.",
+                "version": "1.0"
+              },
+              "BLU/RVENT-REVS-LST-2/content": {
+                "author": "agent_spec_author",
+                "date": "2026-11-24",
+                "summary": "Backfilled from detail, screens: REQS",
+                "version": "1.1"
+              },
+              "BLU/acceptance/content": {
+                "owner": "quality team"
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "namedInText"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "description": "Purge needs the import first.",
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "BLU/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              },
+              "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                "screenRef": "SCRN-LOGIN"
+              }
+            },
+            "lists": {
+              "BLU/REV-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/REV-ITEM-LST-1",
+                  "BLU/REV-ITEM-LST-2",
+                  "BLU/REV-ITEM-LST-3"
+                ]
+              },
+              "BLU/RVENT-REVS-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/RVENT-REVS-LST-1",
+                  "BLU/RVENT-REVS-LST-2"
+                ]
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2",
+                  "BLU/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              },
+              "BLU/screenOverview/OVR-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/screenOverview/OVR-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+              "BLU/requirements/REQ-ITEM-LST-2": "Import",
+              "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        },
+        "second": {
+          "changes": [],
+          "left": [],
+          "blueprint": {
+            "content": {
+              "BLU/criteriaSummary/content": "The criteria at a glance.",
+              "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "BLU/FOC": {
+                "focusScreens": "SCRN-LOGIN"
+              },
+              "BLU/REV-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "version": "1.1"
+              },
+              "BLU/REV-ITEM-LST-2/content": {
+                "requirementRef": "REQ-IMPORT",
+                "version": "1.0"
+              },
+              "BLU/REV-ITEM-LST-3/content": {
+                "requirementRef": "REQ-PURGE",
+                "version": "0.9"
+              },
+              "BLU/RVENT-REVS-LST-1/content": {
+                "author": "ana",
+                "date": "2026-11-01",
+                "summary": "First version.",
+                "version": "1.0"
+              },
+              "BLU/RVENT-REVS-LST-2/content": {
+                "author": "agent_spec_author",
+                "date": "2026-11-24",
+                "summary": "Backfilled from detail, screens: REQS",
+                "version": "1.1"
+              },
+              "BLU/acceptance/content": {
+                "owner": "quality team"
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "namedInText"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "description": "Purge needs the import first.",
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "BLU/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              },
+              "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                "screenRef": "SCRN-LOGIN"
+              }
+            },
+            "lists": {
+              "BLU/REV-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/REV-ITEM-LST-1",
+                  "BLU/REV-ITEM-LST-2",
+                  "BLU/REV-ITEM-LST-3"
+                ]
+              },
+              "BLU/RVENT-REVS-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/RVENT-REVS-LST-1",
+                  "BLU/RVENT-REVS-LST-2"
+                ]
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2",
+                  "BLU/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              },
+              "BLU/screenOverview/OVR-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/screenOverview/OVR-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+              "BLU/requirements/REQ-ITEM-LST-2": "Import",
+              "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        },
+        "reportAfter": {
+          "countsByCode": [],
+          "clean": true
+        },
+        "given": [
+          [
+            "blueprint",
+            {
+              "content": {
+                "BLU/criteriaSummary/content": "The criteria at a glance.",
+                "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+                "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+                "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+              },
+              "forms": {
+                "BLU/FOC": {
+                  "focusScreens": "SCRN-LOGIN"
+                },
+                "BLU/REV-ITEM-LST-1/content": {
+                  "requirementRef": "REQ-EXPORT",
+                  "version": "1.1"
+                },
+                "BLU/REV-ITEM-LST-2/content": {
+                  "requirementRef": "REQ-IMPORT",
+                  "version": "1.0"
+                },
+                "BLU/REV-ITEM-LST-3/content": {
+                  "requirementRef": "REQ-PURGE",
+                  "version": "0.9"
+                },
+                "BLU/RVENT-REVS-LST-1/content": {
+                  "author": "ana",
+                  "date": "2026-11-01",
+                  "summary": "First version.",
+                  "version": "1.0"
+                },
+                "BLU/RVENT-REVS-LST-2/content": {
+                  "author": "agent_spec_author",
+                  "date": "2026-11-24",
+                  "summary": "Backfilled from detail, screens: REQS",
+                  "version": "1.1"
+                },
+                "BLU/acceptance/content": {
+                  "owner": "quality team"
+                },
+                "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                  "kind": "functional",
+                  "relatedRequirements": "REQ-EXPORT",
+                  "text": "Exports finish in 5 s."
+                },
+                "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                  "kind": "quality",
+                  "text": "Every purge is logged."
+                },
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                  "kind": "functional",
+                  "relatedRequirements": "REQ-EXPORT",
+                  "text": "Exports finish in 5 s."
+                },
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                  "kind": "quality",
+                  "text": "Every purge is logged."
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-PURGE"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                  "linkType": "conflict"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-IMPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                  "linkType": "namedInText"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                  "conflictsWith": "REQ-PURGE"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                  "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                  "relatedCriteria": "CRIT-SPEED",
+                  "relatedScreens": "SCRN-LOGIN"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/content": {
+                  "lastVersion": "1.1",
+                  "owner": "ana",
+                  "status": "approved",
+                  "weight": "2"
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-PURGE"
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                  "linkType": "constrainedBy"
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                  "constraints": "Bounded by REQ-PURGE."
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                  "description": "Imports files."
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/content": {
+                  "lastVersion": "1.0",
+                  "status": "done"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-EXPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                  "linkType": "conflict"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-IMPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                  "description": "Purge needs the import first.",
+                  "linkType": "prerequisite"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                  "ref": "REQ-IMPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                  "conflictsWith": "REQ-EXPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                  "description": "Purges old data."
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/content": {
+                  "lastVersion": "0.9",
+                  "status": "draft"
+                },
+                "BLU/requirements/REQS-SUM": {
+                  "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                  "settled": "2",
+                  "total": "3"
+                },
+                "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                  "requirementRef": "REQ-EXPORT",
+                  "title": "Export presets"
+                },
+                "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                  "screenRef": "SCRN-LOGIN"
+                }
+              },
+              "lists": {
+                "BLU/REV-ITEM-LST": {
+                  "seq": 3,
+                  "items": [
+                    "BLU/REV-ITEM-LST-1",
+                    "BLU/REV-ITEM-LST-2",
+                    "BLU/REV-ITEM-LST-3"
+                  ]
+                },
+                "BLU/RVENT-REVS-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/RVENT-REVS-LST-1",
+                    "BLU/RVENT-REVS-LST-2"
+                  ]
+                },
+                "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                    "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                  ],
+                  "ids": {
+                    "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                    "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                  }
+                },
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                    "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                  ],
+                  "ids": {
+                    "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                    "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                  }
+                },
+                "BLU/requirements/REQ-ITEM-LST": {
+                  "seq": 3,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-1",
+                    "BLU/requirements/REQ-ITEM-LST-2",
+                    "BLU/requirements/REQ-ITEM-LST-3"
+                  ],
+                  "ids": {
+                    "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                    "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                    "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                  }
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                    "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                  ]
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                  ]
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                    "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                  ]
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                  ]
+                },
+                "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                  ]
+                },
+                "BLU/screenOverview/OVR-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/screenOverview/OVR-ITEM-LST-1"
+                  ]
+                }
+              },
+              "headlines": {
+                "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+                "BLU/requirements/REQ-ITEM-LST-2": "Import",
+                "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+              }
+            }
+          ],
+          [
+            "detail",
+            {
+              "content": {
+                "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+                "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+                "DET/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+              },
+              "forms": {
+                "DET/criteria/CRIT-ITEM-LST-1/content": {
+                  "kind": "functional",
+                  "relatedRequirements": "REQ-EXPORT",
+                  "text": "Exports finish in 5 s."
+                },
+                "DET/criteria/CRIT-ITEM-LST-2/content": {
+                  "kind": "quality",
+                  "text": "Every purge is logged."
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-IMPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                  "linkType": "namedInText"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-PURGE"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                  "linkType": "conflict"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/REQC": {
+                  "conflictsWith": "REQ-PURGE"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/REQD": {
+                  "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+                },
+                "DET/requirements/REQ-ITEM-LST-1/REQT": {
+                  "relatedCriteria": "CRIT-SPEED",
+                  "relatedScreens": "SCRN-LOGIN"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/REQX": {
+                  "rationale": "Presets save the export settings once."
+                },
+                "DET/requirements/REQ-ITEM-LST-1/content": {
+                  "lastVersion": "1.1",
+                  "owner": "ana",
+                  "status": "approved",
+                  "weight": "2"
+                },
+                "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-PURGE"
+                },
+                "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                  "linkType": "constrainedBy"
+                },
+                "DET/requirements/REQ-ITEM-LST-2/REQC": {
+                  "constraints": "Bounded by REQ-PURGE."
+                },
+                "DET/requirements/REQ-ITEM-LST-2/REQD": {
+                  "description": "Imports files."
+                },
+                "DET/requirements/REQ-ITEM-LST-2/content": {
+                  "lastVersion": "1.0",
+                  "status": "done"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-EXPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                  "linkType": "conflict"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-IMPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                  "description": "Purge needs the import first.",
+                  "linkType": "prerequisite"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                  "ref": "REQ-IMPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/REQC": {
+                  "conflictsWith": "REQ-EXPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/REQD": {
+                  "description": "Purges old data."
+                },
+                "DET/requirements/REQ-ITEM-LST-3/content": {
+                  "lastVersion": "0.9",
+                  "status": "draft"
+                },
+                "DET/requirements/REQS-SUM": {
+                  "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                  "settled": "2",
+                  "total": "3"
+                },
+                "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                  "requirementRef": "REQ-EXPORT",
+                  "title": "Export presets"
+                }
+              },
+              "lists": {
+                "DET/criteria/CRIT-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "DET/criteria/CRIT-ITEM-LST-1",
+                    "DET/criteria/CRIT-ITEM-LST-2"
+                  ],
+                  "ids": {
+                    "DET/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                    "DET/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                  }
+                },
+                "DET/requirements/REQ-ITEM-LST": {
+                  "seq": 3,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-1",
+                    "DET/requirements/REQ-ITEM-LST-2",
+                    "DET/requirements/REQ-ITEM-LST-3"
+                  ],
+                  "ids": {
+                    "DET/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                    "DET/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                    "DET/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                  }
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                    "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                  ]
+                },
+                "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                  ]
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                    "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                  ]
+                },
+                "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                  ]
+                },
+                "DET/requirements/keyRequirements/KEY-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "DET/requirements/keyRequirements/KEY-ITEM-LST-1"
+                  ]
+                }
+              },
+              "headlines": {
+                "DET/requirements/REQ-ITEM-LST-1": "Export presets",
+                "DET/requirements/REQ-ITEM-LST-2": "Import",
+                "DET/requirements/REQ-ITEM-LST-3": "Purge"
+              }
+            }
+          ],
+          [
+            "screens",
+            {
+              "forms": {
+                "SCR/SCRN-ITEM-LST-1/content": {
+                  "purpose": "Sign in.",
+                  "relatedRequirements": "REQ-EXPORT"
+                },
+                "SCR/acceptance/content": {
+                  "owner": "quality team"
+                },
+                "SCR/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                  "text": "Every screen is reachable by key."
+                }
+              },
+              "lists": {
+                "SCR/SCRN-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "SCR/SCRN-ITEM-LST-1"
+                  ],
+                  "ids": {
+                    "SCR/SCRN-ITEM-LST-1": "SCRN-LOGIN"
+                  }
+                },
+                "SCR/acceptance/criteria/CRIT-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "SCR/acceptance/criteria/CRIT-ITEM-LST-1"
+                  ],
+                  "ids": {
+                    "SCR/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-UX"
+                  }
+                }
+              },
+              "headlines": {
+                "SCR/SCRN-ITEM-LST-1": "Login"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "link rows: a converse saying more than its near end stays, left for the agent",
+      "intent": [
+        "agent",
+        "idempotent"
+      ],
+      "author": "agent_spec_author",
+      "date": "2026-11-24",
+      "documents": [
+        [
+          "blueprint",
+          {
+            "content": {
+              "BLU/criteriaSummary/content": "The criteria at a glance.",
+              "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "BLU/FOC": {
+                "focusScreens": "SCRN-LOGIN"
+              },
+              "BLU/REV-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "version": "1.1"
+              },
+              "BLU/REV-ITEM-LST-2/content": {
+                "requirementRef": "REQ-IMPORT",
+                "version": "1.0"
+              },
+              "BLU/REV-ITEM-LST-3/content": {
+                "requirementRef": "REQ-PURGE",
+                "version": "0.9"
+              },
+              "BLU/RVENT-REVS-LST-1/content": {
+                "author": "ana",
+                "date": "2026-11-01",
+                "summary": "First version.",
+                "version": "1.0"
+              },
+              "BLU/acceptance/content": {
+                "owner": "quality team"
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content": {
+                "description": "Exports read the presets the import wrote, so the import comes first.",
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "BLU/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              },
+              "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                "screenRef": "SCRN-LOGIN"
+              }
+            },
+            "lists": {
+              "BLU/REV-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/REV-ITEM-LST-1",
+                  "BLU/REV-ITEM-LST-2",
+                  "BLU/REV-ITEM-LST-3"
+                ]
+              },
+              "BLU/RVENT-REVS-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/RVENT-REVS-LST-1"
+                ]
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2",
+                  "BLU/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              },
+              "BLU/screenOverview/OVR-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/screenOverview/OVR-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+              "BLU/requirements/REQ-ITEM-LST-2": "Import",
+              "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        ],
+        [
+          "detail",
+          {
+            "content": {
+              "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "DET/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "DET/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "DET/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQX": {
+                "rationale": "Presets save the export settings once."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "DET/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "DET/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "DET/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "DET/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              }
+            },
+            "lists": {
+              "DET/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/criteria/CRIT-ITEM-LST-1",
+                  "DET/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "DET/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "DET/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "DET/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-2",
+                  "DET/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "DET/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "DET/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "DET/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "DET/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "DET/requirements/REQ-ITEM-LST-1": "Export presets",
+              "DET/requirements/REQ-ITEM-LST-2": "Import",
+              "DET/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        ],
+        [
+          "screens",
+          {
+            "forms": {
+              "SCR/SCRN-ITEM-LST-1/content": {
+                "purpose": "Sign in.",
+                "relatedRequirements": "REQ-EXPORT"
+              },
+              "SCR/acceptance/content": {
+                "owner": "quality team"
+              },
+              "SCR/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "text": "Every screen is reachable by key."
+              }
+            },
+            "lists": {
+              "SCR/SCRN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SCR/SCRN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SCR/SCRN-ITEM-LST-1": "SCRN-LOGIN"
+                }
+              },
+              "SCR/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SCR/acceptance/criteria/CRIT-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SCR/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-UX"
+                }
+              }
+            },
+            "headlines": {
+              "SCR/SCRN-ITEM-LST-1": "Login"
+            }
+          }
+        ]
+      ],
+      "expect": {
+        "first": {
+          "changes": [],
+          "left": [
+            {
+              "finding": {
+                "code": "sharedLinkRowConverse",
+                "pair": "REQS",
+                "blueprint": {
+                  "document": "blueprint",
+                  "root": "BLU",
+                  "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2",
+                  "value": "REQ-EXPORT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "detail",
+                  "root": "DET",
+                  "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "value": "REQ-IMPORT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row REQ-IMPORT → REQ-EXPORT is held in detail at the other end (REQ-EXPORT → REQ-IMPORT), but says more here: carry its text over by hand before it goes",
+                "info": false
+              },
+              "reason": "agent"
+            }
+          ],
+          "blueprint": {
+            "content": {
+              "BLU/criteriaSummary/content": "The criteria at a glance.",
+              "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "BLU/FOC": {
+                "focusScreens": "SCRN-LOGIN"
+              },
+              "BLU/REV-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "version": "1.1"
+              },
+              "BLU/REV-ITEM-LST-2/content": {
+                "requirementRef": "REQ-IMPORT",
+                "version": "1.0"
+              },
+              "BLU/REV-ITEM-LST-3/content": {
+                "requirementRef": "REQ-PURGE",
+                "version": "0.9"
+              },
+              "BLU/RVENT-REVS-LST-1/content": {
+                "author": "ana",
+                "date": "2026-11-01",
+                "summary": "First version.",
+                "version": "1.0"
+              },
+              "BLU/acceptance/content": {
+                "owner": "quality team"
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content": {
+                "description": "Exports read the presets the import wrote, so the import comes first.",
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "BLU/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              },
+              "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                "screenRef": "SCRN-LOGIN"
+              }
+            },
+            "lists": {
+              "BLU/REV-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/REV-ITEM-LST-1",
+                  "BLU/REV-ITEM-LST-2",
+                  "BLU/REV-ITEM-LST-3"
+                ]
+              },
+              "BLU/RVENT-REVS-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/RVENT-REVS-LST-1"
+                ]
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2",
+                  "BLU/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              },
+              "BLU/screenOverview/OVR-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/screenOverview/OVR-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+              "BLU/requirements/REQ-ITEM-LST-2": "Import",
+              "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        },
+        "second": {
+          "changes": [],
+          "left": [
+            {
+              "finding": {
+                "code": "sharedLinkRowConverse",
+                "pair": "REQS",
+                "blueprint": {
+                  "document": "blueprint",
+                  "root": "BLU",
+                  "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2",
+                  "value": "REQ-EXPORT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "detail",
+                  "root": "DET",
+                  "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "value": "REQ-IMPORT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row REQ-IMPORT → REQ-EXPORT is held in detail at the other end (REQ-EXPORT → REQ-IMPORT), but says more here: carry its text over by hand before it goes",
+                "info": false
+              },
+              "reason": "agent"
+            }
+          ],
+          "blueprint": {
+            "content": {
+              "BLU/criteriaSummary/content": "The criteria at a glance.",
+              "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "BLU/FOC": {
+                "focusScreens": "SCRN-LOGIN"
+              },
+              "BLU/REV-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "version": "1.1"
+              },
+              "BLU/REV-ITEM-LST-2/content": {
+                "requirementRef": "REQ-IMPORT",
+                "version": "1.0"
+              },
+              "BLU/REV-ITEM-LST-3/content": {
+                "requirementRef": "REQ-PURGE",
+                "version": "0.9"
+              },
+              "BLU/RVENT-REVS-LST-1/content": {
+                "author": "ana",
+                "date": "2026-11-01",
+                "summary": "First version.",
+                "version": "1.0"
+              },
+              "BLU/acceptance/content": {
+                "owner": "quality team"
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content": {
+                "description": "Exports read the presets the import wrote, so the import comes first.",
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "BLU/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              },
+              "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                "screenRef": "SCRN-LOGIN"
+              }
+            },
+            "lists": {
+              "BLU/REV-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/REV-ITEM-LST-1",
+                  "BLU/REV-ITEM-LST-2",
+                  "BLU/REV-ITEM-LST-3"
+                ]
+              },
+              "BLU/RVENT-REVS-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/RVENT-REVS-LST-1"
+                ]
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2",
+                  "BLU/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              },
+              "BLU/screenOverview/OVR-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/screenOverview/OVR-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+              "BLU/requirements/REQ-ITEM-LST-2": "Import",
+              "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        },
+        "reportAfter": {
+          "countsByCode": [
+            [
+              "sharedLinkRowConverse",
+              1
+            ]
+          ],
+          "clean": false
+        },
+        "given": [
+          [
+            "blueprint",
+            {
+              "content": {
+                "BLU/criteriaSummary/content": "The criteria at a glance.",
+                "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+                "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+                "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+              },
+              "forms": {
+                "BLU/FOC": {
+                  "focusScreens": "SCRN-LOGIN"
+                },
+                "BLU/REV-ITEM-LST-1/content": {
+                  "requirementRef": "REQ-EXPORT",
+                  "version": "1.1"
+                },
+                "BLU/REV-ITEM-LST-2/content": {
+                  "requirementRef": "REQ-IMPORT",
+                  "version": "1.0"
+                },
+                "BLU/REV-ITEM-LST-3/content": {
+                  "requirementRef": "REQ-PURGE",
+                  "version": "0.9"
+                },
+                "BLU/RVENT-REVS-LST-1/content": {
+                  "author": "ana",
+                  "date": "2026-11-01",
+                  "summary": "First version.",
+                  "version": "1.0"
+                },
+                "BLU/acceptance/content": {
+                  "owner": "quality team"
+                },
+                "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                  "kind": "functional",
+                  "relatedRequirements": "REQ-EXPORT",
+                  "text": "Exports finish in 5 s."
+                },
+                "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                  "kind": "quality",
+                  "text": "Every purge is logged."
+                },
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                  "kind": "functional",
+                  "relatedRequirements": "REQ-EXPORT",
+                  "text": "Exports finish in 5 s."
+                },
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                  "kind": "quality",
+                  "text": "Every purge is logged."
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-IMPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                  "linkType": "namedInText"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-PURGE"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                  "linkType": "conflict"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                  "conflictsWith": "REQ-PURGE"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                  "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                  "relatedCriteria": "CRIT-SPEED",
+                  "relatedScreens": "SCRN-LOGIN"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/content": {
+                  "lastVersion": "1.1",
+                  "owner": "ana",
+                  "status": "approved",
+                  "weight": "2"
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-PURGE"
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                  "linkType": "constrainedBy"
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-EXPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content": {
+                  "description": "Exports read the presets the import wrote, so the import comes first.",
+                  "linkType": "prerequisite"
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                  "constraints": "Bounded by REQ-PURGE."
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                  "description": "Imports files."
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/content": {
+                  "lastVersion": "1.0",
+                  "status": "done"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-EXPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                  "linkType": "conflict"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-IMPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                  "linkType": "prerequisite"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                  "ref": "REQ-IMPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                  "conflictsWith": "REQ-EXPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                  "description": "Purges old data."
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/content": {
+                  "lastVersion": "0.9",
+                  "status": "draft"
+                },
+                "BLU/requirements/REQS-SUM": {
+                  "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                  "settled": "2",
+                  "total": "3"
+                },
+                "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                  "requirementRef": "REQ-EXPORT",
+                  "title": "Export presets"
+                },
+                "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                  "screenRef": "SCRN-LOGIN"
+                }
+              },
+              "lists": {
+                "BLU/REV-ITEM-LST": {
+                  "seq": 3,
+                  "items": [
+                    "BLU/REV-ITEM-LST-1",
+                    "BLU/REV-ITEM-LST-2",
+                    "BLU/REV-ITEM-LST-3"
+                  ]
+                },
+                "BLU/RVENT-REVS-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/RVENT-REVS-LST-1"
+                  ]
+                },
+                "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                    "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                  ],
+                  "ids": {
+                    "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                    "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                  }
+                },
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                    "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                  ],
+                  "ids": {
+                    "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                    "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                  }
+                },
+                "BLU/requirements/REQ-ITEM-LST": {
+                  "seq": 3,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-1",
+                    "BLU/requirements/REQ-ITEM-LST-2",
+                    "BLU/requirements/REQ-ITEM-LST-3"
+                  ],
+                  "ids": {
+                    "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                    "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                    "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                  }
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                    "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                  ]
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1",
+                    "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2"
+                  ]
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                    "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                  ]
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                  ]
+                },
+                "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                  ]
+                },
+                "BLU/screenOverview/OVR-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/screenOverview/OVR-ITEM-LST-1"
+                  ]
+                }
+              },
+              "headlines": {
+                "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+                "BLU/requirements/REQ-ITEM-LST-2": "Import",
+                "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+              }
+            }
+          ],
+          [
+            "detail",
+            {
+              "content": {
+                "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+                "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+                "DET/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+              },
+              "forms": {
+                "DET/criteria/CRIT-ITEM-LST-1/content": {
+                  "kind": "functional",
+                  "relatedRequirements": "REQ-EXPORT",
+                  "text": "Exports finish in 5 s."
+                },
+                "DET/criteria/CRIT-ITEM-LST-2/content": {
+                  "kind": "quality",
+                  "text": "Every purge is logged."
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-IMPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                  "linkType": "namedInText"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-PURGE"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                  "linkType": "conflict"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/REQC": {
+                  "conflictsWith": "REQ-PURGE"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/REQD": {
+                  "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+                },
+                "DET/requirements/REQ-ITEM-LST-1/REQT": {
+                  "relatedCriteria": "CRIT-SPEED",
+                  "relatedScreens": "SCRN-LOGIN"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/REQX": {
+                  "rationale": "Presets save the export settings once."
+                },
+                "DET/requirements/REQ-ITEM-LST-1/content": {
+                  "lastVersion": "1.1",
+                  "owner": "ana",
+                  "status": "approved",
+                  "weight": "2"
+                },
+                "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-PURGE"
+                },
+                "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                  "linkType": "constrainedBy"
+                },
+                "DET/requirements/REQ-ITEM-LST-2/REQC": {
+                  "constraints": "Bounded by REQ-PURGE."
+                },
+                "DET/requirements/REQ-ITEM-LST-2/REQD": {
+                  "description": "Imports files."
+                },
+                "DET/requirements/REQ-ITEM-LST-2/content": {
+                  "lastVersion": "1.0",
+                  "status": "done"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-EXPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                  "linkType": "conflict"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-IMPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                  "linkType": "prerequisite"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                  "ref": "REQ-IMPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/REQC": {
+                  "conflictsWith": "REQ-EXPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/REQD": {
+                  "description": "Purges old data."
+                },
+                "DET/requirements/REQ-ITEM-LST-3/content": {
+                  "lastVersion": "0.9",
+                  "status": "draft"
+                },
+                "DET/requirements/REQS-SUM": {
+                  "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                  "settled": "2",
+                  "total": "3"
+                },
+                "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                  "requirementRef": "REQ-EXPORT",
+                  "title": "Export presets"
+                }
+              },
+              "lists": {
+                "DET/criteria/CRIT-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "DET/criteria/CRIT-ITEM-LST-1",
+                    "DET/criteria/CRIT-ITEM-LST-2"
+                  ],
+                  "ids": {
+                    "DET/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                    "DET/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                  }
+                },
+                "DET/requirements/REQ-ITEM-LST": {
+                  "seq": 3,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-1",
+                    "DET/requirements/REQ-ITEM-LST-2",
+                    "DET/requirements/REQ-ITEM-LST-3"
+                  ],
+                  "ids": {
+                    "DET/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                    "DET/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                    "DET/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                  }
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                    "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                  ]
+                },
+                "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                  ]
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                    "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                  ]
+                },
+                "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                  ]
+                },
+                "DET/requirements/keyRequirements/KEY-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "DET/requirements/keyRequirements/KEY-ITEM-LST-1"
+                  ]
+                }
+              },
+              "headlines": {
+                "DET/requirements/REQ-ITEM-LST-1": "Export presets",
+                "DET/requirements/REQ-ITEM-LST-2": "Import",
+                "DET/requirements/REQ-ITEM-LST-3": "Purge"
+              }
+            }
+          ],
+          [
+            "screens",
+            {
+              "forms": {
+                "SCR/SCRN-ITEM-LST-1/content": {
+                  "purpose": "Sign in.",
+                  "relatedRequirements": "REQ-EXPORT"
+                },
+                "SCR/acceptance/content": {
+                  "owner": "quality team"
+                },
+                "SCR/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                  "text": "Every screen is reachable by key."
+                }
+              },
+              "lists": {
+                "SCR/SCRN-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "SCR/SCRN-ITEM-LST-1"
+                  ],
+                  "ids": {
+                    "SCR/SCRN-ITEM-LST-1": "SCRN-LOGIN"
+                  }
+                },
+                "SCR/acceptance/criteria/CRIT-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "SCR/acceptance/criteria/CRIT-ITEM-LST-1"
+                  ],
+                  "ids": {
+                    "SCR/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-UX"
+                  }
+                }
+              },
+              "headlines": {
+                "SCR/SCRN-ITEM-LST-1": "Login"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "link rows: a row only the Blueprint holds, at neither end of the Phase 3 document, stays, left for the agent",
+      "intent": [
+        "agent",
+        "idempotent"
+      ],
+      "author": "agent_spec_author",
+      "date": "2026-11-24",
+      "documents": [
+        [
+          "blueprint",
+          {
+            "content": {
+              "BLU/criteriaSummary/content": "The criteria at a glance.",
+              "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "BLU/FOC": {
+                "focusScreens": "SCRN-LOGIN"
+              },
+              "BLU/REV-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "version": "1.1"
+              },
+              "BLU/REV-ITEM-LST-2/content": {
+                "requirementRef": "REQ-IMPORT",
+                "version": "1.0"
+              },
+              "BLU/REV-ITEM-LST-3/content": {
+                "requirementRef": "REQ-PURGE",
+                "version": "0.9"
+              },
+              "BLU/RVENT-REVS-LST-1/content": {
+                "author": "ana",
+                "date": "2026-11-01",
+                "summary": "First version.",
+                "version": "1.0"
+              },
+              "BLU/acceptance/content": {
+                "owner": "quality team"
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "BLU/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              },
+              "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                "screenRef": "SCRN-LOGIN"
+              }
+            },
+            "lists": {
+              "BLU/REV-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/REV-ITEM-LST-1",
+                  "BLU/REV-ITEM-LST-2",
+                  "BLU/REV-ITEM-LST-3"
+                ]
+              },
+              "BLU/RVENT-REVS-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/RVENT-REVS-LST-1"
+                ]
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2",
+                  "BLU/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              },
+              "BLU/screenOverview/OVR-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/screenOverview/OVR-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+              "BLU/requirements/REQ-ITEM-LST-2": "Import",
+              "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        ],
+        [
+          "detail",
+          {
+            "content": {
+              "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "DET/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "DET/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "DET/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQX": {
+                "rationale": "Presets save the export settings once."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "DET/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "DET/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "DET/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "DET/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              }
+            },
+            "lists": {
+              "DET/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/criteria/CRIT-ITEM-LST-1",
+                  "DET/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "DET/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "DET/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "DET/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-2",
+                  "DET/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "DET/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "DET/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "DET/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "DET/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "DET/requirements/REQ-ITEM-LST-1": "Export presets",
+              "DET/requirements/REQ-ITEM-LST-2": "Import",
+              "DET/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        ],
+        [
+          "screens",
+          {
+            "forms": {
+              "SCR/SCRN-ITEM-LST-1/content": {
+                "purpose": "Sign in.",
+                "relatedRequirements": "REQ-EXPORT"
+              },
+              "SCR/acceptance/content": {
+                "owner": "quality team"
+              },
+              "SCR/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "text": "Every screen is reachable by key."
+              }
+            },
+            "lists": {
+              "SCR/SCRN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SCR/SCRN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SCR/SCRN-ITEM-LST-1": "SCRN-LOGIN"
+                }
+              },
+              "SCR/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SCR/acceptance/criteria/CRIT-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SCR/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-UX"
+                }
+              }
+            },
+            "headlines": {
+              "SCR/SCRN-ITEM-LST-1": "Login"
+            }
+          }
+        ]
+      ],
+      "expect": {
+        "first": {
+          "changes": [],
+          "left": [
+            {
+              "finding": {
+                "code": "sharedLinkRowOnlyInBlueprint",
+                "pair": "REQS",
+                "blueprint": {
+                  "document": "blueprint",
+                  "root": "BLU",
+                  "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "value": "REQ-IMPORT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "detail",
+                  "root": "DET",
+                  "path": "",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row REQ-EXPORT → REQ-IMPORT (\"namedInText\") is only in blueprint, at neither end of the other document: add it there or remove it here",
+                "info": false
+              },
+              "reason": "agent"
+            }
+          ],
+          "blueprint": {
+            "content": {
+              "BLU/criteriaSummary/content": "The criteria at a glance.",
+              "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "BLU/FOC": {
+                "focusScreens": "SCRN-LOGIN"
+              },
+              "BLU/REV-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "version": "1.1"
+              },
+              "BLU/REV-ITEM-LST-2/content": {
+                "requirementRef": "REQ-IMPORT",
+                "version": "1.0"
+              },
+              "BLU/REV-ITEM-LST-3/content": {
+                "requirementRef": "REQ-PURGE",
+                "version": "0.9"
+              },
+              "BLU/RVENT-REVS-LST-1/content": {
+                "author": "ana",
+                "date": "2026-11-01",
+                "summary": "First version.",
+                "version": "1.0"
+              },
+              "BLU/acceptance/content": {
+                "owner": "quality team"
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "BLU/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              },
+              "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                "screenRef": "SCRN-LOGIN"
+              }
+            },
+            "lists": {
+              "BLU/REV-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/REV-ITEM-LST-1",
+                  "BLU/REV-ITEM-LST-2",
+                  "BLU/REV-ITEM-LST-3"
+                ]
+              },
+              "BLU/RVENT-REVS-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/RVENT-REVS-LST-1"
+                ]
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2",
+                  "BLU/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              },
+              "BLU/screenOverview/OVR-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/screenOverview/OVR-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+              "BLU/requirements/REQ-ITEM-LST-2": "Import",
+              "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        },
+        "second": {
+          "changes": [],
+          "left": [
+            {
+              "finding": {
+                "code": "sharedLinkRowOnlyInBlueprint",
+                "pair": "REQS",
+                "blueprint": {
+                  "document": "blueprint",
+                  "root": "BLU",
+                  "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "value": "REQ-IMPORT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "detail",
+                  "root": "DET",
+                  "path": "",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row REQ-EXPORT → REQ-IMPORT (\"namedInText\") is only in blueprint, at neither end of the other document: add it there or remove it here",
+                "info": false
+              },
+              "reason": "agent"
+            }
+          ],
+          "blueprint": {
+            "content": {
+              "BLU/criteriaSummary/content": "The criteria at a glance.",
+              "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "BLU/FOC": {
+                "focusScreens": "SCRN-LOGIN"
+              },
+              "BLU/REV-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "version": "1.1"
+              },
+              "BLU/REV-ITEM-LST-2/content": {
+                "requirementRef": "REQ-IMPORT",
+                "version": "1.0"
+              },
+              "BLU/REV-ITEM-LST-3/content": {
+                "requirementRef": "REQ-PURGE",
+                "version": "0.9"
+              },
+              "BLU/RVENT-REVS-LST-1/content": {
+                "author": "ana",
+                "date": "2026-11-01",
+                "summary": "First version.",
+                "version": "1.0"
+              },
+              "BLU/acceptance/content": {
+                "owner": "quality team"
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "BLU/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              },
+              "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                "screenRef": "SCRN-LOGIN"
+              }
+            },
+            "lists": {
+              "BLU/REV-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/REV-ITEM-LST-1",
+                  "BLU/REV-ITEM-LST-2",
+                  "BLU/REV-ITEM-LST-3"
+                ]
+              },
+              "BLU/RVENT-REVS-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/RVENT-REVS-LST-1"
+                ]
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2",
+                  "BLU/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              },
+              "BLU/screenOverview/OVR-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/screenOverview/OVR-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+              "BLU/requirements/REQ-ITEM-LST-2": "Import",
+              "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        },
+        "reportAfter": {
+          "countsByCode": [
+            [
+              "sharedLinkRowOnlyInBlueprint",
+              1
+            ]
+          ],
+          "clean": false
+        },
+        "given": [
+          [
+            "blueprint",
+            {
+              "content": {
+                "BLU/criteriaSummary/content": "The criteria at a glance.",
+                "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+                "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+                "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+              },
+              "forms": {
+                "BLU/FOC": {
+                  "focusScreens": "SCRN-LOGIN"
+                },
+                "BLU/REV-ITEM-LST-1/content": {
+                  "requirementRef": "REQ-EXPORT",
+                  "version": "1.1"
+                },
+                "BLU/REV-ITEM-LST-2/content": {
+                  "requirementRef": "REQ-IMPORT",
+                  "version": "1.0"
+                },
+                "BLU/REV-ITEM-LST-3/content": {
+                  "requirementRef": "REQ-PURGE",
+                  "version": "0.9"
+                },
+                "BLU/RVENT-REVS-LST-1/content": {
+                  "author": "ana",
+                  "date": "2026-11-01",
+                  "summary": "First version.",
+                  "version": "1.0"
+                },
+                "BLU/acceptance/content": {
+                  "owner": "quality team"
+                },
+                "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                  "kind": "functional",
+                  "relatedRequirements": "REQ-EXPORT",
+                  "text": "Exports finish in 5 s."
+                },
+                "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                  "kind": "quality",
+                  "text": "Every purge is logged."
+                },
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                  "kind": "functional",
+                  "relatedRequirements": "REQ-EXPORT",
+                  "text": "Exports finish in 5 s."
+                },
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                  "kind": "quality",
+                  "text": "Every purge is logged."
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-IMPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                  "linkType": "namedInText"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-PURGE"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                  "linkType": "conflict"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                  "conflictsWith": "REQ-PURGE"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                  "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                  "relatedCriteria": "CRIT-SPEED",
+                  "relatedScreens": "SCRN-LOGIN"
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/content": {
+                  "lastVersion": "1.1",
+                  "owner": "ana",
+                  "status": "approved",
+                  "weight": "2"
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-PURGE"
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                  "linkType": "constrainedBy"
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                  "constraints": "Bounded by REQ-PURGE."
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                  "description": "Imports files."
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/content": {
+                  "lastVersion": "1.0",
+                  "status": "done"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-EXPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                  "linkType": "conflict"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-IMPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                  "linkType": "prerequisite"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                  "ref": "REQ-IMPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                  "conflictsWith": "REQ-EXPORT"
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                  "description": "Purges old data."
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/content": {
+                  "lastVersion": "0.9",
+                  "status": "draft"
+                },
+                "BLU/requirements/REQS-SUM": {
+                  "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                  "settled": "2",
+                  "total": "3"
+                },
+                "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                  "requirementRef": "REQ-EXPORT",
+                  "title": "Export presets"
+                },
+                "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                  "screenRef": "SCRN-LOGIN"
+                }
+              },
+              "lists": {
+                "BLU/REV-ITEM-LST": {
+                  "seq": 3,
+                  "items": [
+                    "BLU/REV-ITEM-LST-1",
+                    "BLU/REV-ITEM-LST-2",
+                    "BLU/REV-ITEM-LST-3"
+                  ]
+                },
+                "BLU/RVENT-REVS-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/RVENT-REVS-LST-1"
+                  ]
+                },
+                "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                    "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                  ],
+                  "ids": {
+                    "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                    "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                  }
+                },
+                "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                    "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                  ],
+                  "ids": {
+                    "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                    "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                  }
+                },
+                "BLU/requirements/REQ-ITEM-LST": {
+                  "seq": 3,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-1",
+                    "BLU/requirements/REQ-ITEM-LST-2",
+                    "BLU/requirements/REQ-ITEM-LST-3"
+                  ],
+                  "ids": {
+                    "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                    "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                    "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                  }
+                },
+                "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                    "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                  ]
+                },
+                "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                  ]
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                    "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                  ]
+                },
+                "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                  ]
+                },
+                "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                  ]
+                },
+                "BLU/screenOverview/OVR-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "BLU/screenOverview/OVR-ITEM-LST-1"
+                  ]
+                }
+              },
+              "headlines": {
+                "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+                "BLU/requirements/REQ-ITEM-LST-2": "Import",
+                "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+              }
+            }
+          ],
+          [
+            "detail",
+            {
+              "content": {
+                "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+                "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+                "DET/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+              },
+              "forms": {
+                "DET/criteria/CRIT-ITEM-LST-1/content": {
+                  "kind": "functional",
+                  "relatedRequirements": "REQ-EXPORT",
+                  "text": "Exports finish in 5 s."
+                },
+                "DET/criteria/CRIT-ITEM-LST-2/content": {
+                  "kind": "quality",
+                  "text": "Every purge is logged."
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-PURGE"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                  "linkType": "conflict"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/REQC": {
+                  "conflictsWith": "REQ-PURGE"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/REQD": {
+                  "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+                },
+                "DET/requirements/REQ-ITEM-LST-1/REQT": {
+                  "relatedCriteria": "CRIT-SPEED",
+                  "relatedScreens": "SCRN-LOGIN"
+                },
+                "DET/requirements/REQ-ITEM-LST-1/REQX": {
+                  "rationale": "Presets save the export settings once."
+                },
+                "DET/requirements/REQ-ITEM-LST-1/content": {
+                  "lastVersion": "1.1",
+                  "owner": "ana",
+                  "status": "approved",
+                  "weight": "2"
+                },
+                "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-PURGE"
+                },
+                "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                  "linkType": "constrainedBy"
+                },
+                "DET/requirements/REQ-ITEM-LST-2/REQC": {
+                  "constraints": "Bounded by REQ-PURGE."
+                },
+                "DET/requirements/REQ-ITEM-LST-2/REQD": {
+                  "description": "Imports files."
+                },
+                "DET/requirements/REQ-ITEM-LST-2/content": {
+                  "lastVersion": "1.0",
+                  "status": "done"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                  "ref": "REQ-EXPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                  "linkType": "conflict"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                  "ref": "REQ-IMPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                  "linkType": "prerequisite"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                  "ref": "REQ-IMPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/REQC": {
+                  "conflictsWith": "REQ-EXPORT"
+                },
+                "DET/requirements/REQ-ITEM-LST-3/REQD": {
+                  "description": "Purges old data."
+                },
+                "DET/requirements/REQ-ITEM-LST-3/content": {
+                  "lastVersion": "0.9",
+                  "status": "draft"
+                },
+                "DET/requirements/REQS-SUM": {
+                  "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                  "settled": "2",
+                  "total": "3"
+                },
+                "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                  "requirementRef": "REQ-EXPORT",
+                  "title": "Export presets"
+                }
+              },
+              "lists": {
+                "DET/criteria/CRIT-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "DET/criteria/CRIT-ITEM-LST-1",
+                    "DET/criteria/CRIT-ITEM-LST-2"
+                  ],
+                  "ids": {
+                    "DET/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                    "DET/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                  }
+                },
+                "DET/requirements/REQ-ITEM-LST": {
+                  "seq": 3,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-1",
+                    "DET/requirements/REQ-ITEM-LST-2",
+                    "DET/requirements/REQ-ITEM-LST-3"
+                  ],
+                  "ids": {
+                    "DET/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                    "DET/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                    "DET/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                  }
+                },
+                "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                  ]
+                },
+                "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                  ]
+                },
+                "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                  "seq": 2,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                    "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                  ]
+                },
+                "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                  ]
+                },
+                "DET/requirements/keyRequirements/KEY-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "DET/requirements/keyRequirements/KEY-ITEM-LST-1"
+                  ]
+                }
+              },
+              "headlines": {
+                "DET/requirements/REQ-ITEM-LST-1": "Export presets",
+                "DET/requirements/REQ-ITEM-LST-2": "Import",
+                "DET/requirements/REQ-ITEM-LST-3": "Purge"
+              }
+            }
+          ],
+          [
+            "screens",
+            {
+              "forms": {
+                "SCR/SCRN-ITEM-LST-1/content": {
+                  "purpose": "Sign in.",
+                  "relatedRequirements": "REQ-EXPORT"
+                },
+                "SCR/acceptance/content": {
+                  "owner": "quality team"
+                },
+                "SCR/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                  "text": "Every screen is reachable by key."
+                }
+              },
+              "lists": {
+                "SCR/SCRN-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "SCR/SCRN-ITEM-LST-1"
+                  ],
+                  "ids": {
+                    "SCR/SCRN-ITEM-LST-1": "SCRN-LOGIN"
+                  }
+                },
+                "SCR/acceptance/criteria/CRIT-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "SCR/acceptance/criteria/CRIT-ITEM-LST-1"
+                  ],
+                  "ids": {
+                    "SCR/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-UX"
+                  }
+                }
+              },
+              "headlines": {
+                "SCR/SCRN-ITEM-LST-1": "Login"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "the real model: the cut of Tom UAM's requirements in its shapes is brought level with the RSP, a revision entry naming FRE; the dependency rows only the RSP holds, at neither end of the Blueprint, are left for the agent (uamsau4)",
       "intent": [
         "value",
         "elementAdded",
         "revision",
         "derived",
         "mayBeAdded",
-        "idempotent",
-        "cleanAfter"
+        "agent",
+        "idempotent"
       ],
       "model": "som",
       "author": "agent_spec_author",
@@ -951,6 +5193,56 @@
                 "info": true
               },
               "reason": "mayBeAdded"
+            },
+            {
+              "finding": {
+                "code": "sharedLinkRowMissing",
+                "pair": "FR",
+                "blueprint": {
+                  "document": "tom_uam.sbp.tomspecs.yaml",
+                  "root": "SBP",
+                  "path": "",
+                  "value": "FRE-REQU-INSTALLATION-SETUP",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST-2",
+                  "value": "FRE-REQU-INSTALLATION-SETUP",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row FRE-REQU-TENANT-FEATURES → FRE-REQU-INSTALLATION-SETUP (\"named in its text\") is only in tom_uam.rsp.tomspecs.yaml, at neither end of the Blueprint: add it there or remove it here",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "sharedLinkRowMissing",
+                "pair": "FR",
+                "blueprint": {
+                  "document": "tom_uam.sbp.tomspecs.yaml",
+                  "root": "SBP",
+                  "path": "",
+                  "value": "FRE-REQU-ITEM-TYPES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST-1",
+                  "value": "FRE-REQU-ITEM-TYPES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row FRE-REQU-TENANT-FEATURES → FRE-REQU-ITEM-TYPES (\"named in its text\") is only in tom_uam.rsp.tomspecs.yaml, at neither end of the Blueprint: add it there or remove it here",
+                "info": false
+              },
+              "reason": "agent"
             }
           ],
           "blueprint": {
@@ -963,6 +5255,7 @@
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content": "Its screens are specified in the Experience Design Specification (`tom_uam.xds.tomspecs.md`, `SCRDZ > SCRINV > SCREN-ITEM-LST`): SCREN-ITEM-DASHBOARD, SCREN-ITEM-SUBSCRIPTION-SCHEMES, SCREN-ITEM-TENANT-CREATE, SCREN-ITEM-TENANTS, SCREN-ITEM-TENANT-EXPORT, SCREN-ITEM-INVITATION, SCREN-ITEM-TEST-ONBOARDING. Fields, layout and actions are detailed there, not repeated here.",
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/content": "_Extrapolated — see iterations/sbpa21_notes.md._",
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dataRequirements/content": "The entities are defined in the Information Model (`tom_uam.ifm.tomspecs.md`, `DAENT-ENTI-LST`); each item names one this requirement reads or writes — the entities its traceability lists (`RT > RETRAR`) and those its text cites.",
+              "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dependencies/content": "Its relationships to other requirements are those of the register `RERE-REQU-LST` that name it, and those its own text names; each item below is one of them.",
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content": "Its screens are specified in the Experience Design Specification (`tom_uam.xds.tomspecs.md`, `SCRDZ > SCRINV > SCREN-ITEM-LST`): SCREN-ITEM-SETTINGS, SCREN-ITEM-TENANTS, SCREN-ITEM-TENANT-CREATE. Fields, layout and actions are detailed there, not repeated here."
             },
             "forms": {
@@ -1448,6 +5741,56 @@
                 "info": true
               },
               "reason": "mayBeAdded"
+            },
+            {
+              "finding": {
+                "code": "sharedLinkRowMissing",
+                "pair": "FR",
+                "blueprint": {
+                  "document": "tom_uam.sbp.tomspecs.yaml",
+                  "root": "SBP",
+                  "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST",
+                  "value": "FRE-REQU-INSTALLATION-SETUP",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST-2",
+                  "value": "FRE-REQU-INSTALLATION-SETUP",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row FRE-REQU-TENANT-FEATURES → FRE-REQU-INSTALLATION-SETUP (\"named in its text\") is only in tom_uam.rsp.tomspecs.yaml, at neither end of the Blueprint: add it there or remove it here",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "sharedLinkRowMissing",
+                "pair": "FR",
+                "blueprint": {
+                  "document": "tom_uam.sbp.tomspecs.yaml",
+                  "root": "SBP",
+                  "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST",
+                  "value": "FRE-REQU-ITEM-TYPES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST-1",
+                  "value": "FRE-REQU-ITEM-TYPES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row FRE-REQU-TENANT-FEATURES → FRE-REQU-ITEM-TYPES (\"named in its text\") is only in tom_uam.rsp.tomspecs.yaml, at neither end of the Blueprint: add it there or remove it here",
+                "info": false
+              },
+              "reason": "agent"
             }
           ],
           "blueprint": {
@@ -1460,6 +5803,7 @@
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content": "Its screens are specified in the Experience Design Specification (`tom_uam.xds.tomspecs.md`, `SCRDZ > SCRINV > SCREN-ITEM-LST`): SCREN-ITEM-DASHBOARD, SCREN-ITEM-SUBSCRIPTION-SCHEMES, SCREN-ITEM-TENANT-CREATE, SCREN-ITEM-TENANTS, SCREN-ITEM-TENANT-EXPORT, SCREN-ITEM-INVITATION, SCREN-ITEM-TEST-ONBOARDING. Fields, layout and actions are detailed there, not repeated here.",
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/content": "_Extrapolated — see iterations/sbpa21_notes.md._",
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dataRequirements/content": "The entities are defined in the Information Model (`tom_uam.ifm.tomspecs.md`, `DAENT-ENTI-LST`); each item names one this requirement reads or writes — the entities its traceability lists (`RT > RETRAR`) and those its text cites.",
+              "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dependencies/content": "Its relationships to other requirements are those of the register `RERE-REQU-LST` that name it, and those its own text names; each item below is one of them.",
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content": "Its screens are specified in the Experience Design Specification (`tom_uam.xds.tomspecs.md`, `SCRDZ > SCRINV > SCREN-ITEM-LST`): SCREN-ITEM-SETTINGS, SCREN-ITEM-TENANTS, SCREN-ITEM-TENANT-CREATE. Fields, layout and actions are detailed there, not repeated here."
             },
             "forms": {
@@ -1921,9 +6265,13 @@
             [
               "sharedElementMayBeAdded",
               1
+            ],
+            [
+              "sharedLinkRowMissing",
+              2
             ]
           ],
-          "clean": true
+          "clean": false
         },
         "given": [
           [
@@ -1938,6 +6286,7 @@
                 "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content": "Its screens are specified in the Experience Design Specification (`tom_uam.xds.tomspecs.md`, `SCRDZ > SCRINV > SCREN-ITEM-LST`): SCREN-ITEM-DASHBOARD, SCREN-ITEM-SUBSCRIPTION-SCHEMES, SCREN-ITEM-TENANT-CREATE, SCREN-ITEM-TENANTS, SCREN-ITEM-TENANT-EXPORT, SCREN-ITEM-INVITATION, SCREN-ITEM-TEST-ONBOARDING. Fields, layout and actions are detailed there, not repeated here.",
                 "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/content": "_Extrapolated — see iterations/sbpa21_notes.md._",
                 "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dataRequirements/content": "The entities are defined in the Information Model (`tom_uam.ifm.tomspecs.md`, `DAENT-ENTI-LST`); each item names one this requirement reads or writes — the entities its traceability lists (`RT > RETRAR`) and those its text cites.",
+                "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dependencies/content": "Its relationships to other requirements are those of the register `RERE-REQU-LST` that name it, and those its own text names; each item below is one of them.",
                 "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content": "Its screens are specified in the Experience Design Specification (`tom_uam.xds.tomspecs.md`, `SCRDZ > SCRINV > SCREN-ITEM-LST`): SCREN-ITEM-SETTINGS, SCREN-ITEM-TENANTS, SCREN-ITEM-TENANT-CREATE. Fields, layout and actions are detailed there, not repeated here."
               },
               "forms": {
@@ -3977,6 +8326,56 @@
                 "info": true
               },
               "reason": "mayBeAdded"
+            },
+            {
+              "finding": {
+                "code": "sharedLinkRowMissing",
+                "pair": "FR",
+                "blueprint": {
+                  "document": "tom_uam.sbp.tomspecs.yaml",
+                  "root": "SBP",
+                  "path": "",
+                  "value": "FRE-REQU-INSTALLATION-SETUP",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST-2",
+                  "value": "FRE-REQU-INSTALLATION-SETUP",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row FRE-REQU-TENANT-FEATURES → FRE-REQU-INSTALLATION-SETUP (\"named in its text\") is only in tom_uam.rsp.tomspecs.yaml, at neither end of the Blueprint: add it there or remove it here",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "sharedLinkRowMissing",
+                "pair": "FR",
+                "blueprint": {
+                  "document": "tom_uam.sbp.tomspecs.yaml",
+                  "root": "SBP",
+                  "path": "",
+                  "value": "FRE-REQU-ITEM-TYPES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST-1",
+                  "value": "FRE-REQU-ITEM-TYPES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row FRE-REQU-TENANT-FEATURES → FRE-REQU-ITEM-TYPES (\"named in its text\") is only in tom_uam.rsp.tomspecs.yaml, at neither end of the Blueprint: add it there or remove it here",
+                "info": false
+              },
+              "reason": "agent"
             }
           ],
           "blueprint": {
@@ -3989,6 +8388,7 @@
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content": "Its screens are specified in the Experience Design Specification (`tom_uam.xds.tomspecs.md`, `SCRDZ > SCRINV > SCREN-ITEM-LST`): SCREN-ITEM-DASHBOARD, SCREN-ITEM-SUBSCRIPTION-SCHEMES, SCREN-ITEM-TENANT-CREATE, SCREN-ITEM-TENANTS, SCREN-ITEM-TENANT-EXPORT, SCREN-ITEM-INVITATION, SCREN-ITEM-TEST-ONBOARDING. Fields, layout and actions are detailed there, not repeated here.",
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/content": "_Extrapolated — see iterations/sbpa21_notes.md._",
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dataRequirements/content": "The entities are defined in the Information Model (`tom_uam.ifm.tomspecs.md`, `DAENT-ENTI-LST`); each item names one this requirement reads or writes — the entities its traceability lists (`RT > RETRAR`) and those its text cites.",
+              "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dependencies/content": "Its relationships to other requirements are those of the register `RERE-REQU-LST` that name it, and those its own text names; each item below is one of them.",
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content": "Its screens are specified in the Experience Design Specification (`tom_uam.xds.tomspecs.md`, `SCRDZ > SCRINV > SCREN-ITEM-LST`): SCREN-ITEM-SETTINGS, SCREN-ITEM-TENANTS, SCREN-ITEM-TENANT-CREATE. Fields, layout and actions are detailed there, not repeated here."
             },
             "forms": {
@@ -4518,6 +8918,56 @@
                 "info": true
               },
               "reason": "mayBeAdded"
+            },
+            {
+              "finding": {
+                "code": "sharedLinkRowMissing",
+                "pair": "FR",
+                "blueprint": {
+                  "document": "tom_uam.sbp.tomspecs.yaml",
+                  "root": "SBP",
+                  "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST",
+                  "value": "FRE-REQU-INSTALLATION-SETUP",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST-2",
+                  "value": "FRE-REQU-INSTALLATION-SETUP",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row FRE-REQU-TENANT-FEATURES → FRE-REQU-INSTALLATION-SETUP (\"named in its text\") is only in tom_uam.rsp.tomspecs.yaml, at neither end of the Blueprint: add it there or remove it here",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "sharedLinkRowMissing",
+                "pair": "FR",
+                "blueprint": {
+                  "document": "tom_uam.sbp.tomspecs.yaml",
+                  "root": "SBP",
+                  "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST",
+                  "value": "FRE-REQU-ITEM-TYPES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST-1",
+                  "value": "FRE-REQU-ITEM-TYPES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the row FRE-REQU-TENANT-FEATURES → FRE-REQU-ITEM-TYPES (\"named in its text\") is only in tom_uam.rsp.tomspecs.yaml, at neither end of the Blueprint: add it there or remove it here",
+                "info": false
+              },
+              "reason": "agent"
             }
           ],
           "blueprint": {
@@ -4530,6 +8980,7 @@
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content": "Its screens are specified in the Experience Design Specification (`tom_uam.xds.tomspecs.md`, `SCRDZ > SCRINV > SCREN-ITEM-LST`): SCREN-ITEM-DASHBOARD, SCREN-ITEM-SUBSCRIPTION-SCHEMES, SCREN-ITEM-TENANT-CREATE, SCREN-ITEM-TENANTS, SCREN-ITEM-TENANT-EXPORT, SCREN-ITEM-INVITATION, SCREN-ITEM-TEST-ONBOARDING. Fields, layout and actions are detailed there, not repeated here.",
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/content": "_Extrapolated — see iterations/sbpa21_notes.md._",
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dataRequirements/content": "The entities are defined in the Information Model (`tom_uam.ifm.tomspecs.md`, `DAENT-ENTI-LST`); each item names one this requirement reads or writes — the entities its traceability lists (`RT > RETRAR`) and those its text cites.",
+              "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dependencies/content": "Its relationships to other requirements are those of the register `RERE-REQU-LST` that name it, and those its own text names; each item below is one of them.",
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content": "Its screens are specified in the Experience Design Specification (`tom_uam.xds.tomspecs.md`, `SCRDZ > SCRINV > SCREN-ITEM-LST`): SCREN-ITEM-SETTINGS, SCREN-ITEM-TENANTS, SCREN-ITEM-TENANT-CREATE. Fields, layout and actions are detailed there, not repeated here."
             },
             "forms": {
@@ -5035,9 +9486,13 @@
             [
               "sharedElementMayBeAdded",
               1
+            ],
+            [
+              "sharedLinkRowMissing",
+              2
             ]
           ],
-          "clean": true
+          "clean": false
         },
         "given": [
           [
@@ -5052,6 +9507,7 @@
                 "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content": "Its screens are specified in the Experience Design Specification (`tom_uam.xds.tomspecs.md`, `SCRDZ > SCRINV > SCREN-ITEM-LST`): SCREN-ITEM-DASHBOARD, SCREN-ITEM-SUBSCRIPTION-SCHEMES, SCREN-ITEM-TENANT-CREATE, SCREN-ITEM-TENANTS, SCREN-ITEM-TENANT-EXPORT, SCREN-ITEM-INVITATION, SCREN-ITEM-TEST-ONBOARDING. Fields, layout and actions are detailed there, not repeated here.",
                 "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/content": "_Extrapolated — see iterations/sbpa21_notes.md._",
                 "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dataRequirements/content": "The entities are defined in the Information Model (`tom_uam.ifm.tomspecs.md`, `DAENT-ENTI-LST`); each item names one this requirement reads or writes — the entities its traceability lists (`RT > RETRAR`) and those its text cites.",
+                "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dependencies/content": "Its relationships to other requirements are those of the register `RERE-REQU-LST` that name it, and those its own text names; each item below is one of them.",
                 "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content": "Its screens are specified in the Experience Design Specification (`tom_uam.xds.tomspecs.md`, `SCRDZ > SCRINV > SCREN-ITEM-LST`): SCREN-ITEM-SETTINGS, SCREN-ITEM-TENANTS, SCREN-ITEM-TENANT-CREATE. Fields, layout and actions are detailed there, not repeated here."
               },
               "forms": {

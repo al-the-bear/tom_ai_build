@@ -170,7 +170,73 @@ class Backfiller {
 
   std::vector<SpecBackfillChange> changes;
 
+  /* The link rows: a converse the Phase 3 row says at least as much as goes,
+   * a row held only at the other end comes in with every value the Phase 3
+   * row holds, and a row held at both ends takes the Phase 3 type and text. A
+   * row at neither end, or one saying more here, is the agent's and never
+   * reaches this. */
+  void applyLinkRows(const std::vector<const SpecSetFound*>& found) {
+    for (const SpecSetFound* o : found) {
+      const SpecSyncFinding& f = o->finding;
+      if (f.code != SpecSyncCode::SharedLinkRowConverse &&
+          f.code != SpecSyncCode::SharedLinkRowOnlyInBlueprint) {
+        continue;
+      }
+      if (!doc_.removeListItem(f.blueprint.path)) continue;
+      pairs_.insert(f.pair);
+      SpecBackfillChange ch;
+      ch.pair = f.pair;
+      ch.kind = SpecBackfillChangeKind::ElementRemoved;
+      ch.path = f.blueprint.path;
+      ch.oldValue = f.blueprint.valueOr();
+      changes.push_back(std::move(ch));
+    }
+    for (const SpecSetFound* o : found) {
+      const SpecSyncFinding& f = o->finding;
+      if (f.code != SpecSyncCode::SharedLinkRowDiffers) continue;
+      write(f.pair, f.blueprint.path, f.blueprint.field, f.detail.valueOr());
+    }
+    for (const SpecSetFound* o : found) {
+      const SpecSyncFinding& f = o->finding;
+      if (f.code != SpecSyncCode::SharedLinkRowMissing) continue;
+      const SpecDocument* source =
+          f.detail.document ? set_.get(*f.detail.document) : nullptr;
+      if (source == nullptr) continue;
+      const std::string row = f.detail.path;
+      const std::string item = doc_.addListItem(f.blueprint.path);
+      pairs_.insert(f.pair);
+      SpecBackfillChange ch;
+      ch.pair = f.pair;
+      ch.kind = SpecBackfillChangeKind::ElementAdded;
+      ch.path = item;
+      ch.newValue = f.detail.valueOr();
+      changes.push_back(std::move(ch));
+      auto under = [&](const std::string& p) {
+        return p == row || startsWith(p, row + "/");
+      };
+      for (const std::string& p : source->formPaths()) {
+        if (!under(p)) continue;
+        for (const std::string& field : source->formFieldNames(p)) {
+          const std::string v = source->formField(p, field);
+          if (!v.empty()) doc_.setFormField(item + p.substr(row.size()), field, v);
+        }
+      }
+      for (const std::string& p : source->contentPaths()) {
+        if (!under(p)) continue;
+        const std::string v = source->content(p);
+        if (!v.empty()) doc_.setContent(item + p.substr(row.size()), v);
+      }
+      for (const std::string& p : source->headlinePaths()) {
+        if (!under(p)) continue;
+        const std::string v = source->headline(p);
+        if (!v.empty()) doc_.setHeadline(item + p.substr(row.size()), v);
+      }
+    }
+  }
+
   void apply(const std::vector<const SpecSetFound*>& found) {
+    applyLinkRows(found);
+
     // 1. Elements only in the Blueprint go, first.
     for (const SpecSetFound* o : found) {
       if (o->finding.code != SpecSyncCode::SharedElementOnlyInBlueprint ||
@@ -498,6 +564,7 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
       if (!scope || scope->count(p.sectionId) != 0) c.comparePair(p, index);
       index++;
     }
+    c.compareLinkRows(scope ? &*scope : nullptr, index++);
     // The links across two documents are the agent's; they are listed as left.
     c.crossChecks(scope ? &*scope : nullptr, index);
     c.sortOutByCode();
@@ -530,7 +597,11 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
     if (!w.changes.empty()) {
       w.revisionEntry(options.author.empty() ? "backfill" : options.author,
                       options.date.empty() ? today() : options.date);
-      const SpecDeriveResult derived = deriveFields(set.model(), target);
+      // The rows were just levelled from the document that holds them: a
+      // derived reference list follows them, no row is proposed for it.
+      SpecDeriveOptions plain;
+      plain.proposeUnbackedRows = false;
+      const SpecDeriveResult derived = deriveFields(set.model(), target, plain);
       // deriveFields ends with the lists numbered positionally: the changes
       // made before it name the paths the document holds now.
       w.renameChanges(derived.renamed);

@@ -55,6 +55,25 @@ enum class SpecSyncCode {
   /* Under `subset`, an element (or id) only in the Phase 3 document: it may be
    * added to the Blueprint, and is not carried in. */
   SharedElementMayBeAdded,
+  /* A link row (an element of a list carrying `@ExtractsLinks`, such as a
+   * requirement's dependency rows) both documents hold at the same end
+   * differs in its type or its text. `backfill` takes the Phase 3 values,
+   * unless the Blueprint's text says more than the Phase 3 document's
+   * (resolution `agent`). */
+  SharedLinkRowDiffers,
+  /* A link row only the Phase 3 document holds at its end. When the
+   * Blueprint holds it at the other end (its converse, on the element it
+   * names), `backfill` adds it here; at neither end it is the agent's. */
+  SharedLinkRowMissing,
+  /* A link row only the Blueprint holds: at neither end of the Phase 3
+   * document (the agent's, never removed by `backfill`), or as a second row
+   * at an end the Phase 3 document holds once (`backfill` removes it when the
+   * Phase 3 row says at least as much; otherwise it is the agent's). */
+  SharedLinkRowOnlyInBlueprint,
+  /* A link row the Blueprint holds at the other end of the Phase 3
+   * document's row (its converse). `backfill` removes it when the Phase 3
+   * row's text says at least as much; otherwise it is the agent's. */
+  SharedLinkRowConverse,
   /* A `@SummaryOf(document:)` whose summary and detail sit in two documents
    * does not hold. */
   CrossSummaryMismatch,
@@ -67,7 +86,7 @@ enum class SpecSyncCode {
   Unmarkable
 };
 
-inline constexpr std::size_t kSpecSyncCodeCount = 10;
+inline constexpr std::size_t kSpecSyncCodeCount = 14;
 
 /* Every code, in declaration order. */
 const std::vector<SpecSyncCode>& specSyncCodes();

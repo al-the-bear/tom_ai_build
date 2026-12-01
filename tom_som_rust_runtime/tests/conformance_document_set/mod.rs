@@ -362,6 +362,7 @@ fn derive_case(model: &SpecModel, cc: &Json) -> Json {
         author: cc.str_or("author"),
         at: cc.str_or("at"),
         dry_run: cc.bool_or("dryRun"),
+        propose_unbacked_rows: true,
     };
     let first = derive_fields(model, &mut doc, &options);
     let second = derive_fields(model, &mut doc, &options);

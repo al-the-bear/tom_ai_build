@@ -1854,6 +1854,22 @@ reaches it through navigation. A conflict and a bidirectional dependency stand
 at both ends. The derived fields are not `required`: a requirement without rows
 is valid with them empty.
 
+The dependency rows are shared between the Blueprint and the Requirements
+Specification, which holds them (`REQDEP` is no `detailOnly` place). Link rows —
+the elements of a list carrying `@ExtractsLinks` — are compared across the
+pairs, not by their ids: a row is the element it belongs to and the element it
+names, held at the same end or as its converse (on the element it names, naming
+this one). The set validation reports a type or text that differs at the same
+end, a row the Blueprint holds only as the converse of a Phase 3 row, a second
+row at an end the Phase 3 document holds once, and a row only one document
+holds at neither end. `backfill` levels the Blueprint's rows with the Phase 3
+document's — its types and texts, the rows held only at the other end added,
+the converse copies removed — and loses nothing: a row at neither end, in
+either direction, and a Blueprint row whose text says more than the Phase 3
+row's (longer, and not contained in it, a leading `<type> — ` label aside) are
+left for the agent. After it, a derived reference list follows the levelled
+rows.
+
 The static validator holds the annotations to these rules before anything is
 generated: invariants `SYNC-PLACE`, `SYNC-ANCHOR`, `SHARED-COVER`,
 `SHARED-ONE-HOLDER`, `SHARED-ANCHOR`, `SUMMARY-LINK`, `DERIVE-SOURCE`,

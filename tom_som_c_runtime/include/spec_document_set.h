@@ -47,6 +47,25 @@ typedef enum {
   /* Under `subset`, an element (or id) only in the Phase 3 document: it may be
    * added to the Blueprint, and is not carried in. */
   SPEC_SYNC_CODE_SHARED_ELEMENT_MAY_BE_ADDED,
+  /* A link row (an element of a list carrying `@ExtractsLinks`, such as a
+   * requirement's dependency rows) both documents hold at the same end
+   * differs in its type or its text. `backfill` takes the Phase 3 values,
+   * unless the Blueprint's text says more than the Phase 3 document's
+   * (resolution `agent`). */
+  SPEC_SYNC_CODE_SHARED_LINK_ROW_DIFFERS,
+  /* A link row only the Phase 3 document holds at its end. When the
+   * Blueprint holds it at the other end (its converse, on the element it
+   * names), `backfill` adds it here; at neither end it is the agent's. */
+  SPEC_SYNC_CODE_SHARED_LINK_ROW_MISSING,
+  /* A link row only the Blueprint holds: at neither end of the Phase 3
+   * document (the agent's, never removed by `backfill`), or as a second row
+   * at an end the Phase 3 document holds once (`backfill` removes it when the
+   * Phase 3 row says at least as much; otherwise it is the agent's). */
+  SPEC_SYNC_CODE_SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
+  /* A link row the Blueprint holds at the other end of the Phase 3
+   * document's row (its converse). `backfill` removes it when the Phase 3
+   * row's text says at least as much; otherwise it is the agent's. */
+  SPEC_SYNC_CODE_SHARED_LINK_ROW_CONVERSE,
   /* A `@SummaryOf(document:)` whose summary and detail sit in two documents
    * does not hold. */
   SPEC_SYNC_CODE_CROSS_SUMMARY_MISMATCH,
@@ -59,7 +78,7 @@ typedef enum {
   SPEC_SYNC_CODE_UNMARKABLE
 } SpecSyncCode;
 
-#define SPEC_SYNC_CODE_COUNT 10
+#define SPEC_SYNC_CODE_COUNT 14
 
 /* The code's name as the corpus writes it (`sharedValueDiffers`, ...). */
 const char *spec_sync_code_name(SpecSyncCode code);

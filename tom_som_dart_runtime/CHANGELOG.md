@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Document set (uamsau4): link rows (lists carrying `@ExtractsLinks`) are
+  compared across the pairs by the element they belong to and the one they
+  name, at the same end or as the converse: `sharedLinkRowDiffers`,
+  `sharedLinkRowMissing`, `sharedLinkRowOnlyInBlueprint`,
+  `sharedLinkRowConverse`. `backfill` levels the Blueprint's rows (types,
+  texts, rows held only at the other end, converse copies) and leaves a row at
+  neither end, or one saying more than the Phase 3 row, for the agent; its
+  closing `deriveFields` runs with `proposeUnbackedRows: false`. A list
+  excluded from the comparison (derived, or link rows) now excludes its items
+  too. `deriveFields` gains `proposeUnbackedRows`.
+
 - Link checks (uamsau3): a stored reference list derived by `rows` naming
   ids no source row gives is `derivedValueUnbacked`, not a plain mismatch;
   `deriveFields` leaves the value and proposes one source row per id (typed

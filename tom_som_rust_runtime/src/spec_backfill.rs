@@ -335,6 +335,8 @@ pub fn backfill(
             }
             index += 1;
         }
+        c.compare_link_rows(scope.as_ref(), index);
+        index += 1;
         // The links across two documents are the agent's; they are listed as
         // left.
         c.cross_checks(scope.as_ref(), index);
@@ -393,7 +395,17 @@ pub fn backfill(
                 options.date.clone()
             };
             w.revision_entry(&author, &date);
-            let derived = derive_fields(set.model, w.doc, &SpecDeriveOptions::default());
+            // The rows were just levelled from the document that holds them:
+            // a derived reference list follows them, no row is proposed for
+            // it.
+            let derived = derive_fields(
+                set.model,
+                w.doc,
+                &SpecDeriveOptions {
+                    propose_unbacked_rows: false,
+                    ..SpecDeriveOptions::default()
+                },
+            );
             // derive_fields ends with the lists numbered positionally: the
             // changes made before it name the paths the document holds now.
             w.rename_changes(&derived.renamed);
@@ -479,7 +491,103 @@ impl Backfiller<'_, '_> {
         spec_item_id(&self.set.refl(), self.doc, item)
     }
 
+    /// The link rows: a converse the Phase 3 row says at least as much as
+    /// goes, a row held only at the other end comes in with every value the
+    /// Phase 3 row holds, and a row held at both ends takes the Phase 3 type
+    /// and text. A row at neither end, or one saying more here, is the
+    /// agent's and never reaches this.
+    fn apply_link_rows(&mut self, found: &[&SpecSetFound]) {
+        for o in found {
+            let f = &o.finding;
+            if f.code != SpecSyncCode::SharedLinkRowConverse
+                && f.code != SpecSyncCode::SharedLinkRowOnlyInBlueprint
+            {
+                continue;
+            }
+            if !self.doc.remove_list_item(&f.blueprint.path) {
+                continue;
+            }
+            self.pairs.insert(f.pair.clone());
+            let mut ch = SpecBackfillChange::new(
+                &f.pair,
+                SpecBackfillChangeKind::ElementRemoved,
+                &f.blueprint.path,
+            );
+            ch.old_value = f.blueprint.value_or().to_string();
+            self.changes.push(ch);
+        }
+        for o in found {
+            let f = &o.finding;
+            if f.code != SpecSyncCode::SharedLinkRowDiffers {
+                continue;
+            }
+            self.write(
+                &f.pair,
+                &f.blueprint.path,
+                &f.blueprint.field,
+                f.detail.value_or(),
+            );
+        }
+        for o in found {
+            let f = &o.finding;
+            if f.code != SpecSyncCode::SharedLinkRowMissing {
+                continue;
+            }
+            let set = self.set;
+            let source = match f.detail.document.as_deref().and_then(|n| set.get(n)) {
+                Some(s) => s,
+                None => continue,
+            };
+            let row = f.detail.path.clone();
+            let item = self.doc.add_list_item(&f.blueprint.path);
+            self.pairs.insert(f.pair.clone());
+            let mut ch =
+                SpecBackfillChange::new(&f.pair, SpecBackfillChangeKind::ElementAdded, &item);
+            ch.new_value = f.detail.value_or().to_string();
+            self.changes.push(ch);
+            let row_prefix = format!("{}/", row);
+            let under = |p: &str| p == row || p.starts_with(&row_prefix);
+            for p in source.form_paths() {
+                if !under(&p) {
+                    continue;
+                }
+                for field in source.form_field_names(&p) {
+                    let v = source.form_field_or(&p, &field);
+                    if !v.is_empty() {
+                        self.doc.set_form_field(
+                            &format!("{}{}", item, &p[row.len()..]),
+                            &field,
+                            &v,
+                        );
+                    }
+                }
+            }
+            for p in source.content_paths() {
+                if !under(&p) {
+                    continue;
+                }
+                let v = source.content_or(&p);
+                if !v.is_empty() {
+                    self.doc
+                        .set_content(&format!("{}{}", item, &p[row.len()..]), &v);
+                }
+            }
+            for p in source.headline_paths() {
+                if !under(&p) {
+                    continue;
+                }
+                let v = source.headline_or(&p);
+                if !v.is_empty() {
+                    self.doc
+                        .set_headline(&format!("{}{}", item, &p[row.len()..]), &v);
+                }
+            }
+        }
+    }
+
     fn apply(&mut self, found: &[&SpecSetFound]) {
+        self.apply_link_rows(found);
+
         // 1. Elements only in the Blueprint go, first.
         for o in found {
             if o.finding.code != SpecSyncCode::SharedElementOnlyInBlueprint

@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Link rows compared across the document set** (uamsau4), as in the Dart
+  runtime: four new `SpecSyncCode` values after `sharedElementMayBeAdded` —
+  `sharedLinkRowDiffers`, `sharedLinkRowMissing`,
+  `sharedLinkRowOnlyInBlueprint`, `sharedLinkRowConverse`.
+  `SpecSetCheck.compareLinkRows` compares the rows of every list carrying
+  `@ExtractsLinks` by the element they belong to and the element they name,
+  converses included (a Blueprint text is held to the Phase 3 row's proposed
+  text; a leading label up to ` — ` is not detail); `syncReport` and
+  `backfill` run it after the pairs, before the cross checks. `collect`
+  leaves link-row lists out of a pair (prefill passes `withLinkRows`), and
+  leaves out the items of an excluded list too (derived lists included).
+  `backfill` levels the rows first (removals, then type and text, then the
+  rows held only at the other end, copied whole) and its closing
+  `deriveFields` runs with the new `SpecDeriveOptions.proposeUnbackedRows`
+  off, so a derived reference list follows the rows.
+
 - **Unbacked derived ids and per-item derived-list findings** (uamsau3), as
   in the Dart runtime: a reference list derived by `@DerivedFrom.rows` whose
   stored value names registry ids no source row gives is reported as

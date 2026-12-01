@@ -14,6 +14,13 @@ public final class SpecDeriveOptions {
   public String at;
   /** Works on a copy of the document. */
   public boolean dryRun;
+  /**
+   * A stored reference list naming ids no source row gives keeps its value and
+   * gets the missing rows proposed (default {@code true}); {@code false}: the
+   * value follows the rows, as after {@code backfill} has levelled the rows
+   * from the document that holds them.
+   */
+  public boolean proposeUnbackedRows = true;
 
   /** Options writing plain values ({@link #marked} {@code false}). */
   public static SpecDeriveOptions plain() {

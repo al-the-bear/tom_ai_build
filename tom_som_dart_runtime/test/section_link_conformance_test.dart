@@ -2348,16 +2348,57 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
     'model': 'links.meta.json',
     'cases': [
       kase(
+        'link rows: a row the Blueprint holds only at the other end comes in '
+        'with its values, the converse goes, a type follows the Phase 3 '
+        'document; nothing is left',
+        ['elementAdded', 'elementRemoved', 'value', 'idempotent', 'cleanAfter'],
+        (d) {
+          d['blueprint']!.removeListItem('$_ra/LNK-ITEM-LST-1');
+          _linkRow(
+            d['blueprint']!,
+            '$_rb/LNK-ITEM-LST',
+            'namedInText',
+            'REQ-EXPORT',
+          );
+          d['detail']!.setFormField(
+            '$_det-3/LNK-ITEM-LST-2/content',
+            'description',
+            'Purge needs the import first.',
+          );
+        },
+      ),
+      kase(
+        'link rows: a converse saying more than its near end stays, left for '
+        'the agent',
+        ['agent', 'idempotent'],
+        (d) => _linkRow(
+          d['blueprint']!,
+          '$_rb/LNK-ITEM-LST',
+          'prerequisite',
+          'REQ-EXPORT',
+          'Exports read the presets the import wrote, so the import comes '
+              'first.',
+        ),
+      ),
+      kase(
+        'link rows: a row only the Blueprint holds, at neither end of the '
+        'Phase 3 document, stays, left for the agent',
+        ['agent', 'idempotent'],
+        (d) => d['detail']!.removeListItem('$_det-1/LNK-ITEM-LST-1'),
+      ),
+      kase(
         'the real model: the cut of Tom UAM\'s requirements in its shapes '
-        'is brought level with the RSP, a revision entry naming FRE',
+        'is brought level with the RSP, a revision entry naming FRE; the '
+        'dependency rows only the RSP holds, at neither end of the '
+        'Blueprint, are left for the agent (uamsau4)',
         [
           'value',
           'elementAdded',
           'revision',
           'derived',
           'mayBeAdded',
+          'agent',
           'idempotent',
-          'cleanAfter',
         ],
         _uamShapes,
         som: true,
@@ -2924,6 +2965,24 @@ Map<String, dynamic> _unpairableMeta() => {
   },
 };
 
+/// A link row added to [list] in [doc]: its type, the id it names, and an
+/// optional description.
+String _linkRow(
+  SpecDocument doc,
+  String list,
+  String type,
+  String ref, [
+  String description = '',
+]) {
+  final r = doc.addListItem(list);
+  doc.setFormField('$r/content', 'linkType', type);
+  if (description.isNotEmpty) {
+    doc.setFormField('$r/content', 'description', description);
+  }
+  doc.setFormField('$r/LNK-REF', 'ref', ref);
+  return r;
+}
+
 const _det = 'DET/requirements/REQ-ITEM-LST';
 
 /// The table `document_set_cases.json`, its expectations computed live.
@@ -3056,6 +3115,68 @@ Map<String, Object?> buildDocumentSetCases(Map<String, dynamic> meta) {
         '@SameAs copy are not compared',
         ['clean'],
         null,
+      ),
+      // Link rows (uamsau4): matched by the element they belong to and the
+      // one they name, at the same end or as the converse at the other.
+      report(
+        'a link row held at the same end with another type: the Phase 3 '
+        'type is carried',
+        ['sharedLinkRowDiffers', 'backfill'],
+        (d) => d['detail']!.setFormField(
+          '$_det-3/LNK-ITEM-LST-2/content',
+          'linkType',
+          'constrainedBy',
+        ),
+      ),
+      report(
+        'a link row the Blueprint holds as the converse of a Phase 3 row, '
+        'saying no more than it: the Blueprint keeps it once',
+        ['sharedLinkRowConverse', 'backfill'],
+        (d) => _linkRow(
+          d['blueprint']!,
+          '$_rb/LNK-ITEM-LST',
+          'namedInText',
+          'REQ-EXPORT',
+        ),
+      ),
+      report(
+        'a converse whose text is longer than its near end\'s: reported for '
+        'the agent, never dropped',
+        ['sharedLinkRowConverse', 'agent'],
+        (d) => _linkRow(
+          d['blueprint']!,
+          '$_rb/LNK-ITEM-LST',
+          'namedInText',
+          'REQ-EXPORT',
+          'Exports read the presets the import wrote, so the import comes '
+              'first.',
+        ),
+      ),
+      report(
+        'a link row only the Blueprint holds, at neither end of the Phase 3 '
+        'document: the agent\'s',
+        ['sharedLinkRowOnlyInBlueprint', 'agent'],
+        (d) => d['detail']!.removeListItem('$_det-1/LNK-ITEM-LST-1'),
+      ),
+      report(
+        'a link row only the Phase 3 document holds, at neither end of the '
+        'Blueprint: the agent\'s',
+        ['sharedLinkRowMissing', 'agent'],
+        (d) => d['blueprint']!.removeListItem('$_ra/LNK-ITEM-LST-1'),
+      ),
+      report(
+        'a link row the Blueprint holds only at the other end: missing here '
+        '(backfill adds it), the converse there (backfill removes it)',
+        ['sharedLinkRowMissing', 'sharedLinkRowConverse', 'backfill'],
+        (d) {
+          d['blueprint']!.removeListItem('$_ra/LNK-ITEM-LST-1');
+          _linkRow(
+            d['blueprint']!,
+            '$_rb/LNK-ITEM-LST',
+            'namedInText',
+            'REQ-EXPORT',
+          );
+        },
       ),
       report('an enum value differs', [
         'sharedValueDiffers',

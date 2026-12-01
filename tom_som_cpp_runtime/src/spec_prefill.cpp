@@ -198,7 +198,7 @@ SpecPrefillResult prefill(SpecDocumentSet& set, const std::string& rootType,
         for (const std::string& p : nested) {
           if (startsWith(p, prefix)) beneath.push_back(p);
         }
-        const SpecSetSide side = c.collect(*bpName, bp, bpRoot, ba, pair, beneath);
+        const SpecSetSide side = c.collect(*bpName, bp, bpRoot, ba, pair, beneath, true);
         if (copyInto(c, bp, side, doc, da)) {
           wrote = true;
         } else {

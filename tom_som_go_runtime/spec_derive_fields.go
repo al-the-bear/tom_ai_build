@@ -96,6 +96,12 @@ type SpecDeriveOptions struct {
 	At string
 	// DryRun works on a copy of the document.
 	DryRun bool
+	// NoUnbackedRowProposals turns off what the reference runtimes'
+	// `proposeUnbackedRows` (default true) does: a stored reference list
+	// naming ids no source row gives keeps its value and gets the missing
+	// rows proposed. With it set the value follows the rows, as after
+	// Backfill has levelled the rows from the document that holds them.
+	NoUnbackedRowProposals bool
 }
 
 // DeriveFields recomputes the derived places of doc (`tom_specs_model_rules.md`
@@ -126,14 +132,15 @@ func DeriveFields(model *SpecModel, doc *SpecDocument, options SpecDeriveOptions
 		target.LoadJSON(doc.ToJSON())
 	}
 	d := &specDeriver{
-		model:          model,
-		doc:            target,
-		marked:         options.Marked,
-		author:         options.Author,
-		at:             options.At,
-		changes:        []SpecDeriveChange{},
-		unresolved:     []SpecValidationError{},
-		unresolvedKeys: map[string]bool{},
+		model:           model,
+		doc:             target,
+		marked:          options.Marked,
+		author:          options.Author,
+		at:              options.At,
+		changes:         []SpecDeriveChange{},
+		unresolved:      []SpecValidationError{},
+		unresolvedKeys:  map[string]bool{},
+		proposeUnbacked: !options.NoUnbackedRowProposals,
 	}
 	var clock func() string
 	if options.At != "" {
@@ -169,10 +176,14 @@ type specDeriver struct {
 	changes        []SpecDeriveChange
 	unresolved     []SpecValidationError
 	unresolvedKeys map[string]bool
+	// proposeUnbacked: see SpecDeriveOptions.NoUnbackedRowProposals.
+	proposeUnbacked bool
 }
 
 func (d *specDeriver) check() *SpecLinkValidator {
-	return NewSpecLinkValidator(d.model, d.doc, d.marked).Run()
+	v := NewSpecLinkValidator(d.model, d.doc, d.marked)
+	v.ProposeUnbackedRows = d.proposeUnbacked
+	return v.Run()
 }
 
 func (d *specDeriver) run() {

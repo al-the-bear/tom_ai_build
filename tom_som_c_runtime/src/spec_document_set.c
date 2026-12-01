@@ -132,6 +132,8 @@ static const char *const k_sync_code_names[SPEC_SYNC_CODE_COUNT] = {
     "sharedValueDiffers",   "sharedValueMissing",
     "sharedValueOnlyInBlueprint", "sharedElementMissing",
     "sharedElementOnlyInBlueprint", "sharedElementMayBeAdded",
+    "sharedLinkRowDiffers", "sharedLinkRowMissing",
+    "sharedLinkRowOnlyInBlueprint", "sharedLinkRowConverse",
     "crossSummaryMismatch", "crossInverseMissing",
     "pendingReview",        "unmarkable"};
 

@@ -225,6 +225,8 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 		}
 		index++
 	}
+	c.CompareLinkRows(scope, index)
+	index++
 	// The links across two documents are the agent's; they are listed as
 	// left.
 	c.CrossChecks(scope, index)
@@ -276,7 +278,9 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 			date = time.Now().Format("2006-01-02")
 		}
 		w.revisionEntry(author, date)
-		derived := DeriveFields(set.Model, target, SpecDeriveOptions{})
+		// The rows were just levelled from the document that holds them: a
+		// derived reference list follows them, no row is proposed for it.
+		derived := DeriveFields(set.Model, target, SpecDeriveOptions{NoUnbackedRowProposals: true})
 		// DeriveFields ends with the lists numbered positionally: the changes
 		// made before it name the paths the document holds now.
 		w.renameChanges(derived.Renamed)
@@ -327,7 +331,80 @@ func backfillRel(key string) string {
 	return body
 }
 
+// applyLinkRows applies the link rows: a converse the Phase 3 row says at
+// least as much as goes, a row held only at the other end comes in with every
+// value the Phase 3 row holds, and a row held at both ends takes the Phase 3
+// type and text. A row at neither end, or one saying more here, is the
+// agent's and never reaches this.
+func (w *specBackfill) applyLinkRows(found []SpecSetFound) {
+	doc := w.doc
+	for _, o := range found {
+		f := o.Finding
+		if f.Code != SpecSyncCodeSharedLinkRowConverse && f.Code != SpecSyncCodeSharedLinkRowOnlyInBlueprint {
+			continue
+		}
+		if !doc.RemoveListItem(f.Blueprint.Path) {
+			continue
+		}
+		w.pairs[f.Pair] = true
+		w.changes = append(w.changes, SpecBackfillChange{
+			Pair: f.Pair, Kind: SpecBackfillChangeElementRemoved, Path: f.Blueprint.Path,
+			OldValue: f.Blueprint.valueOr(),
+		})
+	}
+	for _, o := range found {
+		f := o.Finding
+		if f.Code != SpecSyncCodeSharedLinkRowDiffers {
+			continue
+		}
+		w.write(f.Pair, f.Blueprint.Path, f.Blueprint.Field, f.Detail.valueOr())
+	}
+	for _, o := range found {
+		f := o.Finding
+		if f.Code != SpecSyncCodeSharedLinkRowMissing {
+			continue
+		}
+		source := w.set.Get(f.Detail.Document)
+		row := f.Detail.Path
+		item := doc.AddListItem(f.Blueprint.Path)
+		w.pairs[f.Pair] = true
+		w.changes = append(w.changes, SpecBackfillChange{
+			Pair: f.Pair, Kind: SpecBackfillChangeElementAdded, Path: item,
+			NewValue: f.Detail.valueOr(),
+		})
+		under := func(p string) bool { return p == row || strings.HasPrefix(p, row+"/") }
+		for _, p := range sortedCopy(source.FormPaths()) {
+			if !under(p) {
+				continue
+			}
+			for _, field := range sortedCopy(source.FormFieldNames(p)) {
+				if v, _ := source.FormField(p, field); v != "" {
+					doc.SetFormField(item+p[len(row):], field, v)
+				}
+			}
+		}
+		for _, p := range sortedCopy(source.ContentPaths()) {
+			if !under(p) {
+				continue
+			}
+			if v, _ := source.Content(p); v != "" {
+				doc.SetContent(item+p[len(row):], v)
+			}
+		}
+		for _, p := range sortedCopy(source.HeadlinePaths()) {
+			if !under(p) {
+				continue
+			}
+			if v, _ := source.Headline(p); v != "" {
+				doc.SetHeadline(item+p[len(row):], v)
+			}
+		}
+	}
+}
+
 func (w *specBackfill) apply(found []SpecSetFound) {
+	w.applyLinkRows(found)
+
 	doc := w.doc
 	// 1. Elements only in the Blueprint go, first.
 	for _, o := range found {

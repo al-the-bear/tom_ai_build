@@ -161,7 +161,7 @@ class SpecLinkValidator {
    * in a document under review, instead of the reviewed state — no value is
    * then listed as pending. */
   SpecLinkValidator(const SpecModel& model, const SpecDocument& doc,
-                    bool readProposed = false);
+                    bool readProposed = false, bool proposeUnbackedRows = true);
 
   /* What derive-fields would write for each finding, collected beside it. */
   std::vector<SpecLinkFix> fixes;
@@ -172,6 +172,11 @@ class SpecLinkValidator {
   std::unordered_map<std::string, std::string> itemIds;
   /* See the constructor. */
   bool readProposed = false;
+  /* Whether a stored reference list naming ids no row gives keeps its value
+   * and gets the missing rows proposed (`derivedValueUnbacked`). Off where
+   * the rows were just levelled from the document that holds them (the
+   * Blueprint after backfill): the value then follows the rows. */
+  bool proposeUnbackedRows = true;
 
   const SpecModel& model() const { return *model_; }
   const SpecDocument& doc() const { return *doc_; }

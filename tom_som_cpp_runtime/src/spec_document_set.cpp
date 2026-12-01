@@ -107,6 +107,10 @@ const std::vector<SpecSyncCode>& specSyncCodes() {
       SpecSyncCode::SharedElementMissing,
       SpecSyncCode::SharedElementOnlyInBlueprint,
       SpecSyncCode::SharedElementMayBeAdded,
+      SpecSyncCode::SharedLinkRowDiffers,
+      SpecSyncCode::SharedLinkRowMissing,
+      SpecSyncCode::SharedLinkRowOnlyInBlueprint,
+      SpecSyncCode::SharedLinkRowConverse,
       SpecSyncCode::CrossSummaryMismatch,
       SpecSyncCode::CrossInverseMissing,
       SpecSyncCode::PendingReview,
@@ -129,6 +133,14 @@ const char* specSyncCodeName(SpecSyncCode code) {
       return "sharedElementOnlyInBlueprint";
     case SpecSyncCode::SharedElementMayBeAdded:
       return "sharedElementMayBeAdded";
+    case SpecSyncCode::SharedLinkRowDiffers:
+      return "sharedLinkRowDiffers";
+    case SpecSyncCode::SharedLinkRowMissing:
+      return "sharedLinkRowMissing";
+    case SpecSyncCode::SharedLinkRowOnlyInBlueprint:
+      return "sharedLinkRowOnlyInBlueprint";
+    case SpecSyncCode::SharedLinkRowConverse:
+      return "sharedLinkRowConverse";
     case SpecSyncCode::CrossSummaryMismatch:
       return "crossSummaryMismatch";
     case SpecSyncCode::CrossInverseMissing:
@@ -750,6 +762,7 @@ SpecSyncReport syncReport(const SpecDocumentSet& set,
     if (!scope || scope->count(p.sectionId) != 0) c.comparePair(p, index);
     index++;
   }
+  c.compareLinkRows(scope ? &*scope : nullptr, index++);
   c.crossChecks(scope ? &*scope : nullptr, index);
   if (!scope) {
     c.pendingScan(index + 1);

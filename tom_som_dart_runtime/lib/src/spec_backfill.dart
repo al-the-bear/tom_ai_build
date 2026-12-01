@@ -190,6 +190,7 @@ SpecBackfillResult backfill(
     if (pairs == null || pairs.contains(p.sectionId)) c.comparePair(p, index);
     index++;
   }
+  c.compareLinkRows(pairs, index++);
   // The links across two documents are the agent's; they are listed as left.
   c.crossChecks(pairs, index);
   c.out.sort((a, b) {
@@ -227,7 +228,14 @@ SpecBackfillResult backfill(
   w.apply(apply);
   if (w.changes.isNotEmpty) {
     w.revisionEntry(author ?? 'backfill', date ?? _today());
-    final derived = deriveFields(set.model, target, marked: false);
+    // The rows were just levelled from the document that holds them: a
+    // derived reference list follows them, no row is proposed for it.
+    final derived = deriveFields(
+      set.model,
+      target,
+      marked: false,
+      proposeUnbackedRows: false,
+    );
     // deriveFields ends with the lists numbered positionally: the changes
     // made before it name the paths the document holds now.
     w.renameChanges(derived.renamed);
@@ -299,6 +307,74 @@ class _Backfill {
     );
   }
 
+  /// The link rows: a converse the Phase 3 row says at least as much as
+  /// goes, a row held only at the other end comes in with every value the
+  /// Phase 3 row holds, and a row held at both ends takes the Phase 3 type
+  /// and text. A row at neither end, or one saying more here, is the agent's
+  /// and never reaches this.
+  void _applyLinkRows(List<_Ordered> found) {
+    for (final o in found) {
+      final f = o.finding;
+      if (f.code != SpecSyncCode.sharedLinkRowConverse &&
+          f.code != SpecSyncCode.sharedLinkRowOnlyInBlueprint) {
+        continue;
+      }
+      if (!doc.removeListItem(f.blueprint.path)) continue;
+      _pairs.add(f.pair);
+      changes.add(
+        SpecBackfillChange(
+          pair: f.pair,
+          kind: 'elementRemoved',
+          path: f.blueprint.path,
+          oldValue: f.blueprint.value ?? '',
+        ),
+      );
+    }
+    for (final o in found) {
+      final f = o.finding;
+      if (f.code != SpecSyncCode.sharedLinkRowDiffers) continue;
+      _write(f.pair, f.blueprint.path, f.blueprint.field, f.detail.value ?? '');
+    }
+    for (final o in found) {
+      final f = o.finding;
+      if (f.code != SpecSyncCode.sharedLinkRowMissing) continue;
+      final source = set[f.detail.document!]!;
+      final row = f.detail.path;
+      final item = doc.addListItem(f.blueprint.path);
+      _pairs.add(f.pair);
+      changes.add(
+        SpecBackfillChange(
+          pair: f.pair,
+          kind: 'elementAdded',
+          path: item,
+          newValue: f.detail.value ?? '',
+        ),
+      );
+      bool under(String p) => p == row || p.startsWith('$row/');
+      for (final p in source.formPaths) {
+        if (!under(p)) continue;
+        for (final field in source.formFieldNames(p)) {
+          final v = source.formField(p, field) ?? '';
+          if (v.isNotEmpty) {
+            doc.setFormField('$item${p.substring(row.length)}', field, v);
+          }
+        }
+      }
+      for (final p in source.contentPaths) {
+        if (!under(p)) continue;
+        final v = source.content(p) ?? '';
+        if (v.isNotEmpty) doc.setContent('$item${p.substring(row.length)}', v);
+      }
+      for (final p in source.headlinePaths) {
+        if (!under(p)) continue;
+        final v = source.headline(p) ?? '';
+        if (v.isNotEmpty) {
+          doc.setHeadline('$item${p.substring(row.length)}', v);
+        }
+      }
+    }
+  }
+
   String _idOf(String item) => _idIn(doc, item);
 
   String _idIn(SpecDocument doc, String item) => specItemId(refl, doc, item);
@@ -310,6 +386,8 @@ class _Backfill {
   }
 
   void apply(List<_Ordered> found) {
+    _applyLinkRows(found);
+
     // 1. Elements only in the Blueprint go, first.
     for (final o in found) {
       if (o.finding.code != SpecSyncCode.sharedElementOnlyInBlueprint ||

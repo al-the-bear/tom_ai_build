@@ -65,7 +65,7 @@ class Deriver {
     // added for the same id do not cancel out.
     std::vector<SpecValidationError> last;
     {
-      SpecLinkValidator v(model_, doc, marked);
+      SpecLinkValidator v(model_, doc, marked, options_.proposeUnbackedRows);
       v.run();
       const std::vector<SpecLinkFix> fixes = v.fixes;
       for (const SpecLinkFix& f : fixes) {
@@ -84,7 +84,7 @@ class Deriver {
     // proposed for deletion reads as empty and must stay for the review.
     for (int round = 0; round < 4; round++) {
       const std::size_t before = changes.size();
-      SpecLinkValidator v(model_, doc, marked);
+      SpecLinkValidator v(model_, doc, marked, options_.proposeUnbackedRows);
       v.run();
       const std::vector<SpecLinkFix> fixes = v.fixes;
       for (const SpecLinkFix& f : fixes) {
@@ -98,7 +98,7 @@ class Deriver {
     for (int round = 0; round < 4; round++) {
       const std::size_t before = changes.size();
       {
-        SpecLinkValidator v(model_, doc, marked);
+        SpecLinkValidator v(model_, doc, marked, options_.proposeUnbackedRows);
         v.run();
         const std::vector<SpecLinkFix> fixes = v.fixes;
         for (const SpecLinkFix& f : fixes) {
@@ -106,7 +106,7 @@ class Deriver {
         }
       }
       {
-        SpecLinkValidator v(model_, doc, marked);
+        SpecLinkValidator v(model_, doc, marked, options_.proposeUnbackedRows);
         v.run();
         last = v.errors;
         const std::vector<SpecLinkFix> fixes = v.fixes;

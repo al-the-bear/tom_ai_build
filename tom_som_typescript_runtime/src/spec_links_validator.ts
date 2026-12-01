@@ -323,6 +323,14 @@ export class SpecLinkValidator {
    */
   readonly readProposed: boolean;
 
+  /**
+   * Whether a stored reference list naming ids no row gives keeps its value
+   * and gets the missing rows proposed (`derivedValueUnbacked`). Off where
+   * the rows were just levelled from the document that holds them (the
+   * Blueprint after `backfill`): the value then follows the rows.
+   */
+  readonly proposeUnbackedRows: boolean;
+
   /** What `deriveFields` would write for each finding, collected beside it. */
   readonly fixes: SpecLinkFix[] = [];
 
@@ -351,11 +359,16 @@ export class SpecLinkValidator {
   private readonly _aliasesCache = new Map<string, _Aliases>();
   private _valued: Set<string> | null = null;
 
-  constructor(model: SpecModel, doc: SpecDocument, options: { readProposed?: boolean } = {}) {
+  constructor(
+    model: SpecModel,
+    doc: SpecDocument,
+    options: { readProposed?: boolean; proposeUnbackedRows?: boolean } = {},
+  ) {
     this.model = model;
     this.doc = doc;
     this.refl = new SpecReflection(model);
     this.readProposed = options.readProposed === true;
+    this.proposeUnbackedRows = options.proposeUnbackedRows !== false;
   }
 
   report(code: SpecValidationCodeValue, path: string, message: string): void {
@@ -738,6 +751,9 @@ export class SpecLinkValidator {
     have: string,
     want: string,
   ): boolean {
+    if (!this.proposeUnbackedRows) {
+      return false;
+    }
     if (d.kind !== 'rows' || spec === null || !spec.multiple) {
       return false;
     }

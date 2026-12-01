@@ -207,7 +207,8 @@ SpecSetPlaces SpecSetCheck::places(const SpecDocument& doc,
 SpecSetSide SpecSetCheck::collect(const std::string& name, const SpecDocument& doc,
                                   const std::string& root, const std::string& anchor,
                                   const SpecSyncPair& pair,
-                                  const std::vector<std::string>& nested) {
+                                  const std::vector<std::string>& nested,
+                                  bool withLinkRows) {
   SpecSetSide side;
   side.name = name;
   side.root = root;
@@ -249,8 +250,16 @@ SpecSetSide SpecSetCheck::collect(const std::string& name, const SpecDocument& d
   for (const std::string& lst : lists) {
     if (!under(lst) || outside(lst)) continue;
     const std::optional<SpecResolution> r = refl_.resolve(lst);
-    if (r && r->field != nullptr && r->field->derivedFrom()) {
+    // Derived lists are never shared; link rows are compared by the element
+    // they name, across the pairs (compareLinkRows), and copied like any list
+    // only where a pair is written whole (`withLinkRows`).
+    if (r && r->field != nullptr &&
+        (r->field->derivedFrom() ||
+         (!withLinkRows && !r->field->extractsLinks().empty()))) {
+      // A list's items are its siblings in the path (`<list>-<n>`), not
+      // beneath it: each is left out with everything beneath it.
       excluded.push_back(lst);
+      for (const std::string& item : doc.listItems(lst)) excluded.push_back(item);
       continue;
     }
     for (const std::string& item : doc.listItems(lst)) {
@@ -328,6 +337,447 @@ std::string SpecSetCheck::pathOn(const SpecSetSide& side, const std::string& key
     }
   }
   return path;
+}
+
+/* ---- link rows ------------------------------------------------------------ */
+
+namespace {
+
+/* The byte length of the white space `s` starts with at `i` (the characters a
+ * Dart `\s` matches), or 0. */
+std::size_t wsLen(const std::string& s, std::size_t i) {
+  auto u = [&](std::size_t k) -> unsigned char {
+    return k < s.size() ? static_cast<unsigned char>(s[k]) : 0;
+  };
+  const unsigned char c0 = u(i);
+  if (c0 == ' ' || (c0 >= 0x09 && c0 <= 0x0D)) return 1;
+  if (c0 == 0xC2 && u(i + 1) == 0xA0) return 2;                     // U+00A0
+  if (c0 == 0xE1 && u(i + 1) == 0x9A && u(i + 2) == 0x80) return 3;  // U+1680
+  if (c0 == 0xE2 && u(i + 1) == 0x80) {
+    const unsigned char c2 = u(i + 2);
+    // U+2000-200A, U+2028, U+2029, U+202F
+    if ((c2 >= 0x80 && c2 <= 0x8A) || c2 == 0xA8 || c2 == 0xA9 || c2 == 0xAF) {
+      return 3;
+    }
+  }
+  if (c0 == 0xE2 && u(i + 1) == 0x81 && u(i + 2) == 0x9F) return 3;  // U+205F
+  if (c0 == 0xE3 && u(i + 1) == 0x80 && u(i + 2) == 0x80) return 3;  // U+3000
+  if (c0 == 0xEF && u(i + 1) == 0xBB && u(i + 2) == 0xBF) return 3;  // U+FEFF
+  return 0;
+}
+
+/* `s` with every run of white space one space, trimmed. */
+std::string normWs(const std::string& s) {
+  std::string out;
+  bool gap = false;
+  std::size_t i = 0;
+  while (i < s.size()) {
+    const std::size_t n = wsLen(s, i);
+    if (n > 0) {
+      gap = true;
+      i += n;
+      continue;
+    }
+    if (gap && !out.empty()) out += ' ';
+    gap = false;
+    out += s[i++];
+  }
+  return out;
+}
+
+/* The length of `s` in UTF-16 code units (a Dart string's length). */
+std::size_t utf16Len(const std::string& s) {
+  std::size_t n = 0;
+  for (unsigned char c : s) {
+    if ((c & 0xC0) != 0x80) n += c >= 0xF0 ? 2 : 1;
+  }
+  return n;
+}
+
+/* Whether the Blueprint's text `b` may give way to the Phase 3 text `d`
+ * without losing detail: it is empty, `d` contains it, or it is no longer
+ * than `d`. A leading label up to the first ` — ` (a row type written out in
+ * prose, `Depends on — …`, which the Phase 3 row states as its type) is not
+ * detail: the text after it is held to the same test. */
+bool coveredBy(const std::string& b, const std::string& d) {
+  const std::string x = normWs(b), y = normWs(d);
+  auto covers = [&](const std::string& t) {
+    return t.empty() || y.find(t) != std::string::npos || utf16Len(t) <= utf16Len(y);
+  };
+  if (covers(x)) return true;
+  static const std::string kDash = " \xE2\x80\x94 ";
+  const std::size_t dash = x.find(kDash);
+  return dash != std::string::npos && covers(normWs(x.substr(dash + kDash.size())));
+}
+
+/* The values of `p`, joined with '\n'. */
+std::string valuesJoined(const SpecStringPairs& p) {
+  std::string out;
+  for (std::size_t i = 0; i < p.size(); i++) {
+    if (i > 0) out += '\n';
+    out += p[i].second;
+  }
+  return out;
+}
+
+const std::string* pairsGet(const SpecStringPairs& p, const std::string& key) {
+  for (const SpecStringPair& kv : p) {
+    if (kv.first == key) return &kv.second;
+  }
+  return nullptr;
+}
+
+void pairsPut(SpecStringPairs& p, const std::string& key, const std::string& value) {
+  for (SpecStringPair& kv : p) {
+    if (kv.first == key) {
+      kv.second = value;
+      return;
+    }
+  }
+  p.emplace_back(key, value);
+}
+
+const char* const kArrow = " \xE2\x86\x92 ";
+
+}  // namespace
+
+std::vector<SpecSetCheck::LinkRow> SpecSetCheck::linkRows(
+    const std::string& name, const SpecDocument& doc, const std::string& root,
+    const std::vector<const SpecSyncPair*>& pairs, bool blueprintSide) {
+  std::vector<LinkRow> rows;
+  for (const SpecSyncPair* pair : pairs) {
+    const std::string& pattern =
+        blueprintSide ? pair->blueprintAnchor : pair->detailAnchor;
+    for (const std::string& anchor : expand(doc, pattern)) {
+      const SpecSetPlaces skip = places(
+          doc, pair->sync ? pair->sync->detailOnly : std::vector<std::string>(),
+          anchor);
+      for (const std::string& lst : doc.listPaths()) {
+        if (!startsWith(lst, anchor + "/")) continue;
+        if (underAny(lst, skip.prefixes)) continue;
+        const std::optional<SpecResolution> res = refl_.resolve(lst);
+        if (!res || res->field == nullptr) continue;
+        const std::vector<SpecExtractsLinks> uses = res->field->extractsLinks();
+        if (uses.empty()) continue;
+        // The element the rows belong to: the nearest list item above.
+        std::string owner = lst.substr(0, lst.rfind('/'));
+        while (owner.find('/') != std::string::npos && !isItem(owner)) {
+          owner = owner.substr(0, owner.rfind('/'));
+        }
+        if (!isItem(owner)) continue;
+        const std::string ownerId = itemId(doc, owner);
+        std::vector<std::string> setKeys;
+        for (const SpecExtractsLinks& e : uses) {
+          for (const SpecStringPair& kv : e.set) {
+            if (!contains(setKeys, kv.first)) setKeys.push_back(kv.first);
+          }
+        }
+        std::sort(setKeys.begin(), setKeys.end());
+        for (const std::string& row : doc.listItems(lst)) {
+          std::vector<std::string> refs;
+          std::set<std::string> skipFields;
+          for (const SpecExtractsLinks& e : uses) {
+            const std::optional<SpecPlaceResolution> r = specResolvePlaceAt(refl_, e.ref, row);
+            if (!r) continue;
+            for (const std::string& p : expand(doc, r->path)) {
+              skipFields.insert(p + "#" + r->field());
+              for (std::string& id : specLinkIds(specSetReviewed(doc.formField(p, r->field())))) {
+                refs.push_back(std::move(id));
+              }
+            }
+          }
+          std::optional<std::string> typePath, typeField;
+          std::vector<std::string> types;
+          for (const std::string& k : setKeys) {
+            const std::optional<SpecPlaceResolution> r = specResolvePlaceAt(refl_, k, row);
+            if (!r) continue;
+            if (!typePath) typePath = r->path;
+            if (!typeField && r->formField) typeField = r->field();
+            skipFields.insert(r->path + "#" + r->field());
+            types.push_back(specSetReviewed(doc.formField(r->path, r->field())));
+          }
+          SpecStringPairs text, proposed;
+          auto keep = [&](const std::string& key, const std::string& raw) {
+            const std::string v = specSetReviewed(raw);
+            if (!v.empty()) pairsPut(text, key, v);
+            const std::string w = trimmed(applyInlineMarksText(raw, true));
+            if (!w.empty()) pairsPut(proposed, key, w);
+          };
+          for (const std::string& p : doc.formPaths()) {
+            if (p != row && !startsWith(p, row + "/")) continue;
+            for (const std::string& f : doc.formFieldNames(p)) {
+              if (skipFields.count(p + "#" + f) != 0) continue;
+              keep(p.substr(row.size()) + "#" + f, doc.formField(p, f));
+            }
+          }
+          for (const std::string& p : doc.contentPaths()) {
+            if (p != row && !startsWith(p, row + "/")) continue;
+            keep(p.substr(row.size()), doc.content(p));
+          }
+          std::vector<std::string> seen;
+          for (const std::string& ref : refs) {
+            if (contains(seen, ref)) continue;
+            seen.push_back(ref);
+            LinkRow lr;
+            lr.document = name;
+            lr.root = root;
+            lr.pair = pair->sectionId;
+            lr.owner = ownerId;
+            lr.ownerPath = owner;
+            lr.listRel = lst.substr(owner.size() + 1);
+            lr.path = row;
+            lr.ref = ref;
+            lr.type = join(types, " | ");
+            lr.typePath = typePath;
+            lr.typeField = typeField;
+            lr.text = text;
+            lr.proposed = proposed;
+            rows.push_back(std::move(lr));
+          }
+        }
+      }
+    }
+  }
+  return rows;
+}
+
+std::optional<std::string> SpecSetCheck::ownerIn(const SpecDocument& doc,
+                                                 const std::string& id) {
+  for (const std::string& lst : doc.listPaths()) {
+    for (const std::string& item : doc.listItems(lst)) {
+      if (itemId(doc, item) == id) return item;
+    }
+  }
+  return std::nullopt;
+}
+
+void SpecSetCheck::compareLinkRows(const std::set<std::string>* pairs,
+                                   std::size_t order) {
+  const SpecDocumentSet& set = *set_;
+  const std::string& bpRoot = set.blueprintRoot();
+  if (bpRoot.empty()) return;
+  const std::optional<std::string> bpName = set.nameOf(bpRoot);
+  if (!bpName) return;
+  const SpecDocument& bp = *set.get(*bpName);
+  std::vector<std::string> detailRoots;
+  for (const SpecSyncPair& p : set.pairs()) {
+    if (!contains(detailRoots, p.detailRoot)) detailRoots.push_back(p.detailRoot);
+  }
+  for (const std::string& dtRoot : detailRoots) {
+    const std::optional<std::string> dtName = set.nameOf(dtRoot);
+    if (!dtName) continue;
+    const SpecDocument& dt = *set.get(*dtName);
+    // A pair the Phase 3 document has not written is not compared.
+    std::vector<const SpecSyncPair*> started;
+    for (const SpecSyncPair& p : set.pairs()) {
+      if (p.detailRoot != dtRoot) continue;
+      for (const std::string& a : expand(dt, p.detailAnchor)) {
+        if (dt.hasValuesUnder(a)) {
+          started.push_back(&p);
+          break;
+        }
+      }
+    }
+    const std::vector<LinkRow> b = linkRows(*bpName, bp, bpRoot, started, true);
+    const std::vector<LinkRow> d = linkRows(*dtName, dt, dtRoot, started, false);
+    if (b.empty() && d.empty()) continue;
+    compareRows(b, d, pairs, order, bp, *dtName, dtRoot);
+  }
+}
+
+void SpecSetCheck::compareRows(const std::vector<LinkRow>& b,
+                               const std::vector<LinkRow>& d,
+                               const std::set<std::string>* pairs,
+                               std::size_t order, const SpecDocument& bp,
+                               const std::string& dtName,
+                               const std::string& dtRoot) {
+  auto end = [](const LinkRow& r) { return r.owner + '\x01' + r.ref; };
+  auto converse = [](const LinkRow& r) { return r.ref + '\x01' + r.owner; };
+  std::map<std::string, std::vector<const LinkRow*>> bAt, dAt;
+  for (const LinkRow& r : b) bAt[end(r)].push_back(&r);
+  for (const LinkRow& r : d) dAt[end(r)].push_back(&r);
+  // Owner id -> its element path in the Blueprint, for a row to be added.
+  std::unordered_map<std::string, std::string> bOwners;
+  for (const LinkRow& r : b) bOwners[r.owner] = r.ownerPath;
+
+  auto placeOf = [&](const LinkRow& r, const std::optional<std::string>& path,
+                     const std::optional<std::string>& field,
+                     const std::optional<std::string>& value) {
+    SpecSyncPlace p;
+    p.document = r.document;
+    p.root = rootSeg(r.root);
+    p.path = path ? *path : r.path;
+    p.field = field ? *field : std::string();
+    p.value = value;
+    return p;
+  };
+  auto emitRow = [&](SpecSyncCode code, const std::string& pair, std::string key,
+                     SpecSyncPlace blueprint, SpecSyncPlace detail,
+                     SpecSyncResolution resolution, std::string message) {
+    if (pairs != nullptr && pairs->count(pair) == 0) return;
+    SpecSyncFinding f;
+    f.code = code;
+    f.pair = pair;
+    f.blueprint = std::move(blueprint);
+    f.detail = std::move(detail);
+    f.holder = SpecSyncHolder::Detail;
+    f.resolution = resolution;
+    f.message = std::move(message);
+    add(order, std::move(key), std::move(f));
+  };
+  auto rowsAt = [](const std::map<std::string, std::vector<const LinkRow*>>& m,
+                   const std::string& k) {
+    auto it = m.find(k);
+    return it == m.end() ? std::vector<const LinkRow*>() : it->second;
+  };
+
+  std::vector<const LinkRow*> unmatchedB, unmatchedD;
+  std::set<std::string> ends;
+  for (const auto& kv : bAt) ends.insert(kv.first);
+  for (const auto& kv : dAt) ends.insert(kv.first);
+  for (const std::string& k : ends) {
+    std::vector<const LinkRow*> bl = rowsAt(bAt, k), dl = rowsAt(dAt, k);
+    std::vector<std::pair<const LinkRow*, const LinkRow*>> matched;
+    // The same type first, then the rest in order.
+    for (const LinkRow* x : std::vector<const LinkRow*>(bl)) {
+      auto y = std::find_if(dl.begin(), dl.end(),
+                            [&](const LinkRow* r) { return r->type == x->type; });
+      if (y == dl.end()) continue;
+      matched.emplace_back(x, *y);
+      bl.erase(std::find(bl.begin(), bl.end(), x));
+      dl.erase(y);
+    }
+    while (!bl.empty() && !dl.empty()) {
+      matched.emplace_back(bl.front(), dl.front());
+      bl.erase(bl.begin());
+      dl.erase(dl.begin());
+    }
+    unmatchedB.insert(unmatchedB.end(), bl.begin(), bl.end());
+    unmatchedD.insert(unmatchedD.end(), dl.begin(), dl.end());
+    for (const auto& [x, y] : matched) {
+      const std::string who = x->owner + kArrow + x->ref;
+      if (x->type != y->type && x->typePath) {
+        emitRow(SpecSyncCode::SharedLinkRowDiffers, x->pair,
+                "r:" + x->owner + "/" + x->ref + "/" + x->type + "#type",
+                placeOf(*x, x->typePath, x->typeField, x->type),
+                placeOf(*y, y->typePath, y->typeField, y->type),
+                SpecSyncResolution::Backfill,
+                "the row " + who + " is typed \"" + x->type + "\" in " +
+                    x->document + " and \"" + y->type + "\" in " + y->document);
+      }
+      std::set<std::string> keys;
+      for (const SpecStringPair& kv : x->text) keys.insert(kv.first);
+      for (const SpecStringPair& kv : y->text) keys.insert(kv.first);
+      for (const std::string& t : keys) {
+        const std::string* xp = pairsGet(x->text, t);
+        const std::string* yp = pairsGet(y->text, t);
+        const std::string xv = xp ? *xp : "", yv = yp ? *yp : "";
+        if (xv == yv) continue;
+        const std::size_t hash = t.find('#');
+        const std::string rel = hash == std::string::npos ? t : t.substr(0, hash);
+        const std::optional<std::string> field =
+            hash == std::string::npos ? std::nullopt
+                                      : std::optional<std::string>(t.substr(hash + 1));
+        const std::string* proposed = pairsGet(y->proposed, t);
+        const bool covered = coveredBy(xv, proposed ? *proposed : yv);
+        emitRow(SpecSyncCode::SharedLinkRowDiffers, x->pair,
+                "r:" + x->owner + "/" + x->ref + "/" + x->type + t,
+                placeOf(*x, x->path + rel, field, xv),
+                placeOf(*y, y->path + rel, field, yv),
+                covered ? SpecSyncResolution::Backfill : SpecSyncResolution::Agent,
+                covered ? "the row " + who + " says \"" + yv + "\" in " +
+                              y->document + " and \"" + xv + "\" in " + x->document
+                        : "the row " + who + " says more in " + x->document +
+                              " (\"" + xv + "\") than in " + y->document +
+                              " (\"" + yv + "\"): carry it over by hand");
+      }
+    }
+  }
+  for (const LinkRow* x : unmatchedB) {
+    const std::string who = x->owner + kArrow + x->ref;
+    const std::string key = "r:" + x->owner + "/" + x->ref + "/" + x->type;
+    // A second row at an end the Phase 3 document holds once (another type,
+    // or two rows it merged): it goes when that row says as much.
+    const std::vector<const LinkRow*> same = rowsAt(dAt, end(*x));
+    if (!same.empty()) {
+      const std::string xt = valuesJoined(x->text);
+      bool covered = false;
+      for (const LinkRow* y : same) {
+        if (coveredBy(xt, valuesJoined(y->proposed))) covered = true;
+      }
+      const LinkRow& first = *same.front();
+      emitRow(SpecSyncCode::SharedLinkRowOnlyInBlueprint, x->pair, key,
+              placeOf(*x, std::nullopt, std::nullopt, x->ref),
+              placeOf(first, std::nullopt, std::nullopt, first.ref),
+              covered ? SpecSyncResolution::Backfill : SpecSyncResolution::Agent,
+              covered ? "the row " + who + " (\"" + x->type +
+                            "\") is a second row at an end " + first.document +
+                            " holds once; " + x->document + " keeps it once"
+                      : "the row " + who + " (\"" + x->type +
+                            "\") is a second row at an end " + first.document +
+                            " holds once, and says more: carry its text over "
+                            "by hand before it goes");
+      continue;
+    }
+    const std::vector<const LinkRow*> there = rowsAt(dAt, converse(*x));
+    if (there.empty()) {
+      SpecSyncPlace none;
+      none.document = dtName;
+      none.root = rootSeg(dtRoot);
+      emitRow(SpecSyncCode::SharedLinkRowOnlyInBlueprint, x->pair, key,
+              placeOf(*x, std::nullopt, std::nullopt, x->ref), std::move(none),
+              SpecSyncResolution::Agent,
+              "the row " + who + " (\"" + x->type + "\") is only in " +
+                  x->document +
+                  ", at neither end of the other document: add it there or "
+                  "remove it here");
+      continue;
+    }
+    const LinkRow& y = *there.front();
+    const std::string xt = valuesJoined(x->text);
+    bool covered = false;
+    for (const LinkRow* r : there) {
+      if (coveredBy(xt, valuesJoined(r->proposed))) covered = true;
+    }
+    emitRow(SpecSyncCode::SharedLinkRowConverse, x->pair, key,
+            placeOf(*x, std::nullopt, std::nullopt, x->ref),
+            placeOf(y, std::nullopt, std::nullopt, y.ref),
+            covered ? SpecSyncResolution::Backfill : SpecSyncResolution::Agent,
+            covered ? "the row " + who + " is held in " + y.document +
+                          " at the other end (" + y.owner + kArrow + y.ref +
+                          "); " + x->document + " keeps it once"
+                    : "the row " + who + " is held in " + y.document +
+                          " at the other end (" + y.owner + kArrow + y.ref +
+                          "), but says more here: carry its text over by hand "
+                          "before it goes");
+  }
+  const std::string& bpRoot = set_->blueprintRoot();
+  for (const LinkRow* y : unmatchedD) {
+    const std::string who = y->owner + kArrow + y->ref;
+    const bool converseInB = !rowsAt(bAt, converse(*y)).empty();
+    auto known = bOwners.find(y->owner);
+    const std::optional<std::string> ownerB =
+        known != bOwners.end() ? std::optional<std::string>(known->second)
+                               : ownerIn(bp, y->owner);
+    SpecSyncPlace here;
+    here.document = set_->nameOf(bpRoot);
+    here.root = rootSeg(bpRoot);
+    here.path = ownerB ? *ownerB + "/" + y->listRel : std::string();
+    here.value = y->ref;
+    emitRow(SpecSyncCode::SharedLinkRowMissing, y->pair,
+            "r:" + y->owner + "/" + y->ref + "/" + y->type, std::move(here),
+            placeOf(*y, std::nullopt, std::nullopt, y->ref),
+            converseInB && ownerB ? SpecSyncResolution::Backfill
+                                  : SpecSyncResolution::Agent,
+            converseInB
+                ? "the row " + who + " (\"" + y->type + "\") is in " +
+                      y->document +
+                      " and held in the Blueprint only at the other end"
+                : "the row " + who + " (\"" + y->type + "\") is only in " +
+                      y->document +
+                      ", at neither end of the Blueprint: add it there or "
+                      "remove it here");
+  }
 }
 
 /* ---- one pair ------------------------------------------------------------ */

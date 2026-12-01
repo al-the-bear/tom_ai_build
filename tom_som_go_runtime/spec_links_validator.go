@@ -334,6 +334,12 @@ type SpecLinkValidator struct {
 	// proposal), as `deriveFields` does in a document under review, instead
 	// of the reviewed state; no value is then listed as pending.
 	ReadProposed bool
+	// ProposeUnbackedRows is whether a stored reference list naming ids no
+	// row gives keeps its value and gets the missing rows proposed
+	// (`derivedValueUnbacked`); NewSpecLinkValidator sets it. Off where the
+	// rows were just levelled from the document that holds them (the
+	// Blueprint after Backfill): the value then follows the rows.
+	ProposeUnbackedRows bool
 
 	Model *SpecModel
 	Doc   *SpecDocument
@@ -358,20 +364,21 @@ type SpecLinkValidator struct {
 // NewSpecLinkValidator returns the link checker of doc against model.
 func NewSpecLinkValidator(model *SpecModel, doc *SpecDocument, readProposed bool) *SpecLinkValidator {
 	return &SpecLinkValidator{
-		Fixes:        []SpecLinkFix{},
-		Errors:       []SpecValidationError{},
-		ItemIDs:      map[string]string{},
-		ReadProposed: readProposed,
-		Model:        model,
-		Doc:          doc,
-		Refl:         NewSpecReflection(model),
-		reported:     map[string]bool{},
-		pending:      map[string]bool{},
-		derived:      map[string]string{},
-		items:        map[string]bool{},
-		entriesCache: map[string]map[string]string{},
-		aliasesCache: map[string]*linkAliases{},
-		proposedRows: map[string]bool{},
+		Fixes:               []SpecLinkFix{},
+		Errors:              []SpecValidationError{},
+		ItemIDs:             map[string]string{},
+		ReadProposed:        readProposed,
+		ProposeUnbackedRows: true,
+		Model:               model,
+		Doc:                 doc,
+		Refl:                NewSpecReflection(model),
+		reported:            map[string]bool{},
+		pending:             map[string]bool{},
+		derived:             map[string]string{},
+		items:               map[string]bool{},
+		entriesCache:        map[string]map[string]string{},
+		aliasesCache:        map[string]*linkAliases{},
+		proposedRows:        map[string]bool{},
 	}
 }
 
@@ -741,6 +748,9 @@ func (v *SpecLinkValidator) checkDerivations(instances []linkInstance) {
 // knows — the derivation's `where` value as its type, the id in the `take`
 // place that refers to the registry. It answers whether it was.
 func (v *SpecLinkValidator) checkUnbacked(d *SpecDerivation, anchor, root string, spec *FormFieldSpec, path, field, have, want string) bool {
+	if !v.ProposeUnbackedRows {
+		return false
+	}
 	if d.Kind != "rows" || spec == nil || !spec.Multiple {
 		return false
 	}

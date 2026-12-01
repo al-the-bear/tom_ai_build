@@ -50,6 +50,28 @@ const (
 	// only in the Phase 3 document: it may be added to the Blueprint, and is
 	// not carried in.
 	SpecSyncCodeSharedElementMayBeAdded = "sharedElementMayBeAdded"
+	// SpecSyncCodeSharedLinkRowDiffers: a link row (an element of a list
+	// carrying `@ExtractsLinks`, such as a requirement's dependency rows) both
+	// documents hold at the same end differs in its type or its text.
+	// Backfill takes the Phase 3 values, unless the Blueprint's text says more
+	// than the Phase 3 document's (resolution `agent`).
+	SpecSyncCodeSharedLinkRowDiffers = "sharedLinkRowDiffers"
+	// SpecSyncCodeSharedLinkRowMissing: a link row only the Phase 3 document
+	// holds at its end. When the Blueprint holds it at the other end (its
+	// converse, on the element it names), Backfill adds it here; at neither
+	// end it is the agent's.
+	SpecSyncCodeSharedLinkRowMissing = "sharedLinkRowMissing"
+	// SpecSyncCodeSharedLinkRowOnlyInBlueprint: a link row only the Blueprint
+	// holds: at neither end of the Phase 3 document (the agent's, never
+	// removed by Backfill), or as a second row at an end the Phase 3 document
+	// holds once (Backfill removes it when the Phase 3 row says at least as
+	// much; otherwise it is the agent's).
+	SpecSyncCodeSharedLinkRowOnlyInBlueprint = "sharedLinkRowOnlyInBlueprint"
+	// SpecSyncCodeSharedLinkRowConverse: a link row the Blueprint holds at the
+	// other end of the Phase 3 document's row (its converse). Backfill removes
+	// it when the Phase 3 row's text says at least as much; otherwise it is
+	// the agent's.
+	SpecSyncCodeSharedLinkRowConverse = "sharedLinkRowConverse"
 	// SpecSyncCodeCrossSummaryMismatch: a `@SummaryOf(document:)` whose
 	// summary and detail sit in two documents does not hold.
 	SpecSyncCodeCrossSummaryMismatch = "crossSummaryMismatch"
@@ -72,6 +94,10 @@ var SpecSyncCodes = []string{
 	SpecSyncCodeSharedElementMissing,
 	SpecSyncCodeSharedElementOnlyInBlueprint,
 	SpecSyncCodeSharedElementMayBeAdded,
+	SpecSyncCodeSharedLinkRowDiffers,
+	SpecSyncCodeSharedLinkRowMissing,
+	SpecSyncCodeSharedLinkRowOnlyInBlueprint,
+	SpecSyncCodeSharedLinkRowConverse,
 	SpecSyncCodeCrossSummaryMismatch,
 	SpecSyncCodeCrossInverseMissing,
 	SpecSyncCodePendingReview,
@@ -924,6 +950,8 @@ func SyncReport(set *SpecDocumentSet, pairs []string) *SpecSyncReport {
 		}
 		index++
 	}
+	c.CompareLinkRows(scope, index)
+	index++
 	c.CrossChecks(scope, index)
 	if scope == nil {
 		c.pendingScan(index + 1)
@@ -1273,8 +1301,10 @@ func (c *SpecSetCheck) places(doc *SpecDocument, places []string, anchor string)
 
 // Collect returns the values beneath anchor in doc, with what the pair does
 // not compare left out: `detailOnly` places, nested pairs, `@SameAs` copies
-// and derived places.
-func (c *SpecSetCheck) Collect(name string, doc *SpecDocument, root, anchor string, pair *SpecSyncPair, nested []string) *SpecSetSide {
+// and derived places. Link rows (lists carrying `@ExtractsLinks`) are compared
+// across the pairs (CompareLinkRows) and left out too, unless withLinkRows (a
+// pair written whole, as Prefill does).
+func (c *SpecSetCheck) Collect(name string, doc *SpecDocument, root, anchor string, pair *SpecSyncPair, nested []string, withLinkRows bool) *SpecSetSide {
 	refl := c.Refl
 	side := newSpecSetSide(name, root, anchor)
 	var detailOnly []string
@@ -1330,8 +1360,15 @@ func (c *SpecSetCheck) Collect(name string, doc *SpecDocument, root, anchor stri
 		if !under(lst) || outside(lst) {
 			continue
 		}
-		if res := refl.Resolve(lst); res != nil && res.Field != nil && res.Field.DerivedFrom() != nil {
+		// Derived lists are never shared; link rows are compared by the
+		// element they name, across the pairs (CompareLinkRows), and copied
+		// like any list only where a pair is written whole (withLinkRows).
+		if res := refl.Resolve(lst); res != nil && res.Field != nil &&
+			(res.Field.DerivedFrom() != nil || (!withLinkRows && len(res.Field.ExtractsLinks()) > 0)) {
+			// A list's items are its siblings in the path (`<list>-<n>`), not
+			// beneath it: each is left out with everything beneath it.
 			excluded = append(excluded, lst)
+			excluded = append(excluded, doc.ListItems(lst)...)
 			continue
 		}
 		for _, item := range doc.ListItems(lst) {
@@ -1467,6 +1504,475 @@ func sortedKeysOf[V any](maps ...map[string]V) []string {
 	return out
 }
 
+// --- link rows ------------------------------------------------------------------
+
+// setLinkRow is one link row of a document, for one id it names.
+type setLinkRow struct {
+	document, root, pair string
+	// owner and ownerPath are the element the row belongs to: its id and path.
+	owner, ownerPath string
+	// listRel is the list's path below the element.
+	listRel string
+	// path is the row's path.
+	path string
+	// ref is the id it names.
+	ref string
+	// typ are the values of the `@ExtractsLinks` `set` places, ` | `-joined;
+	// typePath / typeField the first of them ("" / "" when none).
+	typ                 string
+	typePath, typeField string
+	hasTypePath         bool
+	// text and proposed are its other values, by their place below the row
+	// (`/sub#field`), with pending marks rejected (text, what the document
+	// says now) and accepted (proposed, what it says once the review accepts
+	// them: the text a Blueprint row is held to before it may go); textKeys
+	// and proposedKeys their keys in the order they were read.
+	text, proposed         map[string]string
+	textKeys, proposedKeys []string
+}
+
+// textJoined is text's values, joined by newlines in reading order.
+func (r *setLinkRow) textJoined() string {
+	parts := make([]string, 0, len(r.textKeys))
+	for _, k := range r.textKeys {
+		parts = append(parts, r.text[k])
+	}
+	return strings.Join(parts, "\n")
+}
+
+// proposedText is proposed's values, joined.
+func (r *setLinkRow) proposedText() string {
+	parts := make([]string, 0, len(r.proposedKeys))
+	for _, k := range r.proposedKeys {
+		parts = append(parts, r.proposed[k])
+	}
+	return strings.Join(parts, "\n")
+}
+
+// linkRows returns the link rows (elements of a list carrying
+// `@ExtractsLinks`) doc holds beneath the anchors of pairs on its side,
+// outside their `detailOnly` places: one entry per id a row names.
+func (c *SpecSetCheck) linkRows(name string, doc *SpecDocument, root string, pairs []*SpecSyncPair, blueprintSide bool) []*setLinkRow {
+	rows := []*setLinkRow{}
+	lists := sortedCopy(doc.ListPaths())
+	forms := sortedCopy(doc.FormPaths())
+	contents := sortedCopy(doc.ContentPaths())
+	for _, pair := range pairs {
+		pattern := pair.DetailAnchor
+		if blueprintSide {
+			pattern = pair.BlueprintAnchor
+		}
+		for _, anchor := range c.Expand(doc, pattern) {
+			var detailOnly []string
+			if pair.Sync != nil {
+				detailOnly = pair.Sync.DetailOnly
+			}
+			skip := c.places(doc, detailOnly, anchor)
+			for _, lst := range lists {
+				if !strings.HasPrefix(lst, anchor+"/") {
+					continue
+				}
+				if setUnderAny(lst, skip.prefixes) {
+					continue
+				}
+				res := c.Refl.Resolve(lst)
+				if res == nil || res.Field == nil {
+					continue
+				}
+				uses := res.Field.ExtractsLinks()
+				if len(uses) == 0 {
+					continue
+				}
+				// The element the rows belong to: the nearest list item above.
+				owner := lst[:strings.LastIndex(lst, "/")]
+				for strings.Contains(owner, "/") && !c.IsItem(owner) {
+					owner = owner[:strings.LastIndex(owner, "/")]
+				}
+				if !c.IsItem(owner) {
+					continue
+				}
+				ownerID := c.ItemID(doc, owner)
+				keySet := map[string]bool{}
+				for _, e := range uses {
+					for _, kv := range e.Set {
+						keySet[kv.Key] = true
+					}
+				}
+				setKeys := make([]string, 0, len(keySet))
+				for k := range keySet {
+					setKeys = append(setKeys, k)
+				}
+				sort.Strings(setKeys)
+				for _, row := range doc.ListItems(lst) {
+					refs := []string{}
+					skipFields := map[string]bool{}
+					for _, e := range uses {
+						r := SpecResolvePlaceAt(c.Refl, e.Ref, row)
+						if r == nil {
+							continue
+						}
+						for _, p := range c.Expand(doc, r.Path) {
+							skipFields[p+"#"+r.Field()] = true
+							raw, _ := doc.FormField(p, r.Field())
+							refs = append(refs, SpecLinkIDs(SpecSetReviewed(raw))...)
+						}
+					}
+					lr := &setLinkRow{
+						document: name, root: root, pair: pair.SectionID,
+						owner: ownerID, ownerPath: owner, listRel: lst[len(owner)+1:], path: row,
+						text: map[string]string{}, proposed: map[string]string{},
+					}
+					types := []string{}
+					for _, k := range setKeys {
+						r := SpecResolvePlaceAt(c.Refl, k, row)
+						if r == nil {
+							continue
+						}
+						if !lr.hasTypePath {
+							lr.typePath, lr.typeField, lr.hasTypePath = r.Path, r.Field(), true
+						}
+						skipFields[r.Path+"#"+r.Field()] = true
+						raw, _ := doc.FormField(r.Path, r.Field())
+						types = append(types, SpecSetReviewed(raw))
+					}
+					lr.typ = strings.Join(types, " | ")
+					keep := func(key, raw string) {
+						if v := SpecSetReviewed(raw); v != "" {
+							if _, ok := lr.text[key]; !ok {
+								lr.textKeys = append(lr.textKeys, key)
+							}
+							lr.text[key] = v
+						}
+						if w := strings.TrimSpace(ApplyInlineMarksText(raw, true)); w != "" {
+							if _, ok := lr.proposed[key]; !ok {
+								lr.proposedKeys = append(lr.proposedKeys, key)
+							}
+							lr.proposed[key] = w
+						}
+					}
+					for _, p := range forms {
+						if p != row && !strings.HasPrefix(p, row+"/") {
+							continue
+						}
+						for _, f := range sortedCopy(doc.FormFieldNames(p)) {
+							if skipFields[p+"#"+f] {
+								continue
+							}
+							raw, _ := doc.FormField(p, f)
+							keep(p[len(row):]+"#"+f, raw)
+						}
+					}
+					for _, p := range contents {
+						if p != row && !strings.HasPrefix(p, row+"/") {
+							continue
+						}
+						raw, _ := doc.Content(p)
+						keep(p[len(row):], raw)
+					}
+					seen := map[string]bool{}
+					for _, ref := range refs {
+						if seen[ref] {
+							continue
+						}
+						seen[ref] = true
+						one := *lr
+						one.ref = ref
+						rows = append(rows, &one)
+					}
+				}
+			}
+		}
+	}
+	return rows
+}
+
+// setNormSpaces is s with every whitespace run one space, trimmed.
+func setNormSpaces(s string) string { return strings.Join(strings.Fields(s), " ") }
+
+// setUTF16Len is the length of s in UTF-16 code units (Dart's String.length).
+func setUTF16Len(s string) int {
+	n := 0
+	for _, r := range s {
+		if r >= 0x10000 {
+			n += 2
+		} else {
+			n++
+		}
+	}
+	return n
+}
+
+// setCoveredBy reports whether the Blueprint's text b may give way to the
+// Phase 3 text d without losing detail: it is empty, d contains it, or it is
+// no longer than d. A leading label up to the first ` — ` (a row type written
+// out in prose, `Depends on — …`, which the Phase 3 row states as its type) is
+// not detail: the text after it is held to the same test.
+func setCoveredBy(b, d string) bool {
+	x, y := setNormSpaces(b), setNormSpaces(d)
+	covers := func(t string) bool {
+		return t == "" || strings.Contains(y, t) || setUTF16Len(t) <= setUTF16Len(y)
+	}
+	if covers(x) {
+		return true
+	}
+	dash := strings.Index(x, " — ")
+	return dash >= 0 && covers(strings.TrimSpace(x[dash+len(" — "):]))
+}
+
+// CompareLinkRows compares the link rows the Blueprint and each Phase 3
+// document hold, across the pairs of that document: a row is the element it
+// belongs to and the element it names, and it may be held at the other end
+// (its converse: on the element it names, naming this one). pairs keeps the
+// findings of those pairs (nil: all); order places them after the pairs'.
+func (c *SpecSetCheck) CompareLinkRows(pairs map[string]bool, order int) {
+	set := c.Set
+	bpRoot := set.BlueprintRoot
+	if bpRoot == "" {
+		return
+	}
+	bpName, ok := set.NameOf(bpRoot)
+	if !ok {
+		return
+	}
+	bp := set.Get(bpName)
+	byDetail := map[string][]*SpecSyncPair{}
+	var detailOrder []string
+	for _, p := range set.Pairs() {
+		if _, ok := byDetail[p.DetailRoot]; !ok {
+			detailOrder = append(detailOrder, p.DetailRoot)
+		}
+		byDetail[p.DetailRoot] = append(byDetail[p.DetailRoot], p)
+	}
+	for _, detailRoot := range detailOrder {
+		dtName, ok := set.NameOf(detailRoot)
+		if !ok {
+			continue
+		}
+		dt := set.Get(dtName)
+		// A pair the Phase 3 document has not written is not compared.
+		var started []*SpecSyncPair
+		for _, p := range byDetail[detailRoot] {
+			for _, a := range c.Expand(dt, p.DetailAnchor) {
+				if dt.HasValuesUnder(a) {
+					started = append(started, p)
+					break
+				}
+			}
+		}
+		b := c.linkRows(bpName, bp, bpRoot, started, true)
+		d := c.linkRows(dtName, dt, detailRoot, started, false)
+		if len(b) == 0 && len(d) == 0 {
+			continue
+		}
+		c.compareRows(b, d, pairs, order, bp, dtName, detailRoot)
+	}
+}
+
+func (c *SpecSetCheck) compareRows(b, d []*setLinkRow, pairs map[string]bool, order int, bp *SpecDocument, dtName, dtRoot string) {
+	end := func(r *setLinkRow) string { return r.owner + "\x00" + r.ref }
+	converse := func(r *setLinkRow) string { return r.ref + "\x00" + r.owner }
+	bAt := map[string][]*setLinkRow{}
+	dAt := map[string][]*setLinkRow{}
+	for _, r := range b {
+		bAt[end(r)] = append(bAt[end(r)], r)
+	}
+	for _, r := range d {
+		dAt[end(r)] = append(dAt[end(r)], r)
+	}
+	// Owner id → its element path in the Blueprint, for a row to be added.
+	bOwners := map[string]string{}
+	for _, r := range b {
+		bOwners[r.owner] = r.ownerPath
+	}
+
+	placeOf := func(r *setLinkRow, path, field, value string) SpecSyncPlace {
+		return SpecSyncPlace{Document: r.document, Root: c.rootSeg(r.root), Path: path, Field: field, Value: setStrPtr(value)}
+	}
+	emit := func(code, pair, key string, blueprint, detail SpecSyncPlace, resolution, message string) {
+		if pairs != nil && !pairs[pair] {
+			return
+		}
+		c.add(order, key, SpecSyncFinding{
+			Code: code, Pair: pair, Blueprint: blueprint, Detail: detail,
+			Holder: SpecSyncHolderDetail, Resolution: resolution, Message: message,
+		}, nil, nil)
+	}
+	resolutionOf := func(covered bool) string {
+		if covered {
+			return SpecSyncResolutionBackfill
+		}
+		return SpecSyncResolutionAgent
+	}
+
+	var unmatchedB, unmatchedD []*setLinkRow
+	for _, k := range sortedKeysOf(bAt, dAt) {
+		bl := append([]*setLinkRow{}, bAt[k]...)
+		dl := append([]*setLinkRow{}, dAt[k]...)
+		type match struct{ x, y *setLinkRow }
+		var matched []match
+		// The same type first, then the rest in order.
+		for _, x := range append([]*setLinkRow{}, bl...) {
+			yi := -1
+			for i, r := range dl {
+				if r.typ == x.typ {
+					yi = i
+					break
+				}
+			}
+			if yi < 0 {
+				continue
+			}
+			matched = append(matched, match{x, dl[yi]})
+			dl = append(dl[:yi:yi], dl[yi+1:]...)
+			for i, r := range bl {
+				if r == x {
+					bl = append(bl[:i:i], bl[i+1:]...)
+					break
+				}
+			}
+		}
+		for len(bl) > 0 && len(dl) > 0 {
+			matched = append(matched, match{bl[0], dl[0]})
+			bl, dl = bl[1:], dl[1:]
+		}
+		unmatchedB = append(unmatchedB, bl...)
+		unmatchedD = append(unmatchedD, dl...)
+		for _, m := range matched {
+			x, y := m.x, m.y
+			who := x.owner + " → " + x.ref
+			if x.typ != y.typ && x.hasTypePath {
+				emit(SpecSyncCodeSharedLinkRowDiffers, x.pair,
+					"r:"+x.owner+"/"+x.ref+"/"+x.typ+"#type",
+					placeOf(x, x.typePath, x.typeField, x.typ),
+					placeOf(y, y.typePath, y.typeField, y.typ),
+					SpecSyncResolutionBackfill,
+					"the row "+who+" is typed \""+x.typ+"\" in "+x.document+" and \""+
+						y.typ+"\" in "+y.document)
+			}
+			for _, t := range sortedKeysOf(x.text, y.text) {
+				xv, yv := x.text[t], y.text[t]
+				if xv == yv {
+					continue
+				}
+				rel, field := t, ""
+				if hash := strings.Index(t, "#"); hash >= 0 {
+					rel, field = t[:hash], t[hash+1:]
+				}
+				against, ok := y.proposed[t]
+				if !ok {
+					against = yv
+				}
+				covered := setCoveredBy(xv, against)
+				message := "the row " + who + " says more in " + x.document + " (\"" + xv +
+					"\") than in " + y.document + " (\"" + yv + "\"): carry it over by hand"
+				if covered {
+					message = "the row " + who + " says \"" + yv + "\" in " + y.document +
+						" and \"" + xv + "\" in " + x.document
+				}
+				emit(SpecSyncCodeSharedLinkRowDiffers, x.pair,
+					"r:"+x.owner+"/"+x.ref+"/"+x.typ+t,
+					placeOf(x, x.path+rel, field, xv),
+					placeOf(y, y.path+rel, field, yv),
+					resolutionOf(covered), message)
+			}
+		}
+	}
+	for _, x := range unmatchedB {
+		who := x.owner + " → " + x.ref
+		key := "r:" + x.owner + "/" + x.ref + "/" + x.typ
+		// A second row at an end the Phase 3 document holds once (another
+		// type, or two rows it merged): it goes when that row says as much.
+		if same := dAt[end(x)]; len(same) > 0 {
+			xt := x.textJoined()
+			covered := false
+			for _, y := range same {
+				if setCoveredBy(xt, y.proposedText()) {
+					covered = true
+					break
+				}
+			}
+			message := "the row " + who + " (\"" + x.typ + "\") is a second row at an end " +
+				same[0].document + " holds once, and says more: carry its text over by hand " +
+				"before it goes"
+			if covered {
+				message = "the row " + who + " (\"" + x.typ + "\") is a second row at an end " +
+					same[0].document + " holds once; " + x.document + " keeps it once"
+			}
+			emit(SpecSyncCodeSharedLinkRowOnlyInBlueprint, x.pair, key,
+				placeOf(x, x.path, "", x.ref), placeOf(same[0], same[0].path, "", same[0].ref),
+				resolutionOf(covered), message)
+			continue
+		}
+		there := dAt[converse(x)]
+		if len(there) == 0 {
+			emit(SpecSyncCodeSharedLinkRowOnlyInBlueprint, x.pair, key,
+				placeOf(x, x.path, "", x.ref),
+				SpecSyncPlace{Document: dtName, Root: c.rootSeg(dtRoot), Path: ""},
+				SpecSyncResolutionAgent,
+				"the row "+who+" (\""+x.typ+"\") is only in "+x.document+", at neither "+
+					"end of the other document: add it there or remove it here")
+			continue
+		}
+		y := there[0]
+		xt := x.textJoined()
+		covered := false
+		for _, r := range there {
+			if setCoveredBy(xt, r.proposedText()) {
+				covered = true
+				break
+			}
+		}
+		message := "the row " + who + " is held in " + y.document + " at the other end (" +
+			y.owner + " → " + y.ref + "), but says more here: carry its text over by hand " +
+			"before it goes"
+		if covered {
+			message = "the row " + who + " is held in " + y.document + " at the other end (" +
+				y.owner + " → " + y.ref + "); " + x.document + " keeps it once"
+		}
+		emit(SpecSyncCodeSharedLinkRowConverse, x.pair, key,
+			placeOf(x, x.path, "", x.ref), placeOf(y, y.path, "", y.ref),
+			resolutionOf(covered), message)
+	}
+	bpName, _ := c.Set.NameOf(c.Set.BlueprintRoot)
+	for _, y := range unmatchedD {
+		who := y.owner + " → " + y.ref
+		converseInB := len(bAt[converse(y)]) > 0
+		ownerB, haveOwner := bOwners[y.owner]
+		if !haveOwner {
+			ownerB, haveOwner = c.ownerIn(bp, y.owner)
+		}
+		path := ""
+		if haveOwner {
+			path = ownerB + "/" + y.listRel
+		}
+		resolution := SpecSyncResolutionAgent
+		if converseInB && haveOwner {
+			resolution = SpecSyncResolutionBackfill
+		}
+		message := "the row " + who + " (\"" + y.typ + "\") is only in " + y.document + ", at " +
+			"neither end of the Blueprint: add it there or remove it here"
+		if converseInB {
+			message = "the row " + who + " (\"" + y.typ + "\") is in " + y.document + " and held in " +
+				"the Blueprint only at the other end"
+		}
+		emit(SpecSyncCodeSharedLinkRowMissing, y.pair, "r:"+y.owner+"/"+y.ref+"/"+y.typ,
+			SpecSyncPlace{Document: bpName, Root: c.rootSeg(c.Set.BlueprintRoot), Path: path, Value: setStrPtr(y.ref)},
+			placeOf(y, y.path, "", y.ref), resolution, message)
+	}
+}
+
+// ownerIn returns the path of the list item with section id id in doc.
+func (c *SpecSetCheck) ownerIn(doc *SpecDocument, id string) (string, bool) {
+	for _, lst := range sortedCopy(doc.ListPaths()) {
+		for _, item := range doc.ListItems(lst) {
+			if c.ItemID(doc, item) == id {
+				return item, true
+			}
+		}
+	}
+	return "", false
+}
+
 // --- one pair -----------------------------------------------------------------
 
 // ComparePair compares one pair, adding its findings at order.
@@ -1546,8 +2052,8 @@ func (c *SpecSetCheck) ComparePair(pair *SpecSyncPair, order int) {
 			dtNested = nested(dt, false)
 			nestedDone = true
 		}
-		b := c.Collect(bpName, bp, bpRoot, ba, pair, beneath(bpNested, ba))
-		d := c.Collect(dtName, dt, pair.DetailRoot, da, pair, beneath(dtNested, da))
+		b := c.Collect(bpName, bp, bpRoot, ba, pair, beneath(bpNested, ba), false)
+		d := c.Collect(dtName, dt, pair.DetailRoot, da, pair, beneath(dtNested, da), false)
 		c.compare(pair, order, b, d, bp, dt)
 	}
 }

@@ -134,7 +134,13 @@ def prefill(
                 held = True
                 continue
             side = c.collect(
-                bp_name, bp, bp_root, ba, pair, [p for p in nested if p.startswith(f"{ba}/")]
+                bp_name,
+                bp,
+                bp_root,
+                ba,
+                pair,
+                [p for p in nested if p.startswith(f"{ba}/")],
+                with_link_rows=True,
             )
             if _copy(c, bp, side, doc, da):
                 wrote = True

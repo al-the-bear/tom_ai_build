@@ -99,7 +99,7 @@ public final class SpecPrefill {
             beneath.add(p);
           }
         }
-        SpecSetSide side = c.collect(bpName, bp, bpRoot, ba, pair, beneath);
+        SpecSetSide side = c.collect(bpName, bp, bpRoot, ba, pair, beneath, true);
         if (copy(c, bp, side, doc, da)) {
           wrote = true;
         } else {

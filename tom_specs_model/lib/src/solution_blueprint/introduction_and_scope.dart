@@ -8403,7 +8403,6 @@ class RequirementsOverview extends DocSpecsSection {
 @SyncedWith(
   D04RequirementsSpecification,
   detailOnly: [
-    'REQDEP',
     'RBR',
     'RETECA',
     'RETRAR.relatedTestCases',
@@ -10604,7 +10603,7 @@ class RequirementTestCaseEntry extends DocSpecsSection {
 @DetailedIn(D04RequirementsSpecification)
 @SyncedWith(
   D04RequirementsSpecification,
-  detailOnly: ['REQDEP', 'RETRAR.relatedTestCases'],
+  detailOnly: ['RETRAR.relatedTestCases'],
   relations: [
     ListRelation('RETRAR.relatedScreens', LinkRelation.subset),
     ListRelation('RETRAR.relatedDataEntities', LinkRelation.subset),
@@ -10995,7 +10994,7 @@ class TechnicalRequirementEntry extends DocSpecsSection {
 @DetailedIn(D04RequirementsSpecification)
 @SyncedWith(
   D04RequirementsSpecification,
-  detailOnly: ['REQDEP', 'RETRAR.relatedTestCases'],
+  detailOnly: ['RETRAR.relatedTestCases'],
   relations: [
     ListRelation('RETRAR.relatedScreens', LinkRelation.subset),
     ListRelation('RETRAR.relatedDataEntities', LinkRelation.subset),
@@ -11508,7 +11507,7 @@ class SecurityControlEntry extends DocSpecsSection {
   'processes, training, or support needed for the system to succeed.',
 )
 @DetailedIn(D04RequirementsSpecification)
-@SyncedWith(D04RequirementsSpecification, detailOnly: ['REQDEP', 'ORIP'])
+@SyncedWith(D04RequirementsSpecification, detailOnly: ['ORIP'])
 @ContentHelp(
   'Organizational requirements describe non-technical changes '
   'needed for system success: training, process changes, role changes, '

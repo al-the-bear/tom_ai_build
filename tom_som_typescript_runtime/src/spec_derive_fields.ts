@@ -137,6 +137,10 @@ export class SpecDeriveResult {
  * A change it cannot mark exactly is left as it was and listed as
  * `unmarkable`. It never writes another document. A second run right after
  * the first writes nothing. `dryRun` works on a copy.
+ * `proposeUnbackedRows` (default true): a stored reference list naming ids no
+ * source row gives keeps its value and gets the missing rows proposed;
+ * without it the value follows the rows, as after `backfill` has levelled the
+ * rows from the document that holds them.
  */
 export function deriveFields(
   model: SpecModel,
@@ -146,6 +150,7 @@ export function deriveFields(
     author?: string | null;
     at?: string | null;
     dryRun?: boolean;
+    proposeUnbackedRows?: boolean;
   } = {},
 ): SpecDeriveResult {
   let target = doc;
@@ -160,6 +165,7 @@ export function deriveFields(
     options.author ?? null,
     options.at ?? null,
   );
+  d.proposeUnbackedRows = options.proposeUnbackedRows !== false;
   d.run();
   const renamed = d.renumber();
   return new SpecDeriveResult({
@@ -211,8 +217,14 @@ class _Deriver {
     });
   }
 
+  /** See {@link deriveFields}' `proposeUnbackedRows`. */
+  proposeUnbackedRows = true;
+
   private _check(): SpecLinkValidator {
-    return new SpecLinkValidator(this.model, this.doc, { readProposed: this.marked }).run();
+    return new SpecLinkValidator(this.model, this.doc, {
+      readProposed: this.marked,
+      proposeUnbackedRows: this.proposeUnbackedRows,
+    }).run();
   }
 
   run(): void {

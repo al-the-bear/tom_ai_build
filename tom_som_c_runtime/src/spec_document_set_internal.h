@@ -85,15 +85,23 @@ char *spec_set_check_item_id(SpecSetCheck *c, const SpecDocument *doc,
 char *spec_set_check_anchor_key(SpecSetCheck *c, const SpecDocument *doc,
                                 const char *path);
 /* The values beneath `anchor` in `doc`, with what the pair does not compare
- * left out. A new side (one reference). */
+ * left out. Link rows (lists carrying `@ExtractsLinks`) are left out like
+ * derived lists, items and all, unless `with_link_rows` (`prefill`, which
+ * writes a pair whole). A new side (one reference). */
 SpecSetSide *spec_set_check_collect(SpecSetCheck *c, const char *name,
                                     const SpecDocument *doc, const char *root,
                                     const char *anchor,
                                     const SpecSyncPair *pair,
-                                    const SomStrList *nested);
+                                    const SomStrList *nested,
+                                    int with_link_rows);
 /* Compares one pair, adding its findings at `order`. */
 void spec_set_check_compare_pair(SpecSetCheck *c, const SpecSyncPair *pair,
                                  size_t order);
+/* Adds the findings of the link rows the Blueprint and each Phase 3 document
+ * hold, compared across the pairs of that document, at `order`; `pairs`
+ * (non-NULL) keeps those of the pairs with those section ids. */
+void spec_set_check_compare_link_rows(SpecSetCheck *c, const SomStrList *pairs,
+                                      size_t order);
 /* Adds the findings of the links across two documents at `order`; `pairs`
  * (non-NULL) keeps those of the classes with those section ids. */
 void spec_set_check_cross_checks(SpecSetCheck *c, const SomStrList *pairs,

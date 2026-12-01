@@ -971,7 +971,8 @@ SpecSetSide *spec_set_check_collect(SpecSetCheck *c, const char *name,
                                     const SpecDocument *doc, const char *root,
                                     const char *anchor,
                                     const SpecSyncPair *pair,
-                                    const SomStrList *nested) {
+                                    const SomStrList *nested,
+                                    int with_link_rows) {
   SpecSetSide *side = side_new(name, root, anchor);
   SetPlaces skip;
   places_of(c, doc, pair->has_sync ? &pair->sync.detail_only : NULL, anchor,
@@ -1029,8 +1030,23 @@ SpecSetSide *spec_set_check_collect(SpecSetCheck *c, const char *name,
     const char *lst = lists.items[i];
     if (!under_path(lst, anchor) || OUTSIDE(lst)) continue;
     const SpecField *field = field_at(c, lst);
-    if (field != NULL && field_is_derived(field)) {
+    /* Derived lists are never shared; link rows are compared by the element
+     * they name, across the pairs (`spec_set_check_compare_link_rows`), and
+     * copied like any list only where a pair is written whole
+     * (`with_link_rows`). */
+    int links = 0;
+    if (field != NULL && !with_link_rows) {
+      SpecExtractsLinksList uses;
+      spec_annotations_extracts_links(&field->annotations, &uses);
+      links = uses.len > 0;
+      spec_extracts_links_list_free(&uses);
+    }
+    if (field != NULL && (field_is_derived(field) || links)) {
+      /* A list's items are its siblings in the path (`<list>-<n>`), not
+       * beneath it: each is left out with everything beneath it. */
       som_strlist_push_copy(&excluded, lst);
+      const SomStrList *left = spec_document_list_items(doc, lst);
+      if (left != NULL) strlist_extend(&excluded, left);
       continue;
     }
     const SomStrList *items = spec_document_list_items(doc, lst);
@@ -1149,6 +1165,750 @@ static char *path_on(const SpecSetSide *side, const char *key) {
   free(prefix);
   som_strlist_free(&segs);
   return path;
+}
+
+/* ---- link rows ------------------------------------------------------------------ */
+
+/* One link row of a document, for one id it names. */
+typedef struct {
+  const char *document; /* borrowed from the set */
+  const char *root;     /* borrowed from the set */
+  const char *pair;     /* borrowed from the pair */
+  /* The element the row belongs to: its id and path. */
+  char *owner;
+  char *owner_path;
+  /* The list's path below the element. */
+  char *list_rel;
+  /* The row's path. */
+  char *path;
+  /* The id it names. */
+  char *ref;
+  /* The values of the `@ExtractsLinks` `set` places, ` | `-joined, and the
+   * first of them (NULL: none). */
+  char *type;
+  char *type_path;
+  char *type_field;
+  /* Its other values, by their place below the row (`/sub#field`), with
+   * pending marks rejected (`text`, what the document says now) and accepted
+   * (`proposed`, what it says once the review accepts them: the text a
+   * Blueprint row is held to before it may go). */
+  SpecStringPairs text;
+  SpecStringPairs proposed;
+} LinkRow;
+
+typedef struct {
+  LinkRow *items;
+  size_t len;
+  size_t cap;
+} LinkRows;
+
+static void link_rows_free(LinkRows *l) {
+  for (size_t i = 0; i < l->len; i++) {
+    LinkRow *r = &l->items[i];
+    free(r->owner);
+    free(r->owner_path);
+    free(r->list_rel);
+    free(r->path);
+    free(r->ref);
+    free(r->type);
+    free(r->type_path);
+    free(r->type_field);
+    spec_string_pairs_free(&r->text);
+    spec_string_pairs_free(&r->proposed);
+  }
+  free(l->items);
+  memset(l, 0, sizeof(*l));
+}
+
+static LinkRow *link_rows_push(LinkRows *l) {
+  if (l->len == l->cap) {
+    l->cap = l->cap ? l->cap * 2 : 8;
+    l->items = (LinkRow *)realloc(l->items, l->cap * sizeof(LinkRow));
+  }
+  LinkRow *r = &l->items[l->len++];
+  memset(r, 0, sizeof(*r));
+  return r;
+}
+
+/* The values of `p`, joined with '\n'. Owned. */
+static char *pairs_values_joined(const SpecStringPairs *p) {
+  SomBuf b;
+  som_buf_init(&b);
+  for (size_t i = 0; i < p->len; i++) {
+    if (i > 0) som_buf_putc(&b, '\n');
+    som_buf_puts(&b, p->items[i].value);
+  }
+  return som_buf_take(&b);
+}
+
+/* Keeps one value of a row: reviewed in `text`, proposed in `proposed`, each
+ * only when not empty. */
+static void link_keep(SpecStringPairs *text, SpecStringPairs *proposed,
+                      const char *key, const char *raw) {
+  char *v = spec_set_reviewed(raw);
+  if (v[0] != '\0') spec_string_pairs_put(text, key, v);
+  free(v);
+  char *accepted = spec_apply_inline_marks_text(or_empty(raw), 1);
+  char *w = trim_dup(accepted);
+  free(accepted);
+  if (w[0] != '\0') spec_string_pairs_put(proposed, key, w);
+  free(w);
+}
+
+/* The link rows (elements of a list carrying `@ExtractsLinks`) `doc` holds
+ * beneath the anchors of `pairs` on its side, outside their `detailOnly`
+ * places: one entry per id a row names. */
+static void link_rows_of(SpecSetCheck *c, const char *name,
+                         const SpecDocument *doc, const char *root,
+                         const SpecSyncPair *const *pairs, size_t n_pairs,
+                         int blueprint_side, LinkRows *out) {
+  for (size_t pi = 0; pi < n_pairs; pi++) {
+    const SpecSyncPair *pair = pairs[pi];
+    SomStrList anchors;
+    spec_expand_pattern(doc,
+                        blueprint_side ? pair->blueprint_anchor
+                                       : pair->detail_anchor,
+                        &anchors);
+    for (size_t ai = 0; ai < anchors.len; ai++) {
+      const char *anchor = anchors.items[ai];
+      SetPlaces skip;
+      places_of(c, doc, pair->has_sync ? &pair->sync.detail_only : NULL, anchor,
+                &skip);
+      SomStrList lists;
+      spec_document_list_paths(doc, &lists);
+      for (size_t li = 0; li < lists.len; li++) {
+        const char *lst = lists.items[li];
+        if (!beneath_path(lst, anchor)) continue;
+        if (set_under_any(lst, &skip.prefixes)) continue;
+        const SpecField *field = field_at(c, lst);
+        if (field == NULL) continue;
+        SpecExtractsLinksList uses;
+        spec_annotations_extracts_links(&field->annotations, &uses);
+        if (uses.len == 0) {
+          spec_extracts_links_list_free(&uses);
+          continue;
+        }
+        /* The element the rows belong to: the nearest list item above. */
+        char *owner = before_last_or_all(lst, '/');
+        while (strchr(owner, '/') != NULL && !is_item(c, owner)) {
+          char *up = before_last_or_all(owner, '/');
+          free(owner);
+          owner = up;
+        }
+        if (!is_item(c, owner)) {
+          free(owner);
+          spec_extracts_links_list_free(&uses);
+          continue;
+        }
+        char *owner_id = spec_set_check_item_id(c, doc, owner);
+        SomStrList set_keys;
+        som_strlist_init(&set_keys);
+        for (size_t u = 0; u < uses.len; u++) {
+          for (size_t k = 0; k < uses.items[u].set.len; k++) {
+            const char *key = uses.items[u].set.items[k].key;
+            if (!som_strlist_contains(&set_keys, key)) {
+              som_strlist_push_copy(&set_keys, key);
+            }
+          }
+        }
+        if (set_keys.len > 1) {
+          qsort(set_keys.items, set_keys.len, sizeof(char *), cmp_str);
+        }
+        const SomStrList *rows_ref = spec_document_list_items(doc, lst);
+        SomStrList rows;
+        if (rows_ref != NULL) {
+          som_strlist_copy(&rows, rows_ref);
+        } else {
+          som_strlist_init(&rows);
+        }
+        for (size_t ri = 0; ri < rows.len; ri++) {
+          const char *row = rows.items[ri];
+          size_t row_len = strlen(row);
+          SomStrList refs;
+          som_strlist_init(&refs);
+          SomMap skip_fields;
+          som_map_init(&skip_fields);
+          for (size_t u = 0; u < uses.len; u++) {
+            SpecPlaceResolution r;
+            if (!spec_resolve_place_at(&c->refl, uses.items[u].ref, row, &r)) {
+              continue;
+            }
+            const char *fld = or_empty(spec_place_resolution_field(&r));
+            SomStrList ps;
+            spec_expand_pattern(doc, r.path, &ps);
+            for (size_t k = 0; k < ps.len; k++) {
+              char *sk = scat(ps.items[k], "#", fld, NULL);
+              set_add(&skip_fields, sk);
+              free(sk);
+              char *v = spec_set_reviewed(spec_document_form_field(doc, ps.items[k], fld));
+              SomStrList ids;
+              spec_link_ids(v, &ids);
+              strlist_extend(&refs, &ids);
+              som_strlist_free(&ids);
+              free(v);
+            }
+            som_strlist_free(&ps);
+            spec_place_resolution_free(&r);
+          }
+          char *type_path = NULL;
+          char *type_field = NULL;
+          SomStrList types;
+          som_strlist_init(&types);
+          for (size_t k = 0; k < set_keys.len; k++) {
+            SpecPlaceResolution r;
+            if (!spec_resolve_place_at(&c->refl, set_keys.items[k], row, &r)) {
+              continue;
+            }
+            const char *fld = spec_place_resolution_field(&r);
+            if (type_path == NULL) type_path = som_strdup(r.path);
+            if (type_field == NULL && fld != NULL) type_field = som_strdup(fld);
+            char *sk = scat(r.path, "#", or_empty(fld), NULL);
+            set_add(&skip_fields, sk);
+            free(sk);
+            som_strlist_push(&types,
+                             spec_set_reviewed(spec_document_form_field(
+                                 doc, r.path, or_empty(fld))));
+            spec_place_resolution_free(&r);
+          }
+          SpecStringPairs text, proposed;
+          spec_string_pairs_init(&text);
+          spec_string_pairs_init(&proposed);
+          SomStrList paths;
+          spec_document_form_paths(doc, &paths);
+          for (size_t k = 0; k < paths.len; k++) {
+            const char *p = paths.items[k];
+            if (strcmp(p, row) != 0 && !beneath_path(p, row)) continue;
+            SomStrList names;
+            spec_document_form_field_names(doc, p, &names);
+            for (size_t m = 0; m < names.len; m++) {
+              char *sk = scat(p, "#", names.items[m], NULL);
+              int skipped = set_has(&skip_fields, sk);
+              free(sk);
+              if (skipped) continue;
+              char *key = scat(p + row_len, "#", names.items[m], NULL);
+              link_keep(&text, &proposed, key,
+                        spec_document_form_field(doc, p, names.items[m]));
+              free(key);
+            }
+            som_strlist_free(&names);
+          }
+          som_strlist_free(&paths);
+          spec_document_content_paths(doc, &paths);
+          for (size_t k = 0; k < paths.len; k++) {
+            const char *p = paths.items[k];
+            if (strcmp(p, row) != 0 && !beneath_path(p, row)) continue;
+            link_keep(&text, &proposed, p + row_len,
+                      spec_document_content(doc, p));
+          }
+          som_strlist_free(&paths);
+          char *type = som_strlist_join(&types, " | ");
+          SomStrList seen;
+          som_strlist_init(&seen);
+          for (size_t k = 0; k < refs.len; k++) {
+            const char *ref = refs.items[k];
+            if (som_strlist_contains(&seen, ref)) continue;
+            som_strlist_push_copy(&seen, ref);
+            LinkRow *lr = link_rows_push(out);
+            lr->document = name;
+            lr->root = root;
+            lr->pair = pair->section_id;
+            lr->owner = som_strdup(owner_id);
+            lr->owner_path = som_strdup(owner);
+            lr->list_rel = som_strdup(lst + strlen(owner) + 1);
+            lr->path = som_strdup(row);
+            lr->ref = som_strdup(ref);
+            lr->type = som_strdup(type);
+            lr->type_path = type_path != NULL ? som_strdup(type_path) : NULL;
+            lr->type_field = type_field != NULL ? som_strdup(type_field) : NULL;
+            spec_string_pairs_copy(&lr->text, &text);
+            spec_string_pairs_copy(&lr->proposed, &proposed);
+          }
+          som_strlist_free(&seen);
+          free(type);
+          spec_string_pairs_free(&text);
+          spec_string_pairs_free(&proposed);
+          som_strlist_free(&types);
+          free(type_path);
+          free(type_field);
+          som_map_free(&skip_fields);
+          som_strlist_free(&refs);
+        }
+        som_strlist_free(&rows);
+        som_strlist_free(&set_keys);
+        free(owner_id);
+        free(owner);
+        spec_extracts_links_list_free(&uses);
+      }
+      som_strlist_free(&lists);
+      set_places_free(&skip);
+    }
+    som_strlist_free(&anchors);
+  }
+}
+
+/* The byte length of the white space `s` starts with (the characters a
+ * Dart `\s` matches), or 0. */
+static size_t ws_len(const char *s) {
+  const unsigned char *u = (const unsigned char *)s;
+  if (u[0] == ' ' || (u[0] >= 0x09 && u[0] <= 0x0D)) return 1;
+  if (u[0] == 0xC2 && u[1] == 0xA0) return 2;                /* U+00A0 */
+  if (u[0] == 0xE1 && u[1] == 0x9A && u[2] == 0x80) return 3; /* U+1680 */
+  if (u[0] == 0xE2 && u[1] == 0x80 &&
+      ((u[2] >= 0x80 && u[2] <= 0x8A) || u[2] == 0xA8 || u[2] == 0xA9 ||
+       u[2] == 0xAF)) {
+    return 3; /* U+2000-200A, U+2028, U+2029, U+202F */
+  }
+  if (u[0] == 0xE2 && u[1] == 0x81 && u[2] == 0x9F) return 3; /* U+205F */
+  if (u[0] == 0xE3 && u[1] == 0x80 && u[2] == 0x80) return 3; /* U+3000 */
+  if (u[0] == 0xEF && u[1] == 0xBB && u[2] == 0xBF) return 3; /* U+FEFF */
+  return 0;
+}
+
+/* `s` with every run of white space one space, trimmed. Owned. */
+static char *norm_ws(const char *s) {
+  SomBuf b;
+  som_buf_init(&b);
+  int gap = 0, any = 0;
+  while (*s != '\0') {
+    size_t n = ws_len(s);
+    if (n > 0) {
+      gap = 1;
+      s += n;
+      continue;
+    }
+    if (gap && any) som_buf_putc(&b, ' ');
+    gap = 0;
+    any = 1;
+    som_buf_putc(&b, *s++);
+  }
+  return som_buf_take(&b);
+}
+
+/* The length of `s` in UTF-16 code units (a Dart string's length). */
+static size_t utf16_len(const char *s) {
+  size_t n = 0;
+  for (const unsigned char *u = (const unsigned char *)s; *u != '\0'; u++) {
+    if ((*u & 0xC0) != 0x80) n += *u >= 0xF0 ? 2 : 1;
+  }
+  return n;
+}
+
+static int covers(const char *t, const char *y) {
+  return t[0] == '\0' || strstr(y, t) != NULL || utf16_len(t) <= utf16_len(y);
+}
+
+/* Whether the Blueprint's text `b` may give way to the Phase 3 text `d`
+ * without losing detail: it is empty, `d` contains it, or it is no longer
+ * than `d`. A leading label up to the first ` — ` (a row type written out in
+ * prose, `Depends on — …`, which the Phase 3 row states as its type) is not
+ * detail: the text after it is held to the same test. */
+static int covered_by(const char *b, const char *d) {
+  char *x = norm_ws(b);
+  char *y = norm_ws(d);
+  int ok = covers(x, y);
+  if (!ok) {
+    const char *dash = strstr(x, " \xE2\x80\x94 ");
+    if (dash != NULL) {
+      char *rest = norm_ws(dash + 5);
+      ok = covers(rest, y);
+      free(rest);
+    }
+  }
+  free(x);
+  free(y);
+  return ok;
+}
+
+/* A place of a link row; `path` NULL: the row's; `value` taken. */
+static void row_place(const SpecSetCheck *c, const LinkRow *r, const char *path,
+                      const char *field, char *value, SpecSyncPlace *out) {
+  out->document = som_strdup(r->document);
+  out->root = som_strdup(root_seg(c, r->root));
+  out->path = som_strdup(path != NULL ? path : r->path);
+  out->field = som_strdup(or_empty(field));
+  out->value = value;
+  out->pending_marks = 0;
+}
+
+/* Emits one link-row finding, taking `key`, the places and `message`. */
+static void row_emit(SpecSetCheck *c, const SomStrList *pairs, size_t order,
+                     SpecSyncCode code, const char *pair, char *key,
+                     SpecSyncPlace *blueprint, SpecSyncPlace *detail,
+                     SpecSyncResolution resolution, char *message) {
+  if (!spec_set_in_scope(pairs, pair)) {
+    free(key);
+    spec_sync_place_free(blueprint);
+    spec_sync_place_free(detail);
+    free(message);
+    return;
+  }
+  SpecSyncFinding f;
+  memset(&f, 0, sizeof(f));
+  f.code = code;
+  f.pair = som_strdup(pair);
+  f.blueprint = *blueprint;
+  f.detail = *detail;
+  f.holder = SPEC_SYNC_HOLDER_DETAIL;
+  f.resolution = resolution;
+  f.message = message;
+  check_add(c, order, key, &f, NULL, NULL);
+}
+
+/* The rows of `l` at the end `owner` -> `ref`, as indices into `idx` (sized
+ * `l->len`); answers their count. */
+static size_t rows_at(const LinkRows *l, const char *owner, const char *ref,
+                      size_t *idx) {
+  size_t n = 0;
+  for (size_t i = 0; i < l->len; i++) {
+    if (strcmp(l->items[i].owner, owner) == 0 &&
+        strcmp(l->items[i].ref, ref) == 0) {
+      idx[n++] = i;
+    }
+  }
+  return n;
+}
+
+/* The path of the list item with section id `id` in `doc`, or NULL. Owned. */
+static char *owner_in(SpecSetCheck *c, const SpecDocument *doc, const char *id) {
+  SomStrList lists;
+  spec_document_list_paths(doc, &lists);
+  char *out = NULL;
+  for (size_t i = 0; i < lists.len && out == NULL; i++) {
+    const SomStrList *items = spec_document_list_items(doc, lists.items[i]);
+    for (size_t k = 0; items != NULL && k < items->len; k++) {
+      char *item_id = spec_set_check_item_id(c, doc, items->items[k]);
+      int hit = strcmp(item_id, id) == 0;
+      free(item_id);
+      if (hit) {
+        out = som_strdup(items->items[k]);
+        break;
+      }
+    }
+  }
+  som_strlist_free(&lists);
+  return out;
+}
+
+#define ARROW " \xE2\x86\x92 "
+
+static void compare_rows(SpecSetCheck *c, const LinkRows *b, const LinkRows *d,
+                         const SomStrList *pairs, size_t order,
+                         const SpecDocument *bp, const char *dt_name,
+                         const char *dt_root) {
+  SomStrList ends;
+  som_strlist_init(&ends);
+  for (size_t i = 0; i < b->len; i++) {
+    char *k = scat(b->items[i].owner, "\x01", b->items[i].ref, NULL);
+    if (!som_strlist_contains(&ends, k)) som_strlist_push_copy(&ends, k);
+    free(k);
+  }
+  for (size_t i = 0; i < d->len; i++) {
+    char *k = scat(d->items[i].owner, "\x01", d->items[i].ref, NULL);
+    if (!som_strlist_contains(&ends, k)) som_strlist_push_copy(&ends, k);
+    free(k);
+  }
+  if (ends.len > 1) qsort(ends.items, ends.len, sizeof(char *), cmp_str);
+  /* Owner id -> its element path in the Blueprint, for a row to be added. */
+  SomMap b_owners;
+  som_map_init(&b_owners);
+  for (size_t i = 0; i < b->len; i++) {
+    som_map_set(&b_owners, b->items[i].owner, b->items[i].owner_path);
+  }
+  size_t *bl = (size_t *)malloc((b->len ? b->len : 1) * sizeof(size_t));
+  size_t *dl = (size_t *)malloc((d->len ? d->len : 1) * sizeof(size_t));
+  char *b_alive = (char *)malloc(b->len ? b->len : 1);
+  char *d_alive = (char *)malloc(d->len ? d->len : 1);
+  size_t *unmatched_b = (size_t *)malloc((b->len ? b->len : 1) * sizeof(size_t));
+  size_t *unmatched_d = (size_t *)malloc((d->len ? d->len : 1) * sizeof(size_t));
+  size_t n_ub = 0, n_ud = 0;
+  size_t *mx = (size_t *)malloc((b->len ? b->len : 1) * sizeof(size_t));
+  size_t *my = (size_t *)malloc((b->len ? b->len : 1) * sizeof(size_t));
+  for (size_t ei = 0; ei < ends.len; ei++) {
+    const char *k = ends.items[ei];
+    const char *sep = strchr(k, '\x01');
+    char *owner = som_strdup_n(k, (size_t)(sep - k));
+    const char *ref = sep + 1;
+    size_t nb = rows_at(b, owner, ref, bl);
+    size_t nd = rows_at(d, owner, ref, dl);
+    free(owner);
+    memset(b_alive, 1, nb ? nb : 1);
+    memset(d_alive, 1, nd ? nd : 1);
+    size_t nm = 0;
+    /* The same type first, then the rest in order. */
+    for (size_t i = 0; i < nb; i++) {
+      for (size_t j = 0; j < nd; j++) {
+        if (d_alive[j] &&
+            strcmp(b->items[bl[i]].type, d->items[dl[j]].type) == 0) {
+          mx[nm] = bl[i];
+          my[nm] = dl[j];
+          nm++;
+          b_alive[i] = 0;
+          d_alive[j] = 0;
+          break;
+        }
+      }
+    }
+    size_t i = 0, j = 0;
+    for (;;) {
+      while (i < nb && !b_alive[i]) i++;
+      while (j < nd && !d_alive[j]) j++;
+      if (i >= nb || j >= nd) break;
+      mx[nm] = bl[i];
+      my[nm] = dl[j];
+      nm++;
+      b_alive[i] = 0;
+      d_alive[j] = 0;
+    }
+    for (size_t q = 0; q < nb; q++) {
+      if (b_alive[q]) unmatched_b[n_ub++] = bl[q];
+    }
+    for (size_t q = 0; q < nd; q++) {
+      if (d_alive[q]) unmatched_d[n_ud++] = dl[q];
+    }
+    for (size_t m = 0; m < nm; m++) {
+      const LinkRow *x = &b->items[mx[m]];
+      const LinkRow *y = &d->items[my[m]];
+      char *who = scat(x->owner, ARROW, x->ref, NULL);
+      if (strcmp(x->type, y->type) != 0 && x->type_path != NULL) {
+        SpecSyncPlace pb, pd;
+        row_place(c, x, x->type_path, x->type_field, som_strdup(x->type), &pb);
+        row_place(c, y, or_empty(y->type_path), y->type_field,
+                  som_strdup(y->type), &pd);
+        if (y->type_path == NULL) {
+          free(pd.path);
+          pd.path = som_strdup(y->path);
+        }
+        row_emit(c, pairs, order, SPEC_SYNC_CODE_SHARED_LINK_ROW_DIFFERS, x->pair,
+                 scat("r:", x->owner, "/", x->ref, "/", x->type, "#type", NULL),
+                 &pb, &pd, SPEC_SYNC_RESOLUTION_BACKFILL,
+                 scat("the row ", who, " is typed \"", x->type, "\" in ",
+                      x->document, " and \"", y->type, "\" in ", y->document,
+                      NULL));
+      }
+      SomStrList keys;
+      som_strlist_init(&keys);
+      for (size_t t = 0; t < x->text.len; t++) {
+        if (!som_strlist_contains(&keys, x->text.items[t].key)) {
+          som_strlist_push_copy(&keys, x->text.items[t].key);
+        }
+      }
+      for (size_t t = 0; t < y->text.len; t++) {
+        if (!som_strlist_contains(&keys, y->text.items[t].key)) {
+          som_strlist_push_copy(&keys, y->text.items[t].key);
+        }
+      }
+      if (keys.len > 1) qsort(keys.items, keys.len, sizeof(char *), cmp_str);
+      for (size_t t = 0; t < keys.len; t++) {
+        const char *tk = keys.items[t];
+        const char *xv = or_empty(spec_string_pairs_get(&x->text, tk));
+        const char *yv = or_empty(spec_string_pairs_get(&y->text, tk));
+        if (strcmp(xv, yv) == 0) continue;
+        const char *hash = strchr(tk, '#');
+        char *rel = hash == NULL ? som_strdup(tk)
+                                 : som_strdup_n(tk, (size_t)(hash - tk));
+        const char *field = hash == NULL ? NULL : hash + 1;
+        const char *yp = spec_string_pairs_get(&y->proposed, tk);
+        int covered = covered_by(xv, yp != NULL ? yp : yv);
+        char *xpath = scat(x->path, rel, NULL);
+        char *ypath = scat(y->path, rel, NULL);
+        SpecSyncPlace pb, pd;
+        row_place(c, x, xpath, field, som_strdup(xv), &pb);
+        row_place(c, y, ypath, field, som_strdup(yv), &pd);
+        row_emit(c, pairs, order, SPEC_SYNC_CODE_SHARED_LINK_ROW_DIFFERS, x->pair,
+                 scat("r:", x->owner, "/", x->ref, "/", x->type, tk, NULL), &pb,
+                 &pd,
+                 covered ? SPEC_SYNC_RESOLUTION_BACKFILL
+                         : SPEC_SYNC_RESOLUTION_AGENT,
+                 covered ? scat("the row ", who, " says \"", yv, "\" in ",
+                                y->document, " and \"", xv, "\" in ",
+                                x->document, NULL)
+                         : scat("the row ", who, " says more in ", x->document,
+                                " (\"", xv, "\") than in ", y->document, " (\"",
+                                yv, "\"): carry it over by hand", NULL));
+        free(xpath);
+        free(ypath);
+        free(rel);
+      }
+      som_strlist_free(&keys);
+      free(who);
+    }
+  }
+  for (size_t u = 0; u < n_ub; u++) {
+    const LinkRow *x = &b->items[unmatched_b[u]];
+    char *who = scat(x->owner, ARROW, x->ref, NULL);
+    char *key = scat("r:", x->owner, "/", x->ref, "/", x->type, NULL);
+    /* A second row at an end the Phase 3 document holds once (another type,
+     * or two rows it merged): it goes when that row says as much. */
+    size_t ns = rows_at(d, x->owner, x->ref, dl);
+    if (ns > 0) {
+      char *xt = pairs_values_joined(&x->text);
+      int covered = 0;
+      for (size_t q = 0; q < ns && !covered; q++) {
+        char *pt = pairs_values_joined(&d->items[dl[q]].proposed);
+        covered = covered_by(xt, pt);
+        free(pt);
+      }
+      free(xt);
+      const LinkRow *first = &d->items[dl[0]];
+      SpecSyncPlace pb, pd;
+      row_place(c, x, NULL, NULL, som_strdup(x->ref), &pb);
+      row_place(c, first, NULL, NULL, som_strdup(first->ref), &pd);
+      row_emit(c, pairs, order, SPEC_SYNC_CODE_SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
+               x->pair, key, &pb, &pd,
+               covered ? SPEC_SYNC_RESOLUTION_BACKFILL : SPEC_SYNC_RESOLUTION_AGENT,
+               covered ? scat("the row ", who, " (\"", x->type,
+                              "\") is a second row at an end ", first->document,
+                              " holds once; ", x->document, " keeps it once",
+                              NULL)
+                       : scat("the row ", who, " (\"", x->type,
+                              "\") is a second row at an end ", first->document,
+                              " holds once, and says more: carry its text over "
+                              "by hand before it goes",
+                              NULL));
+      free(who);
+      continue;
+    }
+    size_t nt = rows_at(d, x->ref, x->owner, dl);
+    if (nt == 0) {
+      SpecSyncPlace pb, pd;
+      row_place(c, x, NULL, NULL, som_strdup(x->ref), &pb);
+      pd.document = som_strdup(dt_name);
+      pd.root = som_strdup(root_seg(c, dt_root));
+      pd.path = som_strdup("");
+      pd.field = som_strdup("");
+      pd.value = NULL;
+      pd.pending_marks = 0;
+      row_emit(c, pairs, order, SPEC_SYNC_CODE_SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
+               x->pair, key, &pb, &pd, SPEC_SYNC_RESOLUTION_AGENT,
+               scat("the row ", who, " (\"", x->type, "\") is only in ",
+                    x->document,
+                    ", at neither end of the other document: add it there or "
+                    "remove it here",
+                    NULL));
+      free(who);
+      continue;
+    }
+    const LinkRow *y = &d->items[dl[0]];
+    char *xt = pairs_values_joined(&x->text);
+    int covered = 0;
+    for (size_t q = 0; q < nt && !covered; q++) {
+      char *pt = pairs_values_joined(&d->items[dl[q]].proposed);
+      covered = covered_by(xt, pt);
+      free(pt);
+    }
+    free(xt);
+    SpecSyncPlace pb, pd;
+    row_place(c, x, NULL, NULL, som_strdup(x->ref), &pb);
+    row_place(c, y, NULL, NULL, som_strdup(y->ref), &pd);
+    row_emit(c, pairs, order, SPEC_SYNC_CODE_SHARED_LINK_ROW_CONVERSE, x->pair,
+             key, &pb, &pd,
+             covered ? SPEC_SYNC_RESOLUTION_BACKFILL : SPEC_SYNC_RESOLUTION_AGENT,
+             covered ? scat("the row ", who, " is held in ", y->document,
+                            " at the other end (", y->owner, ARROW, y->ref,
+                            "); ", x->document, " keeps it once", NULL)
+                     : scat("the row ", who, " is held in ", y->document,
+                            " at the other end (", y->owner, ARROW, y->ref,
+                            "), but says more here: carry its text over by "
+                            "hand before it goes",
+                            NULL));
+    free(who);
+  }
+  const char *bp_root = c->set->blueprint_root;
+  for (size_t u = 0; u < n_ud; u++) {
+    const LinkRow *y = &d->items[unmatched_d[u]];
+    char *who = scat(y->owner, ARROW, y->ref, NULL);
+    int converse_in_b = rows_at(b, y->ref, y->owner, bl) > 0;
+    const char *known = som_map_get(&b_owners, y->owner);
+    char *owner_b = known != NULL ? som_strdup(known) : owner_in(c, bp, y->owner);
+    SpecSyncPlace pb, pd;
+    pb.document = som_strdup(spec_document_set_name_of(c->set, bp_root));
+    pb.root = som_strdup(root_seg(c, bp_root));
+    pb.path = owner_b == NULL ? som_strdup("")
+                              : scat(owner_b, "/", y->list_rel, NULL);
+    pb.field = som_strdup("");
+    pb.value = som_strdup(y->ref);
+    pb.pending_marks = 0;
+    row_place(c, y, NULL, NULL, som_strdup(y->ref), &pd);
+    row_emit(c, pairs, order, SPEC_SYNC_CODE_SHARED_LINK_ROW_MISSING, y->pair,
+             scat("r:", y->owner, "/", y->ref, "/", y->type, NULL), &pb, &pd,
+             converse_in_b && owner_b != NULL ? SPEC_SYNC_RESOLUTION_BACKFILL
+                                              : SPEC_SYNC_RESOLUTION_AGENT,
+             converse_in_b
+                 ? scat("the row ", who, " (\"", y->type, "\") is in ",
+                        y->document,
+                        " and held in the Blueprint only at the other end",
+                        NULL)
+                 : scat("the row ", who, " (\"", y->type, "\") is only in ",
+                        y->document,
+                        ", at neither end of the Blueprint: add it there or "
+                        "remove it here",
+                        NULL));
+    free(owner_b);
+    free(who);
+  }
+  free(bl);
+  free(dl);
+  free(b_alive);
+  free(d_alive);
+  free(unmatched_b);
+  free(unmatched_d);
+  free(mx);
+  free(my);
+  som_map_free(&b_owners);
+  som_strlist_free(&ends);
+}
+
+#undef ARROW
+
+void spec_set_check_compare_link_rows(SpecSetCheck *c, const SomStrList *pairs,
+                                      size_t order) {
+  const SpecDocumentSet *set = c->set;
+  const char *bp_root = set->blueprint_root;
+  if (bp_root == NULL) return;
+  const char *bp_name = spec_document_set_name_of(set, bp_root);
+  if (bp_name == NULL) return;
+  const SpecDocument *bp = spec_document_set_get(set, bp_name);
+  SomStrList detail_roots;
+  som_strlist_init(&detail_roots);
+  for (size_t i = 0; i < set->pairs_len; i++) {
+    if (!som_strlist_contains(&detail_roots, set->pairs[i].detail_root)) {
+      som_strlist_push_copy(&detail_roots, set->pairs[i].detail_root);
+    }
+  }
+  const SpecSyncPair **started = (const SpecSyncPair **)malloc(
+      (set->pairs_len ? set->pairs_len : 1) * sizeof(SpecSyncPair *));
+  for (size_t ri = 0; ri < detail_roots.len; ri++) {
+    const char *dt_root = detail_roots.items[ri];
+    const char *dt_name = spec_document_set_name_of(set, dt_root);
+    if (dt_name == NULL) continue;
+    const SpecDocument *dt = spec_document_set_get(set, dt_name);
+    /* A pair the Phase 3 document has not written is not compared. */
+    size_t n = 0;
+    for (size_t i = 0; i < set->pairs_len; i++) {
+      const SpecSyncPair *p = &set->pairs[i];
+      if (strcmp(p->detail_root, dt_root) != 0) continue;
+      SomStrList anchors;
+      spec_expand_pattern(dt, p->detail_anchor, &anchors);
+      int any = 0;
+      for (size_t k = 0; k < anchors.len && !any; k++) {
+        any = spec_document_has_values_under(dt, anchors.items[k]);
+      }
+      som_strlist_free(&anchors);
+      if (any) started[n++] = p;
+    }
+    LinkRows b, d;
+    memset(&b, 0, sizeof(b));
+    memset(&d, 0, sizeof(d));
+    link_rows_of(c, bp_name, bp, bp_root, started, n, 1, &b);
+    link_rows_of(c, dt_name, dt, dt_root, started, n, 0, &d);
+    if (b.len > 0 || d.len > 0) {
+      compare_rows(c, &b, &d, pairs, order, bp, dt_name, dt_root);
+    }
+    link_rows_free(&b);
+    link_rows_free(&d);
+  }
+  free(started);
+  som_strlist_free(&detail_roots);
 }
 
 /* ---- one pair -------------------------------------------------------------------- */
@@ -1563,9 +2323,9 @@ void spec_set_check_compare_pair(SpecSetCheck *c, const SpecSyncPair *pair,
         }
       }
       SpecSetSide *b = spec_set_check_collect(c, bp_name, bp, set->blueprint_root,
-                                              ba, pair, &bp_nested);
+                                              ba, pair, &bp_nested, 0);
       SpecSetSide *d = spec_set_check_collect(c, dt_name, dt, pair->detail_root,
-                                              da, pair, &dt_nested);
+                                              da, pair, &dt_nested, 0);
       compare(c, pair, order, b, d, bp, dt);
       spec_set_side_release(b);
       spec_set_side_release(d);
@@ -2440,6 +3200,7 @@ void spec_sync_report(const SpecDocumentSet *set, const SomStrList *pairs,
     }
     index++;
   }
+  spec_set_check_compare_link_rows(&c, pairs, index++);
   spec_set_check_cross_checks(&c, pairs, index);
   if (pairs == NULL) {
     pending_scan(&c, index + 1);

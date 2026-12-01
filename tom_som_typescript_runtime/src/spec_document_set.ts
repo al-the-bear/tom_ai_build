@@ -79,6 +79,33 @@ export const SpecSyncCode = {
    */
   SHARED_ELEMENT_MAY_BE_ADDED: 'sharedElementMayBeAdded',
   /**
+   * A link row (an element of a list carrying `@ExtractsLinks`, such as a
+   * requirement's dependency rows) both documents hold at the same end
+   * differs in its type or its text. `backfill` takes the Phase 3 values,
+   * unless the Blueprint's text says more than the Phase 3 document's
+   * (resolution `agent`).
+   */
+  SHARED_LINK_ROW_DIFFERS: 'sharedLinkRowDiffers',
+  /**
+   * A link row only the Phase 3 document holds at its end. When the
+   * Blueprint holds it at the other end (its converse, on the element it
+   * names), `backfill` adds it here; at neither end it is the agent's.
+   */
+  SHARED_LINK_ROW_MISSING: 'sharedLinkRowMissing',
+  /**
+   * A link row only the Blueprint holds: at neither end of the Phase 3
+   * document (the agent's, never removed by `backfill`), or as a second row
+   * at an end the Phase 3 document holds once (`backfill` removes it when
+   * the Phase 3 row says at least as much; otherwise it is the agent's).
+   */
+  SHARED_LINK_ROW_ONLY_IN_BLUEPRINT: 'sharedLinkRowOnlyInBlueprint',
+  /**
+   * A link row the Blueprint holds at the other end of the Phase 3
+   * document's row (its converse). `backfill` removes it when the Phase 3
+   * row's text says at least as much; otherwise it is the agent's.
+   */
+  SHARED_LINK_ROW_CONVERSE: 'sharedLinkRowConverse',
+  /**
    * A `@SummaryOf(document:)` whose summary and detail sit in two documents
    * does not hold.
    */
@@ -837,6 +864,7 @@ export function syncReport(set: SpecDocumentSet, options: { pairs?: Iterable<str
     }
     index++;
   }
+  c.compareLinkRows(pairs, index++);
   c.crossChecks(pairs, index);
   if (pairs === null) {
     c.pendingScan(index + 1);
@@ -916,6 +944,72 @@ function _numTryParse(text: string): number | null {
     return Number(t);
   }
   return null;
+}
+
+/** One link row of a document, for one id it names. */
+class _LinkRow {
+  readonly document: string;
+  readonly root: string;
+  readonly pair: string;
+  /** The element the row belongs to: its id and path. */
+  readonly owner: string;
+  readonly ownerPath: string;
+  /** The list's path below the element. */
+  readonly listRel: string;
+  /** The row's path. */
+  readonly path: string;
+  /** The id it names. */
+  readonly ref: string;
+  /**
+   * The values of the `@ExtractsLinks` `set` places, ` | `-joined, and the
+   * first of them.
+   */
+  readonly type: string;
+  readonly typePath: string | null;
+  readonly typeField: string | null;
+  /**
+   * Its other values, by their place below the row (`/sub#field`), with
+   * pending marks rejected (`text`, what the document says now) and accepted
+   * (`proposed`, what it says once the review accepts them: the text a
+   * Blueprint row is held to before it may go).
+   */
+  readonly text: Map<string, string>;
+  readonly proposed: Map<string, string>;
+
+  constructor(props: {
+    document: string;
+    root: string;
+    pair: string;
+    owner: string;
+    ownerPath: string;
+    listRel: string;
+    path: string;
+    ref: string;
+    type: string;
+    typePath: string | null;
+    typeField: string | null;
+    text: Map<string, string>;
+    proposed: Map<string, string>;
+  }) {
+    this.document = props.document;
+    this.root = props.root;
+    this.pair = props.pair;
+    this.owner = props.owner;
+    this.ownerPath = props.ownerPath;
+    this.listRel = props.listRel;
+    this.path = props.path;
+    this.ref = props.ref;
+    this.type = props.type;
+    this.typePath = props.typePath;
+    this.typeField = props.typeField;
+    this.text = props.text;
+    this.proposed = props.proposed;
+  }
+
+  /** `proposed`'s values, joined. */
+  get proposedText(): string {
+    return [...this.proposed.values()].join('\n');
+  }
 }
 
 /**
@@ -1143,7 +1237,9 @@ export class SpecSetCheck {
     anchor: string,
     pair: SpecSyncPair,
     nested: string[],
+    options: { withLinkRows?: boolean } = {},
   ): SpecSetSide {
+    const withLinkRows = options.withLinkRows === true;
     const refl = this.refl;
     const side = new SpecSetSide(name, root, anchor);
     const skip = this.places(doc, pair.sync !== null ? pair.sync.detailOnly : [], anchor);
@@ -1188,9 +1284,17 @@ export class SpecSetCheck {
       if (!under(list) || outside(list)) {
         continue;
       }
-      const res = refl.resolve(list);
-      if (res !== null && res.field !== null && res.field.derivedFrom !== null) {
-        excluded.push(list);
+      const f = refl.resolve(list)?.field ?? null;
+      // Derived lists are never shared; link rows are compared by the
+      // element they name, across the pairs (`compareLinkRows`), and copied
+      // like any list only where a pair is written whole (`withLinkRows`).
+      if (
+        f !== null &&
+        (f.derivedFrom !== null || (!withLinkRows && f.extractsLinks.length > 0))
+      ) {
+        // A list's items are its siblings in the path (`<list>-<n>`), not
+        // beneath it: each is left out with everything beneath it.
+        excluded.push(list, ...doc.listItems(list));
         continue;
       }
       for (const item of doc.listItems(list)) {
@@ -1309,6 +1413,441 @@ export class SpecSetCheck {
       }
     }
     return out;
+  }
+
+  // --- link rows --------------------------------------------------------------
+
+  /**
+   * The link rows (elements of a list carrying `@ExtractsLinks`) `doc` holds
+   * beneath the anchors of `pairs` on its side, outside their `detailOnly`
+   * places: one entry per id a row names.
+   */
+  private _linkRows(
+    name: string,
+    doc: SpecDocument,
+    root: string,
+    pairs: SpecSyncPair[],
+    blueprintSide: boolean,
+  ): _LinkRow[] {
+    const rows: _LinkRow[] = [];
+    for (const pair of pairs) {
+      const pattern = blueprintSide ? pair.blueprintAnchor : pair.detailAnchor;
+      for (const anchor of this.expand(doc, pattern)) {
+        const skip = this.places(doc, pair.sync !== null ? pair.sync.detailOnly : [], anchor);
+        for (const list of doc.listPaths) {
+          if (!list.startsWith(`${anchor}/`)) {
+            continue;
+          }
+          if (SpecSetCheck.underAny(list, skip.prefixes)) {
+            continue;
+          }
+          const res = this.refl.resolve(list);
+          const uses = res !== null && res.field !== null ? res.field.extractsLinks : [];
+          if (uses.length === 0) {
+            continue;
+          }
+          // The element the rows belong to: the nearest list item above.
+          let owner = list.substring(0, list.lastIndexOf('/'));
+          while (owner.includes('/') && !this.isItem(owner)) {
+            owner = owner.substring(0, owner.lastIndexOf('/'));
+          }
+          if (!this.isItem(owner)) {
+            continue;
+          }
+          const ownerId = this.itemId(doc, owner);
+          const setKeySet = new Set<string>();
+          for (const e of uses) {
+            for (const k of Object.keys(e.set)) {
+              setKeySet.add(k);
+            }
+          }
+          const setKeys = _sorted(setKeySet);
+          for (const row of doc.listItems(list)) {
+            const refs: string[] = [];
+            const skipFields = new Set<string>();
+            for (const e of uses) {
+              const r = this._at(e.ref, row);
+              if (r === null) {
+                continue;
+              }
+              for (const p of this.expand(doc, r.path)) {
+                skipFields.add(`${p}#${r.field}`);
+                refs.push(...SpecSetCheck.ids(SpecSetCheck.reviewed(doc.formField(p, r.field!) ?? '')));
+              }
+            }
+            let typePath: string | null = null;
+            let typeField: string | null = null;
+            const types: string[] = [];
+            for (const k of setKeys) {
+              const r = this._at(k, row);
+              if (r === null) {
+                continue;
+              }
+              typePath ??= r.path;
+              typeField ??= r.field;
+              skipFields.add(`${r.path}#${r.field}`);
+              types.push(SpecSetCheck.reviewed(doc.formField(r.path, r.field!) ?? ''));
+            }
+            const text = new Map<string, string>();
+            const proposed = new Map<string, string>();
+            const keep = (key: string, raw: string): void => {
+              const v = SpecSetCheck.reviewed(raw);
+              if (v !== '') {
+                text.set(key, v);
+              }
+              const w = applyInlineMarksText(raw, { accept: true }).trim();
+              if (w !== '') {
+                proposed.set(key, w);
+              }
+            };
+            for (const p of doc.formPaths) {
+              if (p !== row && !p.startsWith(`${row}/`)) {
+                continue;
+              }
+              for (const f of doc.formFieldNames(p)) {
+                if (skipFields.has(`${p}#${f}`)) {
+                  continue;
+                }
+                keep(`${p.substring(row.length)}#${f}`, doc.formField(p, f) ?? '');
+              }
+            }
+            for (const p of doc.contentPaths) {
+              if (p !== row && !p.startsWith(`${row}/`)) {
+                continue;
+              }
+              keep(p.substring(row.length), doc.content(p) ?? '');
+            }
+            for (const ref of new Set(refs)) {
+              rows.push(
+                new _LinkRow({
+                  document: name,
+                  root,
+                  pair: pair.sectionId,
+                  owner: ownerId,
+                  ownerPath: owner,
+                  listRel: list.substring(owner.length + 1),
+                  path: row,
+                  ref,
+                  type: types.join(' | '),
+                  typePath,
+                  typeField,
+                  text,
+                  proposed,
+                }),
+              );
+            }
+          }
+        }
+      }
+    }
+    return rows;
+  }
+
+  /** `place` resolved at the concrete `anchor`, or null. */
+  private _at(place: string, anchor: string): SpecPlaceResolution | null {
+    try {
+      return SpecPlace.parse(place).resolve(this.refl, anchor);
+    } catch (e) {
+      if (e instanceof SpecPlaceException) {
+        return null;
+      }
+      throw e;
+    }
+  }
+
+  /**
+   * Whether the Blueprint's text `b` may give way to the Phase 3 text `d`
+   * without losing detail: it is empty, `d` contains it, or it is no longer
+   * than `d`. A leading label up to the first ` — ` (a row type written out
+   * in prose, `Depends on — …`, which the Phase 3 row states as its type) is
+   * not detail: the text after it is held to the same test.
+   */
+  private static _coveredBy(b: string, d: string): boolean {
+    const norm = (s: string): string => s.replace(/\s+/g, ' ').trim();
+    const x = norm(b);
+    const y = norm(d);
+    const covers = (t: string): boolean => t === '' || y.includes(t) || t.length <= y.length;
+    if (covers(x)) {
+      return true;
+    }
+    const dash = x.indexOf(' — ');
+    return dash >= 0 && covers(x.substring(dash + 3).trim());
+  }
+
+  /**
+   * The link rows the Blueprint and each Phase 3 document hold, compared
+   * across the pairs of that document: a row is the element it belongs to
+   * and the element it names, and it may be held at the other end (its
+   * converse: on the element it names, naming this one). `pairs` keeps the
+   * findings of those pairs; `order` places them after the pairs'.
+   */
+  compareLinkRows(pairs: Set<string> | null, order: number): void {
+    const set = this.set;
+    const bpRoot = set.blueprintRoot;
+    if (bpRoot === null) {
+      return;
+    }
+    const bpName = set.nameOf(bpRoot);
+    if (bpName === null) {
+      return;
+    }
+    const bp = set.get(bpName)!;
+    const byDetail = new Map<string, SpecSyncPair[]>();
+    for (const p of set.pairs) {
+      let l = byDetail.get(p.detailRoot);
+      if (l === undefined) {
+        l = [];
+        byDetail.set(p.detailRoot, l);
+      }
+      l.push(p);
+    }
+    for (const [detailRoot, list] of byDetail) {
+      const dtName = set.nameOf(detailRoot);
+      if (dtName === null) {
+        continue;
+      }
+      const dt = set.get(dtName)!;
+      // A pair the Phase 3 document has not written is not compared.
+      const started = list.filter((p) =>
+        this.expand(dt, p.detailAnchor).some((a) => dt.hasValuesUnder(a)),
+      );
+      const b = this._linkRows(bpName, bp, bpRoot, started, true);
+      const d = this._linkRows(dtName, dt, detailRoot, started, false);
+      if (b.length === 0 && d.length === 0) {
+        continue;
+      }
+      this._compareRows(b, d, pairs, order, bp, dtName, detailRoot);
+    }
+  }
+
+  private _compareRows(
+    b: _LinkRow[],
+    d: _LinkRow[],
+    pairs: Set<string> | null,
+    order: number,
+    bp: SpecDocument,
+    dtName: string,
+    dtRoot: string,
+  ): void {
+    const end = (r: _LinkRow): string => `${r.owner}\u0000${r.ref}`;
+    const converse = (r: _LinkRow): string => `${r.ref}\u0000${r.owner}`;
+    const bAt = new Map<string, _LinkRow[]>();
+    const dAt = new Map<string, _LinkRow[]>();
+    const push = (m: Map<string, _LinkRow[]>, r: _LinkRow): void => {
+      const k = end(r);
+      let l = m.get(k);
+      if (l === undefined) {
+        l = [];
+        m.set(k, l);
+      }
+      l.push(r);
+    };
+    for (const r of b) {
+      push(bAt, r);
+    }
+    for (const r of d) {
+      push(dAt, r);
+    }
+    // Owner id → its element path in the Blueprint, for a row to be added.
+    const bOwners = new Map<string, string>();
+    for (const r of b) {
+      bOwners.set(r.owner, r.ownerPath);
+    }
+
+    const placeOf = (
+      r: _LinkRow,
+      o: { path?: string | null; field?: string | null; value?: string | null } = {},
+    ): SpecSyncPlace =>
+      new SpecSyncPlace({
+        document: r.document,
+        root: this.rootSeg(r.root),
+        path: o.path ?? r.path,
+        field: o.field ?? null,
+        value: o.value ?? null,
+      });
+
+    const emit = (
+      code: SpecSyncCodeValue,
+      pair: string,
+      key: string,
+      blueprint: SpecSyncPlace,
+      detail: SpecSyncPlace,
+      resolution: SpecSyncResolutionValue,
+      message: string,
+    ): void => {
+      if (pairs !== null && !pairs.has(pair)) {
+        return;
+      }
+      this.add(
+        order,
+        key,
+        new SpecSyncFinding({
+          code,
+          pair,
+          blueprint,
+          detail,
+          holder: SpecSyncHolder.DETAIL,
+          resolution,
+          message,
+        }),
+      );
+    };
+
+    const unmatchedB: _LinkRow[] = [];
+    const unmatchedD: _LinkRow[] = [];
+    const ends = _sorted(new Set([...bAt.keys(), ...dAt.keys()]));
+    for (const k of ends) {
+      const bl = [...(bAt.get(k) ?? [])];
+      const dl = [...(dAt.get(k) ?? [])];
+      const matched: [_LinkRow, _LinkRow][] = [];
+      // The same type first, then the rest in order.
+      for (const x of [...bl]) {
+        const y = dl.find((r) => r.type === x.type);
+        if (y === undefined) {
+          continue;
+        }
+        matched.push([x, y]);
+        bl.splice(bl.indexOf(x), 1);
+        dl.splice(dl.indexOf(y), 1);
+      }
+      while (bl.length > 0 && dl.length > 0) {
+        matched.push([bl.shift()!, dl.shift()!]);
+      }
+      unmatchedB.push(...bl);
+      unmatchedD.push(...dl);
+      for (const [x, y] of matched) {
+        const who = `${x.owner} → ${x.ref}`;
+        if (x.type !== y.type && x.typePath !== null) {
+          emit(
+            SpecSyncCode.SHARED_LINK_ROW_DIFFERS,
+            x.pair,
+            `r:${x.owner}/${x.ref}/${x.type}#type`,
+            placeOf(x, { path: x.typePath, field: x.typeField, value: x.type }),
+            placeOf(y, { path: y.typePath, field: y.typeField, value: y.type }),
+            SpecSyncResolution.BACKFILL,
+            `the row ${who} is typed "${x.type}" in ${x.document} and ` +
+              `"${y.type}" in ${y.document}`,
+          );
+        }
+        const keys = _sorted(new Set([...x.text.keys(), ...y.text.keys()]));
+        for (const t of keys) {
+          const xv = x.text.get(t) ?? '';
+          const yv = y.text.get(t) ?? '';
+          if (xv === yv) {
+            continue;
+          }
+          const hash = t.indexOf('#');
+          const rel = hash < 0 ? t : t.substring(0, hash);
+          const field = hash < 0 ? null : t.substring(hash + 1);
+          const covered = SpecSetCheck._coveredBy(xv, y.proposed.get(t) ?? yv);
+          emit(
+            SpecSyncCode.SHARED_LINK_ROW_DIFFERS,
+            x.pair,
+            `r:${x.owner}/${x.ref}/${x.type}${t}`,
+            placeOf(x, { path: `${x.path}${rel}`, field, value: xv }),
+            placeOf(y, { path: `${y.path}${rel}`, field, value: yv }),
+            covered ? SpecSyncResolution.BACKFILL : SpecSyncResolution.AGENT,
+            covered
+              ? `the row ${who} says "${yv}" in ${y.document} and "${xv}" in ${x.document}`
+              : `the row ${who} says more in ${x.document} ("${xv}") than in ` +
+                  `${y.document} ("${yv}"): carry it over by hand`,
+          );
+        }
+      }
+    }
+    for (const x of unmatchedB) {
+      const who = `${x.owner} → ${x.ref}`;
+      // A second row at an end the Phase 3 document holds once (another
+      // type, or two rows it merged): it goes when that row says as much.
+      const same = dAt.get(end(x));
+      if (same !== undefined && same.length > 0) {
+        const xt = [...x.text.values()].join('\n');
+        const covered = same.some((y) => SpecSetCheck._coveredBy(xt, y.proposedText));
+        emit(
+          SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
+          x.pair,
+          `r:${x.owner}/${x.ref}/${x.type}`,
+          placeOf(x, { value: x.ref }),
+          placeOf(same[0], { value: same[0].ref }),
+          covered ? SpecSyncResolution.BACKFILL : SpecSyncResolution.AGENT,
+          covered
+            ? `the row ${who} ("${x.type}") is a second row at an end ` +
+                `${same[0].document} holds once; ${x.document} keeps it once`
+            : `the row ${who} ("${x.type}") is a second row at an end ` +
+                `${same[0].document} holds once, and says more: carry its text ` +
+                'over by hand before it goes',
+        );
+        continue;
+      }
+      const there = dAt.get(converse(x));
+      if (there === undefined || there.length === 0) {
+        emit(
+          SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
+          x.pair,
+          `r:${x.owner}/${x.ref}/${x.type}`,
+          placeOf(x, { value: x.ref }),
+          new SpecSyncPlace({ document: dtName, root: this.rootSeg(dtRoot), path: '' }),
+          SpecSyncResolution.AGENT,
+          `the row ${who} ("${x.type}") is only in ${x.document}, at neither ` +
+            'end of the other document: add it there or remove it here',
+        );
+        continue;
+      }
+      const y = there[0];
+      const covered = there.some((r) =>
+        SpecSetCheck._coveredBy([...x.text.values()].join('\n'), r.proposedText),
+      );
+      emit(
+        SpecSyncCode.SHARED_LINK_ROW_CONVERSE,
+        x.pair,
+        `r:${x.owner}/${x.ref}/${x.type}`,
+        placeOf(x, { value: x.ref }),
+        placeOf(y, { value: y.ref }),
+        covered ? SpecSyncResolution.BACKFILL : SpecSyncResolution.AGENT,
+        covered
+          ? `the row ${who} is held in ${y.document} at the other end ` +
+              `(${y.owner} → ${y.ref}); ${x.document} keeps it once`
+          : `the row ${who} is held in ${y.document} at the other end ` +
+              `(${y.owner} → ${y.ref}), but says more here: carry its ` +
+              'text over by hand before it goes',
+      );
+    }
+    for (const y of unmatchedD) {
+      const who = `${y.owner} → ${y.ref}`;
+      const conv = bAt.get(converse(y));
+      const converseInB = conv !== undefined && conv.length > 0;
+      const ownerB = bOwners.get(y.owner) ?? this._ownerIn(bp, y.owner);
+      emit(
+        SpecSyncCode.SHARED_LINK_ROW_MISSING,
+        y.pair,
+        `r:${y.owner}/${y.ref}/${y.type}`,
+        new SpecSyncPlace({
+          document: this.set.nameOf(this.set.blueprintRoot!),
+          root: this.rootSeg(this.set.blueprintRoot!),
+          path: ownerB === null ? '' : `${ownerB}/${y.listRel}`,
+          value: y.ref,
+        }),
+        placeOf(y, { value: y.ref }),
+        converseInB && ownerB !== null ? SpecSyncResolution.BACKFILL : SpecSyncResolution.AGENT,
+        converseInB
+          ? `the row ${who} ("${y.type}") is in ${y.document} and held in ` +
+              'the Blueprint only at the other end'
+          : `the row ${who} ("${y.type}") is only in ${y.document}, at ` +
+              'neither end of the Blueprint: add it there or remove it here',
+      );
+    }
+  }
+
+  /** The path of the list item with section id `id` in `doc`, or null. */
+  private _ownerIn(doc: SpecDocument, id: string): string | null {
+    for (const list of doc.listPaths) {
+      for (const item of doc.listItems(list)) {
+        if (this.itemId(doc, item) === id) {
+          return item;
+        }
+      }
+    }
+    return null;
   }
 
   // --- one pair -------------------------------------------------------------

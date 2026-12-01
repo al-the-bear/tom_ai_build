@@ -154,6 +154,8 @@ typedef struct {
   const SpecModel *model;
   SpecReflection refl;
   int marked;
+  /* See SpecDeriveOptions.no_unbacked_rows. */
+  int no_unbacked_rows;
   const char *author; /* NULL for none */
   const char *at;     /* NULL for now */
   SpecDeriveResult *out;
@@ -591,6 +593,7 @@ static void run(Deriver *d, SpecDocument *doc) {
    * added for the same id do not cancel out. */
   SpecLinkValidator v;
   spec_link_validator_init(&v, d->model, doc, d->marked);
+  v.no_unbacked_rows = d->no_unbacked_rows;
   spec_link_validator_run(&v);
   size_t n = v.fixes.len;
   for (size_t i = 0; i < n; i++) {
@@ -613,6 +616,7 @@ static void run(Deriver *d, SpecDocument *doc) {
     size_t before = d->out->changes_len;
     spec_link_validator_free(&v);
     spec_link_validator_init(&v, d->model, doc, d->marked);
+    v.no_unbacked_rows = d->no_unbacked_rows;
     spec_link_validator_run(&v);
     n = v.fixes.len;
     for (size_t i = 0; i < n; i++) {
@@ -636,6 +640,7 @@ static void run(Deriver *d, SpecDocument *doc) {
   for (int round = 0; round < 4; round++) {
     SpecLinkValidator v2;
     spec_link_validator_init(&v2, d->model, doc, d->marked);
+    v2.no_unbacked_rows = d->no_unbacked_rows;
     spec_link_validator_run(&v2);
     size_t before = d->out->changes_len;
     n = v2.fixes.len;
@@ -648,6 +653,7 @@ static void run(Deriver *d, SpecDocument *doc) {
     spec_link_validator_free(&v2);
     SpecLinkValidator v3;
     spec_link_validator_init(&v3, d->model, doc, d->marked);
+    v3.no_unbacked_rows = d->no_unbacked_rows;
     spec_link_validator_run(&v3);
     spec_validation_errors_free(&last);
     memset(&last, 0, sizeof(last));
@@ -840,6 +846,7 @@ static void derive_into(const SpecModel *model, SpecDocument *doc,
   d.model = model;
   d.refl = spec_reflection_make(model);
   d.marked = options != NULL && options->marked;
+  d.no_unbacked_rows = options != NULL && options->no_unbacked_rows;
   d.author = options != NULL && has_text(options->author) ? options->author : NULL;
   d.at = options != NULL && has_text(options->at) ? options->at : NULL;
   d.out = out;

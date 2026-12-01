@@ -262,8 +262,18 @@ class SpecLinkValidator:
     and value readers)."""
 
     def __init__(
-        self, model: SpecModel, doc: SpecDocument, read_proposed: bool = False
+        self,
+        model: SpecModel,
+        doc: SpecDocument,
+        read_proposed: bool = False,
+        propose_unbacked_rows: bool = True,
     ) -> None:
+        #: Whether a stored reference list naming ids no row gives keeps its
+        #: value and gets the missing rows proposed (``derivedValueUnbacked``).
+        #: Off where the rows were just levelled from the document that holds
+        #: them (the Blueprint after ``backfill``): the value then follows the
+        #: rows.
+        self.propose_unbacked_rows = propose_unbacked_rows
         #: What ``deriveFields`` would write for each finding, collected beside
         #: it.
         self.fixes: list[SpecLinkFix] = []
@@ -592,6 +602,8 @@ class SpecLinkValidator:
         left as it is, and one source row proposed per id the registry knows —
         the derivation's ``where`` value as its type, the id in the ``take``
         place that refers to the registry. Answers whether it was."""
+        if not self.propose_unbacked_rows:
+            return False
         if d.kind != "rows" or spec is None or not spec.multiple:
             return False
         if not spec.refers_to:

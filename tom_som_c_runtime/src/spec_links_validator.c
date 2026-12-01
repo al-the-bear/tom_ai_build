@@ -1192,6 +1192,7 @@ static int check_unbacked(SpecLinkValidator *v, const SpecDerivation *d,
                           const FormFieldSpec *spec, const char *path,
                           const char *field, const char *have,
                           const char *want) {
+  if (v->no_unbacked_rows) return 0;
   if (strcmp(d->kind, "rows") != 0 || spec == NULL || !spec->multiple) return 0;
   if (spec->refers_to.len == 0) return 0;
   /* Ids the field's registry knows: prose or a dangling id is a plain

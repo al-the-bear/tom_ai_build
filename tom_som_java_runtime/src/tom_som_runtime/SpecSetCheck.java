@@ -327,6 +327,22 @@ public final class SpecSetCheck {
    */
   public SpecSetSide collect(
       String name, SpecDocument doc, String root, String anchor, SpecSyncPair pair, List<String> nested) {
+    return collect(name, doc, root, anchor, pair, nested, false);
+  }
+
+  /**
+   * {@link #collect(String, SpecDocument, String, String, SpecSyncPair, List)};
+   * {@code withLinkRows}: the lists carrying {@code @ExtractsLinks} are
+   * collected like any list (where a pair is written whole: prefill).
+   */
+  public SpecSetSide collect(
+      String name,
+      SpecDocument doc,
+      String root,
+      String anchor,
+      SpecSyncPair pair,
+      List<String> nested,
+      boolean withLinkRows) {
     SpecSetSide side = new SpecSetSide(name, root, anchor);
     List<String> detailOnly = pair.sync != null ? pair.sync.detailOnly : List.of();
     Places skip = places(doc, detailOnly, anchor);
@@ -368,8 +384,16 @@ public final class SpecSetCheck {
         continue;
       }
       SpecResolution res = refl.resolve(lst);
-      if (res != null && res.field != null && res.field.derivedFrom() != null) {
+      SpecField f = res == null ? null : res.field;
+      // Derived lists are never shared; link rows are compared by the element
+      // they name, across the pairs (`compareLinkRows`), and copied like any
+      // list only where a pair is written whole (`withLinkRows`).
+      if (f != null
+          && (f.derivedFrom() != null || (!withLinkRows && !f.extractsLinks().isEmpty()))) {
+        // A list's items are its siblings in the path (`<list>-<n>`), not
+        // beneath it: each is left out with everything beneath it.
         excluded.add(lst);
+        excluded.addAll(doc.listItems(lst));
         continue;
       }
       for (String item : doc.listItems(lst)) {
@@ -459,6 +483,518 @@ public final class SpecSetCheck {
       }
     }
     return path;
+  }
+
+  // --- link rows ----------------------------------------------------------------
+
+  /** One link row of a document, for one id it names. */
+  private static final class LinkRow {
+    final String document;
+    final String root;
+    final String pair;
+    /** The element the row belongs to: its id and path. */
+    final String owner;
+    final String ownerPath;
+    /** The list's path below the element. */
+    final String listRel;
+    /** The row's path. */
+    final String path;
+    /** The id it names. */
+    final String ref;
+    /** The values of the {@code @ExtractsLinks} {@code set} places, {@code " | "}-joined, and the first of them. */
+    final String type;
+    final String typePath;
+    final String typeField;
+    /**
+     * Its other values, by their place below the row ({@code /sub#field}), with
+     * pending marks rejected ({@code text}, what the document says now) and
+     * accepted ({@code proposed}, what it says once the review accepts them: the
+     * text a Blueprint row is held to before it may go).
+     */
+    final Map<String, String> text;
+    final Map<String, String> proposed;
+
+    LinkRow(
+        String document,
+        String root,
+        String pair,
+        String owner,
+        String ownerPath,
+        String listRel,
+        String path,
+        String ref,
+        String type,
+        String typePath,
+        String typeField,
+        Map<String, String> text,
+        Map<String, String> proposed) {
+      this.document = document;
+      this.root = root;
+      this.pair = pair;
+      this.owner = owner;
+      this.ownerPath = ownerPath;
+      this.listRel = listRel;
+      this.path = path;
+      this.ref = ref;
+      this.type = type;
+      this.typePath = typePath;
+      this.typeField = typeField;
+      this.text = text;
+      this.proposed = proposed;
+    }
+
+    /** {@code proposed}'s values, joined. */
+    String proposedText() {
+      return String.join("\n", proposed.values());
+    }
+
+    /** {@code text}'s values, joined. */
+    String textJoined() {
+      return String.join("\n", text.values());
+    }
+  }
+
+  /**
+   * The link rows (elements of a list carrying {@code @ExtractsLinks})
+   * {@code doc} holds beneath the anchors of {@code pairs} on its side, outside
+   * their {@code detailOnly} places: one entry per id a row names.
+   */
+  private List<LinkRow> linkRows(
+      String name, SpecDocument doc, String root, List<SpecSyncPair> pairs, boolean blueprintSide) {
+    List<LinkRow> rows = new ArrayList<>();
+    for (SpecSyncPair pair : pairs) {
+      String pattern = blueprintSide ? pair.blueprintAnchor : pair.detailAnchor;
+      for (String anchor : expand(doc, pattern)) {
+        List<String> detailOnly = pair.sync != null ? pair.sync.detailOnly : List.of();
+        Places skip = places(doc, detailOnly, anchor);
+        for (String lst : new ArrayList<>(doc.listPaths())) {
+          if (!lst.startsWith(anchor + "/")) {
+            continue;
+          }
+          if (underAny(lst, skip.prefixes)) {
+            continue;
+          }
+          SpecResolution res = refl.resolve(lst);
+          List<SpecExtractsLinks> uses =
+              res == null || res.field == null ? List.of() : res.field.extractsLinks();
+          if (uses.isEmpty()) {
+            continue;
+          }
+          // The element the rows belong to: the nearest list item above.
+          String owner = lst.substring(0, lst.lastIndexOf('/'));
+          while (owner.contains("/") && !isItem(owner)) {
+            owner = owner.substring(0, owner.lastIndexOf('/'));
+          }
+          if (!isItem(owner)) {
+            continue;
+          }
+          String ownerId = itemId(doc, owner);
+          TreeSet<String> setKeySet = new TreeSet<>();
+          for (SpecExtractsLinks e : uses) {
+            setKeySet.addAll(e.set.keySet());
+          }
+          List<String> setKeys = new ArrayList<>(setKeySet);
+          for (String row : doc.listItems(lst)) {
+            List<String> refs = new ArrayList<>();
+            Set<String> skipFields = new HashSet<>();
+            for (SpecExtractsLinks e : uses) {
+              SpecPlaceResolution r = SpecLinkValidator.resolvePlaceAt(refl, e.ref, row);
+              if (r == null) {
+                continue;
+              }
+              for (String p : expand(doc, r.path)) {
+                skipFields.add(p + "#" + r.field());
+                refs.addAll(SpecLinkValidator.linkIds(reviewed(or(doc.formField(p, r.field())))));
+              }
+            }
+            String typePath = null;
+            String typeField = null;
+            List<String> types = new ArrayList<>();
+            for (String k : setKeys) {
+              SpecPlaceResolution r = SpecLinkValidator.resolvePlaceAt(refl, k, row);
+              if (r == null) {
+                continue;
+              }
+              if (typePath == null) {
+                typePath = r.path;
+              }
+              if (typeField == null) {
+                typeField = r.field();
+              }
+              skipFields.add(r.path + "#" + r.field());
+              types.add(reviewed(or(doc.formField(r.path, r.field()))));
+            }
+            Map<String, String> text = new LinkedHashMap<>();
+            Map<String, String> proposed = new LinkedHashMap<>();
+            for (String p : doc.formPaths()) {
+              if (!p.equals(row) && !p.startsWith(row + "/")) {
+                continue;
+              }
+              for (String f : doc.formFieldNames(p)) {
+                if (skipFields.contains(p + "#" + f)) {
+                  continue;
+                }
+                keepRowValue(
+                    text, proposed, p.substring(row.length()) + "#" + f, or(doc.formField(p, f)));
+              }
+            }
+            for (String p : doc.contentPaths()) {
+              if (!p.equals(row) && !p.startsWith(row + "/")) {
+                continue;
+              }
+              keepRowValue(text, proposed, p.substring(row.length()), or(doc.content(p)));
+            }
+            for (String ref : new java.util.LinkedHashSet<>(refs)) {
+              rows.add(
+                  new LinkRow(
+                      name,
+                      root,
+                      pair.sectionId,
+                      ownerId,
+                      owner,
+                      lst.substring(owner.length() + 1),
+                      row,
+                      ref,
+                      String.join(" | ", types),
+                      typePath,
+                      typeField,
+                      text,
+                      proposed));
+            }
+          }
+        }
+      }
+    }
+    return rows;
+  }
+
+  private static void keepRowValue(
+      Map<String, String> text, Map<String, String> proposed, String key, String raw) {
+    String v = reviewed(raw);
+    if (!v.isEmpty()) {
+      text.put(key, v);
+    }
+    String w = SpecReviewAnnotations.applyInlineMarksText(raw, true).strip();
+    if (!w.isEmpty()) {
+      proposed.put(key, w);
+    }
+  }
+
+  private static final Pattern JS_SPACE_RUN =
+      Pattern.compile(
+          "[\\t\\n\\x0B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]+");
+
+  /**
+   * Whether the Blueprint's text {@code b} may give way to the Phase 3 text
+   * {@code d} without losing detail: it is empty, {@code d} contains it, or it
+   * is no longer than {@code d}. A leading label up to the first
+   * {@code " — "} (a row type written out in prose, {@code Depends on — …},
+   * which the Phase 3 row states as its type) is not detail: the text after it
+   * is held to the same test.
+   */
+  static boolean coveredBy(String b, String d) {
+    String x = JS_SPACE_RUN.matcher(b).replaceAll(" ").strip();
+    String y = JS_SPACE_RUN.matcher(d).replaceAll(" ").strip();
+    if (covers(x, y)) {
+      return true;
+    }
+    int dash = x.indexOf(" — ");
+    return dash >= 0 && covers(x.substring(dash + 3).strip(), y);
+  }
+
+  private static boolean covers(String t, String y) {
+    return t.isEmpty() || y.contains(t) || t.length() <= y.length();
+  }
+
+  /**
+   * The link rows the Blueprint and each Phase 3 document hold, compared
+   * across the pairs of that document: a row is the element it belongs to and
+   * the element it names, and it may be held at the other end (its converse: on
+   * the element it names, naming this one). {@code pairs} (non-null) keeps the
+   * findings of those pairs; {@code order} places them after the pairs'.
+   */
+  public void compareLinkRows(Set<String> pairs, int order) {
+    String bpRoot = set.blueprintRoot;
+    if (bpRoot == null) {
+      return;
+    }
+    String bpName = set.nameOf(bpRoot);
+    if (bpName == null) {
+      return;
+    }
+    SpecDocument bp = set.get(bpName);
+    Map<String, List<SpecSyncPair>> byDetail = new LinkedHashMap<>();
+    for (SpecSyncPair p : set.pairs()) {
+      byDetail.computeIfAbsent(p.detailRoot, k -> new ArrayList<>()).add(p);
+    }
+    for (Map.Entry<String, List<SpecSyncPair>> e : byDetail.entrySet()) {
+      String dtName = set.nameOf(e.getKey());
+      if (dtName == null) {
+        continue;
+      }
+      SpecDocument dt = set.get(dtName);
+      // A pair the Phase 3 document has not written is not compared.
+      List<SpecSyncPair> started = new ArrayList<>();
+      for (SpecSyncPair p : e.getValue()) {
+        for (String a : expand(dt, p.detailAnchor)) {
+          if (dt.hasValuesUnder(a)) {
+            started.add(p);
+            break;
+          }
+        }
+      }
+      List<LinkRow> b = linkRows(bpName, bp, bpRoot, started, true);
+      List<LinkRow> d = linkRows(dtName, dt, e.getKey(), started, false);
+      if (b.isEmpty() && d.isEmpty()) {
+        continue;
+      }
+      compareRows(b, d, pairs, order, bp, dtName, e.getKey());
+    }
+  }
+
+  private SpecSyncPlace placeOf(LinkRow r, String path, String field, String value) {
+    return new SpecSyncPlace(
+        r.document, rootSeg(r.root), path != null ? path : r.path, field, value, false);
+  }
+
+  private void emitRow(
+      Set<String> pairs,
+      int order,
+      SpecSyncCode code,
+      String pair,
+      String key,
+      SpecSyncPlace blueprint,
+      SpecSyncPlace detail,
+      SpecSyncResolution resolution,
+      String message) {
+    if (pairs != null && !pairs.contains(pair)) {
+      return;
+    }
+    add(
+        order,
+        key,
+        new SpecSyncFinding(
+            code, pair, blueprint, detail, SpecSyncHolder.DETAIL, resolution, message),
+        null,
+        null);
+  }
+
+  private static String end(LinkRow r) {
+    return r.owner + "\u0000" + r.ref;
+  }
+
+  private static String converse(LinkRow r) {
+    return r.ref + "\u0000" + r.owner;
+  }
+
+  private void compareRows(
+      List<LinkRow> b,
+      List<LinkRow> d,
+      Set<String> pairs,
+      int order,
+      SpecDocument bp,
+      String dtName,
+      String dtRoot) {
+    Map<String, List<LinkRow>> bAt = new LinkedHashMap<>();
+    Map<String, List<LinkRow>> dAt = new LinkedHashMap<>();
+    for (LinkRow r : b) {
+      bAt.computeIfAbsent(end(r), k -> new ArrayList<>()).add(r);
+    }
+    for (LinkRow r : d) {
+      dAt.computeIfAbsent(end(r), k -> new ArrayList<>()).add(r);
+    }
+    // Owner id → its element path in the Blueprint, for a row to be added.
+    Map<String, String> bOwners = new HashMap<>();
+    for (LinkRow r : b) {
+      bOwners.put(r.owner, r.ownerPath);
+    }
+
+    List<LinkRow> unmatchedB = new ArrayList<>();
+    List<LinkRow> unmatchedD = new ArrayList<>();
+    for (String k : sortedKeysOf(bAt, dAt)) {
+      List<LinkRow> bl = new ArrayList<>(bAt.getOrDefault(k, List.of()));
+      List<LinkRow> dl = new ArrayList<>(dAt.getOrDefault(k, List.of()));
+      List<LinkRow[]> matched = new ArrayList<>();
+      // The same type first, then the rest in order.
+      for (LinkRow x : new ArrayList<>(bl)) {
+        LinkRow y = null;
+        for (LinkRow r : dl) {
+          if (r.type.equals(x.type)) {
+            y = r;
+            break;
+          }
+        }
+        if (y == null) {
+          continue;
+        }
+        matched.add(new LinkRow[] {x, y});
+        bl.remove(x);
+        dl.remove(y);
+      }
+      while (!bl.isEmpty() && !dl.isEmpty()) {
+        matched.add(new LinkRow[] {bl.remove(0), dl.remove(0)});
+      }
+      unmatchedB.addAll(bl);
+      unmatchedD.addAll(dl);
+      for (LinkRow[] m : matched) {
+        LinkRow x = m[0];
+        LinkRow y = m[1];
+        String who = x.owner + " → " + x.ref;
+        if (!x.type.equals(y.type) && x.typePath != null) {
+          emitRow(
+              pairs,
+              order,
+              SpecSyncCode.SHARED_LINK_ROW_DIFFERS,
+              x.pair,
+              "r:" + x.owner + "/" + x.ref + "/" + x.type + "#type",
+              placeOf(x, x.typePath, x.typeField, x.type),
+              placeOf(y, y.typePath, y.typeField, y.type),
+              SpecSyncResolution.BACKFILL,
+              "the row " + who + " is typed \"" + x.type + "\" in " + x.document + " and \""
+                  + y.type + "\" in " + y.document);
+        }
+        for (String t : sortedKeysOf(x.text, y.text)) {
+          String xv = or(x.text.get(t));
+          String yv = or(y.text.get(t));
+          if (xv.equals(yv)) {
+            continue;
+          }
+          int hash = t.indexOf('#');
+          String rel = hash < 0 ? t : t.substring(0, hash);
+          String field = hash < 0 ? null : t.substring(hash + 1);
+          String yp = y.proposed.get(t);
+          boolean covered = coveredBy(xv, yp != null ? yp : yv);
+          emitRow(
+              pairs,
+              order,
+              SpecSyncCode.SHARED_LINK_ROW_DIFFERS,
+              x.pair,
+              "r:" + x.owner + "/" + x.ref + "/" + x.type + t,
+              placeOf(x, x.path + rel, field, xv),
+              placeOf(y, y.path + rel, field, yv),
+              covered ? SpecSyncResolution.BACKFILL : SpecSyncResolution.AGENT,
+              covered
+                  ? "the row " + who + " says \"" + yv + "\" in " + y.document + " and \"" + xv
+                      + "\" in " + x.document
+                  : "the row " + who + " says more in " + x.document + " (\"" + xv
+                      + "\") than in " + y.document + " (\"" + yv
+                      + "\"): carry it over by hand");
+        }
+      }
+    }
+    for (LinkRow x : unmatchedB) {
+      String who = x.owner + " → " + x.ref;
+      // A second row at an end the Phase 3 document holds once (another type,
+      // or two rows it merged): it goes when that row says as much.
+      List<LinkRow> same = dAt.get(end(x));
+      if (same != null && !same.isEmpty()) {
+        String xt = x.textJoined();
+        boolean covered = false;
+        for (LinkRow y : same) {
+          if (coveredBy(xt, y.proposedText())) {
+            covered = true;
+            break;
+          }
+        }
+        LinkRow first = same.get(0);
+        emitRow(
+            pairs,
+            order,
+            SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
+            x.pair,
+            "r:" + x.owner + "/" + x.ref + "/" + x.type,
+            placeOf(x, null, null, x.ref),
+            placeOf(first, null, null, first.ref),
+            covered ? SpecSyncResolution.BACKFILL : SpecSyncResolution.AGENT,
+            covered
+                ? "the row " + who + " (\"" + x.type + "\") is a second row at an end "
+                    + first.document + " holds once; " + x.document + " keeps it once"
+                : "the row " + who + " (\"" + x.type + "\") is a second row at an end "
+                    + first.document + " holds once, and says more: carry its text over by "
+                    + "hand before it goes");
+        continue;
+      }
+      List<LinkRow> there = dAt.get(converse(x));
+      if (there == null || there.isEmpty()) {
+        emitRow(
+            pairs,
+            order,
+            SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT,
+            x.pair,
+            "r:" + x.owner + "/" + x.ref + "/" + x.type,
+            placeOf(x, null, null, x.ref),
+            new SpecSyncPlace(dtName, rootSeg(dtRoot), "", null, null, false),
+            SpecSyncResolution.AGENT,
+            "the row " + who + " (\"" + x.type + "\") is only in " + x.document
+                + ", at neither end of the other document: add it there or remove it here");
+        continue;
+      }
+      LinkRow y = there.get(0);
+      String xt = x.textJoined();
+      boolean covered = false;
+      for (LinkRow r : there) {
+        if (coveredBy(xt, r.proposedText())) {
+          covered = true;
+          break;
+        }
+      }
+      emitRow(
+          pairs,
+          order,
+          SpecSyncCode.SHARED_LINK_ROW_CONVERSE,
+          x.pair,
+          "r:" + x.owner + "/" + x.ref + "/" + x.type,
+          placeOf(x, null, null, x.ref),
+          placeOf(y, null, null, y.ref),
+          covered ? SpecSyncResolution.BACKFILL : SpecSyncResolution.AGENT,
+          covered
+              ? "the row " + who + " is held in " + y.document + " at the other end ("
+                  + y.owner + " → " + y.ref + "); " + x.document + " keeps it once"
+              : "the row " + who + " is held in " + y.document + " at the other end ("
+                  + y.owner + " → " + y.ref + "), but says more here: carry its text over by "
+                  + "hand before it goes");
+    }
+    for (LinkRow y : unmatchedD) {
+      String who = y.owner + " → " + y.ref;
+      List<LinkRow> conv = bAt.get(converse(y));
+      boolean converseInB = conv != null && !conv.isEmpty();
+      String ownerB = bOwners.get(y.owner);
+      if (ownerB == null) {
+        ownerB = ownerIn(bp, y.owner);
+      }
+      emitRow(
+          pairs,
+          order,
+          SpecSyncCode.SHARED_LINK_ROW_MISSING,
+          y.pair,
+          "r:" + y.owner + "/" + y.ref + "/" + y.type,
+          new SpecSyncPlace(
+              set.nameOf(set.blueprintRoot),
+              rootSeg(set.blueprintRoot),
+              ownerB == null ? "" : ownerB + "/" + y.listRel,
+              null,
+              y.ref,
+              false),
+          placeOf(y, null, null, y.ref),
+          converseInB && ownerB != null ? SpecSyncResolution.BACKFILL : SpecSyncResolution.AGENT,
+          converseInB
+              ? "the row " + who + " (\"" + y.type + "\") is in " + y.document
+                  + " and held in the Blueprint only at the other end"
+              : "the row " + who + " (\"" + y.type + "\") is only in " + y.document
+                  + ", at neither end of the Blueprint: add it there or remove it here");
+    }
+  }
+
+  /** The path of the list item with section id {@code id} in {@code doc}, or {@code null}. */
+  private String ownerIn(SpecDocument doc, String id) {
+    for (String lst : doc.listPaths()) {
+      for (String item : doc.listItems(lst)) {
+        if (itemId(doc, item).equals(id)) {
+          return item;
+        }
+      }
+    }
+    return null;
   }
 
   // --- one pair -----------------------------------------------------------------

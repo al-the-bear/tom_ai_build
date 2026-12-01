@@ -95,6 +95,7 @@ fn derive_fields_marked() {
         author: "agent_spec_author".to_string(),
         at: at.to_string(),
         dry_run: false,
+        propose_unbacked_rows: true,
     };
     let r = derive_fields(&model, &mut doc, &options);
     let values: Vec<&SpecDeriveChange> = r

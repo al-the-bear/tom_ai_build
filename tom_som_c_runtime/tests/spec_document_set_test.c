@@ -283,7 +283,7 @@ static void test_helpers(void) {
   check("helpers.pending", spec_set_is_pending("a {++b++}"), NULL);
   check("helpers.notPending", !spec_set_is_pending("a b"), NULL);
   check("helpers.codeIndex", SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS == 0 &&
-                                 SPEC_SYNC_CODE_UNMARKABLE == 9,
+                                 SPEC_SYNC_CODE_UNMARKABLE == 13,
         NULL);
   SpecSyncCode code;
   check("helpers.fromName(unknown)", !spec_sync_code_from_name("nope", &code), NULL);

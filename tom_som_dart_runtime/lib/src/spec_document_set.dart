@@ -53,6 +53,29 @@ enum SpecSyncCode {
   /// be added to the Blueprint, and is not carried in.
   sharedElementMayBeAdded,
 
+  /// A link row (an element of a list carrying `@ExtractsLinks`, such as a
+  /// requirement's dependency rows) both documents hold at the same end
+  /// differs in its type or its text. `backfill` takes the Phase 3 values,
+  /// unless the Blueprint's text says more than the Phase 3 document's
+  /// (resolution `agent`).
+  sharedLinkRowDiffers,
+
+  /// A link row only the Phase 3 document holds at its end. When the
+  /// Blueprint holds it at the other end (its converse, on the element it
+  /// names), `backfill` adds it here; at neither end it is the agent's.
+  sharedLinkRowMissing,
+
+  /// A link row only the Blueprint holds: at neither end of the Phase 3
+  /// document (the agent's, never removed by `backfill`), or as a second row
+  /// at an end the Phase 3 document holds once (`backfill` removes it when
+  /// the Phase 3 row says at least as much; otherwise it is the agent's).
+  sharedLinkRowOnlyInBlueprint,
+
+  /// A link row the Blueprint holds at the other end of the Phase 3
+  /// document's row (its converse). `backfill` removes it when the Phase 3
+  /// row's text says at least as much; otherwise it is the agent's.
+  sharedLinkRowConverse,
+
   /// A `@SummaryOf(document:)` whose summary and detail sit in two documents
   /// does not hold (a row naming nothing, twice, a missing element under
   /// `equal`, a repeated value differing).
@@ -687,6 +710,7 @@ SpecSyncReport syncReport(SpecDocumentSet set, {Set<String>? pairs}) {
     if (pairs == null || pairs.contains(p.sectionId)) c.comparePair(p, index);
     index++;
   }
+  c.compareLinkRows(pairs, index++);
   c.crossChecks(pairs, index);
   if (pairs == null) {
     c.pendingScan(index + 1);
@@ -748,6 +772,55 @@ class _Side {
 
   /// item key → item path, and the anchor's own key ''.
   final Map<String, String> items = {};
+}
+
+/// One link row of a document, for one id it names.
+class _LinkRow {
+  _LinkRow({
+    required this.document,
+    required this.root,
+    required this.pair,
+    required this.owner,
+    required this.ownerPath,
+    required this.listRel,
+    required this.path,
+    required this.ref,
+    required this.type,
+    required this.typePath,
+    required this.typeField,
+    required this.text,
+    required this.proposed,
+  });
+
+  final String document;
+  final String root;
+  final String pair;
+
+  /// The element the row belongs to: its id and path.
+  final String owner, ownerPath;
+
+  /// The list's path below the element.
+  final String listRel;
+
+  /// The row's path.
+  final String path;
+
+  /// The id it names.
+  final String ref;
+
+  /// The values of the `@ExtractsLinks` `set` places, ` | `-joined, and the
+  /// first of them.
+  final String type;
+  final String? typePath, typeField;
+
+  /// Its other values, by their place below the row (`/sub#field`), with
+  /// pending marks rejected ([text], what the document says now) and
+  /// accepted ([proposed], what it says once the review accepts them: the
+  /// text a Blueprint row is held to before it may go).
+  final Map<String, String> text, proposed;
+
+  /// [proposed]'s values, joined.
+  String get proposedText => proposed.values.join('\n');
 }
 
 class _SetCheck {
@@ -901,8 +974,9 @@ class _SetCheck {
     String root,
     String anchor,
     SpecSyncPair pair,
-    List<String> nested,
-  ) {
+    List<String> nested, {
+    bool withLinkRows = false,
+  }) {
     final side = _Side(name, root, anchor);
     final skip = _places(doc, pair.sync?.detailOnly ?? const [], anchor);
     final excluded = [
@@ -934,8 +1008,17 @@ class _SetCheck {
     side.items[''] = anchor;
     for (final list in doc.listPaths) {
       if (!under(list) || out_(list)) continue;
-      if (refl.resolve(list)?.field?.derivedFrom != null) {
-        excluded.add(list);
+      final f = refl.resolve(list)?.field;
+      // Derived lists are never shared; link rows are compared by the
+      // element they name, across the pairs (`compareLinkRows`), and copied
+      // like any list only where a pair is written whole ([withLinkRows]).
+      if (f?.derivedFrom != null ||
+          (!withLinkRows && (f?.extractsLinks.isNotEmpty ?? false))) {
+        // A list's items are its siblings in the path (`<list>-<n>`), not
+        // beneath it: each is left out with everything beneath it.
+        excluded
+          ..add(list)
+          ..addAll(doc.listItems(list));
         continue;
       }
       for (final item in doc.listItems(list)) {
@@ -1026,6 +1109,373 @@ class _SetCheck {
     for (final s in value.split(','))
       if (s.trim().isNotEmpty) s.trim(),
   ];
+
+  // --- link rows --------------------------------------------------------------
+
+  /// The link rows (elements of a list carrying `@ExtractsLinks`) [doc] holds
+  /// beneath the anchors of [pairs] on its side, outside their `detailOnly`
+  /// places: one entry per id a row names.
+  List<_LinkRow> _linkRows(
+    String name,
+    SpecDocument doc,
+    String root,
+    List<SpecSyncPair> pairs, {
+    required bool blueprintSide,
+  }) {
+    final rows = <_LinkRow>[];
+    for (final pair in pairs) {
+      final pattern = blueprintSide ? pair.blueprintAnchor : pair.detailAnchor;
+      for (final anchor in _expand(doc, pattern)) {
+        final skip = _places(doc, pair.sync?.detailOnly ?? const [], anchor);
+        for (final list in doc.listPaths) {
+          if (!list.startsWith('$anchor/')) continue;
+          if (_underAny(list, skip.prefixes)) continue;
+          final uses = refl.resolve(list)?.field?.extractsLinks ?? const [];
+          if (uses.isEmpty) continue;
+          // The element the rows belong to: the nearest list item above.
+          var owner = list.substring(0, list.lastIndexOf('/'));
+          while (owner.contains('/') && !_isItem(owner)) {
+            owner = owner.substring(0, owner.lastIndexOf('/'));
+          }
+          if (!_isItem(owner)) continue;
+          final ownerId = _itemId(doc, owner);
+          final setKeys = {for (final e in uses) ...e.set.keys}.toList()
+            ..sort();
+          for (final row in doc.listItems(list)) {
+            final refs = <String>[];
+            final skipFields = <String>{};
+            for (final e in uses) {
+              final r = _at(e.ref, row);
+              if (r == null) continue;
+              for (final p in _expand(doc, r.path)) {
+                skipFields.add('$p#${r.field}');
+                refs.addAll(_ids(_reviewed(doc.formField(p, r.field!) ?? '')));
+              }
+            }
+            String? typePath, typeField;
+            final types = <String>[];
+            for (final k in setKeys) {
+              final r = _at(k, row);
+              if (r == null) continue;
+              typePath ??= r.path;
+              typeField ??= r.field;
+              skipFields.add('${r.path}#${r.field}');
+              types.add(_reviewed(doc.formField(r.path, r.field!) ?? ''));
+            }
+            final text = <String, String>{};
+            final proposed = <String, String>{};
+            void keep(String key, String raw) {
+              final v = _reviewed(raw);
+              if (v.isNotEmpty) text[key] = v;
+              final w = applyInlineMarksText(raw, accept: true).trim();
+              if (w.isNotEmpty) proposed[key] = w;
+            }
+
+            for (final p in doc.formPaths) {
+              if (p != row && !p.startsWith('$row/')) continue;
+              for (final f in doc.formFieldNames(p)) {
+                if (skipFields.contains('$p#$f')) continue;
+                keep(
+                  '${p.substring(row.length)}#$f',
+                  doc.formField(p, f) ?? '',
+                );
+              }
+            }
+            for (final p in doc.contentPaths) {
+              if (p != row && !p.startsWith('$row/')) continue;
+              keep(p.substring(row.length), doc.content(p) ?? '');
+            }
+            for (final ref in refs.toSet()) {
+              rows.add(
+                _LinkRow(
+                  document: name,
+                  root: root,
+                  pair: pair.sectionId,
+                  owner: ownerId,
+                  ownerPath: owner,
+                  listRel: list.substring(owner.length + 1),
+                  path: row,
+                  ref: ref,
+                  type: types.join(' | '),
+                  typePath: typePath,
+                  typeField: typeField,
+                  text: text,
+                  proposed: proposed,
+                ),
+              );
+            }
+          }
+        }
+      }
+    }
+    return rows;
+  }
+
+  /// [place] resolved at the concrete [anchor], or null.
+  SpecPlaceResolution? _at(String place, String anchor) {
+    try {
+      return SpecPlace.parse(place).resolve(refl, anchor);
+    } on SpecPlaceException {
+      return null;
+    }
+  }
+
+  /// Whether the Blueprint's text [b] may give way to the Phase 3 text [d]
+  /// without losing detail: it is empty, [d] contains it, or it is no longer
+  /// than [d]. A leading label up to the first ` — ` (a row type written out
+  /// in prose, `Depends on — …`, which the Phase 3 row states as its type) is
+  /// not detail: the text after it is held to the same test.
+  static bool _coveredBy(String b, String d) {
+    String norm(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final x = norm(b), y = norm(d);
+    bool covers(String t) => t.isEmpty || y.contains(t) || t.length <= y.length;
+    if (covers(x)) return true;
+    final dash = x.indexOf(' — ');
+    return dash >= 0 && covers(x.substring(dash + 3).trim());
+  }
+
+  /// The link rows the Blueprint and each Phase 3 document hold, compared
+  /// across the pairs of that document: a row is the element it belongs to
+  /// and the element it names, and it may be held at the other end (its
+  /// converse: on the element it names, naming this one). [pairs] keeps the
+  /// findings of those pairs; [order] places them after the pairs'.
+  void compareLinkRows(Set<String>? pairs, int order) {
+    final bpRoot = set.blueprintRoot;
+    if (bpRoot == null) return;
+    final bpName = set.nameOf(bpRoot);
+    if (bpName == null) return;
+    final bp = set[bpName]!;
+    final byDetail = <String, List<SpecSyncPair>>{};
+    for (final p in set.pairs) {
+      (byDetail[p.detailRoot] ??= []).add(p);
+    }
+    for (final e in byDetail.entries) {
+      final dtName = set.nameOf(e.key);
+      if (dtName == null) continue;
+      final dt = set[dtName]!;
+      // A pair the Phase 3 document has not written is not compared.
+      final started = [
+        for (final p in e.value)
+          if (_expand(dt, p.detailAnchor).any(dt.hasValuesUnder)) p,
+      ];
+      final b = _linkRows(bpName, bp, bpRoot, started, blueprintSide: true);
+      final d = _linkRows(dtName, dt, e.key, started, blueprintSide: false);
+      if (b.isEmpty && d.isEmpty) continue;
+      _compareRows(b, d, pairs, order, bp, dtName, e.key);
+    }
+  }
+
+  void _compareRows(
+    List<_LinkRow> b,
+    List<_LinkRow> d,
+    Set<String>? pairs,
+    int order,
+    SpecDocument bp,
+    String dtName,
+    String dtRoot,
+  ) {
+    String end(_LinkRow r) => '${r.owner}\u0000${r.ref}';
+    String converse(_LinkRow r) => '${r.ref}\u0000${r.owner}';
+    final bAt = <String, List<_LinkRow>>{};
+    final dAt = <String, List<_LinkRow>>{};
+    for (final r in b) {
+      (bAt[end(r)] ??= []).add(r);
+    }
+    for (final r in d) {
+      (dAt[end(r)] ??= []).add(r);
+    }
+    // Owner id → its element path in the Blueprint, for a row to be added.
+    final bOwners = <String, String>{for (final r in b) r.owner: r.ownerPath};
+
+    SpecSyncPlace placeOf(
+      _LinkRow r, {
+      String? path,
+      String? field,
+      String? value,
+    }) => SpecSyncPlace(
+      document: r.document,
+      root: _rootSeg(r.root),
+      path: path ?? r.path,
+      field: field,
+      value: value,
+    );
+
+    void emit(
+      SpecSyncCode code,
+      String pair,
+      String key,
+      SpecSyncPlace blueprint,
+      SpecSyncPlace detail,
+      SpecSyncResolution resolution,
+      String message,
+    ) {
+      if (pairs != null && !pairs.contains(pair)) return;
+      add(
+        order,
+        key,
+        SpecSyncFinding(
+          code: code,
+          pair: pair,
+          blueprint: blueprint,
+          detail: detail,
+          holder: SpecSyncHolder.detail,
+          resolution: resolution,
+          message: message,
+        ),
+      );
+    }
+
+    final unmatchedB = <_LinkRow>[];
+    final unmatchedD = <_LinkRow>[];
+    final ends = {...bAt.keys, ...dAt.keys}.toList()..sort();
+    for (final k in ends) {
+      final bl = [...?bAt[k]], dl = [...?dAt[k]];
+      final matched = <(_LinkRow, _LinkRow)>[];
+      // The same type first, then the rest in order.
+      for (final x in [...bl]) {
+        final y = dl.where((r) => r.type == x.type).firstOrNull;
+        if (y == null) continue;
+        matched.add((x, y));
+        bl.remove(x);
+        dl.remove(y);
+      }
+      while (bl.isNotEmpty && dl.isNotEmpty) {
+        matched.add((bl.removeAt(0), dl.removeAt(0)));
+      }
+      unmatchedB.addAll(bl);
+      unmatchedD.addAll(dl);
+      for (final (x, y) in matched) {
+        final who = '${x.owner} → ${x.ref}';
+        if (x.type != y.type && x.typePath != null) {
+          emit(
+            SpecSyncCode.sharedLinkRowDiffers,
+            x.pair,
+            'r:${x.owner}/${x.ref}/${x.type}#type',
+            placeOf(x, path: x.typePath, field: x.typeField, value: x.type),
+            placeOf(y, path: y.typePath, field: y.typeField, value: y.type),
+            SpecSyncResolution.backfill,
+            'the row $who is typed "${x.type}" in ${x.document} and '
+                '"${y.type}" in ${y.document}',
+          );
+        }
+        final keys = {...x.text.keys, ...y.text.keys}.toList()..sort();
+        for (final t in keys) {
+          final xv = x.text[t] ?? '', yv = y.text[t] ?? '';
+          if (xv == yv) continue;
+          final hash = t.indexOf('#');
+          final rel = hash < 0 ? t : t.substring(0, hash);
+          final field = hash < 0 ? null : t.substring(hash + 1);
+          final covered = _coveredBy(xv, y.proposed[t] ?? yv);
+          emit(
+            SpecSyncCode.sharedLinkRowDiffers,
+            x.pair,
+            'r:${x.owner}/${x.ref}/${x.type}$t',
+            placeOf(x, path: '${x.path}$rel', field: field, value: xv),
+            placeOf(y, path: '${y.path}$rel', field: field, value: yv),
+            covered ? SpecSyncResolution.backfill : SpecSyncResolution.agent,
+            covered
+                ? 'the row $who says "${yv.isEmpty ? '' : yv}" in '
+                      '${y.document} and "$xv" in ${x.document}'
+                : 'the row $who says more in ${x.document} ("$xv") than in '
+                      '${y.document} ("$yv"): carry it over by hand',
+          );
+        }
+      }
+    }
+    for (final x in unmatchedB) {
+      final who = '${x.owner} → ${x.ref}';
+      // A second row at an end the Phase 3 document holds once (another
+      // type, or two rows it merged): it goes when that row says as much.
+      final same = dAt[end(x)];
+      if (same != null && same.isNotEmpty) {
+        final xt = x.text.values.join('\n');
+        final covered = same.any((y) => _coveredBy(xt, y.proposedText));
+        emit(
+          SpecSyncCode.sharedLinkRowOnlyInBlueprint,
+          x.pair,
+          'r:${x.owner}/${x.ref}/${x.type}',
+          placeOf(x, value: x.ref),
+          placeOf(same.first, value: same.first.ref),
+          covered ? SpecSyncResolution.backfill : SpecSyncResolution.agent,
+          covered
+              ? 'the row $who ("${x.type}") is a second row at an end '
+                    '${same.first.document} holds once; ${x.document} keeps '
+                    'it once'
+              : 'the row $who ("${x.type}") is a second row at an end '
+                    '${same.first.document} holds once, and says more: carry '
+                    'its text over by hand before it goes',
+        );
+        continue;
+      }
+      final there = dAt[converse(x)];
+      if (there == null || there.isEmpty) {
+        emit(
+          SpecSyncCode.sharedLinkRowOnlyInBlueprint,
+          x.pair,
+          'r:${x.owner}/${x.ref}/${x.type}',
+          placeOf(x, value: x.ref),
+          SpecSyncPlace(document: dtName, root: _rootSeg(dtRoot), path: ''),
+          SpecSyncResolution.agent,
+          'the row $who ("${x.type}") is only in ${x.document}, at neither '
+              'end of the other document: add it there or remove it here',
+        );
+        continue;
+      }
+      final y = there.first;
+      final covered = there.any(
+        (r) => _coveredBy(x.text.values.join('\n'), r.proposedText),
+      );
+      emit(
+        SpecSyncCode.sharedLinkRowConverse,
+        x.pair,
+        'r:${x.owner}/${x.ref}/${x.type}',
+        placeOf(x, value: x.ref),
+        placeOf(y, value: y.ref),
+        covered ? SpecSyncResolution.backfill : SpecSyncResolution.agent,
+        covered
+            ? 'the row $who is held in ${y.document} at the other end '
+                  '(${y.owner} → ${y.ref}); ${x.document} keeps it once'
+            : 'the row $who is held in ${y.document} at the other end '
+                  '(${y.owner} → ${y.ref}), but says more here: carry its '
+                  'text over by hand before it goes',
+      );
+    }
+    for (final y in unmatchedD) {
+      final who = '${y.owner} → ${y.ref}';
+      final converseInB = bAt[converse(y)]?.isNotEmpty ?? false;
+      final ownerB = bOwners[y.owner] ?? _ownerIn(bp, y.owner);
+      emit(
+        SpecSyncCode.sharedLinkRowMissing,
+        y.pair,
+        'r:${y.owner}/${y.ref}/${y.type}',
+        SpecSyncPlace(
+          document: set.nameOf(set.blueprintRoot!),
+          root: _rootSeg(set.blueprintRoot!),
+          path: ownerB == null ? '' : '$ownerB/${y.listRel}',
+          value: y.ref,
+        ),
+        placeOf(y, value: y.ref),
+        converseInB && ownerB != null
+            ? SpecSyncResolution.backfill
+            : SpecSyncResolution.agent,
+        converseInB
+            ? 'the row $who ("${y.type}") is in ${y.document} and held in '
+                  'the Blueprint only at the other end'
+            : 'the row $who ("${y.type}") is only in ${y.document}, at '
+                  'neither end of the Blueprint: add it there or remove it here',
+      );
+    }
+  }
+
+  /// The path of the list item with section id [id] in [doc], or null.
+  String? _ownerIn(SpecDocument doc, String id) {
+    for (final list in doc.listPaths) {
+      for (final item in doc.listItems(list)) {
+        if (_itemId(doc, item) == id) return item;
+      }
+    }
+    return null;
+  }
 
   // --- one pair -------------------------------------------------------------
 

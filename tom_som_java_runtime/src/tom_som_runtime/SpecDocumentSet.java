@@ -502,6 +502,7 @@ public final class SpecDocumentSet {
       }
       index++;
     }
+    c.compareLinkRows(scope, index++);
     c.crossChecks(scope, index);
     if (scope == null) {
       c.pendingScan(index + 1);

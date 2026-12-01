@@ -217,7 +217,7 @@ pub fn prefill(
                     .filter(|p| p.starts_with(&prefix))
                     .cloned()
                     .collect();
-                let side = c.collect(&bp_name, bp, &bp_root, &ba, pair, &beneath);
+                let side = c.collect(&bp_name, bp, &bp_root, &ba, pair, &beneath, true);
                 if prefill_copy(&mut c, bp, &side, &mut doc, &da) {
                     wrote = true;
                 } else {

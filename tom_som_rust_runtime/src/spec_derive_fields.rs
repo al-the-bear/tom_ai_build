@@ -144,7 +144,7 @@ impl SpecDeriveResult {
 }
 
 /// The options of [`derive_fields`].
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SpecDeriveOptions {
     /// Writes every change as inline marks (SOM §11.9.3), for a document under
     /// review, and reads values as proposed (pending marks accepted); false
@@ -156,6 +156,23 @@ pub struct SpecDeriveOptions {
     pub at: String,
     /// Works on a copy of the document.
     pub dry_run: bool,
+    /// A stored reference list naming ids no source row gives keeps its
+    /// value and gets the missing rows proposed (the default, true); false:
+    /// the value follows the rows, as after `backfill` has levelled the rows
+    /// from the document that holds them.
+    pub propose_unbacked_rows: bool,
+}
+
+impl Default for SpecDeriveOptions {
+    fn default() -> Self {
+        SpecDeriveOptions {
+            marked: false,
+            author: String::new(),
+            at: String::new(),
+            dry_run: false,
+            propose_unbacked_rows: true,
+        }
+    }
 }
 
 /// Recomputes the derived places of `doc` (`tom_specs_model_rules.md` §9.7)
@@ -214,6 +231,7 @@ struct Deriver<'m> {
     marked: bool,
     author: String,
     at: String,
+    propose_unbacked_rows: bool,
     changes: Vec<SpecDeriveChange>,
     unresolved: Vec<SpecValidationError>,
     unresolved_keys: HashSet<String>,
@@ -226,6 +244,7 @@ impl<'m> Deriver<'m> {
             marked: options.marked,
             author: options.author.clone(),
             at: options.at.clone(),
+            propose_unbacked_rows: options.propose_unbacked_rows,
             changes: Vec::new(),
             unresolved: Vec::new(),
             unresolved_keys: HashSet::new(),
@@ -237,6 +256,7 @@ impl<'m> Deriver<'m> {
         // row added for the same id do not cancel out.
         let snap = doc.clone();
         let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
+        v.propose_unbacked_rows = self.propose_unbacked_rows;
         v.run();
         let step1: Vec<SpecLinkFix> = v.fixes.iter().filter(|f| f.step == 1).cloned().collect();
         for f in &step1 {
@@ -258,6 +278,7 @@ impl<'m> Deriver<'m> {
             let before = self.changes.len();
             let snap = doc.clone();
             let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
+            v.propose_unbacked_rows = self.propose_unbacked_rows;
             v.run();
             let fixes = v.fixes.clone();
             for f in &fixes {
@@ -277,6 +298,7 @@ impl<'m> Deriver<'m> {
         for _ in 0..4 {
             let snap = doc.clone();
             let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
+            v.propose_unbacked_rows = self.propose_unbacked_rows;
             v.run();
             let before = self.changes.len();
             let fixes = v.fixes.clone();
@@ -287,6 +309,7 @@ impl<'m> Deriver<'m> {
             }
             let snap = doc.clone();
             let mut v = SpecLinkValidator::new(self.model, &snap, self.marked);
+            v.propose_unbacked_rows = self.propose_unbacked_rows;
             v.run();
             last_errors = v.errors.clone();
             let fixes = v.fixes.clone();

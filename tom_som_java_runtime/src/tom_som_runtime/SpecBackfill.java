@@ -97,6 +97,7 @@ public final class SpecBackfill {
       }
       index++;
     }
+    c.compareLinkRows(scope, index++);
     // The links across two documents are the agent's; they are listed as left.
     c.crossChecks(scope, index);
     c.out.sort(
@@ -135,8 +136,11 @@ public final class SpecBackfill {
       String date =
           options.date == null || options.date.isEmpty() ? LocalDate.now().toString() : options.date;
       w.revisionEntry(author, date);
-      SpecDeriveResult derived =
-          SpecDeriveFields.deriveFields(set.model, target, SpecDeriveOptions.plain());
+      // The rows were just levelled from the document that holds them: a
+      // derived reference list follows them, no row is proposed for it.
+      SpecDeriveOptions plain = SpecDeriveOptions.plain();
+      plain.proposeUnbackedRows = false;
+      SpecDeriveResult derived = SpecDeriveFields.deriveFields(set.model, target, plain);
       // deriveFields ends with the lists numbered positionally: the changes made
       // before it name the paths the document holds now.
       w.renameChanges(derived.renamed);
@@ -245,7 +249,83 @@ public final class SpecBackfill {
       return SpecListOrder.itemId(set.refl, doc, item);
     }
 
+    /**
+     * The link rows: a converse the Phase 3 row says at least as much as goes,
+     * a row held only at the other end comes in with every value the Phase 3
+     * row holds, and a row held at both ends takes the Phase 3 type and text.
+     * A row at neither end, or one saying more here, is the agent's and never
+     * reaches this.
+     */
+    void applyLinkRows(List<SpecSetFound> found) {
+      for (SpecSetFound o : found) {
+        SpecSyncFinding f = o.finding;
+        if (f.code != SpecSyncCode.SHARED_LINK_ROW_CONVERSE
+            && f.code != SpecSyncCode.SHARED_LINK_ROW_ONLY_IN_BLUEPRINT) {
+          continue;
+        }
+        if (!doc.removeListItem(f.blueprint.path)) {
+          continue;
+        }
+        pairs.add(f.pair);
+        changes.add(
+            new SpecBackfillChange(
+                f.pair, SpecBackfillChange.ELEMENT_REMOVED, f.blueprint.path, null,
+                f.blueprint.valueOr(), ""));
+      }
+      for (SpecSetFound o : found) {
+        SpecSyncFinding f = o.finding;
+        if (f.code != SpecSyncCode.SHARED_LINK_ROW_DIFFERS) {
+          continue;
+        }
+        write(f.pair, f.blueprint.path, f.blueprint.field, f.detail.valueOr());
+      }
+      for (SpecSetFound o : found) {
+        SpecSyncFinding f = o.finding;
+        if (f.code != SpecSyncCode.SHARED_LINK_ROW_MISSING) {
+          continue;
+        }
+        SpecDocument source = set.get(f.detail.document);
+        String row = f.detail.path;
+        String item = doc.addListItem(f.blueprint.path);
+        pairs.add(f.pair);
+        changes.add(
+            new SpecBackfillChange(
+                f.pair, SpecBackfillChange.ELEMENT_ADDED, item, null, "", f.detail.valueOr()));
+        for (String p : new ArrayList<>(source.formPaths())) {
+          if (!p.equals(row) && !p.startsWith(row + "/")) {
+            continue;
+          }
+          for (String field : new ArrayList<>(source.formFieldNames(p))) {
+            String v = SpecSetCheck.or(source.formField(p, field));
+            if (!v.isEmpty()) {
+              doc.setFormField(item + p.substring(row.length()), field, v);
+            }
+          }
+        }
+        for (String p : new ArrayList<>(source.contentPaths())) {
+          if (!p.equals(row) && !p.startsWith(row + "/")) {
+            continue;
+          }
+          String v = SpecSetCheck.or(source.content(p));
+          if (!v.isEmpty()) {
+            doc.setContent(item + p.substring(row.length()), v);
+          }
+        }
+        for (String p : new ArrayList<>(source.headlinePaths())) {
+          if (!p.equals(row) && !p.startsWith(row + "/")) {
+            continue;
+          }
+          String v = SpecSetCheck.or(source.headline(p));
+          if (!v.isEmpty()) {
+            doc.setHeadline(item + p.substring(row.length()), v);
+          }
+        }
+      }
+    }
+
     void apply(List<SpecSetFound> found) {
+      applyLinkRows(found);
+
       // 1. Elements only in the Blueprint go, first.
       for (SpecSetFound o : found) {
         if (o.finding.code != SpecSyncCode.SHARED_ELEMENT_ONLY_IN_BLUEPRINT || !o.key.startsWith("i:")) {

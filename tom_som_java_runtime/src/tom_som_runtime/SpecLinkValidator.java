@@ -68,6 +68,13 @@ public final class SpecLinkValidator {
    * state; no value is then listed as pending.
    */
   public final boolean readProposed;
+  /**
+   * Whether a stored reference list naming ids no row gives keeps its value and
+   * gets the missing rows proposed ({@code derivedValueUnbacked}). Off where the
+   * rows were just levelled from the document that holds them (the Blueprint
+   * after {@code backfill}): the value then follows the rows.
+   */
+  public final boolean proposeUnbackedRows;
 
   public final SpecModel model;
   public final SpecDocument doc;
@@ -88,9 +95,16 @@ public final class SpecLinkValidator {
 
   /** The link checker of {@code doc} against {@code model}. */
   public SpecLinkValidator(SpecModel model, SpecDocument doc, boolean readProposed) {
+    this(model, doc, readProposed, true);
+  }
+
+  /** The link checker of {@code doc}; see {@link #proposeUnbackedRows}. */
+  public SpecLinkValidator(
+      SpecModel model, SpecDocument doc, boolean readProposed, boolean proposeUnbackedRows) {
     this.model = model;
     this.doc = doc;
     this.readProposed = readProposed;
+    this.proposeUnbackedRows = proposeUnbackedRows;
     this.refl = new SpecReflection(model);
   }
 
@@ -633,6 +647,9 @@ public final class SpecLinkValidator {
       String field,
       String have,
       String want) {
+    if (!proposeUnbackedRows) {
+      return false;
+    }
     if (!d.kind.equals("rows") || spec == null || !spec.multiple) {
       return false;
     }

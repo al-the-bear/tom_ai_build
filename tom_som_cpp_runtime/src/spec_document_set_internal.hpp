@@ -124,13 +124,20 @@ class SpecSetCheck {
   std::string anchorKey(const SpecDocument& doc, const std::string& path);
   /* The values beneath `anchor` in `doc`, with what the pair does not compare
    * left out: `detailOnly` places, nested pairs, `@SameAs` copies and derived
-   * places. */
+   * places. Link rows (lists carrying `@ExtractsLinks`) are left out like
+   * derived lists, items and all, unless `withLinkRows` (prefill, which writes
+   * a pair whole). */
   SpecSetSide collect(const std::string& name, const SpecDocument& doc,
                       const std::string& root, const std::string& anchor,
                       const SpecSyncPair& pair,
-                      const std::vector<std::string>& nested);
+                      const std::vector<std::string>& nested,
+                      bool withLinkRows = false);
   /* Compares one pair, adding its findings at `order`. */
   void comparePair(const SpecSyncPair& pair, std::size_t order);
+  /* Adds the findings of the link rows the Blueprint and each Phase 3
+   * document hold, compared across the pairs of that document, at `order`;
+   * `pairs` (non-null) keeps those of the pairs with those section ids. */
+  void compareLinkRows(const std::set<std::string>* pairs, std::size_t order);
   /* Adds the findings of the links across two documents, summaries and
    * inverses, at `order`; `pairs` (non-null) keeps those of the classes with
    * those section ids. */
@@ -160,6 +167,43 @@ class SpecSetCheck {
     const SpecDocument* doc;
     std::vector<Element> elements;
   };
+  /* One link row of a document, for one id it names. */
+  struct LinkRow {
+    std::string document;
+    std::string root;
+    std::string pair;
+    /* The element the row belongs to: its id and path. */
+    std::string owner;
+    std::string ownerPath;
+    /* The list's path below the element. */
+    std::string listRel;
+    /* The row's path. */
+    std::string path;
+    /* The id it names. */
+    std::string ref;
+    /* The values of the `@ExtractsLinks` `set` places, ` | `-joined, and the
+     * first of them. */
+    std::string type;
+    std::optional<std::string> typePath;
+    std::optional<std::string> typeField;
+    /* Its other values, by their place below the row (`/sub#field`), with
+     * pending marks rejected (`text`, what the document says now) and
+     * accepted (`proposed`, what it says once the review accepts them: the
+     * text a Blueprint row is held to before it may go). */
+    SpecStringPairs text;
+    SpecStringPairs proposed;
+  };
+
+  std::vector<LinkRow> linkRows(const std::string& name, const SpecDocument& doc,
+                                const std::string& root,
+                                const std::vector<const SpecSyncPair*>& pairs,
+                                bool blueprintSide);
+  void compareRows(const std::vector<LinkRow>& b, const std::vector<LinkRow>& d,
+                   const std::set<std::string>* pairs, std::size_t order,
+                   const SpecDocument& bp, const std::string& dtName,
+                   const std::string& dtRoot);
+  /* The path of the list item with section id `id` in `doc`, or unset. */
+  std::optional<std::string> ownerIn(const SpecDocument& doc, const std::string& id);
 
   void add(std::size_t order, std::string key, SpecSyncFinding finding,
            SpecSetSidePtr b = nullptr, SpecSetSidePtr d = nullptr);

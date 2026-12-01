@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `:spec-sync-report` and `:spec-backfill` compare and level the
+  requirements' dependency rows between the Blueprint and the RSP (model
+  1.13.3, `tom_som_dart_runtime`'s link-row comparison; uamsau4).
+
 - `:spec-blueprint-coverage`: the Blueprint's upper-level lists held to the
   lower levels they sum up — every requirement in one in-scope item, the
   access handlers declared and used, operations and screen actions naming each

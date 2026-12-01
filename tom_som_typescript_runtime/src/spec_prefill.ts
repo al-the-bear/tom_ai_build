@@ -155,6 +155,7 @@ export function prefill(
         ba,
         pair,
         nested.filter((p) => p.startsWith(`${ba}/`)),
+        { withLinkRows: true },
       );
       if (_copy(c, bp, side, doc, da)) {
         wrote = true;

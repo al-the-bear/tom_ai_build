@@ -267,6 +267,13 @@ class SpecLinkValidator {
      * state; no value is then listed as pending.
      */
     this.readProposed = options.readProposed === true;
+    /**
+     * Whether a stored reference list naming ids no row gives keeps its value
+     * and gets the missing rows proposed (`derivedValueUnbacked`). Off where
+     * the rows were just levelled from the document that holds them (the
+     * Blueprint after `backfill`): the value then follows the rows.
+     */
+    this.proposeUnbackedRows = options.proposeUnbackedRows !== false;
   }
 
   report(code, path, message) {
@@ -634,6 +641,9 @@ class SpecLinkValidator {
    * refers to the registry. Answers whether it was.
    */
   _checkUnbacked(d, anchor, root, spec, path, field, have, want) {
+    if (!this.proposeUnbackedRows) {
+      return false;
+    }
     if (d.kind !== 'rows' || spec === null || !spec.multiple) {
       return false;
     }

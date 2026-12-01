@@ -530,8 +530,13 @@ struct SpecLinkValidator::Scalar {
 };
 
 SpecLinkValidator::SpecLinkValidator(const SpecModel& model,
-                                     const SpecDocument& doc, bool readProposed)
-    : readProposed(readProposed), model_(&model), doc_(&doc), refl_(model) {}
+                                     const SpecDocument& doc, bool readProposed,
+                                     bool proposeUnbackedRows)
+    : readProposed(readProposed),
+      proposeUnbackedRows(proposeUnbackedRows),
+      model_(&model),
+      doc_(&doc),
+      refl_(model) {}
 
 void SpecLinkValidator::report(const std::string& code, const std::string& path,
                                const std::string& message) {
@@ -823,6 +828,7 @@ bool SpecLinkValidator::checkUnbacked(const SpecDerivation& d,
                                       const std::string& field,
                                       const std::string& have,
                                       const std::string& want) {
+  if (!proposeUnbackedRows) return false;
   if (d.kind != "rows" || spec == nullptr || !spec->multiple) return false;
   if (spec->refersTo.empty()) return false;
   // Ids the field's registry knows: prose or a dangling id is a plain

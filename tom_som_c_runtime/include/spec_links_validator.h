@@ -123,6 +123,12 @@ typedef struct {
    * `deriveFields` does in a document under review, instead of the reviewed
    * state; no value is then listed as pending. */
   int read_proposed;
+  /* 0 (the default): a stored reference list naming ids no row gives keeps
+   * its value and gets the missing rows proposed (`derivedValueUnbacked`).
+   * Non-zero where the rows were just levelled from the document that holds
+   * them (the Blueprint after `spec_backfill`): the value then follows the
+   * rows. Set after `spec_link_validator_init`. */
+  int no_unbacked_rows;
   const SpecModel *model;   /* borrowed */
   const SpecDocument *doc;  /* borrowed */
   SpecReflection refl;

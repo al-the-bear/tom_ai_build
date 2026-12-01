@@ -88,6 +88,8 @@ public final class SpecDeriveFields {
     final SpecModel model;
     final SpecDocument doc;
     final boolean marked;
+    /** See {@link SpecDeriveOptions#proposeUnbackedRows}. */
+    final boolean proposeUnbackedRows;
     final String author;
     final String at;
     final SpecReviewAnnotations api;
@@ -99,6 +101,7 @@ public final class SpecDeriveFields {
       this.model = model;
       this.doc = doc;
       this.marked = options.marked;
+      this.proposeUnbackedRows = options.proposeUnbackedRows;
       this.author = blankToNull(options.author);
       this.at = blankToNull(options.at);
       String fixed = this.at;
@@ -107,7 +110,7 @@ public final class SpecDeriveFields {
     }
 
     SpecLinkValidator check() {
-      return new SpecLinkValidator(model, doc, marked).run();
+      return new SpecLinkValidator(model, doc, marked, proposeUnbackedRows).run();
     }
 
     void run() {

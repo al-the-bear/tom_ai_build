@@ -133,8 +133,18 @@ class _Aliases {
 }
 
 class _LinkValidator {
-  _LinkValidator(this.model, this.doc, {this.readProposed = false})
-    : refl = SpecReflection(model);
+  _LinkValidator(
+    this.model,
+    this.doc, {
+    this.readProposed = false,
+    this.proposeUnbackedRows = true,
+  }) : refl = SpecReflection(model);
+
+  /// Whether a stored reference list naming ids no row gives keeps its value
+  /// and gets the missing rows proposed (`derivedValueUnbacked`). Off where
+  /// the rows were just levelled from the document that holds them (the
+  /// Blueprint after `backfill`): the value then follows the rows.
+  final bool proposeUnbackedRows;
 
   final SpecModel model;
   final SpecDocument doc;
@@ -478,6 +488,7 @@ class _LinkValidator {
     String have,
     String want,
   ) {
+    if (!proposeUnbackedRows) return false;
     if (d.kind != 'rows' || spec == null || !spec.multiple) return false;
     if (spec.refersTo.isEmpty) return false;
     // Ids the field's registry knows: prose or a dangling id is a plain

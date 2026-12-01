@@ -345,7 +345,93 @@ typedef struct {
   SomStrList order;
 } Addition;
 
+/* The link rows: a converse the Phase 3 row says at least as much as goes, a
+ * row held only at the other end comes in with every value the Phase 3 row
+ * holds, and a row held at both ends takes the Phase 3 type and text. A row
+ * at neither end, or one saying more here, is the agent's and never reaches
+ * this. */
+static void apply_link_rows(Backfiller *w, SpecSetFound *const *found,
+                            size_t n) {
+  for (size_t i = 0; i < n; i++) {
+    const SpecSyncFinding *f = &found[i]->finding;
+    if (f->code != SPEC_SYNC_CODE_SHARED_LINK_ROW_CONVERSE &&
+        f->code != SPEC_SYNC_CODE_SHARED_LINK_ROW_ONLY_IN_BLUEPRINT) {
+      continue;
+    }
+    if (!spec_document_remove_list_item(w->doc, f->blueprint.path)) continue;
+    som_map_set(&w->pairs, f->pair, "1");
+    push_change(w, f->pair, SPEC_BACKFILL_CHANGE_ELEMENT_REMOVED,
+                f->blueprint.path, "",
+                som_strdup(spec_sync_place_value_or(&f->blueprint)), NULL);
+  }
+  for (size_t i = 0; i < n; i++) {
+    const SpecSyncFinding *f = &found[i]->finding;
+    if (f->code != SPEC_SYNC_CODE_SHARED_LINK_ROW_DIFFERS) continue;
+    write_value(w, f->pair, f->blueprint.path, or_empty(f->blueprint.field),
+                spec_sync_place_value_or(&f->detail));
+  }
+  for (size_t i = 0; i < n; i++) {
+    const SpecSyncFinding *f = &found[i]->finding;
+    if (f->code != SPEC_SYNC_CODE_SHARED_LINK_ROW_MISSING) continue;
+    const SpecDocument *source = spec_document_set_get(w->set, f->detail.document);
+    if (source == NULL) continue;
+    const char *row = f->detail.path;
+    size_t row_len = strlen(row);
+    char *item = spec_document_add_list_item(w->doc, f->blueprint.path);
+    som_map_set(&w->pairs, f->pair, "1");
+    push_change(w, f->pair, SPEC_BACKFILL_CHANGE_ELEMENT_ADDED, item, "", NULL,
+                som_strdup(spec_sync_place_value_or(&f->detail)));
+#define UNDER(p) (strcmp((p), row) == 0 || beneath_path((p), row))
+    SomStrList paths;
+    spec_document_form_paths(source, &paths);
+    for (size_t k = 0; k < paths.len; k++) {
+      const char *p = paths.items[k];
+      if (!UNDER(p)) continue;
+      SomStrList names;
+      spec_document_form_field_names(source, p, &names);
+      char *to = scat(item, p + row_len, NULL);
+      for (size_t m = 0; m < names.len; m++) {
+        const char *v = spec_document_form_field(source, p, names.items[m]);
+        if (v != NULL && v[0] != '\0') {
+          spec_document_set_form_field(w->doc, to, names.items[m], v);
+        }
+      }
+      free(to);
+      som_strlist_free(&names);
+    }
+    som_strlist_free(&paths);
+    spec_document_content_paths(source, &paths);
+    for (size_t k = 0; k < paths.len; k++) {
+      const char *p = paths.items[k];
+      if (!UNDER(p)) continue;
+      const char *v = spec_document_content(source, p);
+      if (v != NULL && v[0] != '\0') {
+        char *to = scat(item, p + row_len, NULL);
+        spec_document_set_content(w->doc, to, v);
+        free(to);
+      }
+    }
+    som_strlist_free(&paths);
+    spec_document_headline_paths(source, &paths);
+    for (size_t k = 0; k < paths.len; k++) {
+      const char *p = paths.items[k];
+      if (!UNDER(p)) continue;
+      const char *v = spec_document_headline(source, p);
+      if (v != NULL && v[0] != '\0') {
+        char *to = scat(item, p + row_len, NULL);
+        spec_document_set_headline(w->doc, to, v);
+        free(to);
+      }
+    }
+    som_strlist_free(&paths);
+#undef UNDER
+    free(item);
+  }
+}
+
 static void apply(Backfiller *w, SpecSetFound *const *found, size_t n) {
+  apply_link_rows(w, found, n);
+
   /* 1. Elements only in the Blueprint go, first. */
   for (size_t i = 0; i < n; i++) {
     const SpecSetFound *o = found[i];
@@ -829,6 +915,7 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
     }
     index++;
   }
+  spec_set_check_compare_link_rows(&c, scope, index++);
   /* The links across two documents are the agent's; they are listed as
    * left. */
   spec_set_check_cross_checks(&c, scope, index);
@@ -875,8 +962,11 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
     char *date = has_text(options->date) ? som_strdup(options->date) : spec_today();
     revision_entry(&w, has_text(options->author) ? options->author : "backfill", date);
     free(date);
+    /* The rows were just levelled from the document that holds them: a
+     * derived reference list follows them, no row is proposed for it. */
     SpecDeriveOptions plain;
     memset(&plain, 0, sizeof(plain));
+    plain.no_unbacked_rows = 1;
     SpecDeriveResult derived;
     spec_derive_fields(set->model, &out->blueprint, &plain, &derived);
     /* spec_derive_fields ends with the lists numbered positionally: the
