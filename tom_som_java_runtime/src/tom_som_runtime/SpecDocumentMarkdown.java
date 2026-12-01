@@ -246,20 +246,22 @@ public final class SpecDocumentMarkdown {
   // Reading view (SOM §11.4, §11.5): a value line shaped like a layout table
   // header is escaped with one space on emit, and loses it on parse.
   private static final Pattern TABLE_HEADER_SHAPED = Pattern.compile(
-      "^ *\\|\\s*(?:Section\\s*\\|\\s*)?TomSpecField\\s*\\|\\s*Value\\s*\\|?\\s*$",
+      "^ *\\|\\s*(?:Section\\s*\\|\\s*)?(?:TomSpecField|DocSpecsField)\\s*\\|\\s*Value\\s*\\|?\\s*$",
       Pattern.CASE_INSENSITIVE);
   private static final Pattern ESCAPED_TABLE_HEADER = Pattern.compile(
-      "^ +\\|\\s*(?:Section\\s*\\|\\s*)?TomSpecField\\s*\\|\\s*Value\\s*\\|?\\s*$",
+      "^ +\\|\\s*(?:Section\\s*\\|\\s*)?(?:TomSpecField|DocSpecsField)\\s*\\|\\s*Value\\s*\\|?\\s*$",
       Pattern.CASE_INSENSITIVE);
   /**
    * A line that reads as the header of a form table or a section table (SOM
    * §11.4, §11.5): {@code | TomSpecField | Value |} or
-   * {@code | Section | TomSpecField | Value |} at column 0, any case; group 1
-   * is {@code Section} for a section table. The header alone makes a table
-   * layout.
+   * {@code | Section | TomSpecField | Value |} at column 0, any case, with
+   * {@code DocSpecsField} as the field column's other name (the DocSpecs
+   * specification's <em>Form Tables</em>; the writer writes
+   * {@code TomSpecField}); group 1 is {@code Section} for a section table.
+   * The header alone makes a table layout.
    */
   public static final Pattern LAYOUT_TABLE_HEADER = Pattern.compile(
-      "^\\|\\s*(?:(Section)\\s*\\|\\s*)?TomSpecField\\s*\\|\\s*Value\\s*\\|?\\s*$",
+      "^\\|\\s*(?:(Section)\\s*\\|\\s*)?(?:TomSpecField|DocSpecsField)\\s*\\|\\s*Value\\s*\\|?\\s*$",
       Pattern.CASE_INSENSITIVE);
   // A line that starts a table row: `|` after up to three spaces.
   private static final Pattern TABLE_LINE = Pattern.compile("^ {0,3}\\|");

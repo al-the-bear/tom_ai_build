@@ -1125,7 +1125,8 @@ class DocSpecsValidator:
     ) -> None:
         """Parses the section body in the DocSpecs plain-text form format
         (``FieldName: value``, case-insensitive labels, continuation lines)
-        and its form tables (``TomSpecField | Value``), takes the values a
+        and its form tables (``TomSpecField | Value``, or ``DocSpecsField``
+        for the field column), takes the values a
         section table or list body gave the section, and checks required
         fields and field pattern-checks. A field given twice keeps its first
         occurrence and reports the second (``malformedBlock``): a ``Field:``
@@ -1272,7 +1273,7 @@ class DocSpecsValidator:
         v: list[DocSpecsViolation],
     ) -> None:
         """Reads every section table of *node*'s body (header
-        ``Section | TomSpecField | Value``): each row's ``Section`` cell names
+        ``Section | TomSpecField | Value``, or ``DocSpecsField``): each row's ``Section`` cell names
         a child — by its id relative to *node*, a list item as
         ``<LIST> / <ITEM>``, an empty cell the row above's — and its
         ``TomSpecField`` / ``Value`` cells become that child's form values. A

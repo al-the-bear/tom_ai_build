@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The Markdown reader and the DocSpecs validator take a form or section table
+  whose field column is headed `DocSpecsField` (any case) as well as
+  `TomSpecField`; the writer keeps writing `TomSpecField` (05c_rdv2).
+
 - Conformance (rvclose2): `answer_cases.json` and `codespecs_gate_cases.json`
   carry one `expect`, the table layout; the runner reads it directly (no
   `expectTables`). `expected.tomspecs.md` stays as the parse-only fixture of

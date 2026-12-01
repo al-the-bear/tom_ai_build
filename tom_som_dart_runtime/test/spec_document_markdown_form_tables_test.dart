@@ -267,4 +267,42 @@ void main() {
       'owner': 'Sales',
     });
   });
+
+  test('FT9: a table headed DocSpecsField (any case) parses to the values '
+      'the TomSpecField table holds; the writer writes TomSpecField', () {
+    final doc = SpecDocument()
+      ..setFormField(_form, 'entityName', 'Customer')
+      ..setFormField(_form, 'owner', 'Sales');
+    final md = _render(doc);
+    expect(md, isNot(contains('DocSpecsField')));
+    final model = SpecModel.fromJson(_modelJson());
+    final codec = SpecDocumentMarkdown(model, SpecDocument());
+    final fromTom = codec.parse(md);
+    for (final header in ['DocSpecsField', 'docspecsfield']) {
+      final parsed = codec.parse(
+        md.replaceFirst('| TomSpecField | Value |', '| $header | Value |'),
+      );
+      expect(parsed.rejections, isEmpty, reason: header);
+      expect(parsed.forms, fromTom.forms, reason: header);
+    }
+  });
+
+  test('FT10: a content line shaped like a DocSpecsField header is escaped '
+      'and reads back as written', () {
+    const text =
+        'Copied from a DocSpecs document:\n\n'
+        '| DocSpecsField | Value |\n'
+        '| --- | --- |\n'
+        '| Colour | red |';
+    final doc = SpecDocument()
+      ..setContent(_form, text)
+      ..setFormField(_form, 'owner', 'Sales');
+    final md = _render(doc);
+    expect(_formBody(md).split('\n')[2], ' | DocSpecsField | Value |');
+    final model = SpecModel.fromJson(_modelJson());
+    final back = SpecDocumentMarkdown(model, SpecDocument()).parse(md);
+    expect(back.rejections, isEmpty);
+    expect(back.content[_form], text);
+    expect(back.forms[_form], {'owner': 'Sales'});
+  });
 }

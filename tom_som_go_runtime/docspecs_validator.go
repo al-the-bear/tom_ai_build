@@ -1192,7 +1192,7 @@ type docspecsOccurrence struct {
 
 // validateForm parses the section body in the DocSpecs plain-text form format
 // (`FieldName: value`, case-insensitive labels, continuation lines) and its
-// form tables (`TomSpecField | Value`), takes the values a section table or
+// form tables (`TomSpecField | Value`, or `DocSpecsField`), takes the values a section table or
 // list body gave the section, and checks required fields + field
 // pattern-checks. A field given twice keeps its first occurrence and reports
 // the second (DocSpecsRuleMalformedBlock): a `Field:` label counts as given

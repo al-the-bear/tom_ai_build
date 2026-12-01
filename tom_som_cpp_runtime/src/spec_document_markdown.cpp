@@ -337,7 +337,8 @@ void skipWs(const std::string& s, std::size_t* p) {
 }
 
 /* The rest of a layout header after its first `|` at `p`:
- * `\s*(?:(Section)\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$`, any case.
+ * `\s*(?:(Section)\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$`,
+ * any case.
  * Sets `*isSection` for a section-table header. */
 bool matchLayoutHeaderRest(const std::string& s, std::size_t p,
                            bool* isSection) {
@@ -353,7 +354,7 @@ bool matchLayoutHeaderRest(const std::string& s, std::size_t p,
       p = q;
     }
   }
-  if (!matchWordCi(s, &p, "TomSpecField")) {
+  if (!matchWordCi(s, &p, "TomSpecField") && !matchWordCi(s, &p, "DocSpecsField")) {
     return false;
   }
   skipWs(s, &p);
@@ -381,7 +382,9 @@ bool matchLayoutHeaderRest(const std::string& s, std::size_t p,
 
 /* A line that reads as the header of a form table or a section table:
  * `| TomSpecField | Value |` or `| Section | TomSpecField | Value |` at
- * column 0, any case. The header alone makes a table layout. */
+ * column 0, any case, with `DocSpecsField` as the field column's other name
+ * (the DocSpecs specification's *Form Tables*; the writer writes
+ * `TomSpecField`). The header alone makes a table layout. */
 bool matchLayoutTableHeader(const std::string& s, bool* isSection) {
   return !s.empty() && s[0] == '|' && matchLayoutHeaderRest(s, 1, isSection);
 }

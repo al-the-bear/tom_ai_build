@@ -1385,19 +1385,21 @@ class SpecDocumentMarkdown {
 
   /// A line that reads as the header of a form table or a section table
   /// (SOM §11.4, §11.5): `| TomSpecField | Value |` or
-  /// `| Section | TomSpecField | Value |` at column 0, any case; group 1 is
-  /// `Section` for a section table. The header alone makes a table layout, so
+  /// `| Section | TomSpecField | Value |` at column 0, any case, with
+  /// `DocSpecsField` as the field column's other name (the DocSpecs
+  /// specification's *Form Tables*; the writer writes `TomSpecField`); group 1
+  /// is `Section` for a section table. The header alone makes a table layout, so
   /// a value line of this shape is escaped with one leading space on emit
   /// ([_tableHeaderShaped]) and loses it on parse.
   static final RegExp layoutTableHeader = RegExp(
-    r'^\|\s*(?:(Section)\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$',
+    r'^\|\s*(?:(Section)\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$',
     caseSensitive: false,
   );
 
   /// A value line that would read as a [layoutTableHeader], with any run of
   /// escape spaces already in front of it (each emit pass adds one more).
   static final RegExp _tableHeaderShaped = RegExp(
-    r'^ *\|\s*(?:Section\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$',
+    r'^ *\|\s*(?:Section\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$',
     caseSensitive: false,
   );
 
@@ -3509,7 +3511,7 @@ class _Parser {
   /// A value line shaped like a layout table header, written with the escape
   /// space(s) the emitter adds.
   static final RegExp _escapedTableHeader = RegExp(
-    r'^ +\|\s*(?:Section\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$',
+    r'^ +\|\s*(?:Section\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$',
     caseSensitive: false,
   );
 

@@ -1024,7 +1024,8 @@ static int md_forced(MdCodec *c, const char *path) {
  * outside fences.
  * Returns 1 writing owned `*out`; on an unterminated fence returns 0 writing
  * `*err`. */
-/* `^ *\|\s*(?:Section\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$` (any case):
+/* `^ *\|\s*(?:Section\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$`
+ * (any case):
  * a value line shaped like a layout table header (SOM §11.4), which the
  * emitter escapes with one space and the parser unescapes. Defined with the
  * parser's layout matchers below. */
@@ -3381,8 +3382,10 @@ static char *parser_open_item(MdParser *p, int level, const char *list_path,
                               const char *title, const char *code_spec,
                               size_t line, int push);
 
-/* `^\|\s*(?:(Section)\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$` (any
- * case) after the leading spaces `mode` allows: 0 none (the layout table
+/* `^\|\s*(?:(Section)\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$`
+ * (any case; `DocSpecsField` is the field column's other name, the DocSpecs
+ * specification's *Form Tables*; the writer writes `TomSpecField`) after the
+ * leading spaces `mode` allows: 0 none (the layout table
  * header, column 0), 1 any number (a value line shaped like one), 2 at least
  * one (a value line the emitter escaped). Writes whether the header names a
  * `Section` column. */
@@ -3409,7 +3412,9 @@ static int header_rest(const char *s, size_t i, int with_section) {
     i++;
     skip_ws(s, &i);
   }
-  if (!ci_word_at(s, &i, "TomSpecField")) return 0;
+  if (!ci_word_at(s, &i, "TomSpecField") && !ci_word_at(s, &i, "DocSpecsField")) {
+    return 0;
+  }
   skip_ws(s, &i);
   if (s[i] != '|') return 0;
   i++;

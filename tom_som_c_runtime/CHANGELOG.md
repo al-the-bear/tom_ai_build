@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The reading view's form and section tables are read with the field column
+  headed `TomSpecField` or `DocSpecsField`, any case (05c_rdv2), by the
+  Markdown parser and the DocSpecs validator alike; a value line shaped like
+  either header is escaped on emit and unescaped on parse. The writer keeps
+  writing `TomSpecField`.
+
 - Conformance (rvclose2): `answer_cases.json` and `codespecs_gate_cases.json`
   carry one `expect`, the table layout; the runner reads it directly (no
   `expectTables`). `expected.tomspecs.md` stays as the parse-only fixture of

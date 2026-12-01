@@ -580,6 +580,41 @@
     ]
   },
   {
+    "name": "readingView: form table headed DocSpecsField gives the fields",
+    "readingView": true,
+    "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\nSome overview text.\n\n## <!--[D00-HDR]--> Header\n\n| DocSpecsField | Value |\n| --- | --- |\n| Author | Alice |\n| Reviewer | Bob |\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n",
+    "violations": []
+  },
+  {
+    "name": "readingView: form table headed docspecsfield (any case), finding at the row",
+    "readingView": true,
+    "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\nSome overview text.\n\n## <!--[D00-HDR]--> Header\n\n| docspecsfield | Value |\n| --- | --- |\n| Author | Alice |\n| Reviewer | bob |\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n",
+    "violations": [
+      {
+        "rule": "fieldPatternMismatch",
+        "sectionId": "D00-HDR",
+        "line": 15
+      }
+    ]
+  },
+  {
+    "name": "readingView: section table headed DocSpecsField, findings at its rows",
+    "readingView": true,
+    "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\nSome overview text.\n\n## <!--[D00-HDR]--> Header\n\nAuthor: Alice\nReviewer: Bob\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n\n## <!--[ATTR]--> Attribute name\n\n| Section | DocSpecsField | Value |\n| --- | --- | --- |\n| IDEN | Description | Display name. |\n| CONS-LST / CONS-1 | Mandatory | Maybe |\n",
+    "violations": [
+      {
+        "rule": "missingRequiredField",
+        "sectionId": "IDEN",
+        "line": 29
+      },
+      {
+        "rule": "fieldPatternMismatch",
+        "sectionId": "CONS-1",
+        "line": 30
+      }
+    ]
+  },
+  {
     "name": "readingView: rejected block",
     "readingView": true,
     "markdown": "<!-- docspec: demo-document/1.0 -->\n# <!--[D00]--> Demo Document\n\nIntro text.\n\n## <!--[D00-OVR]--> Overview\n\nSome overview text.\n\n::: {.rejected reason=\"malformedBlock\"}\nOwner: Platform team\n:::\n\n## <!--[D00-HDR]--> Header\n\nAuthor: Alice\nReviewer: Bob\n\n## <!--[GOALS]--> Goals\n\n### <!--[GOAL-ITEM-1]--> Goal 1\n\nFirst goal.\n\n### <!--[GOAL-ITEM-2]--> Goal 2\n\nSecond goal.\n",

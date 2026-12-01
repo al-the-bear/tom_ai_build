@@ -1812,7 +1812,9 @@ static int dv_header_rest(const char *s, size_t i, int with_section) {
     i++;
     dv_skip_ws(s, &i);
   }
-  if (!dv_ci_word(s, &i, "TomSpecField")) return 0;
+  if (!dv_ci_word(s, &i, "TomSpecField") && !dv_ci_word(s, &i, "DocSpecsField")) {
+    return 0;
+  }
   dv_skip_ws(s, &i);
   if (s[i] != '|') return 0;
   i++;
@@ -1825,8 +1827,9 @@ static int dv_header_rest(const char *s, size_t i, int with_section) {
 }
 
 /* The layout table header `| TomSpecField | Value |` or
- * `| Section | TomSpecField | Value |` at column 0, any case (SOM §11.4,
- * §11.5); writes whether it names a `Section` column. */
+ * `| Section | TomSpecField | Value |` at column 0, any case, with
+ * `DocSpecsField` as the field column's other name (SOM §11.4, §11.5);
+ * writes whether it names a `Section` column. */
 static int dv_layout_header(const char *line, int *is_section) {
   if (line[0] != '|') return 0;
   if (dv_header_rest(line, 1, 1)) {

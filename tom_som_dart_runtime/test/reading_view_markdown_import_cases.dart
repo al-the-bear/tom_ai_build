@@ -59,6 +59,52 @@ const List<Map<String, Object?>> readingViewMarkdownImportCases = [
     },
   },
   {
+    "name":
+        "form table headed DocSpecsField: every scalar kind, a code span holding \\|",
+    "readingView": true,
+    "markdown":
+        "# <!--[DEMO]--> Demo Document\n\n## <!--[DET]--> Details & Contacts\n\n| DocSpecsField | Value |\n| --- | --- |\n| Owner | Bob |\n| Estimate | 8 |\n| Weight | 2.5 |\n| Active | true |\n| Priority | high |\n| Pattern | `^(a\\|b)\$` |\n",
+    "rejections": [],
+    "document": {
+      "forms": {
+        "DEMO/DET": {
+          "active": "true",
+          "estimate": "8",
+          "owner": "Bob",
+          "pattern": "^(a|b)\$",
+          "priority": "high",
+          "weight": "2.5",
+        },
+      },
+      "headlines": {"DEMO/DET": "Details & Contacts"},
+    },
+  },
+  {
+    "name":
+        "section table headed docspecsfield (any case): reference links read as their link texts",
+    "readingView": true,
+    "markdown":
+        "# <!--[DEMO]--> Demo Document\n\n## <!--[REG]--> Registry\n\n### <!--[RGL-LST]--> Links\n\n#### <!--[RGL-1]--> Link 1\n\n| Section | docspecsfield | Value |\n| --- | --- | --- |\n| RGL-DET | EntryId | [RGE-ALPHA](#RGE-ALPHA) |\n|  | AnyRefs | [RGE-A](#RGE-A), [RGE-B](other.tomspecs.md#RGE-B) |\n|  | EntryCode | [not a link] text |\n",
+    "rejections": [],
+    "document": {
+      "forms": {
+        "DEMO/REG/RGL-LST-1/RGL-DET": {
+          "anyRefs": "RGE-A, RGE-B",
+          "entryCode": "[not a link] text",
+          "entryId": "RGE-ALPHA",
+        },
+      },
+      "lists": {
+        "DEMO/REG/RGL-LST": {
+          "seq": 1,
+          "items": ["DEMO/REG/RGL-LST-1"],
+          "ids": {"DEMO/REG/RGL-LST-1": "RGL-1"},
+        },
+      },
+      "headlines": {"DEMO/REG/RGL-LST-1": "Link 1"},
+    },
+  },
+  {
     "name": "form table: prose before and after the table is the preamble",
     "readingView": true,
     "markdown":

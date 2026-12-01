@@ -662,7 +662,9 @@ fn md_skip_ws(b: &[u8], p: &mut usize) {
 }
 
 /// The rest of a layout header after its first `|` at `p`:
-/// `\s*(?:(Section)\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$`, any case.
+/// `\s*(?:(Section)\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$`,
+/// any case: `DocSpecsField` is the field column's other name (the DocSpecs
+/// specification's *Form Tables*; the writer writes `TomSpecField`).
 /// Returns whether it is a section-table header, `None` when it is no header.
 fn md_layout_header_rest(b: &[u8], mut p: usize) -> Option<bool> {
     md_skip_ws(b, &mut p);
@@ -677,7 +679,9 @@ fn md_layout_header_rest(b: &[u8], mut p: usize) -> Option<bool> {
             p = q;
         }
     }
-    if !md_match_word_ci(b, &mut p, "TomSpecField") {
+    if !md_match_word_ci(b, &mut p, "TomSpecField")
+        && !md_match_word_ci(b, &mut p, "DocSpecsField")
+    {
         return None;
     }
     md_skip_ws(b, &mut p);
@@ -702,7 +706,8 @@ fn md_layout_header_rest(b: &[u8], mut p: usize) -> Option<bool> {
 
 /// A line that reads as the header of a form table or a section table:
 /// `| TomSpecField | Value |` or `| Section | TomSpecField | Value |` at
-/// column 0, any case. The header alone makes a table layout. Returns whether
+/// column 0, any case, `DocSpecsField` taken for `TomSpecField`. The header
+/// alone makes a table layout. Returns whether
 /// it is a section table's, `None` for any other line.
 pub(crate) fn md_layout_table_header(line: &str) -> Option<bool> {
     let b = line.as_bytes();

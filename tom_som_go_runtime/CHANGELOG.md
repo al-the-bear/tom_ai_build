@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The Markdown codec and the DocSpecs validator read a form or section table
+  whose field column is headed `DocSpecsField` (any case) as well as
+  `TomSpecField`; the writer keeps writing `TomSpecField` (05c_rdv2).
+
 - The conformance runner validates a `docspecs_cases.json` case flagged
   `tomSpecs` with the DocSpecs validator in TomSpecs mode, and takes the
   rule coverage from that table alone (rvclose1).

@@ -211,6 +211,39 @@ List<Map<String, String>> readingViewDocSpecsCases(String validDoc) {
         '| NOPE | Description | y |\n',
       ),
     ),
+    // --- The DocSpecsField header ------------------------------------------
+    // `DocSpecsField` names the field column as `TomSpecField` does (the
+    // DocSpecs specification's *Form Tables*, rule 1), in any case: the rows
+    // are read as fields, so a bad value is reported at its row.
+    c(
+      'readingView: form table headed DocSpecsField gives the fields',
+      header(
+        '| DocSpecsField | Value |\n'
+        '| --- | --- |\n'
+        '| Author | Alice |\n'
+        '| Reviewer | Bob |\n',
+      ),
+    ),
+    c(
+      'readingView: form table headed docspecsfield (any case), finding at '
+      'the row',
+      header(
+        '| docspecsfield | Value |\n'
+        '| --- | --- |\n'
+        '| Author | Alice |\n'
+        '| Reviewer | bob |\n',
+      ),
+    ),
+    c(
+      'readingView: section table headed DocSpecsField, findings at its rows',
+      append(
+        '\n## <!--[ATTR]--> Attribute name\n\n'
+        '| Section | DocSpecsField | Value |\n'
+        '| --- | --- | --- |\n'
+        '| IDEN | Description | Display name. |\n'
+        '| CONS-LST / CONS-1 | Mandatory | Maybe |\n',
+      ),
+    ),
     // --- Notation, styled-div headings ------------------------------------
     c(
       'readingView: rejected block',

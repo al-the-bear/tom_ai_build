@@ -318,7 +318,8 @@ std::optional<std::string> markdownWrappedParagraphJoined(
 /* The line grammar the parser and the DocSpecs validator share. */
 
 /* `| TomSpecField | Value |` or `| Section | TomSpecField | Value |` at column
- * 0, any case; `*isSection` set for a section table. */
+ * 0, any case, `DocSpecsField` accepted for `TomSpecField`; `*isSection` set
+ * for a section table. */
 bool markdownLayoutTableHeader(const std::string& line, bool* isSection);
 /* `^ {0,3}\|`: a line that starts a table row. */
 bool markdownTableLine(const std::string& line);

@@ -38,7 +38,8 @@ Reading view (SOM §11.4, §11.5): the emitter writes the reading view's table
 layout — form tables ``| TomSpecField | Value |``, record tables in a
 ``::: {.records}`` div, reference lines in a ``::: {.refs}`` div, section
 tables ``| Section | TomSpecField | Value |`` and an anchor ``<a id="ID">`` in
-every heading; a value no table cell holds (a ``multiParagraph`` field,
+every heading (the parser also takes ``DocSpecsField`` for the field
+column, any case); a value no table cell holds (a ``multiParagraph`` field,
 several paragraphs, a block) is a ``Field:`` paragraph, a wrapped
 one-paragraph value one cell (rule 13). The parser reads that layout and the
 older layout of ``Field:`` lines alike, and reports a block that breaks it as
@@ -361,10 +362,13 @@ class SpecDocumentMarkdown:
 
     #: A line that reads as the header of a form table or a section table
     #: (SOM §11.4, §11.5): ``| TomSpecField | Value |`` or
-    #: ``| Section | TomSpecField | Value |`` at column 0, any case; group 1 is
-    #: ``Section`` for a section table. The header alone makes a table layout.
+    #: ``| Section | TomSpecField | Value |`` at column 0, any case, with
+    #: ``DocSpecsField`` as the field column's other name (the DocSpecs
+    #: specification's *Form Tables*; the writer writes ``TomSpecField``);
+    #: group 1 is ``Section`` for a section table. The header alone makes a
+    #: table layout.
     layout_table_header = re.compile(
-        r"^\|\s*(?:(Section)\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$",
+        r"^\|\s*(?:(Section)\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$",
         re.IGNORECASE,
     )
 
@@ -1998,11 +2002,11 @@ _ESCAPED_HEADING = re.compile(r"^\\+#")
 # Reading view (SOM §11.4, §11.5): a value line shaped like a layout table
 # header is escaped with one space on emit, and loses it on parse.
 _TABLE_HEADER_SHAPED = re.compile(
-    r"^ *\|\s*(?:Section\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$",
+    r"^ *\|\s*(?:Section\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$",
     re.IGNORECASE,
 )
 _ESCAPED_TABLE_HEADER = re.compile(
-    r"^ +\|\s*(?:Section\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$",
+    r"^ +\|\s*(?:Section\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$",
     re.IGNORECASE,
 )
 _LAYOUT_TABLE_HEADER = SpecDocumentMarkdown.layout_table_header

@@ -45,7 +45,8 @@ package somruntime
 // `| TomSpecField | Value |` between `Field:` paragraphs, record tables in a
 // `::: {.records}` div, reference lines in a `::: {.refs}` div, section tables
 // `| Section | TomSpecField | Value |` and an HTML anchor `<a id="ID"></a>` in
-// every heading (qualified below a list item and in a `@SameAs` copy). A value
+// every heading (qualified below a list item and in a `@SameAs` copy); the
+// parser also takes `DocSpecsField` for the field column, any case. A value
 // that cannot be one table cell (a `multiParagraph` field, several paragraphs,
 // a block, a line shaped like a layout header) stays a `Field:` paragraph; a
 // wrapped one-paragraph value is one cell (SpecMarkdownWrappedParagraphJoined,
@@ -304,15 +305,17 @@ var (
 	// Reading view (SOM §11.4, §11.5): a value line shaped like a layout table
 	// header is escaped with one space on emit, and loses it on parse.
 	mdTableHeaderShapedRE = regexp.MustCompile(
-		`(?i)^ *\|\s*(?:Section\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$`)
+		`(?i)^ *\|\s*(?:Section\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$`)
 	mdEscapedTableHeaderRE = regexp.MustCompile(
-		`(?i)^ +\|\s*(?:Section\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$`)
+		`(?i)^ +\|\s*(?:Section\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$`)
 	// A line that reads as the header of a form table or a section table (SOM
 	// §11.4, §11.5): `| TomSpecField | Value |` or
-	// `| Section | TomSpecField | Value |` at column 0, any case; group 1 is
+	// `| Section | TomSpecField | Value |` at column 0, any case, with
+	// `DocSpecsField` as the field column's other name (the DocSpecs
+	// specification's *Form Tables*; the writer writes `TomSpecField`); group 1 is
 	// `Section` for a section table. The header alone makes a table layout.
 	mdLayoutTableHeaderRE = regexp.MustCompile(
-		`(?i)^\|\s*(?:(Section)\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$`)
+		`(?i)^\|\s*(?:(Section)\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$`)
 	// A line that starts a table row: `|` after up to three spaces.
 	mdTableLineRE     = regexp.MustCompile(`^ {0,3}\|`)
 	mdDelimiterCellRE = regexp.MustCompile(`^:?-+:?$`)

@@ -363,9 +363,9 @@ const _ESCAPED_HEADING = /^\\+#/;
 // Reading view (SOM §11.4, §11.5): a value line shaped like a layout table
 // header is escaped with one space on emit, and loses it on parse.
 const _TABLE_HEADER_SHAPED =
-  /^ *\|\s*(?:Section\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$/i;
+  /^ *\|\s*(?:Section\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$/i;
 const _ESCAPED_TABLE_HEADER =
-  /^ +\|\s*(?:Section\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$/i;
+  /^ +\|\s*(?:Section\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$/i;
 // A line that starts a table row: `|` after up to three spaces.
 const _TABLE_LINE = /^ {0,3}\|/;
 const _DELIMITER_CELL = /^:?-+:?$/;
@@ -1963,11 +1963,13 @@ SpecDocumentMarkdown.escapableDiv = function escapableDiv(line) {
 /**
  * A line that reads as the header of a form table or a section table (SOM
  * §11.4, §11.5): `| TomSpecField | Value |` or
- * `| Section | TomSpecField | Value |` at column 0, any case; group 1 is
+ * `| Section | TomSpecField | Value |` at column 0, any case, with
+ * `DocSpecsField` as the field column's other name (the DocSpecs
+ * specification's *Form Tables*; the writer writes `TomSpecField`); group 1 is
  * `Section` for a section table. The header alone makes a table layout.
  */
 SpecDocumentMarkdown.layoutTableHeader =
-  /^\|\s*(?:(Section)\s*\|\s*)?TomSpecField\s*\|\s*Value\s*\|?\s*$/i;
+  /^\|\s*(?:(Section)\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$/i;
 
 /**
  * One open section during the parse: its heading level, resolved node (`null`

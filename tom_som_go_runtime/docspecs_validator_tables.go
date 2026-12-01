@@ -283,7 +283,7 @@ func docspecsReadTable(
 }
 
 // expandSectionTables reads every section table of node's body (header
-// `Section | TomSpecField | Value`): each row's `Section` cell names a child —
+// `Section | TomSpecField | Value`, or `DocSpecsField`): each row's `Section` cell names a child —
 // by its id relative to node, a list item as `<LIST> / <ITEM>`, an empty cell
 // the row above's — and its `TomSpecField` / `Value` cells become that
 // child's form values. A child without a heading becomes a virtual section;

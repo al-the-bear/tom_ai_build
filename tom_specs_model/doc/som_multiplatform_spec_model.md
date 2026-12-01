@@ -1569,8 +1569,9 @@ Every heading of the layout carries an HTML anchor for its section id after the
 id comment (§11.2). Parse reads both layouts, and a document may mix them:
 
 9. **A form table** is a GFM table in a form's body region whose header, at
-   column 0, reads `| TomSpecField | Value |` (any case), followed by a
-   delimiter row and the rows (the consecutive lines starting with `|`, up to
+   column 0, reads `| TomSpecField | Value |` or `| DocSpecsField | Value |`
+   (any case; the DocSpecs specification's *Form Tables* names both, and emit
+   writes `TomSpecField`), followed by a delimiter row and the rows (the consecutive lines starting with `|`, up to
    three spaces before it). The header alone makes the table layout; any other
    table is content. A row's label resolves exactly as a `Field:` label does
    (rule 1); a label naming no field is an `unknownField` rejection and the
@@ -1588,7 +1589,8 @@ id comment (§11.2). Parse reads both layouts, and a document may mix them:
     paragraphs, in either layout — is a `malformedBlock` rejection at the
     second occurrence (`field "<name>" given twice`); the first is kept.
 12. **A value line shaped like a layout table header** (`| TomSpecField |
-    Value |`, or the section-table header of §11.5) carries one escape space
+    Value |` or `| DocSpecsField | Value |`, or the section-table header of
+    §11.5) carries one escape space
     on emit in both layouts, as rule 3 does for labels, and loses it on parse.
 13. **A wrapped paragraph is one cell.** A value that is one paragraph wrapped
     over several lines fits a cell: no blank line, and no line that is a
@@ -1691,7 +1693,9 @@ The table layout (§11.4) writes three more forms, and parse reads them:
   |  | Mapping | dart-tom |
   ```
 
-  A `Section` cell names a child form section by its id, or a list item as
+  The header may name the field column `DocSpecsField` as well, in any case
+  (`| Section | DocSpecsField | Value |`); emit writes `TomSpecField`. A
+  `Section` cell names a child form section by its id, or a list item as
   `<LIST> / <ITEM>`; an empty cell continues the row above's. Parse rebuilds
   each child from its rows, a list item's id read as a heading id is; a cell
   naming no child section is an `unknownSection` rejection and its rows are
