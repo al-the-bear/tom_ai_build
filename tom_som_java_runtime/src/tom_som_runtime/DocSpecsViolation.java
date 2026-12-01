@@ -26,7 +26,7 @@ public final class DocSpecsViolation {
   public static final String RULE_DUPLICATE_ID_PATH = "duplicateIdPath";
   // The reading notation's findings (DocSpecs specification, RN-10), reported
   // by SpecNotation.scanNotation per value: a section's own body, and in a
-  // TomSpecs rendition each form field's value apart (NotationFindingCode).
+  // TomSpecs rendition each form field's value apart (SOM §14) (NotationFindingCode).
   public static final String RULE_UNCLOSED_DIV = "unclosedDiv";
   public static final String RULE_STRAY_CLOSING_FENCE = "strayClosingFence";
   public static final String RULE_UNCLOSED_SPAN = "unclosedSpan";

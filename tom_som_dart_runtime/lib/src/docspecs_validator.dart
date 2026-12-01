@@ -87,7 +87,7 @@ enum DocSpecsViolationRule {
 
   // The reading notation's findings (DocSpecs specification, Reading
   // Notation RN-10), reported by [scanNotation] per value: a section's own
-  // body, and in a TomSpecs rendition each form field's value apart.
+  // body, and in a TomSpecs rendition each form field's value apart (SOM §14).
 
   /// An opening fence has no closing fence in the same value (TomSpecs) or
   /// before the next heading (any other document).
@@ -1075,7 +1075,7 @@ class DocSpecsValidator {
   /// the life of a session — construct it once per schema, not per document.
   ///
   /// [tomSpecs] says the documents are TomSpecs renditions: the reading
-  /// notation is then scanned value by value (a form field's value apart from
+  /// notation is then scanned value by value as SOM §14 states (a form field's value apart from
   /// the next), and a div without a class and an unregistered kind are
   /// reported too (RN-10).
   DocSpecsValidator(this.schema, {this.tomSpecs = false});

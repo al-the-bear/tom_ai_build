@@ -1,7 +1,7 @@
 /// The reading notation's scanner: one call per text value, returning the
 /// value's fenced divs, bracketed spans and citation shapes with their kind,
 /// attributes, source ranges and nesting, and the findings the DocSpecs
-/// specification lists for the notation.
+/// specification lists for the notation and SOM §14 adds for TomSpecs renditions.
 ///
 /// The grammar is the DocSpecs specification's *Reading Notation* section
 /// (`_ai/quests/doc_specs/doc_specs_specification.md`, RN-1 … RN-13):
@@ -289,7 +289,7 @@ const Map<String, String> _citationKinds = {
 ///
 /// [tomSpecs] says the value belongs to a TomSpecs rendition: only then are a
 /// div without a class (`divWithoutKind`) and an unregistered kind
-/// (`unknownKind`, a warning) reported (RN-10). Every other finding is
+/// (`unknownKind`, a warning) reported (SOM §14). Every other finding is
 /// reported in every document.
 NotationScan scanNotation(String text, {bool tomSpecs = false}) =>
     _NotationScanner(text, tomSpecs).scan();

@@ -1,7 +1,7 @@
 //! The reading notation's scanner: one call per text value, returning the
 //! value's fenced divs, bracketed spans and citation shapes with their kind,
 //! attributes, source ranges and nesting, and the findings the DocSpecs
-//! specification lists for the notation (*Reading Notation*, RN-1 … RN-13).
+//! specification lists for the notation and SOM §14 adds for TomSpecs renditions (*Reading Notation*, RN-1 … RN-13).
 //!
 //! The Rust port of `tom_som_typescript_runtime`'s `spec_notation.ts` (itself
 //! the port of `tom_som_dart_runtime`'s `spec_notation.dart`): the same
@@ -302,7 +302,7 @@ impl NotationScan {
 
 /// Scans one text value for the reading notation. `tom_specs` says the value
 /// belongs to a TomSpecs rendition: only then are a div without a class and
-/// an unregistered kind reported (RN-10).
+/// an unregistered kind reported (SOM §14).
 pub fn scan_notation(text: &str, tom_specs: bool) -> NotationScan {
     Scanner::new(text, tom_specs).scan()
 }

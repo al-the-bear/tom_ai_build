@@ -2237,7 +2237,7 @@ std::vector<std::pair<std::size_t, std::vector<std::string>>> notationValues(
 }
 
 /* The reading notation of every section's own body: one value per section,
- * and in a TomSpecs rendition one per form field of a form-formatted section
+ * and in a TomSpecs rendition (SOM §14) one per form field of a form-formatted section
  * (its preamble included). */
 void validateNotation(const DocSpecsSchema& schema, bool tomSpecs,
                       const DocSpecsDocument& doc,

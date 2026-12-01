@@ -57,7 +57,7 @@ class DocSpecsViolationRule(Enum):
     DUPLICATE_ID_PATH = "duplicateIdPath"
     # The reading notation's findings (DocSpecs specification, RN-10),
     # reported by scan_notation per value: a section's own body, and in a
-    # TomSpecs rendition each form field's value apart.
+    # TomSpecs rendition each form field's value apart (SOM §14).
     UNCLOSED_DIV = "unclosedDiv"
     STRAY_CLOSING_FENCE = "strayClosingFence"
     UNCLOSED_SPAN = "unclosedSpan"

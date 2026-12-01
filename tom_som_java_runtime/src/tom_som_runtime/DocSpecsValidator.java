@@ -111,7 +111,7 @@ public final class DocSpecsValidator {
 
   /**
    * The reading notation of every section's own body (DocSpecs specification,
-   * Reading Notation RN-10): one value per section, and in a TomSpecs rendition
+   * Reading Notation RN-10): one value per section, and in a TomSpecs rendition (SOM §14)
    * one per form field of a form-formatted section (its preamble included).
    */
   private void validateNotation(DocSpecsDocument doc, List<DocSpecsViolation> v) {

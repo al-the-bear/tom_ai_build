@@ -1,7 +1,7 @@
 /* The reading notation's scanner: one call per text value, returning the
  * value's fenced divs, bracketed spans and citation shapes with their kind,
  * attributes, source ranges and nesting, and the findings the DocSpecs
- * specification lists for the notation (*Reading Notation*, RN-1 … RN-13).
+ * specification lists for the notation and SOM §14 adds for TomSpecs renditions (*Reading Notation*, RN-1 … RN-13).
  *
  * The C++ port of `tom_som_dart_runtime`'s `spec_notation.dart` (and its
  * TypeScript port `spec_notation.ts`): the same grammar, the same elements and
@@ -130,7 +130,7 @@ struct NotationScan {
 
 /* Scans one text value (UTF-8) for the reading notation. `tomSpecs` says the
  * value belongs to a TomSpecs rendition: only then are a div without a class
- * and an unregistered kind reported (RN-10). */
+ * and an unregistered kind reported (SOM §14). */
 NotationScan scanNotation(const std::string& text, bool tomSpecs = false);
 
 }  // namespace som

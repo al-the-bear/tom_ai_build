@@ -1443,24 +1443,51 @@ no anchors:
    §12.4); only leading and trailing blank lines are trimmed.
 6. **The reading notation.** A value may carry the reading notation: fenced
    divs, bracketed spans and citation shapes, as the DocSpecs specification's
-   *Reading Notation* defines them (RN-1 to RN-13). The codec keeps it byte for
-   byte in content, form preambles and form-field values, in both form layouts
-   and in the YAML (§12), and reads none of it as structure: a div opened in a
-   value closes in it (RN-7), and in a form a line inside a div that matches a
-   declared label still starts a field, so text of that shape carries the §11.4
-   rule-3 escape space. The divs the codec writes itself are the list bodies
-   `refs` and `records` (§11.5) and the `rejected` blocks of an import (§11.7).
-   A value holding a div is a Markdown block and is written as a `Field:`
-   paragraph, never as a table cell; a span may stand in a cell (§11.4). The
-   notation's findings are the DocSpecs validator's (§14, RN-10), and the strip
-   removes its secondary kinds (§11.10).
+   *Reading Notation* defines them for every Markdown document (RN-1 to
+   RN-13). A TomSpecs rendition adds these rules:
+   - **One value is the notation's scope.** The notation lives inside one value:
+     a content section's text, a form's preamble or one form-field value.
+     Content cannot hold a heading (rule 3), and a form field's value ends at
+     the next declared label, so a div opened in a value closes in it. An
+     opening fence without its closing fence before the value ends is
+     `unclosedDiv` (§14), and a viewer closes such a div at the end of the
+     value.
+   - **Labels still start fields.** In a form, a line inside a div that matches
+     a declared label still starts a field; text of that shape carries the
+     §11.4 rule-3 escape space. Every line of a form's preamble carries that
+     space (§11.4 rule 7), and the notation's allowance of up to three spaces
+     before a fence (RN-1) keeps a div valid there:
+
+     ```markdown
+      ::: {.editorial}
+      The fields below follow the intake form of 2026-03.
+      :::
+     Owner: Platform team
+     ```
+
+   - **Byte for byte.** The codec keeps the notation byte for byte in content,
+     form preambles and form-field values, in both form layouts and in the YAML
+     (§12), as it keeps the review annotations, and reads none of it as
+     structure. The notation's escapes (RN-9) are characters of the value: the
+     YAML holds them, and conversion neither adds nor removes them in either
+     direction.
+   - **Kinds.** A div names its kind, and every kind is registered (RN-5): in a
+     TomSpecs rendition a div without a class is `divWithoutKind` and an
+     unregistered kind `unknownKind`, a warning (§14). Elsewhere an unknown kind
+     passes.
+
+   The divs the codec writes itself are the list bodies `refs` and `records`
+   (§11.5) and the `rejected` blocks of an import (§11.7). A value holding a
+   div is a Markdown block and is written as a `Field:` paragraph, never as a
+   table cell; a span may stand in a cell (§11.4). The notation's findings are
+   the DocSpecs validator's (§14), and the strip removes its secondary kinds
+   (§11.10).
 
 ### 11.4 Form sections
 
 `@Form` content uses the DocSpecs plain-text form format — the `Field:` lines
-of rules 1–8, which every parse reads, and the table layout of rules 9–12,
-which the Dart and TypeScript emitters write (the other seven runtimes write
-the `Field:` lines):
+of rules 1–8, which every parse reads, and the table layout of rules 9–13,
+which every runtime's emitter writes:
 
 ```markdown
 ## <!--[DOCO]--> Document Control
@@ -1529,8 +1556,7 @@ ReviewCount: 3
    way.
 
 **The table layout.** The emitter writes a form's values that fit a table cell
-as form tables (Dart and TypeScript; there is no option to write the `Field:`
-lines alone):
+as form tables (there is no option to write the `Field:` lines alone):
 
 ```markdown
 ## <!--[DOCO]--> <a id="DOCO"></a> Document Control
@@ -1803,8 +1829,7 @@ text before a form's first field label is the form's preamble and has a home
 (§11.4 rule 7). `parse(emit(doc))` stages exactly `doc`'s values (a wrapped
 one-paragraph value in a table cell joined, §11.4 rule 13), and
 `emit(parse(emit(doc)))` is byte-identical. The table layout's cases carry
-`"readingView": true` in both corpus files; the Dart and TypeScript runtimes
-run them, the other seven skip them until they read the table layout.
+`"readingView": true` in both corpus files; every runtime runs them.
 
 Applying a parse is a runtime operation, not each caller's own code.
 `SpecDocument.applyMarkdownResult(result, allowRejections)` is a **full
@@ -1888,8 +1913,8 @@ ApprovedBy: Programme Sponsor
 ReviewCount: 3
 ```
 
-The same document in the table layout, as the Dart and TypeScript emitters
-write it (§11.2 anchors, §11.4 form table):
+The same document in the table layout, as every runtime's emitter writes
+it (§11.2 anchors, §11.4 form table):
 
 ```markdown
 <!-- docspec: demo-document/1.0 -->
@@ -3683,21 +3708,47 @@ specification's *Validation Rules* 3 and 5 state them:
 
 Every runtime reports both. Pinned by `docspecs_cases.json`.
 
-The nine rules from `unclosedDiv` to `rejectedBlock` are the reading notation's findings, as the DocSpecs
-specification's *Reading Notation* section (RN-10) names them. The runtime's
-notation scanner (`scanNotation(text, tomSpecs)`, Dart and TypeScript) reads
-one text value: its fenced divs, bracketed spans and citation shapes, with
-kind, attributes, source range and nesting, and its findings. `validate` scans
-every section's own body as one value. A validator made for TomSpecs
-renditions (`DocSpecsValidator(schema, tomSpecs: true)`, which
-`validateSpecDocument` uses) also scans each form field's value apart, and
-reports `divWithoutKind` and `unknownKind`. `unknownKind` is the one warning
-(`isWarning`) and does not make a document invalid. The line of a notation
-finding is the line of the fence, bracket or block it is about. Pinned by
-`notation_cases.json`, which the Dart and TypeScript runtimes run; the other
-seven runtimes do not report the notation's rules yet.
+The nine rules from `unclosedDiv` to `rejectedBlock` are the reading
+notation's findings. Seven hold in every document, as the DocSpecs
+specification's *Reading Notation* section (RN-10) states them. A TomSpecs
+rendition adds two, and narrows where a div may close (§11.3 rule 6):
 
-The Dart and TypeScript validators also read the reading view's forms (the
+| Code | Severity | Raised when |
+| --- | --- | --- |
+| `divWithoutKind` | error | a div's attributes hold no class: `::: {#note}`, `::: {label="x"}` |
+| `unknownKind` | warning | a div's or span's kind is not registered (DocSpecs RN-5) |
+
+```markdown
+::: {#n1}
+A note without a kind.
+:::
+```
+
+(`divWithoutKind`.)
+
+```markdown
+::: {.vendor-note}
+Unknown here.
+:::
+```
+
+(`unknownKind`, a warning; in any other document it passes.)
+
+The runtime's notation scanner (`scanNotation(text, tomSpecs)`) reads one text
+value: its fenced divs, bracketed spans and citation shapes, with kind,
+attributes, source range and nesting, and its findings. `validate` scans every
+section's own body as one value, so an `unclosedDiv` closes at the next
+heading. A validator made for TomSpecs renditions
+(`DocSpecsValidator(schema, tomSpecs: true)`, which `validateSpecDocument`
+uses) scans each form field's value apart, its preamble included, so an
+`unclosedDiv` closes at the end of the value, and reports `divWithoutKind` and
+`unknownKind`. `unknownKind` is the one warning (`isWarning`) and does not make
+a document invalid. The line of a notation finding is the line of the fence,
+bracket or block it is about. Every runtime reports the nine rules. Pinned by
+`notation_cases.json` and by `docspecs_cases.json`, which holds a case for
+each rule (the two kind rules marked `tomSpecs`).
+
+Every runtime's validator also reads the reading view's forms (the
 DocSpecs specification's *Form Types* (Form Tables), *List Bodies*, *Section
 Anchors* and *Styled-div headings*), from the schema alone:
 

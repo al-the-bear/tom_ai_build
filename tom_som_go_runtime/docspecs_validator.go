@@ -54,7 +54,7 @@ const (
 
 	// The reading notation's findings (DocSpecs specification, RN-10),
 	// reported by ScanNotation per value: a section's own body, and in a
-	// TomSpecs rendition each form field's value apart. Each is the
+	// TomSpecs rendition each form field's value apart (SOM §14). Each is the
 	// NotationFindingCode.String() of its code.
 
 	// DocSpecsRuleUnclosedDiv: an opening fence without its closing fence.
@@ -733,7 +733,7 @@ func (s *DocSpecsSchema) ResolveSectionType(id string) *DocSpecsSectionType {
 type DocSpecsValidator struct {
 	Schema *DocSpecsSchema
 	// TomSpecs says the documents are TomSpecs renditions: the reading
-	// notation is then scanned value by value (a form field's value apart from
+	// notation is then scanned value by value as SOM §14 states (a form field's value apart from
 	// the next), and a div without a class and an unregistered kind are
 	// reported too.
 	TomSpecs bool

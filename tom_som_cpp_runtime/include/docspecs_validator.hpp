@@ -57,7 +57,7 @@ inline constexpr const char* kDocSpecsRuleSectionOutOfOrder =
 inline constexpr const char* kDocSpecsRuleDuplicateIdPath = "duplicateIdPath";
 /* The reading notation's findings (DocSpecs specification, RN-10), reported by
  * scanNotation per value: a section's own body, and in a TomSpecs rendition
- * each form field's value apart. The names are NotationFindingCode's. */
+ * each form field's value apart (SOM §14). The names are NotationFindingCode's. */
 inline constexpr const char* kDocSpecsRuleUnclosedDiv = "unclosedDiv";
 inline constexpr const char* kDocSpecsRuleStrayClosingFence =
     "strayClosingFence";
@@ -291,7 +291,7 @@ class DocSpecsValidator {
  public:
   /* Binds a schema to the validator (borrowed; must outlive the validator).
    * `tomSpecs` says the documents are TomSpecs renditions: the reading
-   * notation is then scanned value by value (a form field's value apart from
+   * notation is then scanned value by value as SOM §14 states (a form field's value apart from
    * the next), and a div without a class and an unregistered kind are
    * reported too. */
   explicit DocSpecsValidator(const DocSpecsSchema& schema,

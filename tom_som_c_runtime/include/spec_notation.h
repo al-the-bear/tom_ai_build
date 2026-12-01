@@ -1,7 +1,7 @@
 /* spec_notation — the reading notation's scanner: one call per text value,
  * returning the value's fenced divs, bracketed spans and citation shapes with
  * their kind, attributes, source ranges and nesting, and the findings the
- * DocSpecs specification lists for the notation (*Reading Notation*, RN-1 …
+ * DocSpecs specification lists for the notation and SOM §14 adds for TomSpecs renditions (*Reading Notation*, RN-1 …
  * RN-13).
  *
  * The C port of `tom_som_dart_runtime`'s `spec_notation.dart` (and the
@@ -126,7 +126,7 @@ typedef struct {
 
 /* Scans one text value for the reading notation. `tom_specs` says the value
  * belongs to a TomSpecs rendition: only then are a div without a class and an
- * unregistered kind reported (RN-10). Writes `*out` (free with
+ * unregistered kind reported (SOM §14). Writes `*out` (free with
  * spec_notation_scan_free). */
 void spec_scan_notation(const char *text, int tom_specs,
                         SpecNotationScan *out);

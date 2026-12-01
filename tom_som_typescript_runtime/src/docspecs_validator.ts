@@ -1024,7 +1024,7 @@ export class DocSpecsValidator {
 
   /**
    * The reading notation of every section's own body: one value per section,
-   * and in a TomSpecs rendition one per form field of a form-formatted
+   * and in a TomSpecs rendition (SOM §14) one per form field of a form-formatted
    * section (its preamble included).
    */
   private _validateNotation(doc: DocSpecsDocument, v: DocSpecsViolation[]): void {

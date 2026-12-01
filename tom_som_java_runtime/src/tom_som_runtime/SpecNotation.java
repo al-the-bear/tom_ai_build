@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * The reading notation's scanner: one call per text value, returning the
  * value's fenced divs, bracketed spans and citation shapes with their kind,
  * attributes, source ranges and nesting, and the findings the DocSpecs
- * specification lists for the notation (<em>Reading Notation</em>, RN-1 …
+ * specification lists for the notation and SOM §14 adds for TomSpecs renditions (<em>Reading Notation</em>, RN-1 …
  * RN-13).
  *
  * <p>The Java port of {@code tom_som_typescript_runtime}'s {@code
@@ -73,7 +73,7 @@ public final class SpecNotation {
   /**
    * Scans one text value for the reading notation. {@code tomSpecs} says the
    * value belongs to a TomSpecs rendition: only then are a div without a class
-   * and an unregistered kind reported (RN-10).
+   * and an unregistered kind reported (SOM §14).
    */
   public static NotationScan scanNotation(String text, boolean tomSpecs) {
     return new Scanner(text, tomSpecs).scan();
