@@ -92,15 +92,27 @@ void main() {
       'x.qap.tomspecs.yaml': _doc('QAP', 'DACEN-ITEM-B, DACEN-ITEM-A'),
     });
     final before = syncReport(set);
-    // Compared id by id, as a list: the one id the Blueprint lacks.
+    // Compared id by id, as a list: the one id the Blueprint lacks. The
+    // Blueprint's own inverse is pending a derivation too (sauvoc7).
     final onField = [
       for (final f in before.findings)
         if ('${f.toJson()}'.contains('acceptanceCriterionRef')) f,
     ];
-    expect(onField.map((f) => f.message), [
-      'DACEN-ITEM-B is named in x.qap.tomspecs.yaml and not in '
-          'x.sbp.tomspecs.yaml',
-    ]);
+    expect(
+      onField
+          .where((f) => f.code == SpecSyncCode.derivedChangePending)
+          .map((f) => f.resolution),
+      [SpecSyncResolution.deriveFields],
+    );
+    expect(
+      onField
+          .where((f) => f.code != SpecSyncCode.derivedChangePending)
+          .map((f) => f.message),
+      [
+        'DACEN-ITEM-B is named in x.qap.tomspecs.yaml and not in '
+            'x.sbp.tomspecs.yaml',
+      ],
+    );
     final b = backfill(set);
     final bp = b.blueprint;
     final levelled = bp.formField(
