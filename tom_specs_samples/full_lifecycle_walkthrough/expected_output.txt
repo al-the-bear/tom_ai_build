@@ -89,11 +89,11 @@ PHASE 3 — Detailed Specifications
 
   THE MAPPING, read off the model rather than asserted:
     → D03InformationModel
+        BusinessObjectEntry (@DetailedIn)
         BusinessObjectModel (@MapsTo)
+        BusinessRuleEntry (@DetailedIn)
         DataClassification (@DetailedIn)
-        DataDictionary (@DetailedIn)
-        DataModel (@MapsTo)
-        … and 5 more SBP section class(es)
+        … and 16 more SBP section class(es)
     → D04RequirementsSpecification
         FunctionalRequirements (@DetailedIn)
         OrganizationalRequirements (@DetailedIn)

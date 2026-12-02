@@ -1,5 +1,5 @@
 1. A typed root over an empty document
-   object model version : 1.12
+   object model version : 1.13
    root path            : SBP
 
 2. Authoring, printing each section id as it is written
@@ -10,7 +10,7 @@
 
 3. Serialised both renditions into build/
    blueprint.tomspecs.yaml : 20 lines  (SOM §12)
-   blueprint.tomspecs.md   : 22 lines  (SOM §11)
+   blueprint.tomspecs.md   : 26 lines  (SOM §11)
 
 4. Round-tripped the yaml through D00SolutionBlueprint.loadFile
    reload equals original  : true

@@ -53,10 +53,10 @@ packages:
     dependency: transitive
     description:
       name: cli_util
-      sha256: da2a2b22f919995eb427edab07725e2be0b1281ef26770f6ce3a213355565262
+      sha256: d074d976edc0137e8730a064b22c8e5ea25c7ef7dde32bd94ab736934fb815f5
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.1"
+    version: "0.6.2"
   collection:
     dependency: transitive
     description:
@@ -77,10 +77,10 @@ packages:
     dependency: transitive
     description:
       name: coverage
-      sha256: "0a864527020e20835094b04b6ca1f9e50c7defedb74892aed72e67323e5072b7"
+      sha256: "8877574b53777c6627f436538eaf4a0485eebb49e19a3cace38474af60584613"
       url: "https://pub.dev"
     source: hosted
-    version: "1.16.1"
+    version: "1.16.2"
   crypto:
     dependency: transitive
     description:
@@ -333,34 +333,34 @@ packages:
     dependency: "direct main"
     description:
       name: tom_som_dart_runtime
-      sha256: "56e7a28d106de548ad25d81d58b582fabbcbd7091ca5d206eb1e90c54a8df24c"
+      sha256: "4c9b0bc0c71225137e36e71cb703e7ea1ea1a7370fff210916b068b49b0a1f6e"
       url: "https://pub.dev"
     source: hosted
-    version: "1.12.2"
+    version: "1.13.3"
   tom_som_dart_v0:
     dependency: "direct main"
     description:
       name: tom_som_dart_v0
-      sha256: f2804db8385879a6a8d0705f3f26366b480d7ac0e4f98c3b5f59a5f2403ae738
+      sha256: d1158c42ce7498728ff1687fe2281b9318f5ea5faddf90d355a89fcbd5dbfb07
       url: "https://pub.dev"
     source: hosted
-    version: "1.12.2"
+    version: "1.13.3"
   tom_specs_core:
     dependency: transitive
     description:
       name: tom_specs_core
-      sha256: "312bb024b868274c2e98d06b540ebbbd361da9d1da7626ab03ce99880380d60d"
+      sha256: "1679b4d3dec13ff56d8dc6b588f4e96ce55e80e622efac1cd86091fa98e71686"
       url: "https://pub.dev"
     source: hosted
-    version: "0.5.2"
+    version: "0.5.3"
   tom_specs_model:
     dependency: "direct main"
     description:
       name: tom_specs_model
-      sha256: "44444c44c722b2724687d1afe616f1b02d5bfcd762bd265a254d0da078cf04c8"
+      sha256: "86ebded94dda0359f7a6f824b92f392d0cb2657b3708f132f78573565deab0b2"
       url: "https://pub.dev"
     source: hosted
-    version: "1.12.2"
+    version: "1.13.3"
   typed_data:
     dependency: transitive
     description:
