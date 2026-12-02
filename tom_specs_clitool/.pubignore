@@ -34,3 +34,10 @@ tool/model_surface.stamp.json
 # they are a test input: a consumer of the tool has no use for 446 KB of
 # schemas the emitters never read.
 tool/standards/
+
+# The published-test release step downloads this workspace's release members
+# from pub.dev and runs their archives; it walks the workspace (the release
+# manifest above, the container two levels up), so a consumer of the tool
+# cannot run it, and shipping it made every fix to the release step drift the
+# published clitool.
+tool/verify_published_tests.sh
