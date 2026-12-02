@@ -379,14 +379,16 @@ void main() {
           '${scratch.path}/tom_uam.sbp.tomspecs.yaml.imported',
         ).writeAsStringSync(plan.newYaml!);
         expect(_sbp.render(plan.newDocument!), edited);
-        // The import adds no finding. The real Blueprint is not clean against
-        // the current model until Tom UAM's section-automation migration
-        // (tom_uam 06b_sau1..5) has run, so the test compares the findings
-        // before and after instead of requiring none
-        // (sauvoc5_akxp-uam-blueprint-clean-assertions restores that).
+        // The import adds no finding, and the real Blueprint is clean on all
+        // three tiers.
         expect(
           _sbp.validate(plan.newDocument!).reportLines(),
           _sbp.validate(real.document).reportLines(),
+        );
+        expect(
+          _sbp.validate(plan.newDocument!).isClean,
+          isTrue,
+          reason: _sbp.validate(plan.newDocument!).reportLines().join('\n'),
         );
       },
       skip: yamlFile.existsSync() ? false : 'Blueprint not found',
