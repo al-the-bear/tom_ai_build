@@ -25,9 +25,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:args/args.dart';
+import 'package:path/path.dart' as p;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 
+import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
 import 'yaml_layout_merge.dart';
 import 'spec_rendition_set.dart';
 
@@ -680,28 +682,37 @@ class _Set {
       }, 'the YAML written does not decode to the document');
     }
     final fileName = record.split('/').last;
-    // The rendition links its set (the documents beside the record), the
-    // set's documents as this run holds them.
-    // The set given on the command line, wherever its files lie (a caller may
-    // stage each document in a folder of its own).
+    // The rendition is the record's: it links the record's set — the
+    // documents given on the command line as this run holds them (a caller
+    // may stage each in a folder of its own), and every other document beside
+    // the record as its file holds it. Never the step folder's set, which
+    // holds a few copies at most.
+    final given = [
+      for (final n in set.names)
+        if (set[n] case final d?)
+          if (set.rootOf(n) case final t?)
+            SpecSetRenditionMember(
+              renditionFileName(n),
+              d,
+              somSpecModel.roots.firstWhere((r) => r.type == t),
+            ),
+    ];
+    final givenRoots = {for (final m in given) m.root.type};
+    final members = [
+      ...given,
+      for (final m in siblingRenditionMembers(somSpecModel, record))
+        if (!givenRoots.contains(m.root.type)) m,
+    ];
     final markdown = renderInDocumentSet(
       somSpecModel,
       doc,
       root,
       record,
-      set: [
-        for (final n in set.names)
-          if (set[n] case final d?)
-            if (set.rootOf(n) case final t?)
-              SpecSetRenditionMember(
-                renditionFileName(n),
-                d,
-                somSpecModel.roots.firstWhere((r) => r.type == t),
-              ),
-      ],
+      set: members,
     );
     final mdName = fileName.replaceFirst(RegExp(r'\.yaml$'), '.md');
-    final recordMd = '${File(record).parent.path}/$mdName';
+    final recordDir = File(record).parent.path;
+    final recordMd = '$recordDir/$mdName';
 
     // 1. The stage, complete before anything of record moves.
     final stageDir = Directory(stageFolder ?? File(record).parent.path)
@@ -713,16 +724,49 @@ class _Set {
         ? '${stageDir.path}/.$mdName.stage'
         : '${stageDir.path}/$mdName';
     _writeAtomic(stagedYaml, yaml);
-    _writeAtomic(stagedMd, markdown);
+    // The step folder's copy is the record's rendition with its links to the
+    // documents the folder does not hold relinked to the record's folder
+    // (`tom_specs.md` § The step folders), so it has no dead link.
+    final inStepFolder =
+        stageFolder != null &&
+        p.normalize(stageDir.absolute.path) !=
+            p.normalize(Directory(recordDir).absolute.path);
+    _writeAtomic(
+      stagedMd,
+      inStepFolder
+          ? _relinkedTo(stagedMd, markdown, recordDir, {
+              for (final m in members) m.file,
+            })
+          : markdown,
+    );
     onStaged?.call(stagedYaml, record);
 
     // 2. Copied over the document of record and its rendition.
     _writeAtomic(record, File(stagedYaml).readAsStringSync());
-    _writeAtomic(recordMd, File(stagedMd).readAsStringSync());
+    _writeAtomic(recordMd, markdown);
     if (stageFolder == null) {
       File(stagedYaml).deleteSync();
       File(stagedMd).deleteSync();
     }
+  }
+
+  /// [markdown], to be written at [path], with every link to one of [files]
+  /// that [path]'s folder does not hold pointing at that file in [recordDir].
+  static String _relinkedTo(
+    String path,
+    String markdown,
+    String recordDir,
+    Set<String> files,
+  ) {
+    final folder = File(path).parent.path;
+    final mappings = [
+      for (final f in files.toList()..sort())
+        if (!File('$folder/$f').existsSync() && p.basename(path) != f)
+          MdRelinkMapping.parse('$f=$recordDir/$f'),
+    ];
+    return mappings.isEmpty
+        ? markdown
+        : relinkMarkdown(File(path), markdown, mappings).$1;
   }
 
   /// [encoded] (the document as the encoder writes it) with the file's own

@@ -333,7 +333,11 @@ Future<int> runMdLinks(
 ArgParser mdRelinkParser() => ArgParser()
   ..addMultiOption(
     'map',
-    help: '<name>=<location> or <old-location>/<name>=<location>; repeatable.',
+    help:
+        '<name>=<location> or <old-location>/<name>=<location>; repeatable. '
+        'Both locations are paths read from the working directory, not from '
+        'the file being relinked: run from the workspace root, write '
+        'tom_uam/tom_specs/documents/<name>, not ../../documents/<name>.',
     valueHelp: 'mapping',
     splitCommas: false,
   )

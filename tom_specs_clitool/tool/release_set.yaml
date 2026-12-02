@@ -105,7 +105,13 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift: {}
+unpublished_drift:
+  tom_specs_clitool: >-
+    uamsau11: the document-set writers render the rendition of record within
+    the record's set and relink the step folder's copy; :md-relink's help
+    states that locations are read from the working directory. Bundled in the
+    VS Code extension; published with the next release
+    (uamsau13_albs-publish-clitool-0-20-2).
 
 published_from:
   tom_specs_core: {version: '0.5.3', commit: '6ed20044'}

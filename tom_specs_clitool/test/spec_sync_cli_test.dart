@@ -236,9 +236,19 @@ void main() {
       expect(recordAtStage, before);
       expect(stagedText, isNot(before));
       expect(File(sbp).readAsStringSync(), stagedText);
+      // The step folder's copy is the rendition of record, its links to the
+      // RSP, which the step folder does not hold, relinked to the record's
+      // folder (uamsau11).
+      final recordMd = File(
+        '${dir.path}/tom_uam.sbp.tomspecs.md',
+      ).readAsStringSync();
+      expect(recordMd, contains('](tom_uam.rsp.tomspecs.md#'));
       expect(
-        File('${dir.path}/tom_uam.sbp.tomspecs.md').readAsStringSync(),
         File('$stage/tom_uam.sbp.tomspecs.md').readAsStringSync(),
+        recordMd.replaceAll(
+          '](tom_uam.rsp.tomspecs.md#',
+          '](../tom_uam.rsp.tomspecs.md#',
+        ),
       );
       // The stage carries the backfill's revision entry.
       expect(stagedText, contains('RVENT'));
