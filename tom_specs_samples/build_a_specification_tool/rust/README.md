@@ -35,14 +35,6 @@ Five numbered sections. The text is in this port's own
 [`expected_output.txt`](expected_output.txt), because it differs from the Dart
 sample's:
 
-* the numbers are the checkout's model 1.13.3, where the Dart sample runs the
-  published 1.12 runtime: the model version label and generation time, the
-  class and section-type counts (`StepUpOperationEntry` and its list came
-  with 1.13.2), the validation codes and DocSpecs rules the runtime knows (the
-  link checks, the reading notation and table-form rules), the coverage
-  positions, and the line of the document tier's finding (the reading view's
-  tables and three `linked` markers before it, SOM §11.11);
-
 * where the Dart text names a Dart-only surface, as in the other ports: the
   fixture function is `authorFixture`, the annotation display semantics
   (`kRenderedAnnotations`) are the Dart runtime's, and the Dart text points at a

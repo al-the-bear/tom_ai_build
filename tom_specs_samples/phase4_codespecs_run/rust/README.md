@@ -46,10 +46,9 @@ Variant A passing the gate and producing 27 extracts (3 populated), variant B
 rejected with six findings. The text is in this port's own
 [`expected_output.txt`](expected_output.txt): stages 1 and 2 and variant B are
 the Dart sample's lines, and stages 3 and 4 are replaced by the note above.
-Variant B's two A1 findings name lines 28 and 97 where the Dart sample's name
-26 and 89: the port runs the checkout's runtime at model 1.13, whose emitter
-writes a `linked` marker (SOM §11.11) after each markable heading, one before
-the first classification and four before the second; the Dart sample runs the
-published 1.12 runtime.
+Variant B's two A1 findings name lines 28 and 97, as the Dart sample's do: the
+rendition the gate reads writes a `linked` marker (SOM §11.11) after each
+markable heading, one before the first classification and four before the
+second.
 The 54 extract files in `build/codespecs_extracts/` are byte for byte the ones
 the Dart sample writes.

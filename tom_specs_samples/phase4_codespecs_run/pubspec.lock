@@ -45,18 +45,18 @@ packages:
     dependency: "direct main"
     description:
       name: tom_som_dart_runtime
-      sha256: "4c9b0bc0c71225137e36e71cb703e7ea1ea1a7370fff210916b068b49b0a1f6e"
+      sha256: "20af8751155b8e2956492b7b780475010f06d1ae695e8c08140d68c3cd9e782a"
       url: "https://pub.dev"
     source: hosted
-    version: "1.13.3"
+    version: "1.13.5"
   tom_som_dart_v0:
     dependency: "direct main"
     description:
       name: tom_som_dart_v0
-      sha256: d1158c42ce7498728ff1687fe2281b9318f5ea5faddf90d355a89fcbd5dbfb07
+      sha256: cb9454e284cc3e8d0d584a1c99b2c0a66a17e2759c41c21055de2d45b522609c
       url: "https://pub.dev"
     source: hosted
-    version: "1.13.3"
+    version: "1.13.5"
   tom_specs_core:
     dependency: transitive
     description:
@@ -69,10 +69,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_specs_model
-      sha256: "86ebded94dda0359f7a6f824b92f392d0cb2657b3708f132f78573565deab0b2"
+      sha256: "6a60d61d51c7704a754f32ea664ee81e315f6ef93e445fe1404aeae8c56af349"
       url: "https://pub.dev"
     source: hosted
-    version: "1.13.3"
+    version: "1.13.5"
   yaml:
     dependency: transitive
     description:
