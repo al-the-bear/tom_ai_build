@@ -111,6 +111,10 @@ unpublished_drift:
     write as derivedChangePending, resolution deriveFields. Published with
     uamsau14_albv-publish-derived-change-pending. sauvoc8: the section
     import (AnswerImporter.section), published with it.
+  tom_specs_model: >-
+    sauvoc9: tom_specs_model_rules.md 6.2.2 states that every runtime counts
+    countOf alternatives. Published with
+    uamsau14_albv-publish-derived-change-pending.
   tom_specs_clitool: >-
     sauvoc8: :spec-import-answers --section. Published with
     uamsau14_albv-publish-derived-change-pending.
