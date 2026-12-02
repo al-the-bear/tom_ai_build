@@ -432,7 +432,7 @@ std::optional<std::vector<SpecPlaceFilter>> countFilters(
     const std::vector<std::string>& countOf, const std::set<std::string>& scope) {
   std::vector<SpecPlaceFilter> out;
   for (const std::string& t : countOf) {
-    std::optional<SpecPlaceFilter> f = SpecPlaceFilter::tryParse(t);
+    std::optional<SpecPlaceFilter> f = SpecPlaceFilter::tryParseCount(t);
     if (!f || scope.count(registrySectionId(f->sectionId)) == 0) {
       return std::nullopt;
     }
@@ -441,8 +441,8 @@ std::optional<std::vector<SpecPlaceFilter>> countFilters(
   return out;
 }
 
-/* The entries one `countOf` filter selects beneath `owner` (a scoped filter)
-   or in the whole document. `X.f=a|b` counts the entries whose `f` holds one
+/* The entries one `countOf` filter selects beneath `owner` (a `./` filter),
+   beneath its parent (a `../` filter) or in the whole document. `X.f=a|b` counts the entries whose `f` holds one
    of the alternatives. */
 long long countFilterEntries(const SpecPlaceFilter& target,
                              const std::string& owner,
@@ -450,10 +450,11 @@ long long countFilterEntries(const SpecPlaceFilter& target,
                              const ValuesByItem& valuesByItem) {
   auto it = entriesById.find(target.sectionId);
   if (it == entriesById.end()) return 0;
-  const std::string prefix = owner + "/";
+  const std::optional<std::string> within = target.within(owner);
+  const std::string prefix = within.value_or(std::string()) + "/";
   long long n = 0;
   for (const std::string& item : it->second) {
-    if (target.scoped && item.rfind(prefix, 0) != 0) continue;
+    if (within && item.rfind(prefix, 0) != 0) continue;
     if (!target.field.empty()) {
       std::vector<std::string> stored;
       auto byItem = valuesByItem.find(item);

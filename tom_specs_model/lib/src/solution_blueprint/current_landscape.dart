@@ -2448,7 +2448,13 @@ class WorkflowDescriptions extends DocSpecsSection {
 @SectionId('WOSUTA')
 class WorkflowSummaryTable extends DocSpecsSection {
   @Form([
-    Field('totalWorkflows', int, 'Total Workflows in Process'),
+    Field(
+      'totalWorkflows',
+      int,
+      'Total Workflows in Process',
+      // The summary table sits beside the process's workflow list.
+      countOf: ['../CUWF'],
+    ),
     Field('primaryWorkflows', int, 'Primary/Happy-Path Workflows'),
     Field('exceptionWorkflows', int, 'Exception/Error Handling Workflows'),
     Field('averageCycleTime', String, 'Average Cycle Time Across Workflows'),

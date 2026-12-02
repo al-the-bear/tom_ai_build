@@ -888,32 +888,33 @@ fn validate_count_instances(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Sp
     errors
 }
 
-/// Every `countOf` target read as a [`SpecPlaceFilter`]; `None` when one is no
+/// Every `countOf` target read as a [`SpecPlaceFilter`] (`../…` included,
+/// [`SpecPlaceFilter::try_parse_count`]); `None` when one is no
 /// filter or names entries the document's root cannot reach (`scope`), which
 /// makes the count undecidable.
 fn count_filters(count_of: &[String], scope: &BTreeSet<String>) -> Option<Vec<SpecPlaceFilter>> {
     count_of
         .iter()
         .map(|t| {
-            SpecPlaceFilter::try_parse(t)
+            SpecPlaceFilter::try_parse_count(t)
                 .filter(|f| scope.contains(registry_section_id(&f.section_id)))
         })
         .collect()
 }
 
-/// The entries one `countOf` filter selects beneath `owner` (a scoped filter)
-/// or in the whole document.
+/// The entries one `countOf` filter selects beneath `owner` (a `./` filter),
+/// beneath its parent (a `../` filter) or in the whole document.
 fn count_filter_entries(
     target: &SpecPlaceFilter,
     owner: &str,
     entries_by_id: &BTreeMap<String, Vec<String>>,
     values_by_item: &BTreeMap<String, BTreeMap<String, BTreeSet<String>>>,
 ) -> usize {
-    let prefix = format!("{}/", owner);
+    let prefix = target.within(owner).map(|w| format!("{}/", w));
     entries_by_id.get(&target.section_id).map_or(0, |items| {
         items
             .iter()
-            .filter(|item| !target.scoped || item.starts_with(&prefix))
+            .filter(|item| prefix.as_ref().map_or(true, |p| item.starts_with(p.as_str())))
             .filter(|item| {
                 if target.field.is_empty() {
                     return true;

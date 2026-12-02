@@ -1207,10 +1207,17 @@ static void derived_form(MdNav *nav, MdCodec *c, const char *form_path,
     }
     for (size_t k = 0; k < ff->count_of.len; k++) {
       SpecPlaceFilter f;
-      if (!spec_place_filter_try_parse(ff->count_of.items[k], &f)) continue;
-      char *place = f.scoped ? cat3("./", f.section_id, "") : som_strdup(f.section_id);
-      derived_push(out, source_link(nav, c, place, owner, probe), name);
+      if (!spec_place_filter_try_parse_count(ff->count_of.items[k], &f)) continue;
+      /* `../X` is `./X` read from the parent of the form's section. */
+      char *within = spec_place_filter_within(&f, owner);
+      char *place = within == NULL ? som_strdup(f.section_id)
+                                   : cat3("./", f.section_id, "");
+      derived_push(out,
+                   source_link(nav, c, place, within != NULL ? within : owner,
+                               probe),
+                   name);
       free(place);
+      free(within);
       spec_place_filter_free(&f);
     }
     for (size_t k = 0; k < ff->product_of.len; k++) {

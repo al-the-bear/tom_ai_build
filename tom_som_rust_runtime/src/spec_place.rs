@@ -375,7 +375,8 @@ impl SpecPlaceResolution {
 }
 
 /// An entry filter: `<SECTIONID>`, `./<SECTIONID>` or
-/// `<SECTIONID>.<field>=<value>[|<value>…]`, optionally `./`-scoped.
+/// `<SECTIONID>.<field>=<value>[|<value>…]`, optionally `./`-scoped; a
+/// `countOf` target may also be `../`-scoped ([`SpecPlaceFilter::try_parse_count`]).
 ///
 /// It selects the entries (list elements of the class with that section id)
 /// one of whose own forms holds one of `values` in `field`; without a field
@@ -388,6 +389,10 @@ pub struct SpecPlaceFilter {
     /// Whether it is written `./…`: only the entries beneath the nearest list
     /// element (for `countOf`: beneath the section holding the form).
     pub scoped: bool,
+    /// Whether it is written `../…` (a `countOf` target only): the entries
+    /// beneath the parent of the section holding the form — a summary section
+    /// beside the list it counts.
+    pub parent: bool,
     /// The section id of the entries.
     pub section_id: String,
     /// The form field compared, or `""` for every entry.
@@ -411,6 +416,37 @@ impl SpecPlaceFilter {
         })
     }
 
+    /// Parses a `countOf` target, which may also be written `../…`, or
+    /// returns `None` when it is not one.
+    pub fn try_parse_count(text: &str) -> Option<SpecPlaceFilter> {
+        let Some(rest) = text.strip_prefix("../") else {
+            return Self::try_parse(text);
+        };
+        let f = Self::try_parse(rest)?;
+        if f.scoped {
+            return None;
+        }
+        Some(SpecPlaceFilter {
+            text: text.to_string(),
+            scoped: false,
+            parent: true,
+            ..f
+        })
+    }
+
+    /// The path the entries a `countOf` target counts must lie beneath, for a
+    /// form whose section is `owner`: `owner` for `./`, its parent for `../`,
+    /// `None` (the whole document) otherwise.
+    pub fn within<'a>(&self, owner: &'a str) -> Option<&'a str> {
+        if self.scoped {
+            return Some(owner);
+        }
+        if !self.parent {
+            return None;
+        }
+        Some(owner.rfind('/').map_or("", |slash| &owner[..slash]))
+    }
+
     /// Parses `text`, or returns `None` when it is not a filter.
     pub fn try_parse(text: &str) -> Option<SpecPlaceFilter> {
         let scoped = text.starts_with("./");
@@ -428,6 +464,7 @@ impl SpecPlaceFilter {
                 return Some(SpecPlaceFilter {
                     text: text.to_string(),
                     scoped,
+                    parent: false,
                     section_id: id.to_string(),
                     field: String::new(),
                     values: Vec::new(),
@@ -447,6 +484,7 @@ impl SpecPlaceFilter {
         Some(SpecPlaceFilter {
             text: text.to_string(),
             scoped,
+            parent: false,
             section_id: id.to_string(),
             field: name.to_string(),
             values,

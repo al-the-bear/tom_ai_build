@@ -3,7 +3,7 @@
   "modelVersion": 1,
   "modelVersionLabel": "demo-1.0",
   "generatedAt": "2026-07-20T08:00:00.000000Z",
-  "classCount": 19,
+  "classCount": 20,
   "rootCount": 2,
   "roots": [
     {
@@ -389,6 +389,12 @@
           ]
         },
         {
+          "name": "summary",
+          "kind": "section",
+          "type": "EntrySummary",
+          "sectionId": "RGS"
+        },
+        {
           "name": "notes",
           "kind": "list",
           "sectionId": "RGN-LST",
@@ -450,6 +456,42 @@
               "name": "note",
               "label": "Note",
               "type": "String"
+            }
+          ]
+        }
+      ]
+    },
+    "EntrySummary": {
+      "name": "EntrySummary",
+      "sectionId": "RGS",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "RGS"
+          }
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.dataAccess"
+            ]
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "noteTotal",
+              "label": "Note Total",
+              "type": "int",
+              "countOf": [
+                "../RGN"
+              ]
             }
           ]
         }

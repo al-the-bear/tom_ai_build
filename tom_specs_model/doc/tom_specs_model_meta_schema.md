@@ -280,7 +280,8 @@ every list entry of the class carrying that section id — or
 `<SECTIONID>.<formField>=<value>`, only the entries one of whose own form
 members holds that value in that form field. The stated count must equal the
 sum over the elements; a target written `./…` counts only the entries beneath
-the section holding the form. Consumers use it for the instance-tier
+the section holding the form, one written `../…` those beneath that section's
+parent (`tom_specs_model_rules.md` §6.2.2). Consumers use it for the instance-tier
 `countMismatch` check (SOM §9).
 
 `productOf` states that the field's value is the **product of other fields**

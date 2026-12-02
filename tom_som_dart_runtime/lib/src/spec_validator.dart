@@ -770,10 +770,12 @@ List<SpecValidationError> _validateCountInstances(
   }
 
   // A target written `./…` counts only the entries beneath [owner], the
-  // section holding the form; any other target counts the whole document.
-  // `X.f=a|b` counts the entries whose `f` holds one of the alternatives.
+  // section holding the form, one written `../…` those beneath its parent;
+  // any other target counts the whole document. `X.f=a|b` counts the
+  // entries whose `f` holds one of the alternatives.
   int countTarget(SpecPlaceFilter target, String owner) {
-    bool inScope(String item) => !target.scoped || item.startsWith('$owner/');
+    final within = target.within(owner);
+    bool inScope(String item) => within == null || item.startsWith('$within/');
     final field = target.field;
     return (entriesById[target.sectionId] ?? const <String>[])
         .where(inScope)
@@ -793,7 +795,9 @@ List<SpecValidationError> _validateCountInstances(
       if (stated == null || stated.isEmpty) continue;
       // A target that is no filter, or whose entries the root cannot reach,
       // makes the count undecidable here: skipped, never reported.
-      final targets = [for (final t in ff.countOf) SpecPlaceFilter.tryParse(t)];
+      final targets = [
+        for (final t in ff.countOf) SpecPlaceFilter.tryParseCount(t),
+      ];
       if (!targets.every(
         (t) => t != null && scope.contains(_registrySectionId(t.sectionId)),
       )) {
@@ -1346,7 +1350,9 @@ List<({String path, String field, String value})> specDerivedNumbers(
     final owner = form.path.substring(0, form.path.lastIndexOf('/'));
     for (final ff in form.field.formFields) {
       if (ff.countOf.isEmpty) continue;
-      final targets = [for (final t in ff.countOf) SpecPlaceFilter.tryParse(t)];
+      final targets = [
+        for (final t in ff.countOf) SpecPlaceFilter.tryParseCount(t),
+      ];
       if (!targets.every(
         (t) => t != null && scope.contains(_registrySectionId(t.sectionId)),
       )) {
@@ -1355,7 +1361,8 @@ List<({String path, String field, String value})> specDerivedNumbers(
       var counted = 0;
       for (final t in targets) {
         for (final item in entriesById[t!.sectionId] ?? const <String>[]) {
-          if (t.scoped && !item.startsWith('$owner/')) continue;
+          final within = t.within(owner);
+          if (within != null && !item.startsWith('$within/')) continue;
           if (t.field != null &&
               !t.matches(valuesByItem[item]?[t.field] ?? const <String>{})) {
             continue;

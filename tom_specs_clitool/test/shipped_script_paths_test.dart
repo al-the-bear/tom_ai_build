@@ -140,6 +140,17 @@ export '../../other/lib.dart';
       expect(findEscapingPaths(root), isEmpty);
     });
 
+    test('a line marked as no path is not scanned, an unmarked one is', () {
+      // A `countOf` target `../RGN` climbs a document's sections, not the
+      // file system; the marker stays on its own line.
+      write('test/a.dart', '''
+var target = '../RGN'; $notAPathMarker
+var f = File('../../elsewhere/thing.yaml');
+''');
+      final found = findEscapingPaths(root);
+      expect(found.map((e) => e.literal), ['../../elsewhere/thing.yaml']);
+    });
+
     test('a non-climbing literal is not scanned at all', () {
       write('example/a.dart', "var f = File('documents/absent.yaml');");
       expect(

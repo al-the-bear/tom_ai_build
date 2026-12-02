@@ -11,7 +11,8 @@ import java.util.Map;
 /**
  * An entry filter of the link vocabulary ({@code tom_specs_model_rules.md}
  * §9.7): {@code <SECTIONID>}, {@code ./<SECTIONID>} or
- * {@code <SECTIONID>.<field>=<value>[|<value>…]}, optionally {@code ./}-scoped.
+ * {@code <SECTIONID>.<field>=<value>[|<value>…]}, optionally {@code ./}-scoped; a
+ * {@code countOf} target may also be {@code ../}-scoped ({@link #tryParseCount}).
  *
  * <p>It selects the entries (list elements of the class with that section id)
  * one of whose own forms holds one of {@link #values} in {@link #field}; without
@@ -26,6 +27,12 @@ public final class SpecPlaceFilter {
    * element (for {@code countOf}: beneath the section holding the form).
    */
   public final boolean scoped;
+  /**
+   * Whether it is written {@code ../…} (a {@code countOf} target only): the
+   * entries beneath the parent of the section holding the form — a summary
+   * section beside the list it counts.
+   */
+  public final boolean parent;
   /** The section id of the entries. */
   public final String sectionId;
   /** The form field compared, or {@code null} for every entry. */
@@ -35,8 +42,19 @@ public final class SpecPlaceFilter {
 
   public SpecPlaceFilter(
       String text, boolean scoped, String sectionId, String field, List<String> values) {
+    this(text, scoped, false, sectionId, field, values);
+  }
+
+  public SpecPlaceFilter(
+      String text,
+      boolean scoped,
+      boolean parent,
+      String sectionId,
+      String field,
+      List<String> values) {
     this.text = text;
     this.scoped = scoped;
+    this.parent = parent;
     this.sectionId = sectionId;
     this.field = field;
     this.values = values;
@@ -52,6 +70,37 @@ public final class SpecPlaceFilter {
         SpecPlaceProblem.MALFORMED,
         text,
         "is not a filter (`<SECTIONID>[.<field>=<value>[|<value>…]]`, optionally `./`-scoped)");
+  }
+
+  /**
+   * Parses a {@code countOf} target, which may also be written {@code ../…}, or
+   * returns {@code null} when it is not one.
+   */
+  public static SpecPlaceFilter tryParseCount(String text) {
+    if (text == null || !text.startsWith("../")) {
+      return tryParse(text);
+    }
+    SpecPlaceFilter f = tryParse(text.substring(3));
+    if (f == null || f.scoped) {
+      return null;
+    }
+    return new SpecPlaceFilter(text, false, true, f.sectionId, f.field, f.values);
+  }
+
+  /**
+   * The path the entries a {@code countOf} target counts must lie beneath, for a
+   * form whose section is {@code owner}: {@code owner} for {@code ./}, its
+   * parent for {@code ../}, {@code null} (the whole document) otherwise.
+   */
+  public String within(String owner) {
+    if (scoped) {
+      return owner;
+    }
+    if (!parent) {
+      return null;
+    }
+    int slash = owner.lastIndexOf('/');
+    return slash < 0 ? "" : owner.substring(0, slash);
   }
 
   /** Parses {@code text}, or returns {@code null} when it is not a filter. */

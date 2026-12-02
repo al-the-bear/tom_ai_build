@@ -340,7 +340,8 @@ func (r *SpecPlaceResolution) ToJSON() map[string]any {
 }
 
 // SpecPlaceFilter is an entry filter: `<SECTIONID>`, `./<SECTIONID>` or
-// `<SECTIONID>.<field>=<value>[|<value>…]`, optionally `./`-scoped.
+// `<SECTIONID>.<field>=<value>[|<value>…]`, optionally `./`-scoped; a
+// `countOf` target may also be `../`-scoped (TryParseSpecPlaceCountFilter).
 //
 // It selects the entries (list elements of the class with that section id)
 // one of whose own forms holds one of Values in Field; without a field every
@@ -353,6 +354,10 @@ type SpecPlaceFilter struct {
 	// nearest list element (for `countOf`: beneath the section holding the
 	// form).
 	Scoped bool
+	// Parent is whether it is written `../…` (a `countOf` target only): the
+	// entries beneath the parent of the section holding the form — a summary
+	// section beside the list it counts.
+	Parent bool
 	// SectionID is the section id of the entries.
 	SectionID string
 	// Field is the form field compared, or "" for every entry.
@@ -374,6 +379,39 @@ func ParseSpecPlaceFilter(text string) (*SpecPlaceFilter, error) {
 		Message: "is not a filter (`<SECTIONID>[.<field>=<value>[|<value>…]]`, " +
 			"optionally `./`-scoped)",
 	}
+}
+
+// TryParseSpecPlaceCountFilter parses a `countOf` target, which may also be
+// written `../…`, or returns nil when it is not one.
+func TryParseSpecPlaceCountFilter(text string) *SpecPlaceFilter {
+	if !strings.HasPrefix(text, "../") {
+		return TryParseSpecPlaceFilter(text)
+	}
+	f := TryParseSpecPlaceFilter(text[3:])
+	if f == nil || f.Scoped {
+		return nil
+	}
+	return &SpecPlaceFilter{
+		Text: text, Scoped: false, Parent: true,
+		SectionID: f.SectionID, Field: f.Field, Values: f.Values,
+	}
+}
+
+// Within returns the path the entries a `countOf` target counts must lie
+// beneath, for a form whose section is owner: owner for `./`, its parent for
+// `../`; ok=false (the whole document) otherwise.
+func (f *SpecPlaceFilter) Within(owner string) (within string, ok bool) {
+	if f.Scoped {
+		return owner, true
+	}
+	if !f.Parent {
+		return "", false
+	}
+	slash := strings.LastIndex(owner, "/")
+	if slash < 0 {
+		return "", true
+	}
+	return owner[:slash], true
 }
 
 // TryParseSpecPlaceFilter parses text, or returns nil when it is not a filter.

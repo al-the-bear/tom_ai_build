@@ -855,7 +855,13 @@ Field('mustHaveFunctional', String, '…', countOf: ['FRE.priority=must']),
   `|` only in `where:` until all nine runtimes split it here too.
 - **Scope.** A target written `./<SECTIONID>…` counts only the entries beneath
   the section that holds the form, so a use case's `stepCount` counts its own
-  steps (`countOf: ['./MNSST']`) rather than every step in the document.
+  steps (`countOf: ['./MNSST']`) rather than every step in the document. One
+  written `../<SECTIONID>…` counts the entries beneath that section's
+  **parent**: a summary section that sits beside the list it counts, not above
+  it — a distribution group's `recipientCount` (`DIGRSU`, beside the group's
+  `DSRC-ITEM-LST`: `countOf: ['../DSRC']`) and a process's `totalWorkflows`
+  (`WOSUTA`, beside `CUWF-WORK-LST`: `countOf: ['../CUWF']`). `../` is a
+  `countOf` scope only; a `where:` filter does not take it.
 - **Static tier** (§10.2 `REFERS-TO`). The grammar parses, the section id names
   exactly one class, that class is the element type of some list, and a
   filter's form field is one of the class's own form fields, with an enum's

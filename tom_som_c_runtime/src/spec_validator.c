@@ -814,8 +814,9 @@ static int item_in_scope(const char *item_path, const char *owner) {
 /* How many entries `target` counts: every entry of section id `X` for target
    `X`, only those holding `v` in form field `f` for `X.f=v`, and those holding
    either alternative for `X.f=a|b`. A target written `./...` counts only the
-   entries beneath `owner`, the section holding the form; any other target
-   counts the whole document. `marks_mode` as `item_holds` reads it. */
+   entries beneath `owner`, the section holding the form, one written `../...`
+   those beneath its parent; any other target counts the whole document.
+   `marks_mode` as `item_holds` reads it. */
 static long long count_target(const SpecReflection *refl,
                               const SpecDocument *doc,
                               const SomStrList *form_paths,
@@ -823,9 +824,10 @@ static long long count_target(const SpecReflection *refl,
                               const SpecPlaceFilter *target, const char *owner,
                               int marks_mode) {
   long long n = 0;
+  char *within = spec_place_filter_within(target, owner);
   for (size_t i = 0; i < entries_len; i++) {
     if (strcmp(entries[i].section_id, target->section_id) != 0) continue;
-    if (target->scoped && !item_in_scope(entries[i].item_path, owner)) continue;
+    if (within != NULL && !item_in_scope(entries[i].item_path, within)) continue;
     if (target->field != NULL &&
         !item_holds(refl, doc, form_paths, entries[i].item_path, target,
                     marks_mode)) {
@@ -833,6 +835,7 @@ static long long count_target(const SpecReflection *refl,
     }
     n++;
   }
+  free(within);
   return n;
 }
 
@@ -845,7 +848,7 @@ static int count_filters(const SomStrList *count_of, const SomStrList *scope,
   SpecPlaceFilter *filters = (SpecPlaceFilter *)calloc(
       count_of->len ? count_of->len : 1, sizeof(SpecPlaceFilter));
   for (size_t t = 0; t < count_of->len; t++) {
-    int ok = spec_place_filter_try_parse(count_of->items[t], &filters[t]);
+    int ok = spec_place_filter_try_parse_count(count_of->items[t], &filters[t]);
     if (ok) {
       char *rid = registry_section_id(filters[t].section_id);
       ok = som_strlist_contains(scope, rid);

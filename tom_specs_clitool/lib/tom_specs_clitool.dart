@@ -143,7 +143,12 @@ export 'src/oe_citations.dart'
 // example whose path literals leave the package fails the first thing a new
 // consumer tries, and says nothing until they try it.
 export 'src/shipped_script_paths.dart'
-    show shippedScriptDirs, EscapingPath, readPubignoreDirs, findEscapingPaths;
+    show
+        shippedScriptDirs,
+        EscapingPath,
+        readPubignoreDirs,
+        findEscapingPaths,
+        notAPathMarker;
 export 'src/spec_tree_duplication.dart'
     show
         sharedDocMinLength,

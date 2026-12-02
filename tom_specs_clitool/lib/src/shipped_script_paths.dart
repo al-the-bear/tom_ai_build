@@ -55,6 +55,14 @@
 /// So the rule has one statement and two admissible answers, and neither is a
 /// silent exception: the `.pubignore` entry is a decision a reader can see.
 ///
+/// ## A literal that is not a path
+///
+/// A `../`-shaped string is not always a path: a `countOf` target written
+/// `../<SECTIONID>` (`tom_specs_model_rules.md` §6.2.2) climbs a document's
+/// sections, not the file system. Such a line carries the trailing comment
+/// [notAPathMarker], which exempts the literals on that line and nothing else,
+/// so the exemption stays beside the literal where a reader sees it.
+///
 /// ## The one class of path this cannot see
 ///
 /// A path assembled from *components* — `filepath.Join(root, "pkg", "dir",
@@ -105,6 +113,10 @@ class EscapingPath {
   /// A one-line report naming the file, the line and the literal.
   String describe() => '$file:$line  $literal';
 }
+
+/// The trailing comment that marks the `../` literals of its line as no path
+/// (a document place, not a file).
+const String notAPathMarker = '// shipped-path: not a path';
 
 /// A `'…'` or `"…"` literal that starts with at least one `../` segment.
 ///
@@ -162,6 +174,7 @@ List<EscapingPath> findEscapingPaths(Directory packageRoot) {
       final lines = entity.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
         if (_isCommentOrDirective(lines[i])) continue;
+        if (lines[i].contains(notAPathMarker)) continue;
         for (final m in _relativeLiteral.allMatches(lines[i])) {
           final literal = m.group(1)!;
           final fileDir = File(entity.path).parent.path;

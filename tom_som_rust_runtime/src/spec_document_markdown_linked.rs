@@ -956,16 +956,17 @@ impl<'a> MdNavigation<'a> {
                 });
             }
             for t in &ff.count_of {
-                let Some(f) = SpecPlaceFilter::try_parse(t) else {
+                let Some(f) = SpecPlaceFilter::try_parse_count(t) else {
                     continue;
                 };
-                let place = if f.scoped {
-                    format!("./{}", f.section_id)
-                } else {
-                    f.section_id.clone()
+                // `../X` is `./X` read from the parent of the form's section.
+                let within = f.within(owner);
+                let place = match within {
+                    Some(_) => format!("./{}", f.section_id),
+                    None => f.section_id.clone(),
                 };
                 out.push(MdDerivedSource {
-                    link: self.source_link(c, &place, owner, probe),
+                    link: self.source_link(c, &place, within.unwrap_or(owner), probe),
                     field: name.clone(),
                 });
             }

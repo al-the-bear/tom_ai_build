@@ -906,10 +906,12 @@ function _validateCountInstances(refl, doc) {
   }
 
   // A target written `./…` counts only the entries beneath `owner`, the
-  // section holding the form; any other target counts the whole document.
-  // `X.f=a|b` counts the entries whose `f` holds one of the alternatives.
+  // section holding the form, one written `../…` those beneath its parent;
+  // any other target counts the whole document. `X.f=a|b` counts the
+  // entries whose `f` holds one of the alternatives.
   const countTarget = (target, owner) => {
-    const inScope = (item) => !target.scoped || item.startsWith(`${owner}/`);
+    const within = target.within(owner);
+    const inScope = (item) => within === null || item.startsWith(`${within}/`);
     const field = target.field;
     return (entriesById.get(target.sectionId) || [])
       .filter(inScope)
@@ -936,7 +938,7 @@ function _validateCountInstances(refl, doc) {
       }
       // A target that is no filter, or whose entries the root cannot reach,
       // makes the count undecidable here: skipped, never reported.
-      const targets = ff.countOf.map((t) => SpecPlaceFilter.tryParse(t));
+      const targets = ff.countOf.map((t) => SpecPlaceFilter.tryParseCount(t));
       if (
         !targets.every(
           (t) => t !== null && scope.has(_registrySectionId(t.sectionId)),
@@ -1475,14 +1477,15 @@ function specDerivedNumbers(model, doc, options = {}) {
       if (ff.countOf.length === 0) {
         continue;
       }
-      const targets = ff.countOf.map((t) => SpecPlaceFilter.tryParse(t));
+      const targets = ff.countOf.map((t) => SpecPlaceFilter.tryParseCount(t));
       if (!targets.every((t) => t !== null && scope.has(_registrySectionId(t.sectionId)))) {
         continue;
       }
       let counted = 0;
       for (const t of targets) {
         for (const item of entriesById.get(t.sectionId) || []) {
-          if (t.scoped && !item.startsWith(`${owner}/`)) {
+          const within = t.within(owner);
+          if (within !== null && !item.startsWith(`${within}/`)) {
             continue;
           }
           if (t.field !== null) {

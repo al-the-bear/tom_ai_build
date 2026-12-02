@@ -1,3 +1,13 @@
+## 1.13.5
+
+- A summary section beside the list it counts states its count (sauvoc3):
+  `DIGRSU.recipientCount` counts the group's recipients (`countOf:
+  ['../DSRC']`) and `WOSUTA.totalWorkflows` the process's workflows
+  (`countOf: ['../CUWF']`) — a `countOf` target written `../` counts the
+  entries beneath the parent of the section holding the form.
+  `DIGRSU.internalCount` and `externalCount` stay stored: no recipient field
+  says internal or external.
+
 ## 1.13.4
 
 - A test scenario names every acceptance criterion it verifies (uamsau9):

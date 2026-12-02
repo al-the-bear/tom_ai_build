@@ -533,6 +533,23 @@ std::optional<SpecPlaceFilter> SpecPlaceFilter::tryParse(const std::string& text
   return f;
 }
 
+std::optional<SpecPlaceFilter> SpecPlaceFilter::tryParseCount(
+    const std::string& text) {
+  if (text.rfind("../", 0) != 0) return tryParse(text);
+  std::optional<SpecPlaceFilter> f = tryParse(text.substr(3));
+  if (!f || f->scoped) return std::nullopt;
+  f->text = text;
+  f->parent = true;
+  return f;
+}
+
+std::optional<std::string> SpecPlaceFilter::within(const std::string& owner) const {
+  if (scoped) return owner;
+  if (!parent) return std::nullopt;
+  const std::size_t slash = owner.rfind('/');
+  return slash == std::string::npos ? std::string() : owner.substr(0, slash);
+}
+
 SpecPlaceFilter SpecPlaceFilter::parse(const std::string& text) {
   std::optional<SpecPlaceFilter> f = tryParse(text);
   if (!f) {

@@ -644,10 +644,15 @@ class _Navigation {
         final d = ff.derivedFrom;
         if (d != null) out.add((source(d.source, owner), name));
         for (final t in ff.countOf) {
-          final f = SpecPlaceFilter.tryParse(t);
+          final f = SpecPlaceFilter.tryParseCount(t);
           if (f == null) continue;
+          // `../X` is `./X` read from the parent of the form's section.
+          final within = f.within(owner);
           out.add((
-            source(f.scoped ? './${f.sectionId}' : f.sectionId, owner),
+            source(
+              within == null ? f.sectionId : './${f.sectionId}',
+              within ?? owner,
+            ),
             name,
           ));
         }

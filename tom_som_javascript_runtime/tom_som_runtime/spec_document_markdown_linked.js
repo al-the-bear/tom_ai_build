@@ -649,9 +649,17 @@ class _Navigation {
         const d = ff.derivedFrom;
         if (d !== null) out.push([source(d.source, owner), name]);
         for (const t of ff.countOf) {
-          const f = SpecPlaceFilter.tryParse(t);
+          const f = SpecPlaceFilter.tryParseCount(t);
           if (f === null) continue;
-          out.push([source(f.scoped ? `./${f.sectionId}` : f.sectionId, owner), name]);
+          // `../X` is `./X` read from the parent of the form's section.
+          const within = f.within(owner);
+          out.push([
+            source(
+              within === null ? f.sectionId : `./${f.sectionId}`,
+              within ?? owner,
+            ),
+            name,
+          ]);
         }
         for (const operand of ff.productOf) {
           const dot = operand.indexOf('.');

@@ -723,18 +723,20 @@ public final class SpecValidator {
    * section id {@code X}, or — for {@code X.f=v} — those whose own forms hold
    * {@code v} in form field {@code f}, and for {@code X.f=a|b} those holding
    * either alternative. A target written {@code ./…} counts only the entries
-   * beneath {@code owner}, the section holding the form; any other target counts
-   * the whole document.
+   * beneath {@code owner}, the section holding the form, one written
+   * {@code ../…} those beneath its parent; any other target counts the whole
+   * document.
    */
   private static int countTarget(
       SpecPlaceFilter target,
       String owner,
       Map<String, List<String>> entriesById,
       Map<String, Map<String, Set<String>>> valuesByItem) {
-    String prefix = owner + "/";
+    String within = target.within(owner);
+    String prefix = within == null ? null : within + "/";
     int n = 0;
     for (String item : entriesById.getOrDefault(target.sectionId, Collections.emptyList())) {
-      if (target.scoped && !item.startsWith(prefix)) {
+      if (prefix != null && !item.startsWith(prefix)) {
         continue;
       }
       if (target.field != null) {
@@ -750,14 +752,15 @@ public final class SpecValidator {
   }
 
   /**
-   * Every {@code countOf} target read as a {@link SpecPlaceFilter}; {@code null}
+   * Every {@code countOf} target read as a {@link SpecPlaceFilter} ({@code ../…}
+   * included, {@link SpecPlaceFilter#tryParseCount}); {@code null}
    * when one is no filter or names entries the document's root cannot reach
    * ({@code scope}), which makes the count undecidable.
    */
   private static List<SpecPlaceFilter> countFilters(List<String> countOf, Set<String> scope) {
     List<SpecPlaceFilter> filters = new ArrayList<>();
     for (String t : countOf) {
-      SpecPlaceFilter f = SpecPlaceFilter.tryParse(t);
+      SpecPlaceFilter f = SpecPlaceFilter.tryParseCount(t);
       if (f == null || !scope.contains(registrySectionId(f.sectionId))) {
         return null;
       }

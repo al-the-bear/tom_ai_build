@@ -662,10 +662,13 @@ void MdNav::derivedForm(MdCodec& c, const std::string& formPath,
       out.push_back(DerivedSource{sourceLink(c, ff.derivedFrom->source, owner, probe), name});
     }
     for (const std::string& t : ff.countOf) {
-      const std::optional<SpecPlaceFilter> f = SpecPlaceFilter::tryParse(t);
+      const std::optional<SpecPlaceFilter> f = SpecPlaceFilter::tryParseCount(t);
       if (!f.has_value()) continue;
-      const std::string place = f->scoped ? "./" + f->sectionId : f->sectionId;
-      out.push_back(DerivedSource{sourceLink(c, place, owner, probe), name});
+      // `../X` is `./X` read from the parent of the form's section.
+      const std::optional<std::string> within = f->within(owner);
+      const std::string place = within ? "./" + f->sectionId : f->sectionId;
+      out.push_back(
+          DerivedSource{sourceLink(c, place, within.value_or(owner), probe), name});
     }
     for (const std::string& operand : ff.productOf) {
       std::string l;

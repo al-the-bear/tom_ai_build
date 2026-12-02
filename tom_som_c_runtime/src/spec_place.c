@@ -627,6 +627,7 @@ int spec_place_filter_try_parse(const char *text, SpecPlaceFilter *out) {
   if (dot == NULL) {
     out->text = som_strdup(text);
     out->scoped = scoped;
+    out->parent = 0;
     out->section_id = som_strdup(body);
     out->field = NULL;
     som_strlist_init(&out->values);
@@ -651,10 +652,34 @@ int spec_place_filter_try_parse(const char *text, SpecPlaceFilter *out) {
   }
   out->text = som_strdup(text);
   out->scoped = scoped;
+  out->parent = 0;
   out->section_id = som_strdup_n(body, id_len);
   out->field = som_strdup_n(dot + 1, (size_t)(eq - dot - 1));
   out->values = values;
   return 1;
+}
+
+int spec_place_filter_try_parse_count(const char *text, SpecPlaceFilter *out) {
+  if (strncmp(text, "../", 3) != 0) return spec_place_filter_try_parse(text, out);
+  SpecPlaceFilter f;
+  if (!spec_place_filter_try_parse(text + 3, &f)) return 0;
+  if (f.scoped) {
+    spec_place_filter_free(&f);
+    return 0;
+  }
+  free(f.text);
+  f.text = som_strdup(text);
+  f.parent = 1;
+  *out = f;
+  return 1;
+}
+
+char *spec_place_filter_within(const SpecPlaceFilter *f, const char *owner) {
+  if (f->scoped) return som_strdup(owner);
+  if (!f->parent) return NULL;
+  const char *slash = strrchr(owner, '/');
+  return slash == NULL ? som_strdup("")
+                       : som_strdup_n(owner, (size_t)(slash - owner));
 }
 
 int spec_place_filter_parse(const char *text, SpecPlaceFilter *out,

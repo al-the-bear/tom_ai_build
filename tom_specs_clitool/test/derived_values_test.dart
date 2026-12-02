@@ -1,4 +1,5 @@
-/// `Field.productOf` / `Field.rankOf` and `./`-scoped `countOf` over the real
+/// `Field.productOf` / `Field.rankOf` and `./`- and `../`-scoped `countOf`
+/// over the real
 /// object model (uamtc10), on the full-model exercise sample, which holds a
 /// key risk with an analysis form and a use case with steps.
 ///
@@ -101,5 +102,72 @@ void main() {
     expect(findings(doc, SpecValidationCode.countMismatch, form), hasLength(1));
     doc.setFormField(form, 'stepCount', '$own');
     expect(findings(doc, SpecValidationCode.countMismatch, form), isEmpty);
+  });
+
+  /// The first list of `<entryId>` entries in the sample, and the content
+  /// form of the `<summaryId>` section beside it (a member of the same
+  /// parent, named by its section id or its field name).
+  ({String parent, String form}) besideList(
+    SpecDocument doc,
+    String entryId,
+    String summaryId,
+    String summaryField,
+  ) {
+    for (final list in doc.listPaths.toList()..sort()) {
+      final items = doc.listItems(list);
+      if (items.isEmpty ||
+          refl.resolve(items.first)?.targetClass?.sectionId != entryId) {
+        continue;
+      }
+      final parent = list.substring(0, list.lastIndexOf('/'));
+      for (final segment in [summaryId, summaryField]) {
+        final form = '$parent/$segment/content';
+        if (refl.resolve(form)?.kind == SpecNodeKind.form) {
+          return (parent: parent, form: form);
+        }
+      }
+    }
+    throw StateError('no $summaryId beside a list of $entryId');
+  }
+
+  test("DV-4: a distribution group's recipientCount counts its own "
+      'recipients (../DSRC)', () {
+    final doc = sample();
+    final summary = besideList(doc, 'DSRC', 'DIGRSU', 'groupSummary').form;
+    // The sample holds one recipient in each of the two groups: the
+    // document's total (2) is wrong for the group.
+    doc.setFormField(summary, 'recipientCount', '2');
+    expect(
+      findings(doc, SpecValidationCode.countMismatch, summary),
+      hasLength(1),
+    );
+    doc.setFormField(summary, 'recipientCount', '1');
+    expect(findings(doc, SpecValidationCode.countMismatch, summary), isEmpty);
+  });
+
+  test("DV-5: a process's totalWorkflows counts its own workflows "
+      '(../CUWF)', () {
+    final doc = sample();
+    final (:parent, form: table) = besideList(
+      doc,
+      'CUWF',
+      'WOSUTA',
+      'summaryTable',
+    );
+    final process = parent;
+    final own = [
+      for (final list in doc.listPaths)
+        if (list.startsWith('$process/'))
+          for (final item in doc.listItems(list))
+            if (refl.resolve(item)?.targetClass?.sectionId == 'CUWF') item,
+    ].length;
+    expect(own, greaterThan(0));
+    doc.setFormField(table, 'totalWorkflows', '${own + 1}');
+    expect(
+      findings(doc, SpecValidationCode.countMismatch, table),
+      hasLength(1),
+    );
+    doc.setFormField(table, 'totalWorkflows', '$own');
+    expect(findings(doc, SpecValidationCode.countMismatch, table), isEmpty);
   });
 }

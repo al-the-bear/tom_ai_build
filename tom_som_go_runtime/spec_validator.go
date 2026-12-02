@@ -811,12 +811,14 @@ func validateCountInstances(refl *SpecReflection, doc *SpecDocument) []SpecValid
 	}
 
 	// A target written `./…` counts only the entries beneath owner, the section
-	// holding the form; any other target counts the whole document. `X.f=a|b`
-	// counts the entries whose `f` holds one of the alternatives.
+	// holding the form, one written `../…` those beneath its parent; any other
+	// target counts the whole document. `X.f=a|b` counts the entries whose `f`
+	// holds one of the alternatives.
 	countTarget := func(target *SpecPlaceFilter, owner string) int {
 		n := 0
+		within, inScope := target.Within(owner)
 		for _, item := range entriesByID[target.SectionID] {
-			if target.Scoped && !strings.HasPrefix(item, owner+"/") {
+			if inScope && !strings.HasPrefix(item, within+"/") {
 				continue
 			}
 			if target.Field != "" && !target.matchesSet(valuesByItem[item][target.Field]) {
@@ -887,13 +889,14 @@ func isWholeNumber(s string) bool {
 	return true
 }
 
-// countFilters reads every `countOf` target as a SpecPlaceFilter; ok=false
+// countFilters reads every `countOf` target as a SpecPlaceFilter (`../…`
+// included, TryParseSpecPlaceCountFilter); ok=false
 // when one is no filter or names entries the document's root cannot reach
 // (scope), which makes the count undecidable.
 func countFilters(countOf []string, scope map[string]bool) ([]*SpecPlaceFilter, bool) {
 	filters := make([]*SpecPlaceFilter, 0, len(countOf))
 	for _, t := range countOf {
-		f := TryParseSpecPlaceFilter(t)
+		f := TryParseSpecPlaceCountFilter(t)
 		if f == nil || !scope[registrySectionID(f.SectionID)] {
 			return nil, false
 		}
@@ -1492,8 +1495,9 @@ func SpecDerivedNumbers(model *SpecModel, doc *SpecDocument, readProposed bool) 
 			}
 			counted := 0
 			for _, t := range targets {
+				within, inScope := t.Within(owner)
 				for _, item := range entriesByID[t.SectionID] {
-					if t.Scoped && !strings.HasPrefix(item, owner+"/") {
+					if inScope && !strings.HasPrefix(item, within+"/") {
 						continue
 					}
 					if t.Field != "" && !t.matchesSet(valuesByItem[item][t.Field]) {

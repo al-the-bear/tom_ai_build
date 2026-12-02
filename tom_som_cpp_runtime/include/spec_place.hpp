@@ -159,7 +159,8 @@ struct SpecPlaceResolution {
 };
 
 /* An entry filter: `<SECTIONID>`, `./<SECTIONID>` or
- * `<SECTIONID>.<field>=<value>[|<value>...]`, optionally `./`-scoped.
+ * `<SECTIONID>.<field>=<value>[|<value>...]`, optionally `./`-scoped; a
+ * `countOf` target may also be `../`-scoped (tryParseCount).
  *
  * It selects the entries (list elements of the class with that section id) one
  * of whose own forms holds one of `values` in `field`; without a field every
@@ -171,6 +172,10 @@ struct SpecPlaceFilter {
   /* Whether it is written `./...`: only the entries beneath the nearest list
    * element (for `countOf`: beneath the section holding the form). */
   bool scoped = false;
+  /* Whether it is written `../...` (a `countOf` target only): the entries
+   * beneath the parent of the section holding the form — a summary section
+   * beside the list it counts. */
+  bool parent = false;
   /* The section id of the entries. */
   std::string sectionId;
   /* The form field compared, or "" for every entry. */
@@ -183,6 +188,14 @@ struct SpecPlaceFilter {
   static SpecPlaceFilter parse(const std::string& text);
   /* Parses `text`, unset when it is not a filter. */
   static std::optional<SpecPlaceFilter> tryParse(const std::string& text);
+  /* Parses a `countOf` target, which may also be written `../...`; unset when
+   * it is not one. `where:` filters take tryParse, which refuses `../`. */
+  static std::optional<SpecPlaceFilter> tryParseCount(const std::string& text);
+
+  /* The path the entries a `countOf` target counts must lie beneath, for a
+   * form whose section is `owner`: `owner` for `./`, its parent for `../`
+   * ("" when `owner` has no `/`), unset (the whole document) otherwise. */
+  std::optional<std::string> within(const std::string& owner) const;
 
   /* Whether an entry whose `field` holds `stored` (values trimmed, as many as
    * its forms hold) is selected. */

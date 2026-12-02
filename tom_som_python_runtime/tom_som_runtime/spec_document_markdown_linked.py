@@ -688,11 +688,19 @@ class Navigation:
                 if d is not None:
                     out.append((source(d.source, owner), name))
                 for t in ff.count_of:
-                    f = SpecPlaceFilter.try_parse(t)
+                    f = SpecPlaceFilter.try_parse_count(t)
                     if f is None:
                         continue
+                    # `../X` is `./X` read from the parent of the form's section.
+                    within = f.within(owner)
                     out.append(
-                        (source(f"./{f.section_id}" if f.scoped else f.section_id, owner), name)
+                        (
+                            source(
+                                f.section_id if within is None else f"./{f.section_id}",
+                                owner if within is None else within,
+                            ),
+                            name,
+                        )
                     )
                 for operand in ff.product_of:
                     dot = operand.find(".")

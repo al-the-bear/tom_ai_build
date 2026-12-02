@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.13.5
+
+- countOf's parent scope (sauvoc3): a target written `../<SECTIONID>…`
+  counts the entries beneath the parent of the section holding the form
+  (`SpecPlaceFilter.tryParseCount`, `parent`, `within`), in the
+  `countMismatch` check, the numbers `deriveFields` writes
+  (`specDerivedNumbers`) and the generated-part source links. `where:`
+  filters do not take `../`. Conformance: `parentScopedCountMatches`,
+  `parentScopedCountMismatch` (a summary section `RGS` beside a list in the
+  corpus model).
+
 ## 1.13.4
 
 - Set renditions (sauvoc1a): `renderSpecDocumentSet` renders the documents

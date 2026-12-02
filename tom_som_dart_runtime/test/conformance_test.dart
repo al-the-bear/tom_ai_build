@@ -2263,7 +2263,7 @@ Map<String, dynamic> _buildMeta() => {
   // class, so declaring one would be a lie. The present-`containerRoot`
   // path is covered by `stamp_cases.json` instead.
   'generatedAt': '2026-07-20T08:00:00.000000Z',
-  'classCount': 19,
+  'classCount': 20,
   'rootCount': 2,
   'roots': [
     {
@@ -2700,6 +2700,15 @@ Map<String, dynamic> _buildMeta() => {
             {'name': 'boost', 'label': 'Boost', 'type': 'int'},
           ],
         },
+        // sauvoc3: a summary section beside the notes, counting them with a
+        // parent-scoped target (`../RGN`), as a group summary counts the
+        // group's list beside it.
+        {
+          'name': 'summary',
+          'kind': 'section',
+          'type': 'EntrySummary',
+          'sectionId': 'RGS',
+        },
         {
           'name': 'notes',
           'kind': 'list',
@@ -2751,6 +2760,36 @@ Map<String, dynamic> _buildMeta() => {
               'required': true,
             },
             {'name': 'note', 'label': 'Note', 'type': 'String'},
+          ],
+        },
+      ],
+    },
+    'EntrySummary': {
+      'name': 'EntrySummary',
+      'sectionId': 'RGS',
+      'annotations': [
+        {
+          'name': 'SectionId',
+          'arguments': {'id': 'RGS'},
+        },
+        {
+          'name': 'CodeSpecKind',
+          'arguments': {
+            'kinds': ['CodeSpecPart.dataAccess'],
+          },
+        },
+      ],
+      'fields': [
+        {
+          'name': 'content',
+          'kind': 'form',
+          'formFields': [
+            {
+              'name': 'noteTotal',
+              'label': 'Note Total',
+              'type': 'int',
+              'countOf': ['../RGN'], // shipped-path: not a path
+            },
           ],
         },
       ],
@@ -3718,6 +3757,11 @@ List<Map<String, dynamic>> _validationCases(SpecModel model) {
     // Entry 1 has two notes of its own and entry 2 one; stating the
     // document's total (3) on entry 1 is wrong.
     caseFor('scopedCountMismatch', _derivedState(noteCount1: '3')),
+    // sauvoc3: a count scoped to the parent of the section holding the form
+    // (`../RGN` on the summary `RGS` beside entry 1's notes) counts entry 1's
+    // two notes; the document's total (3) is wrong.
+    caseFor('parentScopedCountMatches', _derivedState(noteTotal1: '2')),
+    caseFor('parentScopedCountMismatch', _derivedState(noteTotal1: '3')),
     // uamtc11: typed enum fields. The open states are values like any other;
     // a bool spelled into the field, or a token in the wrong case, is not.
     caseFor(
@@ -4005,8 +4049,13 @@ Map<String, Object?> _derivedState({
   String rank1 = '1',
   String rank2 = '2',
   String noteCount1 = '2',
+  String? noteTotal1,
 }) => {
   'forms': {
+    // The summary beside entry 1's notes (`RGS`, a section of the entry):
+    // `noteTotal` counts `../RGN`, the notes beneath the entry.
+    if (noteTotal1 != null)
+      'DEMO/REG/RGE-LST-1/RGS/content': {'noteTotal': noteTotal1},
     'DEMO/REG/RGE-LST-1/RGE-DET': {
       'code': 'ALPHA',
       'level': 'high',

@@ -874,12 +874,14 @@ final class SpecDocumentMarkdownLinked {
       }
       if (ff.countOf != null) {
         for (String t : ff.countOf) {
-          SpecPlaceFilter f = SpecPlaceFilter.tryParse(t);
+          SpecPlaceFilter f = SpecPlaceFilter.tryParseCount(t);
           if (f == null) {
             continue;
           }
-          String place = f.scoped ? "./" + f.sectionId : f.sectionId;
-          out.add(new DerivedSource(source(place, owner, probe), name));
+          // `../X` is `./X` read from the parent of the form's section.
+          String within = f.within(owner);
+          String place = within == null ? f.sectionId : "./" + f.sectionId;
+          out.add(new DerivedSource(source(place, within == null ? owner : within, probe), name));
         }
       }
       if (ff.productOf != null) {

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.20.1
+
+- The static tier reads a `countOf` target scoped `../` (beneath the parent of
+  the section holding the form) beside `./` (`REFERS-TO`,
+  `test/count_of_scope_static_test.dart`); model 1.13.5 uses it for
+  `DIGRSU.recipientCount` (`../DSRC`) and `WOSUTA.totalWorkflows`
+  (`../CUWF`), checked on the real model by `derived_values_test.dart`
+  DV-4/DV-5 (sauvoc3).
+- `:gate-shipped-paths`: a line ending in `// shipped-path: not a path`
+  (`notAPathMarker`) is not scanned — a `../` string naming a document place,
+  not a file. The README states the gate's real scope (`test/` included).
+- Requires tom_som_dart_runtime and tom_som_dart_v0 1.13.5.
+
 ## 0.20.0
 
 - Renditions link their document set (sauvoc1a): every command that writes

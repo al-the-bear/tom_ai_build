@@ -1485,8 +1485,9 @@ void _validateEntryNameFields(
 
 /// Static enforcement of `Field.countOf` (vsctsa43), under `tom_specs_model_rules.md` §10.2 invariant
 /// `REFERS-TO`. Each target is `<SECTIONID>` or
-/// `<SECTIONID>.<formField>=<value>`, and the instance tier can only count
-/// what the declaration can resolve:
+/// `<SECTIONID>.<formField>=<value>`, optionally scoped `./` (beneath the
+/// section holding the form) or `../` (beneath that section's parent), and
+/// the instance tier can only count what the declaration can resolve:
 ///
 ///   (i)   the target parses;
 ///   (ii)  the section id names exactly one class;
@@ -1513,7 +1514,7 @@ void _validateCountTargets(
           ?field.listElementTypeName,
   };
   final grammar = RegExp(
-    r'^(?:\./)?([A-Za-z0-9-]+)(?:\.([A-Za-z0-9_]+)=(.+))?$',
+    r'^(?:\.\.?/)?([A-Za-z0-9-]+)(?:\.([A-Za-z0-9_]+)=(.+))?$',
   );
 
   for (final className in reachable) {
@@ -1526,8 +1527,8 @@ void _validateCountTargets(
         if (m == null) {
           errors.add(
             '$_invariants countOf: $where declares target "$target" — a target '
-            'must be written [./]<SECTIONID> or '
-            '[./]<SECTIONID>.<formField>=<value>',
+            'must be written [./|../]<SECTIONID> or '
+            '[./|../]<SECTIONID>.<formField>=<value>',
           );
           continue;
         }

@@ -809,15 +809,16 @@ func (n *mdNavigation) derivedSources(path string, node *SomMetaNode, probe, sec
 				out = append(out, mdDerivedSource{source(d.Source, owner), name})
 			}
 			for _, t := range ff.CountOf {
-				f := TryParseSpecPlaceFilter(t)
+				f := TryParseSpecPlaceCountFilter(t)
 				if f == nil {
 					continue
 				}
-				place := f.SectionID
-				if f.Scoped {
-					place = "./" + f.SectionID
+				// `../X` is `./X` read from the parent of the form's section.
+				place, from := f.SectionID, owner
+				if within, ok := f.Within(owner); ok {
+					place, from = "./"+f.SectionID, within
 				}
-				out = append(out, mdDerivedSource{source(place, owner), name})
+				out = append(out, mdDerivedSource{source(place, from), name})
 			}
 			for _, operand := range ff.ProductOf {
 				l := ""

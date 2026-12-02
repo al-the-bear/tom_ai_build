@@ -552,7 +552,7 @@ public final class ConformanceRunner {
     SpecRoot root = model.roots.get(0);
     check("model.root.sectionId", "DEMO".equals(root.sectionId), String.valueOf(root.sectionId));
     check("model.root.type", "Demo".equals(root.type), String.valueOf(root.type));
-    check("model.classCount", model.classes.size() == 19, String.valueOf(model.classes.size()));
+    check("model.classCount", model.classes.size() == 20, String.valueOf(model.classes.size()));
     SpecClass demo = model.classNamed("Demo");
     check("model.Demo.found", demo != null, "");
     if (demo != null) {

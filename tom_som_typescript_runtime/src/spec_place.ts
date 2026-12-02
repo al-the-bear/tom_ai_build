@@ -355,7 +355,8 @@ export class SpecPlaceResolution {
 
 /**
  * An entry filter: `<SECTIONID>`, `./<SECTIONID>` or
- * `<SECTIONID>.<field>=<value>[|<value>…]`, optionally `./`-scoped.
+ * `<SECTIONID>.<field>=<value>[|<value>…]`, optionally `./`-scoped; a
+ * `countOf` target may also be `../`-scoped ({@link SpecPlaceFilter.tryParseCount}).
  *
  * It selects the entries (list elements of the class with that section id)
  * one of whose own forms holds one of {@link values} in {@link field}; without
@@ -370,6 +371,12 @@ export class SpecPlaceFilter {
    * element (for `countOf`: beneath the section holding the form).
    */
   scoped: boolean;
+  /**
+   * Whether it is written `../…` (a `countOf` target only): the entries
+   * beneath the parent of the section holding the form — a summary section
+   * beside the list it counts.
+   */
+  parent: boolean;
   /** The section id of the entries. */
   sectionId: string;
   /** The form field compared, or `null` for every entry. */
@@ -386,9 +393,11 @@ export class SpecPlaceFilter {
     sectionId: string;
     field?: string | null;
     values?: string[];
+    parent?: boolean;
   }) {
     this.text = props.text;
     this.scoped = props.scoped;
+    this.parent = props.parent === true;
     this.sectionId = props.sectionId;
     this.field = props.field != null ? props.field : null;
     this.values = props.values || [];
@@ -409,6 +418,44 @@ export class SpecPlaceFilter {
       );
     }
     return filter;
+  }
+
+  /**
+   * Parses a `countOf` target, which may also be written `../…`, or returns
+   * `null` when it is not one.
+   */
+  static tryParseCount(text: string): SpecPlaceFilter | null {
+    if (!text.startsWith('../')) {
+      return SpecPlaceFilter.tryParse(text);
+    }
+    const f = SpecPlaceFilter.tryParse(text.substring(3));
+    if (f === null || f.scoped) {
+      return null;
+    }
+    return new SpecPlaceFilter({
+      text,
+      scoped: false,
+      parent: true,
+      sectionId: f.sectionId,
+      field: f.field,
+      values: f.values,
+    });
+  }
+
+  /**
+   * The path the entries a `countOf` target counts must lie beneath, for a
+   * form whose section is `owner`: `owner` for `./`, its parent for `../`,
+   * `null` (the whole document) otherwise.
+   */
+  within(owner: string): string | null {
+    if (this.scoped) {
+      return owner;
+    }
+    if (!this.parent) {
+      return null;
+    }
+    const slash = owner.lastIndexOf('/');
+    return slash < 0 ? '' : owner.substring(0, slash);
   }
 
   /** Parses `text`, or returns `null` when it is not a filter. */

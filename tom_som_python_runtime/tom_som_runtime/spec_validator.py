@@ -787,11 +787,14 @@ def _validate_count_instances(
             values_by_item.setdefault(owner, {}).setdefault(ff.name, set()).add(v)
 
     # A target written `./…` counts only the entries beneath *owner*, the
-    # section holding the form; any other target counts the whole document.
-    # `X.f=a|b` counts the entries whose `f` holds one of the alternatives.
+    # section holding the form, one written `../…` those beneath its parent;
+    # any other target counts the whole document. `X.f=a|b` counts the
+    # entries whose `f` holds one of the alternatives.
     def count_target(target: SpecPlaceFilter, owner: str) -> int:
+        within = target.within(owner)
+
         def selected(item: str) -> bool:
-            if target.scoped and not item.startswith(owner + "/"):
+            if within is not None and not item.startswith(within + "/"):
                 return False
             if target.field is None:
                 return True
@@ -812,7 +815,7 @@ def _validate_count_instances(
                 continue
             # A target that is no filter, or whose entries the root cannot
             # reach, makes the count undecidable here: skipped, never reported.
-            parsed = [SpecPlaceFilter.try_parse(t) for t in ff.count_of]
+            parsed = [SpecPlaceFilter.try_parse_count(t) for t in ff.count_of]
             filters = [t for t in parsed if t is not None]
             if len(filters) != len(parsed) or not all(
                 _registry_section_id(t.section_id) in scope for t in filters
@@ -1321,7 +1324,7 @@ def spec_derived_numbers(
         for ff in field.form_fields:
             if not ff.count_of:
                 continue
-            parsed = [SpecPlaceFilter.try_parse(t) for t in ff.count_of]
+            parsed = [SpecPlaceFilter.try_parse_count(t) for t in ff.count_of]
             targets = [t for t in parsed if t is not None]
             if len(targets) != len(parsed) or not all(
                 _registry_section_id(t.section_id) in scope for t in targets
@@ -1330,7 +1333,8 @@ def spec_derived_numbers(
             counted = 0
             for t in targets:
                 for item in entries_by_id.get(t.section_id, []):
-                    if t.scoped and not item.startswith(owner + "/"):
+                    within = t.within(owner)
+                    if within is not None and not item.startswith(within + "/"):
                         continue
                     if t.field is not None and not t.matches(
                         values_by_item.get(item, {}).get(t.field, set())

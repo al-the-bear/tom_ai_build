@@ -301,7 +301,8 @@ class SpecPlaceResolution:
 @dataclass(frozen=True)
 class SpecPlaceFilter:
     """An entry filter: ``<SECTIONID>``, ``./<SECTIONID>`` or
-    ``<SECTIONID>.<field>=<value>[|<value>…]``, optionally ``./``-scoped.
+    ``<SECTIONID>.<field>=<value>[|<value>…]``, optionally ``./``-scoped; a
+    ``countOf`` target may also be ``../``-scoped (:meth:`try_parse_count`).
 
     It selects the entries (list elements of the class with that section id)
     one of whose own forms holds one of :attr:`values` in :attr:`field`;
@@ -320,6 +321,10 @@ class SpecPlaceFilter:
     #: The values accepted, in written order; empty exactly when :attr:`field`
     #: is ``None``.
     values: tuple[str, ...] = ()
+    #: Whether it is written ``../…`` (a ``countOf`` target only): the entries
+    #: beneath the parent of the section holding the form — a summary section
+    #: beside the list it counts.
+    parent: bool = False
 
     @staticmethod
     def parse(text: str) -> "SpecPlaceFilter":
@@ -334,6 +339,35 @@ class SpecPlaceFilter:
                 "optionally `./`-scoped)",
             )
         return f
+
+    @staticmethod
+    def try_parse_count(text: str) -> Optional["SpecPlaceFilter"]:
+        """Parses a ``countOf`` target, which may also be written ``../…``,
+        or returns ``None`` when it is not one."""
+        if not text.startswith("../"):
+            return SpecPlaceFilter.try_parse(text)
+        f = SpecPlaceFilter.try_parse(text[3:])
+        if f is None or f.scoped:
+            return None
+        return SpecPlaceFilter(
+            text=text,
+            scoped=False,
+            section_id=f.section_id,
+            field=f.field,
+            values=f.values,
+            parent=True,
+        )
+
+    def within(self, owner: str) -> Optional[str]:
+        """The path the entries a ``countOf`` target counts must lie beneath,
+        for a form whose section is *owner*: *owner* for ``./``, its parent
+        for ``../``, ``None`` (the whole document) otherwise."""
+        if self.scoped:
+            return owner
+        if not self.parent:
+            return None
+        slash = owner.rfind("/")
+        return "" if slash < 0 else owner[:slash]
 
     @staticmethod
     def try_parse(text: str) -> Optional["SpecPlaceFilter"]:

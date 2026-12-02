@@ -1296,6 +1296,8 @@ class DistributionGroupSummary extends DocSpecsSection {
       int,
       'Recipient Count',
       hint: 'Number of recipients in this group',
+      // The summary sits beside the group's recipient list, not above it.
+      countOf: ['../DSRC'],
     ),
     Field(
       'internalCount',

@@ -141,19 +141,32 @@ int spec_place_resolve(const SpecPlace *place, const SpecReflection *refl,
 /* ---- SpecPlaceFilter -------------------------------------------------------- */
 
 /* An entry filter: `<SECTIONID>`, `./<SECTIONID>` or
- * `<SECTIONID>.<field>=<value>[|<value>...]`, optionally `./`-scoped. It
- * selects the entries (list elements of the class with that section id) one
+ * `<SECTIONID>.<field>=<value>[|<value>...]`, optionally `./`-scoped; a
+ * `countOf` target may also be `../`-scoped
+ * (`spec_place_filter_try_parse_count`). It selects the entries (list elements of the class with that section id) one
  * of whose own forms holds one of `values` in `field`; without a field every
  * entry. */
 typedef struct {
   char *text;       /* the text it was parsed from */
   int scoped;       /* written `./...` */
+  int parent;       /* written `../...` (a `countOf` target only): the entries
+                       beneath the parent of the section holding the form — a
+                       summary section beside the list it counts */
   char *section_id; /* the section id of the entries */
   char *field;      /* the form field compared, NULL for every entry */
   SomStrList values; /* the values accepted, in written order */
 } SpecPlaceFilter;
 
 int spec_place_filter_try_parse(const char *text, SpecPlaceFilter *out);
+/* Parses a `countOf` target, which may also be written `../...`; 0 when it is
+ * not one (`*out` is then untouched). A `../`-target is never `./`-scoped
+ * after the `../`. `where:` filters take `spec_place_filter_try_parse`. */
+int spec_place_filter_try_parse_count(const char *text, SpecPlaceFilter *out);
+/* The path the entries a `countOf` target counts must lie beneath, for a
+ * form whose section is `owner`: `owner` for `./`, its parent for `../` (""
+ * when `owner` has no `/`), NULL (the whole document) otherwise. The result
+ * is malloc'd; the caller frees it. */
+char *spec_place_filter_within(const SpecPlaceFilter *f, const char *owner);
 int spec_place_filter_parse(const char *text, SpecPlaceFilter *out,
                             SpecPlaceError *err);
 void spec_place_filter_free(SpecPlaceFilter *f);

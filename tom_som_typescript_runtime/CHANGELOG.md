@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `countOf` targets may be written `../<SECTIONID>…`: they count the entries
+  beneath the parent of the section holding the form (sauvoc3); `where:`
+  filters do not take `../`. Conformance: `parentScopedCountMatches` /
+  `parentScopedCountMismatch`.
+
 - **Set renditions** (sauvoc1a), as in the Dart runtime: `renderSpecDocumentSet` renders
   the documents of a set (member: file, document, root) in two passes — the
   first collects each rendition's anchors (`specRenditionAnchors`), the second writes

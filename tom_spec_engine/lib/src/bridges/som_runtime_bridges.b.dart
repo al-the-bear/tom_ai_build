@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 36 files
-// Generated: 2026-12-02T10:35:26.508846 by tom_d4rt_generator 1.67.0
+// Generated: 2026-12-02T14:45:39.016758 by tom_d4rt_generator 1.69.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -24281,12 +24281,14 @@ BridgedClass _createSpecPlaceFilterBridge() {
         final values = named.containsKey('values') && named['values'] != null
             ? D4.coerceList<String>(named['values'], 'values')
             : const <String>[];
+        final parent = D4.getNamedArgWithDefault<bool>(named, 'parent', false);
         return $tom_som_dart_runtime_26.SpecPlaceFilter(
           text: text,
           scoped: scoped,
           sectionId: sectionId,
           field: field,
           values: values,
+          parent: parent,
         );
       },
     },
@@ -24303,6 +24305,12 @@ BridgedClass _createSpecPlaceFilterBridge() {
             'SpecPlaceFilter',
           )
           .scoped,
+      'parent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_26.SpecPlaceFilter>(
+            target,
+            'SpecPlaceFilter',
+          )
+          .parent,
       'sectionId': (visitor, target) => D4
           .validateTarget<$tom_som_dart_runtime_26.SpecPlaceFilter>(
             target,
@@ -24329,6 +24337,20 @@ BridgedClass _createSpecPlaceFilterBridge() {
           .place,
     },
     methods: {
+      'within': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_26.SpecPlaceFilter>(
+          target,
+          'SpecPlaceFilter',
+        );
+        D4.requireMinArgs(positional, 1, 'within');
+        final owner = D4.getRequiredArg<String>(
+          positional,
+          0,
+          'owner',
+          'within',
+        );
+        return t.within(owner);
+      },
       'matches': (visitor, target, positional, named, typeArgs) {
         final t = D4.validateTarget<$tom_som_dart_runtime_26.SpecPlaceFilter>(
           target,
@@ -24384,6 +24406,16 @@ BridgedClass _createSpecPlaceFilterBridge() {
         final text = D4.getRequiredArg<String>(positional, 0, 'text', 'parse');
         return $tom_som_dart_runtime_26.SpecPlaceFilter.parse(text);
       },
+      'tryParseCount': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'tryParseCount');
+        final text = D4.getRequiredArg<String>(
+          positional,
+          0,
+          'text',
+          'tryParseCount',
+        );
+        return $tom_som_dart_runtime_26.SpecPlaceFilter.tryParseCount(text);
+      },
       'tryParse': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'tryParse');
         final text = D4.getRequiredArg<String>(
@@ -24396,9 +24428,10 @@ BridgedClass _createSpecPlaceFilterBridge() {
       },
     },
     constructorSignatures: {
-      '': 'const SpecPlaceFilter({required String text, required bool scoped, required String sectionId, String? field, List<String> values = const []})',
+      '': 'const SpecPlaceFilter({required String text, required bool scoped, required String sectionId, String? field, List<String> values = const [], bool parent = false})',
     },
     methodSignatures: {
+      'within': 'String? within(String owner)',
       'matches': 'bool matches(Iterable<String> stored)',
       'resolve':
           'SpecPlaceResolution resolve(SpecReflection refl, String anchor)',
@@ -24408,6 +24441,7 @@ BridgedClass _createSpecPlaceFilterBridge() {
     getterSignatures: {
       'text': 'String get text',
       'scoped': 'bool get scoped',
+      'parent': 'bool get parent',
       'sectionId': 'String get sectionId',
       'field': 'String? get field',
       'values': 'List<String> get values',
@@ -24415,6 +24449,7 @@ BridgedClass _createSpecPlaceFilterBridge() {
     },
     staticMethodSignatures: {
       'parse': 'SpecPlaceFilter parse(String text)',
+      'tryParseCount': 'SpecPlaceFilter? tryParseCount(String text)',
       'tryParse': 'SpecPlaceFilter? tryParse(String text)',
     },
   );

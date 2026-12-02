@@ -186,11 +186,11 @@ static void test_reflection(void) {
 
   /* The model's order, not sorted: Demo, Registry, ..., Meta, RegistryRef. */
   const SpecClass *const *classes = spec_reflection_classes(&r, &n);
-  check("classes", n == 19 && strcmp(classes[0]->name, "Demo") == 0 &&
+  check("classes", n == 20 && strcmp(classes[0]->name, "Demo") == 0 &&
                        strcmp(classes[1]->name, "Registry") == 0 &&
-                       strcmp(classes[8]->name, "Sidecar") == 0 &&
+                       strcmp(classes[9]->name, "Sidecar") == 0 &&
                        strcmp(classes[n - 1]->name, "RegistryRef") == 0,
-        "19 classes in the model's order");
+        "20 classes in the model's order");
 
   check("class_named", spec_reflection_class_named(&r, "Demo") != NULL, "");
   check("class_named unknown", spec_reflection_class_named(&r, "Nope") == NULL,
