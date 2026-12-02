@@ -449,6 +449,15 @@ public final class SpecDocumentMarkdown {
    * empty value under a generated block is no missing value.
    */
   public final boolean generatedParts;
+  /**
+   * The anchors of each document of the set, keyed by its root's section id
+   * (or type), or {@code null}: with it, a link into another document is
+   * written only when that document is in the set and has the anchor;
+   * otherwise its text stays, plain. Without it every link the model implies
+   * is written. {@link SpecDocumentSetRendition#renderSpecDocumentSet} fills
+   * it.
+   */
+  public final Map<String, Set<String>> linkTargets;
   // The navigation of the root the current export renders (SOM §11.2,
   // §11.11).
   private SpecDocumentMarkdownLinked nav;
@@ -496,6 +505,20 @@ public final class SpecDocumentMarkdown {
   public SpecDocumentMarkdown(SpecModel model, SpecDocument document, String fileStem,
       Map<String, String> documentFiles, boolean headingDivs, String readableHeader,
       boolean linkedMarkers, boolean generatedParts) {
+    this(model, document, fileStem, documentFiles, headingDivs, readableHeader, linkedMarkers,
+        generatedParts, null);
+  }
+
+  /**
+   * {@link #SpecDocumentMarkdown(SpecModel, SpecDocument, String, Map, boolean,
+   * String, boolean, boolean)} with the set's {@link #linkTargets} ({@code
+   * null}: every link the model implies). A link names the file alone, no
+   * path: the documents of a set lie in one folder.
+   */
+  public SpecDocumentMarkdown(SpecModel model, SpecDocument document, String fileStem,
+      Map<String, String> documentFiles, boolean headingDivs, String readableHeader,
+      boolean linkedMarkers, boolean generatedParts, Map<String, Set<String>> linkTargets) {
+    this.linkTargets = linkTargets;
     this.linkedMarkers = linkedMarkers;
     this.generatedParts = generatedParts;
     this.model = model;
@@ -505,6 +528,23 @@ public final class SpecDocumentMarkdown {
         documentFiles == null ? new LinkedHashMap<>() : new LinkedHashMap<>(documentFiles);
     this.headingDivs = headingDivs;
     this.readableHeader = readableHeader;
+  }
+
+  /**
+   * Whether a link into {@code root} at {@code anchor} is written: always
+   * without {@link #linkTargets}, else only when the set holds {@code root}
+   * and its rendition the anchor.
+   */
+  boolean hasTarget(SpecRoot root, String anchor) {
+    if (linkTargets == null) {
+      return true;
+    }
+    Set<String> anchors =
+        linkTargets.get(root.sectionId != null ? root.sectionId : root.type);
+    if (anchors == null) {
+      anchors = linkTargets.get(root.type);
+    }
+    return anchors != null && anchors.contains(anchor);
   }
 
   /** Computes the Blueprint's root and the model's anchor pairs once. */
@@ -1495,8 +1535,17 @@ public final class SpecDocumentMarkdown {
         return "[" + id + "](#" + id + ")";
       }
     }
-    String file = fileFor(classBySectionId(classIds.get(0)));
-    return file == null ? "[" + id + "](#" + id + ")" : "[" + id + "](" + file + "#" + id + ")";
+    SpecRoot target = rootFor(classBySectionId(classIds.get(0)));
+    if (target == null) {
+      if (currentRoot != null && !hasTarget(currentRoot, id)) {
+        return id;
+      }
+      return "[" + id + "](#" + id + ")";
+    }
+    if (!hasTarget(target, id)) {
+      return id;
+    }
+    return "[" + id + "](" + fileOfRoot(target) + "#" + id + ")";
   }
 
   private String classBySectionId(String sectionId) {
@@ -1533,13 +1582,12 @@ public final class SpecDocumentMarkdown {
   }
 
   /**
-   * The rendition file of the root a reference to {@code className} points
-   * into: the root other than the current one that reaches the class, the most
+   * The root a reference to {@code className} points into: the root other than the current one that reaches the class, the most
    * specific (fewest classes) first, so a detailed document wins over a
    * projection such as the Solution Blueprint. The CodeSpecs projection is no
    * document anyone renders, so it is never a target.
    */
-  private String fileFor(String className) {
+  private SpecRoot rootFor(String className) {
     if (className == null) {
       return null;
     }
@@ -1560,7 +1608,7 @@ public final class SpecDocumentMarkdown {
         best = r;
       }
     }
-    return best == null ? null : fileOfRoot(best);
+    return best;
   }
 
   /**

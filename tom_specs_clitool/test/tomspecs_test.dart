@@ -20,7 +20,9 @@ import '../bin/tomspecs.dart';
 /// rendition and its merge back) after `spec-render`, `spec-mark-secondary`
 /// (the marker tool) after `spec-accept-marks`, `spec-fill-frem` (FREM
 /// from git) after `spec-coverage`, and the document-set commands
-/// `spec-sync-report` … `spec-rename-id` after `spec-fill-frem`.
+/// `spec-sync-report` … `spec-rename-id` after `spec-fill-frem`, then the
+/// link commands `md-links` and `md-relink` (a document set's renditions and
+/// their copies).
 const _tsb7 = [
   'spec-validate',
   'spec-impact-walk',
@@ -42,6 +44,8 @@ const _tsb7 = [
   'spec-prefill',
   'spec-derive-fields',
   'spec-rename-id',
+  'md-links',
+  'md-relink',
   'spec-answers',
   'codespecs-validate',
   'codespecs-areas',

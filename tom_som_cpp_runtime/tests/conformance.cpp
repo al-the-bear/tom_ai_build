@@ -4327,6 +4327,7 @@ int main(int argc, char** argv) {
   test_derive_fields(c);
   test_prefill_backfill(c);
   test_link_rendition(c);
+  test_set_rendition(c);
   test_rendition_schema_tier(c);
 
   return c.finish();

@@ -52,6 +52,9 @@ typedef struct {
    * "" for none). */
   const char *file_stem;
   const SomMap *document_files;
+  /* The anchors of each document of the set; NULL writes every link the
+   * model implies (borrowed). */
+  const SpecLinkTargets *link_targets;
   /* Whether the `linked` markers (SOM §11.11) and the generated parts (SOM
    * §11.12) are written. */
   int linked_markers;

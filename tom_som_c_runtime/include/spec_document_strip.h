@@ -28,6 +28,7 @@
 #include "docspecs_validator.h"
 #include "som_util.h"
 #include "spec_document.h"
+#include "spec_document_markdown.h"
 #include "spec_model.h"
 
 /* The kind names a strip takes, in report and header order. */
@@ -229,6 +230,8 @@ typedef struct {
                                     * (SpecMarkdownExportOptions.file_stem) */
   const SomMap *document_files;    /* the codec's document files
                                     * (SpecMarkdownExportOptions.document_files) */
+  const SpecLinkTargets *link_targets; /* the codec's link targets
+                                    * (SpecMarkdownExportOptions.link_targets) */
 } SpecDocumentStripOptions;
 
 /* Strips every value of `document` — content, form-field values and stored

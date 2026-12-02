@@ -352,6 +352,11 @@ from .spec_derive_fields import (
     SpecDeriveResult,
     derive_fields,
 )
+from .spec_document_set_rendition import (
+    SpecSetRenditionMember,
+    render_spec_document_set,
+    spec_rendition_anchors,
+)
 from .spec_document_set import (
     SpecSyncCode,
     spec_sync_code_index,
@@ -653,6 +658,9 @@ __all__ = [
     "SpecDocumentSetError",
     "SpecSyncPair",
     "SpecDocumentSet",
+    "SpecSetRenditionMember",
+    "render_spec_document_set",
+    "spec_rendition_anchors",
     "SpecSyncPlace",
     "SpecSyncFinding",
     "SpecSyncReport",

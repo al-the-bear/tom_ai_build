@@ -262,6 +262,7 @@ func TestConformance(t *testing.T) {
 	testDocumentSet(c, t, setModelCache)
 	testPrefillBackfill(c, t, setModelCache)
 	testLinkRendition(c, t, setModelCache)
+	testSetRendition(c, t, setModelCache)
 	testRenditionSchemaTier(c, t, setModelCache)
 
 	c.finish()

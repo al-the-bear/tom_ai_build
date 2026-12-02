@@ -113,13 +113,13 @@ every downstream artifact traces back to a requirement.
 
 #### <!--[FR] codeSpec="CsFunctionalRequirements"--> <a id="FR"></a> Functional Requirements (FR)
 
-[Also in [RSP FR](rsp.tomspecs.md#FR), held there]{.linked}
+[Also in RSP FR, held there]{.linked}
 
 ##### <!--[FRE-REQU-LST]--> <a id="FRE-REQU-LST"></a> Requirements
 
 ###### <!--[FRE-REQU-ORDER-CAPTURE] codeSpec="CsOrder,CsOrder.captureFromEdi,CsOrderRepository"--> <a id="FRE-REQU-ORDER-CAPTURE"></a> FR-01 — Capture orders from EDI and REST channels
 
-[Also in [RSP FRE-REQU-ORDER-CAPTURE](rsp.tomspecs.md#FRE-REQU-ORDER-CAPTURE), held there]{.linked}
+[Also in RSP FRE-REQU-ORDER-CAPTURE, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -180,7 +180,7 @@ Rationale: Both channels must feed the same lifecycle to retire re-keying.
 
 ###### <!--[FRE-REQU-SYNC-PRICING]--> <a id="FRE-REQU-SYNC-PRICING"></a> FR-02 — Price orders synchronously at capture time
 
-[Also in [RSP FRE-REQU-SYNC-PRICING](rsp.tomspecs.md#FRE-REQU-SYNC-PRICING), held there]{.linked}
+[Also in RSP FRE-REQU-SYNC-PRICING, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -222,7 +222,7 @@ Description: Pricing must be computed synchronously during order processing and 
 
 ###### <!--[FRE-REQU-STOCK-RESERVATION]--> <a id="FRE-REQU-STOCK-RESERVATION"></a> FR-03 — Reserve stock before confirmation
 
-[Also in [RSP FRE-REQU-STOCK-RESERVATION](rsp.tomspecs.md#FRE-REQU-STOCK-RESERVATION), held there]{.linked}
+[Also in RSP FRE-REQU-STOCK-RESERVATION, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -259,7 +259,7 @@ Description: Before an order is confirmed the system must reserve stock for ever
 
 ###### <!--[FRE-REQU-CONFIRM-SLA]--> <a id="FRE-REQU-CONFIRM-SLA"></a> FR-04 — Confirm orders within five minutes
 
-[Also in [RSP FRE-REQU-CONFIRM-SLA](rsp.tomspecs.md#FRE-REQU-CONFIRM-SLA), held there]{.linked}
+[Also in RSP FRE-REQU-CONFIRM-SLA, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -302,7 +302,7 @@ Description: An order that passes validation, pricing, and reservation must reac
 
 ###### <!--[FRE-REQU-AMEND-CANCEL]--> <a id="FRE-REQU-AMEND-CANCEL"></a> FR-05 — Amend or cancel an order before dispatch
 
-[Also in [RSP FRE-REQU-AMEND-CANCEL](rsp.tomspecs.md#FRE-REQU-AMEND-CANCEL), held there]{.linked}
+[Also in RSP FRE-REQU-AMEND-CANCEL, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -345,7 +345,7 @@ Description: Until an order is dispatched, a clerk must be able to amend line qu
 
 ###### <!--[FRE-REQU-HOLD-RELEASE]--> <a id="FRE-REQU-HOLD-RELEASE"></a> FR-06 — Release a manual hold
 
-[Also in [RSP FRE-REQU-HOLD-RELEASE](rsp.tomspecs.md#FRE-REQU-HOLD-RELEASE), held there]{.linked}
+[Also in RSP FRE-REQU-HOLD-RELEASE, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -387,13 +387,13 @@ Description: An Order Supervisor must be able to review an order on Hold and rel
 
 #### <!--[TR1]--> <a id="TR1"></a> Technical Requirements
 
-[Also in [RSP TR1](rsp.tomspecs.md#TR1), held there]{.linked}
+[Also in RSP TR1, held there]{.linked}
 
 ##### <!--[TERQ-REQU-LST]--> <a id="TERQ-REQU-LST"></a> Requirements
 
 ###### <!--[TERQ-REQU-CONFIRM-LATENCY]--> <a id="TERQ-REQU-CONFIRM-LATENCY"></a> TR-01 — Confirmation latency budget
 
-[Also in [RSP TERQ-REQU-CONFIRM-LATENCY](rsp.tomspecs.md#TERQ-REQU-CONFIRM-LATENCY), held there]{.linked}
+[Also in RSP TERQ-REQU-CONFIRM-LATENCY, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -425,7 +425,7 @@ Source: Operations SLA
 
 ###### <!--[TERQ-REQU-CAPTURE-AVAILABILITY]--> <a id="TERQ-REQU-CAPTURE-AVAILABILITY"></a> TR-02 — Capture API availability
 
-[Also in [RSP TERQ-REQU-CAPTURE-AVAILABILITY](rsp.tomspecs.md#TERQ-REQU-CAPTURE-AVAILABILITY), held there]{.linked}
+[Also in RSP TERQ-REQU-CAPTURE-AVAILABILITY, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -459,7 +459,7 @@ TargetValue: >= 99.9%
 
 ###### <!--[TERQ-REQU-EVENT-SOURCED]--> <a id="TERQ-REQU-EVENT-SOURCED"></a> TR-03 — Event-sourced order service
 
-[Also in [RSP TERQ-REQU-EVENT-SOURCED](rsp.tomspecs.md#TERQ-REQU-EVENT-SOURCED), held there]{.linked}
+[Also in RSP TERQ-REQU-EVENT-SOURCED, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -480,13 +480,13 @@ Source: Enterprise Architecture Board
 
 #### <!--[SR1]--> <a id="SR1"></a> Security Requirements
 
-[Also in [RSP SR1](rsp.tomspecs.md#SR1), held there]{.linked}
+[Also in RSP SR1, held there]{.linked}
 
 ##### <!--[SECRQ-REQU-LST]--> <a id="SECRQ-REQU-LST"></a> Requirements
 
 ###### <!--[SECRQ-REQU-RBAC]--> <a id="SECRQ-REQU-RBAC"></a> SR-01 — Role-based access control
 
-[Also in [RSP SECRQ-REQU-RBAC](rsp.tomspecs.md#SECRQ-REQU-RBAC), held there]{.linked}
+[Also in RSP SECRQ-REQU-RBAC, held there]{.linked}
 
 Description: Access is governed by the roles Order Clerk, Order Supervisor, Pricing Admin, and Integration (machine) accounts scoped to specific channels; every state transition is attributed to an authenticated principal.
 
@@ -513,7 +513,7 @@ Source: Security chapter
 
 ###### <!--[SECRQ-REQU-PII-AT-REST]--> <a id="SECRQ-REQU-PII-AT-REST"></a> SR-02 — Encrypt customer PII at rest
 
-[Also in [RSP SECRQ-REQU-PII-AT-REST](rsp.tomspecs.md#SECRQ-REQU-PII-AT-REST), held there]{.linked}
+[Also in RSP SECRQ-REQU-PII-AT-REST, held there]{.linked}
 
 Description: All customer personally identifiable information must be encrypted at rest.
 
@@ -539,7 +539,7 @@ Source: Data Protection Officer
 
 ###### <!--[SECRQ-REQU-OAUTH2-PARTNERS]--> <a id="SECRQ-REQU-OAUTH2-PARTNERS"></a> SR-03 — OAuth2 client credentials on the public API
 
-[Also in [RSP SECRQ-REQU-OAUTH2-PARTNERS](rsp.tomspecs.md#SECRQ-REQU-OAUTH2-PARTNERS), held there]{.linked}
+[Also in RSP SECRQ-REQU-OAUTH2-PARTNERS, held there]{.linked}
 
 Description: The public order API must authenticate partners with OAuth2 client-credentials tokens and enforce per-partner rate limits at the gateway.
 
@@ -565,13 +565,13 @@ Source: Security chapter
 
 #### <!--[OR]--> <a id="OR"></a> Organizational Requirements
 
-[Also in [RSP OR](rsp.tomspecs.md#OR), held there]{.linked}
+[Also in RSP OR, held there]{.linked}
 
 ##### <!--[ORRQ-REQU-LST]--> <a id="ORRQ-REQU-LST"></a> Requirements
 
 ###### <!--[ORRQ-REQU-TRAIN-OPS-DESK]--> <a id="ORRQ-REQU-TRAIN-OPS-DESK"></a> OR-01 — Train the operations desk on MOM
 
-[Also in [RSP ORRQ-REQU-TRAIN-OPS-DESK](rsp.tomspecs.md#ORRQ-REQU-TRAIN-OPS-DESK), held there]{.linked}
+[Also in RSP ORRQ-REQU-TRAIN-OPS-DESK, held there]{.linked}
 
 Description: Before cutover the order-operations desk must be trained to run the full order lifecycle on MOM alone, including hold release and amendments.
 
@@ -585,7 +585,7 @@ Description: Before cutover the order-operations desk must be trained to run the
 
 ###### <!--[ORRQ-REQU-PARALLEL-RUN-STAFFING]--> <a id="ORRQ-REQU-PARALLEL-RUN-STAFFING"></a> OR-02 — Staff the parallel run
 
-[Also in [RSP ORRQ-REQU-PARALLEL-RUN-STAFFING](rsp.tomspecs.md#ORRQ-REQU-PARALLEL-RUN-STAFFING), held there]{.linked}
+[Also in RSP ORRQ-REQU-PARALLEL-RUN-STAFFING, held there]{.linked}
 
 Description: The two-week parallel run against OrderDesk requires staffing to reconcile both systems daily until the < 0.1% variance gate passes.
 
@@ -599,7 +599,7 @@ Description: The two-week parallel run against OrderDesk requires staffing to re
 
 #### <!--[REQCOV]--> <a id="REQCOV"></a> Requirement Coverage
 
-[Also in [RSP REQCOV](rsp.tomspecs.md#REQCOV), held there]{.linked}
+[Also in RSP REQCOV, held there]{.linked}
 
 ::: {.derived label="Generated from each requirement's test cases; edit them there"}
 | Requirement | Covered | By |
@@ -654,25 +654,25 @@ reconcile three systems by phone.
 
 #### <!--[CUOPME-OPER-1]--> <a id="CUOPME-OPER-1"></a> Current Operational Metric 1
 
-[Also in [CLA CUOPME-OPER-1](cla.tomspecs.md#CUOPME-OPER-1), held there]{.linked}
+[Also in CLA CUOPME-OPER-1, held there]{.linked}
 
 Median order-to-confirmation time: 4.2 hours (wholesale), 9 hours (e-commerce).
 
 #### <!--[CUOPME-OPER-2]--> <a id="CUOPME-OPER-2"></a> Current Operational Metric 2
 
-[Also in [CLA CUOPME-OPER-2](cla.tomspecs.md#CUOPME-OPER-2), held there]{.linked}
+[Also in CLA CUOPME-OPER-2, held there]{.linked}
 
 Nightly batch window: 2h10m, during which no orders can be confirmed.
 
 #### <!--[CUOPME-OPER-3]--> <a id="CUOPME-OPER-3"></a> Current Operational Metric 3
 
-[Also in [CLA CUOPME-OPER-3](cla.tomspecs.md#CUOPME-OPER-3), held there]{.linked}
+[Also in CLA CUOPME-OPER-3, held there]{.linked}
 
 Manual price-override rate: 11% of wholesale lines, indicating pricing drift.
 
 #### <!--[CUOPME-OPER-4]--> <a id="CUOPME-OPER-4"></a> Current Operational Metric 4
 
-[Also in [CLA CUOPME-OPER-4](cla.tomspecs.md#CUOPME-OPER-4), held there]{.linked}
+[Also in CLA CUOPME-OPER-4, held there]{.linked}
 
 Order-status enquiry calls: ~340/week to the operations desk.
 
@@ -699,7 +699,7 @@ Pricing becomes a synchronous call, eliminating the batch window.
 
 #### <!--[ACOV]--> <a id="ACOV"></a> Actor Overview
 
-[Also in [ISC ACOV](isc.tomspecs.md#ACOV), held there]{.linked}
+[Also in ISC ACOV, held there]{.linked}
 
 ##### <!--[ACOVNA]--> <a id="ACOVNA"></a> Overview
 
@@ -716,7 +716,7 @@ Pricing becomes a synchronous call, eliminating the batch window.
 
 ###### <!--[ACEN-ACTO-1]--> <a id="ACEN-ACTO-1"></a> ACT-01 Order Clerk
 
-[Also in [ISC ACEN-ACTO-1](isc.tomspecs.md#ACEN-ACTO-1), held there]{.linked}
+[Also in ISC ACEN-ACTO-1, held there]{.linked}
 
 ####### <!--[ACID]--> <a id="ACEN-ACTO-1/ACID"></a> Identification
 
@@ -733,7 +733,7 @@ Description: Clears the order work list, amends lines, and cancels orders before
 
 ###### <!--[ACEN-ACTO-2]--> <a id="ACEN-ACTO-2"></a> ACT-02 Order Supervisor
 
-[Also in [ISC ACEN-ACTO-2](isc.tomspecs.md#ACEN-ACTO-2), held there]{.linked}
+[Also in ISC ACEN-ACTO-2, held there]{.linked}
 
 ####### <!--[ACID]--> <a id="ACEN-ACTO-2/ACID"></a> Identification
 
@@ -750,7 +750,7 @@ Description: Reviews orders on Hold and releases them back into the lifecycle.
 
 ###### <!--[ACEN-ACTO-3]--> <a id="ACEN-ACTO-3"></a> ACT-03 Pricing Admin
 
-[Also in [ISC ACEN-ACTO-3](isc.tomspecs.md#ACEN-ACTO-3), held there]{.linked}
+[Also in ISC ACEN-ACTO-3, held there]{.linked}
 
 ####### <!--[ACID]--> <a id="ACEN-ACTO-3/ACID"></a> Identification
 
@@ -767,7 +767,7 @@ Description: Maintains the price lists that the synchronous pricing step consume
 
 ###### <!--[ACEN-ACTO-4]--> <a id="ACEN-ACTO-4"></a> ACT-04 EDI Integration Account
 
-[Also in [ISC ACEN-ACTO-4](isc.tomspecs.md#ACEN-ACTO-4), held there]{.linked}
+[Also in ISC ACEN-ACTO-4, held there]{.linked}
 
 ####### <!--[ACID]--> <a id="ACEN-ACTO-4/ACID"></a> Identification
 
@@ -784,13 +784,13 @@ Description: Machine account through which the wholesale EDI adapter submits ord
 
 #### <!--[INCA]--> <a id="INCA"></a> Interaction Catalog
 
-[Also in [ISC INCA](isc.tomspecs.md#INCA), held there]{.linked}
+[Also in ISC INCA, held there]{.linked}
 
 ##### <!--[INEN-INTE-LST]--> <a id="INEN-INTE-LST"></a> Interactions
 
 ###### <!--[INEN-INTE-UC-01]--> <a id="INEN-INTE-UC-01"></a> Interaction 1
 
-[Also in [ISC INEN-INTE-UC-01](isc.tomspecs.md#INEN-INTE-UC-01), held there]{.linked}
+[Also in ISC INEN-INTE-UC-01, held there]{.linked}
 
 ####### <!--[INID]--> <a id="INEN-INTE-UC-01/INID"></a> Identification
 
@@ -936,7 +936,7 @@ Description: Reservation cannot be fully satisfied for a line.
 
 ###### <!--[INEN-INTE-UC-02]--> <a id="INEN-INTE-UC-02"></a> Interaction 2
 
-[Also in [ISC INEN-INTE-UC-02](isc.tomspecs.md#INEN-INTE-UC-02), held there]{.linked}
+[Also in ISC INEN-INTE-UC-02, held there]{.linked}
 
 ####### <!--[INID]--> <a id="INEN-INTE-UC-02/INID"></a> Identification
 
@@ -1000,7 +1000,7 @@ BusinessRuleApplied: FR-06 hold release
 
 ###### <!--[INEN-INTE-UC-03]--> <a id="INEN-INTE-UC-03"></a> Interaction 3
 
-[Also in [ISC INEN-INTE-UC-03](isc.tomspecs.md#INEN-INTE-UC-03), held there]{.linked}
+[Also in ISC INEN-INTE-UC-03, held there]{.linked}
 
 ####### <!--[INID]--> <a id="INEN-INTE-UC-03/INID"></a> Identification
 
@@ -1077,13 +1077,13 @@ BusinessRuleApplied: FR-03 reserve before confirm
 
 #### <!--[KESC]--> <a id="KESC"></a> Key Scenarios
 
-[Also in [ISC KESC](isc.tomspecs.md#KESC), held there]{.linked}
+[Also in ISC KESC, held there]{.linked}
 
 ##### <!--[SCNRY-SCEN-LST]--> <a id="SCNRY-SCEN-LST"></a> Scenarios
 
 ###### <!--[SCNRY-SCEN-1]--> <a id="SCNRY-SCEN-1"></a> SCN-01 Happy-path wholesale order, capture to fulfilment
 
-[Also in [ISC SCNRY-SCEN-1](isc.tomspecs.md#SCNRY-SCEN-1), held there]{.linked}
+[Also in ISC SCNRY-SCEN-1, held there]{.linked}
 
 ####### <!--[SCID]--> <a id="SCNRY-SCEN-1/SCID"></a> Identification
 
@@ -1137,7 +1137,7 @@ BusinessRuleApplied: FR-03 reserve before confirm
 
 #### <!--[USCATR]--> <a id="USCATR"></a> Use Case Traceability
 
-[Also in [ISC USCATR](isc.tomspecs.md#USCATR), held there]{.linked}
+[Also in ISC USCATR, held there]{.linked}
 
 ::: {.derived label="Generated from each use case's traceability; edit it there"}
 | Use case | Process | Requirements | Tests |
@@ -1168,7 +1168,7 @@ historical orders remain reproducible.
 
 ##### <!--[DAENT-ENTI-1]--> <a id="DAENT-ENTI-1"></a> Data Entity 1
 
-[Also in [IFM DAENT-ENTI-1](ifm.tomspecs.md#DAENT-ENTI-1), held there]{.linked}
+[Also in IFM DAENT-ENTI-1, held there]{.linked}
 
 ###### <!--[DAENT-IDEN]--> <a id="DAENT-ENTI-1/DAENT-IDEN"></a> Identity
 
@@ -1196,7 +1196,7 @@ Description: A customer order captured from EDI or REST and driven through the l
 
 ####### <!--[DAATT-ATTR-1]--> <a id="DAENT-ENTI-1/DAATT-ATTR-1"></a> orderId
 
-[Also in [IFM DAATT-ATTR-1](ifm.tomspecs.md#DAENT-ENTI-1/DAATT-ATTR-1), held there]{.linked}
+[Also in IFM DAATT-ATTR-1, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-1/DAATT-ATTR-1/DAATT-IDEN"></a> Identity
 
@@ -1222,7 +1222,7 @@ Description: Stable order identifier.
 
 ####### <!--[DAATT-ATTR-2]--> <a id="DAENT-ENTI-1/DAATT-ATTR-2"></a> customerId
 
-[Also in [IFM DAATT-ATTR-2](ifm.tomspecs.md#DAENT-ENTI-1/DAATT-ATTR-2), held there]{.linked}
+[Also in IFM DAATT-ATTR-2, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-1/DAATT-ATTR-2/DAATT-IDEN"></a> Identity
 
@@ -1248,7 +1248,7 @@ Description: Reference to the ordering customer.
 
 ####### <!--[DAATT-ATTR-3]--> <a id="DAENT-ENTI-1/DAATT-ATTR-3"></a> channel
 
-[Also in [IFM DAATT-ATTR-3](ifm.tomspecs.md#DAENT-ENTI-1/DAATT-ATTR-3), held there]{.linked}
+[Also in IFM DAATT-ATTR-3, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-1/DAATT-ATTR-3/DAATT-IDEN"></a> Identity
 
@@ -1280,7 +1280,7 @@ Description: Capture channel: EDI or REST.
 
 ####### <!--[DAATT-ATTR-4]--> <a id="DAENT-ENTI-1/DAATT-ATTR-4"></a> status
 
-[Also in [IFM DAATT-ATTR-4](ifm.tomspecs.md#DAENT-ENTI-1/DAATT-ATTR-4), held there]{.linked}
+[Also in IFM DAATT-ATTR-4, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-1/DAATT-ATTR-4/DAATT-IDEN"></a> Identity
 
@@ -1312,7 +1312,7 @@ Description: Lifecycle state (Captured..Closed, with Hold).
 
 ####### <!--[DAATT-ATTR-5]--> <a id="DAENT-ENTI-1/DAATT-ATTR-5"></a> createdAt
 
-[Also in [IFM DAATT-ATTR-5](ifm.tomspecs.md#DAENT-ENTI-1/DAATT-ATTR-5), held there]{.linked}
+[Also in IFM DAATT-ATTR-5, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-1/DAATT-ATTR-5/DAATT-IDEN"></a> Identity
 
@@ -1346,7 +1346,7 @@ Description: Capture timestamp (UTC).
 
 ##### <!--[DAENT-ENTI-2]--> <a id="DAENT-ENTI-2"></a> Data Entity 2
 
-[Also in [IFM DAENT-ENTI-2](ifm.tomspecs.md#DAENT-ENTI-2), held there]{.linked}
+[Also in IFM DAENT-ENTI-2, held there]{.linked}
 
 ###### <!--[DAENT-IDEN]--> <a id="DAENT-ENTI-2/DAENT-IDEN"></a> Identity
 
@@ -1374,7 +1374,7 @@ Description: A single product/quantity within an order, with a snapshotted price
 
 ####### <!--[DAATT-ATTR-1]--> <a id="DAENT-ENTI-2/DAATT-ATTR-1"></a> lineId
 
-[Also in [IFM DAATT-ATTR-1](ifm.tomspecs.md#DAENT-ENTI-2/DAATT-ATTR-1), held there]{.linked}
+[Also in IFM DAATT-ATTR-1, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-2/DAATT-ATTR-1/DAATT-IDEN"></a> Identity
 
@@ -1400,7 +1400,7 @@ Description: Stable line identifier.
 
 ####### <!--[DAATT-ATTR-2]--> <a id="DAENT-ENTI-2/DAATT-ATTR-2"></a> orderId
 
-[Also in [IFM DAATT-ATTR-2](ifm.tomspecs.md#DAENT-ENTI-2/DAATT-ATTR-2), held there]{.linked}
+[Also in IFM DAATT-ATTR-2, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-2/DAATT-ATTR-2/DAATT-IDEN"></a> Identity
 
@@ -1426,7 +1426,7 @@ Description: Owning order reference.
 
 ####### <!--[DAATT-ATTR-3]--> <a id="DAENT-ENTI-2/DAATT-ATTR-3"></a> productId
 
-[Also in [IFM DAATT-ATTR-3](ifm.tomspecs.md#DAENT-ENTI-2/DAATT-ATTR-3), held there]{.linked}
+[Also in IFM DAATT-ATTR-3, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-2/DAATT-ATTR-3/DAATT-IDEN"></a> Identity
 
@@ -1452,7 +1452,7 @@ Description: Referenced product.
 
 ####### <!--[DAATT-ATTR-4]--> <a id="DAENT-ENTI-2/DAATT-ATTR-4"></a> quantity
 
-[Also in [IFM DAATT-ATTR-4](ifm.tomspecs.md#DAENT-ENTI-2/DAATT-ATTR-4), held there]{.linked}
+[Also in IFM DAATT-ATTR-4, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-2/DAATT-ATTR-4/DAATT-IDEN"></a> Identity
 
@@ -1486,7 +1486,7 @@ Description: Ordered quantity.
 
 ####### <!--[DAATT-ATTR-5]--> <a id="DAENT-ENTI-2/DAATT-ATTR-5"></a> unitPrice
 
-[Also in [IFM DAATT-ATTR-5](ifm.tomspecs.md#DAENT-ENTI-2/DAATT-ATTR-5), held there]{.linked}
+[Also in IFM DAATT-ATTR-5, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-2/DAATT-ATTR-5/DAATT-IDEN"></a> Identity
 
@@ -1522,7 +1522,7 @@ Description: Snapshotted unit price at pricing time.
 
 ####### <!--[KEATT-KEYA-1]--> <a id="DAENT-ENTI-2/KEATT-KEYA-1"></a> pk_order_line
 
-[Also in [IFM KEATT-KEYA-1](ifm.tomspecs.md#DAENT-ENTI-2/KEATT-KEYA-1), held there]{.linked}
+[Also in IFM KEATT-KEYA-1, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -1532,7 +1532,7 @@ Description: Snapshotted unit price at pricing time.
 
 ####### <!--[KEATT-KEYA-2]--> <a id="DAENT-ENTI-2/KEATT-KEYA-2"></a> fk_line_order
 
-[Also in [IFM KEATT-KEYA-2](ifm.tomspecs.md#DAENT-ENTI-2/KEATT-KEYA-2), held there]{.linked}
+[Also in IFM KEATT-KEYA-2, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -1546,7 +1546,7 @@ Description: Snapshotted unit price at pricing time.
 
 ##### <!--[DAENT-ENTI-3]--> <a id="DAENT-ENTI-3"></a> Data Entity 3
 
-[Also in [IFM DAENT-ENTI-3](ifm.tomspecs.md#DAENT-ENTI-3), held there]{.linked}
+[Also in IFM DAENT-ENTI-3, held there]{.linked}
 
 ###### <!--[DAENT-IDEN]--> <a id="DAENT-ENTI-3/DAENT-IDEN"></a> Identity
 
@@ -1574,7 +1574,7 @@ Description: A wholesale or e-commerce customer that places orders. Realizes FR-
 
 ####### <!--[DAATT-ATTR-1]--> <a id="DAENT-ENTI-3/DAATT-ATTR-1"></a> customerId
 
-[Also in [IFM DAATT-ATTR-1](ifm.tomspecs.md#DAENT-ENTI-3/DAATT-ATTR-1), held there]{.linked}
+[Also in IFM DAATT-ATTR-1, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-3/DAATT-ATTR-1/DAATT-IDEN"></a> Identity
 
@@ -1600,7 +1600,7 @@ Description: Stable customer identifier.
 
 ####### <!--[DAATT-ATTR-2]--> <a id="DAENT-ENTI-3/DAATT-ATTR-2"></a> name
 
-[Also in [IFM DAATT-ATTR-2](ifm.tomspecs.md#DAENT-ENTI-3/DAATT-ATTR-2), held there]{.linked}
+[Also in IFM DAATT-ATTR-2, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-3/DAATT-ATTR-2/DAATT-IDEN"></a> Identity
 
@@ -1626,7 +1626,7 @@ Description: Customer legal name (PII).
 
 ####### <!--[DAATT-ATTR-3]--> <a id="DAENT-ENTI-3/DAATT-ATTR-3"></a> creditLimit
 
-[Also in [IFM DAATT-ATTR-3](ifm.tomspecs.md#DAENT-ENTI-3/DAATT-ATTR-3), held there]{.linked}
+[Also in IFM DAATT-ATTR-3, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-3/DAATT-ATTR-3/DAATT-IDEN"></a> Identity
 
@@ -1668,7 +1668,7 @@ Description: Approved credit limit used by validation.
 
 ##### <!--[DAENT-ENTI-4]--> <a id="DAENT-ENTI-4"></a> Data Entity 4
 
-[Also in [IFM DAENT-ENTI-4](ifm.tomspecs.md#DAENT-ENTI-4), held there]{.linked}
+[Also in IFM DAENT-ENTI-4, held there]{.linked}
 
 ###### <!--[DAENT-IDEN]--> <a id="DAENT-ENTI-4/DAENT-IDEN"></a> Identity
 
@@ -1698,7 +1698,7 @@ Description: A sellable product referenced by order lines and priced by the pric
 
 ####### <!--[DAATT-ATTR-1]--> <a id="DAENT-ENTI-4/DAATT-ATTR-1"></a> productId
 
-[Also in [IFM DAATT-ATTR-1](ifm.tomspecs.md#DAENT-ENTI-4/DAATT-ATTR-1), held there]{.linked}
+[Also in IFM DAATT-ATTR-1, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-4/DAATT-ATTR-1/DAATT-IDEN"></a> Identity
 
@@ -1724,7 +1724,7 @@ Description: Stable product identifier.
 
 ####### <!--[DAATT-ATTR-2]--> <a id="DAENT-ENTI-4/DAATT-ATTR-2"></a> sku
 
-[Also in [IFM DAATT-ATTR-2](ifm.tomspecs.md#DAENT-ENTI-4/DAATT-ATTR-2), held there]{.linked}
+[Also in IFM DAATT-ATTR-2, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-4/DAATT-ATTR-2/DAATT-IDEN"></a> Identity
 
@@ -1758,7 +1758,7 @@ Description: Stock-keeping unit.
 
 ####### <!--[DAATT-ATTR-3]--> <a id="DAENT-ENTI-4/DAATT-ATTR-3"></a> name
 
-[Also in [IFM DAATT-ATTR-3](ifm.tomspecs.md#DAENT-ENTI-4/DAATT-ATTR-3), held there]{.linked}
+[Also in IFM DAATT-ATTR-3, held there]{.linked}
 
 ######## <!--[DAATT-IDEN]--> <a id="DAENT-ENTI-4/DAATT-ATTR-3/DAATT-IDEN"></a> Identity
 
@@ -1792,7 +1792,7 @@ Description: Product display name.
 
 #### <!--[ENREL]--> <a id="ENREL"></a> Entity Relationships
 
-[Also in [IFM ENREL](ifm.tomspecs.md#ENREL), held there]{.linked}
+[Also in IFM ENREL, held there]{.linked}
 
 The foreign-key relationships binding the ordering core together.
 
@@ -1800,7 +1800,7 @@ The foreign-key relationships binding the ordering core together.
 
 ###### <!--[ENRLE-ITEM-1]--> <a id="ENRLE-ITEM-1"></a> Order-owns-Lines
 
-[Also in [IFM ENRLE-ITEM-1](ifm.tomspecs.md#ENRLE-ITEM-1), held there]{.linked}
+[Also in IFM ENRLE-ITEM-1, held there]{.linked}
 
 ####### <!--[ENRLE-IDEN]--> <a id="ENRLE-ITEM-1/ENRLE-IDEN"></a> Identity
 
@@ -1840,7 +1840,7 @@ Description: An order owns one or more order lines.
 
 ###### <!--[ENRLE-ITEM-2]--> <a id="ENRLE-ITEM-2"></a> Order-placed-by-Customer
 
-[Also in [IFM ENRLE-ITEM-2](ifm.tomspecs.md#ENRLE-ITEM-2), held there]{.linked}
+[Also in IFM ENRLE-ITEM-2, held there]{.linked}
 
 ####### <!--[ENRLE-IDEN]--> <a id="ENRLE-ITEM-2/ENRLE-IDEN"></a> Identity
 
@@ -1880,7 +1880,7 @@ Description: Each order is placed by exactly one customer.
 
 ###### <!--[ENRLE-ITEM-3]--> <a id="ENRLE-ITEM-3"></a> Line-references-Product
 
-[Also in [IFM ENRLE-ITEM-3](ifm.tomspecs.md#ENRLE-ITEM-3), held there]{.linked}
+[Also in IFM ENRLE-ITEM-3, held there]{.linked}
 
 ####### <!--[ENRLE-IDEN]--> <a id="ENRLE-ITEM-3/ENRLE-IDEN"></a> Identity
 
@@ -1920,13 +1920,13 @@ Description: Each order line references exactly one product.
 
 #### <!--[DATCL]--> <a id="DATCL"></a> Data Classification
 
-[Also in [IFM DATCL](ifm.tomspecs.md#DATCL), held there]{.linked}
+[Also in IFM DATCL, held there]{.linked}
 
 ##### <!--[DCLSE-ITEM-LST]--> <a id="DCLSE-ITEM-LST"></a> Items
 
 ###### <!--[DCLSE-ITEM-1]--> <a id="DCLSE-ITEM-1"></a> Internal
 
-[Also in [IFM DCLSE-ITEM-1](ifm.tomspecs.md#DCLSE-ITEM-1), held there]{.linked}
+[Also in IFM DCLSE-ITEM-1, held there]{.linked}
 
 | Section | TomSpecField | Value |
 | --- | --- | --- |
@@ -1935,7 +1935,7 @@ Description: Each order line references exactly one product.
 
 ###### <!--[DCLSE-ITEM-2]--> <a id="DCLSE-ITEM-2"></a> Confidential
 
-[Also in [IFM DCLSE-ITEM-2](ifm.tomspecs.md#DCLSE-ITEM-2), held there]{.linked}
+[Also in IFM DCLSE-ITEM-2, held there]{.linked}
 
 | Section | TomSpecField | Value |
 | --- | --- | --- |
@@ -1944,13 +1944,13 @@ Description: Each order line references exactly one product.
 
 ### <!--[DOMEN]--> <a id="DOMEN"></a> Domain Enum Registry
 
-[Also in [IFM DOMEN](ifm.tomspecs.md#DOMEN), held there]{.linked}
+[Also in IFM DOMEN, held there]{.linked}
 
 #### <!--[DMENE-ENUM-LST]--> <a id="DMENE-ENUM-LST"></a> Enums
 
 ##### <!--[DMENE-ENUM-1]--> <a id="DMENE-ENUM-1"></a> OrderChannel
 
-[Also in [IFM DMENE-ENUM-1](ifm.tomspecs.md#DMENE-ENUM-1), held there]{.linked}
+[Also in IFM DMENE-ENUM-1, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -1969,7 +1969,7 @@ Description: Each order line references exactly one product.
 
 ##### <!--[DMENE-ENUM-2]--> <a id="DMENE-ENUM-2"></a> OrderStatus
 
-[Also in [IFM DMENE-ENUM-2](ifm.tomspecs.md#DMENE-ENUM-2), held there]{.linked}
+[Also in IFM DMENE-ENUM-2, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -1996,7 +1996,7 @@ Description: Each order line references exactly one product.
 
 ### <!--[ERCRG]--> <a id="ERCRG"></a> Error Code Registry
 
-[Also in [IFM ERCRG](ifm.tomspecs.md#ERCRG), held there]{.linked}
+[Also in IFM ERCRG, held there]{.linked}
 
 The shared application error codes the Result envelope's error arm carries.
 
@@ -2004,7 +2004,7 @@ The shared application error codes the Result envelope's error arm carries.
 
 ##### <!--[ERCEN-CODE-1]--> <a id="ERCEN-CODE-1"></a> Validation failed
 
-[Also in [IFM ERCEN-CODE-1](ifm.tomspecs.md#ERCEN-CODE-1), held there]{.linked}
+[Also in IFM ERCEN-CODE-1, held there]{.linked}
 
 A request member failed its declared validation rules; field-level details name the offending members.
 
@@ -2018,7 +2018,7 @@ A request member failed its declared validation rules; field-level details name 
 
 ##### <!--[ERCEN-CODE-2]--> <a id="ERCEN-CODE-2"></a> Order already dispatched
 
-[Also in [IFM ERCEN-CODE-2](ifm.tomspecs.md#ERCEN-CODE-2), held there]{.linked}
+[Also in IFM ERCEN-CODE-2, held there]{.linked}
 
 The order left the amendable window before the command arrived (FR-05: amendments only before dispatch).
 
@@ -2032,7 +2032,7 @@ The order left the amendable window before the command arrived (FR-05: amendment
 
 ##### <!--[ERCEN-CODE-3]--> <a id="ERCEN-CODE-3"></a> Order version conflict
 
-[Also in [IFM ERCEN-CODE-3](ifm.tomspecs.md#ERCEN-CODE-3), held there]{.linked}
+[Also in IFM ERCEN-CODE-3, held there]{.linked}
 
 The order changed between the clerk's read and the amendment; the client reloads and may retry.
 
@@ -2046,7 +2046,7 @@ The order changed between the clerk's read and the amendment; the client reloads
 
 ### <!--[RSLTE]--> <a id="RSLTE"></a> Result Envelope
 
-[Also in [IFM RSLTE](ifm.tomspecs.md#RSLTE), held there]{.linked}
+[Also in IFM RSLTE, held there]{.linked}
 
 Every operation returns this one envelope: a success arm carrying the operation's response members, or an error arm carrying a code from the error code registry.
 
@@ -2068,7 +2068,7 @@ Every operation returns this one envelope: a success arm carrying the operation'
 
 ### <!--[MSGKR] units="meridian_codespec_shared"--> <a id="MSGKR"></a> Message Key Registry
 
-[Also in [IFM MSGKR](ifm.tomspecs.md#MSGKR), held there]{.linked}
+[Also in IFM MSGKR, held there]{.linked}
 
 #### <!--[MSGKE-MKEY-LST]--> <a id="MSGKE-MKEY-LST"></a> Message Keys
 
@@ -2093,7 +2093,7 @@ Every operation returns this one envelope: a success arm carrying the operation'
 
 ### <!--[SVOPR]--> <a id="SVOPR"></a> Server Operation Registry
 
-[Also in [IFM SVOPR](ifm.tomspecs.md#SVOPR), held there]{.linked}
+[Also in IFM SVOPR, held there]{.linked}
 
 The application's own operation surface. Both operations return the shared
 Result envelope; the client-side handling of each call is stated on the
@@ -2103,7 +2103,7 @@ interaction step that cites the operation.
 
 ##### <!--[SVOPE-OPER-1]--> <a id="SVOPE-OPER-1"></a> Amend Order Line
 
-[Also in [IFM SVOPE-OPER-1](ifm.tomspecs.md#SVOPE-OPER-1), held there]{.linked}
+[Also in IFM SVOPE-OPER-1, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2151,7 +2151,7 @@ Rationale: Amending a line is a clerk action on the order queue; the supervisor 
 
 ##### <!--[SVOPE-OPER-2]--> <a id="SVOPE-OPER-2"></a> Fetch Order Work List
 
-[Also in [IFM SVOPE-OPER-2](ifm.tomspecs.md#SVOPE-OPER-2), held there]{.linked}
+[Also in IFM SVOPE-OPER-2, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2224,7 +2224,7 @@ provisioned as code.
 
 #### <!--[BTREQ]--> <a id="BTREQ"></a> Basic Requirements
 
-[Also in [ATS BTREQ](ats.tomspecs.md#BTREQ), held there]{.linked}
+[Also in ATS BTREQ, held there]{.linked}
 
 ##### <!--[PLLNG]--> <a id="PLLNG"></a> Platform And Language
 
@@ -2232,7 +2232,7 @@ provisioned as code.
 
 ####### <!--[DEPTAR-DEPL-1]--> <a id="DEPTAR-DEPL-1"></a> Back-office web client
 
-[Also in [ATS DEPTAR-DEPL-1](ats.tomspecs.md#DEPTAR-DEPL-1), held there]{.linked}
+[Also in ATS DEPTAR-DEPL-1, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2242,7 +2242,7 @@ TargetEnvironment: Production
 
 ####### <!--[DEPTAR-DEPL-2]--> <a id="DEPTAR-DEPL-2"></a> Order service
 
-[Also in [ATS DEPTAR-DEPL-2](ats.tomspecs.md#DEPTAR-DEPL-2), held there]{.linked}
+[Also in ATS DEPTAR-DEPL-2, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2264,7 +2264,7 @@ TargetEnvironment: Production
 
 ####### <!--[GENUN-UNIT-1]--> <a id="GENUN-UNIT-1"></a> meridian_codespec_shared
 
-[Also in [ATS GENUN-UNIT-1](ats.tomspecs.md#GENUN-UNIT-1), held there]{.linked}
+[Also in ATS GENUN-UNIT-1, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2286,7 +2286,7 @@ TargetEnvironment: Production
 
 ####### <!--[GENUN-UNIT-2]--> <a id="GENUN-UNIT-2"></a> meridian_codespec_client
 
-[Also in [ATS GENUN-UNIT-2](ats.tomspecs.md#GENUN-UNIT-2), held there]{.linked}
+[Also in ATS GENUN-UNIT-2, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2307,7 +2307,7 @@ TargetEnvironment: Production
 
 ####### <!--[GENUN-UNIT-3]--> <a id="GENUN-UNIT-3"></a> meridian_codespec_server
 
-[Also in [ATS GENUN-UNIT-3](ats.tomspecs.md#GENUN-UNIT-3), held there]{.linked}
+[Also in ATS GENUN-UNIT-3, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2336,7 +2336,7 @@ TargetEnvironment: Production
 
 #### <!--[SDR]--> <a id="SDR"></a> Software Design
 
-[Also in [ATS SDR](ats.tomspecs.md#SDR), held there]{.linked}
+[Also in ATS SDR, held there]{.linked}
 
 ##### <!--[LAMS]--> <a id="LAMS"></a> Layering And Module Structure
 
@@ -2344,7 +2344,7 @@ TargetEnvironment: Production
 
 ####### <!--[BCE-BOUN-1]--> <a id="BCE-BOUN-1"></a> Ordering
 
-[Also in [ATS BCE-BOUN-1](ats.tomspecs.md#BCE-BOUN-1), held there]{.linked}
+[Also in ATS BCE-BOUN-1, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2358,7 +2358,7 @@ Purpose: Owns the order aggregate and its lifecycle from capture to dispatch.
 
 ####### <!--[BCE-BOUN-2]--> <a id="BCE-BOUN-2"></a> Customer
 
-[Also in [ATS BCE-BOUN-2](ats.tomspecs.md#BCE-BOUN-2), held there]{.linked}
+[Also in ATS BCE-BOUN-2, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2372,7 +2372,7 @@ Purpose: Owns customer identity and the credit standing orders are checked again
 
 ####### <!--[BCE-BOUN-3]--> <a id="BCE-BOUN-3"></a> Catalogue
 
-[Also in [ATS BCE-BOUN-3](ats.tomspecs.md#BCE-BOUN-3), held there]{.linked}
+[Also in ATS BCE-BOUN-3, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2401,7 +2401,7 @@ to an authenticated principal in the audit log.
 
 #### <!--[RESPRO]--> <a id="RESPRO"></a> Resource Protection
 
-[Also in [SAS RESPRO](sas.tomspecs.md#RESPRO), held there]{.linked}
+[Also in SAS RESPRO, held there]{.linked}
 
 ##### <!--[DALESE]--> <a id="DALESE"></a> Data Level Security
 
@@ -2413,13 +2413,13 @@ to an authenticated principal in the audit log.
 
 #### <!--[USAU]--> <a id="USAU"></a> Authorization
 
-[Also in [SAS USAU](sas.tomspecs.md#USAU), held there]{.linked}
+[Also in SAS USAU, held there]{.linked}
 
 ##### <!--[AZRO-ROLE-LST]--> <a id="AZRO-ROLE-LST"></a> Role Definitions
 
 ###### <!--[AZRO-ROLE-1]--> <a id="AZRO-ROLE-1"></a> Order Clerk
 
-[Also in [SAS AZRO-ROLE-1](sas.tomspecs.md#AZRO-ROLE-1), held there]{.linked}
+[Also in SAS AZRO-ROLE-1, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2436,7 +2436,7 @@ Description: Works the order queue: captures, amends, and confirms orders.
 
 ###### <!--[AZRO-ROLE-2]--> <a id="AZRO-ROLE-2"></a> Order Supervisor
 
-[Also in [SAS AZRO-ROLE-2](sas.tomspecs.md#AZRO-ROLE-2), held there]{.linked}
+[Also in SAS AZRO-ROLE-2, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2455,7 +2455,7 @@ Description: Everything a clerk may do, plus releasing credit and stock holds.
 
 ###### <!--[ENT-ENTI-1]--> <a id="ENT-ENTI-1"></a> order.read
 
-[Also in [SAS ENT-ENTI-1](sas.tomspecs.md#ENT-ENTI-1), held there]{.linked}
+[Also in SAS ENT-ENTI-1, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2466,7 +2466,7 @@ Description: See orders in the work list and open their detail.
 
 ###### <!--[ENT-ENTI-2]--> <a id="ENT-ENTI-2"></a> order.amend
 
-[Also in [SAS ENT-ENTI-2](sas.tomspecs.md#ENT-ENTI-2), held there]{.linked}
+[Also in SAS ENT-ENTI-2, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2477,7 +2477,7 @@ Description: Change quantities and lines on an order that is not yet dispatched.
 
 ###### <!--[ENT-ENTI-3]--> <a id="ENT-ENTI-3"></a> order.hold.release
 
-[Also in [SAS ENT-ENTI-3](sas.tomspecs.md#ENT-ENTI-3), held there]{.linked}
+[Also in SAS ENT-ENTI-3, held there]{.linked}
 
 | TomSpecField | Value |
 | --- | --- |
@@ -2502,7 +2502,7 @@ Design priorities:
 
 #### <!--[SCRDZ]--> <a id="SCRDZ"></a> Screens
 
-[Also in [XDS SCRDZ](xds.tomspecs.md#SCRDZ), held there]{.linked}
+[Also in XDS SCRDZ, held there]{.linked}
 
 ##### <!--[SCRINV]--> <a id="SCRINV"></a> Screen Inventory
 
@@ -2510,7 +2510,7 @@ Design priorities:
 
 ####### <!--[SCREN-ITEM-SCR-01]--> <a id="SCREN-ITEM-SCR-01"></a> Order Work List
 
-[Also in [XDS SCREN-ITEM-SCR-01](xds.tomspecs.md#SCREN-ITEM-SCR-01), held there; Summarised in [SCRTEN-ROUT-1](#SCRTEN-ROUT-1)]{.linked}
+[Also in XDS SCREN-ITEM-SCR-01, held there; Summarised in [SCRTEN-ROUT-1](#SCRTEN-ROUT-1)]{.linked}
 
 Purpose: The single, state-filtered queue from which clerks work every order.
 
@@ -2669,7 +2669,7 @@ Description: No orders match the selected state filter.
 
 ####### <!--[SCREN-ITEM-SCR-02]--> <a id="SCREN-ITEM-SCR-02"></a> Order Detail
 
-[Also in [XDS SCREN-ITEM-SCR-02](xds.tomspecs.md#SCREN-ITEM-SCR-02), held there; Summarised in [SCRTEN-ROUT-2](#SCRTEN-ROUT-2)]{.linked}
+[Also in XDS SCREN-ITEM-SCR-02, held there; Summarised in [SCRTEN-ROUT-2](#SCRTEN-ROUT-2)]{.linked}
 
 Purpose: The lifecycle timeline and inline actions for a single order.
 
@@ -2821,7 +2821,7 @@ Description: The new quantity failed validation or reservation.
 
 #### <!--[SCFLST]--> <a id="SCFLST"></a> Screen Flow
 
-[Also in [XDS SCFLST](xds.tomspecs.md#SCFLST), held there]{.linked}
+[Also in XDS SCFLST, held there]{.linked}
 
 ##### <!--[SCRTMP]--> <a id="SCRTMP"></a> Screen Route Map
 
@@ -2838,7 +2838,7 @@ Description: The new quantity failed validation or reservation.
 
 #### <!--[ACCESS]--> <a id="ACCESS"></a> Accessibility
 
-[Also in [XDS ACCESS](xds.tomspecs.md#ACCESS), held there]{.linked}
+[Also in XDS ACCESS, held there]{.linked}
 
 | Section | TomSpecField | Value |
 | --- | --- | --- |

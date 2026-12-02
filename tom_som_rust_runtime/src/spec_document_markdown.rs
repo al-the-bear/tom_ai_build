@@ -1072,6 +1072,14 @@ pub struct SpecDocumentMarkdown<'a> {
     /// `derived` turns it off; the parser removes them either way, and an
     /// empty value under a generated block is no missing value.
     pub generated_parts: bool,
+    /// The anchors of each document of the set, keyed by its root's section
+    /// id (or type), or `None` (the default): with it, a link into another
+    /// document is written only when that document is in the set and has the
+    /// anchor; otherwise its text stays, plain. Without it every link the
+    /// model implies is written. [`render_spec_document_set`] fills it. A link
+    /// names the file alone, no path: the documents of a set lie in one
+    /// folder.
+    pub link_targets: Option<HashMap<String, HashSet<String>>>,
     // Metadata trees per root type, built lazily (the generated facades will
     // hand these in directly; until then the bridge derives them).
     trees: RefCell<HashMap<String, Rc<SomMetaTree>>>,
@@ -1121,6 +1129,7 @@ impl<'a> SpecDocumentMarkdown<'a> {
             document_files: HashMap::new(),
             linked_markers: true,
             generated_parts: true,
+            link_targets: None,
             trees: RefCell::new(HashMap::new()),
             heading_paths: RefCell::new(Vec::new()),
             current_root_type: RefCell::new(None),
@@ -1165,6 +1174,35 @@ impl<'a> SpecDocumentMarkdown<'a> {
     pub fn with_document_files(mut self, document_files: HashMap<String, String>) -> SpecDocumentMarkdown<'a> {
         self.document_files = document_files;
         self
+    }
+
+    /// The codec with the set's `link_targets` (see
+    /// [`link_targets`](Self::link_targets)); `None` writes every link the
+    /// model implies.
+    pub fn with_link_targets(
+        mut self,
+        link_targets: Option<HashMap<String, HashSet<String>>>,
+    ) -> SpecDocumentMarkdown<'a> {
+        self.link_targets = link_targets;
+        self
+    }
+
+    /// Whether a link into `root` at `anchor` is written: always without
+    /// [`link_targets`](Self::link_targets), else only when the set holds
+    /// `root` and its rendition the anchor.
+    pub(crate) fn has_target(&self, root: &SpecRoot, anchor: &str) -> bool {
+        let Some(targets) = &self.link_targets else {
+            return true;
+        };
+        let key = if root.section_id.is_empty() {
+            &root.type_
+        } else {
+            &root.section_id
+        };
+        targets
+            .get(key)
+            .or_else(|| targets.get(&root.type_))
+            .is_some_and(|anchors| anchors.contains(anchor))
     }
 
     /// The codec writing the `linked` markers (SOM §11.11) and the generated
@@ -2208,9 +2246,24 @@ impl<'a> SpecDocumentMarkdown<'a> {
                 }
             }
         }
-        match self.file_for(self.class_by_section_id(class_ids[0]), current.as_deref()) {
-            Some(file) => Some(format!("[{}]({}#{})", id, file, id)),
-            None => Some(format!("[{}](#{})", id, id)),
+        match self.root_for(self.class_by_section_id(class_ids[0]), current.as_deref()) {
+            Some(target) => {
+                if !self.has_target(target, id) {
+                    return Some(id.to_string());
+                }
+                Some(format!("[{}]({}#{})", id, self.file_of_root(target), id))
+            }
+            None => {
+                let current_root = current
+                    .as_deref()
+                    .and_then(|t| self.model.roots.iter().find(|r| r.type_ == t));
+                if let Some(r) = current_root {
+                    if !self.has_target(r, id) {
+                        return Some(id.to_string());
+                    }
+                }
+                Some(format!("[{}](#{})", id, id))
+            }
         }
     }
 
@@ -2251,12 +2304,11 @@ impl<'a> SpecDocumentMarkdown<'a> {
         names
     }
 
-    /// The rendition file of the root a reference to `class_name` points
-    /// into: the root other than the current one that reaches the class, the
+    /// The root a reference to `class_name` points into: the root other than the current one that reaches the class, the
     /// most specific (fewest classes) first, so a detailed document wins over
     /// a projection such as the Solution Blueprint. The CodeSpecs projection
     /// is no document anyone renders, so it is never a target.
-    fn file_for(&self, class_name: Option<String>, current: Option<&str>) -> Option<String> {
+    fn root_for(&self, class_name: Option<String>, current: Option<&str>) -> Option<&'a SpecRoot> {
         let class_name = class_name?;
         let mut best: Option<(&SpecRoot, usize)> = None;
         for r in &self.model.roots {
@@ -2275,7 +2327,7 @@ impl<'a> SpecDocumentMarkdown<'a> {
                 best = Some((r, reached.len()));
             }
         }
-        best.map(|(r, _)| self.file_of_root(r))
+        best.map(|(r, _)| r)
     }
 
     /// `value` on one line when it is one paragraph wrapped over several lines

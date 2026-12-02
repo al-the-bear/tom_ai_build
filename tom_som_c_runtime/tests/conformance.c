@@ -6090,7 +6090,7 @@ static void test_strip_merge(Checker *c, const SpecModel *model) {
     SpecReadableSource src;
     int has_source = case_source(kase, &src);
     SpecDocumentStripOptions so = {model, schema, NULL, has_source ? &src : NULL,
-                                   NULL, NULL};
+                                   NULL, NULL, NULL};
     SpecStripResult sr;
     spec_document_strip(state, &o, &so, &sr);
     if (sr.readable == NULL) {
@@ -6659,6 +6659,7 @@ int main(int argc, char **argv) {
   test_derive_fields(&c);
   test_prefill_backfill(&c);
   test_link_rendition(&c);
+  test_set_rendition(&c);
   test_rendition_schema_tier(&c);
   ds_release_real_model();
 

@@ -98,7 +98,7 @@ void main() {
       '..',
       'tom_uam',
       'tom_specs',
-      'phase2_solution_blueprint',
+      'documents',
       'tom_uam.sbp.tomspecs.yaml',
     ),
   );

@@ -1,5 +1,6 @@
 /* The rendition's navigation and generated parts in the conformance suite
- * (`link_rendition_cases.json`, SOM §11.2, §11.11, §11.12), included by
+ * (`link_rendition_cases.json`, SOM §11.2, §11.11, §11.12) and the
+ * renditions of a document set (`set_rendition_cases.json`), included by
  * tests/conformance.c after conformance_document_set.h: each case's document
  * rendered with file stem `links`, the rendition (its markers deleted or
  * edited where the case says) handed to the parser, and the rendition of what
@@ -470,6 +471,202 @@ static void test_link_rendition(Checker *c) {
       if (token == NULL) continue;
       int holds = rn_intent_holds(token, cc);
       snprintf(tag, sizeof(tag), "links.rendition.intent[%s: %s]", name, token);
+      check(c, tag, holds == 1, ds_intent_detail(holds));
+    }
+    if (inline_model != NULL) spec_model_free(inline_model);
+  }
+  spec_model_free(fixture);
+  som_json_free(table);
+}
+
+/* ---- the set renditions (`set_rendition_cases.json`) ----------------------------- */
+
+/* A link of a set rendition: the rendition it is in, its target file and
+ * anchor (all borrowed / owned as noted). */
+typedef struct {
+  const char *from;  /* borrowed */
+  char *file;        /* owned */
+  char *anchor;      /* owned */
+} SrLink;
+
+typedef struct {
+  SrLink *items;
+  size_t len;
+  size_t cap;
+} SrLinks;
+
+static int sr_is_space(char ch) {
+  return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\f' ||
+         ch == '\v';
+}
+
+/* Every `](file#anchor)` link target of `md` that names a file
+ * (`\]\(([^)#\s]+)#([^)\s]+)\)`), pushed onto `out`. */
+static void sr_foreign_links(const char *from, const char *md, SrLinks *out) {
+  const char *p = md;
+  while ((p = strstr(p, "](")) != NULL) {
+    const char *f = p + 2;
+    const char *q = f;
+    while (*q != '\0' && *q != ')' && *q != '#' && !sr_is_space(*q)) q++;
+    if (q == f || *q != '#') {
+      p++;
+      continue;
+    }
+    const char *a = q + 1;
+    const char *e = a;
+    while (*e != '\0' && *e != ')' && !sr_is_space(*e)) e++;
+    if (e == a || *e != ')') {
+      p++;
+      continue;
+    }
+    if (out->len == out->cap) {
+      out->cap = out->cap == 0 ? 8 : out->cap * 2;
+      out->items = (SrLink *)realloc(out->items, out->cap * sizeof(SrLink));
+    }
+    out->items[out->len].from = from;
+    out->items[out->len].file = som_strdup_n(f, (size_t)(q - f));
+    out->items[out->len].anchor = som_strdup_n(a, (size_t)(e - a));
+    out->len++;
+    p = e + 1;
+  }
+}
+
+static void sr_links_free(SrLinks *l) {
+  for (size_t i = 0; i < l->len; i++) {
+    free(l->items[i].file);
+    free(l->items[i].anchor);
+  }
+  free(l->items);
+}
+
+/* Whether the set-rendition intent `token` holds in `cc` (1 / 0; -1 for an
+ * unknown token): Dart's `_setRenditionIntentHolds`. */
+static int sr_intent_holds(const char *token, const SomJson *cc) {
+  const SomJson *r = som_json_get(som_json_get(cc, "expect"), "renditions");
+  if (r == NULL || r->type != SOM_JSON_OBJECT) return 0;
+  size_t n = r->as.object.len;
+  SrLinks links = {NULL, 0, 0};
+  for (size_t i = 0; i < n; i++) {
+    const char *md = som_json_as_str(r->as.object.members[i].value);
+    if (md != NULL) sr_foreign_links(r->as.object.members[i].key, md, &links);
+  }
+  int holds = 0;
+  if (strcmp(token, "namedFiles") == 0) {
+    holds = links.len > 0;
+    for (size_t i = 0; holds && i < links.len; i++) {
+      holds = som_json_get(r, links.items[i].file) != NULL;
+    }
+  } else if (strcmp(token, "noDeadLinks") == 0) {
+    holds = 1;
+    for (size_t i = 0; holds && i < links.len; i++) {
+      const char *md = som_json_as_str(som_json_get(r, links.items[i].file));
+      holds = 0;
+      if (md != NULL) {
+        SomStrList anchors;
+        som_strlist_init(&anchors);
+        spec_rendition_anchors(md, &anchors);
+        holds = som_strlist_contains(&anchors, links.items[i].anchor);
+        som_strlist_free(&anchors);
+      }
+    }
+  } else if (strcmp(token, "crossLinks") == 0) {
+    for (size_t i = 0; !holds && i < links.len; i++) {
+      holds = strcmp(links.items[i].from, links.items[i].file) != 0;
+    }
+  } else if (strcmp(token, "plainWhereMissing") == 0) {
+    const char *blu = som_json_as_str(som_json_get(r, "acme.blu.tomspecs.md"));
+    holds = blu != NULL && strstr(blu, "DET REQ-PURGE") != NULL &&
+            strstr(blu, "[DET REQ-PURGE]") == NULL;
+  } else if (strcmp(token, "noForeignLinks") == 0) {
+    holds = links.len == 0;
+  } else {
+    holds = -1;
+  }
+  sr_links_free(&links);
+  return holds;
+}
+
+/* Replays `set_rendition_cases.json`: each case's members rendered as a set
+ * (spec_render_document_set), against the expected renditions, and its
+ * intent. */
+static void test_set_rendition(Checker *c) {
+  SomJson *table = read_json("set_rendition_cases.json");
+  SpecModel *fixture = ds_table_model(table);
+  const SomJson *cases = som_json_get(table, "cases");
+  char tag[1024];
+  for (size_t i = 0; i < som_json_array_len(cases); i++) {
+    const SomJson *cc = som_json_array_at(cases, i);
+    const char *name = som_json_str_or(cc, "name");
+    SpecModel *inline_model = ds_model_from(som_json_get(cc, "inline"));
+    const SpecModel *model = ds_model_of(fixture, inline_model, cc);
+    const SomJson *ms = som_json_get(cc, "members");
+    size_t n = som_json_array_len(ms);
+    SpecDocument *docs = (SpecDocument *)calloc(n ? n : 1, sizeof(SpecDocument));
+    SpecSetRenditionMember *members = (SpecSetRenditionMember *)calloc(
+        n ? n : 1, sizeof(SpecSetRenditionMember));
+    int built = 1;
+    for (size_t k = 0; k < n; k++) {
+      const SomJson *m = som_json_array_at(ms, k);
+      const char *root_id = som_json_as_str(som_json_array_at(m, 1));
+      DocumentJson state;
+      document_json_from_json(som_json_array_at(m, 2), &state);
+      doc_from_state(&docs[k], &state);
+      document_json_free(&state);
+      const SpecRoot *root = NULL;
+      for (size_t r = 0; r < model->roots_len && root == NULL; r++) {
+        const SpecRoot *x = &model->roots[r];
+        const char *key = x->section_id[0] != '\0' ? x->section_id : x->type;
+        if (root_id != NULL && strcmp(key, root_id) == 0) root = x;
+      }
+      if (root == NULL) built = 0;
+      members[k].file = som_json_as_str(som_json_array_at(m, 0));
+      members[k].document = &docs[k];
+      members[k].root = root;
+    }
+    snprintf(tag, sizeof(tag), "links.setRendition[%s]", name);
+    if (!built) {
+      check(c, tag, 0, "a member names no root of the model");
+    } else {
+      SomMap got;
+      som_map_init(&got);
+      char *err = NULL;
+      if (!spec_render_document_set(model, members, n, NULL, &got, &err)) {
+        char detail[1200];
+        snprintf(detail, sizeof(detail), "threw %s", err != NULL ? err : "");
+        check(c, tag, 0, detail);
+        free(err);
+      } else {
+        const SomJson *want =
+            som_json_get(som_json_get(cc, "expect"), "renditions");
+        size_t wn = want != NULL && want->type == SOM_JSON_OBJECT
+                        ? want->as.object.len
+                        : 0;
+        snprintf(tag, sizeof(tag), "links.setRendition[%s].files", name);
+        char detail[128];
+        snprintf(detail, sizeof(detail), "%zu renditions, %zu expected",
+                 got.len, wn);
+        check(c, tag, got.len == wn, detail);
+        for (size_t k = 0; k < wn; k++) {
+          const char *file = want->as.object.members[k].key;
+          const char *w = som_json_as_str(want->as.object.members[k].value);
+          const char *g = som_map_get(&got, file);
+          snprintf(tag, sizeof(tag), "links.setRendition[%s].%s", name, file);
+          check(c, tag, g != NULL && w != NULL && strcmp(g, w) == 0,
+                g == NULL ? "not rendered" : "rendition differs");
+        }
+      }
+      som_map_free(&got);
+    }
+    for (size_t k = 0; k < n; k++) spec_document_free(&docs[k]);
+    free(docs);
+    free(members);
+    const SomJson *intent = som_json_get(cc, "intent");
+    for (size_t k = 0; k < som_json_array_len(intent); k++) {
+      const char *token = som_json_as_str(som_json_array_at(intent, k));
+      if (token == NULL) continue;
+      int holds = sr_intent_holds(token, cc);
+      snprintf(tag, sizeof(tag), "links.setRendition.intent[%s: %s]", name,
+               token);
       check(c, tag, holds == 1, ds_intent_detail(holds));
     }
     if (inline_model != NULL) spec_model_free(inline_model);

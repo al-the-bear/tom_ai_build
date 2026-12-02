@@ -380,11 +380,14 @@ class _Navigation {
   // --- the marker ------------------------------------------------------------
 
   /// A link to [anchor] in [other] (null: this document), its text [id]
-  /// prefixed by the other root's id.
+  /// prefixed by the other root's id; the text alone when the set's
+  /// [SpecDocumentMarkdown.linkTargets] say [other] has no such anchor.
   String _link(String id, String anchor, [SpecRoot? other]) {
     if (other == null) return '[$id](#$anchor)';
+    final text = '${other.sectionId ?? other.type} $id';
+    if (!codec._hasTarget(other, anchor)) return text;
     final file = codec._fileOfRoot(other);
-    return '[${other.sectionId ?? other.type} $id]($file#$anchor)';
+    return '[$text]($file#$anchor)';
   }
 
   /// The marker's entries at the heading [path], in the order of SOM §11.11;
@@ -603,6 +606,9 @@ class _Navigation {
     final targets = summaryTargets(item, listPath, id, s);
     if (targets.isEmpty) return null;
     final (_, anchor, other) = targets.single;
+    if (other != null && !codec._hasTarget(other, anchor)) {
+      return '<a id="${anchorOf(item)}"></a>$id';
+    }
     final href = other == null
         ? '#$anchor'
         : '${codec._fileOfRoot(other)}#$anchor';

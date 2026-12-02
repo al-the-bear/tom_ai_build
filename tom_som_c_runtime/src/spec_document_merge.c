@@ -1355,7 +1355,7 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
   }
 
   SpecDocumentStripOptions so = {model, schema, root_type, NULL,
-                                 extra->file_stem, extra->document_files};
+                                 extra->file_stem, extra->document_files, NULL};
   spec_document_strip(origin, &opts, &so, &strip);
   have_strip = 1;
   if (!spec_strip_result_ok(&strip) || strip.readable == NULL) {

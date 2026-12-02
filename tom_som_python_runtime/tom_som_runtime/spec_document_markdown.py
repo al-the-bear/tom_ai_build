@@ -391,10 +391,17 @@ class SpecDocumentMarkdown:
         readable_header: Optional[str] = None,
         linked_markers: bool = True,
         generated_parts: bool = True,
+        link_targets: Optional[dict[str, set[str]]] = None,
     ) -> None:
         """Binds *model* and *document* to the codec; *file_stem* and
         *document_files* (either may be ``None``) name the files a reference
-        to another document root links to. *heading_divs* and
+        to another document root links to (the file alone, no path: the
+        documents of a set lie in one folder). *link_targets*, when given,
+        holds the anchors of every document of the set, keyed by its root's
+        section id (or type): a link into another document is then written
+        only when that document is in the set and has the anchor; otherwise
+        its text stays, plain. Without it every link the model implies is
+        written; :func:`render_spec_document_set` fills both. *heading_divs* and
         *readable_header* are the options of a stripped rendition
         (SOM §11.10). *linked_markers* (default true) writes the ``linked``
         marker after a markable heading (SOM §11.11); *generated_parts*
@@ -422,6 +429,9 @@ class SpecDocumentMarkdown:
         #: The rendition file of a document root, keyed by its section id or
         #: type; a root it does not name takes the :attr:`file_stem` name.
         self.document_files: dict[str, str] = dict(document_files or {})
+        #: The anchors of each document of the set, keyed by its root's
+        #: section id (or type); ``None`` writes every link the model implies.
+        self.link_targets: Optional[dict[str, set[str]]] = link_targets
         # Metadata trees per root type, built lazily (the generated facades
         # will hand these in directly; until then the bridge derives them).
         self._trees: dict[str, SomMetaTree] = {}
@@ -1351,8 +1361,28 @@ class SpecDocumentMarkdown:
                 and class_name in self._reached_by(self._current_root)
             ):
                 return f"[{id}](#{id})"
-        file = self._file_for(self._class_by_section_id(class_ids[0]))
-        return f"[{id}](#{id})" if file is None else f"[{id}]({file}#{id})"
+        current = self._current_root
+        target = self._root_for(self._class_by_section_id(class_ids[0]))
+        if target is None:
+            if current is not None and not self._has_target(current, id):
+                return id
+            return f"[{id}](#{id})"
+        if not self._has_target(target, id):
+            return id
+        return f"[{id}]({self._file_of_root(target)}#{id})"
+
+    def _has_target(self, root: SpecRoot, anchor: str) -> bool:
+        """Whether a link into *root* at *anchor* is written: always without
+        :attr:`link_targets`, else only when the set holds *root* and its
+        rendition the anchor."""
+        targets = self.link_targets
+        if targets is None:
+            return True
+        key = root.section_id if root.section_id is not None else root.type
+        anchors = targets.get(key)
+        if anchors is None:
+            anchors = targets.get(root.type)
+        return anchors is not None and anchor in anchors
 
     def _class_by_section_id(self, section_id: str) -> Optional[str]:
         for c in self.model.classes.values():
@@ -1377,9 +1407,8 @@ class SpecDocumentMarkdown:
             self._reach[root.type] = names
         return names
 
-    def _file_for(self, class_name: Optional[str]) -> Optional[str]:
-        """The rendition file of the root a reference to *class_name* points
-        into: the root other than the current one that reaches the class, the
+    def _root_for(self, class_name: Optional[str]) -> Optional[SpecRoot]:
+        """The root a reference to *class_name* points into: the root other than the current one that reaches the class, the
         most specific (fewest classes) first, so a detailed document wins over
         a projection such as the Solution Blueprint. The CodeSpecs projection
         is no document anyone renders, so it is never a target."""
@@ -1401,7 +1430,7 @@ class SpecDocumentMarkdown:
                 self._reached_by(best)
             ):
                 best = r
-        return None if best is None else self._file_of_root(best)
+        return best
 
     def _file_of_root(self, root: SpecRoot) -> str:
         """The rendition file of *root*: ``<file_stem>.<root id>.tomspecs.md``,

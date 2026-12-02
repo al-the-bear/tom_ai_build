@@ -418,12 +418,14 @@ std::optional<std::string> MdNav::itemListPath(const std::string& path) const {
 /* ---- the marker ---------------------------------------------------------- */
 
 /* A link to `anchor` in `other` (null: this document), its text `id`
- * prefixed by the other root's id. */
+ * prefixed by the other root's id; the text alone when the set's link
+ * targets say `other` has no such anchor. */
 std::string MdNav::link(MdCodec& c, const std::string& id, const std::string& anchor,
                         const SpecRoot* other) const {
   if (other == nullptr) return "[" + id + "](#" + anchor + ")";
-  return "[" + rootName(*other) + " " + id + "](" + mdFileOfRoot(c, *other) + "#" +
-         anchor + ")";
+  const std::string text = rootName(*other) + " " + id;
+  if (!mdHasTarget(c, *other, anchor)) return text;
+  return "[" + text + "](" + mdFileOfRoot(c, *other) + "#" + anchor + ")";
 }
 
 std::vector<std::string> MdNav::entries(MdCodec& c, const std::string& path,
@@ -622,6 +624,9 @@ std::optional<std::string> MdNav::summaryIdCell(MdCodec& c, const std::string& i
   const std::vector<SummaryTarget> targets = summaryTargets(c, item, listPath, id, *s);
   if (targets.empty()) return std::nullopt;
   const SummaryTarget& t = targets.front();
+  if (t.other != nullptr && !mdHasTarget(c, *t.other, t.anchor)) {
+    return "<a id=\"" + anchorOf(c, item) + "\"></a>" + id;
+  }
   const std::string href = t.other == nullptr
                                ? "#" + t.anchor
                                : mdFileOfRoot(c, *t.other) + "#" + t.anchor;

@@ -438,12 +438,17 @@ class Navigation:
 
     def _link(self, id: str, anchor: str, other: Optional[SpecRoot] = None) -> str:
         """A link to *anchor* in *other* (``None``: this document), its text
-        *id* prefixed by the other root's id."""
+        *id* prefixed by the other root's id; the text alone when the set's
+        :attr:`SpecDocumentMarkdown.link_targets` say *other* has no such
+        anchor."""
         if other is None:
             return f"[{id}](#{anchor})"
-        file = self.codec._file_of_root(other)
         name = other.section_id if other.section_id is not None else other.type
-        return f"[{name} {id}]({file}#{anchor})"
+        text = f"{name} {id}"
+        if not self.codec._has_target(other, anchor):
+            return text
+        file = self.codec._file_of_root(other)
+        return f"[{text}]({file}#{anchor})"
 
     def entries(self, path: str, section_table: bool = False) -> list[str]:
         """The marker's entries at the heading *path*, in the order of
@@ -637,6 +642,8 @@ class Navigation:
         if len(targets) != 1:
             raise RuntimeError("Bad state: Too many elements")
         _, anchor, other = targets[0]
+        if other is not None and not self.codec._has_target(other, anchor):
+            return f'<a id="{self.anchor_of(item)}"></a>{id}'
         href = (
             f"#{anchor}"
             if other is None

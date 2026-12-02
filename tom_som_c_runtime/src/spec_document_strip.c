@@ -2246,6 +2246,7 @@ void spec_document_strip(const SpecDocument *document,
   if (extra != NULL) {
     codec.file_stem = extra->file_stem;
     codec.document_files = extra->document_files;
+    codec.link_targets = extra->link_targets;
   }
   size_t findings_cap = 0;
 

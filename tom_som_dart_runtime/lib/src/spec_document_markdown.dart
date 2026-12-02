@@ -250,7 +250,14 @@ class SpecDocumentMarkdown {
   /// [fileStem] and [documentFiles] name the files cross-document reference
   /// links point at: a root's rendition is
   /// `<fileStem>.<root id in lower case>.tomspecs.md` unless [documentFiles]
-  /// maps the root (by section id or type) to another file name.
+  /// maps the root (by section id or type) to another file name. A link
+  /// names the file alone, no path: the documents of a set lie in one folder.
+  ///
+  /// [linkTargets], when given, holds the anchors of every document of the
+  /// set, keyed by its root's section id (or type): a link into another
+  /// document is then written only when that document is in the set and has
+  /// the anchor; otherwise its text stays, plain. Without it every link the
+  /// model implies is written. [renderSpecDocumentSet] fills both.
   ///
   /// [headingDivs] writes every section deeper than level 6 as a styled-div
   /// heading (`<div class="heading<N>" style="…">…</div>`, SOM §11.2), the
@@ -267,7 +274,23 @@ class SpecDocumentMarkdown {
     this.readableHeader,
     this.linkedMarkers = true,
     this.generatedParts = true,
+    this.linkTargets,
   });
+
+  /// The anchors of each document of the set, keyed by its root's section id
+  /// (or type); null writes every link the model implies (see the
+  /// constructor).
+  final Map<String, Set<String>>? linkTargets;
+
+  /// Whether a link into [root] at [anchor] is written: always without
+  /// [linkTargets], else only when the set holds [root] and its rendition the
+  /// anchor.
+  bool _hasTarget(SpecRoot root, String anchor) {
+    final targets = linkTargets;
+    if (targets == null) return true;
+    final anchors = targets[root.sectionId ?? root.type] ?? targets[root.type];
+    return anchors != null && anchors.contains(anchor);
+  }
 
   /// Whether the generated parts (SOM §11.12) are written at their sections;
   /// a stripped rendition dropping `derived` turns it off. The parser removes
@@ -1211,8 +1234,13 @@ class SpecDocumentMarkdown {
         return '[$id](#$id)';
       }
     }
-    final file = _fileFor(_classBySectionId(classIds.first));
-    return file == null ? '[$id](#$id)' : '[$id]($file#$id)';
+    final target = _rootFor(_classBySectionId(classIds.first));
+    if (target == null) {
+      if (current != null && !_hasTarget(current, id)) return id;
+      return '[$id](#$id)';
+    }
+    if (!_hasTarget(target, id)) return id;
+    return '[$id](${_fileOfRoot(target)}#$id)';
   }
 
   String? _classBySectionId(String sectionId) {
@@ -1241,12 +1269,12 @@ class SpecDocumentMarkdown {
     return names;
   });
 
-  /// The rendition file of the root a reference to [className] points into:
+  /// The root a reference to [className] points into:
   /// the root other than the current one that reaches the class, the most
   /// specific (fewest classes) first, so a detailed document wins over a
   /// projection such as the Solution Blueprint. The CodeSpecs projection is
   /// no document anyone renders, so it is never a target.
-  String? _fileFor(String? className) {
+  SpecRoot? _rootFor(String? className) {
     if (className == null) return null;
     final candidates = [
       for (final r in model.roots)
@@ -1256,7 +1284,7 @@ class SpecDocumentMarkdown {
           r,
     ]..sort((a, b) => _reachedBy(a).length.compareTo(_reachedBy(b).length));
     if (candidates.isEmpty) return null;
-    return _fileOfRoot(candidates.first);
+    return candidates.first;
   }
 
   /// The rendition file of [root]: `<fileStem>.<root id>.tomspecs.md`, or

@@ -14,7 +14,11 @@ use super::*;
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use tom_som_rust_runtime::{DocSpecsSchema, DocSpecsValidator};
+use tom_som_rust_runtime::spec_model::SpecRoot;
+use tom_som_rust_runtime::{
+    render_spec_document_set, spec_rendition_anchors, DocSpecsSchema, DocSpecsValidator,
+    SpecSetRenditionMember, SpecSetRenditionOptions,
+};
 
 /// `doc` rendered as its root's rendition: the first root of `model` it holds
 /// a value under.
@@ -324,6 +328,173 @@ pub fn test_link_rendition(c: &mut Checker) {
             let holds = rendition_intent_holds(&token, cc);
             c.check(
                 &format!("links.rendition.intent[{}: {}]", cc.str_or("name"), token),
+                holds == Some(true),
+                intent_detail(holds.is_some()),
+            );
+        }
+    }
+}
+
+/// One set-rendition case, as the Dart test's `setRenditionCase` computes
+/// it: the renditions of its members rendered as a set, by file name.
+fn set_rendition_case(model: &SpecModel, cc: &Json) -> Result<Vec<(String, String)>, String> {
+    let mut parts: Vec<(String, SpecDocument, &SpecRoot)> = Vec::new();
+    for m in cc.get("members").and_then(|v| v.as_array()).unwrap_or(&[]) {
+        let m = m.as_array().ok_or("a member is no array")?;
+        let file = m
+            .first()
+            .and_then(|v| v.as_str())
+            .ok_or("a member has no file")?;
+        let root_id = m
+            .get(1)
+            .and_then(|v| v.as_str())
+            .ok_or("a member has no root")?;
+        let root = model
+            .roots
+            .iter()
+            .find(|r| {
+                let key = if r.section_id.is_empty() {
+                    &r.type_
+                } else {
+                    &r.section_id
+                };
+                key == root_id
+            })
+            .ok_or_else(|| format!("no root {}", root_id))?;
+        parts.push((
+            file.to_string(),
+            state_document(m.get(2).unwrap_or(&Json::Null)),
+            root,
+        ));
+    }
+    let members: Vec<SpecSetRenditionMember<'_>> = parts
+        .iter()
+        .map(|(file, doc, root)| SpecSetRenditionMember::new(file, doc, root))
+        .collect();
+    render_spec_document_set(model, &members, &SpecSetRenditionOptions::default())
+}
+
+/// The links `](file#anchor)` of a rendition, as `(file, anchor)` — the
+/// Dart test's `_foreignLinks`, `\]\(([^)#\s]+)#([^)\s]+)\)`.
+fn foreign_links(md: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    let mut rest = md;
+    while let Some(at) = rest.find("](") {
+        rest = &rest[at + 2..];
+        let file_end = rest
+            .find(|ch: char| ch == ')' || ch == '#' || ch.is_whitespace())
+            .unwrap_or(rest.len());
+        if file_end == 0 || !rest[file_end..].starts_with('#') {
+            continue;
+        }
+        let after = &rest[file_end + 1..];
+        let anchor_end = after
+            .find(|ch: char| ch == ')' || ch.is_whitespace())
+            .unwrap_or(after.len());
+        if anchor_end == 0 || !after[anchor_end..].starts_with(')') {
+            continue;
+        }
+        out.push((
+            rest[..file_end].to_string(),
+            after[..anchor_end].to_string(),
+        ));
+    }
+    out
+}
+
+/// Whether the set-rendition intent `token` holds in case `cc` (the Dart
+/// test's `_setRenditionIntentHolds`); `None` for an unknown token.
+fn set_rendition_intent_holds(token: &str, cc: &Json) -> Option<bool> {
+    let renditions: Vec<(String, String)> = cc
+        .get("expect")
+        .and_then(|e| e.get("renditions"))
+        .and_then(|r| r.as_object())
+        .unwrap_or(&[])
+        .iter()
+        .map(|(k, v)| (k.clone(), v.as_str().unwrap_or("").to_string()))
+        .collect();
+    let md_of = |file: &str| {
+        renditions
+            .iter()
+            .find(|(k, _)| k == file)
+            .map(|(_, v)| v.as_str())
+    };
+    let anchors: HashMap<&str, HashSet<String>> = renditions
+        .iter()
+        .map(|(k, v)| (k.as_str(), spec_rendition_anchors(v)))
+        .collect();
+    // Each link: the rendition it is in, its target file and its anchor.
+    let links: Vec<(&str, String, String)> = renditions
+        .iter()
+        .flat_map(|(k, v)| {
+            foreign_links(v)
+                .into_iter()
+                .map(move |(f, a)| (k.as_str(), f, a))
+        })
+        .collect();
+    Some(match token {
+        "namedFiles" => !links.is_empty() && links.iter().all(|(_, f, _)| md_of(f).is_some()),
+        "noDeadLinks" => links
+            .iter()
+            .all(|(_, f, a)| anchors.get(f.as_str()).is_some_and(|s| s.contains(a))),
+        "crossLinks" => links.iter().any(|(k, f, _)| *k != f.as_str()),
+        "plainWhereMissing" => md_of("acme.blu.tomspecs.md")
+            .is_some_and(|md| md.contains("DET REQ-PURGE") && !md.contains("[DET REQ-PURGE]")),
+        "noForeignLinks" => links.is_empty(),
+        _ => return None,
+    })
+}
+
+/// Replays `set_rendition_cases.json`: each case's members rendered as a set
+/// against the expected renditions, and its intent.
+pub fn test_set_rendition(c: &mut Checker) {
+    let table = read_json("set_rendition_cases.json");
+    let fixture = table_model(&table);
+    for cc in table.get("cases").and_then(|v| v.as_array()).unwrap_or(&[]) {
+        let name = format!("links.setRendition[{}]", cc.str_or("name"));
+        let inline = inline_model(cc);
+        let model = model_of(&fixture, &inline, cc);
+        let expect: Vec<(String, String)> = cc
+            .get("expect")
+            .and_then(|e| e.get("renditions"))
+            .and_then(|r| r.as_object())
+            .unwrap_or(&[])
+            .iter()
+            .map(|(k, v)| (k.clone(), v.as_str().unwrap_or("").to_string()))
+            .collect();
+        match catch_unwind(AssertUnwindSafe(|| set_rendition_case(model, cc))) {
+            Err(e) => c.check(&name, false, &format!("threw {}", panic_text(e))),
+            Ok(Err(e)) => c.check(&name, false, &format!("threw {}", e)),
+            Ok(Ok(got)) => {
+                let (gk, ek): (Vec<&str>, Vec<&str>) = (
+                    got.iter().map(|(k, _)| k.as_str()).collect(),
+                    expect.iter().map(|(k, _)| k.as_str()).collect(),
+                );
+                c.check(
+                    &format!("{}.files", name),
+                    gk == ek,
+                    &format!("{} vs {}", gk.join(","), ek.join(",")),
+                );
+                for (file, want) in &expect {
+                    let g = got.iter().find(|(k, _)| k == file).map(|(_, v)| v);
+                    let ok = g == Some(want);
+                    let detail = match g {
+                        _ if ok => String::new(),
+                        None => "missing".to_string(),
+                        Some(g) => format!("got {:?} want {:?}", g, want),
+                    };
+                    c.check(&format!("{}.{}", name, file), ok, &detail);
+                }
+            }
+        }
+        for token in intent(cc) {
+            let holds = set_rendition_intent_holds(&token, cc);
+            c.check(
+                &format!(
+                    "links.setRendition.intent[{}: {}]",
+                    cc.str_or("name"),
+                    token
+                ),
                 holds == Some(true),
                 intent_detail(holds.is_some()),
             );

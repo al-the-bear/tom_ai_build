@@ -106,6 +106,9 @@ from tom_som_runtime import (  # noqa: E402
     SpecCreationError,
     SpecDocument,
     SpecDocumentMarkdown,
+    SpecSetRenditionMember,
+    render_spec_document_set,
+    spec_rendition_anchors,
     SpecEditor,
     SpecModel,
     SpecNodeCreator,
@@ -3801,6 +3804,84 @@ def test_link_rendition() -> None:
             )
 
 
+# ---------------------------------------------------------------------------
+# A document set rendered together (``set_rendition_cases.json``, SOM §11.11):
+# every member rendered by render_spec_document_set, the renditions by file.
+# ---------------------------------------------------------------------------
+
+
+def _set_rendition_case(fixture: SpecModel, c: dict) -> dict:
+    """One set rendition case, as the Dart test's ``setRenditionCase``
+    computes it."""
+    model = _set_model_of(fixture, c)
+    members = []
+    for file, root_id, state in c["members"]:
+        doc = SpecDocument()
+        doc.load_json(state)
+        root = next(
+            r
+            for r in model.roots
+            if (r.section_id if r.section_id is not None else r.type) == root_id
+        )
+        members.append(SpecSetRenditionMember(file, doc, root))
+    return {"renditions": render_spec_document_set(model, members)}
+
+
+_FOREIGN_LINK = re.compile(r"\]\(([^)#\s]+)#([^)\s]+)\)")
+
+
+def _set_rendition_intent_holds(token: str, c: dict) -> bool:
+    """Whether the set-rendition intent *token* holds in case *c* (the Dart
+    test's ``_setRenditionIntentHolds``)."""
+    r: dict = c["expect"]["renditions"]
+    anchors = {f: spec_rendition_anchors(md) for f, md in r.items()}
+    links = [
+        (f, m.group(1), m.group(2))
+        for f, md in r.items()
+        for m in _FOREIGN_LINK.finditer(md)
+    ]
+    if token == "namedFiles":
+        return bool(links) and all(l[1] in r for l in links)
+    if token == "noDeadLinks":
+        return all(l[2] in anchors.get(l[1], set()) for l in links)
+    if token == "crossLinks":
+        return any(l[0] != l[1] for l in links)
+    if token == "plainWhereMissing":
+        blu = r["acme.blu.tomspecs.md"]
+        return "DET REQ-PURGE" in blu and "[DET REQ-PURGE]" not in blu
+    if token == "noForeignLinks":
+        return not links
+    return False
+
+
+def test_set_rendition() -> None:
+    """``set_rendition_cases.json``: each case's renditions against the
+    expectation, and its intent."""
+    table = _read_json("set_rendition_cases.json")
+    model = SpecModel.from_json(_read_json(table.get("model") or "links.meta.json"))
+    for c in table["cases"]:
+        name = f"links.setRendition[{c['name']}]"
+        try:
+            got = _set_rendition_case(model, c)
+            want = c["expect"]["renditions"]
+            _check(f"{name}.files", sorted(got["renditions"]) == sorted(want))
+            for f, md in want.items():
+                actual = got["renditions"].get(f)
+                _check(
+                    f"{name}.{f}",
+                    actual == md,
+                    _byte_diff(f, actual or "", md),
+                )
+        except Exception as e:  # noqa: BLE001 - reported as a failed check
+            _check(name, False, f"threw {e!r}")
+        for token in c["intent"]:
+            _check(
+                f"links.setRendition.intent[{c['name']}: {token}]",
+                _set_rendition_intent_holds(token, c),
+                "does not hold",
+            )
+
+
 def test_rendition_schema_tier() -> None:
     """The schema tier finds nothing in the markers and generated parts (the
     Dart test's RNC5, real model): each document's findings with navigation
@@ -3914,6 +3995,7 @@ def main() -> int:
     test_document_set()
     test_prefill_backfill()
     test_link_rendition()
+    test_set_rendition()
     test_rendition_schema_tier()
 
     total = _passed + len(_failed)

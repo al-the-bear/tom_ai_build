@@ -271,6 +271,7 @@ fn conformance() {
     conformance_document_set::test_derive_fields(&mut c);
     conformance_document_set::test_prefill_backfill(&mut c);
     conformance_rendition::test_link_rendition(&mut c);
+    conformance_rendition::test_set_rendition(&mut c);
     conformance_rendition::test_rendition_schema_tier(&mut c);
 
     c.finish();

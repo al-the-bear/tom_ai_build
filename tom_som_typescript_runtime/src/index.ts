@@ -421,6 +421,14 @@ export {
 } from './spec_document_markdown';
 export type { SpecMarkdownRejectReasonValue } from './spec_document_markdown';
 
+// document-set renditions (SOM §11.11)
+export {
+  SpecSetRenditionMember,
+  specRenditionAnchors,
+  renderSpecDocumentSet,
+  type RenderSpecDocumentSetOptions,
+} from './spec_document_set_rendition';
+
 // stripped renditions (SOM §11.10)
 export {
   specStripKindNames,

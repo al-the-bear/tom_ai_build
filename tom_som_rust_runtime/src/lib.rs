@@ -27,6 +27,7 @@ pub mod spec_document_assembly;
 pub mod spec_document_markdown;
 pub mod spec_document_merge;
 pub mod spec_document_set;
+pub mod spec_document_set_rendition;
 pub mod spec_document_strip;
 pub mod spec_document_yaml;
 pub mod spec_editor;
@@ -141,6 +142,10 @@ pub use spec_document_set::{
     SpecRenameError, SpecSetCheck, SpecSetFound, SpecSetSide, SpecSetValue, SpecSyncCode,
     SpecSyncFinding, SpecSyncHolder, SpecSyncPair, SpecSyncPlace, SpecSyncReport,
     SpecSyncResolution,
+};
+pub use spec_document_set_rendition::{
+    render_spec_document_set, spec_rendition_anchors, SpecSetRenditionMember,
+    SpecSetRenditionOptions,
 };
 pub use spec_document_strip::{
     spec_strip_kind_names, spec_strip_notation_kinds, strip_notation_text, SpecAppendixEntry,

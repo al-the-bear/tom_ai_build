@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -59,6 +60,7 @@ import tom_som_runtime.SpecDeriveOptions;
 import tom_som_runtime.SpecDeriveResult;
 import tom_som_runtime.SpecDocumentSet;
 import tom_som_runtime.SpecDocumentSetError;
+import tom_som_runtime.SpecDocumentSetRendition;
 import tom_som_runtime.SpecPrefill;
 import tom_som_runtime.SpecPrefillError;
 import tom_som_runtime.SpecPrefillOptions;
@@ -140,6 +142,7 @@ import tom_som_runtime.SpecSectionId;
 import tom_som_runtime.SpecSectionIdCollision;
 import tom_som_runtime.SpecSchemaValidation;
 import tom_som_runtime.SpecSerializationOrder;
+import tom_som_runtime.SpecSetRenditionMember;
 import tom_som_runtime.SpecStateFilter;
 import tom_som_runtime.SpecTypedValues;
 import tom_som_runtime.SpecValidationError;
@@ -5166,6 +5169,120 @@ public final class ConformanceRunner {
   }
 
   /**
+   * {@code set_rendition_cases.json}: each case's members rendered as a set
+   * against the expected renditions, and its intent.
+   */
+  @SuppressWarnings("unchecked")
+  private static void testSetRendition() throws IOException {
+    Map<String, Object> table = readJsonObject("set_rendition_cases.json");
+    SpecModel fixture = corpusModel(table.get("model"));
+    for (Map<String, Object> c : setCases(table, "cases")) {
+      String name = "links.setRendition[" + c.get("name") + "]";
+      Map<String, Object> expect =
+          (Map<String, Object>) ((Map<String, Object>) c.get("expect")).get("renditions");
+      Map<String, String> got = null;
+      try {
+        got = setRenditionCase(caseModel(fixture, c), c);
+      } catch (RuntimeException ex) {
+        check(name, false, "threw " + ex);
+      }
+      if (got != null) {
+        check(name + ".files", got.keySet().equals(expect.keySet()),
+            got.keySet() + " vs " + expect.keySet());
+        for (Map.Entry<String, Object> e : expect.entrySet()) {
+          String g = got.get(e.getKey());
+          boolean ok = e.getValue().equals(g);
+          check(name + "." + e.getKey(), ok,
+              ok ? "" : g == null ? "missing" : byteDiff(e.getKey(), g, (String) e.getValue()));
+        }
+      }
+      for (String token : caseIntent(c)) {
+        checkIntent("links.setRendition", c, token, setRenditionIntentHolds(token, c));
+      }
+    }
+  }
+
+  /** One set-rendition case, as the Dart test's {@code setRenditionCase} computes it. */
+  @SuppressWarnings("unchecked")
+  private static Map<String, String> setRenditionCase(SpecModel model, Map<String, Object> c) {
+    List<SpecSetRenditionMember> members = new ArrayList<>();
+    for (Object raw : (List<Object>) c.get("members")) {
+      List<Object> m = (List<Object>) raw;
+      String rootId = (String) m.get(1);
+      SpecRoot root = null;
+      for (SpecRoot r : model.roots) {
+        if (rootId.equals(r.sectionId != null ? r.sectionId : r.type)) {
+          root = r;
+          break;
+        }
+      }
+      if (root == null) {
+        throw new IllegalStateException("no root " + rootId);
+      }
+      members.add(new SpecSetRenditionMember((String) m.get(0), stateDocument(m.get(2)), root));
+    }
+    return SpecDocumentSetRendition.renderSpecDocumentSet(model, members);
+  }
+
+  /**
+   * Whether the set-rendition intent {@code token} holds in case {@code c}
+   * (the Dart test's {@code _setRenditionIntentHolds}); {@code null} for an
+   * unknown token.
+   */
+  @SuppressWarnings("unchecked")
+  private static Boolean setRenditionIntentHolds(String token, Map<String, Object> c) {
+    Map<String, Object> r =
+        (Map<String, Object>) ((Map<String, Object>) c.get("expect")).get("renditions");
+    Map<String, Set<String>> anchors = new HashMap<>();
+    // Each link: the rendition it is in, its target file and its anchor.
+    List<String[]> links = new ArrayList<>();
+    java.util.regex.Pattern link = java.util.regex.Pattern.compile("\\]\\(([^)#\\s]+)#([^)\\s]+)\\)");
+    for (Map.Entry<String, Object> e : r.entrySet()) {
+      String md = (String) e.getValue();
+      anchors.put(e.getKey(), SpecDocumentSetRendition.specRenditionAnchors(md));
+      java.util.regex.Matcher m = link.matcher(md);
+      while (m.find()) {
+        links.add(new String[] {e.getKey(), m.group(1), m.group(2)});
+      }
+    }
+    switch (token) {
+      case "namedFiles":
+        if (links.isEmpty()) {
+          return false;
+        }
+        for (String[] l : links) {
+          if (!r.containsKey(l[1])) {
+            return false;
+          }
+        }
+        return true;
+      case "noDeadLinks":
+        for (String[] l : links) {
+          Set<String> a = anchors.get(l[1]);
+          if (a == null || !a.contains(l[2])) {
+            return false;
+          }
+        }
+        return true;
+      case "crossLinks":
+        for (String[] l : links) {
+          if (!l[0].equals(l[1])) {
+            return true;
+          }
+        }
+        return false;
+      case "plainWhereMissing": {
+        String blu = (String) r.get("acme.blu.tomspecs.md");
+        return blu != null && blu.contains("DET REQ-PURGE") && !blu.contains("[DET REQ-PURGE]");
+      }
+      case "noForeignLinks":
+        return links.isEmpty();
+      default:
+        return null;
+    }
+  }
+
+  /**
    * The schema tier finds nothing in the markers and generated parts (the
    * Dart test's RNC5, real model): each document's findings with navigation
    * equal its findings without.
@@ -5275,6 +5392,7 @@ public final class ConformanceRunner {
     testDeriveFields();
     testPrefillBackfill();
     testLinkRendition();
+    testSetRendition();
     testRenditionSchemaTier();
 
     int total = passed + failed.size();

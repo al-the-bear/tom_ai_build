@@ -41,7 +41,8 @@
  *     readers, `validateLinks`, the document set, deriveFields, prefill,
  *     backfill, and the rendition's qualified anchors, `linked` marker and
  *     generated parts (`link_rendition_cases.json`, SOM §11.2, §11.11,
- *     §11.12) with the schema tier finding nothing in them.
+ *     §11.12) with the schema tier finding nothing in them, and a document
+ *     set rendered together (`set_rendition_cases.json`, SOM §11.11).
  *
  * Run with: `node tests/conformance_runner.js`. Exit code 0 == all green.
  */
@@ -159,6 +160,9 @@ const {
   stripAnnotationsText,
   SpecStripMerge,
   mergeStrippedValue,
+  SpecSetRenditionMember,
+  specRenditionAnchors,
+  renderSpecDocumentSet,
 } = require(path.join(_PKG_ROOT, 'tom_som_runtime', 'index.js'));
 const { YamlFloat, formatYamlFloat } = require(path.join(_PKG_ROOT, 'tom_som_runtime', 'index.js'));
 
@@ -4001,6 +4005,91 @@ function testLinkRendition() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// A document set rendered together (`set_rendition_cases.json`, SOM §11.11):
+// every member `[file, rootSectionId, state]` rendered by
+// `renderSpecDocumentSet`, the renditions by file.
+// ---------------------------------------------------------------------------
+
+// One set rendition case, as the Dart test's `setRenditionCase` computes it.
+function _setRenditionCase(fixture, c) {
+  const model = _setModelOf(fixture, c);
+  const members = c.members.map(([file, rootId, state]) => {
+    const doc = new SpecDocument();
+    doc.loadJson(state);
+    const root = model.roots.find((r) => (r.sectionId ?? r.type) === rootId);
+    if (root === undefined) throw new Error(`no root ${rootId}`);
+    return new SpecSetRenditionMember(file, doc, root);
+  });
+  return Object.fromEntries(renderSpecDocumentSet(model, members));
+}
+
+// Every `(file#anchor)` link target of `md` that names a file.
+function _foreignLinks(md) {
+  const out = [];
+  for (const m of md.matchAll(/\]\(([^)#\s]+)#([^)\s]+)\)/g)) out.push([m[1], m[2]]);
+  return out;
+}
+
+// Whether the set-rendition intent `token` holds in case `c` (the Dart test's
+// `_setRenditionIntentHolds`); an unknown token is `null`.
+function _setRenditionIntentHolds(token, c) {
+  const r = c.expect.renditions;
+  const anchors = new Map();
+  for (const [file, md] of Object.entries(r)) anchors.set(file, specRenditionAnchors(md));
+  const links = [];
+  for (const [file, md] of Object.entries(r)) {
+    for (const [target, anchor] of _foreignLinks(md)) links.push([file, target, anchor]);
+  }
+  const blu = r['acme.blu.tomspecs.md'];
+  switch (token) {
+    case 'namedFiles':
+      return links.length > 0 && links.every((l) => Object.prototype.hasOwnProperty.call(r, l[1]));
+    case 'noDeadLinks':
+      return links.every((l) => anchors.get(l[1])?.has(l[2]) ?? false);
+    case 'crossLinks':
+      return links.some((l) => l[0] !== l[1]);
+    case 'plainWhereMissing':
+      return (
+        blu !== undefined && blu.includes('DET REQ-PURGE') && !blu.includes('[DET REQ-PURGE]')
+      );
+    case 'noForeignLinks':
+      return links.length === 0;
+    default:
+      return null;
+  }
+}
+
+function testSetRendition() {
+  const table = _readJson('set_rendition_cases.json');
+  const model = SpecModel.fromJson(_readJson(table.model || 'links.meta.json'));
+  for (const c of table.cases) {
+    const name = `links.setRendition[${c.name}]`;
+    try {
+      const got = _setRenditionCase(model, c);
+      const want = c.expect.renditions;
+      _check(
+        `${name}.files`,
+        _deepEqual(Object.keys(got).sort(), Object.keys(want).sort()),
+        _jsonMismatch(Object.keys(got), Object.keys(want)),
+      );
+      for (const file of Object.keys(want)) {
+        _check(`${name}[${file}]`, got[file] === want[file], _jsonMismatch(got[file], want[file]));
+      }
+    } catch (e) {
+      _check(name, false, `threw ${e instanceof Error ? (e.stack ?? String(e)) : String(e)}`);
+    }
+    for (const token of c.intent) {
+      const h = _setRenditionIntentHolds(token, c);
+      _check(
+        `links.setRendition.intent[${c.name}: ${token}]`,
+        h === true,
+        h === null ? 'unknown intent token' : 'does not hold',
+      );
+    }
+  }
+}
+
 // The schema tier finds nothing in the markers and generated parts (the Dart
 // test's RNC5, real model): each document's findings with navigation equal
 // its findings without.
@@ -4118,6 +4207,7 @@ function main() {
   testDocumentSet();
   testPrefillBackfill();
   testLinkRendition();
+  testSetRendition();
   testRenditionSchemaTier();
 
   const total = _passed + _failed.length;

@@ -242,6 +242,8 @@ struct SpecDocumentStripOptions {
    * documentFiles), for every rendition made. */
   std::string fileStem;
   std::map<std::string, std::string> documentFiles;
+  /* The codec's link targets (SpecMarkdownExportOptions::linkTargets). */
+  std::optional<std::map<std::string, std::set<std::string>>> linkTargets;
 };
 
 /* The strip of a whole document (SOM §11.10). */

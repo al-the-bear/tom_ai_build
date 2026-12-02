@@ -238,6 +238,12 @@ struct SpecMarkdownExportOptions {
   /* The rendition file of a document root, keyed by its section id or its
    * type; wins over the stem. */
   std::map<std::string, std::string> documentFiles;
+  /* The anchors of each document of the set, keyed by its root's section id
+   * (or type): a link into another document is then written only when that
+   * document is in the set and has the anchor; otherwise its text stays,
+   * plain. Unset writes every link the model implies. renderSpecDocumentSet
+   * fills both. */
+  std::optional<std::map<std::string, std::set<std::string>>> linkTargets;
   /* Writes the `linked` marker after a markable heading (SOM §11.11); the
    * parser removes it either way. */
   bool linkedMarkers = true;

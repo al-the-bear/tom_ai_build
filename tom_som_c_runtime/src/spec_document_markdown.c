@@ -682,6 +682,7 @@ static void codec_init(MdCodec *c, const SpecModel *model,
   c->reach_cap = 0;
   c->file_stem = NULL;
   c->document_files = NULL;
+  c->link_targets = NULL;
   c->linked_markers = 1;
   c->generated_parts = 1;
   c->nav = NULL;
@@ -1311,11 +1312,10 @@ static char *md_file_of_root(MdCodec *c, const SpecRoot *root) {
   return out;
 }
 
-/* The rendition file of the root a reference to `class_name` points into:
- * the root other than the current one that reaches the class, the most
- * specific (fewest classes) first; never the CodeSpecs projection. NULL when
- * none. Owned. */
-static char *md_file_for(MdCodec *c, const char *class_name) {
+/* The root a reference to `class_name` points into: the root other than the
+ * current one that reaches the class, the most specific (fewest classes)
+ * first; never the CodeSpecs projection. NULL when none. */
+static const SpecRoot *md_root_for(MdCodec *c, const char *class_name) {
   if (class_name == NULL) return NULL;
   const SpecRoot *best = NULL;
   size_t best_size = 0;
@@ -1336,7 +1336,7 @@ static char *md_file_for(MdCodec *c, const char *class_name) {
       best_size = reach->len;
     }
   }
-  return best != NULL ? md_file_of_root(c, best) : NULL;
+  return best;
 }
 
 /* `[ID](<file>#ID)` for a reference id of form field `f`, `[ID](#ID)` when
@@ -1374,18 +1374,27 @@ static char *md_link(MdCodec *c, const SomFormFieldMeta *f, const char *id) {
     }
   }
   if (out == NULL) {
-    char *file = md_file_for(c, md_class_by_section_id(c, class_ids.items[0]));
-    SomBuf b;
-    som_buf_init(&b);
-    som_buf_puts(&b, "[");
-    som_buf_puts(&b, id);
-    som_buf_puts(&b, "](");
-    if (file != NULL) som_buf_puts(&b, file);
-    som_buf_puts(&b, "#");
-    som_buf_puts(&b, id);
-    som_buf_puts(&b, ")");
-    out = som_buf_take(&b);
-    free(file);
+    const SpecRoot *target =
+        md_root_for(c, md_class_by_section_id(c, class_ids.items[0]));
+    /* A link into another document is written only when the set's link
+     * targets hold its anchor; else the id stays, plain. */
+    const SpecRoot *gate = target != NULL ? target : c->current_root;
+    if (gate != NULL && !spec_link_targets_has(c->link_targets, gate, id)) {
+      out = som_strdup(id);
+    } else {
+      char *file = target != NULL ? md_file_of_root(c, target) : NULL;
+      SomBuf b;
+      som_buf_init(&b);
+      som_buf_puts(&b, "[");
+      som_buf_puts(&b, id);
+      som_buf_puts(&b, "](");
+      if (file != NULL) som_buf_puts(&b, file);
+      som_buf_puts(&b, "#");
+      som_buf_puts(&b, id);
+      som_buf_puts(&b, ")");
+      out = som_buf_take(&b);
+      free(file);
+    }
   }
   som_strlist_free(&class_ids);
   return out;
@@ -2529,6 +2538,7 @@ int spec_markdown_export_root_with_options(
     c.readable_header = options->readable_header;
     c.file_stem = options->file_stem;
     c.document_files = options->document_files;
+    c.link_targets = options->link_targets;
     c.linked_markers = !options->no_linked_markers;
     c.generated_parts = !options->no_generated_parts;
   }

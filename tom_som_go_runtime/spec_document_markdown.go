@@ -385,9 +385,16 @@ type SpecDocumentMarkdown struct {
 	// FileStem and DocumentFiles name the files a reference to another
 	// document root links to: `<FileStem>.<root id in lower case>.tomspecs.md`
 	// (without the stem when FileStem is empty) unless DocumentFiles names the
-	// root's file, keyed by its section id or type.
+	// root's file, keyed by its section id or type. A link names the file
+	// alone, no path: the documents of a set lie in one folder.
 	FileStem      string
 	DocumentFiles map[string]string
+	// LinkTargets, when not nil, holds the anchors of every document of the
+	// set, keyed by its root's section id (or type): a link into another
+	// document is then written only when that document is in the set and has
+	// the anchor; otherwise its text stays, plain. nil writes every link the
+	// model implies. RenderSpecDocumentSet fills it and DocumentFiles.
+	LinkTargets map[string]map[string]bool
 
 	// HeadingDivs writes every section deeper than level 6 as a styled-div
 	// heading (`<div class="heading<N>" style="…">…</div>`, SOM §11.2); the
@@ -1552,10 +1559,35 @@ func (c *SpecDocumentMarkdown) link(f *SomFormFieldMeta, id string) (string, boo
 			return "[" + id + "](#" + id + ")", true
 		}
 	}
-	if file := c.fileFor(c.classBySectionID(classIDs[0])); file != "" {
-		return "[" + id + "](" + file + "#" + id + ")", true
+	target := c.rootFor(c.classBySectionID(classIDs[0]))
+	if target == nil {
+		if c.currentRoot != nil && !c.hasTarget(c.currentRoot, id) {
+			return id, true
+		}
+		return "[" + id + "](#" + id + ")", true
 	}
-	return "[" + id + "](#" + id + ")", true
+	if !c.hasTarget(target, id) {
+		return id, true
+	}
+	return "[" + id + "](" + c.fileOfRoot(target) + "#" + id + ")", true
+}
+
+// hasTarget reports whether a link into root at anchor is written: always
+// without LinkTargets, else only when the set holds root and its rendition
+// the anchor.
+func (c *SpecDocumentMarkdown) hasTarget(root *SpecRoot, anchor string) bool {
+	if c.LinkTargets == nil {
+		return true
+	}
+	key := root.SectionID
+	if key == "" {
+		key = root.Type
+	}
+	anchors, ok := c.LinkTargets[key]
+	if !ok {
+		anchors, ok = c.LinkTargets[root.Type]
+	}
+	return ok && anchors[anchor]
 }
 
 // classBySectionID returns the name of the class carrying sectionID, the
@@ -1596,14 +1628,13 @@ func (c *SpecDocumentMarkdown) reachedBy(root *SpecRoot) map[string]bool {
 	return names
 }
 
-// fileFor returns the rendition file of the root a reference to className
-// points into: the root other than the current one that reaches the class,
+// rootFor returns the root a reference to className points into: the root other than the current one that reaches the class,
 // the most specific (fewest classes) first, so a detailed document wins over a
 // projection such as the Solution Blueprint. The CodeSpecs projection is no
-// document anyone renders, so it is never a target. "" when no root does.
-func (c *SpecDocumentMarkdown) fileFor(className string) string {
+// document anyone renders, so it is never a target. nil when no root does.
+func (c *SpecDocumentMarkdown) rootFor(className string) *SpecRoot {
 	if className == "" {
-		return ""
+		return nil
 	}
 	var best *SpecRoot
 	bestSize := 0
@@ -1619,10 +1650,7 @@ func (c *SpecDocumentMarkdown) fileFor(className string) string {
 			best, bestSize = r, len(reached)
 		}
 	}
-	if best == nil {
-		return ""
-	}
-	return c.fileOfRoot(best)
+	return best
 }
 
 // fileOfRoot returns the rendition file of root:

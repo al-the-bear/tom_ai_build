@@ -560,6 +560,12 @@ export interface SpecDocumentStripOptions {
   rootType?: string | null;
   fileStem?: string | null;
   documentFiles?: Record<string, string>;
+  /**
+   * The anchors of every document of the set, keyed by root section id (or
+   * type), for the readable rendition's links (see
+   * {@link SpecDocumentMarkdownOptions.linkTargets}).
+   */
+  linkTargets?: Map<string, Set<string>> | null;
   source?: SpecReadableSource | null;
 }
 
@@ -710,6 +716,7 @@ export class SpecDocumentStrip {
     if (model !== null && root !== null) {
       const rendition = new SpecDocumentMarkdown(model, copy, {
         ...codecOptions,
+        linkTargets: extra.linkTargets ?? null,
         headingDivs: options.headingDivs,
         readableHeader: header,
         linkedMarkers: !options.writesNoLinkedMarkers,

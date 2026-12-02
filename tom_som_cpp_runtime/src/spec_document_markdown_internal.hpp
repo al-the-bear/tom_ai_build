@@ -81,6 +81,9 @@ class MdCodec {
   /* The files a link to another document root names. */
   std::string fileStem;
   std::map<std::string, std::string> documentFiles;
+  /* The anchors of each document of the set (borrowed from the export's
+   * options); null writes every link the model implies. */
+  const std::map<std::string, std::set<std::string>>* linkTargets = nullptr;
   /* Whether the `linked` markers (SOM §11.11) and the generated parts (SOM
    * §11.12) are written. */
   bool linkedMarkers = true;
@@ -127,6 +130,10 @@ std::string mdLinkedCellText(MdCodec& c, const SomFormFieldMeta& f,
                              const std::string& value);
 /* The rendition file of `root` (file stem, document files). */
 std::string mdFileOfRoot(MdCodec& c, const SpecRoot& root);
+/* Whether a link into `root` at `anchor` is written: always without the
+ * codec's link targets, else only when they hold the root and its anchor. */
+bool mdHasTarget(const MdCodec& c, const SpecRoot& root,
+                 const std::string& anchor);
 
 /* ---- the navigation (spec_document_markdown_linked.cpp) ------------------ */
 

@@ -666,6 +666,7 @@ class SpecDocumentStrip:
         root_type: Optional[str] = None,
         file_stem: Optional[str] = None,
         document_files: Optional[dict[str, str]] = None,
+        link_targets: Optional[dict[str, set[str]]] = None,
         source: Optional[SpecReadableSource] = None,
     ) -> SpecStripResult:
         """Strips every value of *document* — content, form-field values,
@@ -674,7 +675,9 @@ class SpecDocumentStrip:
         numbers the appendix through the rendition, renders the
         ``.readable.md`` (with the readable header made from *options* and
         *source*) and checks it; *schema* (a ``DocSpecsSchema``) adds the
-        schema tier to that check."""
+        schema tier to that check. *link_targets* (the anchors of every
+        document of the set, see :class:`SpecDocumentMarkdown`) is handed to
+        the readable rendition's renderer."""
         refs = SpecDocumentStrip._value_refs(document)
         findings: list[SpecStripFinding] = []
         plans: dict[int, _Plan] = {}
@@ -792,6 +795,7 @@ class SpecDocumentStrip:
                 model,
                 copy,
                 **codec_args,
+                link_targets=link_targets,
                 heading_divs=options.heading_divs,
                 readable_header=header,
                 linked_markers=not options.writes_no_linked_markers,

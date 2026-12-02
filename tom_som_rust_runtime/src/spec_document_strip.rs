@@ -27,7 +27,7 @@
 //! "one character" step mean what they mean there — and turns every text it
 //! hands out back into an ordinary string.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt;
 
 use crate::docspecs_validator::{DocSpecsSchema, DocSpecsValidator, DocSpecsViolation};
@@ -1664,10 +1664,15 @@ pub struct SpecDocumentStripOptions<'a> {
     pub file_stem: Option<&'a str>,
     /// The codec's document files ([`SpecDocumentMarkdown::document_files`]).
     pub document_files: Option<&'a HashMap<String, String>>,
+    /// The set's anchors for the readable rendition
+    /// ([`SpecDocumentMarkdown::link_targets`]); `None` writes every link the
+    /// model implies.
+    pub link_targets: Option<&'a HashMap<String, HashSet<String>>>,
 }
 
 impl<'a> SpecDocumentStripOptions<'a> {
-    /// The codec over `doc` with the file stem and document files given.
+    /// The codec over `doc` with the file stem, document files and link
+    /// targets given.
     pub(crate) fn codec<'d>(&self, model: &'d SpecModel, doc: &'d SpecDocument) -> SpecDocumentMarkdown<'d> {
         let mut c = SpecDocumentMarkdown::new(model, doc);
         if let Some(stem) = self.file_stem {
@@ -1675,6 +1680,9 @@ impl<'a> SpecDocumentStripOptions<'a> {
         }
         if let Some(files) = self.document_files {
             c.document_files = files.clone();
+        }
+        if let Some(targets) = self.link_targets {
+            c.link_targets = Some(targets.clone());
         }
         c
     }

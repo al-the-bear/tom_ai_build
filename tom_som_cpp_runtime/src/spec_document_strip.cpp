@@ -1625,6 +1625,7 @@ SpecStripResult SpecDocumentStrip::strip(const SpecDocument& document,
   SpecMarkdownExportOptions codec;
   codec.fileStem = extra.fileStem;
   codec.documentFiles = extra.documentFiles;
+  codec.linkTargets = extra.linkTargets;
 
   Strip s;
   s.document = &document;

@@ -173,7 +173,8 @@ document set with `syncReport` and `renameId` (`document_set_cases.json`),
 `deriveFields` (`derive_cases.json`), `prefill` and `backfill`
 (`prefill_cases.json`, `backfill_cases.json`), the rendition's navigation
 and generated parts (`link_rendition_cases.json`, and the schema tier over the
-real model's renditions with and without them, `uam_requirements_cut.json`) —
+real model's renditions with and without them, `uam_requirements_cut.json`),
+a document set rendered together (`set_rendition_cases.json`) —
 over the fixture model `corpus/links.meta.json` and, for the cases naming it,
 the real model of `tom_som_dart_v0/meta/`. `SpecPlaceTest`,
 `SpecLinkValidatorTest`, `SpecDocumentSetTest`, `SpecDeriveFieldsTest`,

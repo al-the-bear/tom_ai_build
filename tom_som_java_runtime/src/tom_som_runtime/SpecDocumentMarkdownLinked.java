@@ -546,14 +546,20 @@ final class SpecDocumentMarkdownLinked {
 
   /**
    * A link to {@code anchor} in {@code other} ({@code null}: this document),
-   * its text {@code id} prefixed by the other root's id.
+   * its text {@code id} prefixed by the other root's id; the text alone when
+   * the set's {@link SpecDocumentMarkdown#linkTargets} say {@code other} has
+   * no such anchor.
    */
   private String link(String id, String anchor, SpecRoot other) {
     if (other == null) {
       return "[" + id + "](#" + anchor + ")";
     }
     String name = isEmpty(other.sectionId) ? other.type : other.sectionId;
-    return "[" + name + " " + id + "](" + codec.fileOfRoot(other) + "#" + anchor + ")";
+    String text = name + " " + id;
+    if (!codec.hasTarget(other, anchor)) {
+      return text;
+    }
+    return "[" + text + "](" + codec.fileOfRoot(other) + "#" + anchor + ")";
   }
 
   private static String note(Side s) {
@@ -792,6 +798,9 @@ final class SpecDocumentMarkdownLinked {
     }
     // Without `match` a summary element names exactly one detail element.
     SummaryTarget t = targets.get(0);
+    if (t.other != null && !codec.hasTarget(t.other, t.anchor)) {
+      return "<a id=\"" + anchorOf(item) + "\"></a>" + id;
+    }
     String href = t.other == null ? "#" + t.anchor : codec.fileOfRoot(t.other) + "#" + t.anchor;
     return "<a id=\"" + anchorOf(item) + "\"></a>[" + id + "](" + href + ")";
   }

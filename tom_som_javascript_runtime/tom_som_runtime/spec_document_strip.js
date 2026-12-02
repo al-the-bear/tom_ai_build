@@ -744,6 +744,7 @@ class SpecDocumentStrip {
     if (model !== null && root !== null) {
       const rendition = new SpecDocumentMarkdown(model, copy, {
         ...codecOptions,
+        linkTargets: extra.linkTargets ?? null,
         headingDivs: options.headingDivs,
         readableHeader: header,
         linkedMarkers: !options.writesNoLinkedMarkers,

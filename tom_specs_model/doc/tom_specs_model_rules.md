@@ -1827,6 +1827,20 @@ annotations are written into the meta like `@CodeSpecKind`
   document's own sources; when the sources are shared, the derived values agree
   by construction.
 
+**The document set lies in one folder.** A project's documents of record —
+the Blueprint and the Phase 3 documents, each its `*.tomspecs.yaml` and its
+rendition `*.tomspecs.md` — lie together in `<spec-root>/documents/`; the
+phase folders hold the step folders, the copies of a round. A rendition
+links another document of its set by that document's file name alone, and
+only to a section the other document holds (SOM §11.4, §11.11): every
+command and tool that writes a rendition renders it with its set, the
+`*.tomspecs.yaml` beside it. A copy kept elsewhere — a step folder's copy of a
+round — has its links moved to where the documents are with
+`tomspecs :md-relink` (`<name>=<location>`, or
+`<old-location>/<name>=<location>` for one version of a document), after
+`tomspecs :md-links` has listed them; a document moved to another folder is
+followed the same way.
+
 **Where each requirement fact is held.** The requirement entries (`FRE`,
 `TERQ`, `SECRQ`, `ORRQ`) show how a fact written at two places gets one holder:
 

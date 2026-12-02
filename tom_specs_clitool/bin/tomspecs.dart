@@ -26,6 +26,7 @@ import 'dart:io';
 import 'package:args/args.dart' hide OptionType;
 import 'package:tom_build_base/tom_build_base_v2.dart';
 import 'package:tom_specs_clitool/src/spec_checks_cli.dart';
+import 'package:tom_specs_clitool/src/md_links_cli.dart';
 import 'package:tom_specs_clitool/src/spec_sync_cli.dart';
 import 'package:tom_specs_clitool/src/version.versioner.dart';
 import 'package:tom_specs_clitool/tom_specs_clitool.dart'
@@ -497,6 +498,18 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Rename a section id in every document of a set',
     specRenameIdParser,
     runSpecRenameId,
+  ),
+  _tool(
+    'md-links',
+    'List the links of Markdown files, the ones that do not resolve marked',
+    mdLinksParser,
+    runMdLinks,
+  ),
+  _tool(
+    'md-relink',
+    'Rewrite links to a moved document by a mapping',
+    mdRelinkParser,
+    runMdRelink,
   ),
   _tool(
     'spec-answers',

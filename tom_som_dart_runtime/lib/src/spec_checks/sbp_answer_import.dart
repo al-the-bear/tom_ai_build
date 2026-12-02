@@ -137,17 +137,23 @@ class AnswerImporter {
   });
 
   /// Decodes [yamlText] and renders it, then binds an importer to both.
+  ///
+  /// [render] writes the rendition the edited one is compared with; by
+  /// default the document alone ([SpecRootDefinition.render]). A rendition
+  /// written with its document set links the other documents (SOM §11.11),
+  /// so a caller that wrote it that way renders it that way here too.
   factory AnswerImporter.forYaml(
     SpecRootDefinition type,
     String yamlText, {
     bool allowOtherEdits = false,
+    String Function(SpecDocument document)? render,
   }) {
     final doc = type.decode(yamlText);
     return AnswerImporter(
       type: type,
       yamlText: yamlText,
       document: doc,
-      rendition: type.render(doc),
+      rendition: (render ?? type.render)(doc),
       allowOtherEdits: allowOtherEdits,
     );
   }

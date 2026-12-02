@@ -29,6 +29,7 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_schemas.dart';
 import 'package:yaml/yaml.dart';
+import 'spec_rendition_set.dart';
 
 /// The `format` of the `--json` report.
 const String kSpecValidationFormat = 'spec-validation';
@@ -266,7 +267,14 @@ Future<int> runValidateSpec(
       // `--markdown-out` writes, so a finding's line points into that file.
       markdown = doc.toMarkdown(specModel, rootType: root.type);
       final out = results.option('markdown-out');
-      if (out != null) File(out).writeAsStringSync(markdown);
+      // The file written links its set (the documents beside the first file);
+      // its links change no line, so the schema tier's lines still point into
+      // it.
+      if (out != null) {
+        File(out).writeAsStringSync(
+          renderInDocumentSet(specModel, doc, root, paths.first),
+        );
+      }
 
       // Tier 2 — the DocSpecs schema over the rendition.
       if (!somDocSpecsSchemaIds.contains(schemaId)) {

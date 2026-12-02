@@ -321,6 +321,11 @@ const {
   MarkdownFenceTracker,
   SpecDocumentMarkdown,
 } = require('./spec_document_markdown');
+const {
+  SpecSetRenditionMember,
+  specRenditionAnchors,
+  renderSpecDocumentSet,
+} = require('./spec_document_set_rendition');
 const { validateSpecDocument } = require('./spec_schema_validation');
 const {
   specStripKindNames,
@@ -659,6 +664,9 @@ module.exports = {
   SpecMarkdownRendition,
   MarkdownFenceTracker,
   SpecDocumentMarkdown,
+  SpecSetRenditionMember,
+  specRenditionAnchors,
+  renderSpecDocumentSet,
   // stripped renditions (SOM §11.10)
   specStripKindNames,
   specStripNotationKinds,

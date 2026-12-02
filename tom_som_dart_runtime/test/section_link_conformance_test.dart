@@ -389,6 +389,7 @@ void main() {
   final backfillCases = buildBackfillCases(meta);
   final prefillCases = buildPrefillCases(meta);
   final renditionCases = buildRenditionCases(meta);
+  final setRenditionCases = buildSetRenditionCases(meta);
 
   String encode(Object? json) =>
       '${const JsonEncoder.withIndent('  ').convert(json)}\n';
@@ -417,6 +418,9 @@ void main() {
     File(
       '${corpusDir.path}/link_rendition_cases.json',
     ).writeAsStringSync(encode(renditionCases));
+    File(
+      '${corpusDir.path}/set_rendition_cases.json',
+    ).writeAsStringSync(encode(setRenditionCases));
   });
 
   Object? onDisk(String name) =>
@@ -589,6 +593,42 @@ void main() {
         SpecValidationCode.linkValuePending,
       ];
       expect(provoked, containsAll(linkCodes.map((c) => c.name)));
+    });
+  });
+
+  group('set rendition', () {
+    test('SRC1: set_rendition_cases.json is the table the builder writes', () {
+      expect(
+        onDisk('set_rendition_cases.json'),
+        jsonDecode(jsonEncode(setRenditionCases)),
+      );
+    });
+
+    test('SRC2: the table on disk is reproduced from its own inputs', () {
+      final model = SpecModel.fromJson(
+        onDisk('links.meta.json') as Map<String, dynamic>,
+      );
+      final table = onDisk('set_rendition_cases.json') as Map<String, dynamic>;
+      for (final c in (table['cases'] as List).cast<Map<String, dynamic>>()) {
+        expect(
+          jsonDecode(jsonEncode(setRenditionCase(model, c))),
+          c['expect'],
+          reason: c['name'] as String,
+        );
+      }
+    });
+
+    test('SRC3: every case shows its intent', () {
+      final table = onDisk('set_rendition_cases.json') as Map<String, dynamic>;
+      for (final c in (table['cases'] as List).cast<Map<String, dynamic>>()) {
+        for (final token in (c['intent'] as List).cast<String>()) {
+          expect(
+            _setRenditionIntentHolds(token, c),
+            isTrue,
+            reason: '${c['name']}: intent "$token"',
+          );
+        }
+      }
     });
   });
 
@@ -4921,5 +4961,114 @@ bool _renditionIntentHolds(String token, Map<String, dynamic> c) {
     'roundTrip' => !edited && parsed && reemit,
     'clean' => (e['rejections'] as List).isEmpty,
     _ => throw StateError('unknown intent token "$token"'),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// set_rendition_cases.json — a document set rendered together (SOM §11.11)
+// ---------------------------------------------------------------------------
+
+/// The roots of the fixture set and the file each rendition is written to:
+/// a stem of the set's own, the root id in lower case (`acme.blu.tomspecs.md`).
+const _setFiles = {
+  'blueprint': ('acme.blu.tomspecs.md', 'BLU'),
+  'detail': ('acme.det.tomspecs.md', 'DET'),
+  'screens': ('acme.scr.tomspecs.md', 'SCR'),
+};
+
+/// One set rendition case: every member `[file, rootSectionId, state]`
+/// rendered by [renderSpecDocumentSet], the renditions by file.
+Map<String, Object?> setRenditionCase(SpecModel model, Map<String, dynamic> c) {
+  model = _modelOf(model, c);
+  final members = [
+    for (final m in (c['members'] as List).cast<List>())
+      SpecSetRenditionMember(
+        m[0] as String,
+        SpecDocument()..loadJson(m[2] as Map),
+        model.roots.firstWhere((r) => (r.sectionId ?? r.type) == m[1]),
+      ),
+  ];
+  return {'renditions': renderSpecDocumentSet(model, members)};
+}
+
+/// The table `set_rendition_cases.json`, its expectations computed live.
+Map<String, Object?> buildSetRenditionCases(Map<String, dynamic> meta) {
+  final model = SpecModel.fromJson(meta);
+  SpecDocument canonical(SpecDocument d) =>
+      SpecDocument.fromMarkdown(_rendition(model, d), model).document;
+
+  Map<String, Object?> kase(
+    String name,
+    List<String> intent,
+    List<String> members,
+    void Function(Map<String, SpecDocument> docs)? edit,
+  ) {
+    final docs = _baseSet();
+    edit?.call(docs);
+    final c = <String, dynamic>{
+      'name': name,
+      'intent': intent,
+      'members': [
+        for (final m in members)
+          [_setFiles[m]!.$1, _setFiles[m]!.$2, canonical(docs[m]!).toJson()],
+      ],
+    };
+    return {...c, 'expect': setRenditionCase(model, jsonDecode(jsonEncode(c)))};
+  }
+
+  return {
+    'model': 'links.meta.json',
+    'cases': [
+      kase(
+        'a set with a stem: every link into another document names its file '
+        'as the set has it, with no path, and every link resolves',
+        ['namedFiles', 'noDeadLinks', 'crossLinks'],
+        ['blueprint', 'detail', 'screens'],
+        null,
+      ),
+      kase(
+        'a counterpart missing: the Blueprint keeps REQ-PURGE, the detail '
+        'document does not, so the Blueprint names it as plain text where it '
+        'would link it',
+        ['namedFiles', 'noDeadLinks', 'plainWhereMissing'],
+        ['blueprint', 'detail', 'screens'],
+        (d) => d['detail']!.removeListItem('$_det-3'),
+      ),
+      kase(
+        'a document alone links to nothing outside itself',
+        ['noDeadLinks', 'noForeignLinks'],
+        ['blueprint'],
+        null,
+      ),
+    ],
+  };
+}
+
+/// Every `(file#anchor)` link target of [md] that names another file.
+Iterable<(String, String)> _foreignLinks(String md) sync* {
+  for (final m in RegExp(r'\]\(([^)#\s]+)#([^)\s]+)\)').allMatches(md)) {
+    yield (m.group(1)!, m.group(2)!);
+  }
+}
+
+/// Whether the set-rendition intent [token] holds in [c].
+bool _setRenditionIntentHolds(String token, Map<String, dynamic> c) {
+  final r = ((c['expect'] as Map)['renditions'] as Map).cast<String, String>();
+  final anchors = {
+    for (final e in r.entries) e.key: specRenditionAnchors(e.value),
+  };
+  final links = [
+    for (final e in r.entries)
+      for (final l in _foreignLinks(e.value)) (e.key, l.$1, l.$2),
+  ];
+  return switch (token) {
+    'namedFiles' => links.isNotEmpty && links.every((l) => r.containsKey(l.$2)),
+    'noDeadLinks' => links.every((l) => anchors[l.$2]?.contains(l.$3) ?? false),
+    'crossLinks' => links.any((l) => l.$1 != l.$2),
+    'plainWhereMissing' =>
+      r['acme.blu.tomspecs.md']!.contains('DET REQ-PURGE') &&
+          !r['acme.blu.tomspecs.md']!.contains('[DET REQ-PURGE]'),
+    'noForeignLinks' => links.isEmpty,
+    _ => false,
   };
 }

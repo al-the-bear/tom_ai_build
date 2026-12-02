@@ -10,7 +10,8 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:tom_som_dart_runtime/spec_checks.dart';
 
-const _dir = '$_ws/tom_uam/tom_specs/phase2_solution_blueprint';
+const _dir = '$_ws/tom_uam/tom_specs/documents';
+const _phase2 = '$_ws/tom_uam/tom_specs/phase2_solution_blueprint';
 const _checks = '$_ws/tom_uam/tom_specs/checks';
 
 /// The workspace root, from the package folder `dart test` runs in
@@ -419,7 +420,7 @@ $row81
     });
 
     test('BCK-3.5: the real index agrees with the real Blueprint', () {
-      final clarFile = File('$_dir/clarifications.sbp.md');
+      final clarFile = File('$_phase2/clarifications.sbp.md');
       if (!_hasRealData || !clarFile.existsSync()) {
         return markTestSkipped(_noRealData);
       }

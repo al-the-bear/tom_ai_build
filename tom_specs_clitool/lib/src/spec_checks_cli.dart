@@ -19,6 +19,7 @@ import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_schemas.dart';
 
 import 'validate_spec_cli.dart' show resolveSpecDocumentRoot, specSchemaIdFor;
+import 'spec_rendition_set.dart';
 
 /// The `tomspecs` command each check id runs as.
 const Map<String, String> specCheckCommandNames = {
@@ -273,12 +274,37 @@ int _validate(List<String> args, IOSink o, IOSink e) {
     return 1;
   }
   if (args.length == 2) {
-    File(args[1]).writeAsStringSync(markdown);
+    try {
+      File(args[1]).writeAsStringSync(_renderInSet(type, doc, args[0]));
+    } on SbpRenderException catch (x) {
+      e.writeln('RENDER FAILED: $x');
+      return 1;
+    }
     o.writeln('rendition ${args[1]}');
   }
   final v = type.validate(doc, markdown: markdown);
   _report(v, o, e);
   return v.isClean ? 0 : 1;
+}
+
+/// [doc]'s rendition as its set renders it: the other documents beside
+/// [documentPath], linked by file name and only where they hold the section
+/// (spec_rendition_set.dart).
+String _renderInSet(
+  SpecRootDefinition type,
+  SpecDocument doc,
+  String documentPath,
+) {
+  try {
+    return renderInDocumentSet(
+      type.model,
+      doc,
+      type.model.roots.firstWhere((r) => r.type == type.rootType),
+      documentPath,
+    );
+  } on ArgumentError catch (x) {
+    throw SbpRenderException('${x.message}');
+  }
 }
 
 // --- render ------------------------------------------------------------------
@@ -448,12 +474,22 @@ int _renderReadable(
     e.writeln('DECODE FAILED: ${x.message}');
     return 1;
   }
+  // The readable rendition links its set by file name, only to sections the
+  // other documents hold (the documents beside the YAML).
+  final set = documentSetLinkContext(
+    type.model,
+    doc,
+    type.model.roots.firstWhere((r) => r.type == type.rootType),
+    yamlPath,
+  );
   final strip = SpecDocumentStrip.strip(
     doc,
     options,
     model: type.model,
     schema: type.schema,
     rootType: type.rootType,
+    documentFiles: set.files,
+    linkTargets: set.targets,
     source: _readableSource(yamlPath, text),
   );
   // Without an output file the rendition is stdout, so the report goes to
@@ -590,7 +626,7 @@ int _renderMerge(
   if (rendition != null) {
     final String markdown;
     try {
-      markdown = type.render(type.decode(newYaml.text));
+      markdown = _renderInSet(type, type.decode(newYaml.text), yamlPath);
     } on SbpRenderException catch (x) {
       e.writeln('RENDER FAILED: $x');
       return 1;
@@ -696,10 +732,13 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
   final markdown = _read(markdownPath);
   final AnswerImporter importer;
   try {
+    final type = _definitionOf(yamlText);
+    // Compared with the rendition as it is written: with its set.
     importer = AnswerImporter.forYaml(
-      _definitionOf(yamlText),
+      type,
       yamlText,
       allowOtherEdits: allowOther,
+      render: (doc) => _renderInSet(type, doc, yamlPath),
     );
   } on SbpRenderException catch (x) {
     o.writeln('decode    OK');
@@ -759,7 +798,14 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
       }
       o.writeln('written   $yamlPath');
     }
-    File(markdownPath).writeAsStringSync(validation.markdown);
+    try {
+      File(
+        markdownPath,
+      ).writeAsStringSync(_renderInSet(importer.type, doc, yamlPath));
+    } on SbpRenderException catch (x) {
+      e.writeln('RENDER FAILED: $x');
+      return 1;
+    }
     o.writeln('rendition $markdownPath');
   }
   _report(validation, o, e);
@@ -1233,7 +1279,7 @@ int _fillFrem(List<String> args, IOSink o, IOSink e) {
       o.writeln('written   $path');
       if (rendition != null) {
         final doc = type.decode(newText);
-        File(rendition).writeAsStringSync(type.render(doc));
+        File(rendition).writeAsStringSync(_renderInSet(type, doc, path));
         o.writeln('rendition $rendition');
       }
     }

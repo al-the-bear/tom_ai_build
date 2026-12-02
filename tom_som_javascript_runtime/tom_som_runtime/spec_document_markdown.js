@@ -386,7 +386,13 @@ class SpecDocumentMarkdown {
    *   `fileStem` and `documentFiles` name the files a reference to another
    *   document root links to: `<fileStem>.<root id in lower case>.tomspecs.md`
    *   unless `documentFiles` names the root's file (keyed by its section id or
-   *   type).
+   *   type). A link names the file alone, no path: the documents of a set lie
+   *   in one folder. `linkTargets` (a `Map<string, Set<string>>`), when
+   *   given, holds the anchors of every document of the set, keyed by its
+   *   root's section id (or type): a link into another document is then
+   *   written only when that document is in the set and has the anchor;
+   *   otherwise its text stays, plain. Without it every link the model
+   *   implies is written. {@link renderSpecDocumentSet} fills both.
    *   `headingDivs` writes every section deeper than level 6 as a styled-div
    *   heading (`<div class="heading<N>" style="…">…</div>`, SOM §11.2); the
    *   parser reads both forms whatever it says. `readableHeader` is the
@@ -404,6 +410,8 @@ class SpecDocumentMarkdown {
     this.fileStem =
       options.fileStem !== undefined && options.fileStem !== null ? options.fileStem : null;
     this.documentFiles = options.documentFiles || {};
+    /** The anchors of each document of the set, by root section id (or type); null: every link. */
+    this.linkTargets = options.linkTargets ?? null;
     this.headingDivs = options.headingDivs === true;
     this.readableHeader =
       options.readableHeader === undefined ? null : options.readableHeader;
@@ -1427,8 +1435,29 @@ class SpecDocumentMarkdown {
         return `[${id}](#${id})`;
       }
     }
-    const file = this._fileFor(this._classBySectionId(classIds[0]));
-    return file === null ? `[${id}](#${id})` : `[${id}](${file}#${id})`;
+    const target = this._rootFor(this._classBySectionId(classIds[0]));
+    if (target === null) {
+      if (current !== null && !this._hasTarget(current, id)) return id;
+      return `[${id}](#${id})`;
+    }
+    if (!this._hasTarget(target, id)) return id;
+    return `[${id}](${this._fileOfRoot(target)}#${id})`;
+  }
+
+  /**
+   * Whether a link into `root` at `anchor` is written: always without
+   * {@link linkTargets}, else only when the set holds `root` and its
+   * rendition the anchor.
+   *
+   * @internal
+   */
+  _hasTarget(root, anchor) {
+    const targets = this.linkTargets;
+    if (targets === null) return true;
+    const anchors =
+      targets.get(root.sectionId !== null ? root.sectionId : root.type) ??
+      targets.get(root.type);
+    return anchors !== undefined && anchors.has(anchor);
   }
 
   _classBySectionId(sectionId) {
@@ -1461,13 +1490,13 @@ class SpecDocumentMarkdown {
   }
 
   /**
-   * The rendition file of the root a reference to `className` points into:
+   * The root a reference to `className` points into:
    * the root other than the current one that reaches the class, the most
    * specific (fewest classes) first, so a detailed document wins over a
    * projection such as the Solution Blueprint. The CodeSpecs projection is
    * no document anyone renders, so it is never a target.
    */
-  _fileFor(className) {
+  _rootFor(className) {
     if (className === null) return null;
     const currentType =
       this._currentRoot !== null ? this._currentRoot.type : null;
@@ -1480,7 +1509,7 @@ class SpecDocumentMarkdown {
       )
       .sort((a, b) => this._reachedBy(a).size - this._reachedBy(b).size);
     if (candidates.length === 0) return null;
-    return this._fileOfRoot(candidates[0]);
+    return candidates[0];
   }
 
   /**

@@ -29,6 +29,7 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 
 import 'yaml_layout_merge.dart';
+import 'spec_rendition_set.dart';
 
 class _UsageError implements Exception {
   const _UsageError(this.message);
@@ -679,16 +680,26 @@ class _Set {
       }, 'the YAML written does not decode to the document');
     }
     final fileName = record.split('/').last;
-    final rootId = (root.sectionId ?? root.type).toLowerCase();
-    final suffix = '.$rootId.tomspecs.yaml';
-    final stem = fileName.endsWith(suffix)
-        ? fileName.substring(0, fileName.length - suffix.length)
-        : null;
-    final markdown = SpecDocumentMarkdown(
+    // The rendition links its set (the documents beside the record), the
+    // set's documents as this run holds them.
+    // The set given on the command line, wherever its files lie (a caller may
+    // stage each document in a folder of its own).
+    final markdown = renderInDocumentSet(
       somSpecModel,
       doc,
-      fileStem: stem,
-    ).exportRoot(root);
+      root,
+      record,
+      set: [
+        for (final n in set.names)
+          if (set[n] case final d?)
+            if (set.rootOf(n) case final t?)
+              SpecSetRenditionMember(
+                renditionFileName(n),
+                d,
+                somSpecModel.roots.firstWhere((r) => r.type == t),
+              ),
+      ],
+    );
     final mdName = fileName.replaceFirst(RegExp(r'\.yaml$'), '.md');
     final recordMd = '${File(record).parent.path}/$mdName';
 

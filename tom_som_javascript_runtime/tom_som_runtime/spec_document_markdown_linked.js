@@ -397,11 +397,14 @@ class _Navigation {
   // --- the marker ------------------------------------------------------------
 
   /** A link to `anchor` in `other` (null: this document), its text `id`
-   *  prefixed by the other root's id. */
+   *  prefixed by the other root's id; the text alone when the set's
+   *  `linkTargets` say `other` has no such anchor. */
   _link(id, anchor, other = null) {
     if (other === null) return `[${id}](#${anchor})`;
+    const text = `${other.sectionId ?? other.type} ${id}`;
+    if (!this.codec._hasTarget(other, anchor)) return text;
     const file = this.codec._fileOfRoot(other);
-    return `[${other.sectionId ?? other.type} ${id}](${file}#${anchor})`;
+    return `[${text}](${file}#${anchor})`;
   }
 
   /**
@@ -611,6 +614,9 @@ class _Navigation {
     if (targets.length === 0) return null;
     if (targets.length !== 1) throw new Error('Bad state: Too many elements');
     const [, anchor, other] = targets[0];
+    if (other !== null && !this.codec._hasTarget(other, anchor)) {
+      return `<a id="${this.anchorOf(item)}"></a>${id}`;
+    }
     const href = other === null ? `#${anchor}` : `${this.codec._fileOfRoot(other)}#${anchor}`;
     return `<a id="${this.anchorOf(item)}"></a>[${id}](${href})`;
   }

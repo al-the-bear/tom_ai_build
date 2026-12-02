@@ -1162,11 +1162,23 @@ std::string fileOfRoot(MdCodec& c, const SpecRoot& root) {
   return c.fileStem.empty() ? name : c.fileStem + "." + name;
 }
 
-/* The rendition file of the root a reference to `className` points into: the
- * root other than the current one that reaches the class, the most specific
- * (fewest classes) first; the CodeSpecs projection is never a target. */
-std::string fileFor(MdCodec& c, const std::string& className) {
-  if (className.empty()) return "";
+/* Whether a link into `root` at `anchor` is written: always without the
+ * codec's link targets, else only when the set holds `root` and its
+ * rendition the anchor. */
+bool hasTarget(const MdCodec& c, const SpecRoot& root,
+               const std::string& anchor) {
+  if (c.linkTargets == nullptr) return true;
+  auto it = c.linkTargets->find(!root.sectionId.empty() ? root.sectionId
+                                                        : root.type);
+  if (it == c.linkTargets->end()) it = c.linkTargets->find(root.type);
+  return it != c.linkTargets->end() && it->second.count(anchor) != 0;
+}
+
+/* The root a reference to `className` points into: the root other than the
+ * current one that reaches the class, the most specific (fewest classes)
+ * first; the CodeSpecs projection is never a target. */
+const SpecRoot* rootFor(MdCodec& c, const std::string& className) {
+  if (className.empty()) return nullptr;
   const std::string currentType =
       c.currentRoot != nullptr ? c.currentRoot->type : std::string();
   std::vector<const SpecRoot*> candidates;
@@ -1176,12 +1188,12 @@ std::string fileFor(MdCodec& c, const std::string& className) {
       candidates.push_back(&r);
     }
   }
-  if (candidates.empty()) return "";
+  if (candidates.empty()) return nullptr;
   std::stable_sort(candidates.begin(), candidates.end(),
                    [&c](const SpecRoot* a, const SpecRoot* b) {
                      return reachedBy(c, *a).size() < reachedBy(c, *b).size();
                    });
-  return fileOfRoot(c, *candidates.front());
+  return candidates.front();
 }
 
 /* `[ID](<file>#ID)` for a reference id of form field `f`, `[ID](#ID)` when the
@@ -1205,9 +1217,13 @@ std::optional<std::string> linkFor(MdCodec& c, const SomFormFieldMeta& f,
       return "[" + id + "](#" + id + ")";
     }
   }
-  const std::string file = fileFor(c, classBySectionId(c, classIds.front()));
-  return file.empty() ? "[" + id + "](#" + id + ")"
-                      : "[" + id + "](" + file + "#" + id + ")";
+  const SpecRoot* target = rootFor(c, classBySectionId(c, classIds.front()));
+  if (target == nullptr) {
+    if (c.currentRoot != nullptr && !hasTarget(c, *c.currentRoot, id)) return id;
+    return "[" + id + "](#" + id + ")";
+  }
+  if (!hasTarget(c, *target, id)) return id;
+  return "[" + id + "](" + fileOfRoot(c, *target) + "#" + id + ")";
 }
 
 /* `value` as a table cell, every reference id of a `refersTo` field written
@@ -2202,6 +2218,7 @@ SpecMarkdownRendition markdownExportRootWithOptions(
   c.readableHeader = options.readableHeader;
   c.fileStem = options.fileStem;
   c.documentFiles = options.documentFiles;
+  if (options.linkTargets.has_value()) c.linkTargets = &*options.linkTargets;
   c.linkedMarkers = options.linkedMarkers;
   c.generatedParts = options.generatedParts;
   SpecMarkdownRendition r;
@@ -4538,6 +4555,11 @@ std::string mdLinkedCellText(MdCodec& c, const SomFormFieldMeta& f,
 
 std::string mdFileOfRoot(MdCodec& c, const SpecRoot& root) {
   return fileOfRoot(c, root);
+}
+
+bool mdHasTarget(const MdCodec& c, const SpecRoot& root,
+                 const std::string& anchor) {
+  return hasTarget(c, root, anchor);
 }
 
 }  // namespace mdi

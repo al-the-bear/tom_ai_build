@@ -193,6 +193,36 @@ typedef struct {
   size_t headings_len;
 } SpecMarkdownRendition;
 
+/* The anchors of each document of a set (SOM §11.11), keyed by its root's
+ * section id (or type): with them a link into another document is written
+ * only when the set holds that document and its rendition the anchor;
+ * otherwise its text stays, plain. `spec_render_document_set` fills them. */
+typedef struct {
+  char *root;      /* the root's section id, else its type (owned) */
+  SomMap anchors;  /* anchor -> "" (a set) */
+} SpecLinkTargetsEntry;
+
+typedef struct {
+  SpecLinkTargetsEntry *entries;
+  size_t len;
+  size_t cap;
+} SpecLinkTargets;
+
+void spec_link_targets_init(SpecLinkTargets *t);
+/* Adds `anchor` to the anchors of `root`, creating its entry; `anchor` NULL
+ * only creates the entry (a document without anchors). */
+void spec_link_targets_add(SpecLinkTargets *t, const char *root,
+                           const char *anchor);
+/* The anchors of `root`, NULL when the set has no such document. */
+const SomMap *spec_link_targets_get(const SpecLinkTargets *t,
+                                    const char *root);
+/* Whether a link into `root` at `anchor` is written: always when `t` is
+ * NULL, else only when `t` holds the root (by section id, then type) and
+ * its anchors hold `anchor`. */
+int spec_link_targets_has(const SpecLinkTargets *t, const SpecRoot *root,
+                          const char *anchor);
+void spec_link_targets_free(SpecLinkTargets *t);
+
 /* `spec_markdown_export_root`, plus the heading map: every heading line
  * (1-based) and the document path it renders. Returns 1 writing `*out`; on the
  * export's failure conditions returns 0 with `*out` empty (safe to free) and
@@ -214,6 +244,9 @@ typedef struct {
   const SomMap *document_files; /* the rendition file of a document root,
                                  * keyed by its section id or type (wins over
                                  * the stem); borrowed, NULL for none */
+  const SpecLinkTargets *link_targets; /* the anchors of each document of
+                                 * the set (SpecLinkTargets); NULL writes every
+                                 * link the model implies. Borrowed */
   int no_linked_markers;       /* leaves the `linked` marker after a markable
                                 * heading out (SOM §11.11); the parser removes
                                 * it either way */

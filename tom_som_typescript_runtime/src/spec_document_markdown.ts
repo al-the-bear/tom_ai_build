@@ -354,9 +354,18 @@ export interface SpecDocumentMarkdownOptions {
   /**
    * File names for roots that do not follow the
    * `<fileStem>.<root id>.tomspecs.md` convention, keyed by the root's section
-   * id or type.
+   * id or type. A link names the file alone, no path: the documents of a
+   * set lie in one folder.
    */
   documentFiles?: Record<string, string>;
+  /**
+   * The anchors of every document of the set, keyed by its root's section id
+   * (or type): a link into another document is then written only when that
+   * document is in the set and has the anchor; otherwise its text stays,
+   * plain. Absent writes every link the model implies.
+   * {@link renderSpecDocumentSet} fills both.
+   */
+  linkTargets?: Map<string, Set<string>> | null;
   /**
    * Writes every section deeper than level 6 as a styled-div heading
    * (`<div class="heading<N>" style="…">…</div>`, SOM §11.2); the parser
@@ -528,6 +537,8 @@ export class SpecDocumentMarkdown {
   readonly fileStem: string | null;
   /** See {@link SpecDocumentMarkdownOptions.documentFiles}. */
   readonly documentFiles: Record<string, string>;
+  /** See {@link SpecDocumentMarkdownOptions.linkTargets}. */
+  readonly linkTargets: Map<string, Set<string>> | null;
   /** See {@link SpecDocumentMarkdownOptions.headingDivs}. */
   readonly headingDivs: boolean;
   /** See {@link SpecDocumentMarkdownOptions.readableHeader}. */
@@ -603,7 +614,14 @@ export class SpecDocumentMarkdown {
    * `options.fileStem` and `options.documentFiles` name the files
    * cross-document reference links point at: a root's rendition is
    * `<fileStem>.<root id in lower case>.tomspecs.md` unless `documentFiles`
-   * maps the root (by section id or type) to another file name.
+   * maps the root (by section id or type) to another file name. A link
+   * names the file alone, no path: the documents of a set lie in one folder.
+   *
+   * `options.linkTargets`, when given, holds the anchors of every document of
+   * the set, keyed by its root's section id (or type): a link into another
+   * document is then written only when that document is in the set and has
+   * the anchor; otherwise its text stays, plain. Without it every link the
+   * model implies is written. {@link renderSpecDocumentSet} fills both.
    */
   constructor(
     model: SpecModel,
@@ -617,6 +635,7 @@ export class SpecDocumentMarkdown {
         ? options.fileStem
         : null;
     this.documentFiles = options.documentFiles || {};
+    this.linkTargets = options.linkTargets ?? null;
     this.headingDivs = options.headingDivs === true;
     this.readableHeader =
       options.readableHeader === undefined ? null : options.readableHeader;
@@ -1549,8 +1568,29 @@ export class SpecDocumentMarkdown {
         return `[${id}](#${id})`;
       }
     }
-    const file = this._fileFor(this._classBySectionId(classIds[0]));
-    return file === null ? `[${id}](#${id})` : `[${id}](${file}#${id})`;
+    const target = this._rootFor(this._classBySectionId(classIds[0]));
+    if (target === null) {
+      if (current !== null && !this._hasTarget(current, id)) return id;
+      return `[${id}](#${id})`;
+    }
+    if (!this._hasTarget(target, id)) return id;
+    return `[${id}](${this._fileOfRoot(target)}#${id})`;
+  }
+
+  /**
+   * Whether a link into `root` at `anchor` is written: always without
+   * {@link linkTargets}, else only when the set holds `root` and its
+   * rendition the anchor.
+   *
+   * @internal
+   */
+  _hasTarget(root: import('./spec_model').SpecRoot, anchor: string): boolean {
+    const targets = this.linkTargets;
+    if (targets === null) return true;
+    const anchors =
+      targets.get(root.sectionId !== null ? root.sectionId : root.type) ??
+      targets.get(root.type);
+    return anchors !== undefined && anchors.has(anchor);
   }
 
   private _classBySectionId(sectionId: string): string | null {
@@ -1583,13 +1623,15 @@ export class SpecDocumentMarkdown {
   }
 
   /**
-   * The rendition file of the root a reference to `className` points into:
+   * The root a reference to `className` points into:
    * the root other than the current one that reaches the class, the most
    * specific (fewest classes) first, so a detailed document wins over a
    * projection such as the Solution Blueprint. The CodeSpecs projection is
    * no document anyone renders, so it is never a target.
    */
-  private _fileFor(className: string | null): string | null {
+  private _rootFor(
+    className: string | null,
+  ): import('./spec_model').SpecRoot | null {
     if (className === null) return null;
     const currentType =
       this._currentRoot !== null ? this._currentRoot.type : null;
@@ -1602,7 +1644,7 @@ export class SpecDocumentMarkdown {
       )
       .sort((a, b) => this._reachedBy(a).size - this._reachedBy(b).size);
     if (candidates.length === 0) return null;
-    return this._fileOfRoot(candidates[0]);
+    return candidates[0];
   }
 
   /**

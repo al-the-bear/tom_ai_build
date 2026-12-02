@@ -99,6 +99,27 @@ public final class SpecDocumentStrip {
       String fileStem,
       Map<String, String> documentFiles,
       SpecReadableSource source) {
+    return strip(
+        document, options, model, schema, rootType, fileStem, documentFiles, null, source);
+  }
+
+  /**
+   * {@link #strip(SpecDocument, SpecStripOptions, SpecModel, DocSpecsSchema,
+   * String, String, Map, SpecReadableSource)} with the set's {@code
+   * linkTargets} for the readable rendition ({@link
+   * SpecDocumentMarkdown#linkTargets}; {@code null}: every link the model
+   * implies).
+   */
+  public static SpecStripResult strip(
+      SpecDocument document,
+      SpecStripOptions options,
+      SpecModel model,
+      DocSpecsSchema schema,
+      String rootType,
+      String fileStem,
+      Map<String, String> documentFiles,
+      Map<String, Set<String>> linkTargets,
+      SpecReadableSource source) {
     List<SpecStripValueRef> refs = valueRefs(document);
     List<SpecStripFinding> findings = new ArrayList<>();
     TreeMap<Integer, Plan> plans = new TreeMap<>();
@@ -232,7 +253,8 @@ public final class SpecDocumentStrip {
                   options.headingDivs,
                   header,
                   !options.writesNoLinkedMarkers(),
-                  !options.writesNoGeneratedParts())
+                  !options.writesNoGeneratedParts(),
+                  linkTargets)
               .exportRootWithMap(root);
       if (titles.isEmpty() && !appendix.isEmpty()) {
         String[] lines = rendition.markdown.split("\n", -1);

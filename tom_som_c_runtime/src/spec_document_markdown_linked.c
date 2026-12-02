@@ -705,11 +705,19 @@ int spec_mdi_nav_markable(MdNav *nav, MdCodec *c, const char *path) {
 /* ---- the marker ---------------------------------------------------------- */
 
 /* A link to `anchor` in `other` (NULL: this document), its text `id`
- * prefixed by the other root's id. Owned. */
+ * prefixed by the other root's id; the text alone when the set's link
+ * targets say `other` has no such anchor. Owned. */
 static char *link_to_anchor(MdCodec *c, const char *id, const char *anchor,
                             const SpecRoot *other) {
   SomBuf b;
   som_buf_init(&b);
+  if (other != NULL &&
+      !spec_link_targets_has(c->link_targets, other, anchor)) {
+    som_buf_puts(&b, root_name(other));
+    som_buf_putc(&b, ' ');
+    som_buf_puts(&b, id);
+    return som_buf_take(&b);
+  }
   som_buf_putc(&b, '[');
   if (other != NULL) {
     som_buf_puts(&b, root_name(other));
@@ -1119,7 +1127,17 @@ char *spec_mdi_nav_summary_id_cell(MdNav *nav, MdCodec *c, const char *item,
   if (s.match == NULL || s.match[0] == '\0') {
     MdTargets t = {NULL, 0};
     summary_targets(nav, c, item, list_path, id, &s, &t);
-    if (t.len > 0) {
+    if (t.len > 0 && t.items[0].other != NULL &&
+        !spec_link_targets_has(c->link_targets, t.items[0].other,
+                               t.items[0].anchor)) {
+      SomBuf b;
+      som_buf_init(&b);
+      som_buf_puts(&b, "<a id=\"");
+      som_buf_puts(&b, spec_mdi_nav_walk(nav, c, item)->anchor);
+      som_buf_puts(&b, "\"></a>");
+      som_buf_puts(&b, id);
+      out = som_buf_take(&b);
+    } else if (t.len > 0) {
       SomBuf b;
       som_buf_init(&b);
       som_buf_puts(&b, "<a id=\"");

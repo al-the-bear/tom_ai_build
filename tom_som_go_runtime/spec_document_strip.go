@@ -600,6 +600,9 @@ type SpecDocumentStripOptions struct {
 	// FileStem and DocumentFiles are the codec's (SpecDocumentMarkdown).
 	FileStem      string
 	DocumentFiles map[string]string
+	// LinkTargets is handed to the readable rendition's renderer (the
+	// anchors of every document of the set, SpecDocumentMarkdown.LinkTargets).
+	LinkTargets map[string]map[string]bool
 	// Source is the source named in the readable header (nil: none).
 	Source *SpecReadableSource
 }
@@ -777,6 +780,7 @@ func (SpecDocumentStrip) Strip(document *SpecDocument, options SpecStripOptions,
 		c.ReadableHeader = result.ReadableHeader
 		c.LinkedMarkers = !options.WritesNoLinkedMarkers()
 		c.GeneratedParts = !options.WritesNoGeneratedParts()
+		c.LinkTargets = extra.LinkTargets
 		rendition, err := c.ExportRootWithMap(root)
 		if err != nil {
 			findings = append(findings, SpecStripFinding{Kind: "parse", Message: err.Error()})

@@ -519,7 +519,8 @@ func (n *mdNavigation) itemParts(path string) (listPath, seg string, ok bool) {
 // --- the marker -------------------------------------------------------------------
 
 // link returns a link to anchor in other (nil: this document), its text id
-// prefixed by the other root's id.
+// prefixed by the other root's id; the text alone when the set's
+// SpecDocumentMarkdown.LinkTargets say other has no such anchor.
 func (n *mdNavigation) link(id, anchor string, other *SpecRoot) string {
 	if other == nil {
 		return "[" + id + "](#" + anchor + ")"
@@ -528,7 +529,11 @@ func (n *mdNavigation) link(id, anchor string, other *SpecRoot) string {
 	if name == "" {
 		name = other.Type
 	}
-	return "[" + name + " " + id + "](" + n.codec.fileOfRoot(other) + "#" + anchor + ")"
+	text := name + " " + id
+	if !n.codec.hasTarget(other, anchor) {
+		return text
+	}
+	return "[" + text + "](" + n.codec.fileOfRoot(other) + "#" + anchor + ")"
 }
 
 // entries returns the marker's entries at the heading path, in the order of
@@ -757,6 +762,9 @@ func (n *mdNavigation) summaryIDCell(item, listPath, id string) (string, bool) {
 	}
 	// Without `match` a summary element names exactly one detail element.
 	t := targets[0]
+	if t.other != nil && !n.codec.hasTarget(t.other, t.anchor) {
+		return `<a id="` + n.anchorOf(item) + `"></a>` + id, true
+	}
 	href := "#" + t.anchor
 	if t.other != nil {
 		href = n.codec.fileOfRoot(t.other) + "#" + t.anchor

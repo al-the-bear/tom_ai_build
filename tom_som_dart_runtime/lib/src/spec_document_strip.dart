@@ -715,6 +715,7 @@ abstract final class SpecDocumentStrip {
     String? rootType,
     String? fileStem,
     Map<String, String> documentFiles = const {},
+    Map<String, Set<String>>? linkTargets,
     SpecReadableSource? source,
   }) {
     final refs = _valueRefs(document);
@@ -872,6 +873,7 @@ abstract final class SpecDocumentStrip {
         copy,
         fileStem: fileStem,
         documentFiles: documentFiles,
+        linkTargets: linkTargets,
         headingDivs: options.headingDivs,
         readableHeader: header,
         linkedMarkers: !options.writesNoLinkedMarkers,

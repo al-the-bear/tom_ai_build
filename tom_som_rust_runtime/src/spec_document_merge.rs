@@ -1258,6 +1258,7 @@ impl SpecStripMerge {
             source: None,
             file_stem: extra.file_stem,
             document_files: extra.document_files,
+            link_targets: None,
         };
         let strip = SpecDocumentStrip::strip(origin, &opts, &strip_extra);
         let Some(readable) = strip.readable.as_ref().filter(|_| strip.ok()) else {

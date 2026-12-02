@@ -558,7 +558,9 @@ impl<'a> MdNavigation<'a> {
     // --- the marker ------------------------------------------------------------
 
     /// A link to `anchor` in `other` (`None`: this document), its text `id`
-    /// prefixed by the other root's id.
+    /// prefixed by the other root's id; the text alone when the set's
+    /// [`link_targets`](SpecDocumentMarkdown::link_targets) say `other` has
+    /// no such anchor.
     fn link(
         &self,
         c: &SpecDocumentMarkdown<'_>,
@@ -568,13 +570,13 @@ impl<'a> MdNavigation<'a> {
     ) -> String {
         match other {
             None => format!("[{}](#{})", id, anchor),
-            Some(o) => format!(
-                "[{} {}]({}#{})",
-                md_root_name(o),
-                id,
-                c.file_of_root(o),
-                anchor
-            ),
+            Some(o) => {
+                let text = format!("{} {}", md_root_name(o), id);
+                if !c.has_target(o, anchor) {
+                    return text;
+                }
+                format!("[{}]({}#{})", text, c.file_of_root(o), anchor)
+            }
         }
     }
 
@@ -880,6 +882,11 @@ impl<'a> MdNavigation<'a> {
             .summary_targets(c, item, list_path, id, &s)
             .into_iter()
             .next()?;
+        if let Some(o) = &t.other {
+            if !c.has_target(o, &t.anchor) {
+                return Some(format!("<a id=\"{}\"></a>{}", self.anchor_of(c, item), id));
+            }
+        }
         let href = match &t.other {
             None => format!("#{}", t.anchor),
             Some(o) => format!("{}#{}", c.file_of_root(o), t.anchor),

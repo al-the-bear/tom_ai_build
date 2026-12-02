@@ -1,5 +1,6 @@
 /* The rendition's navigation and generated parts in the conformance suite
- * (`link_rendition_cases.json`, SOM §11.2, §11.11, §11.12), included by
+ * (`link_rendition_cases.json`, SOM §11.2, §11.11, §11.12) and the
+ * renditions of a document set (`set_rendition_cases.json`), included by
  * tests/conformance.cpp after conformance_document_set.hpp: each case's
  * document rendered with file stem `links`, the rendition (its markers
  * deleted or edited where the case says) handed to the parser, and the
@@ -353,6 +354,165 @@ static void test_link_rendition(Checker& c) {
     for (const std::string& token : ds_intent(cc)) {
       const std::optional<bool> holds = rn_intent_holds(token, cc);
       c.check("links.rendition.intent[" + name + ": " + token + "]",
+              holds.value_or(false), ds_intent_detail(holds.has_value()));
+    }
+  }
+}
+
+/* ---- the set renditions (`set_rendition_cases.json`) ----------------------------- */
+
+/* A link of a set rendition: the rendition it is in, its target file and
+ * anchor. */
+struct SrLink {
+  std::string from;
+  std::string file;
+  std::string anchor;
+};
+
+static bool sr_is_space(char ch) {
+  return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\f' ||
+         ch == '\v';
+}
+
+/* Every `](file#anchor)` link target of `md` that names a file
+ * (`\]\(([^)#\s]+)#([^)\s]+)\)`), appended to `out`. */
+static void sr_foreign_links(const std::string& from, const std::string& md,
+                             std::vector<SrLink>& out) {
+  std::size_t p = 0;
+  while ((p = md.find("](", p)) != std::string::npos) {
+    const std::size_t f = p + 2;
+    std::size_t q = f;
+    while (q < md.size() && md[q] != ')' && md[q] != '#' && !sr_is_space(md[q])) q++;
+    if (q == f || q >= md.size() || md[q] != '#') {
+      p++;
+      continue;
+    }
+    const std::size_t a = q + 1;
+    std::size_t e = a;
+    while (e < md.size() && md[e] != ')' && !sr_is_space(md[e])) e++;
+    if (e == a || e >= md.size() || md[e] != ')') {
+      p++;
+      continue;
+    }
+    out.push_back({from, md.substr(f, q - f), md.substr(a, e - a)});
+    p = e + 1;
+  }
+}
+
+/* Whether the set-rendition intent `token` holds in `cc`; unset for an
+ * unknown token: Dart's `_setRenditionIntentHolds`. */
+static std::optional<bool> sr_intent_holds(const std::string& token,
+                                           const som::JsonRef& cc) {
+  const som::JsonRef r = som::jsonGet(som::jsonGet(cc, "expect"), "renditions");
+  std::map<std::string, std::string> renditions;
+  if (r != nullptr && r->type == som::JsonType::Object) {
+    for (const auto& member : r->object) {
+      if (const std::string* md = som::jsonAsStr(member.second)) {
+        renditions[member.first] = *md;
+      }
+    }
+  }
+  std::vector<SrLink> links;
+  for (const auto& e : renditions) sr_foreign_links(e.first, e.second, links);
+  if (token == "namedFiles") {
+    if (links.empty()) return false;
+    for (const SrLink& l : links) {
+      if (renditions.count(l.file) == 0) return false;
+    }
+    return true;
+  }
+  if (token == "noDeadLinks") {
+    for (const SrLink& l : links) {
+      auto it = renditions.find(l.file);
+      if (it == renditions.end() ||
+          som::specRenditionAnchors(it->second).count(l.anchor) == 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+  if (token == "crossLinks") {
+    for (const SrLink& l : links) {
+      if (l.from != l.file) return true;
+    }
+    return false;
+  }
+  if (token == "plainWhereMissing") {
+    auto it = renditions.find("acme.blu.tomspecs.md");
+    return it != renditions.end() &&
+           it->second.find("DET REQ-PURGE") != std::string::npos &&
+           it->second.find("[DET REQ-PURGE]") == std::string::npos;
+  }
+  if (token == "noForeignLinks") return links.empty();
+  return std::nullopt;
+}
+
+/* Replays `set_rendition_cases.json`: each case's members rendered as a set
+ * (renderSpecDocumentSet), against the expected renditions, and its intent. */
+static void test_set_rendition(Checker& c) {
+  const som::JsonPtr table = read_json("set_rendition_cases.json");
+  const std::unique_ptr<som::SpecModel> fixture = ds_table_model(table);
+  const som::JsonRef cases = som::jsonGet(table, "cases");
+  for (std::size_t i = 0; i < som::jsonArrayLen(cases); i++) {
+    const som::JsonRef cc = som::jsonArrayAt(cases, i);
+    const std::string name = som::jsonStrOr(cc, "name");
+    const std::string tag = "links.setRendition[" + name + "]";
+    const std::unique_ptr<som::SpecModel> inlineModel =
+        ds_model_from(som::jsonGet(cc, "inline"));
+    const som::SpecModel& model = ds_model_of(*fixture, inlineModel.get(), cc);
+    const som::JsonRef ms = som::jsonGet(cc, "members");
+    std::vector<som::SpecDocument> docs;
+    docs.reserve(som::jsonArrayLen(ms));
+    std::vector<som::SpecSetRenditionMember> members;
+    bool built = true;
+    for (std::size_t k = 0; k < som::jsonArrayLen(ms); k++) {
+      const som::JsonRef m = som::jsonArrayAt(ms, k);
+      const std::string* file = som::jsonAsStr(som::jsonArrayAt(m, 0));
+      const std::string* rootId = som::jsonAsStr(som::jsonArrayAt(m, 1));
+      docs.push_back(
+          doc_from_state(som::documentJsonFromJson(som::jsonArrayAt(m, 2))));
+      const som::SpecRoot* root = nullptr;
+      for (const som::SpecRoot& r : model.roots) {
+        const std::string& key = !r.sectionId.empty() ? r.sectionId : r.type;
+        if (rootId != nullptr && key == *rootId) {
+          root = &r;
+          break;
+        }
+      }
+      if (root == nullptr || file == nullptr) {
+        built = false;
+        continue;
+      }
+      members.emplace_back(*file, docs.back(), *root);
+    }
+    if (!built) {
+      c.check(tag, false, "a member names no root of the model");
+    } else {
+      try {
+        const std::map<std::string, std::string> got =
+            som::renderSpecDocumentSet(model, members);
+        const som::JsonRef want =
+            som::jsonGet(som::jsonGet(cc, "expect"), "renditions");
+        const std::size_t wn = want != nullptr && want->type == som::JsonType::Object
+                                   ? want->object.size()
+                                   : 0;
+        c.check(tag + ".files", got.size() == wn,
+                std::to_string(got.size()) + " renditions, " +
+                    std::to_string(wn) + " expected");
+        for (std::size_t k = 0; k < wn; k++) {
+          const std::string& file = want->object[k].first;
+          const std::string* w = som::jsonAsStr(want->object[k].second);
+          auto g = got.find(file);
+          c.check(tag + "." + file, g != got.end() && w != nullptr && g->second == *w,
+                  g == got.end() ? "not rendered" : "rendition differs");
+        }
+      } catch (const std::exception& ex) {
+        c.check(tag, false, std::string("threw ") + ex.what());
+      }
+    }
+    for (const std::string& token : ds_intent(cc)) {
+      const std::optional<bool> holds = sr_intent_holds(token, cc);
+      c.check("links.setRendition.intent[" + name + ": " + token + "]",
               holds.value_or(false), ds_intent_detail(holds.has_value()));
     }
   }

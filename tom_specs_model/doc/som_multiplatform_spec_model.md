@@ -1590,7 +1590,10 @@ reaches it, the most specific (fewest classes) first and the CodeSpecs
 projection never (no one renders it): the render option
 `documentFiles` names it by the root's section id, else it is
 `<fileStem>.<root id in lower case>.tomspecs.md` (without a `fileStem`, the
-name alone). Any other value of the field is written as text.
+name alone). The file is named alone, never with a path: the documents of a
+set lie in one folder (`tom_specs_model_rules.md` §9.7). Rendered with the
+set's `linkTargets` (§11.11), an id the other document does not hold is
+written as text, unlinked. Any other value of the field is written as text.
 Every heading of the layout carries an HTML anchor for its section id after the
 id comment (§11.2). Parse reads both layouts, and a document may mix them:
 
@@ -3218,10 +3221,18 @@ it is stored.
 - **A link** is `[<id>](#<anchor>)` within the document, the target's section
   id as text and its anchor (§11.2) as fragment; to another document
   `[<ROOT> <id>](<file>#<anchor>)`, the text prefixed by that root's section
-  id and the file named as a cross-document reference names it (§11.4). A
-  link to another document is written whether or not that document holds the
-  place: an element in one document only links a place that does not exist
-  yet, as the document set reports the element (`sharedElementMissing`).
+  id and the file named as a cross-document reference names it (§11.4): by
+  its file name alone, the documents of a set lying in one folder.
+- **Only to a place that exists.** A rendition written as part of its
+  document set (`renderSpecDocumentSet`: the render options `documentFiles`
+  and `linkTargets`, the anchors of every document of the set) links another
+  document only where that document is in the set and its rendition has the
+  anchor; otherwise the entry keeps its text, `<ROOT> <id>`, unlinked, and a
+  summary row's `Id` cell its id. A document alone links nothing outside
+  itself. An element in one document only is reported by the document set
+  (`sharedElementMissing`). Without `linkTargets` every link the model
+  implies is written. Every command and tool that writes a rendition renders
+  it with its set: the `*.tomspecs.yaml` beside it.
 - **The holder note:** the Phase 3 document holds the shared values, so its
   side reads `held here` and the Blueprint's `held there`; the `heldHere`
   places of the `@SyncedWith` follow as exceptions,
@@ -3251,7 +3262,9 @@ it is stored.
 The conformance cases are `link_rendition_cases.json` (over `links.meta.json`):
 each case a document, the rendition the runtime writes of it, what the parser
 stages from it (or from it with its markers deleted or edited by hand) and the
-rendition of that.
+rendition of that. `set_rendition_cases.json` renders a set together: its
+files named by a stem of their own, a counterpart missing (its text left
+unlinked), a document alone (no link outside itself).
 
 ### 11.12 Generated parts
 

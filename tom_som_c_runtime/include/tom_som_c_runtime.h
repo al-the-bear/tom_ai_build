@@ -46,6 +46,7 @@
 #include "yaml.h"
 #include "spec_document_yaml.h"
 #include "spec_document_markdown.h"
+#include "spec_document_set_rendition.h"
 #include "docspecs_validator.h"
 #include "spec_notation.h"
 #include "spec_document_merge.h"
