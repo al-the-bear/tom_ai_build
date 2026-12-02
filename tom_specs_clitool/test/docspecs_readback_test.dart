@@ -22,9 +22,8 @@
 // The layouts are compared on what both hold: the table rendition is written
 // without the parts section automation added after the fixture (the `linked`
 // markers and the generated parts, SOM §11.11, §11.12) and with each qualified
-// anchor (SOM §11.2) as its section's plain anchor. The published
-// tom_doc_specs (0.4.2) predates those three; the workspace's reads them, and
-// DRB-4 pins the full rendition once 06a_sau3 publishes it.
+// anchor (SOM §11.2) as its section's plain anchor. DRB-4 then pins the full
+// rendition, those three included, which tom_doc_specs reads from 0.4.3.
 //
 //   testkit :test --test-args="test/docspecs_readback_test.dart"
 import 'dart:io';
@@ -160,18 +159,10 @@ void main() {
     expect(outline(tables.sections, ''), outline(fields.sections, ''));
   });
 
-  test(
-    'DRB-4: the full table rendition (qualified anchors, linked markers, '
-    'generated parts) reads as the fields rendition',
-    () {
-      final fields = _scan(dir, 'fields.md', fieldsMd, schema);
-      final full = _scan(dir, 'full.md', fullTablesMd, schema);
-      expect(_findings(full, schema), _findings(fields, schema));
-    },
-    skip:
-        'tom_doc_specs on pub.dev (0.4.2) does not read qualified anchors, '
-        'linked markers or generated parts yet; '
-        '06a_sau3_akrk-publish-release-members publishes them and removes '
-        'this skip',
-  );
+  test('DRB-4: the full table rendition (qualified anchors, linked markers, '
+      'generated parts) reads as the fields rendition', () {
+    final fields = _scan(dir, 'fields.md', fieldsMd, schema);
+    final full = _scan(dir, 'full.md', fullTablesMd, schema);
+    expect(_findings(full, schema), _findings(fields, schema));
+  });
 }
