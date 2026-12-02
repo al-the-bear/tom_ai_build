@@ -110,6 +110,10 @@ unpublished_drift:
     sauvoc4: the required-fields process check holds the ISO/IEC 25010
     cross-map complete; no model change, so no version of its own (the runtime
     tracks the model version). Published with uamsau10_albl-publish-model-1-13-4.
+  tom_specs_model: >-
+    sauvoc4: the G2 gate checklist names the ISO/IEC 25010 process check
+    (doc/gate_checklists/G2.checklist.yaml, G2-NFR-4); documentation only.
+    Published with uamsau10_albl-publish-model-1-13-4.
   tom_specs_clitool: >-
     sauvoc4: :spec-required-fields reports ISO25010 findings. Published with
     uamsau10_albl-publish-model-1-13-4.
