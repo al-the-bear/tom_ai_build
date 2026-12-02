@@ -607,6 +607,14 @@
               "countOf": [
                 "RGE.code=ALPHA"
               ]
+            },
+            {
+              "name": "eitherCount",
+              "label": "Either Count",
+              "type": "int",
+              "countOf": [
+                "RGE.code=ALPHA|BETA"
+              ]
             }
           ]
         }

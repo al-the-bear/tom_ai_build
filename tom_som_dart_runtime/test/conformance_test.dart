@@ -2886,6 +2886,14 @@ Map<String, dynamic> _buildMeta() => {
               'type': 'int',
               'countOf': ['RGE.code=ALPHA'],
             },
+            // sauvoc9: alternatives (`a|b`) in a countOf filter — the entries
+            // whose code is ALPHA or BETA.
+            {
+              'name': 'eitherCount',
+              'label': 'Either Count',
+              'type': 'int',
+              'countOf': ['RGE.code=ALPHA|BETA'],
+            },
           ],
         },
       ],
@@ -3723,6 +3731,27 @@ List<Map<String, dynamic>> _validationCases(SpecModel model) {
         alphaCount: 'two',
       ),
     ),
+    // sauvoc9: a count over alternatives (`RGE.code=ALPHA|BETA`) counts the
+    // entries holding either value — both of them; a runtime that read the
+    // filter as one literal value would count none.
+    caseFor(
+      'countAlternativesMatch',
+      _registryState(
+        entryCode: 'ALPHA',
+        entryId: 'RGE-ALPHA',
+        anyRefs: 'ALPHA',
+        eitherCount: '2',
+      ),
+    ),
+    caseFor(
+      'countAlternativesMismatch',
+      _registryState(
+        entryCode: 'ALPHA',
+        entryId: 'RGE-ALPHA',
+        anyRefs: 'ALPHA',
+        eitherCount: '1',
+      ),
+    ),
     // A field naming two registries accepts an id from either, and still
     // reports a segment neither declares.
     caseFor(
@@ -3969,6 +3998,7 @@ Map<String, Object?> _registryState({
   required String anyRefs,
   String? entryCount,
   String? alphaCount,
+  String? eitherCount,
   String? crossRefs,
 }) => {
   'forms': {
@@ -3980,6 +4010,7 @@ Map<String, Object?> _registryState({
       'anyRefs': anyRefs,
       'entryCount': ?entryCount,
       'alphaCount': ?alphaCount,
+      'eitherCount': ?eitherCount,
       'crossRefs': ?crossRefs,
     },
   },
