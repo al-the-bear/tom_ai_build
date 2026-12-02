@@ -1240,16 +1240,51 @@ func sliceEqual(a, b []string) bool {
 // linkDetail is one detail element: its item path and id.
 type linkDetail struct{ item, id string }
 
-// detailElements returns the detail elements of a summary, in document order;
-// ok=false when the detail list does not resolve.
-func (v *SpecLinkValidator) detailElements(s *SpecSummaryOf, root string) ([]linkDetail, bool) {
+// bindToInstance returns pattern (a place resolved from the root, `<list>-*`
+// for every item) with each `<list>-*` segment that anchor's concrete path
+// also passes bound to anchor's item, from the root down as long as the two
+// agree: the place as seen from anchor's own instances. A segment anchor does
+// not pass stays `-*`.
+func bindToInstance(pattern, anchor string) string {
+	segs := strings.Split(pattern, "/")
+	at := strings.Split(anchor, "/")
+	for k := 0; k < len(segs) && k < len(at); k++ {
+		if segs[k] == at[k] {
+			continue
+		}
+		if !strings.HasSuffix(segs[k], "-*") {
+			break
+		}
+		stem := segs[k][:len(segs[k])-1]
+		rest := ""
+		if strings.HasPrefix(at[k], stem) {
+			rest = at[k][len(stem):]
+		}
+		if rest == "" {
+			break
+		}
+		if _, err := strconv.Atoi(rest); err != nil {
+			break
+		}
+		segs[k] = at[k]
+	}
+	return strings.Join(segs, "/")
+}
+
+// detailElements returns the detail elements of a summary at anchor (its list
+// or form), in document order; ok=false when the detail list does not
+// resolve. The detail list is the one of the summary's own instance: every
+// list item the detail's place shares with anchor's path is bound to anchor's
+// item, so a summary inside a repeated parent is held to that parent's
+// details alone, not to every instance in the document.
+func (v *SpecLinkValidator) detailElements(s *SpecSummaryOf, root, anchor string) ([]linkDetail, bool) {
 	r := v.global(s.Detail, root, root)
 	if r == nil || r.Kind != SpecPlaceKindList {
 		return nil, false
 	}
 	var out []linkDetail
 	seen := map[string]bool{}
-	for _, lst := range v.Expand(r.Path) {
+	for _, lst := range v.Expand(bindToInstance(r.Path, anchor)) {
 		for _, item := range v.Doc.ListItems(lst) {
 			if seen[item] {
 				continue
@@ -1266,7 +1301,7 @@ func (v *SpecLinkValidator) checkSummary(i linkInstance, f *SpecField) {
 	if s == nil || s.Document != "" || f.Kind != SpecFieldKindList {
 		return
 	}
-	detail, ok := v.detailElements(s, i.root)
+	detail, ok := v.detailElements(s, i.root, v.formPath(i, f))
 	if !ok {
 		return
 	}
@@ -1348,7 +1383,7 @@ func (v *SpecLinkValidator) checkFieldSummary(i linkInstance, form string, ff *F
 	if _, ok := v.Doc.FormField(form, ff.Name); !ok {
 		return
 	}
-	detail, ok := v.detailElements(s, i.root)
+	detail, ok := v.detailElements(s, i.root, form)
 	if !ok {
 		return
 	}

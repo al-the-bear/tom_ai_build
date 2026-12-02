@@ -309,6 +309,40 @@ std::string jsonMap(const std::map<std::string, std::string>& m) {
   return out + "}";
 }
 
+// [pattern] (a place resolved from the root, `<list>-*` for every item) with
+// each `<list>-*` segment that [anchor]'s concrete path also passes bound to
+// [anchor]'s item, from the root down as long as the two agree: the place as
+// seen from [anchor]'s own instances. A segment [anchor] does not pass stays
+// `-*`.
+std::string bindToInstance(const std::string& pattern, const std::string& anchor) {
+  std::vector<std::string> segs = splitOn(pattern, '/');
+  const std::vector<std::string> at = splitOn(anchor, '/');
+  for (std::size_t k = 0; k < segs.size() && k < at.size(); k++) {
+    if (segs[k] == at[k]) continue;
+    const std::string& seg = segs[k];
+    if (seg.size() < 2 || seg.compare(seg.size() - 2, 2, "-*") != 0) break;
+    const std::string stem = seg.substr(0, seg.size() - 1);
+    if (!startsWith(at[k], stem)) break;
+    const std::string rest = at[k].substr(stem.size());
+    if (rest.empty()) break;
+    bool digits = true;
+    for (char c : rest) {
+      if (c < '0' || c > '9') {
+        digits = false;
+        break;
+      }
+    }
+    if (!digits) break;
+    segs[k] = at[k];
+  }
+  std::string out;
+  for (std::size_t k = 0; k < segs.size(); k++) {
+    if (k > 0) out += '/';
+    out += segs[k];
+  }
+  return out;
+}
+
 }  // namespace
 
 /* ---- the free functions -------------------------------------------------- */
@@ -1135,13 +1169,19 @@ void SpecLinkValidator::checkDerivedList(const Instance& i,
 
 /* ---- @SummaryOf and summaryOf: ------------------------------------------- */
 
+// The detail elements of a summary at [anchor] (its list or form): item path
+// and id. The detail list is the one of the summary's own instance: every list
+// item the detail's place shares with [anchor]'s path is bound to [anchor]'s
+// item, so a summary inside a repeated parent is held to that parent's details
+// alone, not to every instance in the document.
 std::optional<std::vector<std::pair<std::string, std::string>>>
-SpecLinkValidator::detailElements(const SpecSummaryOf& s, const std::string& root) {
+SpecLinkValidator::detailElements(const SpecSummaryOf& s, const std::string& root,
+                                  const std::string& anchor) {
   const std::optional<SpecPlaceResolution> r = global(s.detail, root, root);
   if (!r || r->kind != kSpecPlaceKindList) return std::nullopt;
   std::vector<std::pair<std::string, std::string>> out;
   std::set<std::string> seen;
-  for (const std::string& lst : expand(r->path)) {
+  for (const std::string& lst : expand(bindToInstance(r->path, anchor))) {
     for (const std::string& item : doc_->listItems(lst)) {
       if (!seen.insert(item).second) continue;
       out.emplace_back(item, itemId(item));
@@ -1153,7 +1193,7 @@ SpecLinkValidator::detailElements(const SpecSummaryOf& s, const std::string& roo
 void SpecLinkValidator::checkSummary(const Instance& i, const SpecField& f) {
   const std::optional<SpecSummaryOf> s = f.summaryOf();
   if (!s || s->document || f.kind != kSpecFieldKindList) return;
-  const auto detail = detailElements(*s, i.root);
+  const auto detail = detailElements(*s, i.root, memberPath(i, f));
   if (!detail) return;
   std::unordered_map<std::string, std::string> byId;
   for (const auto& [item, id] : *detail) byId[id] = item;
@@ -1219,7 +1259,7 @@ void SpecLinkValidator::checkFieldSummary(const Instance& i, const std::string& 
                                           const FormFieldSpec& ff,
                                           const SpecSummaryOf& s) {
   if (s.document || doc_->formFieldOpt(form, ff.name) == nullptr) return;
-  const auto detail = detailElements(s, i.root);
+  const auto detail = detailElements(s, i.root, form);
   if (!detail) return;
   std::set<std::string> known;
   for (const auto& kv : *detail) known.insert(kv.second);

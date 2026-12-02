@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.13.6
+
+- `@SummaryOf` and a field's `summaryOf` are checked against the detail list
+  of the summary's own instance (uamsau12): the detail place's list items the
+  summary's path passes are bound to the summary's, so a summary inside a
+  repeated parent (a process's workflow summary) is held to that parent's
+  details, not to every instance in the document. Conformance: two
+  `link_validation_cases` (a repeated parent, clean; a row naming a sibling
+  parent's detail, `summaryNotInDetail`).
+
 ## 1.13.5
 
 - Process checks (sauvoc4): `checkRequiredFields` also holds the ISO/IEC

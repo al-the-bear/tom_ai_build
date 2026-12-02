@@ -3,7 +3,7 @@
   "modelVersion": 1,
   "modelVersionLabel": "links-1.0",
   "generatedAt": "2026-11-24T08:00:00.000000Z",
-  "classCount": 20,
+  "classCount": 23,
   "rootCount": 4,
   "roots": [
     {
@@ -111,6 +111,14 @@
           "sectionId": "RVENT-REVS-LST",
           "sectionIdPattern": "RVENT-REVS-xxx",
           "elementType": "RevisionEntry",
+          "elementIsComplex": true
+        },
+        {
+          "name": "processes",
+          "kind": "list",
+          "sectionId": "PRC-ITEM-LST",
+          "sectionIdPattern": "PRC-xxx",
+          "elementType": "Process",
           "elementIsComplex": true
         }
       ]
@@ -302,6 +310,100 @@
           "name": "keyRequirements",
           "kind": "complex",
           "type": "KeyRequirements"
+        }
+      ]
+    },
+    "Process": {
+      "name": "Process",
+      "sectionId": "PRC",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "PRC"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "flows",
+          "kind": "list",
+          "sectionId": "FLW-ITEM-LST",
+          "sectionIdPattern": "FLW-xxx",
+          "elementType": "Flow",
+          "elementIsComplex": true
+        },
+        {
+          "name": "flowSummary",
+          "kind": "list",
+          "sectionId": "FSU-ITEM-LST",
+          "sectionIdPattern": "FSU-xxx",
+          "elementType": "FlowSummary",
+          "elementIsComplex": true,
+          "annotations": [
+            {
+              "name": "SummaryOf",
+              "arguments": {
+                "detail": "FLW-ITEM-LST",
+                "match": "FSU.flowRef",
+                "relation": "LinkRelation.equal",
+                "note": "one row per flow of the same process"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "Flow": {
+      "name": "Flow",
+      "sectionId": "FLW",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FLW"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "title",
+              "label": "Title",
+              "type": "String"
+            }
+          ]
+        }
+      ]
+    },
+    "FlowSummary": {
+      "name": "FlowSummary",
+      "sectionId": "FSU",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FSU"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "flowRef",
+              "label": "FlowRef",
+              "type": "String",
+              "refersTo": [
+                "FLW.@sectionId"
+              ]
+            }
+          ]
         }
       ]
     },

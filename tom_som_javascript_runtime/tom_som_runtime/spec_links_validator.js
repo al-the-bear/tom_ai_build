@@ -46,6 +46,33 @@ function validateLinks(model, doc) {
 }
 
 /**
+ * `pattern` (a place resolved from the root, `<list>-*` for every item) with
+ * each `<list>-*` segment that `anchor`'s concrete path also passes bound to
+ * `anchor`'s item, from the root down as long as the two agree: the place as
+ * seen from `anchor`'s own instances. A segment `anchor` does not pass stays
+ * `-*`.
+ */
+function _bindToInstance(pattern, anchor) {
+  const segs = pattern.split('/');
+  const at = anchor.split('/');
+  for (let k = 0; k < segs.length && k < at.length; k++) {
+    if (segs[k] === at[k]) {
+      continue;
+    }
+    if (!segs[k].endsWith('-*')) {
+      break;
+    }
+    const stem = segs[k].substring(0, segs[k].length - 1);
+    const rest = at[k].startsWith(stem) ? at[k].substring(stem.length) : '';
+    if (rest === '' || !/^[0-9]+$/.test(rest)) {
+      break;
+    }
+    segs[k] = at[k];
+  }
+  return segs.join('/');
+}
+
+/**
  * Every concrete path of `pattern` in `doc`: each `<list>-*` segment expanded
  * over the document's items.
  */
@@ -989,14 +1016,20 @@ class SpecLinkValidator {
   // @SummaryOf and summaryOf:
   // -------------------------------------------------------------------------
 
-  /** The detail elements of a summary: item path → id. */
-  _detailElements(s, root) {
+  /**
+   * The detail elements of a summary at `anchor` (its list or form): item
+   * path → id. The detail list is the one of the summary's own instance:
+   * every list item the detail's place shares with `anchor`'s path is bound
+   * to `anchor`'s item, so a summary inside a repeated parent is held to
+   * that parent's details alone, not to every instance in the document.
+   */
+  _detailElements(s, root, anchor) {
     const r = this._global(s.detail, root, root);
     if (r === null || r.kind !== SpecPlaceKind.LIST) {
       return null;
     }
     const out = new Map();
-    for (const list of this.expand(r.path)) {
+    for (const list of this.expand(_bindToInstance(r.path, anchor))) {
       for (const item of this.doc.listItems(list)) {
         out.set(item, this.itemId(item));
       }
@@ -1009,7 +1042,7 @@ class SpecLinkValidator {
     if (s === null || s.document !== null || f.kind !== SpecFieldKind.LIST) {
       return;
     }
-    const detail = this._detailElements(s, i.root);
+    const detail = this._detailElements(s, i.root, this._formPath(i, f));
     if (detail === null) {
       return;
     }
@@ -1098,7 +1131,7 @@ class SpecLinkValidator {
     if (raw === null) {
       return;
     }
-    const detail = this._detailElements(s, i.root);
+    const detail = this._detailElements(s, i.root, form);
     if (detail === null) {
       return;
     }

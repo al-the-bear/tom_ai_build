@@ -58,6 +58,27 @@ def validate_links(model: SpecModel, doc: SpecDocument) -> list[SpecValidationEr
     )
 
 
+def _bind_to_instance(pattern: str, anchor: str) -> str:
+    """*pattern* (a place resolved from the root, ``<list>-*`` for every item)
+    with each ``<list>-*`` segment that *anchor*'s concrete path also passes
+    bound to *anchor*'s item, from the root down as long as the two agree: the
+    place as seen from *anchor*'s own instances. A segment *anchor* does not
+    pass stays ``-*``."""
+    segs = pattern.split("/")
+    at = anchor.split("/")
+    for k in range(min(len(segs), len(at))):
+        if segs[k] == at[k]:
+            continue
+        if not segs[k].endswith("-*"):
+            break
+        stem = segs[k][:-1]
+        rest = at[k][len(stem):] if at[k].startswith(stem) else ""
+        if rest == "" or not re.fullmatch(r"[0-9]+", rest):
+            break
+        segs[k] = at[k]
+    return "/".join(segs)
+
+
 def spec_expand_pattern(doc: SpecDocument, pattern: str) -> list[str]:
     """Every concrete path of *pattern* in *doc*: each ``<list>-*`` segment
     expanded over the document's items."""
@@ -887,13 +908,20 @@ class SpecLinkValidator:
     # @SummaryOf and summaryOf:
     # -------------------------------------------------------------------------
 
-    def _detail_elements(self, s: SpecSummaryOf, root: str) -> Optional[dict[str, str]]:
-        """The detail elements of a summary: item path → id."""
+    def _detail_elements(
+        self, s: SpecSummaryOf, root: str, anchor: str
+    ) -> Optional[dict[str, str]]:
+        """The detail elements of a summary at *anchor* (its list or form):
+        item path → id. The detail list is the one of the summary's own
+        instance: every list item the detail's place shares with *anchor*'s
+        path is bound to *anchor*'s item, so a summary inside a repeated
+        parent is held to that parent's details alone, not to every instance
+        in the document."""
         r = self._global(s.detail, root, root)
         if r is None or r.kind != SpecPlaceKind.LIST:
             return None
         out: dict[str, str] = {}
-        for lst in self.expand(r.path):
+        for lst in self.expand(_bind_to_instance(r.path, anchor)):
             for item in self.doc.list_items(lst):
                 out[item] = self.item_id(item)
         return out
@@ -902,7 +930,7 @@ class SpecLinkValidator:
         s = f.summary_of
         if s is None or s.document is not None or f.kind != SpecFieldKind.LIST:
             return
-        detail = self._detail_elements(s, i.root)
+        detail = self._detail_elements(s, i.root, self._form_path(i, f))
         if detail is None:
             return
         by_id: dict[str, str] = {}
@@ -979,7 +1007,7 @@ class SpecLinkValidator:
         raw = self.doc.form_field(form, ff.name)
         if raw is None:
             return
-        detail = self._detail_elements(s, i.root)
+        detail = self._detail_elements(s, i.root, form)
         if detail is None:
             return
         known = set(detail.values())

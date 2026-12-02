@@ -1504,6 +1504,20 @@ Map<String, Object?> linkValidationCase(
   };
 }
 
+/// Adds one process per entry of [flows] to [d]: a flow with the entry's key
+/// as its id, and a flow summary with one row per id of its value.
+void _processes(SpecDocument d, Map<String, List<String>> flows) {
+  for (final MapEntry(key: flow, value: rows) in flows.entries) {
+    final p = d.addListItem('BLU/PRC-ITEM-LST');
+    final f = d.addListItem('$p/FLW-ITEM-LST', sectionId: flow);
+    d.setFormField('$f/content', 'title', flow);
+    for (final ref in rows) {
+      final r = d.addListItem('$p/FSU-ITEM-LST');
+      d.setFormField('$r/content', 'flowRef', ref);
+    }
+  }
+}
+
 /// The paths of the base Blueprint.
 const _req = 'BLU/requirements';
 const _reqList = '$_req/REQ-ITEM-LST';
@@ -1833,6 +1847,23 @@ Map<String, Object?> buildLinkValidationCases(Map<String, dynamic> meta) {
           'allRequirements',
           'REQ-EXPORT, REQ-IMPORT, REQ-PURGE, REQ-GONE',
         ),
+      ),
+      kase(
+        'summaries inside a repeated parent: each process\'s flow summary '
+        'names its own flows and is held to them alone',
+        ['clean'],
+        (d) => _processes(d, {
+          'FLW-A': ['FLW-A'],
+          'FLW-B': ['FLW-B'],
+        }),
+      ),
+      kase(
+        'a summary row naming a flow of a sibling process',
+        ['summaryNotInDetail'],
+        (d) => _processes(d, {
+          'FLW-A': ['FLW-A', 'FLW-B'],
+          'FLW-B': ['FLW-B'],
+        }),
       ),
       kase('two summary rows naming one element', ['summaryDuplicate'], (d) {
         final k = d.addListItem('$_req/keyRequirements/KEY-ITEM-LST');
@@ -3905,6 +3936,10 @@ Map<String, dynamic> buildLinksMeta() {
           'RVENT-REVS-xxx',
           'RevisionEntry',
         ),
+        // A repeated parent holding a detail list and its summary
+        // (uamsau12): each process's flow summary names that process's
+        // flows, not every flow of the document.
+        _list('processes', 'PRC-ITEM-LST', 'PRC-xxx', 'Process'),
       ],
       annotations: [
         _a('Document', {
@@ -3992,6 +4027,33 @@ Map<String, dynamic> buildLinksMeta() {
         }),
       ],
     ),
+    'Process': _cls('Process', 'PRC', [
+      _list('flows', 'FLW-ITEM-LST', 'FLW-xxx', 'Flow'),
+      _list(
+        'flowSummary',
+        'FSU-ITEM-LST',
+        'FSU-xxx',
+        'FlowSummary',
+        annotations: [
+          _a('SummaryOf', {
+            'detail': 'FLW-ITEM-LST',
+            'match': 'FSU.flowRef',
+            'relation': 'LinkRelation.equal',
+            'note': 'one row per flow of the same process',
+          }),
+        ],
+      ),
+    ]),
+    'Flow': _cls('Flow', 'FLW', [
+      _form('content', null, [_ff('title', 'String')]),
+    ]),
+    'FlowSummary': _cls('FlowSummary', 'FSU', [
+      _form('content', null, [
+        _ff('flowRef', 'String', {
+          'refersTo': ['FLW.@sectionId'],
+        }),
+      ]),
+    ]),
     'KeyRequirements': _cls('KeyRequirements', 'KEYS', [
       _list(
         'items',

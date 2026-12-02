@@ -1381,16 +1381,25 @@ impl<'a> SpecLinkValidator<'a> {
 
     // --- @SummaryOf and summaryOf: ------------------------------------------------
 
-    /// The detail elements of a summary (item path, id), in document order;
-    /// `None` when the detail list does not resolve.
-    fn detail_elements(&mut self, s: &SpecSummaryOf, root: &str) -> Option<Vec<(String, String)>> {
+    /// The detail elements of a summary at `anchor` (its list or form) (item
+    /// path, id), in document order; `None` when the detail list does not
+    /// resolve. The detail list is the one of the summary's own instance:
+    /// every list item the detail's place shares with `anchor`'s path is bound
+    /// to `anchor`'s item, so a summary inside a repeated parent is held to
+    /// that parent's details alone, not to every instance in the document.
+    fn detail_elements(
+        &mut self,
+        s: &SpecSummaryOf,
+        root: &str,
+        anchor: &str,
+    ) -> Option<Vec<(String, String)>> {
         let r = self.global(&s.detail, root, root)?;
         if r.kind != SPEC_PLACE_KIND_LIST {
             return None;
         }
         let mut out = Vec::new();
         let mut seen = HashSet::new();
-        for lst in self.expand(&r.path) {
+        for lst in self.expand(&bind_to_instance(&r.path, anchor)) {
             for item in self.doc.list_items(&lst) {
                 if !seen.insert(item.clone()) {
                     continue;
@@ -1407,7 +1416,8 @@ impl<'a> SpecLinkValidator<'a> {
             Some(s) if s.document.is_empty() && f.kind == SPEC_FIELD_KIND_LIST => s,
             _ => return,
         };
-        let detail = match self.detail_elements(&s, &i.root) {
+        let anchor = self.form_path(i, f);
+        let detail = match self.detail_elements(&s, &i.root, &anchor) {
             Some(d) => d,
             None => return,
         };
@@ -1512,7 +1522,7 @@ impl<'a> SpecLinkValidator<'a> {
         if !s.document.is_empty() || self.doc.form_field(form, &ff.name).is_none() {
             return;
         }
-        let detail = match self.detail_elements(s, &i.root) {
+        let detail = match self.detail_elements(s, &i.root, form) {
             Some(d) => d,
             None => return,
         };
@@ -2477,6 +2487,34 @@ fn unknown_numbers_in(text: &str, aliases: &LinkAliases) -> Vec<String> {
     out
 }
 
+/// `pattern` (a place resolved from the root, `<list>-*` for every item) with
+/// each `<list>-*` segment that `anchor`'s concrete path also passes bound to
+/// `anchor`'s item, from the root down as long as the two agree: the place as
+/// seen from `anchor`'s own instances. A segment `anchor` does not pass stays
+/// `-*`.
+fn bind_to_instance(pattern: &str, anchor: &str) -> String {
+    let mut segs: Vec<String> = pattern.split('/').map(str::to_string).collect();
+    let at: Vec<&str> = anchor.split('/').collect();
+    let mut k = 0;
+    while k < segs.len() && k < at.len() {
+        if segs[k] == at[k] {
+            k += 1;
+            continue;
+        }
+        if !segs[k].ends_with("-*") {
+            break;
+        }
+        let stem = &segs[k][..segs[k].len() - 1];
+        let rest = at[k].strip_prefix(stem).unwrap_or("");
+        if rest.is_empty() || rest.parse::<i64>().is_err() {
+            break;
+        }
+        segs[k] = at[k].to_string();
+        k += 1;
+    }
+    segs.join("/")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2507,3 +2545,4 @@ mod tests {
         assert_eq!(link_num_try_parse("abc"), None);
     }
 }
+

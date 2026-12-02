@@ -291,7 +291,7 @@ class SpecLinkValidator {
                         const SpecDerivation& d);
 
   std::optional<std::vector<std::pair<std::string, std::string>>> detailElements(
-      const SpecSummaryOf& s, const std::string& root);
+      const SpecSummaryOf& s, const std::string& root, const std::string& anchor);
   void checkSummary(const Instance& i, const SpecField& f);
   void checkRepeats(const SpecSummaryOf& s, const std::string& row,
                     const std::string& detail);

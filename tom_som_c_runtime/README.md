@@ -324,6 +324,6 @@ make test CORPUS=/path/to/corpus
 
 ## Status
 
-Version **1.13.5**, tracking the TomSpecs model version. Covered by 24 test
+Version **1.13.6**, tracking the TomSpecs model version. Covered by 24 test
 files; the conformance runner reports **OK: 4739 checks passed** and
 `./run_tests.sh` is green.

@@ -1537,10 +1537,58 @@ static void detail_free(LinkDetail *d) {
   som_strlist_free(&d->ids);
 }
 
-/* The detail elements of a summary; 0 when the detail list does not
- * resolve. */
+static void split_segments(const char *path, SomStrList *out) {
+  som_strlist_init(out);
+  const char *p = path;
+  for (;;) {
+    const char *slash = strchr(p, '/');
+    size_t n = slash ? (size_t)(slash - p) : strlen(p);
+    som_strlist_push(out, som_strdup_n(p, n));
+    if (slash == NULL) break;
+    p = slash + 1;
+  }
+}
+
+/* [pattern] (a place resolved from the root, `<list>-*` for every item) with
+ * each `<list>-*` segment that [anchor]'s concrete path also passes bound to
+ * [anchor]'s item, from the root down as long as the two agree: the place as
+ * seen from [anchor]'s own instances. A segment [anchor] does not pass stays
+ * `-*`. Returns an owned string. */
+static char *bind_to_instance(const char *pattern, const char *anchor) {
+  SomStrList segs, at_segs;
+  split_segments(pattern, &segs);
+  split_segments(anchor, &at_segs);
+  for (size_t k = 0; k < segs.len && k < at_segs.len; k++) {
+    const char *seg = segs.items[k];
+    const char *a = at_segs.items[k];
+    if (strcmp(seg, a) == 0) continue;
+    size_t len = strlen(seg);
+    if (len < 2 || seg[len - 2] != '-' || seg[len - 1] != '*') break;
+    size_t stem = len - 1; /* the segment without its trailing `*` */
+    if (strncmp(a, seg, stem) != 0) break;
+    const char *rest = a + stem;
+    if (*rest == '\0') break;
+    const char *c = rest;
+    while (*c >= '0' && *c <= '9') c++;
+    if (*c != '\0') break;
+    free(segs.items[k]);
+    segs.items[k] = som_strdup(a);
+  }
+  char *out = som_strlist_join(&segs, "/");
+  som_strlist_free(&segs);
+  som_strlist_free(&at_segs);
+  return out;
+}
+
+/* The detail elements of a summary at [anchor] (its list or form); 0 when
+ * the detail list does not resolve. The detail list is the one of the
+ * summary's own instance: every list item the detail's place shares with
+ * [anchor]'s path is bound to [anchor]'s item, so a summary inside a
+ * repeated parent is held to that parent's details alone, not to every
+ * instance in the document. */
 static int detail_elements(SpecLinkValidator *v, const SpecSummaryOf *s,
-                           const char *root, LinkDetail *out) {
+                           const char *root, const char *anchor,
+                           LinkDetail *out) {
   som_strlist_init(&out->items);
   som_strlist_init(&out->ids);
   SpecPlaceResolution r;
@@ -1550,7 +1598,9 @@ static int detail_elements(SpecLinkValidator *v, const SpecSummaryOf *s,
     return 0;
   }
   SomStrList lists;
-  expand(v, r.path, &lists);
+  char *bound = bind_to_instance(r.path, anchor);
+  expand(v, bound, &lists);
+  free(bound);
   for (size_t l = 0; l < lists.len; l++) {
     const SomStrList *items = spec_document_list_items(v->doc, lists.items[l]);
     if (items == NULL) continue;
@@ -1611,8 +1661,11 @@ static void check_summary(SpecLinkValidator *v, const LinkInstance *i,
   SpecSummaryOf s;
   if (!spec_annotations_summary_of(&f->annotations, &s)) return;
   LinkDetail detail;
-  if (has_text(s.document) || !detail_elements(v, &s, i->root, &detail)) {
+  char *list_path = form_path_of(v, i, f);
+  if (has_text(s.document) ||
+      !detail_elements(v, &s, i->root, list_path, &detail)) {
     if (!has_text(s.document)) detail_free(&detail);
+    free(list_path);
     spec_summary_of_free(&s);
     return;
   }
@@ -1623,7 +1676,6 @@ static void check_summary(SpecLinkValidator *v, const LinkInstance *i,
   }
   SomMap named; /* id -> the row naming it first */
   som_map_init(&named);
-  char *list_path = form_path_of(v, i, f);
   const SomStrList *els_ref = spec_document_list_items(v->doc, list_path);
   SomStrList els;
   if (els_ref != NULL) {
@@ -1690,7 +1742,7 @@ static void check_field_summary(SpecLinkValidator *v, const LinkInstance *i,
   if (s == NULL || has_text(s->document)) return;
   if (spec_document_form_field(v->doc, form, ff->name) == NULL) return;
   LinkDetail detail;
-  if (!detail_elements(v, s, i->root, &detail)) {
+  if (!detail_elements(v, s, i->root, form, &detail)) {
     detail_free(&detail);
     return;
   }

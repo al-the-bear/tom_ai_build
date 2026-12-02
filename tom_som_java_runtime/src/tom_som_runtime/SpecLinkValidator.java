@@ -1128,15 +1128,52 @@ public final class SpecLinkValidator {
     }
   }
 
-  /** The detail elements of a summary, in document order; {@code null} when the list does not resolve. */
-  private List<Detail> detailElements(SpecSummaryOf s, String root) {
+  /**
+   * {@code pattern} (a place resolved from the root, {@code <list>-*} for every item) with each
+   * {@code <list>-*} segment that {@code anchor}'s concrete path also passes bound to
+   * {@code anchor}'s item, from the root down as long as the two agree: the place as seen from
+   * {@code anchor}'s own instances. A segment {@code anchor} does not pass stays {@code -*}.
+   */
+  private static String bindToInstance(String pattern, String anchor) {
+    String[] segs = pattern.split("/", -1);
+    String[] at = anchor.split("/", -1);
+    for (int k = 0; k < segs.length && k < at.length; k++) {
+      if (segs[k].equals(at[k])) {
+        continue;
+      }
+      if (!segs[k].endsWith("-*")) {
+        break;
+      }
+      String stem = segs[k].substring(0, segs[k].length() - 1);
+      String rest = at[k].startsWith(stem) ? at[k].substring(stem.length()) : "";
+      if (rest.isEmpty()) {
+        break;
+      }
+      try {
+        Long.parseLong(rest);
+      } catch (NumberFormatException e) {
+        break;
+      }
+      segs[k] = at[k];
+    }
+    return String.join("/", segs);
+  }
+
+  /**
+   * The detail elements of a summary at {@code anchor} (its list or form), in document order;
+   * {@code null} when the list does not resolve. The detail list is the one of the summary's own
+   * instance: every list item the detail's place shares with {@code anchor}'s path is bound to
+   * {@code anchor}'s item, so a summary inside a repeated parent is held to that parent's details
+   * alone, not to every instance in the document.
+   */
+  private List<Detail> detailElements(SpecSummaryOf s, String root, String anchor) {
     SpecPlaceResolution r = global(s.detail, root, root);
     if (r == null || r.kind != SpecPlaceKind.LIST) {
       return null;
     }
     List<Detail> out = new ArrayList<>();
     Set<String> seen = new HashSet<>();
-    for (String lst : expand(r.path)) {
+    for (String lst : expand(bindToInstance(r.path, anchor))) {
       for (String item : doc.listItems(lst)) {
         if (seen.add(item)) {
           out.add(new Detail(item, itemId(item)));
@@ -1151,7 +1188,7 @@ public final class SpecLinkValidator {
     if (s == null || present(s.document) || f.kind != SpecFieldKind.LIST) {
       return;
     }
-    List<Detail> detail = detailElements(s, i.root);
+    List<Detail> detail = detailElements(s, i.root, formPath(i, f));
     if (detail == null) {
       return;
     }
@@ -1238,7 +1275,7 @@ public final class SpecLinkValidator {
     if (doc.formField(form, ff.name) == null) {
       return;
     }
-    List<Detail> detail = detailElements(s, i.root);
+    List<Detail> detail = detailElements(s, i.root, form);
     if (detail == null) {
       return;
     }

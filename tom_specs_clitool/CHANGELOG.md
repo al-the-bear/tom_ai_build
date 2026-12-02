@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.20.2
+
+- The document-set writers (`:spec-derive-fields`, `:spec-backfill`,
+  `:spec-prefill`, `:spec-rename-id`) render the rendition of record within
+  the record's set (the given documents plus every `*.tomspecs.yaml` beside
+  the record), and write the `--stage-folder` copy relinked to the record's
+  folder (uamsau11). `:md-relink`'s help states that locations are paths
+  from the working directory.
+- `:spec-validate` holds a `@SummaryOf` summary to its own instance's detail
+  list (tom_som_dart_runtime 1.13.6, uamsau12).
+- Requires tom_som_dart_runtime and tom_som_dart_v0 1.13.6.
+
 ## 0.20.1
 
 - `:spec-required-fields` reports `ISO25010` findings: an ISO/IEC 25010

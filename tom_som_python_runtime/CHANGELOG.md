@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `@SummaryOf` is checked against the detail list of the summary's own
+  instance (uamsau12): a summary inside a repeated parent is held to that
+  parent's details, not to every instance in the document. Conformance: two
+  new `link_validation_cases` (a repeated parent, clean; a row naming a
+  sibling parent's detail, `summaryNotInDetail`).
+
 - `countOf` targets may be written `../<SECTIONID>…`: they count the entries
   beneath the parent of the section holding the form (sauvoc3); `where:`
   filters do not take `../`. Conformance: `parentScopedCountMatches` /

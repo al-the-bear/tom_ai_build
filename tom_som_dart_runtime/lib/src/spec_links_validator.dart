@@ -36,6 +36,25 @@ List<SpecValidationError> validateLinks(SpecModel model, SpecDocument doc) {
   return out;
 }
 
+/// [pattern] (a place resolved from the root, `<list>-*` for every item) with
+/// each `<list>-*` segment that [anchor]'s concrete path also passes bound to
+/// [anchor]'s item, from the root down as long as the two agree: the place as
+/// seen from [anchor]'s own instances. A segment [anchor] does not pass stays
+/// `-*`.
+String _bindToInstance(String pattern, String anchor) {
+  final segs = pattern.split('/');
+  final at = anchor.split('/');
+  for (var k = 0; k < segs.length && k < at.length; k++) {
+    if (segs[k] == at[k]) continue;
+    if (!segs[k].endsWith('-*')) break;
+    final stem = segs[k].substring(0, segs[k].length - 1);
+    final rest = at[k].startsWith(stem) ? at[k].substring(stem.length) : '';
+    if (rest.isEmpty || int.tryParse(rest) == null) break;
+    segs[k] = at[k];
+  }
+  return segs.join('/');
+}
+
 /// Every concrete path of [pattern] in [doc]: each `<list>-*` segment
 /// expanded over the document's items.
 List<String> specExpandPattern(SpecDocument doc, String pattern) {
@@ -756,12 +775,20 @@ class _LinkValidator {
   // @SummaryOf and summaryOf:
   // -------------------------------------------------------------------------
 
-  /// The detail elements of a summary: item path → id.
-  Map<String, String>? _detailElements(SpecSummaryOf s, String root) {
+  /// The detail elements of a summary at [anchor] (its list or form): item
+  /// path → id. The detail list is the one of the summary's own instance:
+  /// every list item the detail's place shares with [anchor]'s path is bound
+  /// to [anchor]'s item, so a summary inside a repeated parent is held to
+  /// that parent's details alone, not to every instance in the document.
+  Map<String, String>? _detailElements(
+    SpecSummaryOf s,
+    String root,
+    String anchor,
+  ) {
     final r = _global(s.detail, root, root);
     if (r == null || r.kind != SpecPlaceKind.list) return null;
     return {
-      for (final list in _expand(r.path))
+      for (final list in _expand(_bindToInstance(r.path, anchor)))
         for (final item in doc.listItems(list)) item: _itemId(item),
     };
   }
@@ -771,7 +798,7 @@ class _LinkValidator {
     if (s == null || s.document != null || f.kind != SpecFieldKind.list) {
       return;
     }
-    final detail = _detailElements(s, i.root);
+    final detail = _detailElements(s, i.root, _formPath(i, f));
     if (detail == null) return;
     final byId = {for (final e in detail.entries) e.value: e.key};
     final named = <String, String>{};
@@ -845,7 +872,7 @@ class _LinkValidator {
     if (s.document != null) return;
     final raw = doc.formField(form, ff.name);
     if (raw == null) return;
-    final detail = _detailElements(s, i.root);
+    final detail = _detailElements(s, i.root, form);
     if (detail == null) return;
     final known = detail.values.toSet();
     final seen = <String>{};

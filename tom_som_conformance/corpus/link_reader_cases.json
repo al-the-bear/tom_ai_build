@@ -89,6 +89,17 @@
             }
           },
           {
+            "class": "Process",
+            "field": "flowSummary",
+            "summaryOf": {
+              "detail": "FLW-ITEM-LST",
+              "match": "FSU.flowRef",
+              "relation": "equal",
+              "repeats": {},
+              "note": "one row per flow of the same process"
+            }
+          },
+          {
             "class": "Requirement",
             "field": "abstract",
             "derivedFrom": {
@@ -301,7 +312,7 @@
             "holder": "BLU/acceptance/criteria"
           }
         ],
-        "classCount": 20
+        "classCount": 23
       }
     },
     {

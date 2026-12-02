@@ -1,3 +1,8 @@
+## 1.13.6
+
+- No model change. Released in lockstep with tom_som_dart_runtime 1.13.6
+  (`@SummaryOf` checked against the summary's own instance, uamsau12).
+
 ## 1.13.5
 
 - A summary section beside the list it counts states its count (sauvoc3):
