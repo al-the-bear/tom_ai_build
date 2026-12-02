@@ -46,6 +46,13 @@
 #
 #   --preflight    run each member's own tests on the local tree (pre-publish)
 #   --strict       a skip is a failure (the right setting for a release gate)
+#
+# A member that ships no tests BY DESIGN — it has no test/ directory, or its
+# .pubignore keeps test/ out of the archive (tom_specs_clitool's suite reads the
+# workspace on purpose) — is reported as NONE and is neither a pass nor a skip:
+# there is nothing a consumer could run, so --strict does not fail on it. A
+# member whose local tree ships tests but whose archive carries none FAILS: the
+# packaging lost them.
 #   --allow-drift  run even when the release-drift gate is red; the verdict is
 #                  then not a statement about what is published
 #
@@ -111,7 +118,17 @@ if [ "${#PACKAGES[@]}" -eq 0 ]; then
 fi
 
 RESULTS=()
-passed=0; failed=0; skipped=0
+passed=0; failed=0; skipped=0; none=0
+
+# Why <dir> ships no tests by design, or nothing when it ships them: no test/
+# directory, or a .pubignore line that excludes test/.
+no_tests_by_design() {
+  local d="$1"
+  if [ ! -d "$d/test" ]; then echo "no test/ directory"; return; fi
+  if [ -f "$d/.pubignore" ] && grep -Eq '^/?test/?$' "$d/.pubignore"; then
+    echo ".pubignore keeps test/ out of the archive"
+  fi
+}
 
 want() {
   [ "${#SELECTED[@]}" -eq 0 ] && return 0
@@ -128,8 +145,8 @@ if [ "$PREFLIGHT" -eq 1 ]; then
     want "$name" || continue
     log="$LOG_DIR/$name.preflight.log"
     if [ ! -d "$dir/test" ]; then
-      RESULTS+=("SKIP $name — no test/ directory")
-      skipped=$((skipped+1)); continue
+      RESULTS+=("NONE $name — no test/ directory")
+      none=$((none+1)); continue
     fi
     echo "== preflight $name =="
     if ! ( cd "$dir" && dart pub get > "$log" 2>&1 ); then
@@ -157,7 +174,7 @@ if [ "$PREFLIGHT" -eq 1 ]; then
     echo "FAILED (--strict): $passed passed, 0 failed, $skipped skipped."
     exit 1
   fi
-  echo "Preflight: $passed release member suite(s) pass on the local tree, $skipped skipped."
+  echo "Preflight: $passed release member suite(s) pass on the local tree, $skipped skipped, $none without tests by design."
   exit 0
 fi
 
@@ -206,8 +223,15 @@ for entry in "${PACKAGES[@]}"; do
   rm -f "$work/pubspec_overrides.yaml"
 
   if [ ! -d "$work/test" ]; then
-    RESULTS+=("SKIP $name — the published archive carries no test/ directory")
-    skipped=$((skipped+1)); continue
+    reason="$(no_tests_by_design "$CONTAINER/$dir")"
+    if [ -n "$reason" ]; then
+      RESULTS+=("NONE $name $version — ships no tests by design ($reason)")
+      none=$((none+1))
+    else
+      RESULTS+=("FAIL $name $version — the archive carries no test/ directory, but the package ships one")
+      failed=$((failed+1))
+    fi
+    continue
   fi
 
   if ! ( cd "$work" && dart pub get >> "$log" 2>&1 ); then
@@ -245,4 +269,4 @@ if [ "$skipped" -gt 0 ]; then
   echo "INCOMPLETE: $passed passed, 0 failed, $skipped skipped."
   exit 0
 fi
-echo "All $passed published packages run their own tests from the archive."
+echo "All $passed published packages run their own tests from the archive; $none ship no tests by design."
