@@ -2,6 +2,11 @@
 
 ## 0.20.1
 
+- `:spec-required-fields` reports `ISO25010` findings: an ISO/IEC 25010
+  characteristic the Blueprint's cross-map (`I25CV`) has no entry for, or two
+  (sauvoc4); the summary line counts them (`iso25010 <n>`). Documented in
+  `doc/process_checks.md`; the G2 gate checklist names it (`G2-NFR-4`).
+
 - The static tier reads a `countOf` target scoped `../` (beneath the parent of
   the section holding the form) beside `./` (`REFERS-TO`,
   `test/count_of_scope_static_test.dart`); model 1.13.5 uses it for

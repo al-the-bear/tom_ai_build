@@ -71,7 +71,8 @@ const Map<String, String> specChecksCommands = {
       'place (a dry run without --write)',
   'required-fields':
       'required-fields <doc.tomspecs.yaml> — required form fields filled, '
-      'int / bool / enum values typed',
+      'int / bool / enum values typed, one ISO/IEC 25010 cross-map entry '
+      'per characteristic',
   'question-register':
       'question-register <doc.tomspecs.yaml> <index.md> [--write] — the '
       "question index against the document's question blocks "
@@ -982,10 +983,14 @@ int _requiredFields(List<String> args, IOSink o, IOSink e) {
   for (final m in r.badTypes) {
     o.writeln('TYPE      $m');
   }
+  for (final m in r.iso25010) {
+    o.writeln('ISO25010  $m');
+  }
   o.writeln(
-    'forms checked ${r.forms} missing ${r.missing.length} bad types ${r.badTypes.length}',
+    'forms checked ${r.forms} missing ${r.missing.length} bad types '
+    '${r.badTypes.length} iso25010 ${r.iso25010.length}',
   );
-  return r.missing.isEmpty && r.badTypes.isEmpty ? 0 : 1;
+  return r.isClean ? 0 : 1;
 }
 
 int _questionRegister(List<String> args, String? specRoot, IOSink o, IOSink e) {

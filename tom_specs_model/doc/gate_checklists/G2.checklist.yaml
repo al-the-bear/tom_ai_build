@@ -10,7 +10,7 @@
 formatVersion: 1
 gate: G2
 title: Solution Blueprint Complete
-checklistVersion: 1.3.0
+checklistVersion: 1.4.0
 criteria: tom_specs_project_flow.md §PF-GAT-G2
 document: SBP
 items:
@@ -26,7 +26,7 @@ items:
     criterion: Blueprint schema-valid
     inspect: No required section and no required form field is empty.
     method: tool
-    how: The schema tier reports missingRequiredSection. Required form fields of a form declared on a section member are not yet enforced by the instance tier, so the project adds a required-field check over every form field the model marks required.
+    how: "The schema tier reports missingRequiredSection. Required form fields of a form declared on a section member are not yet enforced by the instance tier; dart run tom_specs_clitool:tomspecs :spec-required-fields <blueprint>.tomspecs.yaml checks every form field the model marks required (MISSING lines)."
     evidence: The required-field check's report — every empty required field with its document path.
     pass: 0 empty required sections and 0 empty required form fields.
   - id: G2-SCHEMA-3
@@ -159,6 +159,13 @@ items:
     how: Each target whose value is provisional.
     evidence: The provisional targets and the clarification ids they cite.
     pass: Every provisional target cites the open clarification that decides it.
+  - id: G2-NFR-4
+    criterion: Non-functional targets set
+    inspect: The ISO/IEC 25010 cross-map names every product-quality characteristic exactly once, so none of the eight is silently left out.
+    method: tool
+    how: "dart run tom_specs_clitool:tomspecs :spec-required-fields <blueprint>.tomspecs.yaml — its ISO25010 lines over SBP/QACM/I25CV/I25CE-CHAR-LST[] (characteristic)."
+    evidence: The ISO25010 lines — each characteristic without an entry, or with two and their ids.
+    pass: 0 ISO25010 lines.
 
   # ── Integrations identified ────────────────────────────────────────────────
   - id: G2-INT-1

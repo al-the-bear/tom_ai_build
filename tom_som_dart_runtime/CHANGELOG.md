@@ -2,6 +2,12 @@
 
 ## 1.13.5
 
+- Process checks (sauvoc4): `checkRequiredFields` also holds the ISO/IEC
+  25010 cross-map (`Iso25010Coverage`) complete — every characteristic named
+  by exactly one entry, read with pending marks accepted
+  (`RequiredFieldsReport.iso25010`, `isClean`); it starts at the class the
+  document's root key names, and its paths at that root's id.
+
 - countOf's parent scope (sauvoc3): a target written `../<SECTIONID>…`
   counts the entries beneath the parent of the section holding the form
   (`SpecPlaceFilter.tryParseCount`, `parent`, `within`), in the

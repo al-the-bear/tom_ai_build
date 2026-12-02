@@ -23,7 +23,7 @@ package folder does the same.
 | `:spec-import-answers` | `[--dry-run] [--allow-other-edits] <doc.tomspecs.yaml> <rendition.md>` | Imports the answers typed into the rendition into the YAML, in place and verified, then validates and regenerates the rendition. A rendition that differs in more than answers is refused (exit 2). An answer keeps the label it was written with: `**Answer:**`, or the owner's `**Answer (<time>):**`. |
 | `:spec-accept-marks` | `<doc.tomspecs.yaml> [--under <ID>/<ID>] [--write]` | Accepts every inline change mark in place, keeping the file's layout, and checks every value against the runtime's `acceptAllMarks` before `--write` writes. `--under` limits it to one section (the section ids of the YAML keys). For a document too large for a whole-file re-encode. |
 | `:spec-mark-secondary` | `<doc.tomspecs.yaml> [--under <ID>/<ID>] [--kinds provenance,trace,editorial,references] [--reflow] [--all] [--write]` | Writes the secondary prose (provenance notes, trace citations, the provenance-notes preamble, section references) in the reading notation, in place; a dry run without `--write`. See [Marking secondary prose](#marking-secondary-prose). |
-| `:spec-required-fields` | `<doc.tomspecs.yaml>` | Every form holds the fields the model marks required; its int, bool and enum fields hold values of their type. |
+| `:spec-required-fields` | `<doc.tomspecs.yaml>` | Every form holds the fields the model marks required (`MISSING`); its int, bool and enum fields hold values of their type (`TYPE`); and the ISO/IEC 25010 cross-map (`I25CV`, the Blueprint's quality model) has exactly one entry per characteristic (`ISO25010`). See [The ISO/IEC 25010 cross-map](#the-isoiec-25010-cross-map). |
 | `:spec-question-register` | `<doc.tomspecs.yaml> <index.md> [--write]` | A question index file against the document's question blocks; `--write` rewrites its status counts, the sentence below them and the id range. |
 | `:spec-feature-register` | `<sbp.tomspecs.yaml>` | Every functional requirement linked by exactly one feature; every linked id and prototype feature resolving; the stated total matching. |
 | `:spec-blueprint-coverage` | `<sbp.tomspecs.yaml>` | The upper-level lists held to the lower levels they sum up, without deriving them: every requirement (`FRE`, `TERQ`, `SECRQ`, `ORRQ`) named by exactly one in-scope item (`scopeUnassigned`, `scopeAssignedTwice`); every handler a custom authorization requirement names declared in the access handler registry, and every declared one named (`handlerUndeclared`, `handlerUnused`); every operation naming a screen among its caller screens (`SVOCT.callerScreens`) named by an action of that screen (`SCRAC.operations`), and the other way round (`actionMissing`, `callerScreenMissing`). |
@@ -35,6 +35,29 @@ package folder does the same.
 Exit codes: `0` clean, `1` findings, `2` usage error (or a refused import).
 The model is the one the installed `tom_som_dart_v0` embeds; the document's
 root is read from the document.
+
+## The ISO/IEC 25010 cross-map
+
+The Blueprint's quality model maps the quality goals onto the eight ISO/IEC
+25010:2023 product-quality characteristics (`Iso25010Coverage`, list
+`I25CE-CHAR-LST`). The map is authored, not derived: what addresses each
+characteristic is the author's statement. So nothing in the validator holds it
+complete, and `:spec-required-fields` does. Wherever the document holds the
+cross-map, every value of the entries' `characteristic` enum
+(`Iso25010Characteristic`: functional suitability, performance efficiency,
+compatibility, interaction capability, reliability, security, maintainability,
+flexibility) must be named by exactly one entry:
+
+```text
+ISO25010  SBP/qualityAndAcceptanceModel/iso25010Coverage/characteristics: compatibility has no entry
+ISO25010  SBP/qualityAndAcceptanceModel/iso25010Coverage/characteristics: security has 2 entries (I25CE-CHAR-SECURITY, I25CE-CHAR-7)
+```
+
+A value under review is read with its pending marks accepted, as it is
+proposed. A document without the cross-map reports nothing; one whose cross-map
+has no entries reports all eight. The summary line counts the findings as
+`iso25010 <n>`. The paths start with the document's root id, from its root key,
+which also selects the class the walk starts at.
 
 ## Filling FREM from git
 

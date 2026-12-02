@@ -1,5 +1,6 @@
 // Every form in the Blueprint holds the fields the model marks required, and
-// its int, bool and enum fields hold values of their type.
+// its int, bool and enum fields hold values of their type; and the ISO/IEC
+// 25010 cross-map (`I25CV`) has exactly one entry per characteristic.
 //
 // The validator's tiers do not enforce required fields of forms declared on a
 // section's `content` member, so this check walks the model metadata
@@ -22,7 +23,22 @@ class RequiredFieldsReport {
   /// The int, bool and enum fields whose value does not read as their type,
   /// as `<form path>: <field> = <value>`.
   final List<String> badTypes = [];
+
+  /// The ISO/IEC 25010 cross-maps (`I25CV`) whose characteristics do not
+  /// each have exactly one entry: `<list path>: <characteristic> has no
+  /// entry` or `<list path>: <characteristic> has <n> entries (<ids>)`.
+  final List<String> iso25010 = [];
+
+  /// Whether nothing was found.
+  bool get isClean => missing.isEmpty && badTypes.isEmpty && iso25010.isEmpty;
 }
+
+/// The model classes of the ISO/IEC 25010 cross-map and its entries: the
+/// cross-map is authored, not derived, so that every characteristic has its
+/// entry is a process check (`tom_specs_clitool/doc/process_checks.md`).
+const _iso25010Coverage = 'Iso25010Coverage';
+const _iso25010List = 'characteristics';
+const _iso25010Field = 'characteristic';
 
 String _norm(String key) {
   final space = key.indexOf(' ');
@@ -30,19 +46,35 @@ String _norm(String key) {
 }
 
 /// Checks [blueprintYaml] against the model classes of [metaJson], starting
-/// at the root class [rootClass].
+/// at the root class [rootClass] — by default the class the document's root
+/// key names (`QAP D10QualityAcceptancePlan`), else the Solution Blueprint.
+///
+/// Besides the forms, every ISO/IEC 25010 cross-map the walk reaches
+/// (`Iso25010Coverage`, in the Blueprint's quality model) must hold exactly
+/// one entry per value of its `characteristic` enum, read with pending marks
+/// accepted: a characteristic without an entry, or with two, is reported in
+/// [RequiredFieldsReport.iso25010].
 RequiredFieldsReport checkRequiredFields(
   String blueprintYaml,
   String metaJson, {
-  String rootClass = 'D00SolutionBlueprint',
+  String? rootClass,
 }) {
   final classes =
       (jsonDecode(metaJson) as Map<String, dynamic>)['classes']
           as Map<String, dynamic>;
   final report = RequiredFieldsReport();
-  final doc = ((loadYaml(blueprintYaml) as YamlMap)['document'] as YamlMap)
-      .values
+  final root = ((loadYaml(blueprintYaml) as YamlMap)['document'] as YamlMap)
+      .entries
       .first;
+  final doc = root.value;
+  final rootKey = '${root.key}'.split(' ');
+  final cls =
+      rootClass ??
+      (rootKey.length > 1 && classes.containsKey(rootKey[1])
+          ? rootKey[1]
+          : 'D00SolutionBlueprint');
+  final rootId = rootKey.first;
+  final crossMaps = <(String, YamlMap)>[];
 
   void checkForm(String path, List<dynamic> formFields, Object? value) {
     report.forms++;
@@ -79,6 +111,7 @@ RequiredFieldsReport checkRequiredFields(
 
   void walk(String cls, Object? node, String path) {
     if (node is! YamlMap) return;
+    if (cls == _iso25010Coverage) crossMaps.add((path, node));
     final byField = {for (final e in node.entries) _norm('${e.key}'): e.value};
     for (final f
         in ((classes[cls] as Map<String, dynamic>)['fields'] as List)
@@ -101,6 +134,59 @@ RequiredFieldsReport checkRequiredFields(
     }
   }
 
-  walk(rootClass, doc, 'SBP');
+  walk(cls, doc, rootId);
+  for (final (path, node) in crossMaps) {
+    _checkIso25010(classes, path, node, report);
+  }
   return report;
+}
+
+/// One cross-map at [path]: every value of the entries' `characteristic`
+/// enum named by exactly one entry.
+void _checkIso25010(
+  Map<String, dynamic> classes,
+  String path,
+  YamlMap node,
+  RequiredFieldsReport report,
+) {
+  final list =
+      ((classes[_iso25010Coverage] as Map<String, dynamic>)['fields'] as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((f) => f['name'] == _iso25010List);
+  final entryClass = classes[list['elementType']] as Map<String, dynamic>;
+  final enumValues = [
+    for (final f in (entryClass['fields'] as List).cast<Map<String, dynamic>>())
+      if (f['kind'] == 'form')
+        for (final ff in (f['formFields'] as List).cast<Map<String, dynamic>>())
+          if (ff['name'] == _iso25010Field) ...(ff['enumValues'] as List),
+  ].cast<String>();
+  final items = {
+    for (final e in node.entries)
+      if (_norm('${e.key}') == _iso25010List)
+        ...?(e.value as YamlMap?)?.map((k, v) => MapEntry('$k', v)),
+  };
+  final byValue = <String, List<String>>{};
+  items.forEach((id, item) {
+    final form = item is YamlMap
+        ? item.entries
+              .where((e) => _norm('${e.key}') == 'content')
+              .map((e) => e.value)
+              .firstOrNull
+        : null;
+    final raw = form is YamlMap ? form[_iso25010Field] : null;
+    if (raw == null) return;
+    final value = applyInlineMarksText('$raw', accept: true).trim();
+    if (value.isNotEmpty) (byValue[value] ??= []).add(id);
+  });
+  final listPath = '$path/$_iso25010List';
+  for (final v in enumValues) {
+    final ids = byValue[v] ?? const <String>[];
+    if (ids.isEmpty) {
+      report.iso25010.add('$listPath: $v has no entry');
+    } else if (ids.length > 1) {
+      report.iso25010.add(
+        '$listPath: $v has ${ids.length} entries (${ids.join(', ')})',
+      );
+    }
+  }
 }

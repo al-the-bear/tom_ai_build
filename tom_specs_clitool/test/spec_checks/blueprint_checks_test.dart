@@ -466,7 +466,7 @@ document:
 ''';
       final r = checkRequiredFields(yaml, meta, rootClass: 'Root');
       expect(r.forms, 2);
-      expect(r.missing, ['SBP/part/content: title']);
+      expect(r.missing, ['X/part/content: title']);
       expect(r.badTypes, hasLength(2));
     });
 
@@ -488,9 +488,64 @@ document:
 ''';
       final r = checkRequiredFields(yaml, meta, rootClass: 'Root');
       expect(r.missing, isEmpty);
-      expect(r.badTypes, [
-        'SBP/part/P-1/content: level = {~~ low ~> medium ~~}',
+      expect(r.badTypes, ['X/part/P-1/content: level = {~~ low ~> medium ~~}']);
+    });
+
+    test('BCK-4.4: the ISO/IEC 25010 cross-map has one entry per '
+        'characteristic — one without an entry and one with two are '
+        'reported', () {
+      const isoMeta = '''
+{"classes": {
+  "Root": {"fields": [
+    {"name": "iso25010Coverage", "kind": "complex", "type": "Iso25010Coverage"}
+  ]},
+  "Iso25010Coverage": {"fields": [
+    {"name": "characteristics", "kind": "list", "elementIsComplex": true,
+     "elementType": "Iso25010CoverageEntry"}
+  ]},
+  "Iso25010CoverageEntry": {"fields": [
+    {"name": "content", "kind": "form", "formFields": [
+      {"name": "characteristic", "type": "Iso25010Characteristic",
+       "required": true,
+       "enumValues": ["security", "reliability", "flexibility"]}
+    ]}
+  ]}
+}}''';
+      String doc(List<String> values) =>
+          '''
+document:
+  X Root:
+    I25CV iso25010Coverage:
+      I25CE-CHAR-LST characteristics:
+${[for (final (i, v) in values.indexed) '        I25CE-CHAR-${i + 1}:\n          content:\n            characteristic: $v'].join('\n')}
+''';
+      final clean = checkRequiredFields(
+        doc(['security', 'reliability', 'flexibility']),
+        isoMeta,
+        rootClass: 'Root',
+      );
+      expect(clean.iso25010, isEmpty);
+      expect(clean.isClean, isTrue);
+
+      final r = checkRequiredFields(
+        doc(['security', 'security', 'flexibility']),
+        isoMeta,
+        rootClass: 'Root',
+      );
+      expect(r.iso25010, [
+        'X/iso25010Coverage/characteristics: security has 2 entries '
+            '(I25CE-CHAR-1, I25CE-CHAR-2)',
+        'X/iso25010Coverage/characteristics: reliability has no entry',
       ]);
+      expect(r.isClean, isFalse);
+
+      // A characteristic proposed by a pending mark counts as written.
+      final marked = checkRequiredFields(
+        doc(['security', '"{~~ security ~> reliability ~~}"', 'flexibility']),
+        isoMeta,
+        rootClass: 'Root',
+      );
+      expect(marked.iso25010, isEmpty);
     });
 
     test('BCK-4.2: the real Blueprint holds every required field', () {
@@ -507,6 +562,7 @@ document:
       );
       expect(r.forms, greaterThan(20000));
       expect(r.missing, isEmpty);
+      expect(r.iso25010, isEmpty, reason: 'the eight characteristics, once');
       // Until Tom UAM types its dependency rows (tom_uam 06b_sau2), their
       // free-text `dependencyType` is the one field that does not read as the
       // enum the model declares; every other value has its type
