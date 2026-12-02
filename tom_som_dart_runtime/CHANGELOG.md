@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.13.4
+
+- Set renditions (sauvoc1a): `renderSpecDocumentSet` renders the documents
+  of a set (`SpecSetRenditionMember`: file, document, root) in two passes —
+  the first collects each rendition's anchors (`specRenditionAnchors`), the
+  second writes every link into another document only when that document is
+  in the set and has the anchor, else its text stays plain (`render` limits
+  the second pass). `SpecDocumentMarkdown` takes the anchors as
+  `linkTargets`, `SpecDocumentStrip.strip` passes them to the readable
+  rendition, and `AnswerImporter.forYaml` takes the `render` a caller writes
+  its rendition with. Conformance: `set_rendition_cases.json`.
+
 ## 1.13.3
 
 1.13.1 and 1.13.2 were not published; their changes are part of this release.

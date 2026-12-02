@@ -1,11 +1,11 @@
 {
-  "fingerprint": "f1c30fe53d1886a6221c754a4ebfae1434f018ea7681c60f0fa6565ae6de5932",
+  "fingerprint": "e0e2d03ab4679a63627aac43c1f85347fdd39de36eb48eb7e94aa0bf9776ed82",
   "perPackage": {
-    "tom_som_dart_runtime": "dfd7ad31722b7fc0dd3d1d7c521c35549139205fb088ca16a0886ba713fcc323",
-    "tom_som_dart_v0": "3f0dae7cd9cf462a367e4e9b072e01214e23577ef188f9dad8dbbcd322010d2a"
+    "tom_som_dart_runtime": "4883e7b14f7043aff3c4cb585fd7c0085566a419212277226355185ad48f568f",
+    "tom_som_dart_v0": "187e663ea0b5b16879db5c33dd1dff3708b5baf56df6620010eff151d37cad2e"
   },
   "declarationCounts": {
-    "tom_som_dart_runtime": 913,
+    "tom_som_dart_runtime": 919,
     "tom_som_dart_v0": 7354
   }
 }

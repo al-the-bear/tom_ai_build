@@ -1,3 +1,10 @@
+## 1.13.4
+
+- A test scenario names every acceptance criterion it verifies (uamsau9):
+  `TESCTR.acceptanceCriterionRef` is a reference list (`multiple`), still the
+  inverse of `DACET.testScenarioRef`. A single value stays valid; no document
+  needs a migration.
+
 ## 1.13.3
 
 1.13.1 and 1.13.2 were not published; their changes are part of this release.

@@ -147173,7 +147173,7 @@ class TestScenarioEntryTraceabilityForm extends SomNode {
 
   /// Acceptance Criterion Reference.
   ///
-  /// The linked acceptance criterion — a delivery acceptance criterion section id (DACEN-ITEM-…); the criterion names this scenario back in its testScenarioRef
+  /// The linked acceptance criteria — delivery acceptance criterion section ids (DACEN-ITEM-…), comma-separated; each names this scenario back in its testScenarioRef
   String get acceptanceCriterionRef => doc.formField(path, 'acceptanceCriterionRef') ?? '';
   set acceptanceCriterionRef(String value) => doc.setFormField(path, 'acceptanceCriterionRef', value);
 

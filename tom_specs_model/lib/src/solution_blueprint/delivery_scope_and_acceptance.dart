@@ -2000,10 +2000,11 @@ class TestScenarioEntry extends DocSpecsSection {
       String,
       'Acceptance Criterion Reference',
       hint:
-          'The linked acceptance criterion — a delivery acceptance criterion '
-          'section id (DACEN-ITEM-…); the criterion names this scenario back '
-          'in its testScenarioRef',
+          'The linked acceptance criteria — delivery acceptance criterion '
+          'section ids (DACEN-ITEM-…), comma-separated; each names this '
+          'scenario back in its testScenarioRef',
       refersTo: ['DACEN.@sectionId'],
+      multiple: true,
       inverseOf: InverseOf(['DACET.testScenarioRef']),
     ),
     Field(

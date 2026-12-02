@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.20.0
+
+- Renditions link their document set (sauvoc1a): every command that writes
+  a rendition (`:spec-render`, `:spec-validate --markdown-out`,
+  `:spec-readable`, `:spec-import-answers`, `:spec-fill-frem` and the
+  document-set writers) renders a document with the other
+  `*.tomspecs.yaml` beside it — links by file name alone, and only to
+  sections the other document holds (`renderInDocumentSet`,
+  `tom_som_dart_runtime`'s `renderSpecDocumentSet`).
+- `:md-links [--dead]` lists a Markdown file's links (and the dead ones);
+  `:md-relink --map <name>=<location>` or
+  `<old-location>/<name>=<location>` moves them when a document moves.
+- Model 1.13.4 (uamsau9): a test scenario's `acceptanceCriterionRef` is a
+  reference list; `:spec-validate`, `:spec-derive-fields`, `:spec-backfill`
+  and `:spec-sync-report` take several criteria
+  (`test/acceptance_criterion_refs_test.dart`). The reviewer and editor model
+  assets, the D4rt bridges and `tool/model_surface.stamp.json` regenerated.
+- Requires tom_som_dart_runtime and tom_som_dart_v0 1.13.4.
+
 ## 0.19.0
 
 - Test: `docspecs_readback_test.dart` pins that tom_doc_specs reads the table

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Set renditions** (sauvoc1a), as in the Dart runtime: `RenderSpecDocumentSet` renders
+  the documents of a set (member: file, document, root) in two passes — the
+  first collects each rendition's anchors (`SpecRenditionAnchors`), the second writes
+  every link into another document only when that document is in the set
+  and has the anchor, else its text stays plain. The Markdown writer takes
+  the anchors as `LinkTargets`, and the strip passes them to the readable
+  rendition. The conformance runner replays `set_rendition_cases.json`.
+
 - The Markdown codec and the DocSpecs validator read a form or section table
   whose field column is headed `DocSpecsField` (any case) as well as
   `TomSpecField`; the writer keeps writing `TomSpecField` (05c_rdv2).

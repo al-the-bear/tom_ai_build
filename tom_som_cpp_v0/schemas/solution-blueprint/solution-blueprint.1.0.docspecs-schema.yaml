@@ -47187,7 +47187,7 @@ form-types:
       - fieldname: useCaseRef
         description: "The related interactions — interaction section ids (INEN-INTE-…), comma-separated"
       - fieldname: acceptanceCriterionRef
-        description: The linked acceptance criterion — a delivery acceptance criterion section id (DACEN-ITEM-…); the criterion names this scenario back in its testScenarioRef
+        description: "The linked acceptance criteria — delivery acceptance criterion section ids (DACEN-ITEM-…), comma-separated; each names this scenario back in its testScenarioRef"
       - fieldname: designRef
         description: "Screens the scenario runs on — screen section ids (SCREN-ITEM-…), comma-separated"
   tescse-form:

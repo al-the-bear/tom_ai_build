@@ -151046,7 +151046,7 @@ static void meta_build_test_scenario_entry_traceability(SomMetaNode *n) {
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("Acceptance Criterion Reference");
   n->form->fields[2].required = 0;
-  n->form->fields[2].hint = som_strdup("The linked acceptance criterion — a delivery acceptance criterion section id (DACEN-ITEM-…); the criterion names this scenario back in its testScenarioRef");
+  n->form->fields[2].hint = som_strdup("The linked acceptance criteria — delivery acceptance criterion section ids (DACEN-ITEM-…), comma-separated; each names this scenario back in its testScenarioRef");
   n->form->fields[2].order = 2;
   n->form->fields[2].refers_to_len = 1;
   n->form->fields[2].refers_to = (char **)calloc(1, sizeof(char *));
