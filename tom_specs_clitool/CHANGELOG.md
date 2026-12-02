@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.19.0
 
 - Test: `docspecs_readback_test.dart` pins that tom_doc_specs reads the table
   rendition of the Meridian Blueprint as it reads its `Field:`-line rendition

@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.13.3
+
+1.13.1 and 1.13.2 were not published; their changes are part of this release.
 
 - Markdown (05c_rdv2): a form table or section table headed `DocSpecsField`
   (any case) is read like one headed `TomSpecField`, by the parser and the

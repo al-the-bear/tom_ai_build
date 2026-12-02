@@ -1,4 +1,6 @@
-## Unreleased
+## 1.13.3
+
+1.13.1 and 1.13.2 were not published; their changes are part of this release.
 
 - 1.13.3 (uamsau4): a requirement's dependency rows (`REQDEP`) are shared
   between the Blueprint and the Requirements Specification, which holds them:

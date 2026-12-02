@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.2
+
+- Documentation: `codespecs_mapping.md` names the forge libraries at their
+  home `tom_ai/forge_modules`. No code change.
+
 ## 0.14.1
 
 - Documentation: `irspecs_ir.md` describes the IR as Phase 4's product, its

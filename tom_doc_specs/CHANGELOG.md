@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.3
+
+- **Qualified anchors in tables.** A records table's `Id` cell and a section
+  table's `Section` cell may carry the section's qualified anchor
+  (`<a id="<A>/…/<ID>"></a>`, DocSpecs *Section Anchors*); it is read as the
+  section's own anchor. A cell written as a link is read as its text.
+- **Navigation and generated parts are no text.** A leading `linked` marker
+  (SOM §11.11) and a `derived` block (SOM §11.12) are not text of their section,
+  and leave a list body alone; the validator neither reports them as text nor
+  as text beside a list body.
+- Requires `tom_doc_scanner` 0.3.1.
+
 ## 0.4.2
 
 - **Unique id paths instead of unique ids** (DocSpecs specification,

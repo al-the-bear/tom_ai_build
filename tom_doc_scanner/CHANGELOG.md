@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- **Qualified anchors.** A heading's qualified anchor, `<a id="<A>/…/<ID>"></a>`
+  whose last segment is the heading's id (DocSpecs *Section Anchors*), is its
+  own anchor and is removed from its title like the plain one.
+
 ## 0.3.0
 
 The heading structure of the DocSpecs specification's reading forms.

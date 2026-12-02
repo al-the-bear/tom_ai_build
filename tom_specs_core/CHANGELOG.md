@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.3
 
 - The link annotations of section automation (`tom_specs_model_rules.md`
   §9.7): `@SyncedWith` with `ListRelation` and the enum `LinkRelation`,
