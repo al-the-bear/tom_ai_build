@@ -8,7 +8,7 @@
 formatVersion: 1
 gate: G7
 title: Business Acceptance Complete
-checklistVersion: 1.3.0
+checklistVersion: 1.3.1
 criteria: tom_specs_project_flow.md §PF-GAT-G7
 document: the application candidate in its acceptance environment
 items:
@@ -99,10 +99,10 @@ items:
     pass: The record exists and is signed by the named authority.
   - id: G7-RISK-1
     criterion: Risk register reviewed
-    inspect: The risk register was reviewed for this gate, and the risks of every dependency that changed state since G6 were re-assessed.
+    inspect: The risk register was reviewed for this gate, and the risks of every dependency that changed state since G6.1 were re-assessed.
     method: reading
-    how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G6's gate report recorded it, and the risks that name the dependency or its subject.
-    evidence: The review record — the risks added, changed and closed since G6, each dependency that changed state with the risks re-assessed for it, or "no change".
+    how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G6.1's gate report recorded it, and the risks that name the dependency or its subject.
+    evidence: The review record — the risks added, changed and closed since G6.1, each dependency that changed state with the risks re-assessed for it, or "no change".
     pass: The review is recorded, and no dependency that changed state is left without a re-assessment of its risks.
   - id: G7-EARLIER-1
     criterion: Earlier results consistent
