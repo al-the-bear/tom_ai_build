@@ -563,14 +563,7 @@ ${[for (final (i, v) in values.indexed) '        I25CE-CHAR-${i + 1}:\n         
       expect(r.forms, greaterThan(20000));
       expect(r.missing, isEmpty);
       expect(r.iso25010, isEmpty, reason: 'the eight characteristics, once');
-      // Until Tom UAM types its dependency rows (tom_uam 06b_sau2), their
-      // free-text `dependencyType` is the one field that does not read as the
-      // enum the model declares; every other value has its type
-      // (sauvoc5_akxp-uam-blueprint-clean-assertions restores `isEmpty`).
-      expect(
-        r.badTypes.where((t) => !t.contains('/content: dependencyType = ')),
-        isEmpty,
-      );
+      expect(r.badTypes, isEmpty);
     });
   });
 }
