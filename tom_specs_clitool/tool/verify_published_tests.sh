@@ -86,6 +86,10 @@ if [ -z "$LOG_DIR" ]; then
   LOG_DIR="$CONTAINER/ztmp/published_tests_$(date +%Y%m%d_%H%M%S)"
 fi
 mkdir -p "$LOG_DIR"
+# Absolute, because the runs below work in directories of their own: a
+# relative --log-dir would name a different folder in each of them, and every
+# log write (and so every run) would fail.
+LOG_DIR="$(cd "$LOG_DIR" && pwd)"
 
 # The Dart members of the release set, read from the committed manifest rather
 # than listed here: two lists of the release scope would be one too many.
