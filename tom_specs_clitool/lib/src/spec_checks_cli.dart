@@ -19,6 +19,7 @@ import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_schemas.dart';
 
 import 'validate_spec_cli.dart' show resolveSpecDocumentRoot, specSchemaIdFor;
+import 'yaml_layout_merge.dart' show keepYamlLayout;
 import 'spec_rendition_set.dart';
 
 /// The `tomspecs` command each check id runs as.
@@ -59,8 +60,10 @@ const Map<String, String> specChecksCommands = {
       'rendition (to the path or stdout), or the merge of an edited one back '
       'onto the document (a dry run without --write)',
   'import-answers':
-      'import-answers [--dry-run] [--allow-other-edits] <doc.tomspecs.yaml> '
-      '<rendition.tomspecs.md> — the answers typed into the rendition, into the YAML',
+      'import-answers [--dry-run] [--allow-other-edits] [--section <path|anchor>] '
+      '<doc.tomspecs.yaml> <rendition.tomspecs.md> — the answers typed into the '
+      'rendition, into the YAML; with --section every edit inside that one '
+      'section (form fields, list items, headlines, text) and none outside',
   'accept-marks':
       'accept-marks <doc.tomspecs.yaml> [--under <ID>/<ID>] [--write] — every '
       'inline change mark accepted in place',
@@ -727,6 +730,7 @@ MergedYaml mergedYaml(
 int _importAnswers(List<String> args, IOSink o, IOSink e) {
   final dryRun = _flag(args, '--dry-run');
   final allowOther = _flag(args, '--allow-other-edits');
+  final section = _option(args, '--section');
   if (args.length != 2 || args.any((a) => a.startsWith('-'))) throw _Usage();
   final yamlPath = args[0], markdownPath = args[1];
   final yamlText = _read(yamlPath);
@@ -740,6 +744,7 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
       yamlText,
       allowOtherEdits: allowOther,
       render: (doc) => _renderInSet(type, doc, yamlPath),
+      section: section,
     );
   } on SbpRenderException catch (x) {
     o.writeln('decode    OK');
@@ -775,11 +780,21 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
   for (final v in plan.values) {
     o.writeln(v.reportLine);
   }
+  for (final edit in plan.sectionEdits) {
+    o.writeln('EDIT      $edit');
+  }
   if (plan.isRefused) return 2;
-  o.writeln(
-    'import    ${plan.answers.length} answer(s), '
-    '${plan.values.length} other value(s)',
-  );
+  if (plan.sectionPath != null) {
+    o.writeln(
+      'import    ${plan.sectionEdits.length} value(s) of section '
+      '`${plan.sectionPath}`',
+    );
+  } else {
+    o.writeln(
+      'import    ${plan.answers.length} answer(s), '
+      '${plan.values.length} other value(s)',
+    );
+  }
   final doc = plan.newDocument ?? importer.document;
   final validation = importer.type.validate(
     doc,
@@ -789,8 +804,13 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
     o.writeln('dry run   nothing written');
   } else {
     if (plan.hasChanges) {
-      final file = File(yamlPath)..writeAsStringSync(plan.newYaml!);
-      if (file.readAsStringSync() != plan.newYaml) {
+      // A section's edits are encoded whole: the file keeps its own layout
+      // wherever its values did not change.
+      final newYaml = plan.sectionPath == null
+          ? plan.newYaml!
+          : keepYamlLayout(yamlText, plan.newYaml!, importer.type.tree);
+      final file = File(yamlPath)..writeAsStringSync(newYaml);
+      if (file.readAsStringSync() != newYaml) {
         file.writeAsStringSync(yamlText);
         e.writeln(
           'VERIFY    $yamlPath did not read back as written — restored',

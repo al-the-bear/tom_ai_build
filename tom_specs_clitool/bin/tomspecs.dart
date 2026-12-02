@@ -343,6 +343,14 @@ final List<TomspecsCommand> tomspecsCommands = [
         description:
             'Also take other narrative values changed in the rendition.',
       ),
+      OptionDefinition.option(
+        name: 'section',
+        valueName: 'path|anchor',
+        description:
+            'Take every edit inside this one section (a document path or the '
+            "anchor of its heading): form fields, list items, headlines, "
+            'text. Any change outside it is refused.',
+      ),
     ],
   ),
   _check(

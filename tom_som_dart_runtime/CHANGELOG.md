@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `AnswerImporter` takes a `section` (a document path, or the anchor of a
+  heading of the rendition) and imports the edits of that section (sauvoc8):
+  its text, form fields, list items added, removed or reordered, and
+  headlines, matched by section id rather than position, each field on its
+  own so a value the edit left alone keeps its line breaks. An edit outside
+  the section is refused; the result is verified by decoding.
+  `ImportPlan.sectionPath` / `sectionEdits` report it.
+  `SpecDocumentMarkdown.itemStemOf` (the default item-title stem) is public.
 - The document set's report lists each change a marked dry run of
   `deriveFields` would write in a document as `derivedChangePending`,
   resolution `deriveFields` (sauvoc7): the resolution the vocabulary named

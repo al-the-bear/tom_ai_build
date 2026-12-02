@@ -38,6 +38,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:yaml/yaml.dart';
 
 class _Entry {
@@ -377,4 +378,39 @@ String mergeYamlLayout(
   }
   final merger = _Merger(o, n)..mapping(om, nm, bm);
   return merger.out.join('\n') + (n.finalNewline ? '\n' : '');
+}
+
+/// [encoded] (the document as the encoder writes it) with the file's own
+/// text [original] wherever it holds the same values (mergeYamlLayout), so
+/// a write changes only the places it derives or carries. [encoded] itself
+/// for a new document, and whenever the merged text would not decode to the
+/// document [encoded] holds — the same check the extension's store makes.
+String keepYamlLayout(String? original, String encoded, SomMetaTree tree) {
+  if (original == null || original == encoded) return encoded;
+  String reencode(String text) {
+    final back = SpecDocumentYaml.decode(text, tree);
+    return SpecDocumentYaml.encode(
+      document: back.document,
+      tree: tree,
+      modelVersion: back.modelVersion,
+      review: back.review,
+    );
+  }
+
+  String? before;
+  try {
+    // The document before the change, by this encoder: where its key order
+    // and the encoding's differ, the change reordered (list items renumbered
+    // or moved) and the merge follows the encoding there.
+    before = reencode(original);
+  } on Object {
+    before = null;
+  }
+  final merged = mergeYamlLayout(original, encoded, before);
+  if (merged == encoded) return encoded;
+  try {
+    return reencode(merged) == encoded ? merged : encoded;
+  } on Object {
+    return encoded;
+  }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `:spec-import-answers --section <path|anchor>` imports the edits of one
+  section — form fields, list items, headlines — and refuses an edit outside
+  it (sauvoc8); the YAML keeps its layout where its values did not change
+  (`keepYamlLayout`, shared with the document-set writers).
+
 ## 0.20.2
 
 - The document-set writers (`:spec-derive-fields`, `:spec-backfill`,

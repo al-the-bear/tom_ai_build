@@ -775,7 +775,7 @@ class SpecDocumentMarkdown {
     // would render "String 1", "String 2". Derive the stem from the list FIELD
     // instead (its member name, Title-Cased like the container heading) so a
     // populated scalar list gets meaningful per-item headings (YRC5).
-    final stem = _itemStemOf(node);
+    final stem = itemStemOf(node);
     final pattern = node.sectionIdPattern ?? node.elementNode?.sectionIdPattern;
     if (_writeReferenceLine(b, node, items, pattern) ||
         _writeRecordTable(b, node, items, pattern)) {
@@ -1610,7 +1610,7 @@ class SpecDocumentMarkdown {
   /// The effective default item-title stem of list [node] (YRD4): the element
   /// class's `@Headline` default when authored, else the SOM §11.5 derivation
   /// (element class name with `Entry` dropped; member name for scalar lists).
-  static String _itemStemOf(SomMetaNode node) {
+  static String itemStemOf(SomMetaNode node) {
     final element = node.elementNode;
     return element != null
         ? (element.headline ?? itemTitleStem(element.className))
@@ -2455,7 +2455,7 @@ class _Parser {
     state.items.add(itemPath);
     if (storedId != null) state.ids[itemPath] = storedId;
     final element = listNode.elementNode;
-    final stem = SpecDocumentMarkdown._itemStemOf(listNode);
+    final stem = SpecDocumentMarkdown.itemStemOf(listNode);
     if (title.isNotEmpty && title != '$stem $number') {
       headlines[itemPath] = title;
     }
@@ -3160,7 +3160,7 @@ class _Parser {
       columns.add(f);
     }
     final table = _readTable(inner, start, lineOf, frame.path)!;
-    final stem = SpecDocumentMarkdown._itemStemOf(listNode);
+    final stem = SpecDocumentMarkdown.itemStemOf(listNode);
     for (final (k, cells) in table.rows) {
       final id = _cellId(cells[0]);
       final (n, storedId) = _itemIdentity(listNode, id);

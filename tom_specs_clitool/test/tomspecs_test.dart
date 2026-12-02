@@ -283,6 +283,16 @@ void main() {
           ]),
           ['import-answers', '--dry-run', 'd.yaml', 'd.md'],
         );
+        expect(
+          await argumentsOf([
+            ':spec-import-answers',
+            '--section',
+            'ACRITL',
+            'd.yaml',
+            'd.md',
+          ]),
+          ['import-answers', '--section', 'ACRITL', 'd.yaml', 'd.md'],
+        );
       },
     );
 

@@ -27,6 +27,14 @@
 //      `|2-` block scalars are replaced. The new text is decoded again and
 //      must yield the old document with exactly the planned values changed.
 //
+// With a `section` (a document path or the anchor of its heading) the import
+// takes everything edited inside that one section instead — narrative
+// values, form fields (typed per the model), list items added, removed or
+// reordered, headlines — and refuses any change outside it. Both renditions
+// are parsed and applied to a copy of the document; the stores that differ
+// are the edits. The new document is encoded whole and verified by decoding
+// (the MD Browser's Edit with the holder, sauvoc8).
+//
 // What a question block and its answer are is read by the runtime's
 // review-annotation API (`sbp_answers.dart`), not parsed here.
 import 'dart:convert';
@@ -96,6 +104,8 @@ class ImportPlan {
     this.values = const [],
     this.newYaml,
     this.newDocument,
+    this.sectionPath,
+    this.sectionEdits = const [],
   });
 
   /// Why the import is refused; empty when it may proceed.
@@ -117,6 +127,13 @@ class ImportPlan {
   /// The rewritten YAML, decoded and verified.
   final SpecDocument? newDocument;
 
+  /// With a section: its document path.
+  final String? sectionPath;
+
+  /// With a section: each value it changes, as `<store> <path>` (`forms`,
+  /// `lists`, `content`, `headlines`, …), in store and path order.
+  final List<String> sectionEdits;
+
   /// Whether the import is refused.
   bool get isRefused => refusals.isNotEmpty;
 
@@ -134,6 +151,7 @@ class AnswerImporter {
     required this.document,
     required this.rendition,
     this.allowOtherEdits = false,
+    this.section,
   });
 
   /// Decodes [yamlText] and renders it, then binds an importer to both.
@@ -147,6 +165,7 @@ class AnswerImporter {
     String yamlText, {
     bool allowOtherEdits = false,
     String Function(SpecDocument document)? render,
+    String? section,
   }) {
     final doc = type.decode(yamlText);
     return AnswerImporter(
@@ -155,6 +174,7 @@ class AnswerImporter {
       document: doc,
       rendition: (render ?? type.render)(doc),
       allowOtherEdits: allowOtherEdits,
+      section: section,
     );
   }
 
@@ -173,6 +193,12 @@ class AnswerImporter {
   /// Whether narrative edits other than answers are imported too.
   final bool allowOtherEdits;
 
+  /// The one section whose edits are imported — every kind of value inside
+  /// it, nothing outside: a document path, or the anchor of its heading in
+  /// the rendition (`<a id="…">`). `null`: answers (and, with
+  /// [allowOtherEdits], narrative values) of the whole document.
+  final String? section;
+
   /// How many differing lines a refusal shows per side.
   static const int diffContext = 6;
 
@@ -181,11 +207,14 @@ class AnswerImporter {
   /// Throws [ImportVerificationException] when the rewritten YAML does not
   /// decode to the planned document.
   ImportPlan plan(String editedMarkdown) {
-    final textRefusals = allowOtherEdits
+    final textRefusals = allowOtherEdits || section != null
         ? const <String>[]
         : compareNeutralised(rendition, editedMarkdown);
     final codec = SpecDocumentMarkdown(type.model, document);
     final edited = codec.parse(editedMarkdown);
+    if (section != null) {
+      return _SectionPlanner(this, codec.parse(rendition), edited).run();
+    }
     if (textRefusals.isNotEmpty) {
       return ImportPlan._(
         refusals: textRefusals,
@@ -520,5 +549,318 @@ class _Planner {
       }
     }
     return 'the rewritten YAML decodes to a different document';
+  }
+}
+
+/// The import of one section's edits ([AnswerImporter.section]).
+class _SectionPlanner {
+  _SectionPlanner(this.importer, this.base, this.edited);
+
+  final AnswerImporter importer;
+  final SpecMarkdownResult base;
+  final SpecMarkdownResult edited;
+
+  ImportPlan run() {
+    final refusals = <String>[];
+    if (edited.rejections.length > base.rejections.length) {
+      return ImportPlan._(
+        refusals: [
+          'the codec rejected ${edited.rejections.length} block(s) of the '
+              'markdown (listed above); fix them before importing',
+        ],
+        rejections: edited.rejections,
+      );
+    }
+    final section = _resolve(importer.section!);
+    if (section == null) {
+      return ImportPlan._(
+        refusals: [
+          'no section `${importer.section}` in the document (a document path '
+              'or the anchor of a heading of its rendition)',
+        ],
+        rejections: edited.rejections,
+      );
+    }
+    // Both parses applied to the document: the values that differ are the
+    // edits, and the places where the codec does not round-trip the document
+    // exactly (a wrapped line of a table cell) cancel out. Items are compared
+    // by their section id, not their position, so an item added or moved does
+    // not count as a change of every item after it.
+    Map<String, Object?> applied(SpecMarkdownResult r) =>
+        (SpecDocument()
+              ..loadJson(importer.document.toJson())
+              ..applyMarkdownResult(r, allowRejections: true))
+            .toJson();
+    final original = importer.document.toJson();
+    final before = applied(base);
+    final after = applied(edited);
+    final ixOriginal = _ItemIndex(original);
+    final ixBefore = _ItemIndex(before);
+    final ixAfter = _ItemIndex(after);
+    final canonSection = ixOriginal.canon(section);
+    bool inside(String key) =>
+        key == canonSection ||
+        key.startsWith('$canonSection/') ||
+        key.startsWith('$canonSection-') ||
+        key.startsWith('$canonSection@');
+
+    // The new document, canonical: the original with the edits applied.
+    final next = <String, Map<String, Object?>>{
+      for (final MapEntry(:key, :value) in original.entries)
+        if (value is Map)
+          key: {
+            for (final e in value.entries)
+              ixOriginal.canon(e.key as String): key == 'lists'
+                  ? ixOriginal.canonList(e.value as Map)
+                  : jsonDecode(jsonEncode(e.value)),
+          },
+    };
+    final edits = <String>[];
+    void outside(String what, String key) =>
+        refusals.add('$what changed at `$key`, outside the section `$section`');
+
+    for (final store in ({...before.keys, ...after.keys}.toList()..sort())) {
+      final b = ixBefore.canonStore(before[store]);
+      final a = ixAfter.canonStore(after[store]);
+      final target = next.putIfAbsent(store, () => {});
+      for (final key in ({...b.keys, ...a.keys}.toList()..sort())) {
+        final was = b[key], now = a[key];
+        switch (store) {
+          case 'lists':
+            final wasItems = was == null
+                ? null
+                : ixBefore.canonList(was as Map)['items'];
+            final nowItems = now == null
+                ? null
+                : ixAfter.canonList(now as Map)['items'];
+            if (jsonEncode(wasItems) == jsonEncode(nowItems)) continue;
+            if (!inside(key)) {
+              outside(store, key);
+              continue;
+            }
+            if (now == null) {
+              target.remove(key);
+            } else {
+              target[key] = ixAfter.canonList(now as Map);
+            }
+            edits.add('$store $key');
+          case 'forms':
+            final wasFields = (was as Map?) ?? const {};
+            final nowFields = (now as Map?) ?? const {};
+            for (final field in {...wasFields.keys, ...nowFields.keys}) {
+              final v = nowFields[field];
+              if (jsonEncode(wasFields[field]) == jsonEncode(v)) continue;
+              if (!inside(key)) {
+                outside('form field `$field`', key);
+                continue;
+              }
+              final fields = (target[key] ??= <String, Object?>{}) as Map;
+              if (v == null) {
+                fields.remove(field);
+                if (fields.isEmpty) target.remove(key);
+              } else {
+                fields[field] = v;
+              }
+              edits.add('$store $key $field');
+            }
+          case 'headlines':
+            // The title the reader sees: the stored headline, else the
+            // default, which for an item names its position.
+            if (_shownTitle(before, ixBefore, key) ==
+                _shownTitle(after, ixAfter, key)) {
+              continue;
+            }
+            if (!inside(key)) {
+              outside(store, key);
+              continue;
+            }
+            if (now == null) {
+              target.remove(key);
+            } else {
+              target[key] = now;
+            }
+            edits.add('$store $key');
+          default:
+            if (jsonEncode(was) == jsonEncode(now)) continue;
+            if (!inside(key)) {
+              outside(store, key);
+              continue;
+            }
+            if (now == null) {
+              target.remove(key);
+            } else {
+              target[key] = jsonDecode(jsonEncode(now));
+            }
+            edits.add('$store $key');
+        }
+      }
+    }
+    if (refusals.isNotEmpty) {
+      return ImportPlan._(
+        refusals: refusals,
+        rejections: edited.rejections,
+        sectionPath: section,
+      );
+    }
+    if (edits.isEmpty) {
+      return ImportPlan._(
+        refusals: const [],
+        rejections: edited.rejections,
+        sectionPath: section,
+      );
+    }
+    final positional = <String, Object?>{
+      for (final MapEntry(:key, :value) in next.entries)
+        if (value.isNotEmpty)
+          key: {
+            for (final e in value.entries)
+              ixAfter.decanon(e.key): key == 'lists'
+                  ? ixAfter.decanonList(e.value as Map)
+                  : e.value,
+          },
+    };
+    final document = SpecDocument()
+      ..loadJson(positional)
+      ..modelVersion = importer.document.modelVersion;
+    final tree = importer.type.tree;
+    final contents = SpecDocumentYaml.decode(importer.yamlText, tree);
+    final newYaml = SpecDocumentYaml.encode(
+      document: document,
+      tree: tree,
+      modelVersion: contents.modelVersion,
+      review: contents.review,
+    );
+    final SpecDocument decoded;
+    try {
+      decoded = importer.type.decode(newYaml);
+    } on SpecYamlFormatException catch (e) {
+      throw ImportVerificationException(
+        'the rewritten YAML does not decode: $e',
+      );
+    }
+    if (jsonEncode(decoded.toJson()) != jsonEncode(document.toJson())) {
+      throw ImportVerificationException(
+        _Planner._firstDifference(document.toJson(), decoded.toJson()),
+      );
+    }
+    return ImportPlan._(
+      refusals: const [],
+      rejections: edited.rejections,
+      newYaml: newYaml,
+      newDocument: decoded,
+      sectionPath: section,
+      sectionEdits: edits,
+    );
+  }
+
+  /// The title the rendition shows at canonical [key] of [json]: its stored
+  /// headline, else — for a list item — the default `<stem> <position>`;
+  /// null for a section without a stored headline (its title is its own).
+  String? _shownTitle(Map<String, Object?> json, _ItemIndex ix, String key) {
+    final path = ix.decanon(key);
+    final stored = (json['headlines'] as Map?)?[path];
+    if (stored != null) return stored as String;
+    final list = ix.listOf[path];
+    if (list == null) return null;
+    final node = importer.type.tree.byPath(list);
+    if (node == null) return null;
+    return '${SpecDocumentMarkdown.itemStemOf(node)} ${ix.position[path]}';
+  }
+
+  /// The document path [section] names: a path of the document as given, or
+  /// the path of the heading whose anchor (`<a id="…">`) it is.
+  String? _resolve(String section) {
+    final type = importer.type;
+    final root = type.model.roots.firstWhere((r) => r.type == type.rootType);
+    final map = SpecDocumentMarkdown(
+      type.model,
+      importer.document,
+    ).exportRootWithMap(root);
+    final paths = map.headingPaths.values.toSet();
+    if (paths.contains(section)) return section;
+    final lines = map.markdown.split('\n');
+    final tag = '<a id="$section"></a>';
+    for (final MapEntry(key: line, value: path) in map.headingPaths.entries) {
+      if (lines[line - 1].contains(tag)) return path;
+    }
+    return null;
+  }
+}
+
+/// The items of a document's lists ([SpecDocument.toJson] form) keyed by
+/// identity: a positional item path (`<list>-<n>`) has a canonical form
+/// `<canonical list>@<section id>`, so two documents holding the same items
+/// in another order address each by the same key. An item without a stored
+/// id keeps its position.
+class _ItemIndex {
+  _ItemIndex(Map<String, Object?> json) {
+    final lists = (json['lists'] as Map?) ?? const {};
+    // Outer lists first: a nested list's path holds its outer item's path.
+    final keys = lists.keys.cast<String>().toList()
+      ..sort((a, b) => a.length.compareTo(b.length));
+    for (final listPath in keys) {
+      final entry = lists[listPath] as Map;
+      final ids = (entry['ids'] as Map?) ?? const {};
+      final listCanon = canon(listPath);
+      final items = (entry['items'] as List).cast<String>();
+      for (var i = 0; i < items.length; i++) {
+        final item = items[i];
+        final id = ids[item];
+        final c = id == null
+            ? '$listCanon${item.substring(listPath.length)}'
+            : '$listCanon@$id';
+        _toCanon[item] = c;
+        _fromCanon[c] = item;
+        listOf[item] = listPath;
+        position[item] = i + 1;
+      }
+    }
+  }
+
+  final Map<String, String> _toCanon = {};
+  final Map<String, String> _fromCanon = {};
+
+  /// Item path → its list's path, and its 1-based position there.
+  final Map<String, String> listOf = {};
+  final Map<String, int> position = {};
+
+  String canon(String key) => _replacePrefix(key, _toCanon);
+
+  String decanon(String key) => _replacePrefix(key, _fromCanon);
+
+  /// [store] with every key canonical.
+  Map<String, Object?> canonStore(Object? store) => {
+    if (store is Map)
+      for (final e in store.entries) canon(e.key as String): e.value,
+  };
+
+  /// A `lists` entry (`seq`, `items`, `ids`) with its item paths canonical.
+  Map<String, Object?> canonList(Map entry) => _mapList(entry, canon);
+
+  /// A canonical `lists` entry back in positional form.
+  Map<String, Object?> decanonList(Map entry) => _mapList(entry, decanon);
+
+  static Map<String, Object?> _mapList(Map entry, String Function(String) f) {
+    final ids = entry['ids'] as Map?;
+    return {
+      'seq': entry['seq'],
+      'items': [for (final i in (entry['items'] as List).cast<String>()) f(i)],
+      if (ids != null)
+        'ids': {for (final e in ids.entries) f(e.key as String): e.value},
+    };
+  }
+
+  /// [key] with its longest prefix found in [map] (the whole key, or a part
+  /// ending before a `/` or `-`) replaced.
+  static String _replacePrefix(String key, Map<String, String> map) {
+    final whole = map[key];
+    if (whole != null) return whole;
+    for (var i = key.length - 1; i > 0; i--) {
+      final c = key[i];
+      if (c != '/' && c != '-') continue;
+      final hit = map[key.substring(0, i)];
+      if (hit != null) return '$hit${key.substring(i)}';
+    }
+    return key;
   }
 }

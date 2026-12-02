@@ -11,6 +11,8 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:tom_specs_clitool/src/spec_checks_cli.dart';
 
+import 'section_fixture.dart';
+
 const _meridian =
     '../tom_som_dart_v0/documents/meridian_order_management.tomspecs.yaml';
 
@@ -168,6 +170,91 @@ void main() {
       expect(configured.out, contains('register  '));
       // With prefix ZZ only, none of the document's question blocks counts.
       expect(configured.out, contains(' 0 blocks in the Blueprint'));
+    });
+  });
+
+  group('CLI-4 import-answers --section', () {
+    late String yaml, md;
+
+    setUp(() {
+      yaml = '${root.path}/phase2/fx.tomspecs.yaml';
+      md = '${root.path}/phase2/fx.tomspecs.md';
+      File(yaml).writeAsStringSync(sectionFixtureYaml);
+      _Capture().run(['validate', yaml, md]);
+    });
+
+    String edited({bool outside = false}) {
+      var text = File(md)
+          .readAsStringSync()
+          .replaceFirst('> Alpha scope', '> Alpha in scope')
+          .replaceFirst(
+            '####### <!--[SIE-INSC-BETA]-->',
+            '####### <!--[SIE-INSC-GAMMA]--> <a id="SIE-INSC-GAMMA"></a> '
+                'Gamma scope\n\n| TomSpecField | Value |\n| --- | --- |\n'
+                '| Category | Non-functional |\n\n'
+                'ItemDescription: The third item.\n\n'
+                '####### <!--[SIE-INSC-BETA]-->',
+          );
+      if (outside) {
+        text = text.replaceFirst('a tenant.', 'every tenant.');
+      }
+      return text;
+    }
+
+    test('CLI-4.1 the section\'s edits reach the YAML, its layout kept', () {
+      File(md).writeAsStringSync(edited());
+      final c = _Capture();
+      // Exit 1: the fixture is no complete Blueprint (schema findings).
+      expect(c.run(['import-answers', '--section', 'SCBND', yaml, md]), 1);
+      expect(
+        c.out,
+        contains(
+          'import    5 value(s) of section `SBP/introductionAndScope/'
+          'systemDescription/systemPurpose/scopeBoundaries`',
+        ),
+      );
+      expect(c.out, contains('EDIT      lists '));
+      final written = File(yaml).readAsStringSync();
+      // The fields keep the document's order (itemDescription first), the new
+      // item follows it.
+      expect(
+        written,
+        contains('''
+              SIE-INSC-ALPHA:
+                headline: |2-
+                  Alpha in scope
+                content:
+                  itemDescription: |2-
+                    The first item, described over
+                    two lines.
+                  category: |2-
+                    Functional
+              SIE-INSC-GAMMA:
+                headline: |2-
+                  Gamma scope
+                content:
+                  category: |2-
+                    Non-functional
+                  itemDescription: |2-
+                    The third item.
+              SIE-INSC-BETA:
+'''),
+      );
+    });
+
+    test('CLI-4.2 an edit outside the section is refused, nothing written', () {
+      File(md).writeAsStringSync(edited(outside: true));
+      final before = File(yaml).readAsStringSync();
+      final c = _Capture();
+      expect(c.run(['import-answers', '--section', 'SCBND', yaml, md]), 2);
+      expect(
+        c.out + c.err,
+        contains(
+          'content changed at `SBP/introductionAndScope/'
+          'systemDescription/content`, outside the section',
+        ),
+      );
+      expect(File(yaml).readAsStringSync(), before);
     });
   });
 }
