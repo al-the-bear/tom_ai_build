@@ -105,31 +105,7 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift:
-  tom_specs_clitool: >-
-    section automation in progress — 02_sau1 (2026-11-23): the model reader
-    writes maps and tom_specs_core value objects in the annotations block, stops
-    on an unserializable argument, and the exporter writes the form-field keys
-    derivedFrom, inverseOf and summaryOf; the regenerated metas are unchanged.
-    02_sau2: the link annotations bound as model-only traceability in
-    docspecs_annotation_mapping.dart; the 14 schemas unchanged.
-    02_sau3: the static validator checks the link vocabulary (§10.2
-    invariants SYNC-PLACE … EXTRACT-LINK, lib/src/link_invariants.dart);
-    SHARED-COVER warns on the 132 @DetailedIn. 03_sau1: a @Reference member
-    is a place of its class (its target still not walked), INVERSE-PAIR takes
-    the list element above a form as its entry, a lookup without key and by
-    reads the last row; SHARED-COVER warns on the 126 pairs left. 03_sau5:
-    SHARED-ONE-HOLDER reads places as instances (DIR-4). 03_sau7: rows takes
-    key and by like lookup (DIR-7). 03_sau8: @SummaryOf's detail may be a /
-    path (DIR-8). 03_sau9: an inverse end belongs to every list element it
-    lies beneath (a link row's field to the entry holding the row).
-    03_sau11: tool/model_surface.stamp.json restamped for model 1.13.0;
-    BCK-4.2 and IMP-4.1 hold Tom UAM's real Blueprint to what its migration
-    has reached (sauvoc5_akxp-uam-blueprint-clean-assertions), the outline
-    excerpt in tom_specs_model_rules.md re-cut. 04_sau11: the document-set
-    commands :spec-sync-report, :spec-backfill, :spec-prefill,
-    :spec-derive-fields and :spec-rename-id (lib/src/spec_sync_cli.dart),
-    writes staged before the document of record moves.
+unpublished_drift: {}
 
 published_from:
   tom_specs_core: {version: '0.5.3', commit: '6ed20044'}
@@ -140,4 +116,4 @@ published_from:
   tom_specs_model: {version: '1.13.3', commit: '078feab9'}
   tom_code_specs: {version: '0.19.1', commit: '0f5d4c23'}
   tom_core_codespecs: {version: '0.14.2', commit: '6ed20044'}
-  tom_specs_clitool: {version: '0.18.0', commit: '0f5d4c23'}
+  tom_specs_clitool: {version: '0.19.0', commit: '790552e7'}
