@@ -105,7 +105,11 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift: {}
+unpublished_drift:
+  tom_som_dart_runtime: >-
+    sauvoc7: the set report lists what a marked deriveFields dry run would
+    write as derivedChangePending, resolution deriveFields. Published with
+    uamsau14_albv-publish-derived-change-pending.
 
 published_from:
   tom_specs_core: {version: '0.5.3', commit: '6ed20044'}

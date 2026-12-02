@@ -506,7 +506,7 @@ public final class SpecDocumentSet {
     c.crossChecks(scope, index);
     if (scope == null) {
       c.pendingScan(index + 1);
-      c.unmarkableScan(index + 2);
+      c.derivedScan(index + 2);
     }
     c.sortOut();
     List<SpecDocumentFindings> documentFindings = new ArrayList<>();

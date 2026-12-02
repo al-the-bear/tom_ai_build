@@ -173,6 +173,11 @@
 /// * **unmarkable** (added with `deriveFields`) — a description whose copy
 ///   differs inside fenced code, in the Blueprint and in Detail: one
 ///   `unmarkable` finding per document, resolution `agent`. Correct.
+/// * **derivedChangePending** (sauvoc7) — a description's derived copy
+///   (`REQAB`) out of step in the Blueprint and in Detail: one finding per
+///   document for the change a marked dry run of `deriveFields` would write,
+///   resolution `deriveFields`; the finding names the place, never the marked
+///   new value, which carries the run's time.
 /// * **the real model** (DP-part-conformance-3) — the cut of Tom UAM
 ///   (`uam_requirements_cut.json`: `FRE-REQU-TENANT-LIFECYCLE` and
 ///   `FRE-REQU-TENANT-FEATURES` in the Blueprint and the Requirements
@@ -2554,6 +2559,17 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
   }) {
     final docs = documents?.call() ?? (som ? _uamCut() : _baseSet());
     edit?.call(docs);
+    // The Phase 3 documents hold their own derived places, as documents of
+    // record do: what a case leaves is backfill's, not a pending deriveFields
+    // in the document it reads (sauvoc7). A document under review is left as
+    // it is.
+    final m = som ? _som : model;
+    final set = SpecDocumentSet(m, docs);
+    for (final MapEntry(key: n, value: d) in docs.entries) {
+      if (set.rootOf(n) == set.blueprintRoot) continue;
+      if (SpecReviewAnnotations(d).list().isNotEmpty) continue;
+      deriveFields(m, d, marked: false);
+    }
     final c = <String, dynamic>{
       'name': name,
       'intent': intent,
@@ -3729,11 +3745,16 @@ Map<String, Object?> buildDocumentSetCases(Map<String, dynamic> meta) {
       report(
         'a value holding a pending change is listed; the report stays clean',
         ['pendingReview', 'clean'],
-        (d) => d['detail']!.setFormField(
-          '$_det-2/REQD',
-          'description',
-          'Imports {++all ++}files.',
-        ),
+        (d) {
+          // The derived copy carries the same pending change, so a dry run
+          // of deriveFields has nothing to write (sauvoc7).
+          d['detail']!.setFormField(
+            '$_det-2/REQD',
+            'description',
+            'Imports {++all ++}files.',
+          );
+          d['detail']!.setContent('$_det-2/REQAB', 'Imports {++all ++}files.');
+        },
       ),
       report(
         'the comparison rules: text trimmed, 2 and 2.0 in a double, list '
@@ -3788,6 +3809,19 @@ Map<String, Object?> buildDocumentSetCases(Map<String, dynamic> meta) {
         },
       ),
       report(
+        'a derived copy out of step in each document is pending deriveFields '
+        '(sauvoc7): one finding per change a marked dry run would write',
+        ['derivedChangePending', 'deriveFields'],
+        (d) {
+          for (final (doc, item) in [
+            (d['blueprint']!, _ra),
+            (d['detail']!, '$_det-1'),
+          ]) {
+            doc.setContent('$item/REQAB', 'Exports use other formats.');
+          }
+        },
+      ),
+      report(
         'findings of several pairs, in pair order',
         ['sharedValueDiffers', 'sharedElementMissing'],
         (d) {
@@ -3823,6 +3857,12 @@ Map<String, Object?> buildDocumentSetCases(Map<String, dynamic> meta) {
       ])
         () {
           final docs = _uamCut();
+          // The cut's own derived places written first, as a document of
+          // record holds them: what is left is the set's comparison
+          // (sauvoc7).
+          for (final d in docs.values) {
+            deriveFields(_som, d, marked: false);
+          }
           if (shaped) _uamShapes(docs);
           final c = <String, dynamic>{
             'name': name,

@@ -90,6 +90,11 @@ enum SpecSyncCode {
   /// A change `deriveFields` would write in a document under review that
   /// cannot be marked exactly.
   unmarkable,
+
+  /// A change a marked dry run of `deriveFields` would write in a document of
+  /// the set (a derived value, an inverse end, an extracted row, a count, a
+  /// `@SameAs` copy): resolved by running `deriveFields` on that document.
+  derivedChangePending,
 }
 
 /// How a finding of the set is resolved.
@@ -97,7 +102,8 @@ enum SpecSyncResolution {
   /// `backfill` resolves it, writing the Blueprint.
   backfill,
 
-  /// `deriveFields` resolves it.
+  /// `deriveFields` resolves it, writing the document that holds it
+  /// ([SpecSyncCode.derivedChangePending]).
   deriveFields,
 
   /// The agent decides (or asks the user).
@@ -714,7 +720,7 @@ SpecSyncReport syncReport(SpecDocumentSet set, {Set<String>? pairs}) {
   c.crossChecks(pairs, index);
   if (pairs == null) {
     c.pendingScan(index + 1);
-    c.unmarkableScan(index + 2);
+    c.derivedScan(index + 2);
   }
   c.out.sort((a, b) {
     final i = a.order.compareTo(b.order);
@@ -1810,17 +1816,52 @@ class _SetCheck {
     ];
   }
 
-  // --- unmarkable derived changes -------------------------------------------
+  // --- derived changes -----------------------------------------------------
 
-  /// Every change `deriveFields` would write in a document under review that
-  /// cannot be marked exactly: left for the agent.
-  void unmarkableScan(int order) {
+  /// What a marked dry run of `deriveFields` would do in each document: every
+  /// change it would write, resolved by running it
+  /// ([SpecSyncCode.derivedChangePending]), and every change it cannot mark
+  /// exactly, left for the agent ([SpecSyncCode.unmarkable]). The finding
+  /// names the step, the kind and the place; the marked new value carries the
+  /// run's time, so it is not part of the report.
+  void derivedScan(int order) {
     for (final name in set.names) {
       final doc = set[name]!;
       final root = refl.rootSegment(
         refl.model.roots.firstWhere((r) => r.type == set.rootOf(name)),
       );
       final derived = deriveFields(set.model, doc, dryRun: true);
+      for (final ch in derived.changes) {
+        final p = SpecSyncPlace(
+          document: name,
+          root: root,
+          path: ch.path,
+          field: ch.field,
+        );
+        final what = switch (ch.kind) {
+          'rowAdded' => 'add a row',
+          'rowRemoved' => 'remove a row',
+          _ =>
+            ch.field == null
+                ? 'write the value'
+                : 'write form field "${ch.field}"',
+        };
+        add(
+          order,
+          '$name ${ch.path} ${ch.field ?? ''} ${ch.kind}',
+          SpecSyncFinding(
+            code: SpecSyncCode.derivedChangePending,
+            pair: '',
+            blueprint: p,
+            detail: p,
+            holder: SpecSyncHolder.detail,
+            resolution: SpecSyncResolution.deriveFields,
+            message:
+                'deriveFields would $what at ${ch.path} in $name '
+                '(step ${ch.step})',
+          ),
+        );
+      }
       for (final u in derived.unresolved) {
         if (u.code != SpecValidationCode.unmarkable) continue;
         final p = SpecSyncPlace(document: name, root: root, path: u.path);

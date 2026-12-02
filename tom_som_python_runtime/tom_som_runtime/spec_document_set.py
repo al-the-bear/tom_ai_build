@@ -95,6 +95,11 @@ class SpecSyncCode:
     #: A change ``derive_fields`` would write in a document under review that
     #: cannot be marked exactly.
     UNMARKABLE = "unmarkable"
+    #: A change a marked dry run of ``derive_fields`` would write in a
+    #: document of the set (a derived value, an inverse end, an extracted row,
+    #: a count, a ``@SameAs`` copy): resolved by running ``derive_fields`` on
+    #: that document.
+    DERIVED_CHANGE_PENDING = "derivedChangePending"
 
     #: Every code, in declaration order.
     ALL = (
@@ -112,6 +117,7 @@ class SpecSyncCode:
         CROSS_INVERSE_MISSING,
         PENDING_REVIEW,
         UNMARKABLE,
+        DERIVED_CHANGE_PENDING,
     )
 
 
@@ -128,7 +134,8 @@ class SpecSyncResolution:
 
     #: ``backfill`` resolves it, writing the Blueprint.
     BACKFILL = "backfill"
-    #: ``derive_fields`` resolves it.
+    #: ``derive_fields`` resolves it, writing the document that holds it
+    #: (:attr:`SpecSyncCode.DERIVED_CHANGE_PENDING`).
     DERIVE_FIELDS = "deriveFields"
     #: The agent decides (or asks the user).
     AGENT = "agent"
@@ -725,7 +732,7 @@ def sync_report(
     c.cross_checks(scope, index)
     if scope is None:
         c.pending_scan(index + 1)
-        c.unmarkable_scan(index + 2)
+        c.derived_scan(index + 2)
     c.sort_out()
     document_findings: dict[str, list[SpecValidationError]] = {}
     for name in doc_set.names:
@@ -1932,17 +1939,50 @@ class SpecSetCheck:
                 out.append(SpecSetCheck.reviewed(v))
         return out
 
-    # --- unmarkable derived changes -----------------------------------------
+    # --- derived changes ---------------------------------------------------
 
-    def unmarkable_scan(self, order: int) -> None:
-        """Every change ``derive_fields`` would write in a document under
-        review that cannot be marked exactly: left for the agent."""
+    def derived_scan(self, order: int) -> None:
+        """What a marked dry run of ``derive_fields`` would do in each
+        document: every change it would write, resolved by running it
+        (:attr:`SpecSyncCode.DERIVED_CHANGE_PENDING`), and every change it
+        cannot mark exactly, left for the agent
+        (:attr:`SpecSyncCode.UNMARKABLE`). The finding names the step, the
+        kind and the place; the marked new value carries the run's time, so it
+        is not part of the report."""
         doc_set = self.set
         for name in doc_set.names:
             doc = doc_set.get(name)
             assert doc is not None
             root = self.root_seg(doc_set.root_of(name))
             derived = derive_fields(doc_set.model, doc, dry_run=True)
+            for ch in derived.changes:
+                p = SpecSyncPlace(
+                    document=name, root=root, path=ch.path, field=ch.field
+                )
+                if ch.kind == "rowAdded":
+                    what = "add a row"
+                elif ch.kind == "rowRemoved":
+                    what = "remove a row"
+                elif ch.field is None:
+                    what = "write the value"
+                else:
+                    what = f'write form field "{ch.field}"'
+                self.add(
+                    order,
+                    f"{name} {ch.path} {ch.field or ''} {ch.kind}",
+                    SpecSyncFinding(
+                        code=SpecSyncCode.DERIVED_CHANGE_PENDING,
+                        pair="",
+                        blueprint=p,
+                        detail=p,
+                        holder=SpecSyncHolder.DETAIL,
+                        resolution=SpecSyncResolution.DERIVE_FIELDS,
+                        message=(
+                            f"deriveFields would {what} at {ch.path} "
+                            f"in {name} (step {ch.step})"
+                        ),
+                    ),
+                )
             for u in derived.unresolved:
                 if u.code != SpecValidationCode.UNMARKABLE:
                     continue

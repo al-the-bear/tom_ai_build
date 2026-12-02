@@ -83,10 +83,14 @@ enum class SpecSyncCode {
   PendingReview,
   /* A change `deriveFields` would write in a document under review that
    * cannot be marked exactly. */
-  Unmarkable
+  Unmarkable,
+  /* A change a marked dry run of `deriveFields` would write in a document of
+   * the set (a derived value, an inverse end, an extracted row, a count, a
+   * `@SameAs` copy): resolved by running `deriveFields` on that document. */
+  DerivedChangePending
 };
 
-inline constexpr std::size_t kSpecSyncCodeCount = 14;
+inline constexpr std::size_t kSpecSyncCodeCount = 15;
 
 /* Every code, in declaration order. */
 const std::vector<SpecSyncCode>& specSyncCodes();
@@ -99,7 +103,8 @@ std::optional<SpecSyncCode> specSyncCodeFromName(const std::string& name);
 enum class SpecSyncResolution {
   /* `backfill` resolves it, writing the Blueprint. */
   Backfill = 0,
-  /* `deriveFields` resolves it. */
+  /* `deriveFields` resolves it, writing the document that holds it
+   * (SpecSyncCode::DerivedChangePending). */
   DeriveFields,
   /* The agent decides (or asks the user). */
   Agent,

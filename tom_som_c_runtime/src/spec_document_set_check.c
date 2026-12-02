@@ -2387,7 +2387,7 @@ void spec_set_check_compare_pair(SpecSetCheck *c, const SpecSyncPair *pair,
 }
 
 
-/* ---- unmarkable derived changes ----------------------------------------------- */
+/* ---- derived changes ------------------------------------------------------------ */
 
 /* A place of the document `name` at `path` / `field` ("" none), `value`
  * taken (NULL: none). */
@@ -2402,9 +2402,13 @@ static void doc_place(const SpecSetCheck *c, const char *name, const char *path,
   out->pending_marks = pending;
 }
 
-/* Lists every change `deriveFields` would write in a document under review
- * that cannot be marked exactly: left for the agent. */
-static void unmarkable_scan(SpecSetCheck *c, size_t order) {
+/* What a marked dry run of `deriveFields` would do in each document: every
+ * change it would write, resolved by running it
+ * (SPEC_SYNC_CODE_DERIVED_CHANGE_PENDING), and every change it cannot mark
+ * exactly, left for the agent (SPEC_SYNC_CODE_UNMARKABLE). The finding names
+ * the step, the kind and the place; the marked new value carries the run's
+ * time, so it is not part of the report. */
+static void derived_scan(SpecSetCheck *c, size_t order) {
   SomStrList names;
   spec_document_set_names(c->set, &names);
   for (size_t i = 0; i < names.len; i++) {
@@ -2415,6 +2419,36 @@ static void unmarkable_scan(SpecSetCheck *c, size_t order) {
     options.marked = 1;
     SpecDeriveResult derived;
     spec_derive_fields_dry_run(c->set->model, doc, &options, &derived);
+    for (size_t k = 0; k < derived.changes_len; k++) {
+      const SpecDeriveChange *ch = &derived.changes[k];
+      const char *fld = ch->field != NULL ? ch->field : "";
+      const char *kind = spec_derive_change_kind_name(ch->kind);
+      SpecSyncFinding f;
+      memset(&f, 0, sizeof(f));
+      f.code = SPEC_SYNC_CODE_DERIVED_CHANGE_PENDING;
+      f.pair = som_strdup("");
+      doc_place(c, name, ch->path, fld, NULL, 0, &f.blueprint);
+      spec_sync_place_copy(&f.detail, &f.blueprint);
+      f.holder = SPEC_SYNC_HOLDER_DETAIL;
+      f.resolution = SPEC_SYNC_RESOLUTION_DERIVE_FIELDS;
+      char *what;
+      if (ch->kind == SPEC_DERIVE_CHANGE_ROW_ADDED) {
+        what = som_strdup("add a row");
+      } else if (ch->kind == SPEC_DERIVE_CHANGE_ROW_REMOVED) {
+        what = som_strdup("remove a row");
+      } else if (fld[0] == '\0') {
+        what = som_strdup("write the value");
+      } else {
+        what = scat("write form field \"", fld, "\"", NULL);
+      }
+      char step[32];
+      snprintf(step, sizeof(step), "%lld", ch->step);
+      f.message = scat("deriveFields would ", what, " at ", ch->path, " in ",
+                       name, " (step ", step, ")", NULL);
+      free(what);
+      check_add(c, order, scat(name, " ", ch->path, " ", fld, " ", kind, NULL),
+                &f, NULL, NULL);
+    }
     for (size_t u = 0; u < derived.unresolved.len; u++) {
       const SpecValidationError *e = &derived.unresolved.items[u];
       if (strcmp(e->code, SPEC_VALIDATION_CODE_UNMARKABLE) != 0) continue;
@@ -3250,7 +3284,7 @@ void spec_sync_report(const SpecDocumentSet *set, const SomStrList *pairs,
   spec_set_check_cross_checks(&c, pairs, index);
   if (pairs == NULL) {
     pending_scan(&c, index + 1);
-    unmarkable_scan(&c, index + 2);
+    derived_scan(&c, index + 2);
   }
   spec_set_check_sort_out(&c);
   SomStrList names;

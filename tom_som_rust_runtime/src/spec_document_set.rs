@@ -17,7 +17,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
 
 use crate::json::Json;
-use crate::spec_derive_fields::{derive_fields_dry_run, SpecDeriveOptions};
+use crate::spec_derive_fields::{derive_fields_dry_run, SpecDeriveChangeKind, SpecDeriveOptions};
 use crate::spec_document::SpecDocument;
 use crate::spec_document_assembly::assemble_spec_documents;
 use crate::spec_links_validator::{spec_expand_pattern, spec_link_ids, spec_resolve_place_at};
@@ -123,11 +123,16 @@ pub enum SpecSyncCode {
     /// A change `deriveFields` would write in a document under review that
     /// cannot be marked exactly.
     Unmarkable,
+    /// A change a marked dry run of `deriveFields` would write in a document
+    /// of the set (a derived value, an inverse end, an extracted row, a
+    /// count, a `@SameAs` copy): resolved by running `deriveFields` on that
+    /// document.
+    DerivedChangePending,
 }
 
 impl SpecSyncCode {
     /// Every code, in declaration order.
-    pub const ALL: [SpecSyncCode; 14] = [
+    pub const ALL: [SpecSyncCode; 15] = [
         SpecSyncCode::SharedValueDiffers,
         SpecSyncCode::SharedValueMissing,
         SpecSyncCode::SharedValueOnlyInBlueprint,
@@ -142,6 +147,7 @@ impl SpecSyncCode {
         SpecSyncCode::CrossInverseMissing,
         SpecSyncCode::PendingReview,
         SpecSyncCode::Unmarkable,
+        SpecSyncCode::DerivedChangePending,
     ];
 
     /// The code's name as the corpus writes it (`sharedValueDiffers`, …).
@@ -161,6 +167,7 @@ impl SpecSyncCode {
             SpecSyncCode::CrossInverseMissing => "crossInverseMissing",
             SpecSyncCode::PendingReview => "pendingReview",
             SpecSyncCode::Unmarkable => "unmarkable",
+            SpecSyncCode::DerivedChangePending => "derivedChangePending",
         }
     }
 
@@ -180,7 +187,8 @@ impl SpecSyncCode {
 pub enum SpecSyncResolution {
     /// `backfill` resolves it, writing the Blueprint.
     Backfill,
-    /// `deriveFields` resolves it.
+    /// `deriveFields` resolves it, writing the document that holds it
+    /// ([`SpecSyncCode::DerivedChangePending`]).
     DeriveFields,
     /// The agent decides (or asks the user).
     Agent,
@@ -1107,7 +1115,7 @@ pub fn sync_report(set: &SpecDocumentSet<'_>, pairs: Option<&[String]>) -> SpecS
     c.cross_checks(scope.as_ref(), index);
     if scope.is_none() {
         c.pending_scan(index + 1);
-        c.unmarkable_scan(index + 2);
+        c.derived_scan(index + 2);
     }
     c.sort_out();
     let mut document_findings = Vec::new();
@@ -2938,11 +2946,15 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
             .unwrap_or_default()
     }
 
-    // --- unmarkable derived changes ------------------------------------------
+    // --- derived changes ------------------------------------------------------
 
-    /// Lists every change `deriveFields` would write in a document under
-    /// review that cannot be marked exactly: left for the agent.
-    fn unmarkable_scan(&mut self, order: usize) {
+    /// What a marked dry run of `deriveFields` would do in each document:
+    /// every change it would write, resolved by running it
+    /// ([`SpecSyncCode::DerivedChangePending`]), and every change it cannot
+    /// mark exactly, left for the agent ([`SpecSyncCode::Unmarkable`]). The
+    /// finding names the step, the kind and the place; the marked new value
+    /// carries the run's time, so it is not part of the report.
+    fn derived_scan(&mut self, order: usize) {
         let set = self.set;
         for name in set.names() {
             let doc = &set.documents[&name];
@@ -2955,6 +2967,41 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
                     ..SpecDeriveOptions::default()
                 },
             );
+            for ch in &derived.changes {
+                let p = SpecSyncPlace {
+                    document: Some(name.clone()),
+                    root: root.clone(),
+                    path: ch.path.clone(),
+                    field: ch.field.clone(),
+                    ..SpecSyncPlace::default()
+                };
+                let what = match ch.kind {
+                    SpecDeriveChangeKind::RowAdded => "add a row".to_string(),
+                    SpecDeriveChangeKind::RowRemoved => "remove a row".to_string(),
+                    SpecDeriveChangeKind::Value if ch.field.is_empty() => {
+                        "write the value".to_string()
+                    }
+                    SpecDeriveChangeKind::Value => format!("write form field \"{}\"", ch.field),
+                };
+                self.add(
+                    order,
+                    format!("{} {} {} {}", name, ch.path, ch.field, ch.kind.name()),
+                    SpecSyncFinding {
+                        code: SpecSyncCode::DerivedChangePending,
+                        pair: String::new(),
+                        blueprint: p.clone(),
+                        detail: p,
+                        holder: SpecSyncHolder::Detail,
+                        resolution: SpecSyncResolution::DeriveFields,
+                        message: format!(
+                            "deriveFields would {} at {} in {} (step {})",
+                            what, ch.path, name, ch.step
+                        ),
+                    },
+                    None,
+                    None,
+                );
+            }
             for u in derived.unresolved {
                 if u.code != SPEC_VALIDATION_CODE_UNMARKABLE {
                     continue;

@@ -530,7 +530,6 @@ final List<CorpusGuardedEnum> _guarded = [
                 .cast<Map<String, dynamic>>())
           f['resolution'] as String,
     },
-    waived: {'deriveFields': 'sauvoc7_akxt-derivefields-sync-resolution'},
     why:
         'the resolution decides which operation may write a finding away; a '
         'port that resolves an agent finding by backfill overwrites a '

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- The document set's report lists each change a marked dry run of
+  `deriveFields` would write in a document as `derivedChangePending`,
+  resolution `deriveFields` (sauvoc7): the resolution the vocabulary named
+  without a finding now has its own. The finding names the step, the kind
+  and the place, not the marked value (which carries the run's time). The
+  enum guard's waiver for `SpecSyncResolution.deriveFields` is gone.
+  Conformance: `document_set_cases.json` and `backfill_cases.json`
+  regenerated, their fixtures holding their own derived places.
+
 ## 1.13.6
 
 - `@SummaryOf` and a field's `summaryOf` are checked against the detail list

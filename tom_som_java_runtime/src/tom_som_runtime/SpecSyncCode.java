@@ -57,7 +57,14 @@ public enum SpecSyncCode {
   /** A value holding pending change marks, listed for the user. */
   PENDING_REVIEW("pendingReview"),
   /** A change {@code deriveFields} would write in a document under review that cannot be marked exactly. */
-  UNMARKABLE("unmarkable");
+  UNMARKABLE("unmarkable"),
+  /**
+   * A change a marked dry run of {@code deriveFields} would write in a document
+   * of the set (a derived value, an inverse end, an extracted row, a count, a
+   * {@code @SameAs} copy): resolved by running {@code deriveFields} on that
+   * document.
+   */
+  DERIVED_CHANGE_PENDING("derivedChangePending");
 
   public final String value;
 

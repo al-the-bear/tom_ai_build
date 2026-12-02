@@ -84,6 +84,11 @@ const (
 	// SpecSyncCodeUnmarkable: a change DeriveFields would write in a document
 	// under review that cannot be marked exactly.
 	SpecSyncCodeUnmarkable = "unmarkable"
+	// SpecSyncCodeDerivedChangePending: a change a marked dry run of
+	// DeriveFields would write in a document of the set (a derived value, an
+	// inverse end, an extracted row, a count, a `@SameAs` copy): resolved by
+	// running DeriveFields on that document.
+	SpecSyncCodeDerivedChangePending = "derivedChangePending"
 )
 
 // SpecSyncCodes is every SpecSyncCode, in declaration order.
@@ -102,6 +107,7 @@ var SpecSyncCodes = []string{
 	SpecSyncCodeCrossInverseMissing,
 	SpecSyncCodePendingReview,
 	SpecSyncCodeUnmarkable,
+	SpecSyncCodeDerivedChangePending,
 }
 
 // SpecSyncCodeIndex is the position of code in the declaration order (-1 when
@@ -119,7 +125,8 @@ func SpecSyncCodeIndex(code string) int {
 const (
 	// SpecSyncResolutionBackfill: Backfill resolves it, writing the Blueprint.
 	SpecSyncResolutionBackfill = "backfill"
-	// SpecSyncResolutionDeriveFields: DeriveFields resolves it.
+	// SpecSyncResolutionDeriveFields: DeriveFields resolves it, writing the
+	// document that holds it (SpecSyncCodeDerivedChangePending).
 	SpecSyncResolutionDeriveFields = "deriveFields"
 	// SpecSyncResolutionAgent: the agent decides (or asks the user).
 	SpecSyncResolutionAgent = "agent"
@@ -955,7 +962,7 @@ func SyncReport(set *SpecDocumentSet, pairs []string) *SpecSyncReport {
 	c.CrossChecks(scope, index)
 	if scope == nil {
 		c.pendingScan(index + 1)
-		c.unmarkableScan(index + 2)
+		c.derivedScan(index + 2)
 	}
 	c.SortOut()
 	documentFindings := []SpecDocumentFindings{}
@@ -2384,16 +2391,43 @@ func (c *SpecSetCheck) ownValues(doc *SpecDocument, row, fld string) []string {
 	return out
 }
 
-// --- unmarkable derived changes ----------------------------------------------
+// --- derived changes ----------------------------------------------------------
 
-// unmarkableScan lists every change DeriveFields would write in a document
-// under review that cannot be marked exactly: left for the agent.
-func (c *SpecSetCheck) unmarkableScan(order int) {
+// derivedScan lists what a marked dry run of DeriveFields would do in each
+// document: every change it would write, resolved by running it
+// (SpecSyncCodeDerivedChangePending), and every change it cannot mark
+// exactly, left for the agent (SpecSyncCodeUnmarkable). The finding names the
+// step, the kind and the place; the marked new value carries the run's time,
+// so it is not part of the report.
+func (c *SpecSetCheck) derivedScan(order int) {
 	set := c.Set
 	for _, name := range set.Names() {
 		doc := set.Get(name)
 		root := c.rootSeg(set.RootOf(name))
 		derived := DeriveFields(set.Model, doc, SpecDeriveOptions{Marked: true, DryRun: true})
+		for _, ch := range derived.Changes {
+			p := SpecSyncPlace{Document: name, Root: root, Path: ch.Path, Field: ch.Field}
+			var what string
+			switch {
+			case ch.Kind == SpecDeriveChangeRowAdded:
+				what = "add a row"
+			case ch.Kind == SpecDeriveChangeRowRemoved:
+				what = "remove a row"
+			case ch.Field == "":
+				what = "write the value"
+			default:
+				what = "write form field \"" + ch.Field + "\""
+			}
+			c.add(order, name+" "+ch.Path+" "+ch.Field+" "+ch.Kind, SpecSyncFinding{
+				Code:       SpecSyncCodeDerivedChangePending,
+				Blueprint:  p,
+				Detail:     p,
+				Holder:     SpecSyncHolderDetail,
+				Resolution: SpecSyncResolutionDeriveFields,
+				Message: "deriveFields would " + what + " at " + ch.Path + " in " +
+					name + " (step " + strconv.Itoa(ch.Step) + ")",
+			}, nil, nil)
+		}
 		for _, u := range derived.Unresolved {
 			if u.Code != SpecValidationCodeUnmarkable {
 				continue

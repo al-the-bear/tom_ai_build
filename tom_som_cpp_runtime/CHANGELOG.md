@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The document set's report lists each change a marked dry run of
+  `deriveFields` would write in a document as `derivedChangePending`,
+  resolution `deriveFields` (sauvoc7); the finding names the step, the kind
+  and the place, not the marked value. Conformance: `document_set_cases.json`
+  and `backfill_cases.json` regenerated.
+
 - `@SummaryOf` is checked against the detail list of the summary's own
   instance (uamsau12): a summary inside a repeated parent is held to that
   parent's details, not to every instance in the document. Conformance: two

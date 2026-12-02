@@ -3922,6 +3922,48 @@
             "resolution": "backfill",
             "message": "the row REQ-PURGE → REQ-IMPORT is typed \"prerequisite\" in blueprint and \"constrainedBy\" in detail",
             "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would remove a row at DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1 in detail (step 2)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"ref\" at DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content in detail (step 2)",
+            "info": false
           }
         ],
         "documentFindings": [
@@ -3950,12 +3992,20 @@
           [
             "sharedLinkRowDiffers",
             1
+          ],
+          [
+            "derivedChangePending",
+            2
           ]
         ],
         "countsByResolution": [
           [
             "backfill",
             1
+          ],
+          [
+            "deriveFields",
+            2
           ]
         ],
         "clean": false
@@ -4434,6 +4484,70 @@
             "resolution": "backfill",
             "message": "the row REQ-IMPORT → REQ-EXPORT is held in detail at the other end (REQ-EXPORT → REQ-IMPORT); blueprint keeps it once",
             "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would remove a row at BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2 in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"ref\" at BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"linkType\" at BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content in blueprint (step 1)",
+            "info": false
           }
         ],
         "documentFindings": [
@@ -4462,12 +4576,20 @@
           [
             "sharedLinkRowConverse",
             1
+          ],
+          [
+            "derivedChangePending",
+            3
           ]
         ],
         "countsByResolution": [
           [
             "backfill",
             1
+          ],
+          [
+            "deriveFields",
+            3
           ]
         ],
         "clean": false
@@ -4947,6 +5069,92 @@
             "resolution": "agent",
             "message": "the row REQ-IMPORT → REQ-EXPORT is held in detail at the other end (REQ-EXPORT → REQ-IMPORT), but says more here: carry its text over by hand before it goes",
             "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would remove a row at BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2 in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"ref\" at BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content",
+              "field": "description",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content",
+              "field": "description",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"description\" at BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"linkType\" at BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content in blueprint (step 1)",
+            "info": false
           }
         ],
         "documentFindings": [
@@ -4975,9 +5183,17 @@
           [
             "sharedLinkRowConverse",
             1
+          ],
+          [
+            "derivedChangePending",
+            4
           ]
         ],
         "countsByResolution": [
+          [
+            "deriveFields",
+            4
+          ],
           [
             "agent",
             1
@@ -5491,6 +5707,90 @@
             "resolution": "backfill",
             "message": "the row REQ-IMPORT → REQ-EXPORT (\"prerequisite\") is in detail and held in the Blueprint only at the other end",
             "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/PRE-ITEM-LST-1",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/PRE-ITEM-LST-1",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would add a row at BLU/requirements/REQ-ITEM-LST-1/PRE-ITEM-LST-1 in blueprint (step 2)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/PRE-ITEM-LST-1/content",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/PRE-ITEM-LST-1/content",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"ref\" at BLU/requirements/REQ-ITEM-LST-1/PRE-ITEM-LST-1/content in blueprint (step 2)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would add a row at DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1 in detail (step 2)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1/content",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1/content",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"ref\" at DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1/content in detail (step 2)",
+            "info": false
           }
         ],
         "documentFindings": [
@@ -5517,12 +5817,20 @@
           [
             "sharedLinkRowConverse",
             1
+          ],
+          [
+            "derivedChangePending",
+            4
           ]
         ],
         "countsByResolution": [
           [
             "backfill",
             2
+          ],
+          [
+            "deriveFields",
+            4
           ]
         ],
         "clean": false
@@ -5986,6 +6294,70 @@
             "resolution": "agent",
             "message": "the row REQ-EXPORT → REQ-IMPORT (\"namedInText\") is only in blueprint, at neither end of the other document: add it there or remove it here",
             "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would add a row at DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2 in detail (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"ref\" at DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF in detail (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"linkType\" at DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content in detail (step 1)",
+            "info": false
           }
         ],
         "documentFindings": [
@@ -6014,9 +6386,17 @@
           [
             "sharedLinkRowOnlyInBlueprint",
             1
+          ],
+          [
+            "derivedChangePending",
+            3
           ]
         ],
         "countsByResolution": [
+          [
+            "deriveFields",
+            3
+          ],
           [
             "agent",
             1
@@ -6484,6 +6864,70 @@
             "resolution": "agent",
             "message": "the row REQ-EXPORT → REQ-IMPORT (\"namedInText\") is only in detail, at neither end of the Blueprint: add it there or remove it here",
             "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would add a row at BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2 in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"ref\" at BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"linkType\" at BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content in blueprint (step 1)",
+            "info": false
           }
         ],
         "documentFindings": [
@@ -6512,9 +6956,17 @@
           [
             "sharedLinkRowMissing",
             1
+          ],
+          [
+            "derivedChangePending",
+            3
           ]
         ],
         "countsByResolution": [
+          [
+            "deriveFields",
+            3
+          ],
           [
             "agent",
             1
@@ -7012,6 +7464,134 @@
             "resolution": "backfill",
             "message": "the row REQ-IMPORT → REQ-EXPORT is held in detail at the other end (REQ-EXPORT → REQ-IMPORT); blueprint keeps it once",
             "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would add a row at BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2 in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"ref\" at BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"linkType\" at BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would remove a row at BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2 in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"ref\" at BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/LNK-REF in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"linkType\" at BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2/content in blueprint (step 1)",
+            "info": false
           }
         ],
         "documentFindings": [
@@ -7049,12 +7629,20 @@
           [
             "sharedLinkRowConverse",
             1
+          ],
+          [
+            "derivedChangePending",
+            6
           ]
         ],
         "countsByResolution": [
           [
             "backfill",
             2
+          ],
+          [
+            "deriveFields",
+            6
           ]
         ],
         "clean": false
@@ -8524,6 +9112,26 @@
             "resolution": "backfill",
             "message": "form field \"description\" is filled in detail and empty in blueprint",
             "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/REQAB",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-2/REQAB",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write the value at BLU/requirements/REQ-ITEM-LST-2/REQAB in blueprint (step 2)",
+            "info": false
           }
         ],
         "documentFindings": [
@@ -8552,11 +9160,19 @@
           [
             "sharedValueMissing",
             1
+          ],
+          [
+            "derivedChangePending",
+            1
           ]
         ],
         "countsByResolution": [
           [
             "backfill",
+            1
+          ],
+          [
+            "deriveFields",
             1
           ]
         ],
@@ -9026,6 +9642,26 @@
             "resolution": "backfill",
             "message": "form field \"description\" is filled only in blueprint; detail emptied it",
             "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-3/REQAB",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-3/REQAB",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write the value at DET/requirements/REQ-ITEM-LST-3/REQAB in detail (step 2)",
+            "info": false
           }
         ],
         "documentFindings": [
@@ -9054,11 +9690,19 @@
           [
             "sharedValueOnlyInBlueprint",
             1
+          ],
+          [
+            "derivedChangePending",
+            1
           ]
         ],
         "countsByResolution": [
           [
             "backfill",
+            1
+          ],
+          [
+            "deriveFields",
             1
           ]
         ],
@@ -9536,6 +10180,28 @@
             "resolution": "backfill",
             "message": "REQ-PRESETS is in detail and missing in blueprint",
             "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQS-SUM",
+              "field": "total",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQS-SUM",
+              "field": "total",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"total\" at DET/requirements/REQS-SUM in detail (step 3)",
+            "info": false
           }
         ],
         "documentFindings": [
@@ -9569,11 +10235,19 @@
           [
             "sharedElementMissing",
             1
+          ],
+          [
+            "derivedChangePending",
+            1
           ]
         ],
         "countsByResolution": [
           [
             "backfill",
+            1
+          ],
+          [
+            "deriveFields",
             1
           ]
         ],
@@ -13829,7 +14503,7 @@
           {
             "content": {
               "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
-              "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports {++all ++}files.",
               "DET/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
             },
             "forms": {
@@ -14038,6 +14712,28 @@
             "blueprint": {
               "document": "detail",
               "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-2/REQAB",
+              "value": "Imports files.",
+              "pendingMarks": true
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-2/REQAB",
+              "value": "Imports files.",
+              "pendingMarks": true
+            },
+            "holder": "detail",
+            "resolution": "info",
+            "message": "the value at DET/requirements/REQ-ITEM-LST-2/REQAB in detail holds pending change marks",
+            "info": true
+          },
+          {
+            "code": "pendingReview",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
               "path": "DET/requirements/REQ-ITEM-LST-2/REQD",
               "field": "description",
               "value": "Imports files.",
@@ -14066,6 +14762,11 @@
             "detail",
             [
               {
+                "path": "DET/requirements/REQ-ITEM-LST-2/REQAB",
+                "code": "linkValuePending",
+                "message": "the content holds pending change marks; it is read with every mark rejected"
+              },
+              {
                 "path": "DET/requirements/REQ-ITEM-LST-2/REQD",
                 "code": "linkValuePending",
                 "message": "form field \"description\" holds pending change marks; it is read with every mark rejected"
@@ -14082,13 +14783,13 @@
         "countsByCode": [
           [
             "pendingReview",
-            1
+            2
           ]
         ],
         "countsByResolution": [
           [
             "info",
-            1
+            2
           ]
         ],
         "clean": true
@@ -16853,6 +17554,70 @@
       "expect": {
         "findings": [
           {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would remove a row at BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1 in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"ref\" at BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF in blueprint (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"linkType\" at BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content in blueprint (step 1)",
+            "info": false
+          },
+          {
             "code": "unmarkable",
             "pair": "",
             "blueprint": {
@@ -16870,6 +17635,70 @@
             "holder": "detail",
             "resolution": "agent",
             "message": "the content would become \"Exports run:\n\n```\nexport --all\n```\", a change that cannot be marked exactly; it is left for the agent (in blueprint)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would remove a row at DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1 in detail (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF",
+              "field": "ref",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"ref\" at DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF in detail (step 1)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content",
+              "field": "linkType",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write form field \"linkType\" at DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content in detail (step 1)",
             "info": false
           },
           {
@@ -16935,11 +17764,548 @@
           [
             "unmarkable",
             2
+          ],
+          [
+            "derivedChangePending",
+            6
           ]
         ],
         "countsByResolution": [
           [
+            "deriveFields",
+            6
+          ],
+          [
             "agent",
+            2
+          ]
+        ],
+        "clean": false
+      }
+    },
+    {
+      "name": "a derived copy out of step in each document is pending deriveFields (sauvoc7): one finding per change a marked dry run would write",
+      "intent": [
+        "derivedChangePending",
+        "deriveFields"
+      ],
+      "documents": [
+        [
+          "blueprint",
+          {
+            "content": {
+              "BLU/criteriaSummary/content": "The criteria at a glance.",
+              "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use other formats.",
+              "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "BLU/FOC": {
+                "focusScreens": "SCRN-LOGIN"
+              },
+              "BLU/REV-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "version": "1.1"
+              },
+              "BLU/REV-ITEM-LST-2/content": {
+                "requirementRef": "REQ-IMPORT",
+                "version": "1.0"
+              },
+              "BLU/REV-ITEM-LST-3/content": {
+                "requirementRef": "REQ-PURGE",
+                "version": "0.9"
+              },
+              "BLU/RVENT-REVS-LST-1/content": {
+                "author": "ana",
+                "date": "2026-11-01",
+                "summary": "First version.",
+                "version": "1.0"
+              },
+              "BLU/acceptance/content": {
+                "owner": "quality team"
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "BLU/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              },
+              "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                "screenRef": "SCRN-LOGIN"
+              }
+            },
+            "lists": {
+              "BLU/REV-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/REV-ITEM-LST-1",
+                  "BLU/REV-ITEM-LST-2",
+                  "BLU/REV-ITEM-LST-3"
+                ]
+              },
+              "BLU/RVENT-REVS-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/RVENT-REVS-LST-1"
+                ]
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2",
+                  "BLU/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              },
+              "BLU/screenOverview/OVR-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/screenOverview/OVR-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+              "BLU/requirements/REQ-ITEM-LST-2": "Import",
+              "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        ],
+        [
+          "detail",
+          {
+            "content": {
+              "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use other formats.",
+              "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "DET/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "DET/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "DET/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQX": {
+                "rationale": "Presets save the export settings once."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "DET/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "DET/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "DET/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "DET/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              }
+            },
+            "lists": {
+              "DET/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/criteria/CRIT-ITEM-LST-1",
+                  "DET/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "DET/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "DET/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "DET/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-2",
+                  "DET/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "DET/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "DET/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "DET/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "DET/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "DET/requirements/REQ-ITEM-LST-1": "Export presets",
+              "DET/requirements/REQ-ITEM-LST-2": "Import",
+              "DET/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        ],
+        [
+          "screens",
+          {
+            "forms": {
+              "SCR/SCRN-ITEM-LST-1/content": {
+                "purpose": "Sign in.",
+                "relatedRequirements": "REQ-EXPORT"
+              },
+              "SCR/acceptance/content": {
+                "owner": "quality team"
+              },
+              "SCR/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "text": "Every screen is reachable by key."
+              }
+            },
+            "lists": {
+              "SCR/SCRN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SCR/SCRN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SCR/SCRN-ITEM-LST-1": "SCRN-LOGIN"
+                }
+              },
+              "SCR/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SCR/acceptance/criteria/CRIT-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SCR/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-UX"
+                }
+              }
+            },
+            "headlines": {
+              "SCR/SCRN-ITEM-LST-1": "Login"
+            }
+          }
+        ]
+      ],
+      "expect": {
+        "findings": [
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/REQAB",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "blueprint",
+              "root": "BLU",
+              "path": "BLU/requirements/REQ-ITEM-LST-1/REQAB",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write the value at BLU/requirements/REQ-ITEM-LST-1/REQAB in blueprint (step 2)",
+            "info": false
+          },
+          {
+            "code": "derivedChangePending",
+            "pair": "",
+            "blueprint": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/REQAB",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": "detail",
+              "root": "DET",
+              "path": "DET/requirements/REQ-ITEM-LST-1/REQAB",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "deriveFields",
+            "message": "deriveFields would write the value at DET/requirements/REQ-ITEM-LST-1/REQAB in detail (step 2)",
+            "info": false
+          }
+        ],
+        "documentFindings": [
+          [
+            "blueprint",
+            [
+              {
+                "path": "BLU/requirements/REQ-ITEM-LST-1/REQAB",
+                "code": "derivedValueMismatch",
+                "message": "the content is derived (copy of REQD.description) as \"Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.\", but holds \"Exports use other formats.\""
+              }
+            ]
+          ],
+          [
+            "detail",
+            [
+              {
+                "path": "DET/requirements/REQ-ITEM-LST-1/REQAB",
+                "code": "derivedValueMismatch",
+                "message": "the content is derived (copy of REQD.description) as \"Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.\", but holds \"Exports use other formats.\""
+              }
+            ]
+          ],
+          [
+            "screens",
+            []
+          ]
+        ],
+        "notStarted": [],
+        "notStartedPairs": [],
+        "countsByCode": [
+          [
+            "derivedChangePending",
+            2
+          ]
+        ],
+        "countsByResolution": [
+          [
+            "deriveFields",
             2
           ]
         ],
@@ -17503,8 +18869,7 @@
             },
             "forms": {
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FREC": {
-                "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)",
-                "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)"
               },
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED": {
                 "category": "Platform and tenancy",
@@ -17697,8 +19062,7 @@
                 "relatedUseCases": "INEN-INTE-UC-01, INEN-INTE-UC-20, INEN-INTE-UC-23, INEN-INTE-UC-49"
               },
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FREC": {
-                "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular",
-                "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular"
               },
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRED": {
                 "category": "Platform and tenancy",
@@ -17808,7 +19172,7 @@
             },
             "lists": {
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST": {
-                "seq": 103,
+                "seq": 2,
                 "items": [
                   "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1",
                   "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2"
@@ -18011,8 +19375,7 @@
             },
             "forms": {
               "RSP/functionalRequirements/FRE-REQU-LST-1/FREC": {
-                "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)",
-                "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)"
               },
               "RSP/functionalRequirements/FRE-REQU-LST-1/FRED": {
                 "category": "Platform and tenancy",
@@ -18206,8 +19569,7 @@
                 "relatedUseCases": "INEN-INTE-UC-01, INEN-INTE-UC-20, INEN-INTE-UC-23, INEN-INTE-UC-49"
               },
               "RSP/functionalRequirements/FRE-REQU-LST-2/FREC": {
-                "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular",
-                "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular"
               },
               "RSP/functionalRequirements/FRE-REQU-LST-2/FRED": {
                 "category": "Platform and tenancy",
@@ -18318,7 +19680,7 @@
             },
             "lists": {
               "RSP/functionalRequirements/FRE-REQU-LST": {
-                "seq": 103,
+                "seq": 2,
                 "items": [
                   "RSP/functionalRequirements/FRE-REQU-LST-1",
                   "RSP/functionalRequirements/FRE-REQU-LST-2"
@@ -18565,16 +19927,6 @@
                 "message": "form field \"dependencyType\" holds \"named in its text\", which RequirementDependencyType does not declare (prerequisite, bidirectional, parentChild, conflict, refinement, constrainedBy, namedInText)"
               },
               {
-                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"None: the contradictions of its sources were resolved in the Project Idea (section 10\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
-                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
                 "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/dataRequirements/DAENRE-ENTI-LST-1/DAENRE-RELA-REF",
                 "code": "danglingReference",
                 "message": "form field \"ref\" references \"DAENT-ENTI-TENANT\", which no entry of registry DAENT.@sectionId declares"
@@ -18785,16 +20137,6 @@
                 "message": "form field \"relatedProcesses\" references \"BPREN-PROC-SUBSCRIPTION-LIFECYCLE\", which no entry of registry BPREN.@sectionId declares"
               },
               {
-                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"None: the contradictions of its sources were resolved in the Project Idea (section 10\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
-                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
                 "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/dataRequirements/DAENRE-ENTI-LST-1/DAENRE-RELA-REF",
                 "code": "danglingReference",
                 "message": "form field \"ref\" references \"DAENT-ENTI-FEATURE-FLAG\", which no entry of registry DAENT.@sectionId declares"
@@ -18900,19 +20242,9 @@
                 "message": "form field \"relatedProcesses\" references \"BPREN-PROC-TENANT-ONBOARDING\", which no entry of registry BPREN.@sectionId declares"
               },
               {
-                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FREC",
-                "code": "derivedValueMismatch",
-                "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
-              },
-              {
                 "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
                 "code": "danglingReference",
                 "message": "FR-97 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
-              },
-              {
-                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FREC",
-                "code": "derivedValueMismatch",
-                "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
               },
               {
                 "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRED",
@@ -18985,16 +20317,6 @@
                 "message": "form field \"dependencyType\" holds \"named in its text\", which RequirementDependencyType does not declare (prerequisite, bidirectional, parentChild, conflict, refinement, constrainedBy, namedInText)"
               },
               {
-                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"None: the contradictions of its sources were resolved in the Project Idea (section 10\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
-                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
                 "path": "RSP/functionalRequirements/FRE-REQU-LST-1/dependencies/RQDEP-ITEM-LST-1/RQDEP-RELA-REF",
                 "code": "danglingReference",
                 "message": "form field \"ref\" references \"FRE-REQU-DATA-RESIDENCY\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
@@ -19040,16 +20362,6 @@
                 "message": "form field \"ref\" references \"SECRQ-REQU-KEY-MANAGEMENT\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
               },
               {
-                "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"None: the contradictions of its sources were resolved in the Project Idea (section 10\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
-                "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
                 "path": "RSP/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST-1/RQDEP-RELA-REF",
                 "code": "danglingReference",
                 "message": "form field \"ref\" references \"FRE-REQU-ITEM-TYPES\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
@@ -19060,19 +20372,9 @@
                 "message": "form field \"ref\" references \"FRE-REQU-INSTALLATION-SETUP\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
               },
               {
-                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FREC",
-                "code": "derivedValueMismatch",
-                "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
-              },
-              {
                 "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
                 "code": "danglingReference",
                 "message": "FR-97 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
-              },
-              {
-                "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FREC",
-                "code": "derivedValueMismatch",
-                "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
               },
               {
                 "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRED",
@@ -19136,8 +20438,7 @@
             },
             "forms": {
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FREC": {
-                "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)",
-                "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)"
               },
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED": {
                 "category": "Platform and tenancy",
@@ -19332,7 +20633,7 @@
             },
             "lists": {
               "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST": {
-                "seq": 103,
+                "seq": 2,
                 "items": [
                   "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1"
                 ],
@@ -19466,8 +20767,7 @@
             },
             "forms": {
               "RSP/functionalRequirements/FRE-REQU-LST-1/FREC": {
-                "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)",
-                "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)"
               },
               "RSP/functionalRequirements/FRE-REQU-LST-1/FRED": {
                 "description": "The system shall run an installation as a reserved platform\ntenant plus customer tenants.\n- Platform administrators are users of the platform tenant\n  holding scoped platform rights, and delegation, four-eyes\n  and audit apply to them unchanged.\n- A tenant is in exactly one of the states provisioning,\n  active, suspended or deleted.\n- Creating a tenant requires its first top-level\n  administrator, and a second one when the four-eyes principle\n  is enabled for the tenant, unless the first is to approve as\n  his own second (self-approval, D-306).\n- The first administrator is invited by e-mail with a\n  time-limited link to set a password and enrol a second\n  factor.\n- Platform administrators delete a tenant with four-eyes; a\n  deleted tenant stays restorable for 90 days, then follows\n  its own pseudonymization and purge rules, and a final data\n  export is offered.\n\nIt shall also:\n- create a tenant in state provisioning with its slug, display name,\n  available features, four-eyes choice — on unless switched off — and\n  self-approval setting, refusing a slug that is used or reserved\n  (D-306);\n- open the tenant (provisioning to active) once its first top-level\n  administrator — both of them under four-eyes — has accepted the\n  invitation;\n- let platform administrators delete a tenant still in provisioning whose\n  administrators never accepted, revoking its pending invitations;\n- list the installation's tenants with slug, display name and state to\n  platform administrators, without tenant data;\n- let Tom SQM create a tenant when a customer makes its first subscription — through an operation of the administration API, called with the platform tenant's service account for Tom SQM — with the customer's subscriptions bound to it from the start and the person whose address the customer gave during the subscription for the first administrator — by default the person subscribing — invited as its first top-level administrator where those subscriptions include Tom UAM's administration, otherwise as its first inviter (BQ-398); every tenant is bound by the subscriptions of its customer;\n- offer self-service tenants — tenants whose subscriptions do not include Tom UAM's administration — only once Tom SQM sends their invitations; until then every tenant of an installation is created by a platform administrator with its first top-level administrator (C1.4), and the operations Tom SQM calls are shipped and tested with the test client (BQ-424);\n- keep the platform tenant out of suspension and deletion;\n- create every tenant in one region of the installation, chosen at its creation within the regions its platform subscription offers, and name the region in the list of tenants (FR-97);\n- show a new tenant's top-level administrators which setup steps —\n  features, policies, organizations, applications, branding,\n  administrators — are done and which are open, mark a step done when its\n  condition holds in the tenant, and let each step be skipped; a\n  one-person tenant counts as set up once its first application is\n  enabled;\n- guide a new tenant's top-level administrators through the setup as a wizard (DQ-139 (a)): besides the steps above, a step for each security-relevant setting — second factors and sessions, four-eyes and self-approval, break-glass, the tenant's own key with the key-recovery one-time passwords and the emergency-key setting `keys.emergencyKeyAllowed` (off by default, BQ-601 (a)), the retention periods, and tenant discovery `signIn.tenantDiscovery` (off by default, DQ-130 (b)); each step is a page that explains what the choice protects and what it gives up, preselects the recommended value, and saves it through the operation that sets it elsewhere, with that operation's step-up and four-eyes; a step can be skipped and taken up again (`setup.skippedSteps`), the setup overview shows the state of every step, and a top-level administrator reopens the wizard from `SETTINGS` at any time. The wizard opens by itself once, at the first top-level administrator's first sign-in to the opened tenant, with the settings the tenant's creation chose shown as done (DQ-141 (a)); afterwards the setup overview and `SETTINGS` reopen it. No step must be done before the tenant goes live: the defaults are the recommended values, and the setup overview keeps showing the open steps until each is done or skipped (DQ-142 (a)). The steps set what the requirements that own each setting ask: break-glass FRE-REQU-BREAK-GLASS, tenant discovery FRE-REQU-TENANT-REACH, four-eyes FRE-REQU-FOUR-EYES, second factors FRE-REQU-SECOND-FACTORS, sessions FRE-REQU-SESSIONS-SSO, the retention periods FRE-REQU-SETTINGS-HIERARCHY, the tenant's own key and the key-recovery passwords SECRQ-REQU-KEY-MANAGEMENT.\n\nFRE-REQU-TENANT-OFFBOARDING refines deletion, the final export and the end\nof the restore window.",
@@ -19660,8 +20960,7 @@
                 "relatedUseCases": "INEN-INTE-UC-01, INEN-INTE-UC-20, INEN-INTE-UC-23, INEN-INTE-UC-49"
               },
               "RSP/functionalRequirements/FRE-REQU-LST-2/FREC": {
-                "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular",
-                "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular"
               },
               "RSP/functionalRequirements/FRE-REQU-LST-2/FRED": {
                 "category": "Platform and tenancy",
@@ -19772,7 +21071,7 @@
             },
             "lists": {
               "RSP/functionalRequirements/FRE-REQU-LST": {
-                "seq": 103,
+                "seq": 2,
                 "items": [
                   "RSP/functionalRequirements/FRE-REQU-LST-1",
                   "RSP/functionalRequirements/FRE-REQU-LST-2"
@@ -20170,16 +21469,6 @@
                 "message": "form field \"dependencyType\" holds \"named in its text\", which RequirementDependencyType does not declare (prerequisite, bidirectional, parentChild, conflict, refinement, constrainedBy, namedInText)"
               },
               {
-                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"None: the contradictions of its sources were resolved in the Project Idea (section 10\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
-                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
                 "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/dataRequirements/DAENRE-ENTI-LST-1/DAENRE-RELA-REF",
                 "code": "danglingReference",
                 "message": "form field \"ref\" references \"DAENT-ENTI-TENANT\", which no entry of registry DAENT.@sectionId declares"
@@ -20395,11 +21684,6 @@
                 "message": "form field \"relatedProcesses\" references \"BPREN-PROC-SUBSCRIPTION-LIFECYCLE\", which no entry of registry BPREN.@sectionId declares"
               },
               {
-                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FREC",
-                "code": "derivedValueMismatch",
-                "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
-              },
-              {
                 "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
                 "code": "danglingReference",
                 "message": "FR-97 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
@@ -20465,16 +21749,6 @@
                 "message": "form field \"dependencyType\" holds \"named in its text\", which RequirementDependencyType does not declare (prerequisite, bidirectional, parentChild, conflict, refinement, constrainedBy, namedInText)"
               },
               {
-                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"None: the contradictions of its sources were resolved in the Project Idea (section 10\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
-                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
                 "path": "RSP/functionalRequirements/FRE-REQU-LST-1/dependencies/RQDEP-ITEM-LST-1/RQDEP-RELA-REF",
                 "code": "danglingReference",
                 "message": "form field \"ref\" references \"FRE-REQU-DATA-RESIDENCY\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
@@ -20520,16 +21794,6 @@
                 "message": "form field \"ref\" references \"SECRQ-REQU-KEY-MANAGEMENT\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
               },
               {
-                "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"None: the contradictions of its sources were resolved in the Project Idea (section 10\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
-                "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FREC",
-                "code": "danglingReference",
-                "message": "form field \"conflictsWith\" references \"before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
-              },
-              {
                 "path": "RSP/functionalRequirements/FRE-REQU-LST-2/dependencies/RQDEP-ITEM-LST-1/RQDEP-RELA-REF",
                 "code": "danglingReference",
                 "message": "form field \"ref\" references \"FRE-REQU-ITEM-TYPES\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
@@ -20540,19 +21804,9 @@
                 "message": "form field \"ref\" references \"FRE-REQU-INSTALLATION-SETUP\", which no entry of registries FRE.@sectionId, TERQ.@sectionId, SECRQ.@sectionId, ORRQ.@sectionId declares"
               },
               {
-                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FREC",
-                "code": "derivedValueMismatch",
-                "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
-              },
-              {
                 "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
                 "code": "danglingReference",
                 "message": "FR-97 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
-              },
-              {
-                "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FREC",
-                "code": "derivedValueMismatch",
-                "message": "form field \"conflictsWith\" is derived (rows of ./RQDEP) as \"\", but holds \"None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)\""
               },
               {
                 "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRED",

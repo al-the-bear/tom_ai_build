@@ -4,7 +4,10 @@ package tom_som_runtime;
 public enum SpecSyncResolution {
   /** {@code backfill} resolves it, writing the Blueprint. */
   BACKFILL("backfill"),
-  /** {@code deriveFields} resolves it. */
+  /**
+   * {@code deriveFields} resolves it, writing the document that holds it
+   * ({@link SpecSyncCode#DERIVED_CHANGE_PENDING}).
+   */
   DERIVE_FIELDS("deriveFields"),
   /** The agent decides (or asks the user). */
   AGENT("agent"),

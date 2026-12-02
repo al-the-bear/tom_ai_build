@@ -81,6 +81,11 @@ void main() {
   setUp(() {
     dir = Directory.systemTemp.createTempSync('spec_sync_');
     final cut = _cut();
+    // The cut's own derived places written, as documents of record hold
+    // them: a pending deriveFields is a finding of the set (sauvoc7).
+    for (final d in cut.values) {
+      deriveFields(somSpecModel, d, marked: false);
+    }
     sbp = '${dir.path}/tom_uam.sbp.tomspecs.yaml';
     rsp = '${dir.path}/tom_uam.rsp.tomspecs.yaml';
     File(sbp).writeAsStringSync(_yaml(cut['SBP']!, 'D00SolutionBlueprint'));
@@ -349,6 +354,11 @@ void main() {
 
     test('a marked write keeps the file\'s own layout: only the derived '
         'places change', () async {
+      // The cut as taken from Tom UAM, its `conflictsWith` not derived yet:
+      // the places this derivation writes.
+      File(rsp).writeAsStringSync(
+        _yaml(_cut()['RSP']!, 'D04RequirementsSpecification'),
+      );
       // The file as another writer laid it out: references as flow scalars,
       // a form's fields out of the model's order.
       final flowRef = RegExp(

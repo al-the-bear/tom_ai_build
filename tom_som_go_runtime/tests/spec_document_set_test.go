@@ -196,6 +196,7 @@ func TestDocumentSetHelpers(t *testing.T) {
 	eq(t, "isPending", som.SpecSetIsPending("a {++b++}"), true)
 	eq(t, "isPending.plain", som.SpecSetIsPending("a b"), false)
 	eq(t, "codeIndex.first", som.SpecSyncCodeIndex(som.SpecSyncCodeSharedValueDiffers), 0)
-	eq(t, "codeIndex.last", som.SpecSyncCodeIndex(som.SpecSyncCodeUnmarkable), 13)
+	eq(t, "codeIndex.unmarkable", som.SpecSyncCodeIndex(som.SpecSyncCodeUnmarkable), 13)
+	eq(t, "codeIndex.last", som.SpecSyncCodeIndex(som.SpecSyncCodeDerivedChangePending), 14)
 	eq(t, "codeIndex.unknown", som.SpecSyncCodeIndex("nope"), -1)
 }

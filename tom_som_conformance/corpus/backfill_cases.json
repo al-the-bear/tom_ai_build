@@ -1722,6 +1722,9 @@
                 "description": "Imports run first; from REQ-EXPORT's side: Exports read the presets the import wrote.",
                 "linkType": "prerequisite"
               },
+              "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-EXPORT"
+              },
               "DET/requirements/REQ-ITEM-LST-2/REQC": {
                 "constraints": "Bounded by REQ-PURGE."
               },
@@ -1805,6 +1808,15 @@
                   "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1",
                   "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2"
                 ]
+              },
+              "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1"
+                ],
+                "ids": {
+                  "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1": "PRE-LB1"
+                }
               },
               "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
                 "seq": 2,
@@ -2752,6 +2764,9 @@
                   "description": "Imports run first; from REQ-EXPORT's side: Exports read the presets the import wrote.",
                   "linkType": "prerequisite"
                 },
+                "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1/content": {
+                  "ref": "REQ-EXPORT"
+                },
                 "DET/requirements/REQ-ITEM-LST-2/REQC": {
                   "constraints": "Bounded by REQ-PURGE."
                 },
@@ -2835,6 +2850,15 @@
                     "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1",
                     "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-2"
                   ]
+                },
+                "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST": {
+                  "seq": 1,
+                  "items": [
+                    "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1"
+                  ],
+                  "ids": {
+                    "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1": "PRE-LB1"
+                  }
                 },
                 "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
                   "seq": 2,
@@ -3895,6 +3919,10 @@
             [
               "sharedLinkRowConverse",
               1
+            ],
+            [
+              "derivedChangePending",
+              2
             ]
           ],
           "clean": false
@@ -4650,9 +4678,6 @@
               "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
                 "linkType": "conflict"
               },
-              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
-                "ref": "REQ-IMPORT"
-              },
               "DET/requirements/REQ-ITEM-LST-3/REQC": {
                 "conflictsWith": "REQ-EXPORT"
               },
@@ -4706,15 +4731,9 @@
                 ]
               },
               "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
-                "seq": 2,
-                "items": [
-                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1"
-                ]
-              },
-              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
                 "seq": 1,
                 "items": [
-                  "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1"
                 ]
               },
               "DET/requirements/keyRequirements/KEY-ITEM-LST": {
@@ -5638,9 +5657,6 @@
                 "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
                   "linkType": "conflict"
                 },
-                "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
-                  "ref": "REQ-IMPORT"
-                },
                 "DET/requirements/REQ-ITEM-LST-3/REQC": {
                   "conflictsWith": "REQ-EXPORT"
                 },
@@ -5694,15 +5710,9 @@
                   ]
                 },
                 "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
-                  "seq": 2,
-                  "items": [
-                    "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1"
-                  ]
-                },
-                "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
                   "seq": 1,
                   "items": [
-                    "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                    "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1"
                   ]
                 },
                 "DET/requirements/keyRequirements/KEY-ITEM-LST": {
@@ -6120,8 +6130,7 @@
             },
             "forms": {
               "RSP/functionalRequirements/FRE-REQU-LST-1/FREC": {
-                "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)",
-                "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)"
               },
               "RSP/functionalRequirements/FRE-REQU-LST-1/FRED": {
                 "description": "The system shall run an installation as a reserved platform\ntenant plus customer tenants.\n- Platform administrators are users of the platform tenant\n  holding scoped platform rights, and delegation, four-eyes\n  and audit apply to them unchanged.\n- A tenant is in exactly one of the states provisioning,\n  active, suspended or deleted.\n- Creating a tenant requires its first top-level\n  administrator, and a second one when the four-eyes principle\n  is enabled for the tenant, unless the first is to approve as\n  his own second (self-approval, D-306).\n- The first administrator is invited by e-mail with a\n  time-limited link to set a password and enrol a second\n  factor.\n- Platform administrators delete a tenant with four-eyes; a\n  deleted tenant stays restorable for 90 days, then follows\n  its own pseudonymization and purge rules, and a final data\n  export is offered.\n\nIt shall also:\n- create a tenant in state provisioning with its slug, display name,\n  available features, four-eyes choice — on unless switched off — and\n  self-approval setting, refusing a slug that is used or reserved\n  (D-306);\n- open the tenant (provisioning to active) once its first top-level\n  administrator — both of them under four-eyes — has accepted the\n  invitation;\n- let platform administrators delete a tenant still in provisioning whose\n  administrators never accepted, revoking its pending invitations;\n- list the installation's tenants with slug, display name and state to\n  platform administrators, without tenant data;\n- let Tom SQM create a tenant when a customer makes its first subscription — through an operation of the administration API, called with the platform tenant's service account for Tom SQM — with the customer's subscriptions bound to it from the start and the person whose address the customer gave during the subscription for the first administrator — by default the person subscribing — invited as its first top-level administrator where those subscriptions include Tom UAM's administration, otherwise as its first inviter (BQ-398); every tenant is bound by the subscriptions of its customer;\n- offer self-service tenants — tenants whose subscriptions do not include Tom UAM's administration — only once Tom SQM sends their invitations; until then every tenant of an installation is created by a platform administrator with its first top-level administrator (C1.4), and the operations Tom SQM calls are shipped and tested with the test client (BQ-424);\n- keep the platform tenant out of suspension and deletion;\n- create every tenant in one region of the installation, chosen at its creation within the regions its platform subscription offers, and name the region in the list of tenants (FR-97);\n- show a new tenant's top-level administrators which setup steps —\n  features, policies, organizations, applications, branding,\n  administrators — are done and which are open, mark a step done when its\n  condition holds in the tenant, and let each step be skipped; a\n  one-person tenant counts as set up once its first application is\n  enabled;\n- guide a new tenant's top-level administrators through the setup as a wizard (DQ-139 (a)): besides the steps above, a step for each security-relevant setting — second factors and sessions, four-eyes and self-approval, break-glass, the tenant's own key with the key-recovery one-time passwords and the emergency-key setting `keys.emergencyKeyAllowed` (off by default, BQ-601 (a)), the retention periods, and tenant discovery `signIn.tenantDiscovery` (off by default, DQ-130 (b)); each step is a page that explains what the choice protects and what it gives up, preselects the recommended value, and saves it through the operation that sets it elsewhere, with that operation's step-up and four-eyes; a step can be skipped and taken up again (`setup.skippedSteps`), the setup overview shows the state of every step, and a top-level administrator reopens the wizard from `SETTINGS` at any time. The wizard opens by itself once, at the first top-level administrator's first sign-in to the opened tenant, with the settings the tenant's creation chose shown as done (DQ-141 (a)); afterwards the setup overview and `SETTINGS` reopen it. No step must be done before the tenant goes live: the defaults are the recommended values, and the setup overview keeps showing the open steps until each is done or skipped (DQ-142 (a)). The steps set what the requirements that own each setting ask: break-glass FRE-REQU-BREAK-GLASS, tenant discovery FRE-REQU-TENANT-REACH, four-eyes FRE-REQU-FOUR-EYES, second factors FRE-REQU-SECOND-FACTORS, sessions FRE-REQU-SESSIONS-SSO, the retention periods FRE-REQU-SETTINGS-HIERARCHY, the tenant's own key and the key-recovery passwords SECRQ-REQU-KEY-MANAGEMENT.\n\nFRE-REQU-TENANT-OFFBOARDING refines deletion, the final export and the end\nof the restore window.",
@@ -6314,8 +6323,7 @@
                 "relatedUseCases": "INEN-INTE-UC-01, INEN-INTE-UC-20, INEN-INTE-UC-23, INEN-INTE-UC-49"
               },
               "RSP/functionalRequirements/FRE-REQU-LST-2/FREC": {
-                "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular",
-                "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular"
               },
               "RSP/functionalRequirements/FRE-REQU-LST-2/FRED": {
                 "category": "Platform and tenancy",
@@ -6426,7 +6434,7 @@
             },
             "lists": {
               "RSP/functionalRequirements/FRE-REQU-LST": {
-                "seq": 103,
+                "seq": 2,
                 "items": [
                   "RSP/functionalRequirements/FRE-REQU-LST-1",
                   "RSP/functionalRequirements/FRE-REQU-LST-2"
@@ -8281,8 +8289,7 @@
               },
               "forms": {
                 "RSP/functionalRequirements/FRE-REQU-LST-1/FREC": {
-                  "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)",
-                  "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                  "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)"
                 },
                 "RSP/functionalRequirements/FRE-REQU-LST-1/FRED": {
                   "description": "The system shall run an installation as a reserved platform\ntenant plus customer tenants.\n- Platform administrators are users of the platform tenant\n  holding scoped platform rights, and delegation, four-eyes\n  and audit apply to them unchanged.\n- A tenant is in exactly one of the states provisioning,\n  active, suspended or deleted.\n- Creating a tenant requires its first top-level\n  administrator, and a second one when the four-eyes principle\n  is enabled for the tenant, unless the first is to approve as\n  his own second (self-approval, D-306).\n- The first administrator is invited by e-mail with a\n  time-limited link to set a password and enrol a second\n  factor.\n- Platform administrators delete a tenant with four-eyes; a\n  deleted tenant stays restorable for 90 days, then follows\n  its own pseudonymization and purge rules, and a final data\n  export is offered.\n\nIt shall also:\n- create a tenant in state provisioning with its slug, display name,\n  available features, four-eyes choice — on unless switched off — and\n  self-approval setting, refusing a slug that is used or reserved\n  (D-306);\n- open the tenant (provisioning to active) once its first top-level\n  administrator — both of them under four-eyes — has accepted the\n  invitation;\n- let platform administrators delete a tenant still in provisioning whose\n  administrators never accepted, revoking its pending invitations;\n- list the installation's tenants with slug, display name and state to\n  platform administrators, without tenant data;\n- let Tom SQM create a tenant when a customer makes its first subscription — through an operation of the administration API, called with the platform tenant's service account for Tom SQM — with the customer's subscriptions bound to it from the start and the person whose address the customer gave during the subscription for the first administrator — by default the person subscribing — invited as its first top-level administrator where those subscriptions include Tom UAM's administration, otherwise as its first inviter (BQ-398); every tenant is bound by the subscriptions of its customer;\n- offer self-service tenants — tenants whose subscriptions do not include Tom UAM's administration — only once Tom SQM sends their invitations; until then every tenant of an installation is created by a platform administrator with its first top-level administrator (C1.4), and the operations Tom SQM calls are shipped and tested with the test client (BQ-424);\n- keep the platform tenant out of suspension and deletion;\n- create every tenant in one region of the installation, chosen at its creation within the regions its platform subscription offers, and name the region in the list of tenants (FR-97);\n- show a new tenant's top-level administrators which setup steps —\n  features, policies, organizations, applications, branding,\n  administrators — are done and which are open, mark a step done when its\n  condition holds in the tenant, and let each step be skipped; a\n  one-person tenant counts as set up once its first application is\n  enabled;\n- guide a new tenant's top-level administrators through the setup as a wizard (DQ-139 (a)): besides the steps above, a step for each security-relevant setting — second factors and sessions, four-eyes and self-approval, break-glass, the tenant's own key with the key-recovery one-time passwords and the emergency-key setting `keys.emergencyKeyAllowed` (off by default, BQ-601 (a)), the retention periods, and tenant discovery `signIn.tenantDiscovery` (off by default, DQ-130 (b)); each step is a page that explains what the choice protects and what it gives up, preselects the recommended value, and saves it through the operation that sets it elsewhere, with that operation's step-up and four-eyes; a step can be skipped and taken up again (`setup.skippedSteps`), the setup overview shows the state of every step, and a top-level administrator reopens the wizard from `SETTINGS` at any time. The wizard opens by itself once, at the first top-level administrator's first sign-in to the opened tenant, with the settings the tenant's creation chose shown as done (DQ-141 (a)); afterwards the setup overview and `SETTINGS` reopen it. No step must be done before the tenant goes live: the defaults are the recommended values, and the setup overview keeps showing the open steps until each is done or skipped (DQ-142 (a)). The steps set what the requirements that own each setting ask: break-glass FRE-REQU-BREAK-GLASS, tenant discovery FRE-REQU-TENANT-REACH, four-eyes FRE-REQU-FOUR-EYES, second factors FRE-REQU-SECOND-FACTORS, sessions FRE-REQU-SESSIONS-SSO, the retention periods FRE-REQU-SETTINGS-HIERARCHY, the tenant's own key and the key-recovery passwords SECRQ-REQU-KEY-MANAGEMENT.\n\nFRE-REQU-TENANT-OFFBOARDING refines deletion, the final export and the end\nof the restore window.",
@@ -8475,8 +8482,7 @@
                   "relatedUseCases": "INEN-INTE-UC-01, INEN-INTE-UC-20, INEN-INTE-UC-23, INEN-INTE-UC-49"
                 },
                 "RSP/functionalRequirements/FRE-REQU-LST-2/FREC": {
-                  "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular",
-                  "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                  "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular"
                 },
                 "RSP/functionalRequirements/FRE-REQU-LST-2/FRED": {
                   "category": "Platform and tenancy",
@@ -8587,7 +8593,7 @@
               },
               "lists": {
                 "RSP/functionalRequirements/FRE-REQU-LST": {
-                  "seq": 103,
+                  "seq": 2,
                   "items": [
                     "RSP/functionalRequirements/FRE-REQU-LST-1",
                     "RSP/functionalRequirements/FRE-REQU-LST-2"
@@ -9180,8 +9186,7 @@
             },
             "forms": {
               "RSP/functionalRequirements/FRE-REQU-LST-1/FREC": {
-                "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)",
-                "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)"
               },
               "RSP/functionalRequirements/FRE-REQU-LST-1/FRED": {
                 "description": "The system shall run an installation as a reserved platform\ntenant plus customer tenants.\n- Platform administrators are users of the platform tenant\n  holding scoped platform rights, and delegation, four-eyes\n  and audit apply to them unchanged.\n- A tenant is in exactly one of the states provisioning,\n  active, suspended or deleted.\n- Creating a tenant requires its first top-level\n  administrator, and a second one when the four-eyes principle\n  is enabled for the tenant, unless the first is to approve as\n  his own second (self-approval, D-306).\n- The first administrator is invited by e-mail with a\n  time-limited link to set a password and enrol a second\n  factor.\n- Platform administrators delete a tenant with four-eyes; a\n  deleted tenant stays restorable for 90 days, then follows\n  its own pseudonymization and purge rules, and a final data\n  export is offered.\n\nIt shall also:\n- create a tenant in state provisioning with its slug, display name,\n  available features, four-eyes choice — on unless switched off — and\n  self-approval setting, refusing a slug that is used or reserved\n  (D-306);\n- open the tenant (provisioning to active) once its first top-level\n  administrator — both of them under four-eyes — has accepted the\n  invitation;\n- let platform administrators delete a tenant still in provisioning whose\n  administrators never accepted, revoking its pending invitations;\n- list the installation's tenants with slug, display name and state to\n  platform administrators, without tenant data;\n- let Tom SQM create a tenant when a customer makes its first subscription — through an operation of the administration API, called with the platform tenant's service account for Tom SQM — with the customer's subscriptions bound to it from the start and the person whose address the customer gave during the subscription for the first administrator — by default the person subscribing — invited as its first top-level administrator where those subscriptions include Tom UAM's administration, otherwise as its first inviter (BQ-398); every tenant is bound by the subscriptions of its customer;\n- offer self-service tenants — tenants whose subscriptions do not include Tom UAM's administration — only once Tom SQM sends their invitations; until then every tenant of an installation is created by a platform administrator with its first top-level administrator (C1.4), and the operations Tom SQM calls are shipped and tested with the test client (BQ-424);\n- keep the platform tenant out of suspension and deletion;\n- create every tenant in one region of the installation, chosen at its creation within the regions its platform subscription offers, and name the region in the list of tenants (FR-97);\n- show a new tenant's top-level administrators which setup steps —\n  features, policies, organizations, applications, branding,\n  administrators — are done and which are open, mark a step done when its\n  condition holds in the tenant, and let each step be skipped; a\n  one-person tenant counts as set up once its first application is\n  enabled;\n- guide a new tenant's top-level administrators through the setup as a wizard (DQ-139 (a)): besides the steps above, a step for each security-relevant setting — second factors and sessions, four-eyes and self-approval, break-glass, the tenant's own key with the key-recovery one-time passwords and the emergency-key setting `keys.emergencyKeyAllowed` (off by default, BQ-601 (a)), the retention periods, and tenant discovery `signIn.tenantDiscovery` (off by default, DQ-130 (b)); each step is a page that explains what the choice protects and what it gives up, preselects the recommended value, and saves it through the operation that sets it elsewhere, with that operation's step-up and four-eyes; a step can be skipped and taken up again (`setup.skippedSteps`), the setup overview shows the state of every step, and a top-level administrator reopens the wizard from `SETTINGS` at any time. The wizard opens by itself once, at the first top-level administrator's first sign-in to the opened tenant, with the settings the tenant's creation chose shown as done (DQ-141 (a)); afterwards the setup overview and `SETTINGS` reopen it. No step must be done before the tenant goes live: the defaults are the recommended values, and the setup overview keeps showing the open steps until each is done or skipped (DQ-142 (a)). The steps set what the requirements that own each setting ask: break-glass FRE-REQU-BREAK-GLASS, tenant discovery FRE-REQU-TENANT-REACH, four-eyes FRE-REQU-FOUR-EYES, second factors FRE-REQU-SECOND-FACTORS, sessions FRE-REQU-SESSIONS-SSO, the retention periods FRE-REQU-SETTINGS-HIERARCHY, the tenant's own key and the key-recovery passwords SECRQ-REQU-KEY-MANAGEMENT.\n\nFRE-REQU-TENANT-OFFBOARDING refines deletion, the final export and the end\nof the restore window.",
@@ -9374,8 +9379,7 @@
                 "relatedUseCases": "INEN-INTE-UC-01, INEN-INTE-UC-20, INEN-INTE-UC-23, INEN-INTE-UC-49"
               },
               "RSP/functionalRequirements/FRE-REQU-LST-2/FREC": {
-                "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular",
-                "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular"
               },
               "RSP/functionalRequirements/FRE-REQU-LST-2/FRED": {
                 "category": "Platform and tenancy",
@@ -9486,7 +9490,7 @@
             },
             "lists": {
               "RSP/functionalRequirements/FRE-REQU-LST": {
-                "seq": 103,
+                "seq": 2,
                 "items": [
                   "RSP/functionalRequirements/FRE-REQU-LST-1",
                   "RSP/functionalRequirements/FRE-REQU-LST-2"
@@ -11480,8 +11484,7 @@
               },
               "forms": {
                 "RSP/functionalRequirements/FRE-REQU-LST-1/FREC": {
-                  "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)",
-                  "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                  "assumptions": "`DEPRE-DEPS-TENANT-ROUTING` — tom_core's tenancy module provides the tenant registry and context, tenant and organization as separate concepts, the lifecycle calls and the move between separation levels (C1.10, N-6); `DEPRE-DEPS-TOM-SQM-SHARE` — Tom SQM, the subscribing, account and payment platform, creates tenants and binds their subscriptions through Tom UAM's administration API (D-179) (`tom_uam.sbp.tomspecs.md`, *Assumptions, Constraints & Dependencies*, `ACDP > ACRG`)"
                 },
                 "RSP/functionalRequirements/FRE-REQU-LST-1/FRED": {
                   "description": "The system shall run an installation as a reserved platform\ntenant plus customer tenants.\n- Platform administrators are users of the platform tenant\n  holding scoped platform rights, and delegation, four-eyes\n  and audit apply to them unchanged.\n- A tenant is in exactly one of the states provisioning,\n  active, suspended or deleted.\n- Creating a tenant requires its first top-level\n  administrator, and a second one when the four-eyes principle\n  is enabled for the tenant, unless the first is to approve as\n  his own second (self-approval, D-306).\n- The first administrator is invited by e-mail with a\n  time-limited link to set a password and enrol a second\n  factor.\n- Platform administrators delete a tenant with four-eyes; a\n  deleted tenant stays restorable for 90 days, then follows\n  its own pseudonymization and purge rules, and a final data\n  export is offered.\n\nIt shall also:\n- create a tenant in state provisioning with its slug, display name,\n  available features, four-eyes choice — on unless switched off — and\n  self-approval setting, refusing a slug that is used or reserved\n  (D-306);\n- open the tenant (provisioning to active) once its first top-level\n  administrator — both of them under four-eyes — has accepted the\n  invitation;\n- let platform administrators delete a tenant still in provisioning whose\n  administrators never accepted, revoking its pending invitations;\n- list the installation's tenants with slug, display name and state to\n  platform administrators, without tenant data;\n- let Tom SQM create a tenant when a customer makes its first subscription — through an operation of the administration API, called with the platform tenant's service account for Tom SQM — with the customer's subscriptions bound to it from the start and the person whose address the customer gave during the subscription for the first administrator — by default the person subscribing — invited as its first top-level administrator where those subscriptions include Tom UAM's administration, otherwise as its first inviter (BQ-398); every tenant is bound by the subscriptions of its customer;\n- offer self-service tenants — tenants whose subscriptions do not include Tom UAM's administration — only once Tom SQM sends their invitations; until then every tenant of an installation is created by a platform administrator with its first top-level administrator (C1.4), and the operations Tom SQM calls are shipped and tested with the test client (BQ-424);\n- keep the platform tenant out of suspension and deletion;\n- create every tenant in one region of the installation, chosen at its creation within the regions its platform subscription offers, and name the region in the list of tenants (FR-97);\n- show a new tenant's top-level administrators which setup steps —\n  features, policies, organizations, applications, branding,\n  administrators — are done and which are open, mark a step done when its\n  condition holds in the tenant, and let each step be skipped; a\n  one-person tenant counts as set up once its first application is\n  enabled;\n- guide a new tenant's top-level administrators through the setup as a wizard (DQ-139 (a)): besides the steps above, a step for each security-relevant setting — second factors and sessions, four-eyes and self-approval, break-glass, the tenant's own key with the key-recovery one-time passwords and the emergency-key setting `keys.emergencyKeyAllowed` (off by default, BQ-601 (a)), the retention periods, and tenant discovery `signIn.tenantDiscovery` (off by default, DQ-130 (b)); each step is a page that explains what the choice protects and what it gives up, preselects the recommended value, and saves it through the operation that sets it elsewhere, with that operation's step-up and four-eyes; a step can be skipped and taken up again (`setup.skippedSteps`), the setup overview shows the state of every step, and a top-level administrator reopens the wizard from `SETTINGS` at any time. The wizard opens by itself once, at the first top-level administrator's first sign-in to the opened tenant, with the settings the tenant's creation chose shown as done (DQ-141 (a)); afterwards the setup overview and `SETTINGS` reopen it. No step must be done before the tenant goes live: the defaults are the recommended values, and the setup overview keeps showing the open steps until each is done or skipped (DQ-142 (a)). The steps set what the requirements that own each setting ask: break-glass FRE-REQU-BREAK-GLASS, tenant discovery FRE-REQU-TENANT-REACH, four-eyes FRE-REQU-FOUR-EYES, second factors FRE-REQU-SECOND-FACTORS, sessions FRE-REQU-SESSIONS-SSO, the retention periods FRE-REQU-SETTINGS-HIERARCHY, the tenant's own key and the key-recovery passwords SECRQ-REQU-KEY-MANAGEMENT.\n\nFRE-REQU-TENANT-OFFBOARDING refines deletion, the final export and the end\nof the restore window.",
@@ -11674,8 +11677,7 @@
                   "relatedUseCases": "INEN-INTE-UC-01, INEN-INTE-UC-20, INEN-INTE-UC-23, INEN-INTE-UC-49"
                 },
                 "RSP/functionalRequirements/FRE-REQU-LST-2/FREC": {
-                  "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular",
-                  "conflictsWith": "None: the contradictions of its sources were resolved in the Project Idea (section 10, before gate G1); the limits other requirements set on it are its dependencies (`REQDEP`)"
+                  "assumptions": "No entry of the Blueprint's register of assumptions and dependencies (`tom_uam.sbp.tomspecs.md`, `ACDP > ACRG`) concerns this requirement in particular"
                 },
                 "RSP/functionalRequirements/FRE-REQU-LST-2/FRED": {
                   "category": "Platform and tenancy",
@@ -11786,7 +11788,7 @@
               },
               "lists": {
                 "RSP/functionalRequirements/FRE-REQU-LST": {
-                  "seq": 103,
+                  "seq": 2,
                   "items": [
                     "RSP/functionalRequirements/FRE-REQU-LST-1",
                     "RSP/functionalRequirements/FRE-REQU-LST-2"
@@ -12339,6 +12341,9 @@
             "forms": {
               "XDS/designVision/designGoals/DGOEN-ITEM-LST-1/content": {
                 "relatedPrinciples": "DPEN-ITEM-PLAIN"
+              },
+              "XDS/designVision/designPrinciples/DPEN-ITEM-LST-1/content": {
+                "relatedGoals": "DGOEN-ITEM-CALM"
               }
             },
             "lists": {
@@ -12655,7 +12660,7 @@
           "countsByCode": [
             [
               "sharedElementOnlyInBlueprint",
-              2
+              1
             ],
             [
               "crossInverseMissing",
@@ -12794,6 +12799,9 @@
               "forms": {
                 "XDS/designVision/designGoals/DGOEN-ITEM-LST-1/content": {
                   "relatedPrinciples": "DPEN-ITEM-PLAIN"
+                },
+                "XDS/designVision/designPrinciples/DPEN-ITEM-LST-1/content": {
+                  "relatedGoals": "DGOEN-ITEM-CALM"
                 }
               },
               "lists": {
@@ -15902,7 +15910,7 @@
               },
               "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
                 "requirementRef": "REQ-EXPORT",
-                "title": "Export presets"
+                "title": "Export presets and profiles"
               }
             },
             "lists": {
@@ -16859,7 +16867,7 @@
                 },
                 "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
                   "requirementRef": "REQ-EXPORT",
-                  "title": "Export presets"
+                  "title": "Export presets and profiles"
                 }
               },
               "lists": {
@@ -18601,8 +18609,7 @@
           {
             "content": {
               "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
-              "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
-              "DET/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+              "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files."
             },
             "forms": {
               "DET/criteria/CRIT-ITEM-LST-1/content": {
@@ -19534,8 +19541,7 @@
             {
               "content": {
                 "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
-                "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
-                "DET/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+                "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files."
               },
               "forms": {
                 "DET/criteria/CRIT-ITEM-LST-1/content": {
@@ -19979,6 +19985,7 @@
           {
             "content": {
               "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "DET/requirements/REQ-ITEM-LST-2/REQAB": "Presets are kept.",
               "DET/requirements/REQ-ITEM-LST-3/REQAB": "Imports files.",
               "DET/requirements/REQ-ITEM-LST-4/REQAB": "Purges old data."
             },
@@ -20076,7 +20083,7 @@
               "DET/requirements/REQS-SUM": {
                 "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
                 "settled": "2",
-                "total": "3"
+                "total": "4"
               },
               "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
                 "requirementRef": "REQ-EXPORT",
@@ -20976,6 +20983,7 @@
             {
               "content": {
                 "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+                "DET/requirements/REQ-ITEM-LST-2/REQAB": "Presets are kept.",
                 "DET/requirements/REQ-ITEM-LST-3/REQAB": "Imports files.",
                 "DET/requirements/REQ-ITEM-LST-4/REQAB": "Purges old data."
               },
@@ -21073,7 +21081,7 @@
                 "DET/requirements/REQS-SUM": {
                   "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
                   "settled": "2",
-                  "total": "3"
+                  "total": "4"
                 },
                 "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
                   "requirementRef": "REQ-EXPORT",
@@ -30053,9 +30061,13 @@
             [
               "pendingReview",
               1
+            ],
+            [
+              "derivedChangePending",
+              1
             ]
           ],
-          "clean": true
+          "clean": false
         },
         "given": [
           [
@@ -30973,6 +30985,10 @@
           "countsByCode": [
             [
               "sharedValueDiffers",
+              1
+            ],
+            [
+              "derivedChangePending",
               1
             ]
           ],
@@ -33787,6 +33803,10 @@
             [
               "sharedValueDiffers",
               1
+            ],
+            [
+              "derivedChangePending",
+              3
             ]
           ],
           "clean": false
@@ -35199,6 +35219,10 @@
           "countsByCode": [
             [
               "sharedElementMissing",
+              1
+            ],
+            [
+              "derivedChangePending",
               1
             ]
           ],
@@ -37984,8 +38008,13 @@
           }
         },
         "reportAfter": {
-          "countsByCode": [],
-          "clean": true
+          "countsByCode": [
+            [
+              "derivedChangePending",
+              7
+            ]
+          ],
+          "clean": false
         },
         "given": [
           [

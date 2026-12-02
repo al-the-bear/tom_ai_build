@@ -115,6 +115,7 @@ const std::vector<SpecSyncCode>& specSyncCodes() {
       SpecSyncCode::CrossInverseMissing,
       SpecSyncCode::PendingReview,
       SpecSyncCode::Unmarkable,
+      SpecSyncCode::DerivedChangePending,
   };
   return all;
 }
@@ -149,6 +150,8 @@ const char* specSyncCodeName(SpecSyncCode code) {
       return "pendingReview";
     case SpecSyncCode::Unmarkable:
       return "unmarkable";
+    case SpecSyncCode::DerivedChangePending:
+      return "derivedChangePending";
   }
   return "";
 }
@@ -766,7 +769,7 @@ SpecSyncReport syncReport(const SpecDocumentSet& set,
   c.crossChecks(scope ? &*scope : nullptr, index);
   if (!scope) {
     c.pendingScan(index + 1);
-    c.unmarkableScan(index + 2);
+    c.derivedScan(index + 2);
   }
   c.sortOut();
   SpecSyncReport r;

@@ -75,10 +75,14 @@ typedef enum {
   SPEC_SYNC_CODE_PENDING_REVIEW,
   /* A change `deriveFields` would write in a document under review that
    * cannot be marked exactly. */
-  SPEC_SYNC_CODE_UNMARKABLE
+  SPEC_SYNC_CODE_UNMARKABLE,
+  /* A change a marked dry run of `deriveFields` would write in a document of
+   * the set (a derived value, an inverse end, an extracted row, a count, a
+   * `@SameAs` copy): resolved by running `deriveFields` on that document. */
+  SPEC_SYNC_CODE_DERIVED_CHANGE_PENDING
 } SpecSyncCode;
 
-#define SPEC_SYNC_CODE_COUNT 14
+#define SPEC_SYNC_CODE_COUNT 15
 
 /* The code's name as the corpus writes it (`sharedValueDiffers`, ...). */
 const char *spec_sync_code_name(SpecSyncCode code);
@@ -89,7 +93,8 @@ int spec_sync_code_from_name(const char *name, SpecSyncCode *out);
 typedef enum {
   /* `backfill` resolves it, writing the Blueprint. */
   SPEC_SYNC_RESOLUTION_BACKFILL = 0,
-  /* `deriveFields` resolves it. */
+  /* `deriveFields` resolves it, writing the document that holds it
+   * (SPEC_SYNC_CODE_DERIVED_CHANGE_PENDING). */
   SPEC_SYNC_RESOLUTION_DERIVE_FIELDS,
   /* The agent decides (or asks the user). */
   SPEC_SYNC_RESOLUTION_AGENT,

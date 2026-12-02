@@ -111,6 +111,12 @@ const SpecSyncCode = {
    * cannot be marked exactly.
    */
   UNMARKABLE: 'unmarkable',
+  /**
+   * A change a marked dry run of `deriveFields` would write in a document of
+   * the set (a derived value, an inverse end, an extracted row, a count, a
+   * `@SameAs` copy): resolved by running `deriveFields` on that document.
+   */
+  DERIVED_CHANGE_PENDING: 'derivedChangePending',
 };
 
 const _CODES = Object.values(SpecSyncCode);
@@ -124,7 +130,10 @@ function specSyncCodeIndex(code) {
 const SpecSyncResolution = {
   /** `backfill` resolves it, writing the Blueprint. */
   BACKFILL: 'backfill',
-  /** `deriveFields` resolves it. */
+  /**
+   * `deriveFields` resolves it, writing the document that holds it
+   * ({@link SpecSyncCode.DERIVED_CHANGE_PENDING}).
+   */
   DERIVE_FIELDS: 'deriveFields',
   /** The agent decides (or asks the user). */
   AGENT: 'agent',
@@ -787,7 +796,7 @@ function syncReport(set, options = {}) {
   c.crossChecks(pairs, index);
   if (pairs === null) {
     c.pendingScan(index + 1);
-    c.unmarkableScan(index + 2);
+    c.derivedScan(index + 2);
   }
   c.sortOut();
   const documentFindings = new Map();
@@ -2061,18 +2070,51 @@ class SpecSetCheck {
     return out;
   }
 
-  // --- unmarkable derived changes -------------------------------------------
+  // --- derived changes -----------------------------------------------------
 
   /**
-   * Every change `deriveFields` would write in a document under review that
-   * cannot be marked exactly: left for the agent.
+   * What a marked dry run of `deriveFields` would do in each document: every
+   * change it would write, resolved by running it
+   * ({@link SpecSyncCode.DERIVED_CHANGE_PENDING}), and every change it cannot
+   * mark exactly, left for the agent ({@link SpecSyncCode.UNMARKABLE}). The
+   * finding names the step, the kind and the place; the marked new value
+   * carries the run's time, so it is not part of the report.
    */
-  unmarkableScan(order) {
+  derivedScan(order) {
     const set = this.set;
     for (const name of set.names) {
       const doc = set.get(name);
       const root = this.rootSeg(set.rootOf(name));
       const derived = deriveFields(set.model, doc, { dryRun: true });
+      for (const ch of derived.changes) {
+        const p = new SpecSyncPlace({
+          document: name,
+          root,
+          path: ch.path,
+          field: ch.field,
+        });
+        const what =
+          ch.kind === 'rowAdded'
+            ? 'add a row'
+            : ch.kind === 'rowRemoved'
+              ? 'remove a row'
+              : ch.field == null
+                ? 'write the value'
+                : `write form field "${ch.field}"`;
+        this.add(
+          order,
+          `${name} ${ch.path} ${ch.field ?? ''} ${ch.kind}`,
+          new SpecSyncFinding({
+            code: SpecSyncCode.DERIVED_CHANGE_PENDING,
+            pair: '',
+            blueprint: p,
+            detail: p,
+            holder: SpecSyncHolder.DETAIL,
+            resolution: SpecSyncResolution.DERIVE_FIELDS,
+            message: `deriveFields would ${what} at ${ch.path} in ${name} (step ${ch.step})`,
+          }),
+        );
+      }
       for (const u of derived.unresolved) {
         if (u.code !== SpecValidationCode.UNMARKABLE) {
           continue;

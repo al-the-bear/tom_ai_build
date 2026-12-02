@@ -144,9 +144,11 @@ class SpecSetCheck {
   void crossChecks(const std::set<std::string>* pairs, std::size_t order);
   /* Lists every value of every document that holds pending change marks. */
   void pendingScan(std::size_t order);
-  /* Lists every change deriveFields would write in a document under review
-   * that cannot be marked exactly. */
-  void unmarkableScan(std::size_t order);
+  /* What a marked dry run of deriveFields would do in each document: every
+   * change it would write, resolved by running it
+   * (SpecSyncCode::DerivedChangePending), and every change it cannot mark
+   * exactly, left for the agent (SpecSyncCode::Unmarkable). */
+  void derivedScan(std::size_t order);
 
  private:
   struct Instance {

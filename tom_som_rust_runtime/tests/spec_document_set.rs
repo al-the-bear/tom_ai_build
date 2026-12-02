@@ -199,6 +199,7 @@ fn document_set_helpers() {
     assert!(!spec_set_is_pending("a b"));
     assert_eq!(SpecSyncCode::SharedValueDiffers.index(), 0);
     assert_eq!(SpecSyncCode::Unmarkable.index(), 13);
+    assert_eq!(SpecSyncCode::DerivedChangePending.index(), 14);
     assert_eq!(SpecSyncCode::from_name("nope"), None);
     assert_eq!(
         SpecSyncCode::from_name("pendingReview"),

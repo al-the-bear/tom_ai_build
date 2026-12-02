@@ -245,7 +245,8 @@ public final class SpecDocumentSetTest {
     eq("isPending", SpecSetCheck.isPending("a {++b++}"), true);
     eq("isPending.plain", SpecSetCheck.isPending("a b"), false);
     eq("codeIndex.first", SpecSyncCode.indexOf("sharedValueDiffers"), 0);
-    eq("codeIndex.last", SpecSyncCode.indexOf("unmarkable"), 13);
+    eq("codeIndex.unmarkable", SpecSyncCode.indexOf("unmarkable"), 13);
+    eq("codeIndex.last", SpecSyncCode.indexOf("derivedChangePending"), 14);
     eq("codeIndex.unknown", SpecSyncCode.indexOf("nope"), -1);
   }
 

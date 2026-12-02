@@ -1395,13 +1395,17 @@ public final class SpecSetCheck {
     return o;
   }
 
-  // --- unmarkable derived changes and pending marks -------------------------------
+  // --- derived changes and pending marks ------------------------------------------
 
   /**
-   * Lists every change {@code deriveFields} would write in a document under
-   * review that cannot be marked exactly: left for the agent.
+   * What a marked dry run of {@code deriveFields} would do in each document:
+   * every change it would write, resolved by running it
+   * ({@link SpecSyncCode#DERIVED_CHANGE_PENDING}), and every change it cannot
+   * mark exactly, left for the agent ({@link SpecSyncCode#UNMARKABLE}). The
+   * finding names the step, the kind and the place; the marked new value
+   * carries the run's time, so it is not part of the report.
    */
-  void unmarkableScan(int order) {
+  void derivedScan(int order) {
     for (String name : set.names()) {
       SpecDocument doc = set.get(name);
       String root = rootSeg(set.rootOf(name));
@@ -1409,6 +1413,29 @@ public final class SpecSetCheck {
       options.marked = true;
       options.dryRun = true;
       SpecDeriveResult derived = SpecDeriveFields.deriveFields(set.model, doc, options);
+      for (SpecDeriveChange ch : derived.changes) {
+        SpecSyncPlace p = new SpecSyncPlace(name, root, ch.path, ch.field, null, false);
+        String what;
+        if (SpecDeriveChange.ROW_ADDED.equals(ch.kind)) {
+          what = "add a row";
+        } else if (SpecDeriveChange.ROW_REMOVED.equals(ch.kind)) {
+          what = "remove a row";
+        } else if (ch.field == null) {
+          what = "write the value";
+        } else {
+          what = "write form field \"" + ch.field + "\"";
+        }
+        add(
+            order,
+            name + " " + ch.path + " " + (ch.field == null ? "" : ch.field) + " " + ch.kind,
+            new SpecSyncFinding(
+                SpecSyncCode.DERIVED_CHANGE_PENDING, "", p, p, SpecSyncHolder.DETAIL,
+                SpecSyncResolution.DERIVE_FIELDS,
+                "deriveFields would " + what + " at " + ch.path + " in " + name
+                    + " (step " + ch.step + ")"),
+            null,
+            null);
+      }
       for (SpecValidationError u : derived.unresolved) {
         if (u.code != SpecValidationCode.UNMARKABLE) {
           continue;

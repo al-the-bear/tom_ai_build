@@ -1,6 +1,6 @@
 /* spec_document_set_check — the comparison behind syncReport (SpecSetCheck):
  * one pair's two sides, the links across two documents, pending marks and
- * the changes deriveFields could not mark. A port of the `SpecSetCheck` of
+ * the changes deriveFields would write or could not mark. A port of the `SpecSetCheck` of
  * the Rust `spec_document_set.rs` (the C `spec_document_set_check.c`). */
 #include <algorithm>
 #include <set>
@@ -1113,9 +1113,15 @@ std::vector<std::string> SpecSetCheck::ownValues(const SpecDocument& doc,
   return outv;
 }
 
-/* ---- unmarkable derived changes ------------------------------------------ */
+/* ---- derived changes ----------------------------------------------------- */
 
-void SpecSetCheck::unmarkableScan(std::size_t order) {
+/* What a marked dry run of `deriveFields` would do in each document: every
+ * change it would write, resolved by running it
+ * (SpecSyncCode::DerivedChangePending), and every change it cannot mark
+ * exactly, left for the agent (SpecSyncCode::Unmarkable). The finding names
+ * the step, the kind and the place; the marked new value carries the run's
+ * time, so it is not part of the report. */
+void SpecSetCheck::derivedScan(std::size_t order) {
   const SpecDocumentSet& set = *set_;
   for (const std::string& name : set.names()) {
     const SpecDocument& doc = *set.get(name);
@@ -1123,6 +1129,35 @@ void SpecSetCheck::unmarkableScan(std::size_t order) {
     SpecDeriveOptions options;
     options.marked = true;
     const SpecDeriveResult derived = deriveFieldsDryRun(set.model(), doc, options);
+    for (const SpecDeriveChange& ch : derived.changes) {
+      SpecSyncPlace p;
+      p.document = name;
+      p.root = root;
+      p.path = ch.path;
+      p.field = ch.field;
+      std::string what;
+      if (ch.kind == SpecDeriveChangeKind::RowAdded) {
+        what = "add a row";
+      } else if (ch.kind == SpecDeriveChangeKind::RowRemoved) {
+        what = "remove a row";
+      } else if (ch.field.empty()) {
+        what = "write the value";
+      } else {
+        what = "write form field \"" + ch.field + "\"";
+      }
+      SpecSyncFinding f;
+      f.code = SpecSyncCode::DerivedChangePending;
+      f.blueprint = p;
+      f.detail = p;
+      f.holder = SpecSyncHolder::Detail;
+      f.resolution = SpecSyncResolution::DeriveFields;
+      f.message = "deriveFields would " + what + " at " + ch.path + " in " +
+                  name + " (step " + std::to_string(ch.step) + ")";
+      add(order,
+          name + " " + ch.path + " " + ch.field + " " +
+              specDeriveChangeKindName(ch.kind),
+          std::move(f));
+    }
     for (const SpecValidationError& u : derived.unresolved) {
       if (u.code != kSpecValidationCodeUnmarkable) continue;
       SpecSyncPlace p;
