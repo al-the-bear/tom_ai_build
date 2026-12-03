@@ -743,19 +743,9 @@ impl<'m> Deriver<'m> {
         }
         let probe = format!("{}-0", f.path);
         let elements = doc.list_items(&f.path);
-        let (element_keys, rels) = {
+        let rels = {
             let live = doc.clone();
-            let mut lv = v.rebind(&live);
-            let element_keys: Vec<String> = elements
-                .iter()
-                .map(|el| {
-                    let t: BTreeMap<String, String> = places
-                        .iter()
-                        .map(|p| (p.clone(), lv.place_value(p, el)))
-                        .collect();
-                    key(&t)
-                })
-                .collect();
+            let lv = v.rebind(&live);
             let rels: Vec<Option<String>> = places
                 .iter()
                 .map(|p| {
@@ -770,13 +760,28 @@ impl<'m> Deriver<'m> {
                 })
                 .collect();
             v.adopt(&lv);
-            (element_keys, rels)
+            rels
         };
-        for (el, k) in elements.iter().zip(element_keys) {
+        // Each element's key is read from the list as it is when the element
+        // is reached, after the rows removed before it, as the reference
+        // runtimes read their one shared document: a removal moves the
+        // positions (and positional ids) of the rows after it.
+        let mut live = doc.clone();
+        for el in &elements {
+            let k = {
+                let mut lv = v.rebind(&live);
+                let t: BTreeMap<String, String> = places
+                    .iter()
+                    .map(|p| (p.clone(), lv.place_value(p, el)))
+                    .collect();
+                v.adopt(&lv);
+                key(&t)
+            };
             if remove_first(&mut wanted, &k) {
                 keep.push(k);
             } else {
                 self.remove_row(doc, 2, el, false);
+                live = doc.clone();
             }
         }
         for t in &f.tuples {

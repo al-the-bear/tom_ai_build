@@ -2178,6 +2178,30 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
           'Exports never run with REQ-PURGE.',
         ),
       ),
+      // tspubnondart105: the row removed has no stored id and two id-less
+      // rows follow it, so their positional ids move up by one; each keeps
+      // its own note.
+      kase(
+        'step 2: a derived list in plain mode: an id-less row no link gives, '
+        'ahead of two id-less rows that stay, is removed, and the rows '
+        'after it keep their values at their new positions',
+        ['step2', 'rowRemoved', 'clean', 'idempotent'],
+        (d) {
+          final r = d.addListItem('$_rc/LNK-ITEM-LST');
+          d.setFormField('$r/content', 'linkType', 'prerequisite');
+          d.setFormField('$r/LNK-REF', 'ref', 'REQ-EXPORT');
+          d.removeListItem('$_rc/PRE-ITEM-LST-1');
+          for (final (ref, note) in [
+            ('REQ-PURGE', 'A stray note.'),
+            ('REQ-IMPORT', 'Import must run first.'),
+            ('REQ-EXPORT', 'Export must run first.'),
+          ]) {
+            final p = d.addListItem('$_rc/PRE-ITEM-LST');
+            d.setFormField('$p/content', 'ref', ref);
+            d.setContent('$p/PREN', note);
+          }
+        },
+      ),
       kase('a link row left with no value is removed', [
         'rowRemoved',
         'clean',

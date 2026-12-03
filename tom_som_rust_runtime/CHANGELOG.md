@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `derive_fields`: a derived list's fix reads each element's key from the list
+  as it stands after the rows removed before it, as the reference runtimes
+  do, instead of from one copy taken before the first removal
+  (tspubnondart105). Conformance: a new `derive_cases.json` case, a plain-mode
+  removal of an id-less row ahead of two id-less rows that stay.
+
 - The document set's report lists each change a marked dry run of
   `deriveFields` would write in a document as `derivedChangePending`,
   resolution `deriveFields` (sauvoc7); the finding names the step, the kind
