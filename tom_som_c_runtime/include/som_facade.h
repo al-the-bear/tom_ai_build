@@ -215,6 +215,16 @@ typedef enum {
 SomEditability som_editability_for(const char *generated,
                                    const char *document_version);
 
+/* The model version a write stamps a document with (SOM §4.2): NULL when the
+ * document may not be written at all (`som_editability_for` is anything but
+ * SOM_EDITABILITY_EDITABLE), else the stamp to write — `generated` for a
+ * never-stamped document (NULL or "", the CS4-D2 sentinel), and for an
+ * editable stamped one `generated` (an upgrade) or, with `keep_stamp`
+ * non-zero, `document_version`. The pointer returned is one of the two
+ * arguments, not owned: never free it. Total like `som_editability_for`. */
+const char *som_write_stamp(const char *generated, const char *document_version,
+                            int keep_stamp);
+
 /* The instantiation-time check every generated root facade performs.
  * `generated` is the object model's own major.minor; `document_version` is the
  * document's recorded stamp ("" for a never-stamped document).

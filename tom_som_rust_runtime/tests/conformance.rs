@@ -89,7 +89,7 @@ use tom_som_rust_runtime::spec_model::{
 };
 use tom_som_rust_runtime::spec_node_creation::{check_add_node, SpecNodeCreator};
 use tom_som_rust_runtime::som_facade::{
-    check_som_model_version, doc_ref, som_editability_for, SomEditability, SomList,
+    check_som_model_version, doc_ref, som_editability_for, som_write_stamp, SomEditability, SomList,
 };
 use tom_som_rust_runtime::spec_query::{
     SpecQuery, SpecQueryCursor, SpecQueryEngine, SpecQueryMatch, SpecStateFilter,
@@ -479,6 +479,22 @@ fn test_editability(c: &mut Checker) {
             &format!("editability[{}].message", name),
             raised == kase.str_or("message"),
             &raised,
+        );
+        // A JSON null ("may not be written") is this port's `None`.
+        let want_stamp = |key: &str| -> Option<String> {
+            kase.get(key).and_then(|v| v.as_str()).map(|s| s.to_string())
+        };
+        let stamp = som_write_stamp(&generated, &document_version, false);
+        c.check(
+            &format!("editability[{}].writeStamp", name),
+            stamp == want_stamp("writeStamp"),
+            &format!("{:?}", stamp),
+        );
+        let kept = som_write_stamp(&generated, &document_version, true);
+        c.check(
+            &format!("editability[{}].keepWriteStamp", name),
+            kept == want_stamp("keepWriteStamp"),
+            &format!("{:?}", kept),
         );
     }
 }

@@ -344,6 +344,18 @@ SomEditability som_editability_for(const char *generated,
   return SOM_EDITABILITY_EDITABLE;
 }
 
+const char *som_write_stamp(const char *generated, const char *document_version,
+                            int keep_stamp) {
+  if (som_editability_for(generated, document_version) !=
+      SOM_EDITABILITY_EDITABLE) {
+    return NULL;
+  }
+  if (document_version == NULL || document_version[0] == '\0' || !keep_stamp) {
+    return generated;
+  }
+  return document_version;
+}
+
 int check_som_model_version(const char *generated, const char *document_version,
                             char **err_message) {
   switch (som_editability_for(generated, document_version)) {

@@ -114,7 +114,7 @@ and how to pin.
 | `spec_codespecs_gate.dart` | The Phase-4 Stage-A gate (`CodeSpecsGate`) — checks A1–A5 of `codespecs_prompt.md` §4 run as one; a check that could not run is reported not run, never passed. |
 | `spec_codespecs_records.dart` | A Phase-4 run read back: the extracts (`CodeSpecsExtract.fromYaml`), the gate record (`CodeSpecsGateRecord`) and the scoped `CodeSpecsExtractSet`. |
 | `spec_schema_validation.dart` | `validateSpecDocument` — the DocSpecs schema tier over a document's Markdown rendition. |
-| `som_facade.dart` | Editing-facade base types (`SomNode`, `SomScalar`, `SomList`, `checkSomModelVersion`, `somEditabilityFor`) for the generated `tom_som_dart_v0`. |
+| `som_facade.dart` | Editing-facade base types (`SomNode`, `SomScalar`, `SomList`, `checkSomModelVersion`, `somEditabilityFor`, `somWriteStamp`) for the generated `tom_som_dart_v0`. |
 | `spec_section_id.dart`, `spec_serialization_order.dart` | Section-id and serialization-order helpers shared by the codecs. |
 | `spec_checks.dart` (a library of its own) | The TomSpecs process checks over a document's text — answer import, in-place mark acceptance, required fields, the question and feature registers, Project Idea and model coverage, the authorization cross-check; see [doc/spec_checks.md](doc/spec_checks.md). |
 | `spec_annotation_display.dart` | The annotations' display semantics (`SpecChip`, `SpecRowExtras`, `kRenderedAnnotations`), shared by both TomSpecs Flutter apps. |

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `som_write_stamp(generated, document_version, keep_stamp)` (`NULL` when
+  the document may not be written; the answer is one of the arguments, never
+  freed): the model version a write stamps a document with (SOM §4.2), as
+  the Dart runtime; the conformance runner asserts the editability corpus'
+  `writeStamp` / `keepWriteStamp` columns (writestamp1).
+
 ## 1.13.8
 
 - No change of its own: released with the TomSpecs set at 1.13.8

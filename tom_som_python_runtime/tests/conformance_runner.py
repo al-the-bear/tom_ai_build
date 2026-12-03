@@ -130,6 +130,7 @@ from tom_som_runtime import (  # noqa: E402
     check_add_node,
     check_som_model_version,
     som_editability_for,
+    som_write_stamp,
     encode_two_letter_date,
     generate_list_item_section_id,
     apply_inline_marks_text,
@@ -1045,6 +1046,18 @@ def test_editability() -> None:
             f"editability[{name}].message",
             raised == case["message"],
             f"{raised!r} != {case['message']!r}",
+        )
+        stamp = som_write_stamp(generated, document_version)
+        _check(
+            f"editability[{name}].writeStamp",
+            stamp == case["writeStamp"],
+            f"{stamp!r} != {case['writeStamp']!r}",
+        )
+        kept = som_write_stamp(generated, document_version, keep_stamp=True)
+        _check(
+            f"editability[{name}].keepWriteStamp",
+            kept == case["keepWriteStamp"],
+            f"{kept!r} != {case['keepWriteStamp']!r}",
         )
 
 

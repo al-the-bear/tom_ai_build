@@ -347,6 +347,17 @@ static void test_editability(Checker& c) {
             !raised.empty() == som::jsonBoolOr(kase, "rejects"), raised);
     c.check(prefix + "message", raised == som::jsonStrOr(kase, "message"),
             raised);
+    // A JSON null ("may not be written") reads as "" here, nullopt from the port.
+    std::optional<std::string> stamp =
+        som::somWriteStamp(generated, documentVersion, false);
+    c.check(prefix + "writeStamp",
+            stamp.value_or("") == som::jsonStrOr(kase, "writeStamp"),
+            stamp.value_or("(nullopt)"));
+    std::optional<std::string> kept =
+        som::somWriteStamp(generated, documentVersion, true);
+    c.check(prefix + "keepWriteStamp",
+            kept.value_or("") == som::jsonStrOr(kase, "keepWriteStamp"),
+            kept.value_or("(nullopt)"));
   }
 }
 

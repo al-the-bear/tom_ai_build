@@ -96,6 +96,24 @@ public final class SomFacade {
   }
 
   /**
+   * The model version a write stamps a document with (SOM §4.2): {@code null}
+   * when the document may not be written at all ({@link #somEditabilityFor} is
+   * anything but {@link SomEditability#EDITABLE}), else the stamp to write —
+   * {@code generated} for a never-stamped document, and for an editable stamped
+   * one {@code generated} (an upgrade) or, with {@code keepStamp}, the
+   * document's own stamp. Total like {@link #somEditabilityFor}.
+   */
+  public static String somWriteStamp(String generated, String documentVersion, boolean keepStamp) {
+    if (somEditabilityFor(generated, documentVersion) != SomEditability.EDITABLE) {
+      return null;
+    }
+    if (documentVersion == null || documentVersion.isEmpty() || !keepStamp) {
+      return generated;
+    }
+    return documentVersion;
+  }
+
+  /**
    * The instantiation-time version check every generated root facade performs
    * (SOM §4.2). {@code generated} is the object model's own {@code major.minor}
    * version; {@code documentVersion} is the document's recorded authoring stamp

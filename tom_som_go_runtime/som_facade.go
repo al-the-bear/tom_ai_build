@@ -425,6 +425,22 @@ func SomEditabilityFor(generated, documentVersion string) SomEditability {
 	return SomEditabilityEditable
 }
 
+// SomWriteStamp answers the model version a write stamps a document with
+// (SOM §4.2): "" when the document may not be written at all
+// (SomEditabilityFor is anything but SomEditabilityEditable), else the stamp
+// to write — generated for a never-stamped document ("" stamp, the CS4-D2
+// sentinel), and for an editable stamped one generated (an upgrade) or, with
+// keepStamp, the document's own stamp. Total like SomEditabilityFor.
+func SomWriteStamp(generated, documentVersion string, keepStamp bool) string {
+	if SomEditabilityFor(generated, documentVersion) != SomEditabilityEditable {
+		return ""
+	}
+	if documentVersion == "" || !keepStamp {
+		return generated
+	}
+	return documentVersion
+}
+
 // CheckSomModelVersion is the instantiation-time version check every generated
 // root facade performs (SOM §4.2). generated is the object model's own
 // major.minor version; documentVersion is the document's recorded authoring

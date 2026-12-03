@@ -79,8 +79,8 @@ pub use docspecs_validator::{
 };
 pub use json::Json;
 pub use som_facade::{
-    check_som_model_version, doc_ref, som_editability_for, DocRef, SomEditability, SomList,
-    SomNode, SomScalar, SomVersionError,
+    check_som_model_version, doc_ref, som_editability_for, som_write_stamp, DocRef,
+    SomEditability, SomList, SomNode, SomScalar, SomVersionError,
 };
 pub use spec_answers::{
     extract_answers, render_answers, SpecAnswerCounts, SpecAnswerEntry, SpecAnswerExtract,

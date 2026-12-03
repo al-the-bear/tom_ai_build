@@ -18,6 +18,7 @@
 
 #include <cstddef>
 #include <exception>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -280,6 +281,16 @@ enum class SomEditability {
  * (invalidVersion). Nothing is thrown out of this function. */
 SomEditability somEditabilityFor(const std::string& generated,
                                  const std::string& documentVersion);
+
+/* The model version a write stamps a document with (SOM §4.2): empty
+ * (std::nullopt) when the document may not be written at all
+ * (somEditabilityFor is anything but editable), else the stamp to write —
+ * `generated` for a never-stamped document ("", the CS4-D2 sentinel), and for
+ * an editable stamped one `generated` (an upgrade) or, with `keepStamp`,
+ * `documentVersion`. TOTAL like somEditabilityFor: nothing is thrown. */
+std::optional<std::string> somWriteStamp(const std::string& generated,
+                                         const std::string& documentVersion,
+                                         bool keepStamp);
 
 /* The instantiation-time check every generated root facade performs.
  * `generated` is the object model's own major.minor; `documentVersion` is the

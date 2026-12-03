@@ -105,7 +105,15 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift: {}
+unpublished_drift:
+  tom_specs_model: >-
+    shortchange1: the short path for a small change (project flow, gate
+    checklists GS1 and GS2); writestamp1: SOM §4.2, somWriteStamp asserted by
+    all nine runners. Published with
+    specrel2_alcm-publish-model-docs-and-write-stamp.
+  tom_som_dart_runtime: >-
+    writestamp1: the README names somWriteStamp. Published with
+    specrel2_alcm-publish-model-docs-and-write-stamp.
 
 published_from:
   tom_specs_core: {version: '0.5.4', commit: '5fae638f'}

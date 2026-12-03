@@ -395,6 +395,8 @@ type editabilityCaseTable struct {
 		Editability     string  `json:"editability"`
 		Rejects         bool    `json:"rejects"`
 		Message         *string `json:"message"`
+		WriteStamp      *string `json:"writeStamp"`
+		KeepWriteStamp  *string `json:"keepWriteStamp"`
 	} `json:"cases"`
 }
 
@@ -447,6 +449,18 @@ func testEditability(c *checker, t *testing.T) {
 			wantMessage = *kase.Message
 		}
 		c.check("editability["+name+"].message", raised == wantMessage, optName(raised))
+		// A JSON null ("may not be written") is the Go port's "".
+		wantStamp, wantKept := "", ""
+		if kase.WriteStamp != nil {
+			wantStamp = *kase.WriteStamp
+		}
+		if kase.KeepWriteStamp != nil {
+			wantKept = *kase.KeepWriteStamp
+		}
+		stamp := som.SomWriteStamp(kase.Generated, documentVersion, false)
+		c.check("editability["+name+"].writeStamp", stamp == wantStamp, optName(stamp))
+		kept := som.SomWriteStamp(kase.Generated, documentVersion, true)
+		c.check("editability["+name+"].keepWriteStamp", kept == wantKept, optName(kept))
 	}
 }
 

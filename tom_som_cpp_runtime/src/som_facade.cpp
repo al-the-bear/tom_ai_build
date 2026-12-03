@@ -164,6 +164,18 @@ SomEditability somEditabilityFor(const std::string& generated,
   return SomEditability::editable;
 }
 
+std::optional<std::string> somWriteStamp(const std::string& generated,
+                                         const std::string& documentVersion,
+                                         bool keepStamp) {
+  if (somEditabilityFor(generated, documentVersion) != SomEditability::editable) {
+    return std::nullopt;
+  }
+  if (documentVersion.empty() || !keepStamp) {
+    return generated;
+  }
+  return documentVersion;
+}
+
 void checkSomModelVersion(const std::string& generated,
                           const std::string& documentVersion) {
   switch (somEditabilityFor(generated, documentVersion)) {

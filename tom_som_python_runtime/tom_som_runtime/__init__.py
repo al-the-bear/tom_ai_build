@@ -18,6 +18,7 @@ from .som_facade import (
     SomVersionError,
     check_som_model_version,
     som_editability_for,
+    som_write_stamp,
 )
 from .docspecs_validator import (
     DocSpecsDocument,
@@ -612,6 +613,7 @@ __all__ = [
     "parse_stamp_timestamp",
     "section_id_pattern_prefix",
     "som_editability_for",
+    "som_write_stamp",
     "som_format_bool",
     "som_format_double",
     "som_format_enum_name",

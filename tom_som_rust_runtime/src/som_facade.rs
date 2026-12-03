@@ -483,6 +483,26 @@ pub fn som_editability_for(generated: &str, document_version: &str) -> SomEditab
     SomEditability::Editable
 }
 
+/// The model version a write stamps a document with (SOM §4.2): `None` when
+/// the document may not be written at all ([`som_editability_for`] is anything
+/// but [`SomEditability::Editable`]), else the stamp to write — `generated` for
+/// a never-stamped document (`""`, the CS4-D2 sentinel), and for an editable
+/// stamped one `generated` (an upgrade) or, with `keep_stamp`, the document's
+/// own stamp. Total like [`som_editability_for`].
+pub fn som_write_stamp(
+    generated: &str,
+    document_version: &str,
+    keep_stamp: bool,
+) -> Option<String> {
+    if som_editability_for(generated, document_version) != SomEditability::Editable {
+        return None;
+    }
+    if document_version.is_empty() || !keep_stamp {
+        return Some(generated.to_string());
+    }
+    Some(document_version.to_string())
+}
+
 /// The instantiation-time version check every generated root facade performs.
 /// `generated` is the object model's own major.minor version; `document_version`
 /// is the document's recorded authoring stamp (`""` for a brand-new,

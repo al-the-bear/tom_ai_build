@@ -700,6 +700,12 @@ public final class ConformanceRunner {
           (raised != null) == Boolean.TRUE.equals(c.get("rejects")), "raised=" + raised);
       check("editability[" + name + "].message",
           Objects.equals(raised, c.get("message")), raised + " != " + c.get("message"));
+      String stamp = SomFacade.somWriteStamp(generated, documentVersion, false);
+      check("editability[" + name + "].writeStamp",
+          Objects.equals(stamp, c.get("writeStamp")), stamp + " != " + c.get("writeStamp"));
+      String kept = SomFacade.somWriteStamp(generated, documentVersion, true);
+      check("editability[" + name + "].keepWriteStamp",
+          Objects.equals(kept, c.get("keepWriteStamp")), kept + " != " + c.get("keepWriteStamp"));
     }
   }
 

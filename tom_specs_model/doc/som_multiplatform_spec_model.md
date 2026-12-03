@@ -202,8 +202,12 @@ the generated version, or with `keepStamp` the document's own. The writers of
 the document set (`tomspecs :spec-backfill`, `:spec-derive-fields`,
 `:spec-prefill`, `:spec-rename-id`, `:spec-import-answers`, `:spec-fill-frem`)
 keep the stamp of the document they rewrite. The cases are columns
-`writeStamp` / `keepWriteStamp` of `editability_cases.json`, asserted by the
-Dart, TypeScript and JavaScript runners.
+`writeStamp` / `keepWriteStamp` of `editability_cases.json`, asserted by all
+nine runners. Each port states "may not be written" in its own idiom: `null`
+(Dart, TypeScript, JavaScript, Java), `None` (Python, Rust), `""` (Go), `NULL`
+(C, whose answer points at one of its two arguments and is never freed) and
+`std::nullopt` (C++); Go, Rust, C and C++ read an absent stamp as `""`, the
+CS4-D2 sentinel.
 
 The meta-data file additionally carries the integer model major (`modelVersion`)
 and a build label (`modelVersionLabel`) for the generic path.

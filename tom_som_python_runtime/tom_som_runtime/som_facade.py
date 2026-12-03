@@ -416,6 +416,24 @@ def som_editability_for(
     return SomEditability.EDITABLE
 
 
+def som_write_stamp(
+    generated: str, document_version: Optional[str], keep_stamp: bool = False
+) -> Optional[str]:
+    """The model version a write stamps a document with (SOM §4.2): ``None``
+    when the document may not be written at all (:func:`som_editability_for`
+    is anything but ``EDITABLE``), else the stamp to write — ``generated`` for
+    a never-stamped document, and for an editable stamped one ``generated``
+    (an upgrade) or, with ``keep_stamp``, the document's own stamp.
+
+    Total like :func:`som_editability_for`: it never raises.
+    """
+    if som_editability_for(generated, document_version) is not SomEditability.EDITABLE:
+        return None
+    if not document_version:
+        return generated
+    return document_version if keep_stamp else generated
+
+
 def check_som_model_version(generated: str, document_version: Optional[str]) -> None:
     """The instantiation-time version check every generated root facade performs
     (SOM §4.2). ``generated`` is the object model's own ``major.minor`` version;

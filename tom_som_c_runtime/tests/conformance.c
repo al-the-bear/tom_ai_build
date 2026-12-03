@@ -429,6 +429,19 @@ static void test_editability(Checker *c) {
           strcmp(raised != NULL ? raised : "", want_message) == 0,
           raised != NULL ? raised : "");
     free(raised);
+    /* A JSON null ("may not be written") reads as "" here, NULL from the port. */
+    const char *stamp = som_write_stamp(generated, document_version, 0);
+    snprintf(label, sizeof(label), "editability[%s].writeStamp", name);
+    check(c, label,
+          strcmp(stamp != NULL ? stamp : "",
+                 som_json_str_or(kase, "writeStamp")) == 0,
+          stamp != NULL ? stamp : "(null)");
+    const char *kept = som_write_stamp(generated, document_version, 1);
+    snprintf(label, sizeof(label), "editability[%s].keepWriteStamp", name);
+    check(c, label,
+          strcmp(kept != NULL ? kept : "",
+                 som_json_str_or(kase, "keepWriteStamp")) == 0,
+          kept != NULL ? kept : "(null)");
   }
   som_json_free(table);
 }
