@@ -20,6 +20,9 @@
   of ai_build (the SOM TypeScript packages, the CodeSpecs resources, the
   `tomspecs` binary) are behind ai_build's HEAD, with the repack command for
   each (qr29).
+- `executables: tomspecs`: `dart pub global activate tom_specs_clitool` puts
+  the `tomspecs` command on the PATH; the README's Installation section says
+  how (qr30).
 
 ## 0.20.3
 

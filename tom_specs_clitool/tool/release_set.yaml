@@ -107,8 +107,10 @@ workspace_prefixes:
 # no longer drifts the package that holds it.
 unpublished_drift:
   tom_specs_clitool: >-
-    qr25: tomspecs :spec-status (the specification status matrix). Published
-    with specrel1_alcj-publish-clitool-spec-status.
+    qr25: tomspecs :spec-status (the specification status matrix); qr27-qr29:
+    spec-status step folders, the stamp-keeping set writers,
+    :gate-extension-bundles; qr30: executables tomspecs. Published with
+    specrel1_alcj-publish-clitool-spec-status.
   tom_specs_model: >-
     qr25: doc/tom_specs_tooling.md and doc/tom_specs_project_flow.md name the
     status matrix; qr28: SOM §4.2 states somWriteStamp. Published with

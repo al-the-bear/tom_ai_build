@@ -74,19 +74,35 @@ for the ids the TomSpecs documents cite inline.
 
 ## Installation
 
-Published to pub.dev. As a command-line tool it is normally a dev dependency:
+Published to pub.dev. Install the `tomspecs` command globally:
+
+```bash
+dart pub global activate tom_specs_clitool
+tomspecs :spec-validate my_project.sbp.tomspecs.yaml
+```
+
+`dart pub global activate` puts `tomspecs` into the pub cache's `bin` folder
+(`~/.pub-cache/bin`, on Windows `%LOCALAPPDATA%\Pub\Cache\bin`); that folder
+must be on the `PATH` — `dart pub global activate` says so when it is not.
+Every tool is a command of the one binary, `tomspecs :<command>` (see
+[Usage](#usage)); `tomspecs --help` lists them. Without the `PATH` entry,
+`dart pub global run tom_specs_clitool:tomspecs :<command>` runs the same.
+
+As a dependency of a project that runs it from its own scripts, it is a dev
+dependency:
 
 ```yaml
 dev_dependencies:
-  tom_specs_clitool: ^0.2.0
+  tom_specs_clitool: ^0.20.3
 ```
 
-Most use is from a checkout of this workspace rather than from a package
-consumer, because the generator reads and writes sibling directories:
+Most of the generator's commands are run from a checkout of this workspace
+rather than from an install, because they read and write sibling directories:
 
 ```bash
 cd tom_ai/ai_build/tom_specs_clitool
 dart pub get
+dart run bin/tomspecs.dart :<command>
 ```
 
 ## Features
