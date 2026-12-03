@@ -42,14 +42,10 @@ the checkout, whose path is compiled in as `TOMSPECS_CHECKOUT`:
 Variant A passing the gate and producing 27 extracts (3 populated), variant B
 rejected with six findings. The text is in this port's own
 [`expected_output.txt`](expected_output.txt): the other ports' text with the
-runtime named — stages 1 and 2 and variant B are the Dart sample's lines, and
+runtime named — stages 1 and 2 and variant B are the Dart sample's lines,
+the CE-DB extract the Dart sample shows under stage 3 closes stage 2 here, and
 stages 3 and 4 are replaced by the note above.
-Two line numbers of variant B differ (`line 28` and `line 97` for the Dart
-sample's `line 26` and `line 89`): this port builds the workspace's runtime at
-model 1.13, whose rendition is the table layout (SOM §11.4) and carries a
-`linked` marker (SOM §11.11) under each entity and attribute the IFM document
-holds, and the Dart sample uses the published `tom_som_dart_runtime` at model
-1.12. The 54 extract files in
+The 54 extract files in
 `build/codespecs_extracts/` are byte for byte the ones the Dart sample writes.
 
 ## Memory

@@ -44,8 +44,9 @@ the checkout, found from `CARGO_MANIFEST_DIR`:
 
 Variant A passing the gate and producing 27 extracts (3 populated), variant B
 rejected with six findings. The text is in this port's own
-[`expected_output.txt`](expected_output.txt): stages 1 and 2 and variant B are
-the Dart sample's lines, and stages 3 and 4 are replaced by the note above.
+[`expected_output.txt`](expected_output.txt): stages 1 and 2 and variant B are the
+Dart sample's lines, the CE-DB extract the Dart sample shows under stage 3
+closes stage 2 here, and stages 3 and 4 are replaced by the note above.
 Variant B's two A1 findings name lines 28 and 97, as the Dart sample's do: the
 rendition the gate reads writes a `linked` marker (SOM §11.11) after each
 markable heading, one before the first classification and four before the

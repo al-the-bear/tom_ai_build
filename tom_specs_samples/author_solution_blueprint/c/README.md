@@ -32,18 +32,10 @@ schema) from the checkout; the path is compiled in as `TOMSPECS_CHECKOUT`.
 
 ## What you should see
 
-What the Dart sample prints, but for two lines; the text is in this port's own
-[`expected_output.txt`](expected_output.txt). The Dart sample is built against
-the published `tom_som_dart_runtime` and `tom_som_dart_v0` at model 1.12; this
-port builds the workspace's `tom_som_c_runtime` and `tom_som_c_v0` at model 1.13:
-
-* `object model version : 1.13` (the Dart sample: 1.12);
-* `blueprint.tomspecs.md : 26 lines` (22): the Markdown rendition carries a
-  `linked` marker (`[Also in … held there]{.linked}`, SOM §11.11) under each
-  of the two operational metrics, which model 1.13 holds in the CLA document.
-
-The two renditions are written to `build/`; the YAML one is the Dart sample's
-but for the model version stamp.
+What the Dart sample prints: the port has no `expected_output.txt` of its own
+and is compared with the Dart sample's
+([`../expected_output.txt`](../expected_output.txt)), and the two renditions it
+writes to `build/` are the Dart sample's.
 
 ## Memory
 

@@ -37,14 +37,10 @@ finds the files it reads wherever Maven is started.
 
 ## What you should see
 
-What the Dart sample prints, except two lines, so the port has its own
-[`expected_output.txt`](expected_output.txt): the port runs the checkout's
-runtime at model 1.13, where the Dart sample resolves the published
-`tom_som_dart_runtime` ^1.12.2. The object model version reads 1.13, not 1.12,
-and the Markdown rendition has 26 lines, not 22: the 1.13 emitter follows each
-of the two operational metrics' headings with its `linked` marker (SOM §11.11)
-and a blank line. The two renditions in `build/` differ from the Dart sample's
-in the same places: the model version stamp and the two markers.
+What the Dart sample prints: the port has no `expected_output.txt` of its own
+and is compared with the Dart sample's
+([`../expected_output.txt`](../expected_output.txt)), and the two renditions it
+writes to `build/` are the Dart sample's.
 
 The facade jar ships the model as a file in the checkout, not inside the jar:
 the port reads `tom_som_java_v0/meta/spec_model.meta.json`.

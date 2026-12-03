@@ -46,7 +46,8 @@ sample's:
   Dart example;
 * where it names an API, the Java name stands
   (`TomSomV0Meta.D00SolutionBlueprintMeta.informationAndDataModel().dataModel().path`,
-  `TomSomV0Meta.D00SolutionBlueprintMetaTree.byId`);
+  `TomSomV0Meta.D00SolutionBlueprintMetaTree.byId`, and `byPath` with a Java
+  string literal);
 * of the two closed verdict sets, the validation codes are a Java enum
   (`SpecValidationCode`) and the §14 rules a list of string constants
   (`DocSpecsViolation.ALL_RULES`).

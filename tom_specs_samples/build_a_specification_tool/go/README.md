@@ -43,17 +43,6 @@ the Dart sample's:
 * an annotation's arguments are a Go map, which has no order, so their names
   are printed sorted (`@Document(description, name)`).
 
-The model and runtime differ from the Dart sample's too: the Dart sample is
-built against the published `tom_som_dart_runtime` and `tom_som_dart_v0` at
-model 1.12, this port runs the workspace's runtime and facade at model 1.13.
-So the snapshot stamp (`modelVersionLabel`, `generatedAt`), the class count
-(one more: `StepUpOperationEntry`), the section types and the coverage
-positions (one more in SBP.12) are model 1.13's; the runtime's validation-code
-list holds the link checks (35 codes) and its DocSpecs rule list every
-reading-notation and table-form rule (24 rules); and the schema finding's line
-(`line 47`) counts the table layout (SOM §11.4) and the three `linked` markers
-(SOM §11.11) above it.
-
 `generatedAt` is printed as the snapshot writes it. `CheckStamp` takes its age
 threshold as an argument (Go has no default arguments); the port passes 30 days,
 the other runtimes' default. The Go facade ships the model as a file, not as an accessor: the port reads

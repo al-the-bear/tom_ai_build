@@ -44,16 +44,5 @@ surface:
 * the metadata tree's lookups are `by_id` / `by_path`;
 * the Dart text points at a Dart example (`example/f_sample_hybrid_access.dart`).
 
-The model and runtime differ from the Dart sample's too: the Dart sample is
-built against the published `tom_som_dart_runtime` and `tom_som_dart_v0` at
-model 1.12, this port runs the workspace's runtime and facade at model 1.13.
-So the snapshot stamp (`modelVersionLabel`, `generatedAt`), the class count
-(one more: `StepUpOperationEntry`), the section types and the coverage
-positions (one more in SBP.12) are model 1.13's; the runtime's validation-code
-list holds the link checks (35 codes) and its DocSpecs rule list every
-reading-notation and table-form rule (24 rules); and the schema finding's line
-(`line 47`) counts the table layout (SOM §11.4) and the three `linked` markers
-(SOM §11.11) above it.
-
 The schema is read from the data the facade ships (`tom_som_python_v0_data.schemas_root()`),
 the model from `tom_som_python_v0_data.spec_model()`.
