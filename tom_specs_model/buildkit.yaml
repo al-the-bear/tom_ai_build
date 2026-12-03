@@ -6,6 +6,8 @@
 # `buildkit :versioner` here first, then feeds the resulting version into the
 # generated `spec_model.json` and the DocSpecs schemas (S2) so a built app
 # reports exactly which model version it was generated against.
+project_id: SPECMDL
+natures: [tom-framework]
 versioner:
   # → TomSpecsModelVersionInfo (lib/src/version.versioner.dart)
   variable-prefix: tomSpecsModel

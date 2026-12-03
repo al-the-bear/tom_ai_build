@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_som_dart_runtime
+
+project_id: SOMDARTR
+natures: [tom-framework]

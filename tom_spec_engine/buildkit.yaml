@@ -12,8 +12,9 @@
 # matches nothing and the generator exits 0 having generated nothing.
 #   dart run bin/d4rtgen.dart --scan=<path-to>/tom_spec_engine --not-recursive
 
-project_id: TOM_SPEC_ENGINE
+project_id: SPECENG
 name: tom_spec_engine
+natures: [tom-framework]
 description: >-
   TomSpecs scripting/engine plane — D4rt scope host, file facade, search
   index, RAG memory and agent substrate behind the TomSpecs editor.

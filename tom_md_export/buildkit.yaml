@@ -3,6 +3,8 @@
 #
 # The `md_export` binary (bin/md_export.dart) reports this package's version
 # and build with `md_export --version`, from the versioner stamp below.
+project_id: MDEXPORT
+natures: [tom-framework]
 versioner:
   # → TomMdExportVersionInfo (lib/src/version.versioner.dart)
   variable-prefix: tomMdExport

@@ -2,4 +2,6 @@
 # buildkit :build / :test / :clean for tom_som_python_runtime: the commands its own scripts run
 # (the language's defaults do not cover tests that are plain scripts).
 
+project_id: SOMPYR
+natures: [tom-framework]
 test: ./run_tests.sh

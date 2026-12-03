@@ -3,6 +3,8 @@
 #
 # The `tomspecs` binary (bin/tomspecs.dart) reports this package's version and
 # build with `tomspecs --version`, from the versioner stamp below.
+project_id: SPECCLI
+natures: [tom-framework]
 versioner:
   # → TomSpecsClitoolVersionInfo (lib/src/version.versioner.dart)
   variable-prefix: tomSpecsClitool

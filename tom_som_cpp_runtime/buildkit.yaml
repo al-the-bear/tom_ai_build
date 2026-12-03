@@ -2,4 +2,6 @@
 # buildkit :build / :test / :clean for tom_som_cpp_runtime: the commands its own scripts run
 # (the language's defaults do not cover the unit tests beside the conformance harness).
 
+project_id: SOMCPPR
+natures: [tom-framework]
 test: ./run_tests.sh

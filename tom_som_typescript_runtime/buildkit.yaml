@@ -2,4 +2,6 @@
 # buildkit :build / :test / :clean for tom_som_typescript_runtime: the commands its own scripts run
 # (the language's defaults do not cover the compiled tests it runs from dist/).
 
+project_id: SOMTSR
+natures: [tom-framework]
 test: ./run_tests.sh

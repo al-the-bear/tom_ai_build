@@ -2,4 +2,6 @@
 # buildkit :build / :test / :clean for tom_som_c_v0: the commands its own scripts run
 # (the language's defaults do not cover a test target: its Makefile has none).
 
+project_id: SOMC0
+natures: [tom-framework]
 test: ./run_tests.sh

@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_som_rust_runtime
+
+project_id: SOMRUSTR
+natures: [tom-framework]

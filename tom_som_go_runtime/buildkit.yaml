@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_som_go_runtime
+
+project_id: SOMGOR
+natures: [tom-framework]
