@@ -112,6 +112,13 @@ unpublished_drift:
     sauvoc12_albv-publish-derived-change-pending. sauvoc8: the section
     import (AnswerImporter.section), published with it. tspubnondart41:
     somMetaNodeDiff compares a form field's code and multiParagraph.
+    sauvoc11: backfill derives its Phase 3 copies on the run's date.
+  tom_specs_core: >-
+    build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
+    Published with sauvoc12_albv-publish-derived-change-pending.
+  tom_doc_scanner: >-
+    build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
+    Published with sauvoc12_albv-publish-derived-change-pending.
   tom_specs_model: >-
     sauvoc9: tom_specs_model_rules.md 6.2.2 states that every runtime counts
     countOf alternatives. Published with
