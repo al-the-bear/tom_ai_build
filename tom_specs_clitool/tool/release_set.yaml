@@ -105,27 +105,15 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift:
-  tom_specs_clitool: >-
-    qr25: tomspecs :spec-status (the specification status matrix); qr27-qr29:
-    spec-status step folders, the stamp-keeping set writers,
-    :gate-extension-bundles; qr30: executables tomspecs. Published with
-    specrel1_alcj-publish-clitool-spec-status.
-  tom_specs_model: >-
-    qr25: doc/tom_specs_tooling.md and doc/tom_specs_project_flow.md name the
-    status matrix; qr28: SOM §4.2 states somWriteStamp. Published with
-    specrel1_alcj-publish-clitool-spec-status.
-  tom_som_dart_runtime: >-
-    qr28: somWriteStamp, which the clitool's set writers call. Published with
-    specrel1_alcj-publish-clitool-spec-status.
+unpublished_drift: {}
 
 published_from:
   tom_specs_core: {version: '0.5.4', commit: '5fae638f'}
   tom_doc_scanner: {version: '0.3.2', commit: '5fae638f'}
   tom_doc_specs: {version: '0.4.4', commit: '5fae638f'}
-  tom_som_dart_runtime: {version: '1.13.7', commit: '5fae638f'}
-  tom_som_dart_v0: {version: '1.13.7', commit: '5fae638f'}
-  tom_specs_model: {version: '1.13.7', commit: '5fae638f'}
+  tom_som_dart_runtime: {version: '1.13.8', commit: '96d3e969'}
+  tom_som_dart_v0: {version: '1.13.8', commit: '96d3e969'}
+  tom_specs_model: {version: '1.13.8', commit: '96d3e969'}
   tom_code_specs: {version: '0.19.2', commit: '5fae638f'}
   tom_core_codespecs: {version: '0.14.3', commit: '5fae638f'}
-  tom_specs_clitool: {version: '0.20.3', commit: '5fae638f'}
+  tom_specs_clitool: {version: '0.20.4', commit: '96d3e969'}
