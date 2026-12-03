@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- No code change. `buildkit.yaml` records the project's identity
+  (`project_id`, name and natures; build_tom 01b_cex3); released with the
+  TomSpecs set at model 1.13.7.
+
 ## 0.3.1
 
 - **Qualified anchors.** A heading's qualified anchor, `<a id="<A>/…/<ID>"></a>`

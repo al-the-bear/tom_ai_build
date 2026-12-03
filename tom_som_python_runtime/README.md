@@ -248,6 +248,6 @@ cases naming it, the real model of `tom_som_dart_v0/meta/`.
 
 ## Status
 
-Version **1.13.6**, tracking the TomSpecs model version. Covered by 24 test files;
+Version **1.13.7**, tracking the TomSpecs model version. Covered by 24 test files;
 the conformance runner reports **OK: 2409 checks passed** and `./run_tests.sh` is
 green.

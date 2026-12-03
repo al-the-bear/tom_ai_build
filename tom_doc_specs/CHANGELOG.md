@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4
+
+- No code change. `buildkit.yaml` records the project's identity
+  (`project_id`, name and natures; build_tom 01b_cex3); released with the
+  TomSpecs set at model 1.13.7.
+
 ## 0.4.3
 
 - **Qualified anchors in tables.** A records table's `Id` cell and a section

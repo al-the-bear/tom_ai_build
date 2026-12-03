@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 36 files
-// Generated: 2026-12-02T19:37:37.436644 by tom_d4rt_generator 1.71.0
+// Generated: 2026-12-03T04:36:17.494895 by tom_d4rt_generator 1.71.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -14998,6 +14998,16 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
         );
         return $tom_som_dart_runtime_10.SpecDocumentMarkdown.headingDiv(line);
       },
+      'itemStemOf': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'itemStemOf');
+        final node = D4.getRequiredArg<$tom_som_dart_runtime_19.SomMetaNode>(
+          positional,
+          0,
+          'node',
+          'itemStemOf',
+        );
+        return $tom_som_dart_runtime_10.SpecDocumentMarkdown.itemStemOf(node);
+      },
       'codeSpecOf': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'codeSpecOf');
         final region = D4.getRequiredArg<String>(
@@ -15047,6 +15057,7 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
       'wrappedParagraphJoined': 'String? wrappedParagraphJoined(String value)',
       'headingDivIndent': 'String headingDivIndent(int depth)',
       'headingDiv': '(int, String)? headingDiv(String line)',
+      'itemStemOf': 'String itemStemOf(SomMetaNode node)',
       'codeSpecOf': 'String codeSpecOf(String region)',
       'unitsOf': 'String unitsOf(String region)',
     },

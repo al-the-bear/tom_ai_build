@@ -262,6 +262,6 @@ the real model of `tom_som_dart_v0/meta/`. `SpecPlaceTest`,
 
 ## Status
 
-Version **1.13.6**, tracking the TomSpecs model version. Requires JDK ≥ 17
+Version **1.13.7**, tracking the TomSpecs model version. Requires JDK ≥ 17
 (verified with `javac`/`java` 21). Covered by 23 test files; the conformance
 runner reports **OK: 2501 checks passed** and `./run_tests.sh` is green.

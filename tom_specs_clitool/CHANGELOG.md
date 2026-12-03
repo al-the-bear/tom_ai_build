@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.20.3
 
+- Built on tom_som_dart_runtime and tom_som_dart_v0 1.13.7 (`derivedChangePending`,
+  the section import, the run date of backfill's derived copies,
+  `somMetaNodeDiff`'s form-field flags).
 - `:spec-import-answers --section <path|anchor>` imports the edits of one
   section — form fields, list items, headlines — and refuses an edit outside
   it (sauvoc8); the YAML keeps its layout where its values did not change

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.13.7
 
 - `backfill` derives its Phase 3 copies on the run's date (`date`, else
   today), the date its own Blueprint derivation and revision entry use

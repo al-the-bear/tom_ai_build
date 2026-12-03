@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.2
+
+- No code change. `buildkit.yaml` records the project's identity
+  (`project_id`, name and natures; build_tom 01b_cex3); released with the
+  TomSpecs set at model 1.13.7.
+
 ## 0.19.1
 
 - Documentation: the checks are named by their `tomspecs` command

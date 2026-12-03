@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.3
+
+- No code change. `buildkit.yaml` records the project's identity
+  (`project_id`, name and natures; build_tom 01b_cex3); released with the
+  TomSpecs set at model 1.13.7.
+
 ## 0.14.2
 
 - Documentation: `codespecs_mapping.md` names the forge libraries at their

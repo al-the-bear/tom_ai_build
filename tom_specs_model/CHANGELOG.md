@@ -1,3 +1,9 @@
+## 1.13.7
+
+- No model change. `doc/tom_specs_model_rules.md` §6.2.2: every runtime counts
+  `countOf` alternatives (`X.f=a|b`), pinned by the conformance corpus
+  (sauvoc9). Released in lockstep with tom_som_dart_runtime 1.13.7.
+
 ## 1.13.6
 
 - No model change. Released in lockstep with tom_som_dart_runtime 1.13.6
