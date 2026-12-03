@@ -105,24 +105,15 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift:
-  tom_specs_model: >-
-    shortchange1: the short path for a small change (project flow, gate
-    checklists GS1 and GS2); writestamp1: SOM §4.2, somWriteStamp asserted by
-    all nine runners; qr31: tom_specs_tooling.md (the small-change process,
-    notifications, step folders, the carried-out suggestions). Published with
-    specrel2_alcm-publish-model-docs-and-write-stamp.
-  tom_som_dart_runtime: >-
-    writestamp1: the README names somWriteStamp. Published with
-    specrel2_alcm-publish-model-docs-and-write-stamp.
+unpublished_drift: {}
 
 published_from:
   tom_specs_core: {version: '0.5.4', commit: '5fae638f'}
   tom_doc_scanner: {version: '0.3.2', commit: '5fae638f'}
   tom_doc_specs: {version: '0.4.4', commit: '5fae638f'}
-  tom_som_dart_runtime: {version: '1.13.8', commit: '96d3e969'}
-  tom_som_dart_v0: {version: '1.13.8', commit: '96d3e969'}
-  tom_specs_model: {version: '1.13.8', commit: '96d3e969'}
+  tom_som_dart_runtime: {version: '1.13.9', commit: 'c64a728f'}
+  tom_som_dart_v0: {version: '1.13.9', commit: 'c64a728f'}
+  tom_specs_model: {version: '1.13.9', commit: 'c64a728f'}
   tom_code_specs: {version: '0.19.2', commit: '5fae638f'}
   tom_core_codespecs: {version: '0.14.3', commit: '5fae638f'}
-  tom_specs_clitool: {version: '0.20.4', commit: '96d3e969'}
+  tom_specs_clitool: {version: '0.20.5', commit: 'c64a728f'}
