@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.9
+
+- README: the `som_facade.dart` row names `somWriteStamp`. No code change.
+
 ## 1.13.8
 
 - `somWriteStamp(generated, documentVersion, keepStamp:)`: the model version a

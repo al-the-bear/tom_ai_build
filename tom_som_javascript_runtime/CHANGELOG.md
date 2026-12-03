@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.9
+
+- No change of its own: released with the TomSpecs set at 1.13.9
+  (`somWriteStamp` in the Python, Go, Rust, Java, C and C++ runtimes).
+
 ## 1.13.8
 
 - `somWriteStamp(generated, documentVersion, keepStamp)`, as the Dart runtime

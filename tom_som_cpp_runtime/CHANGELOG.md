@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.13.9
 
 - `somWriteStamp(generated, documentVersion, keepStamp)` (`std::nullopt`
   when the document may not be written): the model version a write stamps a

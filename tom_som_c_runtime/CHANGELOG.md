@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.13.9
 
 - `som_write_stamp(generated, document_version, keep_stamp)` (`NULL` when
   the document may not be written; the answer is one of the arguments, never

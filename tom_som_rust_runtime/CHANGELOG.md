@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.13.9
 
 - `som_write_stamp(generated, document_version, keep_stamp)` (`None` when
   the document may not be written): the model version a write stamps a

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.13.9
 
 - `SomWriteStamp(generated, documentVersion, keepStamp)` (`""` when the
   document may not be written): the model version a write stamps a document

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.5
+
+- Built on tom_som_dart_runtime and tom_som_dart_v0 1.13.9; the model stamp
+  (`tool/model_surface.stamp.json`) records model 1.13.9. No change of its own.
+
 ## 0.20.4
 
 - Built on tom_som_dart_runtime and tom_som_dart_v0 1.13.8 (`somWriteStamp`).

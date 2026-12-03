@@ -93,7 +93,7 @@ dependency:
 
 ```yaml
 dev_dependencies:
-  tom_specs_clitool: ^0.20.4
+  tom_specs_clitool: ^0.20.5
 ```
 
 Most of the generator's commands are run from a checkout of this workspace

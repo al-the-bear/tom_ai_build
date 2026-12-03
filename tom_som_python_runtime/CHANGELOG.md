@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.13.9
 
 - `som_write_stamp(generated, document_version, keep_stamp=False)`: the
   model version a write stamps a document with (SOM §4.2), as the Dart

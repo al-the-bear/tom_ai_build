@@ -302,6 +302,6 @@ rendition.
 
 ## Status
 
-Version **1.13.8**, tracking the TomSpecs model version. Covered by 25 test files;
+Version **1.13.9**, tracking the TomSpecs model version. Covered by 25 test files;
 the conformance runner reports **OK: 6336 checks passed** and `./run_tests.sh` is
 green.

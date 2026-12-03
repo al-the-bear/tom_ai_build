@@ -1,3 +1,15 @@
+## 1.13.9
+
+- No model change. Documentation: `tom_specs_project_flow.md` describes the
+  short path for a small change (PF-UPG-SML) with gates GS1 and GS2, whose
+  checklists are `doc/gate_checklists/GS1.checklist.yaml` and
+  `GS2.checklist.yaml` (listed in `tom_specs_gate_checklists.md`); SOM §4.2
+  (`som_multiplatform_spec_model.md`): all nine runners assert the write-stamp
+  columns, and how each port states "may not be written"; `tom_specs_tooling.md`:
+  the small-change process, notifications when a step waits, step folders with
+  `revision.md`, `tomspecs` after `dart pub global activate`. Released in
+  lockstep with tom_som_dart_runtime 1.13.9.
+
 ## 1.13.8
 
 - No model change. Documentation: SOM §4.2 (`som_multiplatform_spec_model.md`)
