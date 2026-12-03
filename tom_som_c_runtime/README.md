@@ -200,8 +200,9 @@ uses (`SOM §19`):
 make                 # builds the static + shared library + pkg-config file
 make test            # builds + runs the conformance harness → "OK: N checks passed"
 make unit            # builds + runs the standalone unit tests
+make memcheck        # both again under the leak checker (leaks on macOS, else valgrind)
 ./run_conformance.sh # same as `make test`, via the wrapper script
-./run_tests.sh       # conformance + the per-module suites
+./run_tests.sh       # conformance + the per-module suites + memcheck
 ```
 
 `make` produces `build/libtom_som_c_runtime.a` (static),

@@ -787,6 +787,7 @@ static void TestDocspecsDr7Acceptance(void) {
   free(schemaText);
   free(md);
   spec_document_free(document);
+  free(document); /* a loaded document is heap-allocated (spec_document.h) */
   som_meta_tree_free(tree);
   spec_model_free(model);
   free(metaText);

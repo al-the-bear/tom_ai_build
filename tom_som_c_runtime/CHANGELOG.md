@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `make memcheck` runs every unit test and the conformance harness under the
+  platform's leak checker (`leaks --atExit` on macOS, else valgrind; without
+  either it says it skipped), and `./run_tests.sh` runs it (fix2). It found the
+  one leak: the DR-7 test released a loaded document with
+  `spec_document_free` but not `free`, which `spec_document.h` asks for.
+
 - The document set's report lists each change a marked dry run of
   `deriveFields` would write in a document as `derivedChangePending`,
   resolution `deriveFields` (sauvoc7); the finding names the step, the kind

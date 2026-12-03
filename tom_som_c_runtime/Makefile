@@ -58,7 +58,7 @@ UNIT_SRC  := $(wildcard tests/*_test.c) tests/facade_editability.c
 UNIT_BIN  := $(patsubst tests/%.c,build/%,$(UNIT_SRC))
 DEP += $(UNIT_BIN:=.d)
 
-.PHONY: all test unit unit-bins unit-list clean install dist FORCE
+.PHONY: all test unit unit-bins unit-list memcheck clean install dist FORCE
 
 all: $(STATIC) $(SHARED) $(PC)
 
@@ -113,6 +113,29 @@ unit-bins: $(UNIT_BIN)
 
 unit-list:
 	@echo $(UNIT_BIN)
+
+# Leak check: every unit binary and the conformance harness under the
+# platform's leak checker — `leaks --atExit` on macOS (Apple clang's
+# AddressSanitizer has no leak detection), else valgrind. Without either it
+# says so and passes: a skip, not a check. A finding prints the checker's
+# report. AddressSanitizer + UBSan (memory errors, not leaks) is a separate
+# build: make clean && make CFLAGS="-std=c11 -Wall -Wextra -O1 -g
+# -fsanitize=address,undefined" unit test.
+MEMCHECK_LOG := build/memcheck.log
+memcheck: $(UNIT_BIN) $(HARNESS)
+	@if [ "$$(uname -s)" = Darwin ] && command -v leaks >/dev/null 2>&1; then \
+	  check='leaks --quiet --atExit --'; \
+	elif command -v valgrind >/dev/null 2>&1; then \
+	  check='valgrind --quiet --leak-check=full --errors-for-leak-kinds=definite --error-exitcode=1'; \
+	else \
+	  echo "memcheck: skipped (no leak checker: leaks on macOS, valgrind elsewhere)"; exit 0; \
+	fi; \
+	rc=0; \
+	for t in $(UNIT_BIN) "$(HARNESS) $(CORPUS)"; do \
+	  if $$check ./$$t >$(MEMCHECK_LOG) 2>&1; then echo "  ok    $$t"; \
+	  else echo "  LEAK  $$t"; cat $(MEMCHECK_LOG); rc=1; fi; \
+	done; \
+	exit $$rc
 
 # Install headers, the static + shared libraries (with the versioned soname
 # symlinks), and the pkg-config file. Honours DESTDIR for staged packaging.

@@ -2,6 +2,7 @@
 # Runs everything hand-authored in this package:
 #   - `make test` — the conformance harness against the shared corpus
 #   - `make unit` — every standalone unit test under tests/ (no corpus needed)
+#   - `make memcheck` — all of them again under the platform's leak checker
 # `run_conformance.sh` runs only the first of those; this is the full run.
 #
 # Exit 0 == all green. Both halves run even when the first fails, so one
@@ -40,6 +41,10 @@ if make --no-print-directory unit-bins; then
 else
   tk_result "unit tests (build)" 1
 fi
+
+echo "== leak check =="
+make --no-print-directory memcheck CORPUS="$CORPUS"
+tk_result "memcheck (unit tests and conformance)" $?
 
 if [ "$rc" -eq 0 ]; then
   echo "All C runtime tests passed."
