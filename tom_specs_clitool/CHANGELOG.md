@@ -16,6 +16,10 @@
   `:spec-prefill`, `:spec-rename-id`) take the stamp from `somWriteStamp`: an
   older stamp is kept, a stamp this model may not write is refused
   (`notEditable`) instead of written back (qr28).
+- `:gate-extension-bundles`: which of the VS Code extension's bundled copies
+  of ai_build (the SOM TypeScript packages, the CodeSpecs resources, the
+  `tomspecs` binary) are behind ai_build's HEAD, with the repack command for
+  each (qr29).
 
 ## 0.20.3
 

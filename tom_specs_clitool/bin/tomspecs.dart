@@ -52,6 +52,8 @@ import 'package:tom_specs_clitool/src/commands/gate_dartdoc.dart'
 import 'package:tom_specs_clitool/src/commands/gate_doc_coverage.dart'
     as gate_doc_coverage;
 import 'package:tom_specs_clitool/src/commands/gate_format.dart' as gate_format;
+import 'package:tom_specs_clitool/src/commands/gate_extension_bundles.dart'
+    as gate_extension_bundles;
 import 'package:tom_specs_clitool/src/commands/gate_oe_citations.dart'
     as gate_oe_citations;
 import 'package:tom_specs_clitool/src/commands/gate_release_closure.dart'
@@ -695,6 +697,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Report release packages changed since their version was set',
     gate_release_drift.checkReleaseDriftParser,
     gate_release_drift.runCheckReleaseDrift,
+  ),
+  _tool(
+    'gate-extension-bundles',
+    "Report the extension's bundled copies of ai_build behind its HEAD",
+    gate_extension_bundles.checkExtensionBundlesParser,
+    gate_extension_bundles.runCheckExtensionBundles,
   ),
   _tool(
     'gate-shipped-paths',

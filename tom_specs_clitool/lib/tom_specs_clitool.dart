@@ -419,6 +419,7 @@ export 'src/codespecs/cs_check_table.dart'
         compareCsCheckTable;
 // The release-drift gate — which release-set packages have moved since the
 // commit that set their current version, and which of those say why.
+export 'src/extension_bundles.dart';
 export 'src/release_closure.dart';
 export 'src/release_drift.dart'
     show
