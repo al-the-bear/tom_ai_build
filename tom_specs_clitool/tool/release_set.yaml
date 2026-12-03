@@ -105,47 +105,15 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift:
-  tom_som_dart_runtime: >-
-    sauvoc7: the set report lists what a marked deriveFields dry run would
-    write as derivedChangePending, resolution deriveFields. Published with
-    sauvoc12_albv-publish-derived-change-pending. sauvoc8: the section
-    import (AnswerImporter.section), published with it. tspubnondart41:
-    somMetaNodeDiff compares a form field's code and multiParagraph.
-    sauvoc11: backfill derives its Phase 3 copies on the run's date.
-  tom_specs_core: >-
-    build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
-    Published with sauvoc12_albv-publish-derived-change-pending.
-  tom_doc_scanner: >-
-    build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
-    Published with sauvoc12_albv-publish-derived-change-pending.
-  tom_doc_specs: >-
-    build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
-    Published with sauvoc12_albv-publish-derived-change-pending.
-  tom_som_dart_v0: >-
-    build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
-    Published with sauvoc12_albv-publish-derived-change-pending.
-  tom_code_specs: >-
-    build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
-    Published with sauvoc12_albv-publish-derived-change-pending.
-  tom_core_codespecs: >-
-    build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
-    Published with sauvoc12_albv-publish-derived-change-pending.
-  tom_specs_model: >-
-    sauvoc9: tom_specs_model_rules.md 6.2.2 states that every runtime counts
-    countOf alternatives. Published with
-    sauvoc12_albv-publish-derived-change-pending.
-  tom_specs_clitool: >-
-    sauvoc8: :spec-import-answers --section. Published with
-    sauvoc12_albv-publish-derived-change-pending.
+unpublished_drift: {}
 
 published_from:
-  tom_specs_core: {version: '0.5.3', commit: '6ed20044'}
-  tom_doc_scanner: {version: '0.3.1', commit: '6ed20044'}
-  tom_doc_specs: {version: '0.4.3', commit: '078feab9'}
-  tom_som_dart_runtime: {version: '1.13.6', commit: '4ca65d9b'}
-  tom_som_dart_v0: {version: '1.13.6', commit: '4ca65d9b'}
-  tom_specs_model: {version: '1.13.6', commit: '4ca65d9b'}
-  tom_code_specs: {version: '0.19.1', commit: '0f5d4c23'}
-  tom_core_codespecs: {version: '0.14.2', commit: '6ed20044'}
-  tom_specs_clitool: {version: '0.20.2', commit: '4ca65d9b'}
+  tom_specs_core: {version: '0.5.4', commit: '5fae638f'}
+  tom_doc_scanner: {version: '0.3.2', commit: '5fae638f'}
+  tom_doc_specs: {version: '0.4.4', commit: '5fae638f'}
+  tom_som_dart_runtime: {version: '1.13.7', commit: '5fae638f'}
+  tom_som_dart_v0: {version: '1.13.7', commit: '5fae638f'}
+  tom_specs_model: {version: '1.13.7', commit: '5fae638f'}
+  tom_code_specs: {version: '0.19.2', commit: '5fae638f'}
+  tom_core_codespecs: {version: '0.14.3', commit: '5fae638f'}
+  tom_specs_clitool: {version: '0.20.3', commit: '5fae638f'}
