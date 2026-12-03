@@ -100,7 +100,9 @@ String? _formDiff(String at, SomFormMeta? a, SomFormMeta? b) {
         fa.hint != fb.hint ||
         fa.order != fb.order ||
         !_listEq(fa.enumValues, fb.enumValues) ||
-        !_listEq(fa.refersTo, fb.refersTo)) {
+        !_listEq(fa.refersTo, fb.refersTo) ||
+        fa.code != fb.code ||
+        fa.multiParagraph != fb.multiParagraph) {
       return '$at: form field ${fa.name} differs';
     }
   }

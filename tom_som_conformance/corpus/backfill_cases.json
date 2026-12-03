@@ -1815,7 +1815,7 @@
                   "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1"
                 ],
                 "ids": {
-                  "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1": "PRE-LB1"
+                  "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1": "PRE-KX1"
                 }
               },
               "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
@@ -2857,7 +2857,7 @@
                     "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1"
                   ],
                   "ids": {
-                    "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1": "PRE-LB1"
+                    "DET/requirements/REQ-ITEM-LST-2/PRE-ITEM-LST-1": "PRE-KX1"
                   }
                 },
                 "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {

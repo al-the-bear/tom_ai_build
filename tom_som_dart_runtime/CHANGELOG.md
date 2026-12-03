@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- `somMetaNodeDiff` compares a form field's `code` and `multiParagraph` flags
+  (tspubnondart41): a generated meta tree that drops either no longer compares
+  equal. The seven other runtimes already did.
+- The section-link conformance builder derives the backfill and set-report
+  cases' Phase 3 inputs on the cases' date (2026-11-24): an added row's
+  generated id carries a date code, so `backfill_cases.json` changed with the
+  day it was built (BFC1 failed from the next day on). Conformance:
+  `backfill_cases.json` regenerated (`PRE-KX1`).
+
 - `AnswerImporter` takes a `section` (a document path, or the anchor of a
   heading of the rendition) and imports the edits of that section (sauvoc8):
   its text, form fields, list items added, removed or reordered, and

@@ -2562,13 +2562,15 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
     // The Phase 3 documents hold their own derived places, as documents of
     // record do: what a case leaves is backfill's, not a pending deriveFields
     // in the document it reads (sauvoc7). A document under review is left as
-    // it is.
+    // it is. Derived on the case's date: an added row's generated id carries
+    // a date code, and the table must not change with the day it is built.
+    const date = '2026-11-24';
     final m = som ? _som : model;
     final set = SpecDocumentSet(m, docs);
     for (final MapEntry(key: n, value: d) in docs.entries) {
       if (set.rootOf(n) == set.blueprintRoot) continue;
       if (SpecReviewAnnotations(d).list().isNotEmpty) continue;
-      deriveFields(m, d, marked: false);
+      deriveFields(m, d, marked: false, at: date);
     }
     final c = <String, dynamic>{
       'name': name,
@@ -2579,7 +2581,7 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
       if (dryRun) 'dryRun': true,
       if (within != null) 'within': within,
       if (withAuthor) 'author': 'agent_spec_author',
-      'date': '2026-11-24',
+      'date': date,
       'documents': _documentsJson(docs),
     };
     return {...c, 'expect': backfillCase(model, jsonDecode(jsonEncode(c)))};
@@ -3859,9 +3861,10 @@ Map<String, Object?> buildDocumentSetCases(Map<String, dynamic> meta) {
           final docs = _uamCut();
           // The cut's own derived places written first, as a document of
           // record holds them: what is left is the set's comparison
-          // (sauvoc7).
+          // (sauvoc7). On a fixed date: an added row's generated id carries
+          // a date code, and the table must not change with the day.
           for (final d in docs.values) {
-            deriveFields(_som, d, marked: false);
+            deriveFields(_som, d, marked: false, at: '2026-11-24');
           }
           if (shaped) _uamShapes(docs);
           final c = <String, dynamic>{

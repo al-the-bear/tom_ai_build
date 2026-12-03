@@ -40,6 +40,7 @@ import {
   SomMetaNode,
   SomMetaTree,
   FormFieldSpec,
+  somMetaNodeDiff,
 } from '../src/index';
 
 let _passed = 0;
@@ -568,6 +569,25 @@ function testMultiParagraph(): void {
   _check('multiParagraph.metaDefault', metaPlain.multiParagraph === false);
 }
 
+function testDiffFormFieldFlags(): void {
+  // somMetaNodeDiff compares a form field's code and multiParagraph flags: a
+  // tree that differs only in one of them is reported.
+  const node = (code: boolean, multiParagraph: boolean): SomMetaNode =>
+    new SomMetaNode({
+      className: 'Holder',
+      kind: SomMetaKind.FORM,
+      typeName: 'Holder',
+      form: new SomFormMeta([
+        new SomFormFieldMeta({ name: 'rule', typeName: 'String', order: 1, code, multiParagraph }),
+      ]),
+    });
+  _check('diffFlags.same', somMetaNodeDiff(node(false, false), node(false, false)) === null);
+  const codeDiff = somMetaNodeDiff(node(false, false), node(true, false));
+  _check('diffFlags.code', codeDiff === '<root>: form field rule differs', String(codeDiff));
+  const mpDiff = somMetaNodeDiff(node(false, false), node(false, true));
+  _check('diffFlags.multiParagraph', mpDiff === '<root>: form field rule differs', String(mpDiff));
+}
+
 function main(): number {
   testWiring();
   testMetadataSlots();
@@ -575,6 +595,7 @@ function main(): number {
   testByPath();
   testItemPath();
   testMultiParagraph();
+  testDiffFormFieldFlags();
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

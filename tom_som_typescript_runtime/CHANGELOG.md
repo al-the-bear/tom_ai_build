@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `somMetaNodeDiff` compares a form field's `code` and `multiParagraph` flags
+  (tspubnondart41): a generated meta tree that drops either no longer compares
+  equal. The seven other runtimes already did.
+
 - The document set's report lists each change a marked dry run of
   `deriveFields` would write in a document as `derivedChangePending`,
   resolution `deriveFields` (sauvoc7); the finding names the step, the kind

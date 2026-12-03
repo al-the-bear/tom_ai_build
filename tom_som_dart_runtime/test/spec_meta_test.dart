@@ -484,4 +484,34 @@ void main() {
       contains('extra annotation SummaryOf differs'),
     );
   });
+
+  test('somMetaNodeDiff reports a form field that differs only in code or '
+      'multiParagraph', () {
+    SomMetaNode node({bool code = false, bool multiParagraph = false}) =>
+        SomMetaNode(
+          className: 'Holder',
+          kind: SomMetaKind.form,
+          typeName: 'Holder',
+          form: SomFormMeta(
+            fields: [
+              SomFormFieldMeta(
+                name: 'rule',
+                typeName: 'String',
+                order: 1,
+                code: code,
+                multiParagraph: multiParagraph,
+              ),
+            ],
+          ),
+        );
+    expect(somMetaNodeDiff(node(), node()), isNull);
+    expect(
+      somMetaNodeDiff(node(), node(code: true)),
+      '<root>: form field rule differs',
+    );
+    expect(
+      somMetaNodeDiff(node(), node(multiParagraph: true)),
+      '<root>: form field rule differs',
+    );
+  });
 }
