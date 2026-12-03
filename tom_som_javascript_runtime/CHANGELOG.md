@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.13.8
 
 - `somWriteStamp(generated, documentVersion, keepStamp)`, as the Dart runtime
   (SOM §4.2, qr28).

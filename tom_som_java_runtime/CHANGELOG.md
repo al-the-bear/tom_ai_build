@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.8
+
+- No change of its own: released with the TomSpecs set at 1.13.8
+  (`somWriteStamp` in the Dart, TypeScript and JavaScript runtimes).
+
 ## 1.13.7
 
 - `backfill` derives its Phase 3 copies on the run's date, as the Dart

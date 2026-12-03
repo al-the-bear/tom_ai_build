@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.13.8
 
 - `somWriteStamp(generated, documentVersion, keepStamp:)`: the model version a
   write stamps a document with (SOM §4.2) — `null` when it may not be written,

@@ -1,5 +1,5 @@
 {
-  "fingerprint": "4eb6afd1b2d6baa66a7115ef2f8adc04381553e0c02216bf552cc55cc4aa99a9",
+  "fingerprint": "9657ba8d184eb3eeb7fcaa118c2a3e95dfef3a5b88fb4ec333bd762c584470b5",
   "fileCount": 45,
   "declarationCount": 1320,
   "packages": [
@@ -14,5 +14,5 @@
     "tom_som_typescript_v0"
   ],
   "modelHash": "d69045a964a480c9cd5770c75d305cedcf015025d607c2a1c8ac580bfdbd5c84",
-  "modelVersion": "1.13.7"
+  "modelVersion": "1.13.8"
 }

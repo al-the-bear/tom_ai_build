@@ -23,7 +23,8 @@ import '../bin/tomspecs.dart';
 /// `spec-sync-report` … `spec-rename-id` after `spec-fill-frem`, the status
 /// matrix `spec-status` after them, then the
 /// link commands `md-links` and `md-relink` (a document set's renditions and
-/// their copies).
+/// their copies), and the gate `gate-extension-bundles` (the extension's
+/// bundled copies of ai_build) after `gate-release-drift`.
 const _tsb7 = [
   'spec-validate',
   'spec-impact-walk',
@@ -75,6 +76,7 @@ const _tsb7 = [
   'gate-todo-citations',
   'gate-release-closure',
   'gate-release-drift',
+  'gate-extension-bundles',
   'gate-shipped-paths',
   'gate-spec-tree-duplication',
 ];

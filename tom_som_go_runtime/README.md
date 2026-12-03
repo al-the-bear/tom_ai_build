@@ -302,6 +302,6 @@ guard and the `ROUTE-TOTAL` error cases), the stripped renditions
 
 ## Status
 
-Version **1.13.7**, tracking the TomSpecs model version. Requires Go ≥ 1.21.
+Version **1.13.8**, tracking the TomSpecs model version. Requires Go ≥ 1.21.
 Covered by 31 test files; the conformance runner reports
 **OK: 2714 checks passed** and `./run_tests.sh` is green.

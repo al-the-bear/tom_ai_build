@@ -1,3 +1,14 @@
+## 1.13.8
+
+- No model change. Documentation: SOM §4.2 (`som_multiplatform_spec_model.md`)
+  states what a write does with an older document stamp — upgrade by default,
+  keep on request, refuse a stamp the model may not write — and
+  `somWriteStamp` (qr28); `tom_specs_model_rules.md`: step folders hold
+  `revision.md`, no copies (qr27); `tom_specs_tooling.md` and
+  `tom_specs_project_flow.md`: the specification status board,
+  `tomspecs :spec-status` (qr25). Released in lockstep with
+  tom_som_dart_runtime 1.13.8.
+
 ## 1.13.7
 
 - No model change. `doc/tom_specs_model_rules.md` §6.2.2: every runtime counts

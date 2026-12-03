@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.20.4
 
+- Built on tom_som_dart_runtime and tom_som_dart_v0 1.13.8 (`somWriteStamp`).
 - `:spec-status <spec-root>` writes the specification status matrix to
   `<spec-root>/quality/status.md` (qr25): every document's place in the
   document quality sequence (draft, review, verification, acceptance) with its
