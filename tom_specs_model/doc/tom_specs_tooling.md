@@ -196,6 +196,9 @@ follows.
   carries questions and answers per quest.
 - The RUNS view shows every run of every window on the machine; a notification
   log keeps events across windows.
+- A step that waits for the user — a review round's *Finish review round*, a
+  gate's decision — first notifies (`tomAi_notifyUser`: a VS Code toast, and
+  Telegram when it is set up), naming the step and the run.
 
 ### 3.6 A review round as it runs today
 
@@ -251,7 +254,7 @@ answers.
 | `tom_som_dart_runtime` + `tom_som_dart_v0` | Documents, validation, the review API, answers, the review merge, the CodeSpecs extract and gate, generation units (SOM §9, SOM §11.9) | in-process Dart: the CLI tools, `tom_specs_editor`, `tom_md_editor`, `tom_spec_engine` |
 | `tom_som_typescript_runtime` + `_v0` (and six further language pairs) | The same API in TypeScript, Python, JavaScript, Java, Go, Rust, C and C++ (SOM §17) | the VS Code extension vendors the TypeScript pair |
 | `tom_som_conformance` | The corpus and golden logs that hold the nine runtimes to one behaviour | `run_all_suites.sh` |
-| `tom_specs_clitool` | The generators, the validators (`:spec-validate`), the process checks (`:spec-*`), answers extraction, CodeSpecs validation, IR Specs, the documentation gates | the bundled `tomspecs` in the extension; `dart run tom_specs_clitool:tomspecs` |
+| `tom_specs_clitool` | The generators, the validators (`:spec-validate`), the process checks (`:spec-*`), answers extraction, CodeSpecs validation, IR Specs, the documentation gates | the bundled `tomspecs` in the extension; `tomspecs` after `dart pub global activate tom_specs_clitool` |
 | IR Specs (in the clitool) | Phase 4's product: the IR, its mappers (`dart-tom`, TypeScript web and mobile clients and Hono server, Go, Java + Spring Boot, C# + ASP.NET Core) and standard emitters (OpenAPI, JSON Schema, ICU, AsyncAPI, Markdown) | `tomspecs :ir-*`; `tomAi_specCodeSpecsMap` |
 | `tom_code_specs`, `tom_core_codespecs` | The `Cs*` annotation family; the CodeSpecs authorities (mapping, derivation contract, IR format) | generated code; `tomspecs :codespecs-validate`; the extension's CodeSpecs resources |
 | `tom_spec_engine` | The scripting plane behind the editor's agent (`llm_and_d4rt_tools.md`) | `tom_specs_editor` |
@@ -286,11 +289,12 @@ Two planned additions change what every front end shows:
 
 ## 5. The processes the tools run
 
-Four processes in `_ai/processes/` are what a host runs for TomSpecs work.
+Five processes in `_ai/processes/` are what a host runs for TomSpecs work.
 
 | Process | What it is for | Shape |
 | --- | --- | --- |
 | `tom_specs` | The creation process of `tom_specs_project_flow.md`, for initial development and, in change mode, for a change to an existing application | Phases 0 (change intent and impact) and 1–8, Phase 8C (regression and pull request); gates G0–G8 and G8C with their checklists (`tom_specs_gate_checklists.md`); the Phase 2 and 3 step plan with step folders |
+| `tom_specs_small_change` | The short path for a small change to an existing application, handing over to `tom_specs`' change mode when the change grows | Intent and impact (gate GS1); update, implementation and close (gate GS2); the pull request |
 | `team_document_review` | A review round by a team, started as a subprocess from a review step | Distribute (prepare, collect, check) and consolidate (merge, review, iterate, hand back) |
 | `idea_to_todos` | From an idea to filed todos in the quests it affects | Idea, blueprint, deepening, todos; four gates |
 | `process_design` | Designing or revising a process, this one included | Intent, design, generation; three gates |
@@ -499,7 +503,7 @@ check, refused when the file changed since it was read.
 | --- | --- | --- | --- |
 | TomSpecs documents and renditions | `<spec-root>/…/*.tomspecs.yaml` and `.md` (renamed `*.tomspecs.*` by the reading view) | spec tools, `tom_specs_editor`, the user | every tool |
 | Review annotations | inside the documents (SOM §11.9) | spec tools, MD Browser, `tom_md_editor` | every review surface |
-| Step folders | `<spec-root>/phase<N>_…/<NN_step>/` with `answers.md`, review documents, `consistency.md` | the agent | the user (MD Browser) |
+| Step folders | `<spec-root>/phase<N>_…/<NN_step>/` with `revision.md` (the commit the documents stood at when the step began), `answers.md`, review documents, `consistency.md` — never a copy of the documents | the agent | the user (MD Browser) |
 | Team review rounds | round folder with `round.yaml`, base, a copy per member, `merged/` (SOM §11.9.8) | team-review tools; the members | team-review tools, MD Browser |
 | Gate checklists, reports, evidence | `<spec-root>/gates/`, `<spec-root>/quality/evidence/gates/` (`tom_specs_gate_checklists.md`) | gate prompts | the user, the next gate, `tomspecs :spec-status` |
 | Status matrix | `<spec-root>/quality/status.md`, derived from the documents, step folders and gate reports | `tomspecs :spec-status` | the user (MD Browser), commit messages (`--summary`) |
@@ -580,8 +584,12 @@ working there; the process no longer depends on it.
 - **Replacing or sitting beside VS Code.** The Webforge plans treat VS Code as
   an equal host; how far the extension's views are retired is not yet planned.
 
-The features proposed to close these gaps — a status matrix, gate buttons on
-every gate, notifications when a step waits, step folders without full copies,
-one review component for every host, and more — are collected, with their
-evidence, owners, sizes and recommendations, in the tom_specs quest's
-`_ai/quests/tom_specs/tooling/tom_specs_tooling_suggestions.md`.
+The features proposed to close these gaps — one review component for every
+host, review copies that travel without the user, the runtime remote control,
+and more — are collected, with their evidence, owners, sizes and
+recommendations, in the tom_specs quest's
+`_ai/quests/tom_specs/tooling/tom_specs_tooling_suggestions.md`, which also
+states what became of the suggestions already carried out (the status matrix,
+gate buttons on every gate, notifications when a step waits, step folders
+without copies, write tools keeping a document's model version, the
+extension-bundle drift report).
