@@ -411,17 +411,23 @@ bool _later(SpecGateResult a, SpecGateResult b) {
   return a.file.compareTo(b.file) > 0;
 }
 
-/// The step folders of [specRoot] holding a copy of a document whose file
-/// stem is [stem] (`tom_uam.cla`): the folders directly beneath each phase
-/// folder, a copy being `<stem>.tomspecs.*` or `<stem>.docspecs.*`.
-List<String> stepFoldersHolding(String specRoot, String stem) {
+/// The step folders of [specRoot] a document whose file stem is [stem]
+/// (`tom_uam.cla`) went through: the folders directly beneath each phase
+/// folder that hold its `revision.md` (the commit the documents stood at when
+/// the step began; a folder of the document's [phase], `phase<N>_...`) or,
+/// in a folder of the older layout, a copy of the document
+/// (`<stem>.tomspecs.*` or `<stem>.docspecs.*`).
+List<String> stepFoldersHolding(String specRoot, String stem, {int? phase}) {
   final out = <String>[];
-  for (final phase in Directory(specRoot).listSync().whereType<Directory>()) {
-    if (!p.basename(phase.path).startsWith('phase')) continue;
-    for (final step in phase.listSync().whereType<Directory>()) {
+  for (final folder in Directory(specRoot).listSync().whereType<Directory>()) {
+    final name = p.basename(folder.path);
+    if (!name.startsWith('phase')) continue;
+    final ofPhase = phase != null && name.startsWith('phase${phase}_');
+    for (final step in folder.listSync().whereType<Directory>()) {
       final holds = step.listSync().whereType<File>().any((f) {
         final n = p.basename(f.path);
-        return n.startsWith('$stem.tomspecs.') ||
+        return (ofPhase && n == 'revision.md') ||
+            n.startsWith('$stem.tomspecs.') ||
             n.startsWith('$stem.docspecs.');
       });
       if (holds) out.add(p.relative(step.path, from: specRoot));
@@ -526,7 +532,7 @@ SpecStatusReport buildSpecStatus(String specRoot) {
       inst = instance[name] ?? validateDocument(model, doc).length;
       counts = SpecReviewAnnotations(doc).counts();
     }
-    final rounds = stepFoldersHolding(specRoot, stem);
+    final rounds = stepFoldersHolding(specRoot, stem, phase: phase);
     String? lastRound;
     DateTime? lastRoundAt;
     for (final r in rounds) {

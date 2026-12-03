@@ -8,6 +8,10 @@
   open annotations, last review round and phase gate, and per phase the
   documents accepted and the latest report of each gate. Derived each run,
   nothing stored; `--summary` prints the lines a commit message carries.
+- `:spec-status` counts a step folder of the document's phase holding a
+  `revision.md` (the commit the documents stood at when the step began) as a
+  round the document went through, besides the older folders holding a copy
+  (qr27: step folders hold no copies).
 
 ## 0.20.3
 

@@ -174,6 +174,21 @@ void main() {
       ]);
     });
 
+    test('SS-2.2a a step folder of the phase holding its revision.md', () {
+      for (final folder in [
+        'phase3_detailed_specifications/04_Implement Answers',
+        'phase2_solution_blueprint/03_01_01_Questions Round',
+      ]) {
+        File(
+          p.join(root.path, folder, 'revision.md'),
+        ).createSync(recursive: true);
+      }
+      expect(stepFoldersHolding(root.path, 'x.cla', phase: 3), [
+        'phase3_detailed_specifications/04_Implement Answers',
+      ]);
+      expect(stepFoldersHolding(root.path, 'x.cla'), isEmpty);
+    });
+
     test(
       'SS-2.3 the command writes the matrix and prints its summary',
       () async {
