@@ -173,6 +173,10 @@ status, merge, decide conflicts). Further tool sets:
   question and feature registers, Project Idea coverage, the authorization
   cross-check, model coverage, answer import
   (`tom_specs_clitool/doc/process_checks.md`);
+- **the status matrix** (`tomspecs :spec-status`): every document of a spec
+  root in the document quality sequence, with its open annotations, last
+  review round and gate, written to `<spec-root>/quality/status.md` and shown
+  in the MD Browser; `--summary` gives the lines a commit message carries;
 - **CodeSpecs (Phase 4):** areas, routing, extracts, the Stage A gate,
   verdicts, the todo tree, the step context, validation (bundled
   `tomspecs :codespecs-validate`), tracing, mapping the IR to code
@@ -223,10 +227,10 @@ sequenceDiagram
 - **Reviewers without VS Code.** A team review round hands out copies as files
   (`round.yaml` and one copy per member, SOM §11.9.8); the user carries them
   out and back.
-- **Status across a specification.** The status board and quality dashboard of
-  `tom_specs_project_flow.md` §PF-ITR-DSQ and §PF-GAT-EVD are not built; nothing
-  shows a project's documents with their open questions, rounds and gate
-  results.
+- **Status across a specification.** The status board of
+  `tom_specs_project_flow.md` §PF-ITR-DSQ is `tomspecs :spec-status`
+  (`<spec-root>/quality/status.md`, derived each run, never stored); the
+  quality dashboard of `tom_specs_project_flow.md` §PF-GAT-EVD is not built.
 - **Supervision across machines.** The RUNS view covers one machine.
 - **Live verification.** The extension's TomSpecs features have unit tests;
   their live checks by the user are open in the vscode_extension quest.
@@ -482,7 +486,7 @@ sequenceDiagram
 | Process engine and runs | VS Code extension | Runtime |
 | Queue and agents | VS Code extension | Runtime |
 | CodeSpecs and IR | Extension tools over the bundled `tomspecs` | Runtime over `tomspecs` |
-| Status and supervision | PROCESS and RUNS views (one machine) | The runtime remote control; a status view per specification is not yet planned (§11) |
+| Status and supervision | PROCESS and RUNS views (one machine); the status matrix per specification (`tomspecs :spec-status`) | The runtime remote control; the quality dashboard (§11) |
 
 ## 8. Data and files every tool shares
 
@@ -497,7 +501,8 @@ check, refused when the file changed since it was read.
 | Review annotations | inside the documents (SOM §11.9) | spec tools, MD Browser, `tom_md_editor` | every review surface |
 | Step folders | `<spec-root>/phase<N>_…/<NN_step>/` with `answers.md`, review documents, `consistency.md` | the agent | the user (MD Browser) |
 | Team review rounds | round folder with `round.yaml`, base, a copy per member, `merged/` (SOM §11.9.8) | team-review tools; the members | team-review tools, MD Browser |
-| Gate checklists, reports, evidence | `<spec-root>/gates/`, `<spec-root>/quality/evidence/gates/` (`tom_specs_gate_checklists.md`) | gate prompts | the user, the next gate |
+| Gate checklists, reports, evidence | `<spec-root>/gates/`, `<spec-root>/quality/evidence/gates/` (`tom_specs_gate_checklists.md`) | gate prompts | the user, the next gate, `tomspecs :spec-status` |
+| Status matrix | `<spec-root>/quality/status.md`, derived from the documents, step folders and gate reports | `tomspecs :spec-status` | the user (MD Browser), commit messages (`--summary`) |
 | Process checks data | `<spec-root>/checks/` (`tom_specs_clitool/doc/process_checks.md`) | the project | `tomspecs :spec-*` |
 | CodeSpecs extracts, gate record, IR | `<spec-root>/generated-doc/codespecs_extracts/`, `<spec-root>/irspecs/` | CodeSpecs tools | the authoring steps, the mappers |
 | Process definitions | `_ai/processes/<id>/` | process editor, `process_design` | the engine |
@@ -564,10 +569,9 @@ working there; the process no longer depends on it.
   versioned host protocol could serve all of them.
 - **Gate decisions by a reviewer who is not the user.** Nothing models who may
   decide a gate, or how a decision reaches a run from outside the host.
-- **A status view of a specification.** The document status board and the
-  quality dashboard of `tom_specs_project_flow.md` are not built, and no tool
-  plans a view of a project's documents with their open questions, rounds and
-  gate results.
+- **A quality dashboard.** The document status board is
+  `tomspecs :spec-status`; the quality dashboard and weekly report of
+  `tom_specs_project_flow.md` §PF-GAT-EVD are not built.
 - **Phases 5 to 8.** Which tools serve test derivation, acceptance, release and
   rollout.
 - **Host transports and tools in the runtime.** Whether VS Code's language

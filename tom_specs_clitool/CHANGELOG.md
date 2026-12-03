@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `:spec-status <spec-root>` writes the specification status matrix to
+  `<spec-root>/quality/status.md` (qr25): every document's place in the
+  document quality sequence (draft, review, verification, acceptance) with its
+  open annotations, last review round and phase gate, and per phase the
+  documents accepted and the latest report of each gate. Derived each run,
+  nothing stored; `--summary` prints the lines a commit message carries.
+
 ## 0.20.3
 
 - Built on tom_som_dart_runtime and tom_som_dart_v0 1.13.7 (`derivedChangePending`,

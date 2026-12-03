@@ -1378,7 +1378,13 @@ it can contribute to its phase gate:
 | **3 Cross-document verification** | Content review passed | Cross-reference resolution; consistency with related documents; dependency satisfaction (does everything it relies on exist and agree?) |
 | **4 Acceptance** | Verification passed | Human review where the phase requires it; acceptance record written to `_ai/quality/evidence/documents/` |
 
-**Status board.** The orchestrator maintains a per-phase board:
+**Status board.** `tomspecs :spec-status <spec-root>` writes the per-phase
+board to `<spec-root>/quality/status.md`, derived each run from the documents,
+the step folders and the gate reports, nothing of it stored: a stage counts as
+passed when its checks hold now (draft: schema-valid; review: no open
+annotation and a review round ran; verification: instance tier and document
+set clean; acceptance: the phase gate passed after the document's last change).
+`--summary` prints one line per phase for a commit message. The board:
 
 ```
 # Document Status Board — Phase 3

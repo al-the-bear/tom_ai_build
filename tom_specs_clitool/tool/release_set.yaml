@@ -105,7 +105,13 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift: {}
+unpublished_drift:
+  tom_specs_clitool: >-
+    qr25: tomspecs :spec-status (the specification status matrix). Published
+    with specrel1_alcj-publish-clitool-spec-status.
+  tom_specs_model: >-
+    qr25: doc/tom_specs_tooling.md and doc/tom_specs_project_flow.md name the
+    status matrix. Published with specrel1_alcj-publish-clitool-spec-status.
 
 published_from:
   tom_specs_core: {version: '0.5.4', commit: '5fae638f'}
