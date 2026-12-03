@@ -160,7 +160,13 @@ document; the two messages are pinned across the nine ports by
 Editing rules:
 
 - A newer generated version **may edit older documents of the same major
-  version**, upgrading the document's stamp at the moment of edit.
+  version**. By default the write upgrades the document's stamp to the
+  generated version; a writer may instead **keep the document's stamp** — the
+  way a project that adopts a newer model only at a gate writes into its
+  documents between gates. The write is checked against the generated model
+  either way; a kept stamp is the version the project adopted, not a proof that
+  the written values use only that version's constructs (the meta records no
+  version per construct, so no runtime can check that).
 - An older version **rejects editing newer documents** within the same major.
 - **Different major versions are non-editable across each other** — cross-major
   is read/convert only, never in-place edit.
@@ -185,6 +191,19 @@ gives that caller nothing over the throwing check it exists to replace, and the
 throwing form is not expressible in all nine ports anyway — C has no exceptions,
 Go returns an error, Rust returns a plain enum — so only the total form can be a
 nine-language contract.
+
+**The stamp a write writes** is the pure, total `somWriteStamp(generated,
+documentVersion, keepStamp)` (Dart: named `keepStamp:`), the single definition
+every writer takes its stamp from: no stamp (`null`) when the document may not
+be written — every classification but `editable`, so a newer minor, a
+different major and an unparseable stamp are refused, never restamped — the
+generated version for a never-stamped document, and for a stamped editable one
+the generated version, or with `keepStamp` the document's own. The writers of
+the document set (`tomspecs :spec-backfill`, `:spec-derive-fields`,
+`:spec-prefill`, `:spec-rename-id`, `:spec-import-answers`, `:spec-fill-frem`)
+keep the stamp of the document they rewrite. The cases are columns
+`writeStamp` / `keepWriteStamp` of `editability_cases.json`, asserted by the
+Dart, TypeScript and JavaScript runners.
 
 The meta-data file additionally carries the integer model major (`modelVersion`)
 and a build label (`modelVersionLabel`) for the generic path.

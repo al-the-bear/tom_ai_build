@@ -267,6 +267,7 @@ const {
   SomVersionError,
   SomEditability,
   somEditabilityFor,
+  somWriteStamp,
   checkSomModelVersion,
 } = require('./som_facade');
 const {
@@ -615,6 +616,7 @@ module.exports = {
   SomVersionError,
   SomEditability,
   somEditabilityFor,
+  somWriteStamp,
   checkSomModelVersion,
   // metadata tree
   SomMetaKind,

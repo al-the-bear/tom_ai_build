@@ -435,6 +435,28 @@ function somEditabilityFor(generated, documentVersion) {
 }
 
 /**
+ * The model version a write stamps a document with (SOM §4.2): `null` when the
+ * document may not be written at all ({@link somEditabilityFor} is anything but
+ * `editable`), else the stamp to write: the model's own for a never-stamped
+ * document, the model's own (an upgrade) for an older minor of the same major
+ * — or, with `keepStamp`, the document's own stamp. Total: it never throws.
+ *
+ * @param {string} generated
+ * @param {string|null|undefined} documentVersion
+ * @param {boolean} [keepStamp=false]
+ * @returns {string|null}
+ */
+function somWriteStamp(generated, documentVersion, keepStamp = false) {
+  if (somEditabilityFor(generated, documentVersion) !== SomEditability.editable) {
+    return null;
+  }
+  if (!documentVersion) {
+    return generated;
+  }
+  return keepStamp ? documentVersion : generated;
+}
+
+/**
  * The instantiation-time version check every generated root facade performs
  * (SOM §4.2). `generated` is the object model's own `major.minor` version;
  * `documentVersion` is the document's recorded authoring stamp (`null`/empty
@@ -493,5 +515,6 @@ module.exports = {
   SomVersionError,
   SomEditability,
   somEditabilityFor,
+  somWriteStamp,
   checkSomModelVersion,
 };

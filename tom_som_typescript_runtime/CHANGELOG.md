@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `somWriteStamp(generated, documentVersion, keepStamp)`, as the Dart runtime
+  (SOM §4.2, qr28).
+
 ## 1.13.7
 
 - `backfill` derives its Phase 3 copies on the run's date, as the Dart

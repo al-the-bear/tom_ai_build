@@ -264,6 +264,11 @@ void main() {
           );
           expect(c['message'], isNull);
         }
+        expect(somWriteStamp(generated, documentVersion), c['writeStamp']);
+        expect(
+          somWriteStamp(generated, documentVersion, keepStamp: true),
+          c['keepWriteStamp'],
+        );
       });
     }
   });
@@ -4824,6 +4829,10 @@ Map<String, dynamic> _stampCases() {
 /// * `rejects` — whether `checkSomModelVersion` refuses. Not "throws": C returns
 ///   non-zero, Go returns an `error`, Rust returns `Err`. The refusal is the
 ///   contract; the mechanism is the language's.
+/// * `writeStamp` / `keepWriteStamp` — what `somWriteStamp` answers without and
+///   with `keepStamp`: `null` when the document may not be written, the
+///   model's version for a never-stamped document, the model's version (an
+///   upgrade) or the document's own for an editable stamped one.
 /// * `message` — the refusal text, `null` when editable. This is the half a user
 ///   actually reads, and it carries the one distinction the classification
 ///   cannot: `invalidVersion` has **two** messages, depending on which of the
@@ -4851,6 +4860,15 @@ Map<String, dynamic> _editabilityCases() {
     'editability': editability,
     'rejects': message != null,
     'message': message,
+    // somWriteStamp (SOM §4.2): no stamp for a document that may not be
+    // written, the model's own for a never-stamped one, else the model's
+    // (upgraded) — or, with keepStamp, the document's own.
+    'writeStamp': message != null ? null : generated,
+    'keepWriteStamp': message != null
+        ? null
+        : (documentVersion == null || documentVersion.isEmpty
+              ? generated
+              : documentVersion),
   };
   String badStamp(String v) =>
       'document model version "$v" is not a valid major.minor';

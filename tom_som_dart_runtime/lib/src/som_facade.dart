@@ -325,6 +325,35 @@ SomEditability somEditabilityFor(String generated, String? documentVersion) {
   return SomEditability.editable;
 }
 
+/// The model version a write stamps a document with (SOM §4.2): `null` when
+/// the document may not be written at all ([somEditabilityFor] is anything but
+/// [SomEditability.editable]), else the stamp to write.
+///
+/// * A never-stamped document (`null`/empty [documentVersion]) is stamped with
+///   [generated].
+/// * A document at [generated] keeps it.
+/// * An older minor of the same major is **upgraded** to [generated], unless
+///   [keepStamp] is set: then it keeps its own stamp. A project that adopts a
+///   newer model only at a gate writes with [keepStamp]; the stamp is then the
+///   version the project adopted, and the write is still checked against
+///   [generated]'s model (the meta records no version per construct, so the
+///   runtime cannot tell whether the written values use only the constructs of
+///   the stamped version).
+///
+/// Total like [somEditabilityFor]: it never throws.
+String? somWriteStamp(
+  String generated,
+  String? documentVersion, {
+  bool keepStamp = false,
+}) {
+  if (somEditabilityFor(generated, documentVersion) !=
+      SomEditability.editable) {
+    return null;
+  }
+  if (documentVersion == null || documentVersion.isEmpty) return generated;
+  return keepStamp ? documentVersion : generated;
+}
+
 /// The instantiation-time version check every generated root facade performs
 /// (SOM §4.2). [generated] is the object model's own `major.minor` version;
 /// [documentVersion] is the document's recorded authoring stamp (`null`/empty
@@ -334,7 +363,8 @@ SomEditability somEditabilityFor(String generated, String? documentVersion) {
 ///   * a `null`/empty document stamp is always accepted — a new document is
 ///     stamped on first edit;
 ///   * within the **same major** version, a document whose minor is **≤** the
-///     generated minor is editable (older or equal — upgraded on edit); a
+///     generated minor is editable (older or equal — upgraded on edit unless the
+///     writer keeps it, [somWriteStamp]); a
 ///     document whose minor is **greater** is rejected (an older model must not
 ///     edit a newer document);
 ///   * a **different major** version is always rejected (cross-major is

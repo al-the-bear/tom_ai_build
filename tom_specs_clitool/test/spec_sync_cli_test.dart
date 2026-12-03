@@ -417,6 +417,35 @@ void main() {
       // The model version stamp is the file's own.
       expect(after, contains('modelVersion: "1.8"'));
     });
+
+    test('a document stamped newer than this model is refused, not '
+        'restamped (SOM §4.2, somWriteStamp)', () async {
+      File(rsp).writeAsStringSync(
+        _yaml(_cut()['RSP']!, 'D04RequirementsSpecification'),
+      );
+      final [major, minor] = somSpecModel.modelVersionString
+          .split('.')
+          .map(int.parse)
+          .toList();
+      final newer = '$major.${minor + 1}';
+      final text = File(rsp).readAsStringSync().replaceFirst(
+        'modelVersion: "${somSpecModel.modelVersionString}"',
+        'modelVersion: "$newer"',
+      );
+      File(rsp).writeAsStringSync(text);
+
+      final (code, out, err) = await run(runSpecDeriveFields, [
+        rsp,
+        '--author',
+        'agent_test',
+        '--json',
+      ]);
+      expect(code, 2, reason: '$out\n$err');
+      final refused = (jsonDecode(out) as Map)['refused'] as Map;
+      expect(refused['code'], 'notEditable');
+      expect(refused['stamp'], newer);
+      expect(File(rsp).readAsStringSync(), text);
+    });
   });
 
   group(':spec-rename-id', () {

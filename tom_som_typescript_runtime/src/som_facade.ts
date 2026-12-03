@@ -430,6 +430,36 @@ export function somEditabilityFor(
 }
 
 /**
+ * The model version a write stamps a document with (SOM §4.2): `null` when the
+ * document may not be written at all ({@link somEditabilityFor} is anything but
+ * {@link SomEditability.editable}), else the stamp to write.
+ *
+ *   * A never-stamped document (`null`/empty `documentVersion`) is stamped with
+ *     `generated`.
+ *   * A document at `generated` keeps it.
+ *   * An older minor of the same major is **upgraded** to `generated`, unless
+ *     `keepStamp` is set: then it keeps its own stamp. A project that adopts a
+ *     newer model only at a gate writes with `keepStamp`; the stamp is then the
+ *     version the project adopted, and the write is still checked against
+ *     `generated`'s model (the meta records no version per construct).
+ *
+ * Total like {@link somEditabilityFor}: it never throws.
+ */
+export function somWriteStamp(
+  generated: string,
+  documentVersion: string | null | undefined,
+  keepStamp = false,
+): string | null {
+  if (somEditabilityFor(generated, documentVersion) !== SomEditability.editable) {
+    return null;
+  }
+  if (!documentVersion) {
+    return generated;
+  }
+  return keepStamp ? documentVersion : generated;
+}
+
+/**
  * The instantiation-time version check every generated root facade performs
  * (SOM §4.2). `generated` is the object model's own `major.minor` version;
  * `documentVersion` is the document's recorded authoring stamp (`null`/empty
@@ -439,7 +469,8 @@ export function somEditabilityFor(
  *   * a `null`/empty document stamp is always accepted — a new document is
  *     stamped on first edit;
  *   * within the **same major** version, a document whose minor is **≤** the
- *     generated minor is editable (older or equal — upgraded on edit); a document
+ *     generated minor is editable (older or equal — upgraded on edit unless the
+ *     writer keeps it, {@link somWriteStamp}); a document
  *     whose minor is **greater** is rejected (an older model must not edit a newer
  *     document);
  *   * a **different major** version is always rejected (cross-major is

@@ -668,10 +668,37 @@ class _Set {
     final type = rootType ?? set.rootOf(name)!;
     final root = somSpecModel.roots.firstWhere((r) => r.type == type);
     final contents = decoded[name];
+    // The document keeps its own stamp (SOM §4.2, somWriteStamp): a project
+    // adopts a newer model only at a gate. A stamp this model may not write
+    // (newer minor, other major, unparseable) is refused, never restamped.
+    final stamp = somWriteStamp(
+      somSpecModel.modelVersionString,
+      contents?.modelVersion,
+      keepStamp: true,
+    );
+    if (stamp == null) {
+      String reason;
+      try {
+        checkSomModelVersion(
+          somSpecModel.modelVersionString,
+          contents?.modelVersion,
+        );
+        reason = 'not editable';
+      } on SomVersionException catch (x) {
+        reason = x.message;
+      }
+      throw _Refused({
+        'refused': {
+          'code': 'notEditable',
+          'file': record,
+          'stamp': contents?.modelVersion,
+        },
+      }, '$record is not written: $reason');
+    }
     final encoded = SpecDocumentYaml.encode(
       document: doc,
       tree: _tree(type),
-      modelVersion: contents?.modelVersion ?? somSpecModel.modelVersionString,
+      modelVersion: stamp,
       review: contents?.review,
     );
     final yaml = keepYamlLayout(texts[name], encoded, _tree(type));

@@ -99,6 +99,7 @@ const {
   checkAddNode,
   checkSomModelVersion,
   somEditabilityFor,
+  somWriteStamp,
   staleReviewPaths,
   SpecReflection,
   SpecSectionIdCollision,
@@ -393,6 +394,18 @@ function testEditability() {
       `editability[${name}].message`,
       raised === kase.message,
       `${JSON.stringify(raised)} != ${JSON.stringify(kase.message)}`,
+    );
+    const stamp = somWriteStamp(kase.generated, kase.documentVersion);
+    _check(
+      `editability[${name}].writeStamp`,
+      stamp === kase.writeStamp,
+      `${JSON.stringify(stamp)} != ${JSON.stringify(kase.writeStamp)}`,
+    );
+    const kept = somWriteStamp(kase.generated, kase.documentVersion, true);
+    _check(
+      `editability[${name}].keepWriteStamp`,
+      kept === kase.keepWriteStamp,
+      `${JSON.stringify(kept)} != ${JSON.stringify(kase.keepWriteStamp)}`,
     );
   }
 }

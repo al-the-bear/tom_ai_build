@@ -111,7 +111,11 @@ unpublished_drift:
     with specrel1_alcj-publish-clitool-spec-status.
   tom_specs_model: >-
     qr25: doc/tom_specs_tooling.md and doc/tom_specs_project_flow.md name the
-    status matrix. Published with specrel1_alcj-publish-clitool-spec-status.
+    status matrix; qr28: SOM §4.2 states somWriteStamp. Published with
+    specrel1_alcj-publish-clitool-spec-status.
+  tom_som_dart_runtime: >-
+    qr28: somWriteStamp, which the clitool's set writers call. Published with
+    specrel1_alcj-publish-clitool-spec-status.
 
 published_from:
   tom_specs_core: {version: '0.5.4', commit: '5fae638f'}

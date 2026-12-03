@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `somWriteStamp(generated, documentVersion, keepStamp:)`: the model version a
+  write stamps a document with (SOM §4.2) — `null` when it may not be written,
+  the document's own stamp with `keepStamp` (qr28).
+
 ## 1.13.7
 
 - `backfill` derives its Phase 3 copies on the run's date (`date`, else

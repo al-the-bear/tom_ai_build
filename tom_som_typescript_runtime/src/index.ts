@@ -355,6 +355,7 @@ export {
   SomVersionError,
   SomEditability,
   somEditabilityFor,
+  somWriteStamp,
   checkSomModelVersion,
 } from './som_facade';
 

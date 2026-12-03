@@ -12,6 +12,10 @@
   `revision.md` (the commit the documents stood at when the step began) as a
   round the document went through, besides the older folders holding a copy
   (qr27: step folders hold no copies).
+- The document-set writers (`:spec-backfill`, `:spec-derive-fields`,
+  `:spec-prefill`, `:spec-rename-id`) take the stamp from `somWriteStamp`: an
+  older stamp is kept, a stamp this model may not write is refused
+  (`notEditable`) instead of written back (qr28).
 
 ## 0.20.3
 
