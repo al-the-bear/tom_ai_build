@@ -546,9 +546,11 @@ std::optional<std::vector<std::string>> backfillScope(
  * whose other end is held in another Phase 3 document gets the id that end
  * names, as the Blueprint, holding both ends in one document, derives it.
  * Every document is a copy (the Blueprint unchanged); the documents of `set`
- * are not changed. */
+ * are not changed. Derived on `day`, the run's date: a row a derivation adds
+ * carries a generated id with its date code. */
 static SpecDocumentSet derivedPhase3(const SpecDocumentSet& set,
-                                     const std::string& bpName) {
+                                     const std::string& bpName,
+                                     const std::string& day) {
   std::vector<SpecNamedDocument> copies;
   for (const std::string& n : set.names()) {
     SpecDocument copy;
@@ -559,6 +561,7 @@ static SpecDocumentSet derivedPhase3(const SpecDocumentSet& set,
   const std::vector<std::string> names = derived.names();
   auto derive = [&]() {
     SpecDeriveOptions plain;
+    plain.at = day;
     for (const std::string& n : names) {
       if (n != bpName) deriveFields(set.model(), *derived.getMut(n), plain);
     }
@@ -663,7 +666,10 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
     // Blueprint's own derivation, run after the write, would otherwise put
     // back what the comparison removed, and every run would undo the one
     // before.
-    const SpecDocumentSet derived = derivedPhase3(set, *bpName);
+    // The run's date: the revision entry's day, and the date every
+    // derivation of the run writes into the ids it generates.
+    const std::string day = options.date.empty() ? today() : options.date;
+    const SpecDocumentSet derived = derivedPhase3(set, *bpName, day);
     SpecSetCheck c(derived);
     std::size_t index = 0;
     for (const SpecSyncPair& p : derived.pairs()) {
@@ -710,7 +716,6 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
     }
     w.apply(apply);
     if (!w.changes.empty()) {
-      const std::string day = options.date.empty() ? today() : options.date;
       w.revisionEntry(options.author, day);
       // The rows were just levelled from the document that holds them: no
       // row is proposed for a derived reference list, and only the ids whose

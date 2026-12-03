@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `backfill` derives its Phase 3 copies on the run's date, as the Dart
+  runtime does (sauvoc11).
+
 - The document set's report lists each change a marked dry run of
   `deriveFields` would write in a document as `derivedChangePending`,
   resolution `deriveFields` (sauvoc7); the finding names the step, the kind

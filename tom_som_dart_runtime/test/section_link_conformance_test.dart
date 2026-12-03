@@ -2580,6 +2580,7 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
     bool withAuthor = true,
     List<String>? within,
     Map<String, SpecDocument> Function()? documents,
+    bool deriveInputs = true,
   }) {
     final docs = documents?.call() ?? (som ? _uamCut() : _baseSet());
     edit?.call(docs);
@@ -2593,6 +2594,7 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
     final set = SpecDocumentSet(m, docs);
     for (final MapEntry(key: n, value: d) in docs.entries) {
       if (set.rootOf(n) == set.blueprintRoot) continue;
+      if (!deriveInputs) break;
       if (SpecReviewAnnotations(d).list().isNotEmpty) continue;
       deriveFields(m, d, marked: false, at: date);
     }
@@ -2625,6 +2627,23 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
   return {
     'model': 'links.meta.json',
     'cases': [
+      // sauvoc11: the Phase 3 inputs are not derived beforehand, so backfill's
+      // own derived copy adds the link rows. They come into the Blueprint as
+      // link rows do, named by the element they name, without the copy's id;
+      // the row the Blueprint derives itself carries an id dated by the run's
+      // date (2026-11-24: `LNK-KX1`), whatever day the run is.
+      kase(
+        'a Phase 3 document not yet derived: the link row its derivation adds '
+        'comes into the Blueprint, and the row the Blueprint derives carries '
+        'an id dated by the run\'s date',
+        ['elementAdded', 'idempotent'],
+        (d) => d['detail']!.setFormField(
+          '$_det-1/REQC',
+          'conflictsWith',
+          'REQ-PURGE, REQ-IMPORT',
+        ),
+        deriveInputs: false,
+      ),
       kase(
         'link rows: a row the Blueprint holds only at the other end comes in '
         'with its values, the converse goes, a type follows the Phase 3 '

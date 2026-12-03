@@ -340,7 +340,14 @@ pub fn backfill(
         // Blueprint's own derivation, run after the write, would otherwise put
         // back what the comparison removed, and every run would undo the one
         // before.
-        let derived = derived_phase3(set, &bp_name);
+        // The run's date: the revision entry's day, and the date every
+        // derivation of the run writes into the ids it generates.
+        let date = if options.date.is_empty() {
+            spec_today()
+        } else {
+            options.date.clone()
+        };
+        let derived = derived_phase3(set, &bp_name, &date);
         let mut c = SpecSetCheck::new(&derived);
         let mut index = 0;
         for p in derived.pairs() {
@@ -410,11 +417,6 @@ pub fn backfill(
             } else {
                 Some(options.author.as_str())
             };
-            let date = if options.date.is_empty() {
-                spec_today()
-            } else {
-                options.date.clone()
-            };
             w.revision_entry(author, &date);
             // The rows were just levelled from the document that holds them:
             // no row is proposed for a derived reference list, and only the
@@ -467,8 +469,9 @@ pub fn backfill(
 /// the set: an end whose other end is held in another Phase 3 document gets
 /// the id that end names, as the Blueprint, holding both ends in one
 /// document, derives it. The documents of `set` are not changed; the
-/// Blueprint is copied as it is.
-fn derived_phase3<'m>(set: &SpecDocumentSet<'m>, bp_name: &str) -> SpecDocumentSet<'m> {
+/// Blueprint is copied as it is. Derived on `day`, the run's date: a row a
+/// derivation adds carries a generated id with its date code.
+fn derived_phase3<'m>(set: &SpecDocumentSet<'m>, bp_name: &str, day: &str) -> SpecDocumentSet<'m> {
     let names = set.names();
     let documents: Vec<(String, SpecDocument)> = names
         .iter()
@@ -488,7 +491,14 @@ fn derived_phase3<'m>(set: &SpecDocumentSet<'m>, bp_name: &str) -> SpecDocumentS
                 continue;
             }
             if let Some(doc) = derived.get_mut(n) {
-                derive_fields(set.model, doc, &SpecDeriveOptions::default());
+                derive_fields(
+                    set.model,
+                    doc,
+                    &SpecDeriveOptions {
+                        at: day.to_string(),
+                        ..SpecDeriveOptions::default()
+                    },
+                );
             }
         }
     };

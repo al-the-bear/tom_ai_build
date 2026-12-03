@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `backfill` derives its Phase 3 copies on the run's date (`date`, else
+  today), the date its own Blueprint derivation and revision entry use
+  (sauvoc11). Conformance: a backfill case whose Phase 3 input is not derived
+  beforehand.
+
 - `somMetaNodeDiff` compares a form field's `code` and `multiParagraph` flags
   (tspubnondart41): a generated meta tree that drops either no longer compares
   equal. The seven other runtimes already did.

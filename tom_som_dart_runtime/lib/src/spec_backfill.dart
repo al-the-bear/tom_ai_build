@@ -195,7 +195,10 @@ SpecBackfillResult backfill(
   // The Blueprint is compared with the Phase 3 documents as derived: the
   // Blueprint's own derivation, run after the write, would otherwise put back
   // what the comparison removed, and every run would undo the one before.
-  final derived = _derivedPhase3(set, bpName);
+  // The run's date: the revision entry's day, and the date every derivation
+  // of the run writes into the ids it generates.
+  final day = date ?? _today();
+  final derived = _derivedPhase3(set, bpName, day);
   final c = _SetCheck(derived);
   var index = 0;
   for (final p in derived.pairs) {
@@ -243,7 +246,6 @@ SpecBackfillResult backfill(
   }
   w.apply(apply);
   if (w.changes.isNotEmpty) {
-    final day = date ?? _today();
     w.revisionEntry(author, day);
     // The rows were just levelled from the document that holds them: no row
     // is proposed for a derived reference list, and only the ids whose rows
@@ -281,7 +283,10 @@ SpecBackfillResult backfill(
 /// whose other end is held in another Phase 3 document gets the id that end
 /// names, as the Blueprint, holding both ends in one document, derives it.
 /// The documents of [set] are not changed; the Blueprint is the same object.
-SpecDocumentSet _derivedPhase3(SpecDocumentSet set, String bpName) {
+/// Derived on [day], the run's date: a row a derivation adds carries a
+/// generated id with its date code, and such a row can come into the
+/// Blueprint.
+SpecDocumentSet _derivedPhase3(SpecDocumentSet set, String bpName, String day) {
   final copies = <String, SpecDocument>{
     for (final n in set.names)
       n: n == bpName ? set[n]! : (SpecDocument()..loadJson(set[n]!.toJson())),
@@ -289,7 +294,9 @@ SpecDocumentSet _derivedPhase3(SpecDocumentSet set, String bpName) {
   final derived = SpecDocumentSet(set.model, copies);
   void derive() {
     for (final n in derived.names) {
-      if (n != bpName) deriveFields(set.model, copies[n]!, marked: false);
+      if (n != bpName) {
+        deriveFields(set.model, copies[n]!, marked: false, at: day);
+      }
     }
   }
 

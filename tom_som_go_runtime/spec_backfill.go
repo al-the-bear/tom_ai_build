@@ -229,7 +229,13 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 	// Blueprint's own derivation, run after the write, would otherwise put
 	// back what the comparison removed, and every run would undo the one
 	// before.
-	derived, err := derivedPhase3(set, bpName)
+	// The run's date: the revision entry's day, and the date every derivation
+	// of the run writes into the ids it generates.
+	date := options.Date
+	if date == "" {
+		date = time.Now().Format("2006-01-02")
+	}
+	derived, err := derivedPhase3(set, bpName, date)
 	if err != nil {
 		return nil, err
 	}
@@ -291,10 +297,6 @@ func Backfill(set *SpecDocumentSet, options SpecBackfillOptions) (*SpecBackfillR
 	}
 	w.apply(apply)
 	if len(w.changes) > 0 {
-		date := options.Date
-		if date == "" {
-			date = time.Now().Format("2006-01-02")
-		}
 		w.revisionEntry(options.Author, date)
 		// The rows were just levelled from the document that holds them: no
 		// row is proposed for a derived reference list, and only the ids whose
@@ -782,8 +784,9 @@ func SpecBackfillBump(v string) string {
 // set: an end whose other end is held in another Phase 3 document gets the id
 // that end names, as the Blueprint, holding both ends in one document,
 // derives it. The documents of set are not changed; the Blueprint is the same
-// object.
-func derivedPhase3(set *SpecDocumentSet, bpName string) (*SpecDocumentSet, error) {
+// object. Derived on day, the run's date: a row a derivation adds carries a
+// generated id with its date code.
+func derivedPhase3(set *SpecDocumentSet, bpName string, day string) (*SpecDocumentSet, error) {
 	copies := map[string]*SpecDocument{}
 	named := []SpecNamedDocument{}
 	for _, n := range set.Names() {
@@ -803,7 +806,7 @@ func derivedPhase3(set *SpecDocumentSet, bpName string) (*SpecDocumentSet, error
 	derive := func() {
 		for _, n := range derived.Names() {
 			if n != bpName {
-				DeriveFields(set.Model, copies[n], SpecDeriveOptions{Marked: false})
+				DeriveFields(set.Model, copies[n], SpecDeriveOptions{Marked: false, At: day})
 			}
 		}
 	}

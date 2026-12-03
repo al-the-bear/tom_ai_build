@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `backfill` derives its Phase 3 copies on the run's date, as the Dart
+  runtime does (sauvoc11).
+
 - `somMetaNodeDiff` compares a form field's `code` and `multiParagraph` flags
   (tspubnondart41): a generated meta tree that drops either no longer compares
   equal. The seven other runtimes already did.

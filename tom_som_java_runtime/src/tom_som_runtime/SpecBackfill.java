@@ -100,7 +100,11 @@ public final class SpecBackfill {
     // The Blueprint is compared with the Phase 3 documents as derived: the
     // Blueprint's own derivation, run after the write, would otherwise put back
     // what the comparison removed, and every run would undo the one before.
-    SpecDocumentSet derived = derivedPhase3(set, bpName);
+    // The run's date: the revision entry's day, and the date every derivation
+    // of the run writes into the ids it generates.
+    String date =
+        options.date == null || options.date.isEmpty() ? LocalDate.now().toString() : options.date;
+    SpecDocumentSet derived = derivedPhase3(set, bpName, date);
     SpecSetCheck c = new SpecSetCheck(derived);
     int index = 0;
     for (SpecSyncPair p : derived.pairs()) {
@@ -152,8 +156,6 @@ public final class SpecBackfill {
     w.apply(apply);
     if (!w.changes.isEmpty()) {
       String author = options.author == null || options.author.isEmpty() ? null : options.author;
-      String date =
-          options.date == null || options.date.isEmpty() ? LocalDate.now().toString() : options.date;
       w.revisionEntry(author, date);
       // The rows were just levelled from the document that holds them: no row
       // is proposed for a derived reference list, and only the ids whose rows
@@ -181,9 +183,10 @@ public final class SpecBackfill {
    * completed across the set: an end whose other end is held in another Phase 3
    * document gets the id that end names, as the Blueprint, holding both ends in
    * one document, derives it. The documents of {@code set} are not changed; the
-   * Blueprint is the same object.
+   * Blueprint is the same object. Derived on {@code day}, the run's date: a row
+   * a derivation adds carries a generated id with its date code.
    */
-  private static SpecDocumentSet derivedPhase3(SpecDocumentSet set, String bpName) {
+  private static SpecDocumentSet derivedPhase3(SpecDocumentSet set, String bpName, String day) {
     Map<String, SpecDocument> copies = new LinkedHashMap<>();
     List<Map.Entry<String, SpecDocument>> entries = new ArrayList<>();
     for (String n : set.names()) {
@@ -197,7 +200,7 @@ public final class SpecBackfill {
       entries.add(Map.entry(n, doc));
     }
     SpecDocumentSet derived = new SpecDocumentSet(set.model, entries);
-    derivePhase3(set.model, copies, bpName);
+    derivePhase3(set.model, copies, bpName, day);
     // Each round adds the ids an end names back; a round that adds nothing
     // ends it. An added id can make a derivation inside its document, so each
     // round derives again. The rounds are bounded by the ids the set names.
@@ -248,14 +251,17 @@ public final class SpecBackfill {
       if (!added) {
         return derived;
       }
-      derivePhase3(set.model, copies, bpName);
+      derivePhase3(set.model, copies, bpName, day);
     }
   }
 
-  private static void derivePhase3(SpecModel model, Map<String, SpecDocument> copies, String bpName) {
+  private static void derivePhase3(
+      SpecModel model, Map<String, SpecDocument> copies, String bpName, String day) {
     for (Map.Entry<String, SpecDocument> e : copies.entrySet()) {
       if (!e.getKey().equals(bpName)) {
-        SpecDeriveFields.deriveFields(model, e.getValue(), SpecDeriveOptions.plain());
+        SpecDeriveOptions plain = SpecDeriveOptions.plain();
+        plain.at = day;
+        SpecDeriveFields.deriveFields(model, e.getValue(), plain);
       }
     }
   }

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `backfill` derives its Phase 3 copies on the run's date, as the Dart
+  runtime does (sauvoc11).
+
 - `derive_fields`: a derived list's fix reads each element's key from the list
   as it stands after the rows removed before it, as the reference runtimes
   do, instead of from one copy taken before the first removal

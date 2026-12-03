@@ -239,7 +239,10 @@ export function backfill(
   // The Blueprint is compared with the Phase 3 documents as derived: the
   // Blueprint's own derivation, run after the write, would otherwise put back
   // what the comparison removed, and every run would undo the one before.
-  const derivedSet = _derivedPhase3(set, bpName);
+  // The run's date: the revision entry's day, and the date every derivation
+  // of the run writes into the ids it generates.
+  const day = options.date ?? _today();
+  const derivedSet = _derivedPhase3(set, bpName, day);
   const c = new SpecSetCheck(derivedSet);
   let index = 0;
   for (const p of derivedSet.pairs) {
@@ -293,7 +296,6 @@ export function backfill(
   }
   w.apply(apply);
   if (w.changes.length > 0) {
-    const day = options.date ?? _today();
     w.revisionEntry(options.author ?? null, day);
     // The rows were just levelled from the document that holds them: no row
     // is proposed for a derived reference list, and only the ids whose rows
@@ -330,8 +332,10 @@ export function backfill(
  * whose other end is held in another Phase 3 document gets the id that end
  * names, as the Blueprint, holding both ends in one document, derives it.
  * The documents of `set` are not changed; the Blueprint is the same object.
+ * Derived on `day`, the run's date: a row a derivation adds carries a
+ * generated id with its date code.
  */
-function _derivedPhase3(set: SpecDocumentSet, bpName: string): SpecDocumentSet {
+function _derivedPhase3(set: SpecDocumentSet, bpName: string, day: string): SpecDocumentSet {
   const copies = new Map<string, SpecDocument>();
   for (const n of set.names) {
     if (n === bpName) {
@@ -346,7 +350,7 @@ function _derivedPhase3(set: SpecDocumentSet, bpName: string): SpecDocumentSet {
   const derive = (): void => {
     for (const n of derived.names) {
       if (n !== bpName) {
-        deriveFields(set.model, copies.get(n)!, { marked: false });
+        deriveFields(set.model, copies.get(n)!, { marked: false, at: day });
       }
     }
   };

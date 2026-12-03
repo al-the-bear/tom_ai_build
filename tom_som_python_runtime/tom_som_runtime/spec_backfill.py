@@ -202,7 +202,10 @@ def backfill(
     # The Blueprint is compared with the Phase 3 documents as derived: the
     # Blueprint's own derivation, run after the write, would otherwise put back
     # what the comparison removed, and every run would undo the one before.
-    derived_set = _derived_phase3(doc_set, bp_name)
+    # The run's date: the revision entry's day, and the date every derivation
+    # of the run writes into the ids it generates.
+    day = date if date is not None else _dt.date.today().isoformat()
+    derived_set = _derived_phase3(doc_set, bp_name, day)
     c = SpecSetCheck(derived_set)
     index = 0
     for p in derived_set.pairs:
@@ -253,7 +256,6 @@ def backfill(
             left.append(SpecBackfillLeft(f, reason))
     w.apply(apply)
     if len(w.changes) > 0:
-        day = date if date is not None else _dt.date.today().isoformat()
         w.revision_entry(author, day)
         # The rows were just levelled from the document that holds them: no
         # row is proposed for a derived reference list, and only the ids whose
@@ -285,13 +287,16 @@ def backfill(
     return SpecBackfillResult(blueprint=target, changes=w.changes, left=left)
 
 
-def _derived_phase3(doc_set: SpecDocumentSet, bp_name: str) -> SpecDocumentSet:
+def _derived_phase3(
+    doc_set: SpecDocumentSet, bp_name: str, day: str
+) -> SpecDocumentSet:
     """*doc_set* with each Phase 3 document replaced by a derived copy
     (``derive_fields``, plain) whose ``inverseOf`` ends are also completed
     across the set: an end whose other end is held in another Phase 3
     document gets the id that end names, as the Blueprint, holding both ends
     in one document, derives it. The documents of *doc_set* are not changed;
-    the Blueprint is the same object."""
+    the Blueprint is the same object. Derived on *day*, the run's date: a row
+    a derivation adds carries a generated id with its date code."""
     copies: dict[str, SpecDocument] = {}
     for n in doc_set.names:
         d = doc_set.get(n)
@@ -307,7 +312,7 @@ def _derived_phase3(doc_set: SpecDocumentSet, bp_name: str) -> SpecDocumentSet:
     def derive() -> None:
         for n in derived.names:
             if n != bp_name:
-                derive_fields(doc_set.model, copies[n], marked=False)
+                derive_fields(doc_set.model, copies[n], marked=False, at=day)
 
     derive()
     # Each round adds the ids an end names back; a round that adds nothing

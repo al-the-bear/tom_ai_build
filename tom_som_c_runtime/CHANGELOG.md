@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `backfill` derives its Phase 3 copies on the run's date, as the Dart
+  runtime does (sauvoc11).
+
 - `make memcheck` runs every unit test and the conformance harness under the
   platform's leak checker (`leaks --atExit` on macOS, else valgrind; without
   either it says it skipped), and `./run_tests.sh` runs it (fix2). It found the

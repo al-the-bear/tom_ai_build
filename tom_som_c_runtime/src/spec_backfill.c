@@ -830,10 +830,14 @@ static void revision_entry(Backfiller *w, const char *author, const char *date) 
 
 /* ---- backfill -------------------------------------------------------------------- */
 
-/* Derives every Phase 3 document of `set` (plain, in place). */
-static void derive_phase3(SpecDocumentSet *set, const char *bp_name) {
+/* Derives every Phase 3 document of `set` (plain, in place) on `day`, the
+ * run's date: a row a derivation adds carries a generated id with its date
+ * code. */
+static void derive_phase3(SpecDocumentSet *set, const char *bp_name,
+                          const char *day) {
   SpecDeriveOptions plain;
   memset(&plain, 0, sizeof(plain));
+  plain.at = day;
   for (size_t i = 0; i < set->entries_len; i++) {
     if (strcmp(set->entries[i].name, bp_name) == 0) continue;
     SpecDeriveResult r;
@@ -850,7 +854,7 @@ static void derive_phase3(SpecDocumentSet *set, const char *bp_name) {
  * Blueprint unchanged); the documents of `set` are not changed. 0 when the
  * copies make no set (`*out` then owns nothing). */
 static int derived_phase3(const SpecDocumentSet *set, const char *bp_name,
-                          SpecDocumentSet *out) {
+                          const char *day, SpecDocumentSet *out) {
   SpecNamedDocument *docs = (SpecNamedDocument *)malloc(
       (set->entries_len ? set->entries_len : 1) * sizeof(SpecNamedDocument));
   for (size_t i = 0; i < set->entries_len; i++) {
@@ -860,7 +864,7 @@ static int derived_phase3(const SpecDocumentSet *set, const char *bp_name,
   int ok = spec_document_set_new(set->model, docs, set->entries_len, out, NULL);
   free(docs);
   if (!ok) return 0;
-  derive_phase3(out, bp_name);
+  derive_phase3(out, bp_name, day);
   SpecReflection refl = spec_reflection_make(set->model);
   /* Each round adds the ids an end names back; a round that adds nothing ends
    * it. An added id can make a derivation inside its document, so each round
@@ -912,7 +916,7 @@ static int derived_phase3(const SpecDocumentSet *set, const char *bp_name,
     }
     spec_set_check_free(&check);
     if (!added) return 1;
-    derive_phase3(out, bp_name);
+    derive_phase3(out, bp_name, day);
   }
 }
 
@@ -1031,8 +1035,11 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
   /* The Blueprint is compared with the Phase 3 documents as derived: the
    * Blueprint's own derivation, run after the write, would otherwise put back
    * what the comparison removed, and every run would undo the one before. */
+  /* The run's date: the revision entry's day, and the date every derivation
+   * of the run writes into the ids it generates. */
+  char *date = has_text(options->date) ? som_strdup(options->date) : spec_today();
   SpecDocumentSet derived_set;
-  int have_derived = derived_phase3(set, bp_name, &derived_set);
+  int have_derived = derived_phase3(set, bp_name, date, &derived_set);
   const SpecDocumentSet *cmp = have_derived ? &derived_set : set;
   SpecSetCheck c;
   spec_set_check_init(&c, cmp);
@@ -1106,7 +1113,6 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
   apply(&w, to_apply, n_apply);
   free(to_apply);
   if (out->changes_len > 0) {
-    char *date = has_text(options->date) ? som_strdup(options->date) : spec_today();
     revision_entry(&w, options->author, date);
     /* The rows were just levelled from the document that holds them: no row
      * is proposed for a derived reference list, and only the ids whose rows
@@ -1132,8 +1138,8 @@ int spec_backfill(SpecDocumentSet *set, const SpecBackfillOptions *options,
     }
     spec_derive_result_free(&derived);
     som_strlist_free(&scope);
-    free(date);
   }
+  free(date);
   som_map_free(&w.pairs);
   spec_document_free(&baseline);
   spec_set_check_free(&c);
