@@ -22,12 +22,12 @@
     <dependency>
       <groupId>io.github.al-the-bear</groupId>
       <artifactId>tom_som_java_runtime</artifactId>
-      <version>1.13.6</version>
+      <version>1.13.7</version>
     </dependency>
     <dependency>
       <groupId>io.github.al-the-bear</groupId>
       <artifactId>tom_som_java_v0</artifactId>
-      <version>1.13.6</version>
+      <version>1.13.7</version>
     </dependency>
   </dependencies>
 
