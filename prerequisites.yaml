@@ -1,0 +1,141 @@
+# What TomSpecs needs beyond Dart: the toolchains of the SOM runtimes and generated v0 projects in the eight
+# other languages, the IR Specs mappers' target stacks, the packaging and documentation tools, typst for the
+# Markdown export, and Flutter for the reviewer. The versions and how each host got them are in
+# tom_specs_model/doc/som_toolchains.md. No secrets.
+# Format: _agent_guidelines/prerequisites_yaml.md (root guidelines); schema: the Tom AI extension's
+# prerequisites.schema.json.
+formatVersion: 1
+sections:
+  - id: som_runtimes
+    title: The SOM runtimes and v0 projects of the other languages
+    description: >-
+      tom_som_{c,cpp,python,javascript,typescript,java,go,rust}_runtime and _v0 are built and tested by their
+      run_tests.sh (and run_conformance.sh against tom_som_conformance's corpus); tom_specs_clitool's emitter and
+      generator tests build the generated code too when the toolchain is found. A runner without its toolchain
+      cannot test that language.
+    secrets: []
+    tools:
+      - id: make_cc
+        title: make with a C11 / C++17 compiler
+        command: make
+        required: false
+        description: >-
+          tom_som_c_* and tom_som_cpp_* (Makefile; CC defaults to gcc, CXX to g++). On macOS the Xcode command line
+          tools' clang answers to gcc / g++.
+        obtain: macOS - `xcode-select --install`; Debian / Ubuntu - `apt install build-essential`.
+        check: command -v make && (command -v cc || command -v gcc) && (command -v c++ || command -v g++)
+      - id: python3
+        title: Python 3 with PyYAML
+        command: python3
+        required: false
+        description: >-
+          tom_som_python_* (run_tests.sh; PYTHON overrides python3; the runtime depends on PyYAML 6.0 or later) and
+          tom_specs_samples/tool/run_all_samples.sh.
+        obtain: macOS - `brew install python@3.12`, then `python3 -m pip install --user PyYAML`; Ubuntu - python3 and python3-yaml.
+        check: python3 -c 'import yaml'
+      - id: node
+        title: Node.js 18 or later with npm
+        command: node
+        required: false
+        description: >-
+          tom_som_javascript_* and tom_som_typescript_* (package.json; tsc is a pinned devDependency, never a host
+          install), the JavaScript / TypeScript emitter tests and the IR Specs TypeScript mappers (npm, npx).
+        obtain: Install nvm, then `nvm install 22`; or https://nodejs.org.
+      - id: java
+        title: A JDK 21
+        command: javac
+        required: false
+        description: >-
+          tom_som_java_* (build_jar.sh, pom.xml) and the Java emitter tests; the tests take JAVA_HOME when it is a JDK
+          21, else Homebrew's keg-only openjdk@21 or the Linux packages' JDK 21 (a /usr/bin/javac of another version
+          is not taken).
+        obtain: macOS - `brew install openjdk@21` with JAVA_HOME exported; Ubuntu - `apt install openjdk-21-jdk-headless`.
+        check: test -x "${JAVA_HOME:-/opt/homebrew/opt/openjdk@21}/bin/javac" || javac -version 2>&1 | grep -q ' 21\.'
+      - id: go
+        title: Go
+        command: go
+        required: false
+        description: tom_som_go_* (go.mod) and the Go emitter tests (test/support/go_toolchain.dart).
+        obtain: "`brew install go`, or the official tarball from https://go.dev/dl/."
+      - id: cargo
+        title: Rust (cargo)
+        command: cargo
+        required: false
+        description: tom_som_rust_* (Cargo.toml) and the Rust emitter and generator tests.
+        obtain: https://rustup.rs (per user, ~/.cargo).
+  - id: irspecs_mappers
+    title: The IR Specs mappers' target stacks (tom_specs_clitool's irspecs tests)
+    description: >-
+      The mappers are tested against the toolchains of their target stacks when found (else those tests skip
+      with the reason): Node.js for the TypeScript mappers, Go for go-server, a JDK 21 with Gradle for
+      java-spring-server, a .NET 8 SDK for csharp-aspnet-server.
+    secrets: []
+    tools:
+      - id: gradle
+        title: Gradle 8
+        command: gradle
+        required: false
+        description: java-spring-server's build; the test also finds the Gradle the wrapper unpacked under ~/.gradle/wrapper/dists.
+        obtain: "`brew install gradle`, or let a Gradle wrapper unpack it once."
+        check: command -v gradle || ls ~/.gradle/wrapper/dists/ 2>/dev/null | grep -q gradle-8
+      - id: dotnet
+        title: A .NET 8 SDK
+        command: dotnet
+        required: false
+        description: >-
+          csharp-aspnet-server's build (`dotnet build`); found on the PATH, in DOTNET_ROOT, in ~/.dotnet or in
+          /usr/local/share/dotnet (test/support/dotnet_toolchain.dart).
+        obtain: >-
+          Per user, without administrator rights: `curl -sSL -o dotnet-install.sh https://dot.net/v1/dotnet-install.sh
+          && bash dotnet-install.sh --channel 8.0 --install-dir ~/.dotnet --no-path`.
+        check: for d in "$(command -v dotnet)" "${DOTNET_ROOT:-/nonexistent}/dotnet" ~/.dotnet/dotnet /usr/local/share/dotnet/dotnet; do [ -x "$d" ] && "$d" --list-sdks 2>/dev/null | grep -q '^8\.' && exit 0; done; exit 1
+  - id: packaging_and_docs
+    title: Packaging and the API references
+    description: >-
+      The packages of the other languages are built for release with Maven (Java) and Python's `build`;
+      tom_specs_clitool/tool/regenerate_api_references.sh renders the API references with each language's
+      generator (dart doc, pdoc, typedoc through npx, go doc, cargo doc, javadoc, doxygen).
+    secrets: []
+    tools:
+      - id: maven
+        title: Maven 3.9
+        command: mvn
+        required: false
+        description: Packages tom_som_java_* for release (on the JDK 21 of JAVA_HOME).
+        obtain: "`brew install maven`, or the distribution's maven package."
+      - id: pdoc
+        title: pdoc
+        command: pdoc
+        required: false
+        description: The Python API reference.
+        obtain: "`python3 -m pip install pdoc`"
+      - id: doxygen
+        title: Doxygen
+        command: doxygen
+        required: false
+        description: The C and C++ API references.
+        obtain: "`brew install doxygen`, or the distribution's doxygen package."
+  - id: tom_md_export
+    title: tom_md_export (Markdown to PDF)
+    description: >-
+      Writes Typst and compiles it to PDF with the typst binary TypstCompiler.find locates: `--typst`, else the
+      binaries layer ($TOM_BINARY_PATH/<platform>/, the Tom AI extension bundles one), else typst on the PATH.
+    secrets: []
+    tools:
+      - id: typst
+        title: typst
+        command: typst
+        required: false
+        description: Without one the PDF export reports typst not found; the Typst source is still written.
+        obtain: "`brew install typst`, or https://github.com/typst/typst/releases; the binaries layer (tom_binaries) carries one per platform."
+        check: command -v typst || ls "${TOM_BINARY_PATH:-/nonexistent}"/*/typst 2>/dev/null | grep -q typst
+  - id: tom_specs_reviewer
+    title: tom_specs_reviewer
+    description: The specification reviewer app is a Flutter package.
+    secrets: []
+    tools:
+      - id: flutter
+        title: Flutter
+        command: flutter
+        description: Builds, runs and tests the reviewer.
+        obtain: Install Flutter (https://docs.flutter.dev/get-started/install) and put its bin folder on the PATH.
