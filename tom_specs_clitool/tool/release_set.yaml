@@ -119,6 +119,18 @@ unpublished_drift:
   tom_doc_scanner: >-
     build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
     Published with sauvoc12_albv-publish-derived-change-pending.
+  tom_doc_specs: >-
+    build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
+    Published with sauvoc12_albv-publish-derived-change-pending.
+  tom_som_dart_v0: >-
+    build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
+    Published with sauvoc12_albv-publish-derived-change-pending.
+  tom_code_specs: >-
+    build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
+    Published with sauvoc12_albv-publish-derived-change-pending.
+  tom_core_codespecs: >-
+    build_tom 01b_cex3 (919f2796): project identity in buildkit.yaml.
+    Published with sauvoc12_albv-publish-derived-change-pending.
   tom_specs_model: >-
     sauvoc9: tom_specs_model_rules.md 6.2.2 states that every runtime counts
     countOf alternatives. Published with
