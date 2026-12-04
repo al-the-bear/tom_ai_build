@@ -75,5 +75,5 @@ flowchart LR
   <text x="575" y="356" font-size="11" fill="#7a3d00">prepare the next release in Ph 4</text>
 
   <rect x="20" y="420" width="960" height="40" rx="8" fill="#f4f4f4" stroke="#999"/>
-  <text x="34" y="445" font-size="12" fill="#222">At the gate, a feature whose dependency is not agreed moves to a later release (default), is reduced to what is available, or the release waits.</text>
+  <text x="34" y="445" font-size="12" fill="#222">At the gate, for a feature whose dependency is not agreed, the user decides: get it done in time, move the feature, reduce it, or wait.</text>
 </svg>

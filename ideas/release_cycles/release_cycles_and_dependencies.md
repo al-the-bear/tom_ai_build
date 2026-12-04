@@ -551,10 +551,14 @@ around what is missing. Five rules make the gap small:
    only items collected on the way start late.
 4. **A dependency gate before Phase 4** (a criterion of G3): every feature
    taken into the release has its dependency changes at least agreed, and
-   planned available before our Phase 7. A feature whose dependency is not:
-   - **moves to a later release** (the default): with one specification
-     across stages this changes the `PRM` and the feature's stage, and its
-     sections stay as they are;
+   planned available before our Phase 7. For a feature whose dependency is
+   not, the gate **always asks the user**, since the user may be able to get
+   the dependency done in time; the answers are:
+   - **the dependency will be ready**: the user takes it on (for example by
+     agreeing it with the provider), and the gate records it;
+   - **move it to a later release**: with one specification across stages
+     this changes the `PRM` and the feature's stage, and its sections stay as
+     they are;
    - **is reduced** to what is available (a workaround, the provider's existing
      capability): its sections are rewritten before Phase 4;
    - or **the release waits**.
@@ -624,6 +628,8 @@ development as one path among them.
   after it within the deadline (§ 3); then E5 Propagate.
 - **Initial development**: Phases 1 to 8, as today.
 
+> ⬆️ **C-2** (al_the_bear, 2026-12-04T16:41+01:00): We have noted some differences (e.g. history reset for major releases) and also the need for the impact-evaluation for minor releases and probably also patch releases to decide the correct path. How is that reflected/where is that in the process? It might need more branches.
+
 **Why one process.** The small change process already reuses the change
 mode's prompts and rules, and its hand-over already keeps the run's
 variables so a run can continue in the full change mode: the two are one
@@ -631,18 +637,10 @@ method with two depths. One process keeps one place for the method, one
 release planning and one `PRM` for every path, the same run variables, and the
 path decisions visible in one process definition. Nothing is lost:
 `tom_specs_small_change` is archived once its steps are a path of
-`tom_specs`.
+`tom_specs` (its last state in the archive repository first, as the retiring
+rule requires).
 
 **Each release is a run.** A release in work is a run of the quest following
 `tom_specs` on its path; an emergency or a major release is started by hand as
 a run of its own. Which releases must take in or replay another's results
 follows from the quest's open release runs (their line, base and phase).
-
-## 8. Questions this leaves for you
-
-1. **Retiring `tom_specs_small_change`.** Following § 7, its steps become the
-   short path of `tom_specs` and the process is archived. Agreed, or should it
-   stay as a process of its own that `tom_specs` branches into?
-2. **The dependency gate's default.** § 5.7 rule 4 moves a feature to a later
-   release by default when its dependency is not agreed before Phase 4. Is
-   that the default you want, or should the gate always ask?

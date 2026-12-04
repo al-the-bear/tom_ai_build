@@ -947,9 +947,10 @@ no check before Phase 4.
   provider's lead time overlaps our implementation;
 - **the dependency gate** as a criterion of G3: every feature taken into the
   release has its dependency changes agreed and planned available before
-  Phase 7; otherwise the feature moves to a later release (the default), is
-  reduced to what is available (its sections rewritten before Phase 4), or
-  the release waits;
+  Phase 7; otherwise the gate always asks the user, who may get the
+  dependency done in time, move the feature to a later release, reduce it to
+  what is available (its sections rewritten before Phase 4), or let the
+  release wait;
 - **the late slip**: a dependency that slips after Phase 4 switches its
   feature off for the release, or the release waits.
 
@@ -1097,22 +1098,20 @@ stays available; and one developer may still drive every quest from one place.
 
 ## 8. A proposed order
 
-1. **Decide** the open points of the working model (§ 8 there): retiring
-   `tom_specs_small_change`, the dependency gate's default.
-2. **The collaboration plan reworked** (§ 6) and **the todo model with its
+1. **The collaboration plan reworked** (§ 6) and **the todo model with its
    release** (RC-D2 to RC-D4, release todos, projects), before `01a_cex1`
    starts: flows, events, bodies.
-3. **The model** (RC-S1 to RC-S9) and **embedded YAML** (RC-D1), in one model
+2. **The model** (RC-S1 to RC-S9) and **embedded YAML** (RC-D1), in one model
    release, with the user's consent as every model change.
-4. **RC-T1, the semantic diff**, and **RC-T4, the impact set as data**.
-5. **RC-P13 and RC-P1, one process with release paths and the release run**,
+3. **RC-T1, the semantic diff**, and **RC-T4, the impact set as data**.
+4. **RC-P13 and RC-P1, one process with release paths and the release run**,
    redesigning `tom_specs` and `tom_spec_change12` around the change set, with
    RC-P7 (intake), RC-P9 and RC-T10 (defects), RC-P11 (emergency) and RC-P12
    (early dependency filing and the dependency gate).
-6. **RC-T2 and RC-T3, merge, take-in and replay**, with RC-P2 and RC-P3
+5. **RC-T2 and RC-T3, merge, take-in and replay**, with RC-P2 and RC-P3
    (`tom_spec_change10`).
-7. **RC-T5 and RC-P4, dependency todos and the dependency update**, then
+6. **RC-T5 and RC-P4, dependency todos and the dependency update**, then
    RC-P6 (negotiation, forks, products) and RC-P8 (Tom UAM off `phaseoq*`).
-8. **RC-S6, RC-T6, RC-P5, two TomSpecs projects in sync**; then RC-T9,
+7. **RC-S6, RC-T6, RC-P5, two TomSpecs projects in sync**; then RC-T9,
    RC-T11, RC-P10 (consolidation, reset, stage plan across lines), RC-T7 and
    RC-T8.
