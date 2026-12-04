@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="430" viewBox="0 0 980 430" font-family="Helvetica, Arial, sans-serif">
+  <desc>The stable specification (SBP and the Phase 3 documents) and one PRM per release. A release's PRM is loaded into one model with the specification and checked with it. The consolidation reads every released PRM and answers what has been delivered.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart LR
+  subgraph model["one model, checked together"]
+    SPEC["The specification (stable)<br/>SBP: features, stage plan, deferred list<br/>Phase 3 documents: RSP, IFM, IIS, QAP, ..."]
+    PRM["PRM 2.1 (in work)<br/>release, change set A-F, dependency changes,<br/>sync points, delivery record"]
+    PRM -- points to --> SPEC
+  end
+  subgraph files["one PRM file per release"]
+    P1["PRM 2.0 major (released)"]
+    P2["PRM 2.0.1 patch (released)"]
+    P3["PRM 2.0.2 emergency (released)"]
+    P4["PRM 2.1 minor (in work)"]
+    P5["PRM 3.0 major (in work)"]
+  end
+  P4 -.- PRM
+  P1 & P2 & P3 -- released ones --> CONS["Consolidation: per feature, requirement, change item<br/>the release that delivered it, what is open"]
+]]></tom:source>
+  </metadata>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2e8b57"/>
+    </marker>
+  </defs>
+  <rect width="980" height="430" fill="#ffffff"/>
+  <text x="490" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">Two kinds of document: the specification and one plan per release</text>
+
+  <!-- one model frame -->
+  <rect x="20" y="52" width="610" height="250" rx="14" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="34" y="72" font-size="12" fill="#555">one model, checked together: the specification and the PRM of the release in work</text>
+
+  <!-- specification -->
+  <rect x="40" y="86" width="300" height="196" rx="10" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="190" y="110" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d4f8f">The specification</text>
+  <text x="190" y="128" text-anchor="middle" font-size="12" fill="#555">stable, even across major releases</text>
+  <rect x="58" y="142" width="264" height="62" rx="6" fill="#ffffff" stroke="#2f6db5"/>
+  <text x="70" y="162" font-size="13" font-weight="bold" fill="#222">Solution Blueprint (SBP)</text>
+  <text x="70" y="180" font-size="12" fill="#222">features · stage plan · deferred list</text>
+  <text x="70" y="196" font-size="12" fill="#555">the whole intended scope</text>
+  <rect x="58" y="212" width="264" height="56" rx="6" fill="#ffffff" stroke="#2f6db5"/>
+  <text x="70" y="232" font-size="13" font-weight="bold" fill="#222">Phase 3 documents</text>
+  <text x="70" y="250" font-size="12" fill="#222">RSP · IFM · IIS interfaces · QAP · …</text>
+
+  <!-- PRM in work -->
+  <rect x="400" y="120" width="210" height="130" rx="10" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2.5"/>
+  <text x="505" y="144" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e6b40">PRM 2.1 (in work)</text>
+  <text x="414" y="168" font-size="12" fill="#222">release: minor, line 2.x</text>
+  <text x="414" y="186" font-size="12" fill="#222">change set: items A–F</text>
+  <text x="414" y="204" font-size="12" fill="#222">dependency changes</text>
+  <text x="414" y="222" font-size="12" fill="#222">sync points, delivery record</text>
+  <text x="414" y="240" font-size="12" fill="#555">updated all the time</text>
+  <line x1="400" y1="185" x2="345" y2="185" stroke="#2e8b57" stroke-width="2" marker-end="url(#arrowg)"/>
+  <text x="372" y="176" text-anchor="middle" font-size="11" fill="#1e6b40">points to</text>
+
+  <!-- released PRM stack -->
+  <text x="800" y="70" text-anchor="middle" font-size="13" font-weight="bold" fill="#222">one PRM file per release</text>
+  <g font-size="12">
+    <rect x="690" y="82" width="220" height="30" rx="6" fill="#f4f4f4" stroke="#999"/>
+    <text x="702" y="102" fill="#333">PRM 2.0 — major (released)</text>
+    <rect x="690" y="118" width="220" height="30" rx="6" fill="#f4f4f4" stroke="#999"/>
+    <text x="702" y="138" fill="#333">PRM 2.0.1 — patch (released)</text>
+    <rect x="690" y="154" width="220" height="30" rx="6" fill="#fbe9e7" stroke="#b03a2e"/>
+    <text x="702" y="174" fill="#333">PRM 2.0.2 — emergency (released)</text>
+    <rect x="690" y="190" width="220" height="30" rx="6" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+    <text x="702" y="210" fill="#1e6b40" font-weight="bold">PRM 2.1 — minor (in work)</text>
+    <rect x="690" y="226" width="220" height="30" rx="6" fill="#ffffff" stroke="#999" stroke-dasharray="4 3"/>
+    <text x="702" y="246" fill="#555">PRM 3.0 — major (in work)</text>
+  </g>
+  <line x1="690" y1="205" x2="614" y2="190" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <!-- consolidation -->
+  <rect x="640" y="326" width="320" height="84" rx="10" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
+  <text x="800" y="350" text-anchor="middle" font-size="14" font-weight="bold" fill="#7a5c00">Consolidation over the released PRMs</text>
+  <text x="656" y="372" font-size="12" fill="#222">per feature, requirement, change item:</text>
+  <text x="656" y="390" font-size="12" fill="#222">the release that delivered it, what is open</text>
+  <line x1="800" y1="262" x2="800" y2="322" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="808" y="296" font-size="11" fill="#555">reads the released ones</text>
+
+  <rect x="40" y="326" width="560" height="84" rx="10" fill="#f4f4f4" stroke="#999"/>
+  <text x="56" y="350" font-size="13" font-weight="bold" fill="#222">Checked together</text>
+  <text x="56" y="370" font-size="12" fill="#222">every reference from the PRM into the SBP resolves; a feature taken into the</text>
+  <text x="56" y="388" font-size="12" fill="#222">release is not blocked; every dependency change is needed by something; every</text>
+  <text x="56" y="404" font-size="12" fill="#222">interface the specification uses has a provider</text>
+</svg>

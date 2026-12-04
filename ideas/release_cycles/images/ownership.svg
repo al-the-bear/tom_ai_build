@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" font-family="Helvetica, Arial, sans-serif">
+  <desc>Every change has one owning project. An issue arrives in the owning project (Tom UAM), which owns the change item and its feature. From there it enters each involved project as that project's input: a dependency group in tom_core's quest, run through tom_core's own TomSpecs process; a group in the deploy quest, run through its lighter process; negotiation todos for the billing division, kept in the owner's quest. The involved projects answer with states, modifications and added todos, which the owner takes in through its dependency update. A coordination view shows the state across the projects and owns nothing.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart LR
+  ISSUE(["issue"]) --> OWNER
+  subgraph OWNER["Owning project: Tom UAM"]
+    CI["change item and feature<br/>in its release's PRM"]
+  end
+  CI -- "dependency change, interface in the body" --> B["tom_core quest<br/>its own input, its own TomSpecs process"]
+  CI -- "dependency change" --> C["tom_deploy quest<br/>its own input, its lighter process"]
+  CI -- "negotiation todos, in the owner's quest" --> D["billing division<br/>negotiated by a person"]
+  B & C & D -. "states, modifications, added todos" .-> CI
+  VIEW["Coordination view<br/>shows the state, owns nothing"] -.- B & C & D & CI
+]]></tom:source>
+  </metadata>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c06a12"/>
+    </marker>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="470" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">Every change has one owning project</text>
+
+  <!-- issue -->
+  <rect x="20" y="160" width="110" height="60" rx="30" fill="#fbe9e7" stroke="#b03a2e" stroke-width="2"/>
+  <text x="75" y="186" text-anchor="middle" font-size="13" font-weight="bold" fill="#8a2a20">issue</text>
+  <text x="75" y="204" text-anchor="middle" font-size="11" fill="#222">in its tracker</text>
+  <line x1="132" y1="190" x2="166" y2="190" stroke="#555" stroke-width="2" marker-end="url(#arrowg)"/>
+
+  <!-- owner -->
+  <rect x="170" y="90" width="290" height="200" rx="14" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2.5"/>
+  <text x="315" y="116" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e6b40">Owning project: Tom UAM</text>
+  <rect x="190" y="130" width="250" height="68" rx="8" fill="#ffffff" stroke="#2e8b57"/>
+  <text x="202" y="152" font-size="13" font-weight="bold" fill="#222">change item and feature</text>
+  <text x="202" y="170" font-size="12" fill="#222">in its release's PRM; its owner</text>
+  <text x="202" y="186" font-size="12" fill="#222">decides and answers for it</text>
+  <rect x="190" y="208" width="250" height="68" rx="8" fill="#ffffff" stroke="#2e8b57"/>
+  <text x="202" y="230" font-size="13" font-weight="bold" fill="#222">dependency update</text>
+  <text x="202" y="248" font-size="12" fill="#222">tracks the involved projects,</text>
+  <text x="202" y="264" font-size="12" fill="#222">re-plans its own side only</text>
+
+  <!-- involved projects -->
+  <g font-size="12" fill="#222">
+    <rect x="620" y="60" width="360" height="86" rx="10" fill="#fdf0e1" stroke="#c06a12" stroke-width="2"/>
+    <text x="634" y="82" font-size="13" font-weight="bold">tom_core quest (internal, TomSpecs)</text>
+    <text x="634" y="102">the dependency group is its own input,</text>
+    <text x="634" y="118">run through its own TomSpecs process,</text>
+    <text x="634" y="134">in its own release, at its own pace</text>
+
+    <rect x="620" y="166" width="360" height="86" rx="10" fill="#fdf0e1" stroke="#c06a12" stroke-width="2"/>
+    <text x="634" y="188" font-size="13" font-weight="bold">tom_deploy quest (internal, other process)</text>
+    <text x="634" y="208">plans and reviews the group its way,</text>
+    <text x="634" y="224">may modify todos and add new ones</text>
+    <text x="634" y="240">to the group</text>
+
+    <rect x="620" y="272" width="360" height="86" rx="10" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
+    <text x="634" y="294" font-size="13" font-weight="bold">billing division (external, influenceable)</text>
+    <text x="634" y="314">negotiation todos, kept in the owner's</text>
+    <text x="634" y="330">quest, negotiated by a person; the</text>
+    <text x="634" y="346">answers recorded in their flow</text>
+  </g>
+
+  <!-- arrows out -->
+  <line x1="462" y1="150" x2="614" y2="100" stroke="#c06a12" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="462" y1="170" x2="614" y2="205" stroke="#c06a12" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="462" y1="190" x2="614" y2="305" stroke="#c06a12" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="530" y="112" text-anchor="middle" font-size="11" fill="#7a3d00" font-weight="bold">as their input</text>
+
+  <!-- back-sync -->
+  <path d="M 616 130 C 560 170, 520 220, 464 240" fill="none" stroke="#2f6db5" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowb)"/>
+  <path d="M 616 236 C 560 250, 520 255, 464 252" fill="none" stroke="#2f6db5" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowb)"/>
+  <path d="M 616 330 C 560 320, 520 290, 464 264" fill="none" stroke="#2f6db5" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowb)"/>
+  <text x="540" y="350" text-anchor="middle" font-size="11" fill="#1d4f8f" font-weight="bold">states, modifications,</text>
+  <text x="540" y="364" text-anchor="middle" font-size="11" fill="#1d4f8f" font-weight="bold">added todos</text>
+
+  <!-- coordination view -->
+  <rect x="170" y="390" width="810" height="60" rx="12" fill="#f4f4f4" stroke="#999" stroke-dasharray="7 5"/>
+  <text x="186" y="414" font-size="13" font-weight="bold" fill="#333">Coordination view</text>
+  <text x="186" y="434" font-size="12" fill="#333">shows the state of every feature across the projects; plans, creates and changes nothing in another project.</text>
+  <text x="186" y="448" font-size="11" fill="#555">In a one-developer setup the same person may act as every owner in turn; the mechanisms are the same.</text>
+</svg>

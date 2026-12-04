@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440" font-family="Helvetica, Arial, sans-serif">
+  <desc>A todo keeps its core status and can run through additional named status flows. Each flow names its definition, its allowed statuses and its current status. While a flow runs, the core status is in-progress; when the flow ends, its outcome sets the core status. A flow can track a todo that lives in another quest, so our tracking needs no duplicate.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+stateDiagram-v2
+  state "core status" as core {
+    [*] --> not_started
+    not_started --> in_progress
+    in_progress --> completed
+    in_progress --> cancelled
+  }
+  state "flow negotiation" as negotiation {
+    [*] --> drafted
+    drafted --> sent
+    sent --> in_negotiation
+    in_negotiation --> agreed
+    in_negotiation --> modified
+    in_negotiation --> refused
+  }
+  state "flow tracking@tom_uam" as tracking {
+    [*] --> requested
+    requested --> waiting
+    waiting --> available
+    available --> in_production
+  }
+  %% while a flow runs the core status is in_progress;
+  %% agreed sets completed, refused sets cancelled, modified asks for a review first
+]]></tom:source>
+  </metadata>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="440" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">One todo, its core status, and the status flows it runs through</text>
+
+  <!-- the todo card -->
+  <rect x="20" y="52" width="300" height="300" rx="12" fill="#fdf0e1" stroke="#c06a12" stroke-width="2"/>
+  <text x="36" y="76" font-size="14" font-weight="bold" fill="#7a3d00">todo DC-2 (in the billing quest)</text>
+  <g font-family="Menlo, Consolas, monospace" font-size="12" fill="#222">
+    <text x="36" y="104">id: DC-2_…-tenant-invoices</text>
+    <text x="36" y="122">status: <tspan font-weight="bold">in-progress</tspan></text>
+    <text x="36" y="140">body_type: …tomspecs.fragment</text>
+    <text x="36" y="158">body: { interface I-9 … }</text>
+    <text x="36" y="182" fill="#2e8b57">flows:</text>
+    <text x="48" y="200" fill="#2e8b57">- name: negotiation</text>
+    <text x="60" y="218" fill="#2e8b57">definition: flows/</text>
+    <text x="60" y="234" fill="#2e8b57">  negotiation.flow.yaml</text>
+    <text x="60" y="252" fill="#2e8b57">status: <tspan font-weight="bold">in-negotiation</tspan></text>
+    <text x="48" y="276" fill="#2f6db5">- name: tracking@tom_uam</text>
+    <text x="60" y="294" fill="#2f6db5">definition: flows/</text>
+    <text x="60" y="310" fill="#2f6db5">  dependency.flow.yaml</text>
+    <text x="60" y="328" fill="#2f6db5">status: <tspan font-weight="bold">waiting</tspan></text>
+  </g>
+
+  <!-- core status -->
+  <text x="350" y="76" font-size="14" font-weight="bold" fill="#222">core status (fixed, every todo)</text>
+  <g font-size="12" text-anchor="middle">
+    <rect x="350" y="86" width="100" height="28" rx="14" fill="#f4f4f4" stroke="#888"/><text x="400" y="105">not-started</text>
+    <rect x="470" y="86" width="100" height="28" rx="14" fill="#fdf0e1" stroke="#c06a12" stroke-width="2.5"/><text x="520" y="105" font-weight="bold">in-progress</text>
+    <rect x="590" y="86" width="100" height="28" rx="14" fill="#e7f5ec" stroke="#2e8b57"/><text x="640" y="105">completed</text>
+    <rect x="710" y="86" width="100" height="28" rx="14" fill="#f4f4f4" stroke="#888"/><text x="760" y="105">cancelled</text>
+    <text x="830" y="105" fill="#555" text-anchor="start">blocked, decision-needed …</text>
+  </g>
+  <line x1="452" y1="100" x2="466" y2="100" stroke="#555" marker-end="url(#arrow)"/>
+  <line x1="572" y1="100" x2="586" y2="100" stroke="#555" marker-end="url(#arrow)"/>
+
+  <!-- negotiation flow -->
+  <text x="350" y="160" font-size="14" font-weight="bold" fill="#2e8b57">flow "negotiation" (external influenceable)</text>
+  <g font-size="12" text-anchor="middle">
+    <rect x="350" y="172" width="86" height="28" rx="6" fill="#ffffff" stroke="#2e8b57"/><text x="393" y="191">drafted</text>
+    <rect x="452" y="172" width="86" height="28" rx="6" fill="#ffffff" stroke="#2e8b57"/><text x="495" y="191">sent</text>
+    <rect x="554" y="172" width="120" height="28" rx="6" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2.5"/><text x="614" y="191" font-weight="bold">in-negotiation</text>
+    <rect x="700" y="152" width="90" height="26" rx="6" fill="#ffffff" stroke="#2e8b57"/><text x="745" y="170">agreed</text>
+    <rect x="700" y="182" width="90" height="26" rx="6" fill="#ffffff" stroke="#2e8b57"/><text x="745" y="200">modified</text>
+    <rect x="700" y="212" width="90" height="26" rx="6" fill="#ffffff" stroke="#b03a2e"/><text x="745" y="230">refused</text>
+  </g>
+  <line x1="438" y1="186" x2="448" y2="186" stroke="#555" marker-end="url(#arrow)"/>
+  <line x1="540" y1="186" x2="550" y2="186" stroke="#555" marker-end="url(#arrow)"/>
+  <line x1="676" y1="186" x2="696" y2="166" stroke="#555" marker-end="url(#arrow)"/>
+  <line x1="676" y1="186" x2="696" y2="195" stroke="#555" marker-end="url(#arrow)"/>
+  <line x1="676" y1="186" x2="696" y2="224" stroke="#555" marker-end="url(#arrow)"/>
+  <text x="810" y="170" font-size="12" fill="#1e6b40">→ core: completed</text>
+  <text x="810" y="200" font-size="12" fill="#1e6b40">→ review, then completed</text>
+  <text x="810" y="230" font-size="12" fill="#b03a2e">→ core: cancelled</text>
+
+  <!-- tracking flow -->
+  <text x="350" y="278" font-size="14" font-weight="bold" fill="#2f6db5">flow "tracking@tom_uam": our view of a todo in another quest</text>
+  <g font-size="12" text-anchor="middle">
+    <rect x="350" y="290" width="96" height="28" rx="6" fill="#ffffff" stroke="#2f6db5"/><text x="398" y="309">requested</text>
+    <rect x="462" y="290" width="96" height="28" rx="6" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2.5"/><text x="510" y="309" font-weight="bold">waiting</text>
+    <rect x="574" y="290" width="96" height="28" rx="6" fill="#ffffff" stroke="#2f6db5"/><text x="622" y="309">available</text>
+    <rect x="686" y="290" width="110" height="28" rx="6" fill="#ffffff" stroke="#2f6db5"/><text x="741" y="309">in production</text>
+  </g>
+  <line x1="448" y1="304" x2="458" y2="304" stroke="#555" marker-end="url(#arrow)"/>
+  <line x1="560" y1="304" x2="570" y2="304" stroke="#555" marker-end="url(#arrow)"/>
+  <line x1="672" y1="304" x2="682" y2="304" stroke="#555" marker-end="url(#arrow)"/>
+  <text x="350" y="342" font-size="12" fill="#555">set by back-sync from the provider's states; moves our planning status (feature takeable at "available")</text>
+
+  <rect x="20" y="372" width="960" height="54" rx="10" fill="#f4f4f4" stroke="#999"/>
+  <text x="36" y="394" font-size="12" fill="#222">Rules: while a flow runs, the core status is in-progress; a flow that ends sets the core status by its definition; flows are named per owner, so</text>
+  <text x="36" y="412" font-size="12" fill="#222">the provider's own flow and our tracking flow live on the same todo, and there is no duplicate todo to keep level.</text>
+</svg>

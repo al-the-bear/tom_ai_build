@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" font-family="Helvetica, Arial, sans-serif">
+  <desc>The emergency release: from the production tag, contain and triage, fix with its test, specify the clarification and close the gap everywhere, release, then carry the release into every open line by take-in or replay. The specification step may finish right after the release within a set deadline, never be skipped.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart LR
+  E1["E1 Contain<br/>from the production tag, no collection"] --> E2["E2 Fix<br/>code fix, regression test red then green"]
+  E2 --> E3["E3 Specify<br/>clarification, escape note, gap closed everywhere"]
+  E3 --> E4["E4 Release<br/>gate GE, tag, rollback ready"]
+  E4 --> E5["E5 Propagate<br/>every open line, take in or replay"]
+  E3 -. "may finish after E4 within a deadline, never skipped" .- E4
+]]></tom:source>
+  </metadata>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="420" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">The emergency release: its own short process</text>
+
+  <g font-size="12" fill="#222">
+    <rect x="20" y="60" width="170" height="150" rx="10" fill="#fbe9e7" stroke="#b03a2e" stroke-width="2"/>
+    <text x="105" y="84" text-anchor="middle" font-size="14" font-weight="bold" fill="#8a2a20">E1 Contain</text>
+    <text x="32" y="106">from the production tag;</text>
+    <text x="32" y="122">the items that cannot</text>
+    <text x="32" y="138">wait, no collection;</text>
+    <text x="32" y="154">root cause, impact,</text>
+    <text x="32" y="170">workaround if any</text>
+    <line x1="192" y1="135" x2="210" y2="135" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="214" y="60" width="170" height="150" rx="10" fill="#f4f4f4" stroke="#666" stroke-width="2"/>
+    <text x="299" y="84" text-anchor="middle" font-size="14" font-weight="bold" fill="#333">E2 Fix</text>
+    <text x="226" y="106">the code fix and its</text>
+    <text x="226" y="122">regression test, red</text>
+    <text x="226" y="138">on the tag, green on</text>
+    <text x="226" y="154">the fix; regression</text>
+    <text x="226" y="170">over the whole suite</text>
+    <line x1="386" y1="135" x2="404" y2="135" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="408" y="60" width="190" height="150" rx="10" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+    <text x="503" y="84" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d4f8f">E3 Specify</text>
+    <text x="420" y="106">the clarification of the</text>
+    <text x="420" y="122">violated requirement;</text>
+    <text x="420" y="138">the escape note; the gap</text>
+    <text x="420" y="154">closed everywhere it</text>
+    <text x="420" y="170">exists; PRM and trace</text>
+    <line x1="600" y1="135" x2="618" y2="135" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="622" y="60" width="160" height="150" rx="10" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
+    <text x="702" y="84" text-anchor="middle" font-size="14" font-weight="bold" fill="#7a5c00">E4 Release</text>
+    <text x="634" y="106">gate GE: fix, test,</text>
+    <text x="634" y="122">regression; the tag,</text>
+    <text x="634" y="138">the delivery record,</text>
+    <text x="634" y="154">deployment, the</text>
+    <text x="634" y="170">rollback ready</text>
+    <line x1="784" y1="135" x2="802" y2="135" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="806" y="60" width="174" height="150" rx="10" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+    <text x="893" y="84" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e6b40">E5 Propagate</text>
+    <text x="818" y="106">into every open line:</text>
+    <text x="818" y="122">the minor in work, the</text>
+    <text x="818" y="138">major in work, the</text>
+    <text x="818" y="154">maintenance lines; by</text>
+    <text x="818" y="170">take-in or replay</text>
+  </g>
+
+  <!-- deadline path -->
+  <path d="M 503 214 C 503 262, 702 262, 702 214" fill="none" stroke="#2f6db5" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="603" y="276" text-anchor="middle" font-size="12" fill="#1d4f8f">E3 may finish right after E4, within a set deadline:</text>
+  <text x="603" y="292" text-anchor="middle" font-size="12" fill="#1d4f8f">never skipped, and the next release of any line waits for it</text>
+
+  <rect x="20" y="320" width="960" height="84" rx="10" fill="#f4f4f4" stroke="#999"/>
+  <text x="36" y="344" font-size="13" font-weight="bold" fill="#222">How it differs from a patch release</text>
+  <text x="36" y="364" font-size="12" fill="#222">no collection of a change set; it starts from the production tag, not from a planned PRM; the fix may come before the specification; it must close</text>
+  <text x="36" y="382" font-size="12" fill="#222">the gap everywhere it exists; and it always propagates into every open line, so the next minor and the next major cannot bring the defect back.</text>
+</svg>

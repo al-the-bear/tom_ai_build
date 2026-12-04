@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="400" viewBox="0 0 1000 400" font-family="Helvetica, Arial, sans-serif">
+  <desc>History is reset at each major release. Within a major, revision entries, section traces and the released PRMs grow. When the next major starts, the documents keep only the current state and one baseline entry pointing to the previous major's last tag and its consolidated delivery ledger; the history before stays in git and in the archived PRMs. Open items (dependency changes, deferred features) are carried over, as they are state, not history.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart LR
+  M2["Major 2: 2.0 ... 2.4.3<br/>revision entries, section traces,<br/>one PRM per release"] -- "3.0 starts" --> M3["Major 3: starts clean<br/>current state and one baseline entry"]
+  M2 --> KEPT["Where major 2's history stays<br/>git tags, archived PRMs, delivery ledger"]
+  CARRY["Carried over (state, not history)<br/>open dependency changes, deferred features,<br/>undelivered stages, ids"] --> M3
+  DROP["Dropped from the documents<br/>revision entries, section traces of major 2"] -.- M2
+]]></tom:source>
+  </metadata>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="400" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">History is reset at each major release</text>
+
+  <!-- major 2 -->
+  <rect x="20" y="56" width="440" height="200" rx="12" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="36" y="80" font-size="15" font-weight="bold" fill="#1d4f8f">Major 2: 2.0 … 2.4.3</text>
+  <g font-size="12" fill="#222">
+    <text x="36" y="104">revision entries: one per release, growing</text>
+    <text x="36" y="122">section traces: change items per release</text>
+    <text x="36" y="140">PRM 2.0, 2.0.1, … 2.4.3: one per release</text>
+    <text x="36" y="158">consolidation: the delivery ledger of major 2</text>
+  </g>
+  <g>
+    <rect x="36" y="176" width="40" height="60" fill="#2f6db5" opacity="0.25"/>
+    <rect x="80" y="196" width="40" height="40" fill="#2f6db5" opacity="0.35"/>
+    <rect x="124" y="186" width="40" height="50" fill="#2f6db5" opacity="0.45"/>
+    <rect x="168" y="176" width="40" height="60" fill="#2f6db5" opacity="0.55"/>
+    <rect x="212" y="166" width="40" height="70" fill="#2f6db5" opacity="0.65"/>
+    <text x="270" y="216" font-size="12" fill="#1d4f8f">history grows release</text>
+    <text x="270" y="232" font-size="12" fill="#1d4f8f">by release, bounded</text>
+  </g>
+
+  <line x1="464" y1="156" x2="536" y2="156" stroke="#555" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="500" y="146" text-anchor="middle" font-size="12" font-weight="bold" fill="#333">3.0 starts</text>
+
+  <!-- major 3 -->
+  <rect x="540" y="56" width="440" height="200" rx="12" fill="#efe7f7" stroke="#7a4fb0" stroke-width="2"/>
+  <text x="556" y="80" font-size="15" font-weight="bold" fill="#5a3590">Major 3: starts clean</text>
+  <g font-size="12" fill="#222">
+    <text x="556" y="104">the current state only: every section as it is</text>
+    <text x="556" y="122">one baseline entry: "from 2.4.3", its tag and</text>
+    <text x="556" y="138">the delivery ledger of major 2</text>
+    <text x="556" y="160" font-weight="bold">carried over (state, not history):</text>
+    <text x="556" y="178">open dependency changes, deferred features,</text>
+    <text x="556" y="194">stages not delivered, ids and their meaning</text>
+    <text x="556" y="216" font-weight="bold">dropped:</text>
+    <text x="556" y="234">revision entries, section traces of major 2</text>
+  </g>
+
+  <!-- where the old history lives -->
+  <rect x="20" y="284" width="960" height="100" rx="12" fill="#f4f4f4" stroke="#999"/>
+  <text x="36" y="308" font-size="14" font-weight="bold" fill="#222">Where the history of major 2 stays</text>
+  <g font-size="12" fill="#222">
+    <text x="36" y="330">git: every release tag of the specification, readable with the semantic diff between any two</text>
+    <text x="36" y="348">the archived PRMs of major 2, read by the consolidation; the delivery ledger as its summary</text>
+    <text x="36" y="366">the clarifications a defect added stay in the requirements: they are specification, not history</text>
+  </g>
+</svg>

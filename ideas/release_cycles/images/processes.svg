@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540" font-family="Helvetica, Arial, sans-serif">
+  <desc>The processes of the release model, what starts each one, what runs automatically and what needs a person. Events come from the tools themselves (a todo or flow status changing, a release tag), never from a scheduler.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart TB
+  %% the drawing is a table: started by, runs automatically, needs a person
+  PERSON(["a person"]) --> PLAN["Release planning"] --> RUN["Release run: patch, minor, major"]
+  INC(["an incident"]) --> EMER["Emergency release E1-E5"]
+  TAG(["a release tag"]) --> TAKE["Take-in or replay"]
+  TAG --> CONS["Consolidation"]
+  TODO(["a todo or flow status changes"]) --> DEP["Dependency update"] --> NEG["Negotiation"]
+  REACH(["Phase 4 or a release reached"]) --> SYNC["Synchronization point"]
+  ISSUE(["a new issue"]) --> INTAKE["Issue intake"]
+]]></tom:source>
+  </metadata>
+  <rect width="1000" height="540" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">The processes: what starts them, what runs on its own</text>
+
+  <g font-size="12">
+    <rect x="20" y="48" width="960" height="28" fill="#eeeeee"/>
+    <text x="30" y="67" font-weight="bold">Process</text>
+    <text x="250" y="67" font-weight="bold">Started by</text>
+    <text x="470" y="67" font-weight="bold">Runs automatically</text>
+    <text x="740" y="67" font-weight="bold">Needs a person</text>
+  </g>
+
+  <g font-size="12" fill="#222">
+    <!-- row helper: y base -->
+    <rect x="20" y="80" width="6" height="46" fill="#2e8b57"/>
+    <text x="34" y="98" font-weight="bold">Release planning</text>
+    <text x="34" y="116" fill="#555">start of every release</text>
+    <text x="250" y="98">a person</text>
+    <text x="470" y="98">the candidates: requests, the team's list,</text>
+    <text x="470" y="116">takeable features, issues, open defects</text>
+    <text x="740" y="98">the choice of change items,</text>
+    <text x="740" y="116">the release kind</text>
+    <line x1="20" y1="130" x2="980" y2="130" stroke="#e5e5e5"/>
+
+    <rect x="20" y="134" width="6" height="46" fill="#2f6db5"/>
+    <text x="34" y="152" font-weight="bold">Release run</text>
+    <text x="34" y="170" fill="#555">patch, minor, major</text>
+    <text x="250" y="152">the planning</text>
+    <text x="470" y="152">the checks over the document set, the</text>
+    <text x="470" y="170">generation (IR, code, test derivation)</text>
+    <text x="740" y="152">every review and gate, as</text>
+    <text x="740" y="170">the change processes today</text>
+    <line x1="20" y1="184" x2="980" y2="184" stroke="#e5e5e5"/>
+
+    <rect x="20" y="188" width="6" height="46" fill="#b03a2e"/>
+    <text x="34" y="206" font-weight="bold">Emergency release</text>
+    <text x="34" y="224" fill="#555">E1 … E5</text>
+    <text x="250" y="206">an incident</text>
+    <text x="470" y="206">red-green runs, the regression,</text>
+    <text x="470" y="224">propagation offers to every open line</text>
+    <text x="740" y="206">containment, the fix, gate GE,</text>
+    <text x="740" y="224">the clarification by its deadline</text>
+    <line x1="20" y1="238" x2="980" y2="238" stroke="#e5e5e5"/>
+
+    <rect x="20" y="242" width="6" height="46" fill="#7a4fb0"/>
+    <text x="34" y="260" font-weight="bold">Take-in or replay</text>
+    <text x="34" y="278" fill="#555">between lines</text>
+    <text x="250" y="260">event: a release of an</text>
+    <text x="250" y="278">earlier line is tagged</text>
+    <text x="470" y="260">merge of sections only one side changed,</text>
+    <text x="470" y="278">checks, the overlap report, the replay set-up</text>
+    <text x="740" y="260">conflicts and overlaps;</text>
+    <text x="740" y="278">accepting the take-in</text>
+    <line x1="20" y1="292" x2="980" y2="292" stroke="#e5e5e5"/>
+
+    <rect x="20" y="296" width="6" height="46" fill="#c06a12"/>
+    <text x="34" y="314" font-weight="bold">Dependency update</text>
+    <text x="34" y="332" fill="#555">sync with providers</text>
+    <text x="250" y="314">event: a dependency todo or</text>
+    <text x="250" y="332">its flow status changes; planning</text>
+    <text x="470" y="314">back-sync, the double check, planning</text>
+    <text x="470" y="332">status in the PRM (no spec detail)</text>
+    <text x="740" y="314">a changed interface, a todo</text>
+    <text x="740" y="332">the provider added</text>
+    <line x1="20" y1="346" x2="980" y2="346" stroke="#e5e5e5"/>
+
+    <rect x="20" y="350" width="6" height="46" fill="#d9a400"/>
+    <text x="34" y="368" font-weight="bold">Negotiation</text>
+    <text x="34" y="386" fill="#555">external influenceable</text>
+    <text x="250" y="368">the dependency update, per</text>
+    <text x="250" y="386">negotiation todo</text>
+    <text x="470" y="368">the interface extract in the body,</text>
+    <text x="470" y="386">the flow's status kept and synced back</text>
+    <text x="740" y="368">all of the negotiation itself</text>
+    <line x1="20" y1="400" x2="980" y2="400" stroke="#e5e5e5"/>
+
+    <rect x="20" y="404" width="6" height="46" fill="#6b9e2f"/>
+    <text x="34" y="422" font-weight="bold">Synchronization point</text>
+    <text x="34" y="440" fill="#555">two TomSpecs projects</text>
+    <text x="250" y="422">either project reaching Phase 4</text>
+    <text x="250" y="440">or a release</text>
+    <text x="470" y="422">the comparison of the shared sections</text>
+    <text x="470" y="440">of both specifications</text>
+    <text x="740" y="422">a difference: a change item</text>
+    <text x="740" y="440">in both projects</text>
+    <line x1="20" y1="454" x2="980" y2="454" stroke="#e5e5e5"/>
+
+    <rect x="20" y="458" width="6" height="46" fill="#888"/>
+    <text x="34" y="476" font-weight="bold">Consolidation, intake</text>
+    <text x="34" y="494" fill="#555">ledger; issues to items</text>
+    <text x="250" y="476">event: a release tag;</text>
+    <text x="250" y="494">a new issue</text>
+    <text x="470" y="476">the delivery ledger; an issue's draft</text>
+    <text x="470" y="494">change item with its category</text>
+    <text x="740" y="476">triage: defect or change,</text>
+    <text x="740" y="494">the root cause</text>
+  </g>
+  <text x="20" y="528" font-size="12" fill="#555">Events come from the tools (a status changes, a tag is set), as on_done does today; nothing is scheduled.</text>
+</svg>

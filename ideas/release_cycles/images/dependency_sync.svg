@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Helvetica, Arial, sans-serif">
+  <desc>Dependency changes are tracked twice: in the release's PRM (as embedded todo-model YAML) and in the todo system (one group todo per provider). Generation writes the group todos with the interface extract in their bodies; the provider works in its own process; back-sync brings states, flow states, edits and added todos back; the double check compares both sides; planning status is updated automatically, interface details only as marked changes for review.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart LR
+  subgraph ours["Our project (tom_uam)"]
+    IIS["Specification: IIS interface sections"]
+    PRM["PRM 1.1: dependency changes<br/>embedded todo YAML<br/>DC-1 tom_core, DC-2 billing, DC-3 lib-y"]
+  end
+  subgraph todos["The todo system: one group per provider"]
+    G1["tom_core: group deps tom_uam 1.1<br/>DC-1 (interface I-7 in the body), DC-1b added by tom_core"]
+    G2["billing: group deps tom_uam<br/>DC-2, flow negotiation"]
+    G3["lib-y: group upstream<br/>PR todo for the user, re-check todo"]
+  end
+  PRM -- "1 generate: a group per provider, interface in the body" --> todos
+  todos -- "3 back-sync: states, flow states, edits, added todos" --> PRM
+  todos --> CHK["4 double check: PRM against the todo system"]
+  CHK --> AUTO["5a automatic: planning status only"]
+  CHK --> REV["5b for review: changed interface, added todos"]
+  %% 2: the provider works its own way, in its own process
+]]></tom:source>
+  </metadata>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <marker id="arrowo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c06a12"/>
+    </marker>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="560" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">Dependency changes: tracked twice, kept in step</text>
+
+  <!-- our project -->
+  <rect x="20" y="50" width="380" height="300" rx="14" fill="#fafafa" stroke="#999"/>
+  <text x="36" y="72" font-size="14" font-weight="bold" fill="#222">Our project (tom_uam)</text>
+  <rect x="36" y="84" width="348" height="62" rx="8" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="48" y="104" font-size="13" font-weight="bold" fill="#1d4f8f">Specification · IIS</text>
+  <text x="48" y="122" font-size="12" fill="#222">interface sections: the contracts we need</text>
+  <text x="48" y="138" font-size="12" fill="#555">e.g. I-7 tenant key service</text>
+
+  <rect x="36" y="158" width="348" height="180" rx="8" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+  <text x="48" y="178" font-size="13" font-weight="bold" fill="#1e6b40">PRM 1.1 · dependency changes</text>
+  <text x="48" y="194" font-size="11" fill="#555">an embedded section: todo-model YAML, schema-checked</text>
+  <g font-size="12" fill="#222">
+    <rect x="48" y="204" width="324" height="36" rx="5" fill="#ffffff" stroke="#2e8b57"/>
+    <text x="58" y="220"><tspan font-weight="bold">DC-1</tspan> tom_core · internal TomSpecs</text>
+    <text x="58" y="234" fill="#555">change todo · interface I-7 · needed by 1.1</text>
+    <rect x="48" y="246" width="324" height="36" rx="5" fill="#ffffff" stroke="#c06a12"/>
+    <text x="58" y="262"><tspan font-weight="bold">DC-2</tspan> billing (other division)</text>
+    <text x="58" y="276" fill="#555">negotiation todo · interface I-9 · needed by 1.2</text>
+    <rect x="48" y="288" width="324" height="36" rx="5" fill="#ffffff" stroke="#d9a400"/>
+    <text x="58" y="304"><tspan font-weight="bold">DC-3</tspan> lib-y · open source (our fork)</text>
+    <text x="58" y="318" fill="#555">fork change done · PR todo for the user</text>
+  </g>
+
+  <!-- provider side -->
+  <rect x="600" y="50" width="380" height="300" rx="14" fill="#fafafa" stroke="#999"/>
+  <text x="616" y="72" font-size="14" font-weight="bold" fill="#222">The todo system: one group per provider</text>
+  <g font-size="12" fill="#222">
+    <rect x="616" y="84" width="348" height="96" rx="8" fill="#fdf0e1" stroke="#c06a12" stroke-width="2"/>
+    <text x="628" y="104" font-weight="bold">tom_core quest · group "deps tom_uam 1.1"</text>
+    <rect x="628" y="112" width="324" height="28" rx="5" fill="#ffffff" stroke="#c06a12"/>
+    <text x="638" y="131">DC-1 change todo · body: I-7 extract</text>
+    <rect x="628" y="144" width="324" height="28" rx="5" fill="#ffffff" stroke="#c06a12" stroke-dasharray="4 3"/>
+    <text x="638" y="163" fill="#7a3d00">DC-1b added by tom_core: "also rotation"</text>
+
+    <rect x="616" y="192" width="348" height="70" rx="8" fill="#fdf0e1" stroke="#c06a12" stroke-width="2"/>
+    <text x="628" y="212" font-weight="bold">billing · group "deps tom_uam"</text>
+    <rect x="628" y="220" width="324" height="28" rx="5" fill="#ffffff" stroke="#c06a12"/>
+    <text x="638" y="239">DC-2 · flow negotiation: in negotiation</text>
+
+    <rect x="616" y="274" width="348" height="64" rx="8" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
+    <text x="628" y="294" font-weight="bold">lib-y · group "upstream"</text>
+    <text x="628" y="314">file PR #1 upstream (user action)</text>
+    <text x="628" y="330">re-check upstream on 2027-03-01</text>
+  </g>
+
+  <!-- arrows between -->
+  <line x1="404" y1="150" x2="596" y2="150" stroke="#c06a12" stroke-width="2.5" marker-end="url(#arrowo)"/>
+  <text x="500" y="128" text-anchor="middle" font-size="12" font-weight="bold" fill="#7a3d00">1 generate</text>
+  <text x="500" y="143" text-anchor="middle" font-size="10.5" fill="#7a3d00">a group per provider, interface in body</text>
+  <line x1="596" y1="250" x2="404" y2="250" stroke="#2f6db5" stroke-width="2.5" marker-end="url(#arrowb)"/>
+  <text x="500" y="228" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4f8f">3 back-sync</text>
+  <text x="500" y="243" text-anchor="middle" font-size="11" fill="#1d4f8f">states, flow states, edits, added todos</text>
+  <text x="500" y="196" text-anchor="middle" font-size="12" fill="#555">2 the provider works its</text>
+  <text x="500" y="211" text-anchor="middle" font-size="12" fill="#555">own way, in its own process</text>
+
+  <!-- checks -->
+  <rect x="20" y="380" width="460" height="160" rx="12" fill="#f4f4f4" stroke="#666" stroke-width="2"/>
+  <text x="36" y="404" font-size="14" font-weight="bold" fill="#222">4 Double check: PRM against the todo system</text>
+  <g font-size="12" fill="#222">
+    <text x="36" y="428">• a dependency change without its todo, a todo without its change</text>
+    <text x="36" y="448">• states that disagree (PRM says agreed, todo says refused)</text>
+    <text x="36" y="468">• the interface in a todo's body ≠ the spec's section</text>
+    <text x="36" y="488">• todos the provider added, not yet in the PRM</text>
+    <text x="36" y="508">• a feature taken into the release whose dependency is not ready</text>
+    <text x="36" y="528" fill="#555">run at every sync, at release planning, before every gate</text>
+  </g>
+
+  <rect x="500" y="380" width="230" height="160" rx="12" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+  <text x="514" y="404" font-size="14" font-weight="bold" fill="#1e6b40">5a Automatic</text>
+  <g font-size="12" fill="#222">
+    <text x="514" y="428">planning status only:</text>
+    <text x="514" y="448">dependency change state,</text>
+    <text x="514" y="468">feature blocked → takeable,</text>
+    <text x="514" y="488">stage readiness, dates</text>
+    <text x="514" y="512" fill="#555">no specification detail</text>
+    <text x="514" y="528" fill="#555">changes on its own</text>
+  </g>
+  <rect x="750" y="380" width="230" height="160" rx="12" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="764" y="404" font-size="14" font-weight="bold" fill="#1d4f8f">5b For review</text>
+  <g font-size="12" fill="#222">
+    <text x="764" y="428">a changed interface, a</text>
+    <text x="764" y="448">todo the provider added:</text>
+    <text x="764" y="468">marked changes in the</text>
+    <text x="764" y="488">spec and PRM, decided</text>
+    <text x="764" y="508">by a person, then the</text>
+    <text x="764" y="528">checks run again</text>
+  </g>
+  <line x1="500" y1="258" x2="500" y2="376" stroke="#555" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+</svg>
