@@ -11,7 +11,9 @@
 /// **A write never shows an intermediate state.** The new state of a
 /// document is staged first: its YAML written to a temporary file and renamed
 /// when complete, its Markdown rendition rendered beside it — in
-/// `--stage-folder` when given, else beside the document of record. Only when
+/// `--stage-folder` when given (and kept there), else beside the document of
+/// record (and removed once written: a step folder holds no copy of the
+/// documents, `tom_specs.md` § The step folders). Only when
 /// the stage is complete is it copied over the document of record and its
 /// rendition (`<stem>.tomspecs.md` beside the YAML), each through a temporary
 /// file and a rename.
@@ -87,7 +89,10 @@ void _stage(ArgParser p) => p.addOption(
   'stage-folder',
   help:
       'Stage the new document and its rendition in this folder before it '
-      'is copied over the document of record (the step folder).',
+      'is copied over the document of record, and keep that copy there (its '
+      'rendition relinked to the documents of record). Without it the stage '
+      'lies beside the document of record and is removed; no step folder '
+      'gets a copy.',
   valueHelp: 'dir',
 );
 

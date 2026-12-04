@@ -399,7 +399,7 @@ of the table above.
 | `:spec-validate` | Validate one TomSpecs document — a `*.tomspecs.yaml` or a SOM-rendered `*.tomspecs.md` — on three tiers that all run every time: decode against the model, the DocSpecs schema of its root over the markdown rendition (completeness), and `validateDocument` (values, the link checks of the document included). The root is detected from the document, or named with `--root`; any of the fourteen roots. Several documents are fragments of one document: each is decoded, they are assembled — a place two fragments both write is refused as an `overlap` — and references are judged on the assembly; `--assembled-out` writes it. `--markdown-out` also writes the rendition the schema tier judges (the table layout: form tables, list and section tables, heading anchors); `--json` writes the report in the shape `:codespecs-validate --json` uses (format `spec-validation`). Exits `0` clean, `1` with findings, `2` on bad usage. See [doc/validating_a_document.md](doc/validating_a_document.md). |
 | `:spec-impact-walk` | The impact walk of the `tom_specs` change mode (Phase 0, step `impact`): every section of every document root of the model for a specification — filled or not, the roots the project never created included — with its section-id chain, model class, whether it holds values, and its CodeSpecs routing; an empty list of sections shows what a new item holds at `<list>/*`. The documents are the `*.tomspecs.yaml` files directly in the spec root's `phase*` folders (the step folders below hold round copies), or the `--file`s given. Beside the table, the project's level: the documents present, the Project Idea, the CodeSpecs extracts and gate record, the IR, the gate checklists and reports, the `--tests` and `--code` folders given, and the phases reached and left out. Writes Markdown (one table per root, then § Level; `--root` narrows the tables) or `--json`, to stdout or `--out`. Exits `0`, `2` on bad usage. The walk is the runtime's `spec_impact_walk`. |
 | `:spec-render` … `:spec-fill-frem` | The TomSpecs process checks on any project's document, one command each: `:spec-render` (and write the rendition), `:spec-import-answers` (the answers typed into the rendition, into the YAML, in place), `:spec-accept-marks` (every change mark accepted in place, for a document too large for a re-encode), `:spec-required-fields`, `:spec-question-register`, `:spec-feature-register`, `:spec-blueprint-coverage`, `:spec-idea-coverage`, `:spec-authorization`, `:spec-coverage` and `:spec-fill-frem` (each functional requirement's `FREM` from the document's git history). The project's data is read from `<spec-root>/checks/`. Exits `0` clean, `1` with findings, `2` on bad usage. See [doc/process_checks.md](doc/process_checks.md). |
-| `:spec-sync-report` … `:spec-rename-id` | The document set of a project (`tom_specs_model_rules.md` §9.7), one command each over the documents given (`*.tomspecs.yaml` or rendered `*.tomspecs.md`; files of one root are fragments and are assembled): `:spec-sync-report` (the set's validation and each document's own findings; writes nothing), `:spec-backfill` (each Phase 3 document's values into the Blueprint, as plain values, with a revision entry; a set holding marks is refused), `:spec-prefill` (a Phase 3 document of `--root` started from the Blueprint, created as `--target` when the set has none; a pair holding a value is skipped), `:spec-derive-fields` (one document's derived places, as review marks or plain with `--unmarked`) and `:spec-rename-id` (an id renamed in every document; refused when `--to` exists). **A write never shows an intermediate state:** the new document is staged first — its YAML through a temporary file and a rename, its rendition rendered beside it — in `--stage-folder` (a step folder) or beside the document, and only then copied over the document of record and its rendition (`<stem>.tomspecs.md`). **A write changes only the places it derives or carries:** the new YAML keeps the file's own text everywhere else — its key order, scalar styles (`ref: X` stays a flow scalar), comments, empty list headers and model-version stamp — and is checked to decode to the same document as the fresh encoding, which is written instead when it does not (`lib/src/yaml_layout_merge.dart`, the twin of the VS Code extension's `yamlLayoutMerge.ts`). A document assembled from fragments, or read from Markdown, is not written. `--json` prints the operation result's `toJson()` — each finding with its `message`, the sentence an agent acts on — and a refusal as `{"refused": …}`. Exits `0` clean or nothing to write, `1` with findings (or findings left for the agent), `2` on bad usage or a refused set. |
+| `:spec-sync-report` … `:spec-rename-id` | The document set of a project (`tom_specs_model_rules.md` §9.7), one command each over the documents given (`*.tomspecs.yaml` or rendered `*.tomspecs.md`; files of one root are fragments and are assembled): `:spec-sync-report` (the set's validation and each document's own findings; writes nothing), `:spec-backfill` (each Phase 3 document's values into the Blueprint, as plain values, with a revision entry; a set holding marks is refused), `:spec-prefill` (a Phase 3 document of `--root` started from the Blueprint, created as `--target` when the set has none; a pair holding a value is skipped), `:spec-derive-fields` (one document's derived places, as review marks or plain with `--unmarked`) and `:spec-rename-id` (an id renamed in every document; refused when `--to` exists). **A write never shows an intermediate state:** the new document is staged first — its YAML through a temporary file and a rename, its rendition rendered beside it — beside the document (removed once written; no step folder gets a copy) or, with `--stage-folder`, in that folder, where the copy is kept with its rendition relinked to the documents of record — and only then copied over the document of record and its rendition (`<stem>.tomspecs.md`). **A write changes only the places it derives or carries:** the new YAML keeps the file's own text everywhere else — its key order, scalar styles (`ref: X` stays a flow scalar), comments, empty list headers and model-version stamp — and is checked to decode to the same document as the fresh encoding, which is written instead when it does not (`lib/src/yaml_layout_merge.dart`, the twin of the VS Code extension's `yamlLayoutMerge.ts`). A document assembled from fragments, or read from Markdown, is not written. `--json` prints the operation result's `toJson()` — each finding with its `message`, the sentence an agent acts on — and a refusal as `{"refused": …}`. Exits `0` clean or nothing to write, `1` with findings (or findings left for the agent), `2` on bad usage or a refused set. |
 | `:spec-status` | Write the specification status matrix of a spec root, `<spec-root>/quality/status.md` (`--output` elsewhere): per phase, every document's place in the document quality sequence of `tom_specs_project_flow.md` PF-ITR-DSQ — **draft** (decodes, DocSpecs schema clean), **review** (no open question, comment, mark or open conflict, and a step folder of its phase went through it: one holding its `revision.md`, or in the older layout a copy of the document — its last review round), **verification** (instance tier clean, and the document-set validation names it in no finding), **acceptance** (the latest report of its phase gate, G2 or G3.1, passed after the document's last commit) — with its counts, its last review round and the gate report, and per phase the documents accepted and the latest report of each gate. Nothing is stored: every state is derived each run from the documents (`documents/`, or the older phase folders), the step folders and `quality/evidence/gates/*.gate.yaml`. `--summary` prints only the one line per phase a commit message can carry, writing nothing; `--dry-run` prints the matrix. Exit `0`, `2` on bad usage |
 | `:md-links` … `:md-relink` | The links between Markdown files (`tom_specs_model_rules.md` §9.7). A document set's renditions link each other by file name alone, because its documents lie in one folder (`<spec-root>/documents/`), and every command that writes a rendition renders it with the `*.tomspecs.yaml` beside it, linking only sections the other documents hold. `:md-links <file|folder>...` lists every inline link to a local file with its line, `--dead` only those whose file or anchor is missing (exit `1` when there are), `--json` as JSON. `:md-relink --map <mapping>... <file|folder>...` moves links: `<name>=<location>` every link to a file of that name, `<old-location>/<name>=<location>` only those that resolve to that file — both locations are paths from the working directory, not from the file being relinked; each link is rewritten relative to its file, its anchor kept; `--dry-run` writes nothing. A copy kept away from its set (a step folder's copy of a round) or a document moved is followed this way; the document-set writers (`:spec-derive-fields`, `:spec-backfill`, `:spec-prefill`, `:spec-rename-id`) render the rendition of record with the record's set and write their `--stage-folder` copy relinked this way already. |
 | `:spec-answers` | Extract a review round's answers into a step folder's `answers.md` (SOM §11.9.7). It reads the answered questions and the comments of one or more documents, each a `*.tomspecs.yaml` or a rendered `*.tomspecs.md`. Files of one root are fragments and are assembled; different roots are grouped in the order given. Each entry has its section-id chain and its line in the Markdown rendition. `--open` and `--marks` also list the open questions and the inline marks, `--path` limits the extraction to a subtree, `--counts` prints the counts, and `-o` writes the file. It never writes to a document. Exits `0`, `1` on an unreadable document or a malformed annotation, `2` on bad usage. |
@@ -441,7 +441,7 @@ is worse than absent — it still looks runnable.
 
 Each target lands at `<output-base>/tom_som_<slug>_<version-label>`. For Dart:
 
-```
+```text
 tom_som_dart_v0/
 ├── pubspec.yaml              # depends on tom_som_dart_runtime
 ├── lib/tom_som_dart_v0.dart  # the typed facade
@@ -786,7 +786,7 @@ over the same roots the command scans by default (`defaultCitingRoots`).
 
 ## Architecture
 
-```
+```text
 tom_specs_clitool
 ├── bin/                      tomspecs.dart, the one entrypoint — see "The tomspecs binary" above
 ├── lib/src/commands/         the commands' run functions and option parsers
@@ -830,7 +830,7 @@ tom_specs_clitool
 
 ## Ecosystem
 
-```
+```text
                        tom_specs_core        (the annotations the model is written in)
                              │
                              ▼
@@ -855,7 +855,7 @@ tom_specs_clitool
 **TomSpecs subject matter** — the authorities this package implements:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of the whole TomSpecs document set, and the `§` citation convention the gates here resolve |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | The nine-language generation, the metadata tree, the generated/runtime/meta classes, serialization, schema generation, the embedded validator and language packaging |
 | [som_generator_config.md](../tom_specs_model/doc/som_generator_config.md) | The `tom-spec-object-model` config block — languages, output roots, version label, document roots |
@@ -868,7 +868,7 @@ tom_specs_clitool
 **This package** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/generating.md](doc/generating.md) | The canonical regeneration, stamping, the ad-hoc entry points and the freshness stamp |
 | [doc/inspecting_the_model.md](doc/inspecting_the_model.md) | The outliner, the JSON exporter, and reading an outline's notation |
@@ -878,7 +878,7 @@ tom_specs_clitool
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_specs_model](../tom_specs_model) | The annotated Dart model this package reads — and the home of all TomSpecs subject-matter documentation |
 | [tom_specs_core](../tom_specs_core) | The annotation library the model is written against |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The hand-written generic Dart runtime the emitted facade layers over |
