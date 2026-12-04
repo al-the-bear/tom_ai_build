@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" font-family="Helvetica, Arial, sans-serif">
+  <desc>Every quest coordinates its own releases; there is no coordination quest. A quest holds projects; each project names the repository with its state and specification. The quest's runs are grouped by project, each group collapsible: release runs (one per release in work, following tom_specs on its path), plus the quest-wide planning, quest-keeper and quest-master runs. Issues come in from the quest's configured repositories. A release todo groups a release's work; its members in other quests are dependency groups those quests own and run through their own process.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart LR
+  REPOS(["incoming repositories<br/>configured per quest"]) --> Q
+  subgraph Q["Quest tom_uam: coordinates its own releases"]
+    subgraph PA["project tom_uam_spec (repo tom_uam)"]
+      R1["release run 1.1 minor<br/>full path, Phase 3"]
+      R2["release run 1.0.4 emergency<br/>emergency path"]
+      RT["release todo 1.1<br/>groups in phases"]
+    end
+    subgraph PB["project tom_uam_admin_ui (repo tom_uam)"]
+      R3["release run 0.3 minor<br/>short path"]
+    end
+    PLANNING["planning: partner of the release runs,<br/>requests from other quests"]
+    KEEP["quest-keeper, quest-master"]
+  end
+  RT -- "dependency group, its input" --> OTHER["tom_core quest<br/>its own release run"]
+  OTHER -. "states, edits, added todos" .-> RT
+]]></tom:source>
+  </metadata>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c06a12"/>
+    </marker>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="500" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">Every quest coordinates its own releases</text>
+
+  <!-- incoming -->
+  <rect x="20" y="70" width="140" height="64" rx="32" fill="#fbe9e7" stroke="#b03a2e" stroke-width="2"/>
+  <text x="90" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="#8a2a20">incoming repos</text>
+  <text x="90" y="114" text-anchor="middle" font-size="11" fill="#222">configured per quest</text>
+  <line x1="162" y1="102" x2="196" y2="102" stroke="#555" stroke-width="2" marker-end="url(#arrowg)"/>
+
+  <!-- quest -->
+  <rect x="200" y="50" width="520" height="430" rx="14" fill="#fafafa" stroke="#666" stroke-width="2"/>
+  <text x="216" y="74" font-size="15" font-weight="bold" fill="#222">Quest tom_uam</text>
+  <text x="216" y="92" font-size="12" fill="#555">coordinates its own releases: no coordination quest</text>
+
+  <!-- project A -->
+  <rect x="216" y="104" width="488" height="186" rx="10" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+  <text x="230" y="126" font-size="13" font-weight="bold" fill="#1e6b40">▾ project tom_uam_spec</text>
+  <text x="430" y="126" font-size="11" fill="#555">state and specification in repo tom_uam</text>
+  <g font-size="12" fill="#222">
+    <rect x="230" y="136" width="220" height="44" rx="6" fill="#ffffff" stroke="#2e8b57"/>
+    <text x="242" y="155" font-weight="bold">release run 1.1 (minor)</text>
+    <text x="242" y="171" fill="#555">full path · Phase 3</text>
+    <rect x="230" y="186" width="220" height="44" rx="6" fill="#ffffff" stroke="#b03a2e"/>
+    <text x="242" y="205" font-weight="bold">release run 1.0.4 (emergency)</text>
+    <text x="242" y="221" fill="#555">emergency path · started by hand</text>
+    <rect x="466" y="136" width="224" height="94" rx="6" fill="#ffffff" stroke="#c06a12"/>
+    <text x="478" y="155" font-weight="bold">release todo 1.1</text>
+    <text x="478" y="173">its groups in the release's</text>
+    <text x="478" y="189">phases; members in other</text>
+    <text x="478" y="205">quests: dependency groups</text>
+    <text x="478" y="221" fill="#555">(was: feature todo)</text>
+    <text x="230" y="256" fill="#555">take-in and replay offers follow from the open release runs:</text>
+    <text x="230" y="272" fill="#555">1.0.4 is taken into 1.1 (still in Phase 3)</text>
+  </g>
+
+  <!-- project B -->
+  <rect x="216" y="298" width="488" height="56" rx="10" fill="#eef6e4" stroke="#6b9e2f" stroke-width="2"/>
+  <text x="230" y="320" font-size="13" font-weight="bold" fill="#3f6b12">▸ project tom_uam_admin_ui</text>
+  <text x="230" y="340" font-size="12" fill="#555">collapsed: release run 0.3 (minor, short path)</text>
+
+  <!-- quest-wide runs -->
+  <g font-size="12" fill="#222">
+    <rect x="216" y="364" width="236" height="104" rx="10" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+    <text x="230" y="386" font-weight="bold" fill="#1d4f8f">planning</text>
+    <text x="230" y="404">partner of the release runs;</text>
+    <text x="230" y="420">requests from other quests</text>
+    <text x="230" y="436">and providers' answers</text>
+    <rect x="468" y="364" width="236" height="104" rx="10" fill="#f4f4f4" stroke="#888" stroke-width="2"/>
+    <text x="482" y="386" font-weight="bold">quest-keeper, quest-master</text>
+    <text x="482" y="404">kept as they are; issue</text>
+    <text x="482" y="420">evaluation, heartbeats and</text>
+    <text x="482" y="436">done notifications per quest</text>
+  </g>
+
+  <!-- other quest -->
+  <rect x="760" y="130" width="220" height="110" rx="12" fill="#fdf0e1" stroke="#c06a12" stroke-width="2"/>
+  <text x="774" y="154" font-size="13" font-weight="bold" fill="#7a3d00">Quest tom_core</text>
+  <text x="774" y="174" font-size="12" fill="#222">the dependency group is</text>
+  <text x="774" y="190" font-size="12" fill="#222">its own input, run in its</text>
+  <text x="774" y="206" font-size="12" fill="#222">own release run</text>
+  <line x1="692" y1="160" x2="756" y2="160" stroke="#c06a12" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 758 224 C 730 236, 712 220, 694 212" fill="none" stroke="#2f6db5" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowb)"/>
+  <text x="870" y="262" text-anchor="middle" font-size="11" fill="#1d4f8f">answers: states, edits,</text>
+  <text x="870" y="276" text-anchor="middle" font-size="11" fill="#1d4f8f">added todos</text>
+
+  <text x="740" y="330" font-size="12" fill="#555">Runs grouped by project,</text>
+  <text x="740" y="346" font-size="12" fill="#555">each group opened and</text>
+  <text x="740" y="362" font-size="12" fill="#555">collapsed on its own; every</text>
+  <text x="740" y="378" font-size="12" fill="#555">run belongs to one project.</text>
+</svg>

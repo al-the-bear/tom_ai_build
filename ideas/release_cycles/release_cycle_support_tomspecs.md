@@ -380,7 +380,7 @@ is text. The SOM has `@ContentType` kinds (`description`, `form`,
 
 **Used by.** Dependency changes; later any embedded format.
 
-### RC-D2 Status flows on todos
+### RC-D2 Flows on todos
 
 ![One todo, its core status, and the status flows it runs through](images/todo_flows.svg)
 
@@ -397,8 +397,9 @@ it becomes plannable.
 **Today.** The core status set is fixed; `on_done` acts on completion only;
 the collaboration plan's review rounds use tags.
 
-**To build.** A todo field (named `status_flows`, see § 6) holding a list of
-flows, each with:
+**To build.** A todo field `flows` holding a list of flows (the collaboration
+plan's setting of that name, how work is run, becomes the *work type*, § 6),
+each with:
 
 - `name`: the flow's name, unique per todo, by owner (`negotiation`,
   `tracking@tom_uam`);
@@ -774,7 +775,9 @@ hand.
 implementation process), started by the events of RC-D4, by release planning
 and before every gate: back-sync and the double check (RC-T5), planning status
 written automatically, interface changes and added todos proposed for review,
-the checks run again.
+the checks run again. It also **files**: a dependency change created in the
+`PRM` is generated into the provider's group at once, not collected until a
+gate (RC-P12).
 
 **What runs automatically, and why only that.** Reading back, comparing,
 updating planning status (a dependency change's state, a feature becoming
@@ -902,113 +905,182 @@ the cache key requirement follows within the deadline, and 1.0.3 is taken into
 
 **Today.** Nothing between a small change and the issue workflow.
 
-**To build.** The process E1 Contain → E2 Fix → E3 Specify → E4 Release (gate
-GE) → E5 Propagate (working model § 3), with E3 allowed to finish after E4
-within a deadline and blocking the next release of any line until done.
+**To build.** The emergency path of `tom_specs` (RC-P13): E1 Contain → E2 Fix
+→ E3 Specify → E4 Release (gate GE) → E5 Propagate (working model § 3). E3 is
+the short path's update and close steps; it runs before E4 when the urgency
+allows, otherwise right after it, within the days the project sets and at the
+latest before the next release of any line starts, which waits for it.
 
 **Used by.** Emergency releases.
 
-## 6. Consolidation with the VS Code collaboration plan
+### RC-P12 Dependencies filed early, and the gate before Phase 4
 
-![Every change has one owning project](images/ownership.svg)
+![When a dependency must be ready](images/dependency_timing.svg)
+
+**The problem.** A release can rely only on what is already delivered, but the
+changes it needs are found while it is specified. Filed at the end of Phase 3,
+as the `phaseoq*` todos are today, they cannot be ready when implementation
+starts; the specification then has to be rewritten around what is missing,
+late.
+
+**Example.** Tom UAM's Phase 2 shows that tenant key rotation needs
+tom_secrets_manager's rotate operation. Filed then, tom_secrets_manager has
+our Phases 3 to 6 to deliver it; filed at the end of Phase 3, it has only
+Phases 4 to 6, and our implementation starts against an interface nobody has
+agreed.
+
+**Today.** `phaseoq*` todos collected per phase and filed at a gate (for Tom
+UAM after G3); no distinction between the interface and its implementation;
+no check before Phase 4.
+
+**To build.**
+
+- the rule that a dependency is needed **by contract** before Phase 4 and **by
+  implementation** before Phase 7 (working model § 5.7), with mocks or the
+  provider's sandbox in between (the external interface's `INTE.mockAvailable`
+  and `sandboxAvailable` already say whether they exist);
+- **filing as soon as known**: the steps of Phases 1 to 3 that write a section
+  needing another project create the dependency change in the `PRM`, and the
+  dependency update files it at once;
+- **next-release preparation**: in Phase 4 at the latest, the dependency
+  changes of the next release's stages (from the stage plan) are filed, so the
+  provider's lead time overlaps our implementation;
+- **the dependency gate** as a criterion of G3: every feature taken into the
+  release has its dependency changes agreed and planned available before
+  Phase 7; otherwise the feature moves to a later release (the default), is
+  reduced to what is available (its sections rewritten before Phase 4), or
+  the release waits;
+- **the late slip**: a dependency that slips after Phase 4 switches its
+  feature off for the release, or the release waits.
+
+**Used by.** Every release with dependencies; Tom UAM first (RC-P8).
+
+### RC-P13 One process: the release paths of `tom_specs`
+
+![The release kinds as paths of one tom_specs process](images/process_paths.svg)
+
+**The problem.** The release kinds run through two processes today: the change
+mode of `tom_specs` and the separate `tom_specs_small_change`, with a hand-over
+that switches the run from one to the other. The release planning, the `PRM`
+and the emergency path would have to be built into both.
+
+**Example.** Minor 1.1 picks up the stage "tenant self-service", fully
+specified during the major's planning, with its dependencies available: it
+runs the short path. Minor 1.2 adds a new entity: it runs the full path.
+Emergency 1.0.4 runs E1 and E2, then the short path's update and close.
+
+**Today.** `tom_specs` (initial development and change mode) and
+`tom_specs_small_change` (the small change path, whose steps reuse the change
+mode's prompts and rules), one change at a time per quest.
+
+**To build.** `tom_specs` with four paths (working model § 7): initial
+development, the full path (today's change mode), the short path (today's
+`tom_specs_small_change`, as a branch of `tom_specs`), the emergency path. The
+start of every run decides what it is; a release opens its `PRM`, the planning
+builds the change set, the size check proposes the path, and moving from the
+short to the full path is a decision step. `tom_specs_small_change` is
+archived once its steps are in `tom_specs` (the retiring rule). Designed with
+`process_design` (mode revise), together with RC-P1.
+
+**Used by.** Every release.
+
+## 6. The VS Code collaboration plan, reworked around releases
+
+![Every quest coordinates its own releases](images/quest_runs.svg)
 
 The VS Code extension's plan `collab_execution` (vscode_extension, ideas
 `collab_execution/`, filed as the `*_cex_alas` todo groups, nothing built yet)
 merges two earlier ideas (`collab_and_features`, `process_execution`). It
 builds features across quests, coordinating runs and roles, queued processes,
-leases, reviews and an issue flow. The two sets of changes are mostly
-complementary; where they differ is **who owns a change**.
+leases, reviews and an issue flow, run from one coordination quest. The release
+model keeps practically all of it; what changes is **where coordination
+lives**: in every quest, for its own releases.
 
-### 6.1 Ownership: one owning project, never a coordination quest
+### 6.1 Every quest coordinates its own releases
 
-The collaboration plan runs a feature from one coordination quest
-(`agent_coordination`, the coordination feature todo, the feature master):
-it creates the groups in every involved quest, re-plans them, and treats a
-change by hand in a quest as an exception that pauses the feature. That works
-for one developer who is every team at once. It does not work for a group of
-teams:
+- **No coordination quest.** The coordination quest (`agent_coordination`, the
+  coordination feature todo, the run `master-control`) is dropped as a central
+  owner. Everything it does moves into **every quest**, for the quest's own
+  releases: the evaluation of incoming issues, the coordination of the work
+  across the quest's runs, the done notifications and the heartbeats.
+- **Feature todos become release todos.** A feature was a group of groups in
+  phases across quests; a **release todo** is the same structure for one
+  release of one quest: its groups are the release's work in the quest, its
+  phases the release's phases, and its members in other quests are the
+  dependency groups the release filed there, which those quests own and run
+  through their own process.
+- **Incoming repositories.** Each quest configures the repositories whose
+  issues it accepts; by default the repositories of its projects (§ 6.3). An
+  accepted issue stays in its tracker, owned by the quest; other quests
+  involved get dependency changes, not copies of the issue.
+- **One developer.** Driving every quest from one window stays possible: the
+  user is every quest's owner in turn, with the same mechanisms.
 
-- **every issue and every feature is owned by one project**: the project whose
-  tracker it arrived in, or which the triage assigns it to. Its owner decides
-  about it and is answerable for it;
-- **from the owning project, it enters every involved project as that
-  project's input**: a dependency change (working model § 5) that the involved
-  project takes into its own planning and runs through its own process, at its
-  own pace, with its own reviews. The owning project neither plans nor edits
-  the involved project's work; it tracks it (status flows, back-sync) and
-  re-plans its own side when the answer comes back;
-- **an involved project may answer with more**: it adds todos to the group,
-  modifies the interface, or refuses; the owning project takes that in
-  through its dependency update;
-- **a coordination quest is a view, not an owner**: it may show every
-  feature's state across the projects (useful in a one-developer setup, and as
-  a dashboard in a group), but it does not plan, create or change another
-  project's todos. In a one-developer setup it may still drive the work, as a
-  convenience the same mechanisms allow: the user acts as every project's
-  owner in turn.
+### 6.2 The runs of a quest
 
-This matches the release model: our `PRM` owns our side of a dependency; the
-group todo in the provider's quest is the provider's, run through the
-provider's process; nothing else edits it.
+| Collaboration plan | Release model |
+| --- | --- |
+| `master-control` (and the coordination quest's `feature-coordination`, role `feature_master`) | **Release runs**: one run per release in work, following `tom_specs` on its path (RC-P13), from planning through specification to implementation and release; it coordinates the release's work in the quest. The role coordinating it is the release's master (the feature master's duties, scoped to one release) |
+| `quest-keeper`, `quest_master` | **Kept** as they are |
+| `planning` | **Kept**, as the planning partner of the release runs, in particular for requests from other quests (category A) and the providers' answers |
+| `default` | **Kept** |
+| A feature started from the coordination quest | An emergency or major release is **started by hand** as a new run with its path; a patch or minor release is started by the planning |
+| — | **Which releases need take-in or replay** follows from the quest's open release runs: their line, base and phase |
 
-### 6.2 What the two have in common, and who carries what
+### 6.3 Projects
 
-| Release model | Collaboration plan | Consolidated |
-| --- | --- | --- |
-| An issue or feature owned by one project, entering the involved projects as their input | A feature run from the coordination quest across every quest; the feature master creates and re-plans the groups | **The owning project's feature** creates a dependency group in each involved quest, as that quest's input; the coordination quest shows the state and does not own it |
-| One group todo per provider project | Features: groups of groups in phases, a quest feature todo in every quest, a coordination feature todo | A dependency group is **a quest feature todo owned by the involved quest**; the owning project's feature references it, and the feature's phases are the owner's plan, not the involved quest's |
-| The `PRM` as the source of truth for our side of a dependency | The feature tools own `feature_id`, `phases`, …; a change by hand pauses the feature and asks the user | The involved quest **may** change its group: that is its work, not a hand change; the owner's dependency update takes it in. Only fields the owner writes (the back reference, our tracking flow) stay the owner's |
-| Back-sync of states, edits, added todos | Phase hold and coordination read the other quests' todo files in place; no back-sync | The dependency update reads the same way and writes the owner's `PRM`; added members are proposed, not applied |
-| Status flows (`status_flows`) | "Flow setting" = how work is run (todo, queued prompt, chat prompt); review and rework rounds as tags | Different things; the todo field is named **`status_flows`** to keep the flow setting's name; review rounds can become a status flow later |
-| Events beyond completion | `on_done` (unblock, notify, instructions, `finished_prompt`), done notifications, event items, heartbeats | Status and flow-status events are **added to the same event machinery**; the dependency update is a new action |
-| Synchronization points | Phases with a phase hold; Notify / Wait | A synchronization point is a **phase hold across projects**, each side holding its own run, reusing Notify / Wait |
-| Emergency, release run, take-in | Merge todos per repository per phase (role `release_engineer`); revisioning modes; leases | Kept as they are for code; each project's release run uses them for its implementation phase |
-| Interface extract in the body | Nothing (no `body` use) | New, in the todo model release (RC-D3) |
-| Issue intake into change items | Issue flow from incoming to verified; **Accept** copies the issue into the global repository; reporter confirmation; correlation ids | The issue stays **in the owning project's tracker**; triage creates the owner's change item (RC-P7) and, where other projects are involved, their dependency changes; the correlation ids link them. A global repository is an index, not the issue's home |
-| Provider kinds | All parties are internal quests; external people only as issue reporters | External providers are new; they are involved projects that cannot run our tooling, handled by negotiation todos in the owner's quest |
-| `TomSpecs` specified components are changed through the specification process (rule from `collab_and_features`) | Not carried into `collab_execution` | **Restored**: a feature that changes a TomSpecs-specified component adds a change item to that component's own next release, through its own process |
+A quest may hold several projects (Tom UAM's quest holds its specification
+and its generated packages; another may hold an application and a library).
+So the plan gets the concept of a **project**:
 
-### 6.3 What changes in the collaboration plan
+- a **project** has an id, the repository (and folder) in which its state and
+  its specification live (its spec root with the `PRM`s), and the quest that
+  holds it;
+- **every process run belongs to one project**: a release run releases one
+  project; its `PRM`, branch and change set are that project's;
+- the **runs are grouped by project** in the views, each group opened and
+  collapsed on its own;
+- release todos, incoming repositories and dependency groups are per project.
 
-1. **Ownership.** A feature belongs to one owning quest. The coordination
-   quest and the feature master become a view and, in a one-developer setup,
-   an optional driver; they do not own other quests' groups. The feature tools
-   create a group in an involved quest as that quest's input (a dependency
-   group), and a change the involved quest makes to it is its own work, taken
-   in by the owner's dependency update, not a hand change that pauses the
-   feature.
-2. **The issue flow.** An accepted issue stays in the owning project; the
-   global repository indexes it. Involved projects get dependency changes,
-   not copies of the issue.
-3. **The todo model release.** The plan fixes one `tom_todo_model` minor
+### 6.4 What else changes in the plan
+
+1. **Names.** The todo field is `flows` (RC-D2); the plan's "flow setting"
+   (todo, queued prompt, chat prompt) becomes the **work type**.
+2. **The todo model release.** The plan fixes one `tom_todo_model` minor
    release, consumers first (`01a_cex1`), before any writer writes a new key.
-   `status_flows`, the event kinds of RC-D4 and the use of `body` should go
-   into that same release, before `01a_cex1` starts; otherwise a second
-   consumer-first release is needed.
-4. **The TomSpecs rule restored**, as above.
-5. **Events**: the done-notification and event-item machinery gains status and
+   `flows`, the event kinds of RC-D4, the use of `body`, and the release todo
+   and project fields should go into that same release, before `01a_cex1`
+   starts; otherwise a second consumer-first release is needed.
+3. **Ownership of groups.** The feature tools become release tools: they
+   create a dependency group in another quest as that quest's input; a change
+   that quest makes to it is its own work, taken in by the owner's dependency
+   update, not a hand change that pauses the release.
+4. **The TomSpecs rule** from `collab_and_features`, not carried into
+   `collab_execution`, is restored: a change to a TomSpecs-specified component
+   becomes a change item of that component's own next release.
+5. **Events.** The done-notification and event-item machinery gains status and
    flow-status changes and the dependency-update action.
 
-### 6.4 What the collaboration plan keeps, unchanged
+### 6.5 What the plan keeps
 
-The consumer-first model release discipline; `phases` with the dependency rule
-and the phase hold; Notify / Wait and the notification store; merge and
+Practically everything, renamed where the release model needs it: the
+consumer-first model release discipline; `phases` with the dependency rule and
+the phase hold (now within a release, and across quests at the
+synchronization points); Notify / Wait and the notification store; merge and
 publish per phase; leases (including `named://`) and the revisioning modes;
 review and rework rounds; the issue flow's stages, reporter confirmation and
-reminders; done notifications, heartbeats and timer groups; event items,
-urgent messages, "user only" decisions and `decidedBy`; manual mode (flow
-`none`) for everything; `work_analysis`, `guidelines_text`, `scope.projects`,
-and the correlation ids linking issues and features. The coordination
-feature todo stays as the owner's overview of a feature across the projects.
+reminders (now per quest); done notifications, heartbeats and timer groups
+(per quest); event items, urgent messages, "user only" decisions and
+`decidedBy`; manual mode (work type `none`) for everything; `work_analysis`,
+`guidelines_text`, `scope.projects`, and the correlation ids linking issues and
+releases.
 
-### 6.5 Flexibility
+### 6.6 Flexibility
 
-Everything in the release model is optional per project: a project that does
-not use `PRM`s keeps working with features and todos; a provider that is a
-plain quest is handled by a dependency group without a status flow of its own;
-manual mode stays available; and the one-developer setup may keep driving
-every quest from one place, since that is the same mechanism with one person
-as every owner.
+Everything in the release model is optional per project: a project without
+`PRM`s works with release todos and todos alone; a provider that is a plain
+quest is handled by a dependency group without a flow of its own; manual mode
+stays available; and one developer may still drive every quest from one place.
 
 ## 7. Existing todos that cover part of this
 
@@ -1020,20 +1092,23 @@ as every owner.
 | `tom_spec_change14_akqp-git-diff-markdown-rendering` | the readable diff of IR, CodeSpecs, tests and code |
 | `tom_spec_change6_akin-codespecs-extract-comparison` | the CodeSpecs side of RC-T1 and RC-T3 |
 | `tom_spec_change5a_alcw-impact-walk-documents-folder` | the impact walk RC-T4 builds on |
-| vscode_extension `01a_cex_alas-foundations-todo-model` | the todo model release RC-D2 to RC-D4 should join (§ 6.2) |
+| vscode_extension `01a_cex_alas-foundations-todo-model` | the todo model release RC-D2 to RC-D4 and the release and project fields should join (§ 6.4) |
+| the `*_cex_alas` groups of vscode_extension | the rework of § 6: release todos, release runs, projects, no coordination quest |
 
 ## 8. A proposed order
 
-1. **Decide** the open points of the working model (§ 7 there): the field
-   name, the emergency deadline, the group per synchronization point.
-2. **The todo model, with the collaboration plan's release** (RC-D2 to RC-D4),
-   before `01a_cex1` starts: status flows, events, bodies.
+1. **Decide** the open points of the working model (§ 8 there): retiring
+   `tom_specs_small_change`, the dependency gate's default.
+2. **The collaboration plan reworked** (§ 6) and **the todo model with its
+   release** (RC-D2 to RC-D4, release todos, projects), before `01a_cex1`
+   starts: flows, events, bodies.
 3. **The model** (RC-S1 to RC-S9) and **embedded YAML** (RC-D1), in one model
    release, with the user's consent as every model change.
 4. **RC-T1, the semantic diff**, and **RC-T4, the impact set as data**.
-5. **RC-P1, the release run**, redesigning `tom_spec_change12` around the
-   change set, with RC-P7 (intake), RC-P9 and RC-T10 (defects), and RC-P11
-   (emergency).
+5. **RC-P13 and RC-P1, one process with release paths and the release run**,
+   redesigning `tom_specs` and `tom_spec_change12` around the change set, with
+   RC-P7 (intake), RC-P9 and RC-T10 (defects), RC-P11 (emergency) and RC-P12
+   (early dependency filing and the dependency gate).
 6. **RC-T2 and RC-T3, merge, take-in and replay**, with RC-P2 and RC-P3
    (`tom_spec_change10`).
 7. **RC-T5 and RC-P4, dependency todos and the dependency update**, then

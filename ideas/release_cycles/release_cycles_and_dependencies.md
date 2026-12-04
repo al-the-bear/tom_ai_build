@@ -73,8 +73,8 @@ A release is **one change set run through the specification process once**:
 1. **Plan.** The change set is a list of **change items**, gathered in the
    release's `PRM` from the categories of § 2. The release kind decides which
    categories it accepts.
-2. **Specify.** The process (the full change mode of `tom_specs`, or the small
-   change path when the change set is small) changes the specification for the
+2. **Specify.** The `tom_specs` process (its full path, or its short path when
+   the change set is small, § 7) changes the specification for the
    whole change set at once, with its consistency checks over the whole
    document set. Every changed section traces back to the change items that
    changed it.
@@ -143,6 +143,7 @@ defined step (the start of a major's Phase 0), done by a tool that writes the
 baseline entry and checks that what it drops is reachable at the tag. A reset
 by hand would lose the link between the documents and their history.
 
+
 ## 2. Change sets
 
 ### 2.1 Where change items come from
@@ -160,10 +161,10 @@ by hand would lose the link between the documents and their history.
 
 | Release | A | B | C | D | E | F | Process |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Emergency** | — | — | — | urgent only | — | urgent only | the emergency process (§ 3) |
-| **Patch** | only fix-sized | — | — | yes | — | yes | the small change path |
-| **Minor** | yes | yes | yes, if no longer blocked | yes | — | yes | small change path, or the full change mode by size |
-| **Major** | yes | yes | yes | yes | yes | yes | the full change mode, with migration and compatibility planning |
+| **Emergency** | — | — | — | urgent only | — | urgent only | the emergency path (§ 3) |
+| **Patch** | only fix-sized | — | — | yes | — | yes | the short path |
+| **Minor** | yes | yes | yes, if no longer blocked | yes | — | yes | the short path, or the full path by size |
+| **Major** | yes | yes | yes | yes | yes | yes | the full path, with migration and compatibility planning |
 
 An emergency release is a release kind of its own, because it runs through a
 process of its own: it collects nothing, starts from the production tag, may
@@ -185,7 +186,7 @@ in its `PRM`:
 3. the user's choice; each chosen item gets an id in the change set, its
    category, its source (the todo, issue or feature it came from) and its
    links to the `SBP` features, requirements and stages it concerns;
-4. the size check, which picks the small change path or the full change mode.
+4. the size check, which proposes the short path or the full path (§ 7).
 
 What is taken leaves its source: a deferred feature taken becomes a feature of
 the release; a stage taken becomes the release's scope; a request taken is
@@ -315,9 +316,11 @@ fourth kind, with its own short process:
    work, the major in work, the maintenance lines) by take-in or replay (§ 4).
 
 **The specification may follow the fix.** In an emergency the code fix comes
-first, and E3 may finish right after E4, within a deadline the process sets.
-It is never skipped: the next release of any line waits until it is done, so
-the specification of every later release contains the clarification.
+first. When the urgency allows, E3 runs before E4; otherwise it finishes right
+after E4, within a number of days the project sets and at the latest before
+the next release of any line starts, whichever comes first. It is never
+skipped: the next release of any line waits until it is done, so the
+specification of every later release contains the clarification.
 
 **How it differs from a patch release:** no change set is collected; it starts
 from the production tag, not from a planned `PRM`; the fix may come before the
@@ -412,9 +415,9 @@ work on them. The second copy is not a convenience: it is how the work happens
 outside our specification, and the double tracking with its checks is what
 keeps it under control.
 
-1. **Generate.** For every provider project, **one group todo** (per release
-   of ours, or per synchronization point) in the provider's quest or, for an
-   external provider, in ours. Its members are the change or negotiation
+1. **Generate.** For every provider project, **one group todo per release of
+   ours**, its phases the release's synchronization points, in the provider's
+   quest or, for an external provider, in ours. Its members are the change or negotiation
    todos, each carrying the interface section it concerns, extracted into the
    todo's body: the todo is the whole message, and no separate document needs
    tracking.
@@ -443,9 +446,11 @@ keeps it under control.
 A dependency todo runs through workflows the core todo statuses cannot express:
 a negotiation (drafted, sent, in negotiation, agreed, modified, refused), a
 provider's own process, our tracking of a todo that lives in another project's
-quest. So the todo model gets **status flows**: besides the fixed core status,
-a todo may run through additional named flows, each naming its flow
-definition, the statuses the flow allows, and its current status in that flow.
+quest. So the todo model gets **flows** (the field `flows`): besides the
+fixed core status, a todo may run through additional named flows, each naming
+its flow definition, the statuses the flow allows, and its current status in
+that flow. (The VS Code collaboration plan's setting of the same name, how
+work is run, becomes the *work type*.)
 
 - While a flow runs, the core status is `in-progress`; when the flow ends,
   its definition says what the core status becomes (agreed → completed,
@@ -490,12 +495,13 @@ definition, the statuses the flow allows, and its current status in that flow.
 ### 5.5 What replaces the `phaseoq*` todos
 
 Today the changes needed from other quests are `phaseoq<phase>*` todos in our
-own quest, collected per phase and filed into the target quest at a gate. They
-are not part of the specification, so nothing checks them against it, and they
-do not carry the interface. In this model they become dependency changes in
-the release's `PRM`, generated as group todos into the provider's quest, with
-their interface in the body, tracked through status flows and synchronized
-back.
+own quest, collected per phase and filed into the target quest at a gate, for
+Tom UAM at the end of Phase 3. They are not part of the specification, so
+nothing checks them against it, they do not carry the interface, and they
+reach the provider late. In this model they become dependency changes in the
+release's `PRM`, generated into the provider's quest **as soon as they are
+known** (§ 5.7), with their interface in the body, tracked through flows and
+synchronized back.
 
 ### 5.6 Every change has one owning project
 
@@ -510,10 +516,52 @@ plans or edits their work. An involved project may answer with more (added
 todos, a modified interface, a refusal), and the owner takes that in through
 its dependency update.
 
-No coordination quest owns changes across projects. A view across all of them
-is useful, and in a one-developer setup the same person may act as every
-project's owner in turn; but in a group of teams, ownership is what makes it
-clear who decides and who answers.
+There is no coordination quest. **Every quest coordinates its own
+releases**: its release runs plan, specify and implement them, its planning
+run answers the requests of other quests, and the issues of its repositories
+come in through it. In a one-developer setup the same person acts as every
+quest's owner in turn; in a group of teams, ownership is what makes it clear
+who decides and who answers.
+
+### 5.7 When a dependency must be ready
+
+![When a dependency must be ready](images/dependency_timing.svg)
+
+A release can rely only on what its providers have already delivered, yet the
+changes it needs are found while it is being specified. If they are filed when
+the specification is finished (today: at the end of Phase 3), they cannot be
+ready when implementation starts, and the specification has to be rewritten
+around what is missing. Five rules make the gap small:
+
+1. **Two moments, not one.** A dependency is needed **by contract** before our
+   Phase 4: the interface is agreed, so CodeSpecs, IR and code are generated
+   against it, and tests run against a mock or the provider's sandbox. It is
+   needed **by implementation** only before our acceptance (Phase 7) and
+   release. The provider's implementation runs in parallel with our Phases 4
+   to 6.
+2. **File as soon as known.** A dependency change is created in the `PRM` and
+   generated into the provider's group the moment a section needs it: in
+   Phases 1 and 2 for what the Blueprint already shows, in Phase 3 for what
+   the detail adds. The earlier the provider knows, the likelier its
+   implementation is there by our Phase 7.
+3. **Prepare the next release in this one.** The stage plan names the features
+   of the next releases; their dependency changes are filed during the current
+   release, at the latest in its Phase 4, when its own specification is
+   settled. The provider's lead time then overlaps our implementation, and
+   only items collected on the way start late.
+4. **A dependency gate before Phase 4** (a criterion of G3): every feature
+   taken into the release has its dependency changes at least agreed, and
+   planned available before our Phase 7. A feature whose dependency is not:
+   - **moves to a later release** (the default): with one specification
+     across stages this changes the `PRM` and the feature's stage, and its
+     sections stay as they are;
+   - **is reduced** to what is available (a workaround, the provider's existing
+     capability): its sections are rewritten before Phase 4;
+   - or **the release waits**.
+5. **A late slip.** When a provider's implementation slips after our Phase 4,
+   the feature is switched off for the release (so not delivered, § 2.5) or
+   the release waits; its code stays and is delivered with the release in
+   which the dependency arrives.
 
 ## 6. The processes, and what runs on its own
 
@@ -546,16 +594,55 @@ changes, a release is tagged, an issue arrives. The todo model already has
 status change. Nothing is scheduled: a check that must be repeated is started
 by a person or by such an event.
 
-## 7. Questions this leaves for you
+## 7. The release kinds in the `tom_specs` process
 
-1. **The name of the status-flows field.** The VS Code extension's
-   collaboration plan already uses "flow setting" for how work is run
-   (todo, queued prompt, chat prompt). The todo field could be `flows` (and
-   the setting renamed) or `status_flows`. The companion document (§ 6)
-   proposes `status_flows`.
-2. **The emergency deadline.** How long may E3 (the clarification) trail the
-   emergency release: a fixed number of days, or until the next release of any
-   line starts, whichever comes first?
-3. **Synchronization points in the todo system.** For a TomSpecs provider,
-   should the group todo be per synchronization point (several per release)
-   or one per release with the points as its phases?
+![The release kinds as paths of one tom_specs process](images/process_paths.svg)
+
+Changes are by far the more common case than a new project, so the release
+kinds belong in the `tom_specs` process itself, as its main use, with initial
+development as one path among them.
+
+**Recommendation: one process, `tom_specs`, with four paths.**
+
+- **The start of every run** decides what the run is: initial development,
+  or a release (emergency, patch, minor, major) of an existing application.
+  For a release it opens the release's `PRM`; the planning step builds the
+  change set (except for an emergency), and the size check proposes the path.
+- **Full path**: what the change mode is today: Phase 0 (intent and impact),
+  the Phases 1 to 7 the change set touches, Phase 8C. Every major release;
+  minor releases whose change set is large.
+- **Short path**: what the separate process `tom_specs_small_change` is today
+  (S1 intent and impact, S2 update, implementation and close), as a path of
+  `tom_specs`. Patch releases, and minor releases that are small,
+  particularly those that only pick up content the major already specified
+  ahead (a stage whose features are specified and whose dependencies are
+  available: the work is mostly realization). The size check can move a run
+  to the full path before S2, as the hand-over does today, but as a decision
+  inside one process instead of a switch between processes.
+- **Emergency path**: E1 Contain and E2 Fix, then the short path's update and
+  close steps (E3), before E4 Release when the urgency allows, otherwise right
+  after it within the deadline (§ 3); then E5 Propagate.
+- **Initial development**: Phases 1 to 8, as today.
+
+**Why one process.** The small change process already reuses the change
+mode's prompts and rules, and its hand-over already keeps the run's
+variables so a run can continue in the full change mode: the two are one
+method with two depths. One process keeps one place for the method, one
+release planning and one `PRM` for every path, the same run variables, and the
+path decisions visible in one process definition. Nothing is lost:
+`tom_specs_small_change` is archived once its steps are a path of
+`tom_specs`.
+
+**Each release is a run.** A release in work is a run of the quest following
+`tom_specs` on its path; an emergency or a major release is started by hand as
+a run of its own. Which releases must take in or replay another's results
+follows from the quest's open release runs (their line, base and phase).
+
+## 8. Questions this leaves for you
+
+1. **Retiring `tom_specs_small_change`.** Following § 7, its steps become the
+   short path of `tom_specs` and the process is archived. Agreed, or should it
+   stay as a process of its own that `tom_specs` branches into?
+2. **The dependency gate's default.** § 5.7 rule 4 moves a feature to a later
+   release by default when its dependency is not agreed before Phase 4. Is
+   that the default you want, or should the gate always ask?
