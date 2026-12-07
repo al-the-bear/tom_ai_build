@@ -32,6 +32,7 @@ export 'src/models/spec_section_type.dart';
 // Schema models
 export 'src/models/schema/doc_spec_schema.dart';
 export 'src/models/schema/section_type_def.dart';
+export 'src/models/schema/embedded_content_def.dart';
 export 'src/models/schema/document_structure.dart';
 export 'src/models/schema/form_type_def.dart';
 export 'src/models/schema/schema_info.dart';
@@ -39,6 +40,7 @@ export 'src/models/schema/schema_info.dart';
 // Schema loading
 export 'src/schema/schema_loader.dart';
 export 'src/schema/schema_expander.dart';
+export 'src/schema/json_schema_registry.dart';
 
 // Skeleton generation
 export 'src/skeleton/skeleton_generator.dart';
@@ -48,6 +50,7 @@ export 'src/validation/ai_validator.dart';
 export 'src/validation/prompt_expander.dart';
 export 'src/validation/validation_error.dart';
 export 'src/validation/validator.dart';
+export 'src/validation/embedded_yaml.dart';
 
 // Insert markers
 export 'src/markers/insert_markers.dart';

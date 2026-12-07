@@ -98,6 +98,7 @@ class SchemaLoader {
       expandedMap,
       id: parsed.id,
       version: parsed.version,
+      sourcePath: path.normalize(path.absolute(filePath)),
     );
   }
 

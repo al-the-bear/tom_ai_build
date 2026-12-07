@@ -6,10 +6,13 @@ repository: https://github.com/al-the-bear/tom_ai_build
 homepage: https://github.com/al-the-bear/tom_ai_build/tree/main/tom_doc_specs
 
 environment:
-  sdk: ^3.10.4
+  sdk: ^3.13.0
 
 dependencies:
   path: ^1.9.0
+  # JSON Schema validation of embedded YAML sections (draft-07 and 2020-12,
+  # each schema in the dialect its \$schema declares; offline resources only).
+  schema_engine: ^1.0.0
   yaml: ^3.1.2
   # Co-developed sibling, resolved by path locally via pubspec_overrides.yaml
   # (excluded from publish); the published package uses this hosted constraint.

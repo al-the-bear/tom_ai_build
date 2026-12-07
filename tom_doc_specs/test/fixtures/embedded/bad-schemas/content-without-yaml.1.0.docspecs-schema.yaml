@@ -1,0 +1,13 @@
+# A schema-file error: a content: block on a section type whose format is not yaml.
+section-types:
+  deps:
+    prefix: DEPCH
+    format: sql
+    content:
+      media-type: application/x-test+yaml
+      schema: x.schema.json
+
+document:
+  sections:
+    deps:
+      section-type: deps

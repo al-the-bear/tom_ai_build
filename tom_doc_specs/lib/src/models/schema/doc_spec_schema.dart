@@ -39,6 +39,11 @@ class DocSpecSchema {
   /// Arbitrary custom tags defined in the schema.
   final Map<String, dynamic> customTags;
 
+  /// The schema file this schema was loaded from; `null` for a schema built
+  /// in memory. A relative `schema:` path of an embedded YAML section
+  /// ([EmbeddedContentDef.schema]) is read relative to this file.
+  final String? sourcePath;
+
   /// Creates a new DocSpecSchema.
   const DocSpecSchema({
     required this.id,
@@ -48,6 +53,7 @@ class DocSpecSchema {
     this.formTypes,
     this.subsectionDeclarations,
     this.customTags = const {},
+    this.sourcePath,
   });
 
   /// Full schema ID with version (e.g., "quest-overview/1.0").
@@ -105,6 +111,7 @@ class DocSpecSchema {
     Map<String, dynamic> yaml, {
     required String id,
     required String version,
+    String? sourcePath,
   }) {
     // Known schema keys
     const knownKeys = {'section-types', 'document', 'form-types'};
@@ -179,6 +186,7 @@ class DocSpecSchema {
       formTypes: formTypes,
       subsectionDeclarations: subsectionDeclarations,
       customTags: customTags,
+      sourcePath: sourcePath,
     );
   }
 

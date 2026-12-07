@@ -209,6 +209,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.1"
+  schema_engine:
+    dependency: "direct main"
+    description:
+      name: schema_engine
+      sha256: "84729d3aadd90d046262e5e80365188f6c478507db07e0c81bd783828e328e0d"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   shelf:
     dependency: transitive
     description:
@@ -394,4 +402,4 @@ packages:
     source: hosted
     version: "3.1.4"
 sdks:
-  dart: ">=3.11.0 <4.0.0"
+  dart: ">=3.13.0 <4.0.0"

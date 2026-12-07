@@ -1,11 +1,14 @@
 import 'package:tom_doc_scanner/tom_doc_scanner.dart';
+
 import '../models/schema/doc_spec_schema.dart';
 import '../models/schema/document_structure.dart';
 import '../models/schema/section_type_def.dart';
 import '../models/spec_doc.dart';
 import '../models/spec_section.dart';
 import '../reading/reading_grammar.dart';
+import '../schema/json_schema_registry.dart';
 import 'ai_validator.dart';
+import 'embedded_yaml.dart';
 import 'prompt_expander.dart';
 import 'validation_error.dart';
 
@@ -74,7 +77,7 @@ class DocSpecsValidator {
     errors.addAll(_validateTextPatterns(allSections));
 
     // 12. Validate format (code blocks, forms)
-    errors.addAll(_validateFormat(allSections));
+    errors.addAll(_validateFormat(allSections, doc));
 
     // 13. Validate required fields
     errors.addAll(_validateRequiredFields(allSections));
@@ -238,8 +241,7 @@ class DocSpecsValidator {
 
     return [
       const ValidationError(
-        message:
-            'Document must declare a schema using <!-- schema=<schema-id> --> or <!-- docspec: <id>/<version> -->',
+        message: 'Document must declare a schema using <!-- schema=<schema-id> --> or <!-- docspec: <id>/<version> -->',
         category: ValidationErrorCategory.schemaDeclaration,
       ),
     ];
@@ -765,8 +767,13 @@ class DocSpecsValidator {
   }
 
   /// Validates format (code blocks, forms).
-  List<ValidationError> _validateFormat(List<_SectionInfo> sections) {
+  List<ValidationError> _validateFormat(
+    List<_SectionInfo> sections,
+    Document doc,
+  ) {
     final errors = <ValidationError>[];
+    // One checker per document: it compiles each embedded schema once.
+    EmbeddedYamlChecker? embedded;
 
     for (final info in sections) {
       if (info.section is SpecSection) {
@@ -779,6 +786,17 @@ class DocSpecsValidator {
             if (format.endsWith('-form')) {
               // Form validation
               errors.addAll(_validateFormFormat(section, format));
+            } else if (typeDef.content != null) {
+              // Embedded YAML (format: yaml with a content: block)
+              embedded ??= EmbeddedYamlChecker(
+                JsonSchemaRegistry(
+                  documentPath: doc.filenameWithPath.isEmpty
+                      ? null
+                      : doc.filenameWithPath,
+                  schemaFilePath: schema.sourcePath,
+                ),
+              );
+              errors.addAll(embedded.check(section, typeDef.content!));
             } else {
               // Code block validation
               errors.addAll(_validateCodeBlockFormat(section, format));

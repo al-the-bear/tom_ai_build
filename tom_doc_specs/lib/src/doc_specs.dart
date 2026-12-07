@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:path/path.dart' as path;
 
 import 'package:tom_doc_scanner/tom_doc_scanner.dart';
+
 import 'doc_specs_factory.dart';
 import 'models/schema/doc_spec_schema.dart';
 import 'models/schema/schema_info.dart';
@@ -118,8 +119,13 @@ class DocSpecs {
 
     if (schema != null) {
       final validator = DocSpecsValidator(schema: schema);
-      final errors = validator.validate(specDoc);
-      specDoc.validationErrors.addAll(errors.map((e) => e.toString()));
+      final findings = validator.validate(specDoc);
+      specDoc.validationErrors.addAll(
+        findings.where((e) => !e.isWarning).map((e) => e.toString()),
+      );
+      specDoc.validationWarnings.addAll(
+        findings.where((e) => e.isWarning).map((e) => e.toString()),
+      );
     }
 
     return specDoc;
@@ -183,8 +189,13 @@ class DocSpecs {
 
     if (schema != null) {
       final validator = DocSpecsValidator(schema: schema);
-      final errors = validator.validate(specDoc);
-      specDoc.validationErrors.addAll(errors.map((e) => e.toString()));
+      final findings = validator.validate(specDoc);
+      specDoc.validationErrors.addAll(
+        findings.where((e) => !e.isWarning).map((e) => e.toString()),
+      );
+      specDoc.validationWarnings.addAll(
+        findings.where((e) => e.isWarning).map((e) => e.toString()),
+      );
     }
 
     return specDoc;

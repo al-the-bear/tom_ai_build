@@ -1,3 +1,7 @@
+import 'embedded_content_def.dart';
+
+export 'embedded_content_def.dart';
+
 /// Pattern validation definition for section IDs or text.
 ///
 /// Used in `pattern-check-id` and `pattern-check-text` schema properties.
@@ -105,6 +109,11 @@ class SectionTypeDef {
   /// Format specification (code block language or form-type reference).
   final String? format;
 
+  /// What the YAML of an embedded YAML section must be: the `content:` block,
+  /// allowed only with `format: yaml` (DocSpecs specification, *Embedded
+  /// YAML*). `null` for every other section type.
+  final EmbeddedContentDef? content;
+
   /// Section must have non-empty text content.
   final bool? textRequired;
 
@@ -137,6 +146,7 @@ class SectionTypeDef {
     this.patternCheckId,
     this.patternCheckText,
     this.format,
+    this.content,
     this.textRequired,
     this.minTextLength,
     this.maxTextLength,
@@ -199,6 +209,26 @@ class SectionTypeDef {
       requiredFields = List<String>.from(yaml['required-fields'] as List);
     }
 
+    // Parse the content: block of an embedded YAML section
+    final format = yaml['format'] as String?;
+    EmbeddedContentDef? content;
+    final contentYaml = yaml['content'];
+    if (contentYaml != null) {
+      if (format?.trim() != 'yaml') {
+        throw FormatException(
+          "Section type '$name': a content: block is allowed only with "
+          "'format: yaml'${format == null ? '' : " (format is '$format')"}",
+        );
+      }
+      if (contentYaml is! Map<String, dynamic>) {
+        throw FormatException(
+          "Section type '$name': content: must be a map of media-type, "
+          'schema, shape and item-key',
+        );
+      }
+      content = EmbeddedContentDef.fromYaml(name, contentYaml);
+    }
+
     return SectionTypeDef(
       name: name,
       prefix: prefix,
@@ -208,7 +238,8 @@ class SectionTypeDef {
       subsectionTypes: subsectionTypes,
       patternCheckId: patternCheckId,
       patternCheckText: patternCheckText,
-      format: yaml['format'] as String?,
+      format: format,
+      content: content,
       textRequired: yaml['text-required'] as bool?,
       minTextLength: yaml['min-text-length'] as int?,
       maxTextLength: yaml['max-text-length'] as int?,
@@ -238,6 +269,7 @@ class SectionTypeDef {
       if (patternCheckText != null)
         'pattern-check-text': patternCheckText!.toYaml(),
       if (format != null) 'format': format,
+      if (content != null) 'content': content!.toYaml(),
       if (textRequired != null) 'text-required': textRequired,
       if (minTextLength != null) 'min-text-length': minTextLength,
       if (maxTextLength != null) 'max-text-length': maxTextLength,

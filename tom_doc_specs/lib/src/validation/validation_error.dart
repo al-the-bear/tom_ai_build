@@ -14,9 +14,14 @@ class ValidationError {
 
   /// The finding's code as the DocSpecs specification names it
   /// (`malformedBlock`, `unknownField`, `unknownSection`, `unclosedDiv`,
-  /// `strayClosingFence`, `rejectedBlock`), for the findings the
+  /// `strayClosingFence`, `rejectedBlock`, the embedded YAML codes
+  /// `embeddedMissing` … `embeddedComments`), for the findings the
   /// specification gives a code; `null` for the others.
   final String? code;
+
+  /// Whether the finding is an error or a warning. A warning is reported but
+  /// does not make a document invalid (`embeddedComments`).
+  final ValidationSeverity severity;
 
   /// Creates a new ValidationError.
   const ValidationError({
@@ -25,7 +30,11 @@ class ValidationError {
     this.sectionId,
     this.category = ValidationErrorCategory.general,
     this.code,
+    this.severity = ValidationSeverity.error,
   });
+
+  /// Whether this finding is a warning ([ValidationSeverity.warning]).
+  bool get isWarning => severity == ValidationSeverity.warning;
 
   @override
   String toString() {
@@ -36,10 +45,11 @@ class ValidationError {
     if (sectionId != null) {
       parts.add('"$sectionId"');
     }
+    final text = isWarning ? 'warning: $message' : message;
     if (parts.isNotEmpty) {
-      return '${parts.join(': ')}: $message';
+      return '${parts.join(': ')}: $text';
     }
-    return message;
+    return text;
   }
 }
 
@@ -83,4 +93,17 @@ enum ValidationErrorCategory {
 
   /// Reading-notation errors (fenced divs, DocSpecs specification RN-10).
   notation,
+
+  /// Embedded YAML findings (DocSpecs specification, *Embedded YAML*): the
+  /// block, its parse, its schema and its entries.
+  embedded,
+}
+
+/// The severity of a [ValidationError].
+enum ValidationSeverity {
+  /// The document does not conform.
+  error,
+
+  /// Reported, but the document still conforms.
+  warning,
 }

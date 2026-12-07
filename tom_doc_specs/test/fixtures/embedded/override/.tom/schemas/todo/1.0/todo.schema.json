@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.0/todo.schema.json",
+  "title": "Workspace override of the todo schema (test): requires override-marker",
+  "type": "object",
+  "required": [
+    "override-marker"
+  ]
+}

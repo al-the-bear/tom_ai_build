@@ -1,4 +1,5 @@
 import 'package:tom_doc_scanner/tom_doc_scanner.dart';
+
 import '../validation/validation_error.dart';
 import 'spec_section.dart';
 import 'spec_section_type.dart';
@@ -33,6 +34,10 @@ class SpecDoc extends Document {
 
   /// Validation errors (empty if valid).
   final List<String> validationErrors;
+
+  /// Validation warnings: findings reported without making the document
+  /// invalid (an embedded YAML block holding comments, `embeddedComments`).
+  final List<String> validationWarnings;
 
   /// Whether this document was actually checked against a schema.
   ///
@@ -92,12 +97,14 @@ class SpecDoc extends Document {
     required super.hierarchyDepth,
     this.schemaId = '',
     List<String>? validationErrors,
+    List<String>? validationWarnings,
     Map<String, String>? accessKeys,
     this.wasValidated = false,
     this.missingSchemaId,
     List<String> schemaSearchFolders = const [],
     List<ValidationError>? readingFindings,
   }) : validationErrors = validationErrors ?? [],
+       validationWarnings = validationWarnings ?? [],
        schemaSearchFolders = List.unmodifiable(schemaSearchFolders),
        readingFindings = List.unmodifiable(readingFindings ?? const []),
        _accessKeys = accessKeys ?? const {};
@@ -107,6 +114,7 @@ class SpecDoc extends Document {
     Document document, {
     String schemaId = '',
     List<String>? validationErrors,
+    List<String>? validationWarnings,
     Map<String, String>? accessKeys,
     bool wasValidated = false,
     String? missingSchemaId,
@@ -134,6 +142,7 @@ class SpecDoc extends Document {
       hierarchyDepth: document.hierarchyDepth,
       schemaId: schemaId,
       validationErrors: validationErrors,
+      validationWarnings: validationWarnings,
       accessKeys: accessKeys,
       wasValidated: wasValidated,
       missingSchemaId: missingSchemaId,

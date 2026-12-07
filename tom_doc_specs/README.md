@@ -103,7 +103,7 @@ dart pub global activate tom_doc_specs
 
 | Feature | Behaviour |
 | ------- | --------- |
-| `SpecDoc` | A `Document` with `schemaId`, `validationErrors`, `isValid` and `wasValidated` |
+| `SpecDoc` | A `Document` with `schemaId`, `validationErrors`, `validationWarnings`, `isValid` and `wasValidated`; a warning is reported but leaves `isValid` true |
 | `SpecSection` | A `Section` with its resolved `type`, `tags`, `format`, `formFields` and `preamble`; `formEntries` lists every value with its line, `isVirtual` marks a list item or child that has no heading of its own |
 | By id or access key | `doc['note-001']` and `doc['overview']` both reach the same section |
 | By type | `doc.getSpecSectionType('requirement').getAll()` — every section of a type, anywhere in the document |
@@ -117,6 +117,7 @@ dart pub global activate tom_doc_specs
 | Structural validation | Missing required sections, unknown sections, wrong order, id/type mismatches, missing form fields |
 | Reading forms | The forms the DocSpecs specification lets a document use instead of headings and `Fieldname:` lines, read into the same tree: **form tables** (`\| TomSpecField \| Value \|` or `\| DocSpecsField \| Value \|`, one row per field), **`refs` bodies** (`::: {.refs}` — a list container's items as a line of references), **`records` bodies** (`::: {.records}` — the items as a table, `Id` first, `Title` optional, then form fields) and **section tables** (`\| Section \| TomSpecField \| Value \|` — the children's values in the parent's body); list items and children without a heading become virtual sections |
 | Reading findings | Broken tables and reading notation are reported with a `code` on `ValidationError`: `malformedBlock`, `unknownField`, `unknownSection`, and of the reading notation (category `notation`) `unclosedDiv`, `strayClosingFence`, `unclosedSpan`, `markAcrossNotation`, `annotationInsideDiv`, `divInsideAnnotation`, `rejectedBlock`; a field's pattern finding points at the row or line that gave it |
+| Embedded YAML | A section type with `format: yaml` and a `content:` block holds one fenced `yaml` block whose value is checked against a JSON Schema (draft-07 or 2020-12) found offline by `JsonSchemaRegistry`; findings `embeddedMissing`, `embeddedParse`, `embeddedSchema`, `embeddedDuplicateKey`, `embeddedSchemaNotFound` and the warning `embeddedComments` (category `embedded`) — see [Embedded YAML](#embedded-yaml) |
 | Error detail | `ValidationError` carries a category, the offending section, its line, a remedy line and, for the findings the specification names, a `code` |
 | Checked vs clean | `wasValidated` is `false` when no schema could be resolved, so an unchecked document cannot pass for a valid one; `missingSchemaId` and `schemaSearchFolders` tell a declared schema that was not found from none declared |
 | AI validation | `validateAsync` runs the schema's prose rules through an `AiValidator` you implement; the sync `validate` never calls it |
@@ -259,6 +260,92 @@ print(doc['overview']?.name);   // Overview
 change when a document is reorganised; an access key is what a *program* should
 depend on, so the code that reads "the overview" keeps working.
 
+### Embedded YAML
+
+A section can hold a value instead of prose: a section type with
+`format: yaml` and a `content:` block (DocSpecs specification, *The `content:`
+block* and *Embedded YAML*):
+
+```yaml
+section-types:
+  dependency-changes:
+    prefix: DEPCH
+    format: yaml
+    content:
+      media-type: application/vnd.tom.tomspecs.dependency-changes+yaml
+      schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json
+      shape: list        # list | map | value (default)
+      item-key: id       # only with shape: list
+```
+
+| Key | Meaning |
+| --- | ------- |
+| `media-type` | Required. The content's media type. |
+| `schema` | Required. A JSON Schema `$id` (a value with a URI scheme), or a path relative to the DocSpecs schema file. |
+| `shape` | `list`, `map` or `value` (default). |
+| `item-key` | Only with `shape: list`: the key that identifies an entry, addressed `<SECTION-ID>#<key value>` (`DEPCH#DEP-3`, `EmbeddedContentDef.entryAddress`). |
+
+The schema loader refuses, with a `FormatException` naming the type, a
+`content:` block without `format: yaml`, an `item-key` without `shape: list`,
+an unknown key under `content:`, a missing `media-type` or `schema`, and a
+`shape` outside `list`, `map`, `value`. `SectionTypeDef.content` holds the
+block as an `EmbeddedContentDef`, and `toYaml` writes it back.
+
+The section's text is exactly one fenced `yaml` block. It is parsed as YAML
+(`package:yaml`, keeping spans) and converted to the JSON data model — maps
+with string keys, lists, strings, numbers, booleans and null — then checked:
+
+| Code | Raised when |
+| ---- | ----------- |
+| `embeddedMissing` | no fenced `yaml` block, more than one, or text beside the block |
+| `embeddedParse` | the YAML does not parse, or a map key is not a string; the line is the document's |
+| `embeddedSchema` | one per schema error, the message starting with the JSON path (`$[1].versions[1]`), the line the node's; also a top level that does not fit `shape` |
+| `embeddedDuplicateKey` | a list entry without its `item-key`, or a key value that repeats (both lines named) |
+| `embeddedSchemaNotFound` | the schema, or a `$ref` in it, is neither a readable path nor a known `$id`; the rest of the document is still validated |
+| `embeddedComments` | a warning: the block holds YAML comments, which a canonical write drops |
+
+Each is a `ValidationError` of category `ValidationErrorCategory.embedded`
+with its `code`; `embeddedComments` has `severity: ValidationSeverity.warning`
+and lands in `SpecDoc.validationWarnings`. A plain `format: yaml` without a
+`content:` block keeps the old check: a code block in that language.
+
+**Where the schema comes from.** `JsonSchemaRegistry` never reads the network.
+A path is read relative to the DocSpecs schema file. A `$id` is looked up,
+the first match winning:
+
+1. the workspace override, `.tom/schemas/<id>/<version>/<id>.schema.json`
+   (the published tree's layout, the `$id`'s last three path segments) in the
+   document's folder and every folder above it up to the Tom root, nearest
+   first; a file counts only when its own `$id` is the one asked for;
+2. the schemas a consumer registered;
+3. the bundled copies — today the workspace todo schema at its published
+   `$id`.
+
+A `$ref` between schemas resolves through the same lookup, and each schema is
+read in the dialect its `$schema` declares (draft-07 and 2020-12; a 2020-12
+schema may `$ref` a draft-07 one). The validation engine is
+[`schema_engine`](https://pub.dev/packages/schema_engine).
+
+```dart
+// A consumer (the tomspecs binary) adds schemas of its own, by $id:
+JsonSchemaRegistry.register(jsonDecode(File('my.schema.json').readAsStringSync()));
+
+// Look one up as the validator does for a document:
+final registry = JsonSchemaRegistry(
+  documentPath: 'docs/plan.docspecs.md',
+  schemaFilePath: '.tom/docspecs-schema/plan/plan.1.0.docspecs-schema.yaml',
+);
+final todo = registry.lookupId(
+  'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.0/todo.schema.json',
+);
+print(todo?.source); // the override file, `registered` or `bundled`
+```
+
+The bundled copies are generated: a schema dropped into
+`tool/bundled_schemas/<id>/<version>/<id>.schema.json` joins them with
+`dart run tool/bundle_schemas.dart` (which writes
+`lib/src/schema/bundled_schemas.g.dart`; `--check` reports a stale file).
+
 ### Generating a skeleton
 
 ```dart
@@ -328,13 +415,13 @@ option list. The exit code is the machine-readable answer:
 | Code | Meaning |
 | ---- | ------- |
 | `0` | Every document validated |
-| `1` | At least one document is invalid (or the command was unknown) |
+| `1` | At least one document is invalid (or the command was unknown); warnings alone (`embeddedComments`) are printed and do not fail |
 | `2` | The named schema could not be resolved |
 | `3` | A named file does not exist |
 
 ## Architecture
 
-```
+```text
   markdown + <!-- schema=id/version -->
         │
         ▼
@@ -373,7 +460,7 @@ option list. The exit code is the machine-readable answer:
 
 ## Ecosystem
 
-```
+```text
               tom_doc_scanner ......... markdown → section trees
                      ▲
                      │  scans with a DocSpecsFactory
@@ -396,7 +483,7 @@ lets the package be used on any structured markdown at all.
 **TomSpecs subject matter** — the authorities this package's readers need:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [doc_specs_specification.md](../../../_ai/quests/doc_specs/doc_specs_specification.md) | The DocSpecs format itself: schemas, section types, validation rules |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of the whole TomSpecs document set, and the `§` citation convention used throughout it |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | The TomSpecs markdown format (SOM §11), the schemas generated to validate it (SOM §13), and why the non-Dart runtimes embed their own validator instead of porting this one (SOM §14) |
@@ -405,11 +492,13 @@ lets the package be used on any structured markdown at all.
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_doc_scanner](../tom_doc_scanner) | The markdown parser underneath: section trees, ids, provenance |
 | [tom_specs_clitool](../tom_specs_clitool) | Generates the DocSpecs schemas TomSpecs documents are validated against |
 | [tom_specs_model](../tom_specs_model) | The Specification Object Model those schemas are generated from |
 
 ## Status
 
-Version **0.3.1**, the release on pub.dev. **276 tests**, all passing.
+Version **0.4.4** on pub.dev; embedded YAML sections are on the main branch,
+not yet released (see the CHANGELOG). Requires Dart 3.13. **382 tests**, all
+passing.

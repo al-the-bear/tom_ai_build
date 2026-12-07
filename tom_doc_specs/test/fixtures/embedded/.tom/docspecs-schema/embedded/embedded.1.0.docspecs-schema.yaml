@@ -1,0 +1,60 @@
+# Embedded YAML test schema: one section type per shape and lookup path.
+section-types:
+  deps:
+    prefix: DEPCH
+    format: yaml
+    content:
+      media-type: application/vnd.tom.test.dependency-changes+yaml
+      schema: ../../../schemas/dependency-change.schema.json
+      shape: list
+      item-key: id
+  settings:
+    prefix: SET
+    format: yaml
+    content:
+      media-type: application/vnd.tom.test.settings+yaml
+      schema: ../../../schemas/settings.schema.json
+      shape: map
+  count:
+    prefix: CNT
+    format: yaml
+    content:
+      media-type: application/vnd.tom.test.count+yaml
+      schema: ../../../schemas/count.schema.json
+  todo:
+    prefix: TODO
+    format: yaml
+    content:
+      media-type: application/vnd.tom.todo+yaml
+      schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.0/todo.schema.json
+      shape: map
+  unknown:
+    prefix: UNK
+    format: yaml
+    content:
+      media-type: application/vnd.tom.test.unknown+yaml
+      schema: https://example.org/tom-doc-specs-test/missing/1.0/missing.schema.json
+  plain:
+    prefix: PLAIN
+    format: yaml
+
+document:
+  sections:
+    deps:
+      section-type: deps
+      optional: true
+    settings:
+      section-type: settings
+      optional: true
+    count:
+      section-type: count
+      optional: true
+    todo:
+      section-type: todo
+      optional: true
+    unknown:
+      section-type: unknown
+      optional: true
+    plain:
+      section-type: plain
+      optional: true

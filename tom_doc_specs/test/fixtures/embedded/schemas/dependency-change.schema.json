@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/tom-doc-specs-test/dependency-change/1.0/dependency-change.schema.json",
+  "title": "Dependency changes (test, 2020-12)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "provider"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^DEP-[0-9]+$"
+      },
+      "provider": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "versions": {
+        "$ref": "https://example.org/tom-doc-specs-test/pair/1.0/pair.schema.json"
+      }
+    },
+    "additionalProperties": false
+  }
+}

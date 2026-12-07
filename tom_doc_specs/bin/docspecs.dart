@@ -214,6 +214,9 @@ Future<void> _validate(_Args args) async {
         validCount++;
         if (!args.quiet) {
           print('✓ ${_relativePath(filePath)}');
+          for (final warning in doc.validationWarnings) {
+            print('    $warning');
+          }
         }
       } else {
         invalidCount++;
@@ -222,6 +225,9 @@ Future<void> _validate(_Args args) async {
           print('✗ ${_relativePath(filePath)}');
           for (final error in doc.validationErrors) {
             print('    $error');
+          }
+          for (final warning in doc.validationWarnings) {
+            print('    $warning');
           }
         }
       }

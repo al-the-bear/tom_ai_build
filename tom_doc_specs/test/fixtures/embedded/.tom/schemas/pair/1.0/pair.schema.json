@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/tom-doc-specs-test/pair/1.0/pair.schema.json",
+  "title": "A from/to version pair (test, draft-07 tuple items)",
+  "type": "array",
+  "items": [
+    {
+      "type": "string"
+    },
+    {
+      "type": "string"
+    }
+  ],
+  "additionalItems": false
+}
