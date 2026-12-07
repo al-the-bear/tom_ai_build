@@ -105,12 +105,21 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift: {}
+unpublished_drift:
+  tom_specs_model: >-
+    Documentation only since 1.13.9: doc/tom_specs_release_cycles.md (the
+    release cycles authority) and its images and index entry; nothing in lib/
+    moved. Published with the next model release.
+  tom_specs_clitool: >-
+    Since 0.20.5: README (the release procedure publishes the release set's
+    schemas), a --stage-folder message in lib/src/spec_sync_cli.dart, its
+    tom_doc_specs constraint raised to ^0.5.0 (embedded YAML sections) and its
+    lock refreshed. Released with the model release.
 
 published_from:
   tom_specs_core: {version: '0.5.4', commit: '5fae638f'}
   tom_doc_scanner: {version: '0.3.2', commit: '5fae638f'}
-  tom_doc_specs: {version: '0.4.4', commit: '5fae638f'}
+  tom_doc_specs: {version: '0.5.0', commit: '2213bf7b'}
   tom_som_dart_runtime: {version: '1.13.9', commit: 'c64a728f'}
   tom_som_dart_v0: {version: '1.13.9', commit: 'c64a728f'}
   tom_specs_model: {version: '1.13.9', commit: 'c64a728f'}

@@ -457,6 +457,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.2.1"
+  schema_engine:
+    dependency: transitive
+    description:
+      name: schema_engine
+      sha256: "84729d3aadd90d046262e5e80365188f6c478507db07e0c81bd783828e328e0d"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   scope:
     dependency: transitive
     description:
@@ -629,10 +637,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_build_base
-      sha256: "80f9580786bb1be040b52d9dd6f5cccea36c98edc8e0a848118406a88b87c858"
+      sha256: "3a3e3188d0936ed3246c42444cc6e70607d5fce4c4a56a42c90afe7177f7e36d"
       url: "https://pub.dev"
     source: hosted
-    version: "2.56.0"
+    version: "2.57.0"
   tom_dcli:
     dependency: transitive
     description:
@@ -645,18 +653,18 @@ packages:
     dependency: "direct dev"
     description:
       name: tom_doc_scanner
-      sha256: fb091a864e4bdbcae7f9b99ef20a03265ab3958648a2a8d1bba8227f7b235a51
+      sha256: a1ab7424ed3d3085f79ea786de0c807ba8df26be57e6006a14965abb48e60093
       url: "https://pub.dev"
     source: hosted
-    version: "0.3.1"
+    version: "0.3.2"
   tom_doc_specs:
     dependency: "direct main"
     description:
       name: tom_doc_specs
-      sha256: ed799854698fb4bef94eaf562e26390b30635f2327538bdba12e3c806aca200b
+      sha256: "2c1fd5fc6da6df3c6800a3eb55d834dfce8bf87cceb494295b1da818eae8bda5"
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.3"
+    version: "0.5.0"
   tom_som_dart_runtime:
     dependency: "direct main"
     description:
