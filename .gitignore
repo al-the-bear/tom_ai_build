@@ -305,3 +305,9 @@ testlog/
 # Retired build state (build_tom build_cleanup7): the build number lives in
 # version.versioner.dart; an old buildkit that still writes this file is ignored.
 tom_build_state.json
+
+# Exception: the JSON Schemas bundled with tom_doc_specs are committed source —
+# the embedded YAML check imports them, so the package must compile (and be
+# published) from a bare checkout. `tom_doc_specs/tool/bundle_schemas.dart`
+# writes it from tool/bundled_schemas/ (`--check` reports a stale file).
+!tom_doc_specs/lib/src/schema/bundled_schemas.g.dart
