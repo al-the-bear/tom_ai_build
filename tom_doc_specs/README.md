@@ -72,7 +72,7 @@ Every entry point comes in an async and a `Sync` form.
 
 ```yaml
 dependencies:
-  tom_doc_specs: ^0.4.0
+  tom_doc_specs: ^0.5.0
 ```
 
 ```bash
@@ -499,6 +499,5 @@ lets the package be used on any structured markdown at all.
 
 ## Status
 
-Version **0.4.4** on pub.dev; embedded YAML sections are on the main branch,
-not yet released (see the CHANGELOG). Requires Dart 3.13. **382 tests**, all
-passing.
+Version **0.5.0**, the release on pub.dev, with embedded YAML sections.
+Requires Dart 3.13. **382 tests**, all passing.

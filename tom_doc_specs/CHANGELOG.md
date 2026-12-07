@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - **Embedded YAML sections** (DocSpecs specification, *Embedded YAML*). A
   section type with `format: yaml` may carry a `content:` block
