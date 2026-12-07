@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1
+
+- The embedded YAML tests run from the published archive. `dart pub publish`
+  leaves dot-folders out, so 0.5.0 shipped its fixtures without their
+  `.tom/docspecs-schema/` and `.tom/schemas/` folders and 30 of its tests
+  failed for a consumer. The fixtures keep those folders as `_tom/`, and the
+  test copies the fixture tree to a temporary folder, renamed `.tom/`, for
+  the run. No library change.
+
 ## 0.5.0
 
 - **Embedded YAML sections** (DocSpecs specification, *Embedded YAML*). A

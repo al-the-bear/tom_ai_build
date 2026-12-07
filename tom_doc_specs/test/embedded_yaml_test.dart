@@ -11,14 +11,34 @@ const _todoId =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.0/todo.schema.json';
 const _testIds = 'https://example.org/tom-doc-specs-test';
 
-final _root = p.join(Directory.current.path, 'test', 'fixtures', 'embedded');
-final _schemaFile = p.join(
+/// The fixture tree, copied for the run with every `_tom` folder renamed
+/// `.tom`: the lookups under test read `.tom/docspecs-schema/` and
+/// `.tom/schemas/`, and `dart pub publish` leaves dot-folders out of the
+/// archive, so the fixtures are stored as `_tom` and the published tests can
+/// still run.
+late String _root;
+
+String get _schemaFile => p.join(
   _root,
   '.tom',
   'docspecs-schema',
   'embedded',
   'embedded.1.0.docspecs-schema.yaml',
 );
+
+/// Copies [source] into [target], renaming every `_tom` folder `.tom`.
+void _copyFixtures(Directory source, String target) {
+  for (final entity in source.listSync(recursive: true)) {
+    if (entity is! File) continue;
+    final relative = p.split(p.relative(entity.path, from: source.path));
+    final renamed = [
+      for (final part in relative) part == '_tom' ? '.tom' : part,
+    ];
+    final destination = File(p.joinAll([target, ...renamed]));
+    destination.parent.createSync(recursive: true);
+    entity.copySync(destination.path);
+  }
+}
 
 /// The fixture schema [name] under `schemas/`, as a path relative to the
 /// DocSpecs schema file (how a `schema:` value names it).
@@ -42,6 +62,17 @@ List<String?> _codes(List<ValidationError> findings) =>
     findings.map((e) => e.code).toList();
 
 void main() {
+  late Directory scratch;
+  setUpAll(() {
+    scratch = Directory.systemTemp.createTempSync('docspecs_embedded_');
+    _root = p.join(scratch.path, 'embedded');
+    _copyFixtures(
+      Directory(p.join(Directory.current.path, 'test', 'fixtures', 'embedded')),
+      _root,
+    );
+  });
+  tearDownAll(() => scratch.deleteSync(recursive: true));
+
   group('passing documents', () {
     for (final name in [
       'valid_list',

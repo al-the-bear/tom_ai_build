@@ -499,5 +499,5 @@ lets the package be used on any structured markdown at all.
 
 ## Status
 
-Version **0.5.0**, the release on pub.dev, with embedded YAML sections.
+Version **0.5.1**, the release on pub.dev, with embedded YAML sections.
 Requires Dart 3.13. **382 tests**, all passing.
