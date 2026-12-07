@@ -37,8 +37,9 @@
 import 'dart:io';
 
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
-import 'package:tom_som_dart_v0/tom_som_dart_v0.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
+
+import 'sample_root.dart';
 
 /// Samples excused from the instance tier, by file name, with the reason.
 ///
@@ -58,10 +59,9 @@ void main() {
   }
   final files = [
     for (final d in samplesDirs)
-      ...d
-          .listSync()
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.tomspecs.yaml')),
+      ...d.listSync().whereType<File>().where(
+        (f) => f.path.endsWith('.tomspecs.yaml'),
+      ),
   ]..sort((a, b) => a.path.compareTo(b.path));
   if (files.isEmpty) {
     stderr.writeln('no *.tomspecs.yaml samples found');
@@ -74,8 +74,10 @@ void main() {
   final names = {for (final f in files) f.uri.pathSegments.last};
   final stale = coverageOnly.keys.where((k) => !names.contains(k)).toList();
   if (stale.isNotEmpty) {
-    stderr.writeln('coverageOnly names sample(s) that do not exist: '
-        '${stale.join(', ')}');
+    stderr.writeln(
+      'coverageOnly names sample(s) that do not exist: '
+      '${stale.join(', ')}',
+    );
     exit(1);
   }
 
@@ -88,7 +90,11 @@ void main() {
       stdout.writeln('SKIP $name — $reason');
       continue;
     }
-    final doc = SpecDocument.fromFile(f.path, d00SolutionBlueprintMetaTree);
+    // Each sample against its own root's tree (`tool/sample_root.dart`).
+    final doc = SpecDocument.fromFile(
+      f.path,
+      buildSomMetaTree(somSpecModel, rootType: sampleRootType(f.path)),
+    );
     final findings = validateDocument(somSpecModel, doc);
     checked++;
     if (findings.isEmpty) {
@@ -106,6 +112,8 @@ void main() {
     stderr.writeln('FAILED: $failures sample(s) do not validate.');
     exit(1);
   }
-  stdout.writeln('All $checked sample(s) validate clean '
-      '(${coverageOnly.length} exempt).');
+  stdout.writeln(
+    'All $checked sample(s) validate clean '
+    '(${coverageOnly.length} exempt).',
+  );
 }

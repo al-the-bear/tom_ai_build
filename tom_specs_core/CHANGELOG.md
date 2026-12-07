@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.5
+
+- `NoArtifactReason.release`: a section of the record of one release, the
+  product and release management document `PRM` of `tom_specs_model`; it
+  describes a release, not the system, so no artifact is generated from it.
+
 ## 0.5.4
 
 - No code change. `buildkit.yaml` records the project's identity

@@ -20,7 +20,7 @@ import (
 // Version is the semantic version of this generated facade module, matching the
 // object-model version it was generated against (vMAJOR.MINOR.PATCH). It is the
 // in-source counterpart of the VCS tag used to pin the module (SOM §4.2).
-const Version = "v1.13.0"
+const Version = "v1.14.0"
 
 // ActionTriggerKind is the generated named type for `ActionTriggerKind` values. Its underlying type is
 // `string` and its value IS the stored token, byte-identical across every
@@ -289,6 +289,104 @@ func parseBindingParameterSource(token string) BindingParameterSource {
 	return ""
 }
 
+// ChangeCategory is the generated named type for `ChangeCategory` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type ChangeCategory string
+
+const (
+	// A. A change another product needs from this one.
+	ChangeCategoryARequest ChangeCategory = "aRequest"
+	// B. A change from inside the product the specification does not hold yet.
+	ChangeCategoryBInternal ChangeCategory = "bInternal"
+	// C. A feature of a later stage, or a deferred feature, the specification
+	// already holds.
+	ChangeCategoryCFeature ChangeCategory = "cFeature"
+	// D. A specification defect or a change too small to name.
+	ChangeCategoryDFix ChangeCategory = "dFix"
+	// E. A core idea of a new major.
+	ChangeCategoryECoreIdea ChangeCategory = "eCoreIdea"
+	// F. A defect: the implementation does not do what the specification
+	// says.
+	ChangeCategoryFDefect ChangeCategory = "fDefect"
+)
+
+// parseChangeCategory returns the ChangeCategory whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseChangeCategory(token string) ChangeCategory {
+	switch ChangeCategory(token) {
+	case ChangeCategoryARequest, ChangeCategoryBInternal, ChangeCategoryCFeature, ChangeCategoryDFix, ChangeCategoryECoreIdea, ChangeCategoryFDefect:
+		return ChangeCategory(token)
+	}
+	return ""
+}
+
+// ChangeItemStatus is the generated named type for `ChangeItemStatus` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type ChangeItemStatus string
+
+const (
+	// Proposed for the release, not yet taken.
+	ChangeItemStatusProposed ChangeItemStatus = "proposed"
+	// Taken into the change set.
+	ChangeItemStatusTaken ChangeItemStatus = "taken"
+	// Its sections are changed.
+	ChangeItemStatusSpecified ChangeItemStatus = "specified"
+	// Implemented and tested.
+	ChangeItemStatusRealized ChangeItemStatus = "realized"
+	// Part of the released version, with every delivery condition met.
+	ChangeItemStatusDelivered ChangeItemStatus = "delivered"
+	// Taken out after it changed sections; its id is never reused.
+	ChangeItemStatusDropped ChangeItemStatus = "dropped"
+	// Moved to a later release.
+	ChangeItemStatusMoved ChangeItemStatus = "moved"
+)
+
+// parseChangeItemStatus returns the ChangeItemStatus whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseChangeItemStatus(token string) ChangeItemStatus {
+	switch ChangeItemStatus(token) {
+	case ChangeItemStatusProposed, ChangeItemStatusTaken, ChangeItemStatusSpecified, ChangeItemStatusRealized, ChangeItemStatusDelivered, ChangeItemStatusDropped, ChangeItemStatusMoved:
+		return ChangeItemStatus(token)
+	}
+	return ""
+}
+
+// ChangeSource is the generated named type for `ChangeSource` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type ChangeSource string
+
+const (
+	// A request of another product.
+	ChangeSourceRequest ChangeSource = "request"
+	// An accepted issue.
+	ChangeSourceIssue ChangeSource = "issue"
+	// A feature of the specification's open scope.
+	ChangeSourceFeature ChangeSource = "feature"
+	// A stage of the stage plan.
+	ChangeSourceStage ChangeSource = "stage"
+	// The team or the product owner.
+	ChangeSourceTeam ChangeSource = "team"
+)
+
+// parseChangeSource returns the ChangeSource whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseChangeSource(token string) ChangeSource {
+	switch ChangeSource(token) {
+	case ChangeSourceRequest, ChangeSourceIssue, ChangeSourceFeature, ChangeSourceStage, ChangeSourceTeam:
+		return ChangeSource(token)
+	}
+	return ""
+}
+
 // ClientApplicationKind is the generated named type for `ClientApplicationKind` values. Its underlying type is
 // `string` and its value IS the stored token, byte-identical across every
 // language port, so documents stay cross-compatible while an accessor can still
@@ -543,6 +641,36 @@ func parseDecisionState(token string) DecisionState {
 	return ""
 }
 
+// DefectRootCause is the generated named type for `DefectRootCause` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type DefectRootCause string
+
+const (
+	// F1. The specification states the behaviour; no test was derived from it.
+	DefectRootCauseF1TestNotDerived DefectRootCause = "f1TestNotDerived"
+	// F2. A test exists but asserts too little, or the wrong thing.
+	DefectRootCauseF2TestWrong DefectRootCause = "f2TestWrong"
+	// F3. The behaviour follows only by reading between the lines.
+	DefectRootCauseF3SpecificationImplicit DefectRootCause = "f3SpecificationImplicit"
+	// F4. The test strategy has no test of this kind at all.
+	DefectRootCauseF4TestTypeMissing DefectRootCause = "f4TestTypeMissing"
+	// F5. Another product does not behave as the interface specification says.
+	DefectRootCauseF5ProviderBehavesOtherwise DefectRootCause = "f5ProviderBehavesOtherwise"
+)
+
+// parseDefectRootCause returns the DefectRootCause whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseDefectRootCause(token string) DefectRootCause {
+	switch DefectRootCause(token) {
+	case DefectRootCauseF1TestNotDerived, DefectRootCauseF2TestWrong, DefectRootCauseF3SpecificationImplicit, DefectRootCauseF4TestTypeMissing, DefectRootCauseF5ProviderBehavesOtherwise:
+		return DefectRootCause(token)
+	}
+	return ""
+}
+
 // EntityTenancy is the generated named type for `EntityTenancy` values. Its underlying type is
 // `string` and its value IS the stored token, byte-identical across every
 // language port, so documents stay cross-compatible while an accessor can still
@@ -563,6 +691,54 @@ func parseEntityTenancy(token string) EntityTenancy {
 	switch EntityTenancy(token) {
 	case EntityTenancyTenant, EntityTenancySystem:
 		return EntityTenancy(token)
+	}
+	return ""
+}
+
+// EvidenceResult is the generated named type for `EvidenceResult` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type EvidenceResult string
+
+const (
+	// The tests failed.
+	EvidenceResultFail EvidenceResult = "fail"
+	// The tests passed.
+	EvidenceResultPass EvidenceResult = "pass"
+)
+
+// parseEvidenceResult returns the EvidenceResult whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseEvidenceResult(token string) EvidenceResult {
+	switch EvidenceResult(token) {
+	case EvidenceResultFail, EvidenceResultPass:
+		return EvidenceResult(token)
+	}
+	return ""
+}
+
+// EvidenceSide is the generated named type for `EvidenceSide` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type EvidenceSide string
+
+const (
+	// The release's base: the run must fail, reproducing the defect.
+	EvidenceSideBase EvidenceSide = "base"
+	// The release: the run must pass.
+	EvidenceSideRelease EvidenceSide = "release"
+)
+
+// parseEvidenceSide returns the EvidenceSide whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseEvidenceSide(token string) EvidenceSide {
+	switch EvidenceSide(token) {
+	case EvidenceSideBase, EvidenceSideRelease:
+		return EvidenceSide(token)
 	}
 	return ""
 }
@@ -1100,6 +1276,126 @@ func parseProtocolFeatureKind(token string) ProtocolFeatureKind {
 	switch ProtocolFeatureKind(token) {
 	case ProtocolFeatureKindOidcAuthorizationServer, ProtocolFeatureKindScim2Server, ProtocolFeatureKindSaml2IdentityProvider:
 		return ProtocolFeatureKind(token)
+	}
+	return ""
+}
+
+// ProviderKind is the generated named type for `ProviderKind` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type ProviderKind string
+
+const (
+	// A product in reach that is itself specified with `tom_specs`.
+	ProviderKindInternalTomSpecs ProviderKind = "internalTomSpecs"
+	// A product in reach worked with a lighter process.
+	ProviderKindInternalOther ProviderKind = "internalOther"
+	// A project outside the organisation, used through a fork.
+	ProviderKindOpenSource ProviderKind = "openSource"
+	// A product of another division or a partner, reached by negotiation.
+	ProviderKindExternalInfluenceable ProviderKind = "externalInfluenceable"
+	// A product its maker keeps for many customers: a constraint.
+	ProviderKindExternalProduct ProviderKind = "externalProduct"
+)
+
+// parseProviderKind returns the ProviderKind whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseProviderKind(token string) ProviderKind {
+	switch ProviderKind(token) {
+	case ProviderKindInternalTomSpecs, ProviderKindInternalOther, ProviderKindOpenSource, ProviderKindExternalInfluenceable, ProviderKindExternalProduct:
+		return ProviderKind(token)
+	}
+	return ""
+}
+
+// ReleaseKind is the generated named type for `ReleaseKind` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type ReleaseKind string
+
+const (
+	// The initial development of the product: the whole specification, no
+	// change set and no change marks, in `releases/1.0.0/`.
+	ReleaseKindInitial ReleaseKind = "initial"
+	// A defect, security hole or provider failure in production that cannot
+	// wait for the next patch: urgent D and F items only, the emergency path.
+	ReleaseKindEmergency ReleaseKind = "emergency"
+	// Fixes: fix-sized A items, D and F items.
+	ReleaseKindPatch ReleaseKind = "patch"
+	// Requests, internal changes, features no longer blocked, fixes and
+	// defects.
+	ReleaseKindMinor ReleaseKind = "minor"
+	// Every category, the core ideas of a new major included; starts clean.
+	ReleaseKindMajor ReleaseKind = "major"
+)
+
+// parseReleaseKind returns the ReleaseKind whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseReleaseKind(token string) ReleaseKind {
+	switch ReleaseKind(token) {
+	case ReleaseKindInitial, ReleaseKindEmergency, ReleaseKindPatch, ReleaseKindMinor, ReleaseKindMajor:
+		return ReleaseKind(token)
+	}
+	return ""
+}
+
+// ReleasePath is the generated named type for `ReleasePath` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type ReleasePath string
+
+const (
+	// Phases 1 to 8 of the initial development.
+	ReleasePathInitial ReleasePath = "initial"
+	// The Phases 1 to 7 the change set touches.
+	ReleasePathFull ReleasePath = "full"
+	// Phase S, for a small change set.
+	ReleasePathShort ReleasePath = "short"
+	// Phase E: contain, fix, specify, release, propagate.
+	ReleasePathEmergency ReleasePath = "emergency"
+)
+
+// parseReleasePath returns the ReleasePath whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseReleasePath(token string) ReleasePath {
+	switch ReleasePath(token) {
+	case ReleasePathInitial, ReleasePathFull, ReleasePathShort, ReleasePathEmergency:
+		return ReleasePath(token)
+	}
+	return ""
+}
+
+// ReleaseStatus is the generated named type for `ReleaseStatus` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type ReleaseStatus string
+
+const (
+	// Prepared ahead: its change set is being arranged, its run has not
+	// started.
+	ReleaseStatusPlanned ReleaseStatus = "planned"
+	// Its run follows the `tom_specs` process.
+	ReleaseStatusInWork ReleaseStatus = "inWork"
+	// Tagged and handed over; its folder is the release's record.
+	ReleaseStatusReleased ReleaseStatus = "released"
+	// Abandoned; its folder stays, and it is never a base.
+	ReleaseStatusWithdrawn ReleaseStatus = "withdrawn"
+)
+
+// parseReleaseStatus returns the ReleaseStatus whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseReleaseStatus(token string) ReleaseStatus {
+	switch ReleaseStatus(token) {
+	case ReleaseStatusPlanned, ReleaseStatusInWork, ReleaseStatusReleased, ReleaseStatusWithdrawn:
+		return ReleaseStatus(token)
 	}
 	return ""
 }
@@ -1963,6 +2259,58 @@ func parseStepUpRequirement(token string) StepUpRequirement {
 	switch StepUpRequirement(token) {
 	case StepUpRequirementNone, StepUpRequirementAlways, StepUpRequirementConditional, StepUpRequirementTenantListed:
 		return StepUpRequirement(token)
+	}
+	return ""
+}
+
+// SyncPointState is the generated named type for `SyncPointState` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type SyncPointState string
+
+const (
+	// Not yet checked, or not yet passed.
+	SyncPointStateOpen SyncPointState = "open"
+	// The check found differences between the two copies.
+	SyncPointStateDifferences SyncPointState = "differences"
+	// Both copies agree; the agreed versions are written.
+	SyncPointStateAgreed SyncPointState = "agreed"
+	// A person decided how to go on despite a difference.
+	SyncPointStateDecided SyncPointState = "decided"
+)
+
+// parseSyncPointState returns the SyncPointState whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseSyncPointState(token string) SyncPointState {
+	switch SyncPointState(token) {
+	case SyncPointStateOpen, SyncPointStateDifferences, SyncPointStateAgreed, SyncPointStateDecided:
+		return SyncPointState(token)
+	}
+	return ""
+}
+
+// SyncPosition is the generated named type for `SyncPosition` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type SyncPosition string
+
+const (
+	// Before Phase 4: a criterion of the gate before Phase 4.
+	SyncPositionBeforePhase4 SyncPosition = "beforePhase4"
+	// Before the release: a criterion of the release gate.
+	SyncPositionBeforeRelease SyncPosition = "beforeRelease"
+)
+
+// parseSyncPosition returns the SyncPosition whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseSyncPosition(token string) SyncPosition {
+	switch SyncPosition(token) {
+	case SyncPositionBeforePhase4, SyncPositionBeforeRelease:
+		return SyncPosition(token)
 	}
 	return ""
 }
@@ -7500,6 +7848,28 @@ func (x *ChangeImpactCriterionEntry) Governance() *ChangeImpactCriterionEntryGov
 	return NewChangeImpactCriterionEntryGovernanceForm(x.Doc(), x.Path()+"/CICEG")
 }
 
+// One change item of the release (form); its headline is the item's title.
+type ChangeItemEntry struct {
+	som.SomNode
+}
+
+// NewChangeItemEntry binds a ChangeItemEntry facade to a document and a path.
+func NewChangeItemEntry(doc *som.SpecDocument, path string) *ChangeItemEntry {
+	return &ChangeItemEntry{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *ChangeItemEntry) Content() *ChangeItemEntryContentForm {
+	return NewChangeItemEntryContentForm(x.Doc(), x.Path()+"/content")
+}
+
+// On a category F item: why the defect escaped and how it is closed.
+func (x *ChangeItemEntry) DefectDetail() *DefectDetail {
+	return NewDefectDetail(x.Doc(), x.Path()+"/defectDetail")
+}
+
 // Notification rules for change process events.
 type ChangeNotificationRules struct {
 	som.SomNode
@@ -11651,7 +12021,7 @@ type D00SolutionBlueprint struct {
 
 // D00SolutionBlueprintModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D00SolutionBlueprintModelVersion = "1.13"
+const D00SolutionBlueprintModelVersion = "1.14"
 
 // NewD00SolutionBlueprint creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -11801,7 +12171,7 @@ type D01CurrentLandscapeAssessment struct {
 
 // D01CurrentLandscapeAssessmentModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D01CurrentLandscapeAssessmentModelVersion = "1.13"
+const D01CurrentLandscapeAssessmentModelVersion = "1.14"
 
 // NewD01CurrentLandscapeAssessment creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -11942,7 +12312,7 @@ type D02TargetOperatingModel struct {
 
 // D02TargetOperatingModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D02TargetOperatingModelModelVersion = "1.13"
+const D02TargetOperatingModelModelVersion = "1.14"
 
 // NewD02TargetOperatingModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12096,7 +12466,7 @@ type D03InformationModel struct {
 
 // D03InformationModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D03InformationModelModelVersion = "1.13"
+const D03InformationModelModelVersion = "1.14"
 
 // NewD03InformationModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12316,7 +12686,7 @@ type D04RequirementsSpecification struct {
 
 // D04RequirementsSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D04RequirementsSpecificationModelVersion = "1.13"
+const D04RequirementsSpecificationModelVersion = "1.14"
 
 // NewD04RequirementsSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12460,7 +12830,7 @@ type D05InteractionScenarios struct {
 
 // D05InteractionScenariosModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D05InteractionScenariosModelVersion = "1.13"
+const D05InteractionScenariosModelVersion = "1.14"
 
 // NewD05InteractionScenarios creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12597,7 +12967,7 @@ type D06ArchitectureTechnologySpecification struct {
 
 // D06ArchitectureTechnologySpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D06ArchitectureTechnologySpecificationModelVersion = "1.13"
+const D06ArchitectureTechnologySpecificationModelVersion = "1.14"
 
 // NewD06ArchitectureTechnologySpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12756,7 +13126,7 @@ type D07IntegrationInterfaceSpecification struct {
 
 // D07IntegrationInterfaceSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D07IntegrationInterfaceSpecificationModelVersion = "1.13"
+const D07IntegrationInterfaceSpecificationModelVersion = "1.14"
 
 // NewD07IntegrationInterfaceSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12912,7 +13282,7 @@ type D08SecurityAccessSpecification struct {
 
 // D08SecurityAccessSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D08SecurityAccessSpecificationModelVersion = "1.13"
+const D08SecurityAccessSpecificationModelVersion = "1.14"
 
 // NewD08SecurityAccessSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13064,7 +13434,7 @@ type D09ExperienceDesignSpecification struct {
 
 // D09ExperienceDesignSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D09ExperienceDesignSpecificationModelVersion = "1.13"
+const D09ExperienceDesignSpecificationModelVersion = "1.14"
 
 // NewD09ExperienceDesignSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13229,7 +13599,7 @@ type D10QualityAcceptancePlan struct {
 
 // D10QualityAcceptancePlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D10QualityAcceptancePlanModelVersion = "1.13"
+const D10QualityAcceptancePlanModelVersion = "1.14"
 
 // NewD10QualityAcceptancePlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13424,7 +13794,7 @@ type D11DeliveryRoadmap struct {
 
 // D11DeliveryRoadmapModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D11DeliveryRoadmapModelVersion = "1.13"
+const D11DeliveryRoadmapModelVersion = "1.14"
 
 // NewD11DeliveryRoadmap creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13571,7 +13941,7 @@ type D12TransitionRolloutPlan struct {
 
 // D12TransitionRolloutPlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D12TransitionRolloutPlanModelVersion = "1.13"
+const D12TransitionRolloutPlanModelVersion = "1.14"
 
 // NewD12TransitionRolloutPlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13746,7 +14116,7 @@ type D13CodeSpecsProjection struct {
 
 // D13CodeSpecsProjectionModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D13CodeSpecsProjectionModelVersion = "1.13"
+const D13CodeSpecsProjectionModelVersion = "1.14"
 
 // NewD13CodeSpecsProjection creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14000,6 +14370,143 @@ func (x *D13CodeSpecsProjection) ProcessStepsAndActorInteractions() *ProcessStep
 // Experience CodeSpecs — the client UI seed: CE-EL/FM/LO/TX/AC/NV/ST/ER.
 func (x *D13CodeSpecsProjection) ExperienceCodeSpecs() *ExperienceCodeSpecs {
 	return NewExperienceCodeSpecs(x.Doc(), x.Path()+"/experienceCodeSpecs")
+}
+
+// PRM Product and Release Management.
+//
+// The record of one release of a product: the release, its change set, the
+// providers it depends on, its synchronization points, its impact set and its
+// delivery record.
+type D14ProductReleaseManagement struct {
+	som.SomNode
+}
+
+// D14ProductReleaseManagementModelVersion is the model version this object model was generated
+// against (SOM §4.2).
+const D14ProductReleaseManagementModelVersion = "1.14"
+
+// NewD14ProductReleaseManagement creates the typed facade at the document root and verifies the
+// document's authoring documentVersion is editable (SOM §4.2). A non-editable
+// stamp yields a *som.SomVersionError.
+func NewD14ProductReleaseManagement(doc *som.SpecDocument, documentVersion string) (*D14ProductReleaseManagement, error) {
+	if err := som.CheckSomModelVersion(D14ProductReleaseManagementModelVersion, documentVersion); err != nil {
+		return nil, err
+	}
+	return &D14ProductReleaseManagement{SomNode: som.NewSomNode(doc, "PRM")}, nil
+}
+
+// ObjectModelVersion returns this object model's own model version (major.minor),
+// per SOM §4.2.
+func (x *D14ProductReleaseManagement) ObjectModelVersion() string {
+	return D14ProductReleaseManagementModelVersion
+}
+
+// EditabilityFor classifies whether a document authored under documentVersion
+// is editable by this object model, without returning an error (SOM §21) — the
+// non-error-returning companion to NewD14ProductReleaseManagement's SOM §4.2 check, so a read-only viewer
+// can branch instead of handling the constructor error.
+func (x *D14ProductReleaseManagement) EditabilityFor(documentVersion string) som.SomEditability {
+	return som.SomEditabilityFor(D14ProductReleaseManagementModelVersion, documentVersion)
+}
+
+// LoadYamlD14ProductReleaseManagement loads a `*.tomspecs.yaml` document in one call: decode the
+// YAML, populate the sparse stores, and construct the typed root at the document
+// root with the document's retained authoring stamp — one call for the former
+// decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
+// *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
+// against the generated D14ProductReleaseManagementMetaTree, so v2 hierarchical documents
+// resolve their section paths through the metadata tree (SOM §8).
+func LoadYamlD14ProductReleaseManagement(yaml string) (*D14ProductReleaseManagement, error) {
+	doc, err := som.FromYaml(yaml, D14ProductReleaseManagementMetaTree)
+	if err != nil {
+		return nil, err
+	}
+	return NewD14ProductReleaseManagement(doc, doc.ModelVersion)
+}
+
+// LoadFileD14ProductReleaseManagement loads a `*.tomspecs.yaml` document from the file at path —
+// the file companion to LoadYamlD14ProductReleaseManagement. A read or decode error is returned
+// to the caller.
+func LoadFileD14ProductReleaseManagement(path string) (*D14ProductReleaseManagement, error) {
+	doc, err := som.FromFile(path, D14ProductReleaseManagementMetaTree)
+	if err != nil {
+		return nil, err
+	}
+	return NewD14ProductReleaseManagement(doc, doc.ModelVersion)
+}
+
+// CanHaveContent reports that this section type declares the standard `content`
+// text leaf (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *D14ProductReleaseManagement) CanHaveContent() bool {
+	return true
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *D14ProductReleaseManagement) Content() string {
+	return x.Doc().ContentOr(x.Path() + "/content")
+}
+
+func (x *D14ProductReleaseManagement) SetContent(value string) {
+	x.Doc().SetContent(x.Path()+"/content", value)
+}
+
+// Standard TomSpecs document header.
+func (x *D14ProductReleaseManagement) Header() *DocumentHeader {
+	return NewDocumentHeader(x.Doc(), x.Path()+"/header")
+}
+
+// This document's own review team; when it has members it replaces the
+// Solution Blueprint's team for this document type and its default team.
+func (x *D14ProductReleaseManagement) ReviewTeam() *ReviewTeam {
+	return NewReviewTeam(x.Doc(), x.Path()+"/reviewTeam")
+}
+
+// Chronological revision history of this document, with the reviewers of
+// each revision. At a major it carries the baseline entry.
+func (x *D14ProductReleaseManagement) RevisionHistory() *som.SomList[*RevisionEntry] {
+	return som.NewSomList(x.Doc(), x.Path()+"/RVENT-REVS-LST", func(d *som.SpecDocument, p string) *RevisionEntry {
+		return NewRevisionEntry(d, p)
+	}, "RVENT-REVS-xxx")
+}
+
+// The release this document records.
+func (x *D14ProductReleaseManagement) Release() *ReleaseDefinition {
+	return NewReleaseDefinition(x.Doc(), x.Path()+"/release")
+}
+
+// The change set: the change items this release takes, one entry each.
+// An item's id is never reused, even when it is dropped.
+func (x *D14ProductReleaseManagement) ChangeSet() *som.SomList[*ChangeItemEntry] {
+	return som.NewSomList(x.Doc(), x.Path()+"/CHI-ITEM-LST", func(d *som.SpecDocument, p string) *ChangeItemEntry {
+		return NewChangeItemEntry(d, p)
+	}, "CHI-ITEM-xxx")
+}
+
+// The products this release depends on.
+func (x *D14ProductReleaseManagement) Providers() *som.SomList[*ProviderEntry] {
+	return som.NewSomList(x.Doc(), x.Path()+"/PRV-PROV-LST", func(d *som.SpecDocument, p string) *ProviderEntry {
+		return NewProviderEntry(d, p)
+	}, "PRV-PROV-xxx")
+}
+
+// The positions at which this release and a partner product must agree on
+// the sections they share.
+func (x *D14ProductReleaseManagement) SynchronizationPoints() *som.SomList[*SyncPointEntry] {
+	return som.NewSomList(x.Doc(), x.Path()+"/SYNPOI-SYNC-LST", func(d *som.SpecDocument, p string) *SyncPointEntry {
+		return NewSyncPointEntry(d, p)
+	}, "SYNPOI-SYNC-xxx")
+}
+
+// The impact set of the change set.
+func (x *D14ProductReleaseManagement) ImpactSet() *ImpactSetReference {
+	return NewImpactSetReference(x.Doc(), x.Path()+"/impactSet")
+}
+
+// What the release delivered, written at the release.
+func (x *D14ProductReleaseManagement) DeliveryRecord() *DeliveryRecord {
+	return NewDeliveryRecord(x.Doc(), x.Path()+"/deliveryRecord")
 }
 
 // A dashboard entry.
@@ -16496,6 +17003,38 @@ func (x *DeepLinking) Patterns() *som.SomList[*DeepLinkPatternEntry] {
 	}, "DELNPT-PATT-xxx")
 }
 
+// DEFDET The defect detail of a category F change item (form).
+type DefectDetail struct {
+	som.SomNode
+}
+
+// NewDefectDetail binds a DefectDetail facade to a document and a path.
+func NewDefectDetail(doc *som.SpecDocument, path string) *DefectDetail {
+	return &DefectDetail{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *DefectDetail) Content() *DefectDetailContentForm {
+	return NewDefectDetailContentForm(x.Doc(), x.Path()+"/content")
+}
+
+// The red-green evidence: the run on the base and the run on the release.
+func (x *DefectDetail) Evidence() *som.SomList[*EvidenceRun] {
+	return som.NewSomList(x.Doc(), x.Path()+"/EVIRUN-RUNS-LST", func(d *som.SpecDocument, p string) *EvidenceRun {
+		return NewEvidenceRun(d, p)
+	}, "EVIRUN-RUNS-xxx")
+}
+
+// Every other place with the same gap, each closed by a change item of
+// this release.
+func (x *DefectDetail) SameGapElsewhere() *som.SomList[*GapClosure] {
+	return som.NewSomList(x.Doc(), x.Path()+"/GAPCLO-GAPS-LST", func(d *som.SpecDocument, p string) *GapClosure {
+		return NewGapClosure(d, p)
+	}, "GAPCLO-GAPS-xxx")
+}
+
 // 14.2.4. Defect Resolution.
 //
 // Defines how defects found during acceptance testing are classified,
@@ -16637,6 +17176,23 @@ func (x *DeliverableEntry) Documentation() *DeliverableEntryDocumentationForm {
 	return NewDeliverableEntryDocumentationForm(x.Doc(), x.Path()+"/DLVDC")
 }
 
+// One change item's delivery: delivered or not, and its conditions (form).
+type DeliveredItem struct {
+	som.SomNode
+}
+
+// NewDeliveredItem binds a DeliveredItem facade to a document and a path.
+func NewDeliveredItem(doc *som.SpecDocument, path string) *DeliveredItem {
+	return &DeliveredItem{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *DeliveredItem) Content() *DeliveredItemContentForm {
+	return NewDeliveredItemContentForm(x.Doc(), x.Path()+"/content")
+}
+
 // An acceptance criterion entry (form).
 //
 // A single criterion that must be met for formal project acceptance.
@@ -16681,6 +17237,37 @@ func (x *DeliveryAcceptanceCriterionEntry) Ownership() *DeliveryAcceptanceCriter
 // Current status and notes.
 func (x *DeliveryAcceptanceCriterionEntry) Status() *DeliveryAcceptanceCriterionEntryStatusForm {
 	return NewDeliveryAcceptanceCriterionEntryStatusForm(x.Doc(), x.Path()+"/DACES")
+}
+
+// DLR The delivery record, written at the release (form).
+type DeliveryRecord struct {
+	som.SomNode
+}
+
+// NewDeliveryRecord binds a DeliveryRecord facade to a document and a path.
+func NewDeliveryRecord(doc *som.SpecDocument, path string) *DeliveryRecord {
+	return &DeliveryRecord{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *DeliveryRecord) Content() *DeliveryRecordContentForm {
+	return NewDeliveryRecordContentForm(x.Doc(), x.Path()+"/content")
+}
+
+// Per change item: delivered or not, and the delivery conditions.
+func (x *DeliveryRecord) Items() *som.SomList[*DeliveredItem] {
+	return som.NewSomList(x.Doc(), x.Path()+"/DELITE-ITEM-LST", func(d *som.SpecDocument, p string) *DeliveredItem {
+		return NewDeliveredItem(d, p)
+	}, "DELITE-ITEM-xxx")
+}
+
+// The features switched off after a late slip.
+func (x *DeliveryRecord) SwitchedOff() *som.SomList[*SwitchedOffFeature] {
+	return som.NewSomList(x.Doc(), x.Path()+"/SWOFEA-SWIT-LST", func(d *som.SpecDocument, p string) *SwitchedOffFeature {
+		return NewSwitchedOffFeature(d, p)
+	}, "SWOFEA-SWIT-xxx")
 }
 
 // 14.1. Delivery and Service Scope.
@@ -20623,6 +21210,23 @@ func (x *EventAttributePolicy) Content() *EventAttributePolicyContentForm {
 // Additional Notes (text).
 // (skipped: notes has no target type)
 
+// One red-green run of a defect's regression tests (form).
+type EvidenceRun struct {
+	som.SomNode
+}
+
+// NewEvidenceRun binds a EvidenceRun facade to a document and a path.
+func NewEvidenceRun(doc *som.SpecDocument, path string) *EvidenceRun {
+	return &EvidenceRun{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *EvidenceRun) Content() *EvidenceRunContentForm {
+	return NewEvidenceRunContentForm(x.Doc(), x.Path()+"/content")
+}
+
 // 3.3.2. Executive Summary Distribution.
 //
 // Recipients who receive only executive summaries and milestone reports.
@@ -23104,6 +23708,23 @@ func (x *FunctionalSuitabilityCharacteristic) Correctness() *Correctness {
 	return NewCorrectness(x.Doc(), x.Path()+"/correctness")
 }
 
+// Another place with the same gap, and the change item that closes it (form).
+type GapClosure struct {
+	som.SomNode
+}
+
+// NewGapClosure binds a GapClosure facade to a document and a path.
+func NewGapClosure(doc *som.SpecDocument, path string) *GapClosure {
+	return &GapClosure{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *GapClosure) Content() *GapClosureContentForm {
+	return NewGapClosureContentForm(x.Doc(), x.Path()+"/content")
+}
+
 // A gap entry (form) — a missing capability or feature.
 //
 // Documents a specific gap between current capabilities and business needs:
@@ -24338,6 +24959,23 @@ func NewImpactLevelDefinitions(doc *som.SpecDocument, path string) *ImpactLevelD
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 func (x *ImpactLevelDefinitions) Content() *ImpactLevelDefinitionsContentForm {
 	return NewImpactLevelDefinitionsContentForm(x.Doc(), x.Path()+"/content")
+}
+
+// IMPSET The impact set of the change set (form).
+type ImpactSetReference struct {
+	som.SomNode
+}
+
+// NewImpactSetReference binds a ImpactSetReference facade to a document and a path.
+func NewImpactSetReference(doc *som.SpecDocument, path string) *ImpactSetReference {
+	return &ImpactSetReference{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *ImpactSetReference) Content() *ImpactSetReferenceContentForm {
+	return NewImpactSetReferenceContentForm(x.Doc(), x.Path()+"/content")
 }
 
 // Incident management requirements.
@@ -35728,6 +36366,23 @@ func (x *PrototypeType) ThrowawayPrototype() *ThrowawayPrototype {
 	return NewThrowawayPrototype(x.Doc(), x.Path()+"/throwawayPrototype")
 }
 
+// One product this release depends on (form); its headline is its name.
+type ProviderEntry struct {
+	som.SomNode
+}
+
+// NewProviderEntry binds a ProviderEntry facade to a document and a path.
+func NewProviderEntry(doc *som.SpecDocument, path string) *ProviderEntry {
+	return &ProviderEntry{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *ProviderEntry) Content() *ProviderEntryContentForm {
+	return NewProviderEntryContentForm(x.Doc(), x.Path()+"/content")
+}
+
 // Progressive Web App (PWA) requirements.
 type PwaRequirements struct {
 	som.SomNode
@@ -36767,6 +37422,37 @@ func (x *RelationshipAttributeEntry) Content() *RelationshipAttributeEntryConten
 	return NewRelationshipAttributeEntryContentForm(x.Doc(), x.Path()+"/content")
 }
 
+// REL The release (form).
+type ReleaseDefinition struct {
+	som.SomNode
+}
+
+// NewReleaseDefinition binds a ReleaseDefinition facade to a document and a path.
+func NewReleaseDefinition(doc *som.SpecDocument, path string) *ReleaseDefinition {
+	return &ReleaseDefinition{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *ReleaseDefinition) Content() *ReleaseDefinitionContentForm {
+	return NewReleaseDefinitionContentForm(x.Doc(), x.Path()+"/content")
+}
+
+// The releases of other lines taken into this one.
+func (x *ReleaseDefinition) TakenIn() *som.SomList[*TakenInRelease] {
+	return som.NewSomList(x.Doc(), x.Path()+"/TAKREL-TAKE-LST", func(d *som.SpecDocument, p string) *TakenInRelease {
+		return NewTakenInRelease(d, p)
+	}, "TAKREL-TAKE-xxx")
+}
+
+// The releases whose change items this release replays.
+func (x *ReleaseDefinition) Replays() *som.SomList[*ReplayedRelease] {
+	return som.NewSomList(x.Doc(), x.Path()+"/REPREL-REPL-LST", func(d *som.SpecDocument, p string) *ReplayedRelease {
+		return NewReplayedRelease(d, p)
+	}, "REPREL-REPL-xxx")
+}
+
 // Release strategy.
 type ReleaseStrategy struct {
 	som.SomNode
@@ -37067,6 +37753,23 @@ func NewReplacementSystemDependencyEntry(doc *som.SpecDocument, path string) *Re
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 func (x *ReplacementSystemDependencyEntry) Content() *ReplacementSystemDependencyEntryContentForm {
 	return NewReplacementSystemDependencyEntryContentForm(x.Doc(), x.Path()+"/content")
+}
+
+// A release whose change items this release replays (form).
+type ReplayedRelease struct {
+	som.SomNode
+}
+
+// NewReplayedRelease binds a ReplayedRelease facade to a document and a path.
+func NewReplayedRelease(doc *som.SpecDocument, path string) *ReplayedRelease {
+	return &ReplayedRelease{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *ReplayedRelease) Content() *ReplayedReleaseContentForm {
+	return NewReplayedReleaseContentForm(x.Doc(), x.Path()+"/content")
 }
 
 // Axes for report chart.
@@ -45820,6 +46523,40 @@ func (x *SupportedLocaleEntry) Rollout() *SupportedLocaleEntryRolloutForm {
 	return NewSupportedLocaleEntryRolloutForm(x.Doc(), x.Path()+"/SULOENRO")
 }
 
+// A feature switched off for this release after a late slip (form).
+type SwitchedOffFeature struct {
+	som.SomNode
+}
+
+// NewSwitchedOffFeature binds a SwitchedOffFeature facade to a document and a path.
+func NewSwitchedOffFeature(doc *som.SpecDocument, path string) *SwitchedOffFeature {
+	return &SwitchedOffFeature{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *SwitchedOffFeature) Content() *SwitchedOffFeatureContentForm {
+	return NewSwitchedOffFeatureContentForm(x.Doc(), x.Path()+"/content")
+}
+
+// One synchronization point with a partner product (form).
+type SyncPointEntry struct {
+	som.SomNode
+}
+
+// NewSyncPointEntry binds a SyncPointEntry facade to a document and a path.
+func NewSyncPointEntry(doc *som.SpecDocument, path string) *SyncPointEntry {
+	return &SyncPointEntry{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *SyncPointEntry) Content() *SyncPointEntryContentForm {
+	return NewSyncPointEntryContentForm(x.Doc(), x.Path()+"/content")
+}
+
 // 8.9. System Architecture.
 //
 // Detailed internal architecture (layers, packages, patterns). Covers
@@ -47631,6 +48368,23 @@ func (x *TabItemEntry) Content() *TabItemEntryContentForm {
 // disabled rather than hidden authors the Graded kind.
 func (x *TabItemEntry) Access() *AuthorizationRequirementSpec {
 	return NewAuthorizationRequirementSpec(x.Doc(), x.Path()+"/access")
+}
+
+// A release of another line taken into this one (form).
+type TakenInRelease struct {
+	som.SomNode
+}
+
+// NewTakenInRelease binds a TakenInRelease facade to a document and a path.
+func NewTakenInRelease(doc *som.SpecDocument, path string) *TakenInRelease {
+	return &TakenInRelease{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *TakenInRelease) Content() *TakenInReleaseContentForm {
+	return NewTakenInReleaseContentForm(x.Doc(), x.Path()+"/content")
 }
 
 // SBP.7 Target Operating Model concept.
@@ -74384,6 +75138,128 @@ func (x *ChangeImpactCriterionEntryThresholdsForm) SetCriticalThreshold(value st
 	x.Doc().SetFormField(x.Path(), "criticalThreshold", value)
 }
 
+// ChangeItemEntryContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type ChangeItemEntryContentForm struct {
+	som.SomNode
+}
+
+// NewChangeItemEntryContentForm binds a ChangeItemEntryContentForm facade to a document and a path.
+func NewChangeItemEntryContentForm(doc *som.SpecDocument, path string) *ChangeItemEntryContentForm {
+	return &ChangeItemEntryContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *ChangeItemEntryContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *ChangeItemEntryContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *ChangeItemEntryContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *ChangeItemEntryContentForm) Category() ChangeCategory {
+	return parseChangeCategory(x.Doc().FormFieldOr(x.Path(), "category"))
+}
+
+func (x *ChangeItemEntryContentForm) SetCategory(value ChangeCategory) {
+	x.Doc().SetFormField(x.Path(), "category", string(value))
+}
+
+func (x *ChangeItemEntryContentForm) Todo() string {
+	return x.Doc().FormFieldOr(x.Path(), "todo")
+}
+
+func (x *ChangeItemEntryContentForm) SetTodo(value string) {
+	x.Doc().SetFormField(x.Path(), "todo", value)
+}
+
+func (x *ChangeItemEntryContentForm) Source() ChangeSource {
+	return parseChangeSource(x.Doc().FormFieldOr(x.Path(), "source"))
+}
+
+func (x *ChangeItemEntryContentForm) SetSource(value ChangeSource) {
+	x.Doc().SetFormField(x.Path(), "source", string(value))
+}
+
+func (x *ChangeItemEntryContentForm) Features() string {
+	return x.Doc().FormFieldOr(x.Path(), "features")
+}
+
+func (x *ChangeItemEntryContentForm) SetFeatures(value string) {
+	x.Doc().SetFormField(x.Path(), "features", value)
+}
+
+func (x *ChangeItemEntryContentForm) Requirements() string {
+	return x.Doc().FormFieldOr(x.Path(), "requirements")
+}
+
+func (x *ChangeItemEntryContentForm) SetRequirements(value string) {
+	x.Doc().SetFormField(x.Path(), "requirements", value)
+}
+
+func (x *ChangeItemEntryContentForm) Stages() string {
+	return x.Doc().FormFieldOr(x.Path(), "stages")
+}
+
+func (x *ChangeItemEntryContentForm) SetStages(value string) {
+	x.Doc().SetFormField(x.Path(), "stages", value)
+}
+
+func (x *ChangeItemEntryContentForm) Status() ChangeItemStatus {
+	return parseChangeItemStatus(x.Doc().FormFieldOr(x.Path(), "status"))
+}
+
+func (x *ChangeItemEntryContentForm) SetStatus(value ChangeItemStatus) {
+	x.Doc().SetFormField(x.Path(), "status", string(value))
+}
+
+func (x *ChangeItemEntryContentForm) StatusReason() string {
+	return x.Doc().FormFieldOr(x.Path(), "statusReason")
+}
+
+func (x *ChangeItemEntryContentForm) SetStatusReason(value string) {
+	x.Doc().SetFormField(x.Path(), "statusReason", value)
+}
+
+func (x *ChangeItemEntryContentForm) Replaces() string {
+	return x.Doc().FormFieldOr(x.Path(), "replaces")
+}
+
+func (x *ChangeItemEntryContentForm) SetReplaces(value string) {
+	x.Doc().SetFormField(x.Path(), "replaces", value)
+}
+
+func (x *ChangeItemEntryContentForm) IntendedEffect() string {
+	return x.Doc().FormFieldOr(x.Path(), "intendedEffect")
+}
+
+func (x *ChangeItemEntryContentForm) SetIntendedEffect(value string) {
+	x.Doc().SetFormField(x.Path(), "intendedEffect", value)
+}
+
+func (x *ChangeItemEntryContentForm) Exclusions() string {
+	return x.Doc().FormFieldOr(x.Path(), "exclusions")
+}
+
+func (x *ChangeItemEntryContentForm) SetExclusions(value string) {
+	x.Doc().SetFormField(x.Path(), "exclusions", value)
+}
+
+func (x *ChangeItemEntryContentForm) UserVisibleOutcome() string {
+	return x.Doc().FormFieldOr(x.Path(), "userVisibleOutcome")
+}
+
+func (x *ChangeItemEntryContentForm) SetUserVisibleOutcome(value string) {
+	x.Doc().SetFormField(x.Path(), "userVisibleOutcome", value)
+}
+
 // ChangeNotificationRulesContentForm is the generated section facade for the `content` @Form section: its own
 // content text followed by one typed member per form field.
 type ChangeNotificationRulesContentForm struct {
@@ -99809,6 +100685,64 @@ func (x *DeepLinkPatternEntryContentForm) SetShareEnabled(value string) {
 	x.Doc().SetFormField(x.Path(), "shareEnabled", value)
 }
 
+// DefectDetailContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type DefectDetailContentForm struct {
+	som.SomNode
+}
+
+// NewDefectDetailContentForm binds a DefectDetailContentForm facade to a document and a path.
+func NewDefectDetailContentForm(doc *som.SpecDocument, path string) *DefectDetailContentForm {
+	return &DefectDetailContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *DefectDetailContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *DefectDetailContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *DefectDetailContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *DefectDetailContentForm) RootCause() DefectRootCause {
+	return parseDefectRootCause(x.Doc().FormFieldOr(x.Path(), "rootCause"))
+}
+
+func (x *DefectDetailContentForm) SetRootCause(value DefectRootCause) {
+	x.Doc().SetFormField(x.Path(), "rootCause", string(value))
+}
+
+func (x *DefectDetailContentForm) Clarifications() string {
+	return x.Doc().FormFieldOr(x.Path(), "clarifications")
+}
+
+func (x *DefectDetailContentForm) SetClarifications(value string) {
+	x.Doc().SetFormField(x.Path(), "clarifications", value)
+}
+
+func (x *DefectDetailContentForm) RegressionTests() string {
+	return x.Doc().FormFieldOr(x.Path(), "regressionTests")
+}
+
+func (x *DefectDetailContentForm) SetRegressionTests(value string) {
+	x.Doc().SetFormField(x.Path(), "regressionTests", value)
+}
+
+func (x *DefectDetailContentForm) EscapeNote() string {
+	return x.Doc().FormFieldOr(x.Path(), "escapeNote")
+}
+
+func (x *DefectDetailContentForm) SetEscapeNote(value string) {
+	x.Doc().SetFormField(x.Path(), "escapeNote", value)
+}
+
 // DefectResolutionContentForm is the generated section facade for the `content` @Form section: its own
 // content text followed by one typed member per form field.
 type DefectResolutionContentForm struct {
@@ -100631,6 +101565,166 @@ func (x *DeliverableEntryVersionForm) SetBackwardCompatibility(value string) {
 	x.Doc().SetFormField(x.Path(), "backwardCompatibility", value)
 }
 
+// DeliveredItemContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type DeliveredItemContentForm struct {
+	som.SomNode
+}
+
+// NewDeliveredItemContentForm binds a DeliveredItemContentForm facade to a document and a path.
+func NewDeliveredItemContentForm(doc *som.SpecDocument, path string) *DeliveredItemContentForm {
+	return &DeliveredItemContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *DeliveredItemContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *DeliveredItemContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *DeliveredItemContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *DeliveredItemContentForm) ChangeItem() string {
+	return x.Doc().FormFieldOr(x.Path(), "changeItem")
+}
+
+func (x *DeliveredItemContentForm) SetChangeItem(value string) {
+	x.Doc().SetFormField(x.Path(), "changeItem", value)
+}
+
+func (x *DeliveredItemContentForm) Delivered() *bool {
+	v := x.Doc().FormFieldOr(x.Path(), "delivered")
+	if v == "" {
+		return nil
+	}
+	result := v == "true"
+	return &result
+}
+
+func (x *DeliveredItemContentForm) SetDelivered(value *bool) {
+	if value == nil {
+		x.Doc().SetFormField(x.Path(), "delivered", "")
+		return
+	}
+	if *value {
+		x.Doc().SetFormField(x.Path(), "delivered", "true")
+	} else {
+		x.Doc().SetFormField(x.Path(), "delivered", "false")
+	}
+}
+
+func (x *DeliveredItemContentForm) Released() *bool {
+	v := x.Doc().FormFieldOr(x.Path(), "released")
+	if v == "" {
+		return nil
+	}
+	result := v == "true"
+	return &result
+}
+
+func (x *DeliveredItemContentForm) SetReleased(value *bool) {
+	if value == nil {
+		x.Doc().SetFormField(x.Path(), "released", "")
+		return
+	}
+	if *value {
+		x.Doc().SetFormField(x.Path(), "released", "true")
+	} else {
+		x.Doc().SetFormField(x.Path(), "released", "false")
+	}
+}
+
+func (x *DeliveredItemContentForm) AcceptancePassed() *bool {
+	v := x.Doc().FormFieldOr(x.Path(), "acceptancePassed")
+	if v == "" {
+		return nil
+	}
+	result := v == "true"
+	return &result
+}
+
+func (x *DeliveredItemContentForm) SetAcceptancePassed(value *bool) {
+	if value == nil {
+		x.Doc().SetFormField(x.Path(), "acceptancePassed", "")
+		return
+	}
+	if *value {
+		x.Doc().SetFormField(x.Path(), "acceptancePassed", "true")
+	} else {
+		x.Doc().SetFormField(x.Path(), "acceptancePassed", "false")
+	}
+}
+
+func (x *DeliveredItemContentForm) DependenciesInProduction() *bool {
+	v := x.Doc().FormFieldOr(x.Path(), "dependenciesInProduction")
+	if v == "" {
+		return nil
+	}
+	result := v == "true"
+	return &result
+}
+
+func (x *DeliveredItemContentForm) SetDependenciesInProduction(value *bool) {
+	if value == nil {
+		x.Doc().SetFormField(x.Path(), "dependenciesInProduction", "")
+		return
+	}
+	if *value {
+		x.Doc().SetFormField(x.Path(), "dependenciesInProduction", "true")
+	} else {
+		x.Doc().SetFormField(x.Path(), "dependenciesInProduction", "false")
+	}
+}
+
+func (x *DeliveredItemContentForm) EnabledForUsers() *bool {
+	v := x.Doc().FormFieldOr(x.Path(), "enabledForUsers")
+	if v == "" {
+		return nil
+	}
+	result := v == "true"
+	return &result
+}
+
+func (x *DeliveredItemContentForm) SetEnabledForUsers(value *bool) {
+	if value == nil {
+		x.Doc().SetFormField(x.Path(), "enabledForUsers", "")
+		return
+	}
+	if *value {
+		x.Doc().SetFormField(x.Path(), "enabledForUsers", "true")
+	} else {
+		x.Doc().SetFormField(x.Path(), "enabledForUsers", "false")
+	}
+}
+
+func (x *DeliveredItemContentForm) DocumentationUpdated() *bool {
+	v := x.Doc().FormFieldOr(x.Path(), "documentationUpdated")
+	if v == "" {
+		return nil
+	}
+	result := v == "true"
+	return &result
+}
+
+func (x *DeliveredItemContentForm) SetDocumentationUpdated(value *bool) {
+	if value == nil {
+		x.Doc().SetFormField(x.Path(), "documentationUpdated", "")
+		return
+	}
+	if *value {
+		x.Doc().SetFormField(x.Path(), "documentationUpdated", "true")
+	} else {
+		x.Doc().SetFormField(x.Path(), "documentationUpdated", "false")
+	}
+}
+
 // DeliveryAcceptanceCriterionEntryContentForm is the generated section facade for the `content` @Form section: its own
 // content text followed by one typed member per form field.
 type DeliveryAcceptanceCriterionEntryContentForm struct {
@@ -100913,6 +102007,48 @@ func (x *DeliveryAcceptanceCriterionEntryVerificationForm) EvidenceRequired() st
 
 func (x *DeliveryAcceptanceCriterionEntryVerificationForm) SetEvidenceRequired(value string) {
 	x.Doc().SetFormField(x.Path(), "evidenceRequired", value)
+}
+
+// DeliveryRecordContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type DeliveryRecordContentForm struct {
+	som.SomNode
+}
+
+// NewDeliveryRecordContentForm binds a DeliveryRecordContentForm facade to a document and a path.
+func NewDeliveryRecordContentForm(doc *som.SpecDocument, path string) *DeliveryRecordContentForm {
+	return &DeliveryRecordContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *DeliveryRecordContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *DeliveryRecordContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *DeliveryRecordContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *DeliveryRecordContentForm) StagesDelivered() string {
+	return x.Doc().FormFieldOr(x.Path(), "stagesDelivered")
+}
+
+func (x *DeliveryRecordContentForm) SetStagesDelivered(value string) {
+	x.Doc().SetFormField(x.Path(), "stagesDelivered", value)
+}
+
+func (x *DeliveryRecordContentForm) ChangeReport() string {
+	return x.Doc().FormFieldOr(x.Path(), "changeReport")
+}
+
+func (x *DeliveryRecordContentForm) SetChangeReport(value string) {
+	x.Doc().SetFormField(x.Path(), "changeReport", value)
 }
 
 // DependencyHealthMonitoringCacheForm is the generated section facade for the `cache` @Form section: its own
@@ -114560,6 +115696,72 @@ func (x *EventAttributePolicyContentForm) SetExtendedDetails(value string) {
 	x.Doc().SetFormField(x.Path(), "extendedDetails", value)
 }
 
+// EvidenceRunContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type EvidenceRunContentForm struct {
+	som.SomNode
+}
+
+// NewEvidenceRunContentForm binds a EvidenceRunContentForm facade to a document and a path.
+func NewEvidenceRunContentForm(doc *som.SpecDocument, path string) *EvidenceRunContentForm {
+	return &EvidenceRunContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *EvidenceRunContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *EvidenceRunContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *EvidenceRunContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *EvidenceRunContentForm) Side() EvidenceSide {
+	return parseEvidenceSide(x.Doc().FormFieldOr(x.Path(), "side"))
+}
+
+func (x *EvidenceRunContentForm) SetSide(value EvidenceSide) {
+	x.Doc().SetFormField(x.Path(), "side", string(value))
+}
+
+func (x *EvidenceRunContentForm) Commit() string {
+	return x.Doc().FormFieldOr(x.Path(), "commit")
+}
+
+func (x *EvidenceRunContentForm) SetCommit(value string) {
+	x.Doc().SetFormField(x.Path(), "commit", value)
+}
+
+func (x *EvidenceRunContentForm) Date() string {
+	return x.Doc().FormFieldOr(x.Path(), "date")
+}
+
+func (x *EvidenceRunContentForm) SetDate(value string) {
+	x.Doc().SetFormField(x.Path(), "date", value)
+}
+
+func (x *EvidenceRunContentForm) Result() EvidenceResult {
+	return parseEvidenceResult(x.Doc().FormFieldOr(x.Path(), "result"))
+}
+
+func (x *EvidenceRunContentForm) SetResult(value EvidenceResult) {
+	x.Doc().SetFormField(x.Path(), "result", string(value))
+}
+
+func (x *EvidenceRunContentForm) Path_() string {
+	return x.Doc().FormFieldOr(x.Path(), "path")
+}
+
+func (x *EvidenceRunContentForm) SetPath_(value string) {
+	x.Doc().SetFormField(x.Path(), "path", value)
+}
+
 // ExistingSystemEntryBusinessContextForm is the generated section facade for the `businessContext` @Form section: its own
 // content text followed by one typed member per form field.
 type ExistingSystemEntryBusinessContextForm struct {
@@ -123406,6 +124608,48 @@ func (x *FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm) Se
 	x.Doc().SetFormField(x.Path(), "correctnessStandard", value)
 }
 
+// GapClosureContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type GapClosureContentForm struct {
+	som.SomNode
+}
+
+// NewGapClosureContentForm binds a GapClosureContentForm facade to a document and a path.
+func NewGapClosureContentForm(doc *som.SpecDocument, path string) *GapClosureContentForm {
+	return &GapClosureContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *GapClosureContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *GapClosureContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *GapClosureContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *GapClosureContentForm) Place() string {
+	return x.Doc().FormFieldOr(x.Path(), "place")
+}
+
+func (x *GapClosureContentForm) SetPlace(value string) {
+	x.Doc().SetFormField(x.Path(), "place", value)
+}
+
+func (x *GapClosureContentForm) ClosedBy() string {
+	return x.Doc().FormFieldOr(x.Path(), "closedBy")
+}
+
+func (x *GapClosureContentForm) SetClosedBy(value string) {
+	x.Doc().SetFormField(x.Path(), "closedBy", value)
+}
+
 // GapEntryContentForm is the generated section facade for the `content` @Form section: its own
 // content text followed by one typed member per form field.
 type GapEntryContentForm struct {
@@ -127334,6 +128578,40 @@ func (x *ImpactLevelDefinitionsContentForm) CriticalApproval() string {
 
 func (x *ImpactLevelDefinitionsContentForm) SetCriticalApproval(value string) {
 	x.Doc().SetFormField(x.Path(), "criticalApproval", value)
+}
+
+// ImpactSetReferenceContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type ImpactSetReferenceContentForm struct {
+	som.SomNode
+}
+
+// NewImpactSetReferenceContentForm binds a ImpactSetReferenceContentForm facade to a document and a path.
+func NewImpactSetReferenceContentForm(doc *som.SpecDocument, path string) *ImpactSetReferenceContentForm {
+	return &ImpactSetReferenceContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *ImpactSetReferenceContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *ImpactSetReferenceContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *ImpactSetReferenceContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *ImpactSetReferenceContentForm) Path_() string {
+	return x.Doc().FormFieldOr(x.Path(), "path")
+}
+
+func (x *ImpactSetReferenceContentForm) SetPath_(value string) {
+	x.Doc().SetFormField(x.Path(), "path", value)
 }
 
 // IncidentManagementRequirementsCommunicationForm is the generated section facade for the `communication` @Form section: its own
@@ -168844,6 +170122,80 @@ func (x *PrototypeTypePrototypeTypeOverviewForm) SetTransitionPlan(value string)
 	x.Doc().SetFormField(x.Path(), "transitionPlan", value)
 }
 
+// ProviderEntryContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type ProviderEntryContentForm struct {
+	som.SomNode
+}
+
+// NewProviderEntryContentForm binds a ProviderEntryContentForm facade to a document and a path.
+func NewProviderEntryContentForm(doc *som.SpecDocument, path string) *ProviderEntryContentForm {
+	return &ProviderEntryContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *ProviderEntryContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *ProviderEntryContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *ProviderEntryContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *ProviderEntryContentForm) Kind() ProviderKind {
+	return parseProviderKind(x.Doc().FormFieldOr(x.Path(), "kind"))
+}
+
+func (x *ProviderEntryContentForm) SetKind(value ProviderKind) {
+	x.Doc().SetFormField(x.Path(), "kind", string(value))
+}
+
+func (x *ProviderEntryContentForm) Quest() string {
+	return x.Doc().FormFieldOr(x.Path(), "quest")
+}
+
+func (x *ProviderEntryContentForm) SetQuest(value string) {
+	x.Doc().SetFormField(x.Path(), "quest", value)
+}
+
+func (x *ProviderEntryContentForm) Repository() string {
+	return x.Doc().FormFieldOr(x.Path(), "repository")
+}
+
+func (x *ProviderEntryContentForm) SetRepository(value string) {
+	x.Doc().SetFormField(x.Path(), "repository", value)
+}
+
+func (x *ProviderEntryContentForm) ForkOrOrganisation() string {
+	return x.Doc().FormFieldOr(x.Path(), "forkOrOrganisation")
+}
+
+func (x *ProviderEntryContentForm) SetForkOrOrganisation(value string) {
+	x.Doc().SetFormField(x.Path(), "forkOrOrganisation", value)
+}
+
+func (x *ProviderEntryContentForm) SpecRoot() string {
+	return x.Doc().FormFieldOr(x.Path(), "specRoot")
+}
+
+func (x *ProviderEntryContentForm) SetSpecRoot(value string) {
+	x.Doc().SetFormField(x.Path(), "specRoot", value)
+}
+
+func (x *ProviderEntryContentForm) Flow() string {
+	return x.Doc().FormFieldOr(x.Path(), "flow")
+}
+
+func (x *ProviderEntryContentForm) SetFlow(value string) {
+	x.Doc().SetFormField(x.Path(), "flow", value)
+}
+
 // PwaRequirementsContentForm is the generated section facade for the `content` @Form section: its own
 // content text followed by one typed member per form field.
 type PwaRequirementsContentForm struct {
@@ -172976,6 +174328,128 @@ func (x *RelationshipAttributeEntryContentForm) SetTemporalAspects(value string)
 	x.Doc().SetFormField(x.Path(), "temporalAspects", value)
 }
 
+// ReleaseDefinitionContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type ReleaseDefinitionContentForm struct {
+	som.SomNode
+}
+
+// NewReleaseDefinitionContentForm binds a ReleaseDefinitionContentForm facade to a document and a path.
+func NewReleaseDefinitionContentForm(doc *som.SpecDocument, path string) *ReleaseDefinitionContentForm {
+	return &ReleaseDefinitionContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *ReleaseDefinitionContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *ReleaseDefinitionContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *ReleaseDefinitionContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *ReleaseDefinitionContentForm) Product() string {
+	return x.Doc().FormFieldOr(x.Path(), "product")
+}
+
+func (x *ReleaseDefinitionContentForm) SetProduct(value string) {
+	x.Doc().SetFormField(x.Path(), "product", value)
+}
+
+func (x *ReleaseDefinitionContentForm) Version() string {
+	return x.Doc().FormFieldOr(x.Path(), "version")
+}
+
+func (x *ReleaseDefinitionContentForm) SetVersion(value string) {
+	x.Doc().SetFormField(x.Path(), "version", value)
+}
+
+func (x *ReleaseDefinitionContentForm) Kind() ReleaseKind {
+	return parseReleaseKind(x.Doc().FormFieldOr(x.Path(), "kind"))
+}
+
+func (x *ReleaseDefinitionContentForm) SetKind(value ReleaseKind) {
+	x.Doc().SetFormField(x.Path(), "kind", string(value))
+}
+
+func (x *ReleaseDefinitionContentForm) Line() string {
+	return x.Doc().FormFieldOr(x.Path(), "line")
+}
+
+func (x *ReleaseDefinitionContentForm) SetLine(value string) {
+	x.Doc().SetFormField(x.Path(), "line", value)
+}
+
+func (x *ReleaseDefinitionContentForm) Path_() ReleasePath {
+	return parseReleasePath(x.Doc().FormFieldOr(x.Path(), "path"))
+}
+
+func (x *ReleaseDefinitionContentForm) SetPath_(value ReleasePath) {
+	x.Doc().SetFormField(x.Path(), "path", string(value))
+}
+
+func (x *ReleaseDefinitionContentForm) Status() ReleaseStatus {
+	return parseReleaseStatus(x.Doc().FormFieldOr(x.Path(), "status"))
+}
+
+func (x *ReleaseDefinitionContentForm) SetStatus(value ReleaseStatus) {
+	x.Doc().SetFormField(x.Path(), "status", string(value))
+}
+
+func (x *ReleaseDefinitionContentForm) Base() string {
+	return x.Doc().FormFieldOr(x.Path(), "base")
+}
+
+func (x *ReleaseDefinitionContentForm) SetBase(value string) {
+	x.Doc().SetFormField(x.Path(), "base", value)
+}
+
+func (x *ReleaseDefinitionContentForm) PlannedStart() string {
+	return x.Doc().FormFieldOr(x.Path(), "plannedStart")
+}
+
+func (x *ReleaseDefinitionContentForm) SetPlannedStart(value string) {
+	x.Doc().SetFormField(x.Path(), "plannedStart", value)
+}
+
+func (x *ReleaseDefinitionContentForm) ActualStart() string {
+	return x.Doc().FormFieldOr(x.Path(), "actualStart")
+}
+
+func (x *ReleaseDefinitionContentForm) SetActualStart(value string) {
+	x.Doc().SetFormField(x.Path(), "actualStart", value)
+}
+
+func (x *ReleaseDefinitionContentForm) PlannedRelease() string {
+	return x.Doc().FormFieldOr(x.Path(), "plannedRelease")
+}
+
+func (x *ReleaseDefinitionContentForm) SetPlannedRelease(value string) {
+	x.Doc().SetFormField(x.Path(), "plannedRelease", value)
+}
+
+func (x *ReleaseDefinitionContentForm) ActualRelease() string {
+	return x.Doc().FormFieldOr(x.Path(), "actualRelease")
+}
+
+func (x *ReleaseDefinitionContentForm) SetActualRelease(value string) {
+	x.Doc().SetFormField(x.Path(), "actualRelease", value)
+}
+
+func (x *ReleaseDefinitionContentForm) Tag() string {
+	return x.Doc().FormFieldOr(x.Path(), "tag")
+}
+
+func (x *ReleaseDefinitionContentForm) SetTag(value string) {
+	x.Doc().SetFormField(x.Path(), "tag", value)
+}
+
 // ReleaseStrategyBlueGreenForm is the generated section facade for the `blueGreen` @Form section: its own
 // content text followed by one typed member per form field.
 type ReleaseStrategyBlueGreenForm struct {
@@ -174272,6 +175746,40 @@ func (x *ReplacementSystemDependencyEntryContentForm) MigrationApproach() string
 
 func (x *ReplacementSystemDependencyEntryContentForm) SetMigrationApproach(value string) {
 	x.Doc().SetFormField(x.Path(), "migrationApproach", value)
+}
+
+// ReplayedReleaseContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type ReplayedReleaseContentForm struct {
+	som.SomNode
+}
+
+// NewReplayedReleaseContentForm binds a ReplayedReleaseContentForm facade to a document and a path.
+func NewReplayedReleaseContentForm(doc *som.SpecDocument, path string) *ReplayedReleaseContentForm {
+	return &ReplayedReleaseContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *ReplayedReleaseContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *ReplayedReleaseContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *ReplayedReleaseContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *ReplayedReleaseContentForm) Version() string {
+	return x.Doc().FormFieldOr(x.Path(), "version")
+}
+
+func (x *ReplayedReleaseContentForm) SetVersion(value string) {
+	x.Doc().SetFormField(x.Path(), "version", value)
 }
 
 // ReportChartAxesContentForm is the generated section facade for the `content` @Form section: its own
@@ -208071,6 +209579,122 @@ func (x *SupportedLocaleEntryRolloutForm) SetLocaleOwner(value string) {
 	x.Doc().SetFormField(x.Path(), "localeOwner", value)
 }
 
+// SwitchedOffFeatureContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type SwitchedOffFeatureContentForm struct {
+	som.SomNode
+}
+
+// NewSwitchedOffFeatureContentForm binds a SwitchedOffFeatureContentForm facade to a document and a path.
+func NewSwitchedOffFeatureContentForm(doc *som.SpecDocument, path string) *SwitchedOffFeatureContentForm {
+	return &SwitchedOffFeatureContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *SwitchedOffFeatureContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *SwitchedOffFeatureContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *SwitchedOffFeatureContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *SwitchedOffFeatureContentForm) Feature() string {
+	return x.Doc().FormFieldOr(x.Path(), "feature")
+}
+
+func (x *SwitchedOffFeatureContentForm) SetFeature(value string) {
+	x.Doc().SetFormField(x.Path(), "feature", value)
+}
+
+func (x *SwitchedOffFeatureContentForm) Dependency() string {
+	return x.Doc().FormFieldOr(x.Path(), "dependency")
+}
+
+func (x *SwitchedOffFeatureContentForm) SetDependency(value string) {
+	x.Doc().SetFormField(x.Path(), "dependency", value)
+}
+
+// SyncPointEntryContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type SyncPointEntryContentForm struct {
+	som.SomNode
+}
+
+// NewSyncPointEntryContentForm binds a SyncPointEntryContentForm facade to a document and a path.
+func NewSyncPointEntryContentForm(doc *som.SpecDocument, path string) *SyncPointEntryContentForm {
+	return &SyncPointEntryContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *SyncPointEntryContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *SyncPointEntryContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *SyncPointEntryContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *SyncPointEntryContentForm) PartnerProduct() string {
+	return x.Doc().FormFieldOr(x.Path(), "partnerProduct")
+}
+
+func (x *SyncPointEntryContentForm) SetPartnerProduct(value string) {
+	x.Doc().SetFormField(x.Path(), "partnerProduct", value)
+}
+
+func (x *SyncPointEntryContentForm) PartnerRelease() string {
+	return x.Doc().FormFieldOr(x.Path(), "partnerRelease")
+}
+
+func (x *SyncPointEntryContentForm) SetPartnerRelease(value string) {
+	x.Doc().SetFormField(x.Path(), "partnerRelease", value)
+}
+
+func (x *SyncPointEntryContentForm) Position() SyncPosition {
+	return parseSyncPosition(x.Doc().FormFieldOr(x.Path(), "position"))
+}
+
+func (x *SyncPointEntryContentForm) SetPosition(value SyncPosition) {
+	x.Doc().SetFormField(x.Path(), "position", string(value))
+}
+
+func (x *SyncPointEntryContentForm) State() SyncPointState {
+	return parseSyncPointState(x.Doc().FormFieldOr(x.Path(), "state"))
+}
+
+func (x *SyncPointEntryContentForm) SetState(value SyncPointState) {
+	x.Doc().SetFormField(x.Path(), "state", string(value))
+}
+
+func (x *SyncPointEntryContentForm) AgreedDate() string {
+	return x.Doc().FormFieldOr(x.Path(), "agreedDate")
+}
+
+func (x *SyncPointEntryContentForm) SetAgreedDate(value string) {
+	x.Doc().SetFormField(x.Path(), "agreedDate", value)
+}
+
+func (x *SyncPointEntryContentForm) Decision() string {
+	return x.Doc().FormFieldOr(x.Path(), "decision")
+}
+
+func (x *SyncPointEntryContentForm) SetDecision(value string) {
+	x.Doc().SetFormField(x.Path(), "decision", value)
+}
+
 // SystemArchitectureSpecDecisionsForm is the generated section facade for the `decisions` @Form section: its own
 // content text followed by one typed member per form field.
 type SystemArchitectureSpecDecisionsForm struct {
@@ -213740,6 +215364,48 @@ func (x *TabItemEntryContentForm) BadgeSource() string {
 
 func (x *TabItemEntryContentForm) SetBadgeSource(value string) {
 	x.Doc().SetFormField(x.Path(), "badgeSource", value)
+}
+
+// TakenInReleaseContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type TakenInReleaseContentForm struct {
+	som.SomNode
+}
+
+// NewTakenInReleaseContentForm binds a TakenInReleaseContentForm facade to a document and a path.
+func NewTakenInReleaseContentForm(doc *som.SpecDocument, path string) *TakenInReleaseContentForm {
+	return &TakenInReleaseContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *TakenInReleaseContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *TakenInReleaseContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *TakenInReleaseContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *TakenInReleaseContentForm) Version() string {
+	return x.Doc().FormFieldOr(x.Path(), "version")
+}
+
+func (x *TakenInReleaseContentForm) SetVersion(value string) {
+	x.Doc().SetFormField(x.Path(), "version", value)
+}
+
+func (x *TakenInReleaseContentForm) Date() string {
+	return x.Doc().FormFieldOr(x.Path(), "date")
+}
+
+func (x *TakenInReleaseContentForm) SetDate(value string) {
+	x.Doc().SetFormField(x.Path(), "date", value)
 }
 
 // TargetPlatformEntryArchitectureForm is the generated section facade for the `architecture` @Form section: its own

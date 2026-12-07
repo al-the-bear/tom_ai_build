@@ -101,6 +101,42 @@ char *parse_binding_parameter_source(const char *token) {
   return som_strdup("");
 }
 
+char *parse_change_category(const char *token) {
+  if (strcmp(token, CHANGE_CATEGORY_A_REQUEST) == 0 ||
+      strcmp(token, CHANGE_CATEGORY_B_INTERNAL) == 0 ||
+      strcmp(token, CHANGE_CATEGORY_C_FEATURE) == 0 ||
+      strcmp(token, CHANGE_CATEGORY_D_FIX) == 0 ||
+      strcmp(token, CHANGE_CATEGORY_E_CORE_IDEA) == 0 ||
+      strcmp(token, CHANGE_CATEGORY_F_DEFECT) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
+char *parse_change_item_status(const char *token) {
+  if (strcmp(token, CHANGE_ITEM_STATUS_PROPOSED) == 0 ||
+      strcmp(token, CHANGE_ITEM_STATUS_TAKEN) == 0 ||
+      strcmp(token, CHANGE_ITEM_STATUS_SPECIFIED) == 0 ||
+      strcmp(token, CHANGE_ITEM_STATUS_REALIZED) == 0 ||
+      strcmp(token, CHANGE_ITEM_STATUS_DELIVERED) == 0 ||
+      strcmp(token, CHANGE_ITEM_STATUS_DROPPED) == 0 ||
+      strcmp(token, CHANGE_ITEM_STATUS_MOVED) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
+char *parse_change_source(const char *token) {
+  if (strcmp(token, CHANGE_SOURCE_REQUEST) == 0 ||
+      strcmp(token, CHANGE_SOURCE_ISSUE) == 0 ||
+      strcmp(token, CHANGE_SOURCE_FEATURE) == 0 ||
+      strcmp(token, CHANGE_SOURCE_STAGE) == 0 ||
+      strcmp(token, CHANGE_SOURCE_TEAM) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
 char *parse_client_application_kind(const char *token) {
   if (strcmp(token, CLIENT_APPLICATION_KIND_GRAPHICAL_APPLICATION) == 0 ||
       strcmp(token, CLIENT_APPLICATION_KIND_COMMAND_LINE) == 0 ||
@@ -171,9 +207,36 @@ char *parse_decision_state(const char *token) {
   return som_strdup("");
 }
 
+char *parse_defect_root_cause(const char *token) {
+  if (strcmp(token, DEFECT_ROOT_CAUSE_F1_TEST_NOT_DERIVED) == 0 ||
+      strcmp(token, DEFECT_ROOT_CAUSE_F2_TEST_WRONG) == 0 ||
+      strcmp(token, DEFECT_ROOT_CAUSE_F3_SPECIFICATION_IMPLICIT) == 0 ||
+      strcmp(token, DEFECT_ROOT_CAUSE_F4_TEST_TYPE_MISSING) == 0 ||
+      strcmp(token, DEFECT_ROOT_CAUSE_F5_PROVIDER_BEHAVES_OTHERWISE) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
 char *parse_entity_tenancy(const char *token) {
   if (strcmp(token, ENTITY_TENANCY_TENANT) == 0 ||
       strcmp(token, ENTITY_TENANCY_SYSTEM) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
+char *parse_evidence_result(const char *token) {
+  if (strcmp(token, EVIDENCE_RESULT_FAIL) == 0 ||
+      strcmp(token, EVIDENCE_RESULT_PASS) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
+char *parse_evidence_side(const char *token) {
+  if (strcmp(token, EVIDENCE_SIDE_BASE) == 0 ||
+      strcmp(token, EVIDENCE_SIDE_RELEASE) == 0) {
     return som_strdup(token);
   }
   return som_strdup("");
@@ -317,6 +380,48 @@ char *parse_protocol_feature_kind(const char *token) {
   if (strcmp(token, PROTOCOL_FEATURE_KIND_OIDC_AUTHORIZATION_SERVER) == 0 ||
       strcmp(token, PROTOCOL_FEATURE_KIND_SCIM2_SERVER) == 0 ||
       strcmp(token, PROTOCOL_FEATURE_KIND_SAML2_IDENTITY_PROVIDER) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
+char *parse_provider_kind(const char *token) {
+  if (strcmp(token, PROVIDER_KIND_INTERNAL_TOM_SPECS) == 0 ||
+      strcmp(token, PROVIDER_KIND_INTERNAL_OTHER) == 0 ||
+      strcmp(token, PROVIDER_KIND_OPEN_SOURCE) == 0 ||
+      strcmp(token, PROVIDER_KIND_EXTERNAL_INFLUENCEABLE) == 0 ||
+      strcmp(token, PROVIDER_KIND_EXTERNAL_PRODUCT) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
+char *parse_release_kind(const char *token) {
+  if (strcmp(token, RELEASE_KIND_INITIAL) == 0 ||
+      strcmp(token, RELEASE_KIND_EMERGENCY) == 0 ||
+      strcmp(token, RELEASE_KIND_PATCH) == 0 ||
+      strcmp(token, RELEASE_KIND_MINOR) == 0 ||
+      strcmp(token, RELEASE_KIND_MAJOR) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
+char *parse_release_path(const char *token) {
+  if (strcmp(token, RELEASE_PATH_INITIAL) == 0 ||
+      strcmp(token, RELEASE_PATH_FULL) == 0 ||
+      strcmp(token, RELEASE_PATH_SHORT) == 0 ||
+      strcmp(token, RELEASE_PATH_EMERGENCY) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
+char *parse_release_status(const char *token) {
+  if (strcmp(token, RELEASE_STATUS_PLANNED) == 0 ||
+      strcmp(token, RELEASE_STATUS_IN_WORK) == 0 ||
+      strcmp(token, RELEASE_STATUS_RELEASED) == 0 ||
+      strcmp(token, RELEASE_STATUS_WITHDRAWN) == 0) {
     return som_strdup(token);
   }
   return som_strdup("");
@@ -512,6 +617,24 @@ char *parse_step_up_requirement(const char *token) {
       strcmp(token, STEP_UP_REQUIREMENT_ALWAYS) == 0 ||
       strcmp(token, STEP_UP_REQUIREMENT_CONDITIONAL) == 0 ||
       strcmp(token, STEP_UP_REQUIREMENT_TENANT_LISTED) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
+char *parse_sync_point_state(const char *token) {
+  if (strcmp(token, SYNC_POINT_STATE_OPEN) == 0 ||
+      strcmp(token, SYNC_POINT_STATE_DIFFERENCES) == 0 ||
+      strcmp(token, SYNC_POINT_STATE_AGREED) == 0 ||
+      strcmp(token, SYNC_POINT_STATE_DECIDED) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
+char *parse_sync_position(const char *token) {
+  if (strcmp(token, SYNC_POSITION_BEFORE_PHASE4) == 0 ||
+      strcmp(token, SYNC_POSITION_BEFORE_RELEASE) == 0) {
     return som_strdup(token);
   }
   return som_strdup("");
@@ -5967,6 +6090,31 @@ ChangeImpactCriterionEntryGovernanceForm change_impact_criterion_entry_governanc
   char *path = spec_path_join(self->node.path, "CICEG");
   ChangeImpactCriterionEntryGovernanceForm out;
   change_impact_criterion_entry_governance_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
+void change_item_entry_init(ChangeItemEntry *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void change_item_entry_free(ChangeItemEntry *self) {
+  som_node_free(&self->node);
+}
+int change_item_entry_can_have_content(const ChangeItemEntry *self) {
+  (void)self;
+  return 0;
+}
+ChangeItemEntryContentForm change_item_entry_content(const ChangeItemEntry *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  ChangeItemEntryContentForm out;
+  change_item_entry_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+DefectDetail change_item_entry_defect_detail(const ChangeItemEntry *self) {
+  char *path = spec_path_join(self->node.path, "defectDetail");
+  DefectDetail out;
+  defect_detail_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -12465,6 +12613,129 @@ ExperienceCodeSpecs d13_code_specs_projection_experience_code_specs(const D13Cod
   return out;
 }
 
+int d14_product_release_management_new(D14ProductReleaseManagement *self, SpecDocument *doc, const char *document_version, char **err) {
+  if (check_som_model_version(D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION, document_version, err) != 0) {
+    return 1;
+  }
+  som_node_init(&self->node, doc, "PRM");
+  return 0;
+}
+const char *d14_product_release_management_object_model_version(const D14ProductReleaseManagement *self) {
+  (void)self;
+  return D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION;
+}
+SomEditability d14_product_release_management_editability_for(const char *document_version) {
+  return som_editability_for(D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION, document_version);
+}
+int d14_product_release_management_load_yaml(D14ProductReleaseManagement *self, const char *yaml, SpecDocument **out_doc, char **err) {
+  SpecDocument *doc = spec_document_from_yaml(yaml, d14_product_release_management_meta_tree(), err);
+  if (doc == NULL) {
+    return 1;
+  }
+  if (d14_product_release_management_new(self, doc, doc->model_version, err) != 0) {
+    spec_document_free(doc);
+    free(doc);
+    return 1;
+  }
+  *out_doc = doc;
+  return 0;
+}
+int d14_product_release_management_load_file(D14ProductReleaseManagement *self, const char *path, SpecDocument **out_doc, char **err) {
+  SpecDocument *doc = spec_document_from_file(path, d14_product_release_management_meta_tree(), err);
+  if (doc == NULL) {
+    return 1;
+  }
+  if (d14_product_release_management_new(self, doc, doc->model_version, err) != 0) {
+    spec_document_free(doc);
+    free(doc);
+    return 1;
+  }
+  *out_doc = doc;
+  return 0;
+}
+void d14_product_release_management_free(D14ProductReleaseManagement *self) {
+  som_node_free(&self->node);
+}
+int d14_product_release_management_can_have_content(const D14ProductReleaseManagement *self) {
+  (void)self;
+  return 1;
+}
+char *d14_product_release_management_content(const D14ProductReleaseManagement *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  const char *v = spec_document_content(self->node.doc, path);
+  char *out = som_strdup(v != NULL ? v : "");
+  free(path);
+  return out;
+}
+void d14_product_release_management_set_content(D14ProductReleaseManagement *self, const char *value) {
+  char *path = spec_path_join(self->node.path, "content");
+  spec_document_set_content(self->node.doc, path, value);
+  free(path);
+}
+DocumentHeader d14_product_release_management_header(const D14ProductReleaseManagement *self) {
+  char *path = spec_path_join(self->node.path, "header");
+  DocumentHeader out;
+  document_header_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+ReviewTeam d14_product_release_management_review_team(const D14ProductReleaseManagement *self) {
+  char *path = spec_path_join(self->node.path, "reviewTeam");
+  ReviewTeam out;
+  review_team_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+SomList d14_product_release_management_revision_history(const D14ProductReleaseManagement *self) {
+  char *path = spec_path_join(self->node.path, "RVENT-REVS-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "RVENT-REVS-xxx");
+  free(path);
+  return out;
+}
+ReleaseDefinition d14_product_release_management_release(const D14ProductReleaseManagement *self) {
+  char *path = spec_path_join(self->node.path, "release");
+  ReleaseDefinition out;
+  release_definition_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+SomList d14_product_release_management_change_set(const D14ProductReleaseManagement *self) {
+  char *path = spec_path_join(self->node.path, "CHI-ITEM-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "CHI-ITEM-xxx");
+  free(path);
+  return out;
+}
+SomList d14_product_release_management_providers(const D14ProductReleaseManagement *self) {
+  char *path = spec_path_join(self->node.path, "PRV-PROV-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "PRV-PROV-xxx");
+  free(path);
+  return out;
+}
+SomList d14_product_release_management_synchronization_points(const D14ProductReleaseManagement *self) {
+  char *path = spec_path_join(self->node.path, "SYNPOI-SYNC-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "SYNPOI-SYNC-xxx");
+  free(path);
+  return out;
+}
+ImpactSetReference d14_product_release_management_impact_set(const D14ProductReleaseManagement *self) {
+  char *path = spec_path_join(self->node.path, "impactSet");
+  ImpactSetReference out;
+  impact_set_reference_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+DeliveryRecord d14_product_release_management_delivery_record(const D14ProductReleaseManagement *self) {
+  char *path = spec_path_join(self->node.path, "deliveryRecord");
+  DeliveryRecord out;
+  delivery_record_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
 void dashboard_entry_init(DashboardEntry *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -14838,6 +15109,38 @@ SomList deep_linking_patterns(const DeepLinking *self) {
   return out;
 }
 
+void defect_detail_init(DefectDetail *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void defect_detail_free(DefectDetail *self) {
+  som_node_free(&self->node);
+}
+int defect_detail_can_have_content(const DefectDetail *self) {
+  (void)self;
+  return 0;
+}
+DefectDetailContentForm defect_detail_content(const DefectDetail *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  DefectDetailContentForm out;
+  defect_detail_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+SomList defect_detail_evidence(const DefectDetail *self) {
+  char *path = spec_path_join(self->node.path, "EVIRUN-RUNS-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "EVIRUN-RUNS-xxx");
+  free(path);
+  return out;
+}
+SomList defect_detail_same_gap_elsewhere(const DefectDetail *self) {
+  char *path = spec_path_join(self->node.path, "GAPCLO-GAPS-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "GAPCLO-GAPS-xxx");
+  free(path);
+  return out;
+}
+
 void defect_resolution_init(DefectResolution *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -14994,6 +15297,24 @@ DeliverableEntryDocumentationForm deliverable_entry_documentation(const Delivera
   return out;
 }
 
+void delivered_item_init(DeliveredItem *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void delivered_item_free(DeliveredItem *self) {
+  som_node_free(&self->node);
+}
+int delivered_item_can_have_content(const DeliveredItem *self) {
+  (void)self;
+  return 0;
+}
+DeliveredItemContentForm delivered_item_content(const DeliveredItem *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  DeliveredItemContentForm out;
+  delivered_item_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
 void delivery_acceptance_criterion_entry_init(DeliveryAcceptanceCriterionEntry *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -15043,6 +15364,38 @@ DeliveryAcceptanceCriterionEntryStatusForm delivery_acceptance_criterion_entry_s
   char *path = spec_path_join(self->node.path, "DACES");
   DeliveryAcceptanceCriterionEntryStatusForm out;
   delivery_acceptance_criterion_entry_status_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
+void delivery_record_init(DeliveryRecord *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void delivery_record_free(DeliveryRecord *self) {
+  som_node_free(&self->node);
+}
+int delivery_record_can_have_content(const DeliveryRecord *self) {
+  (void)self;
+  return 0;
+}
+DeliveryRecordContentForm delivery_record_content(const DeliveryRecord *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  DeliveryRecordContentForm out;
+  delivery_record_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+SomList delivery_record_items(const DeliveryRecord *self) {
+  char *path = spec_path_join(self->node.path, "DELITE-ITEM-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "DELITE-ITEM-xxx");
+  free(path);
+  return out;
+}
+SomList delivery_record_switched_off(const DeliveryRecord *self) {
+  char *path = spec_path_join(self->node.path, "SWOFEA-SWIT-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "SWOFEA-SWIT-xxx");
   free(path);
   return out;
 }
@@ -18931,6 +19284,24 @@ EventAttributePolicyContentForm event_attribute_policy_content(const EventAttrib
   return out;
 }
 
+void evidence_run_init(EvidenceRun *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void evidence_run_free(EvidenceRun *self) {
+  som_node_free(&self->node);
+}
+int evidence_run_can_have_content(const EvidenceRun *self) {
+  (void)self;
+  return 0;
+}
+EvidenceRunContentForm evidence_run_content(const EvidenceRun *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  EvidenceRunContentForm out;
+  evidence_run_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
 void executive_summary_distribution_init(ExecutiveSummaryDistribution *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -21362,6 +21733,24 @@ Correctness functional_suitability_characteristic_correctness(const FunctionalSu
   return out;
 }
 
+void gap_closure_init(GapClosure *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void gap_closure_free(GapClosure *self) {
+  som_node_free(&self->node);
+}
+int gap_closure_can_have_content(const GapClosure *self) {
+  (void)self;
+  return 0;
+}
+GapClosureContentForm gap_closure_content(const GapClosure *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  GapClosureContentForm out;
+  gap_closure_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
 void gap_entry_init(GapEntry *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -22579,6 +22968,24 @@ ImpactLevelDefinitionsContentForm impact_level_definitions_content(const ImpactL
   char *path = spec_path_join(self->node.path, "content");
   ImpactLevelDefinitionsContentForm out;
   impact_level_definitions_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
+void impact_set_reference_init(ImpactSetReference *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void impact_set_reference_free(ImpactSetReference *self) {
+  som_node_free(&self->node);
+}
+int impact_set_reference_can_have_content(const ImpactSetReference *self) {
+  (void)self;
+  return 0;
+}
+ImpactSetReferenceContentForm impact_set_reference_content(const ImpactSetReference *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  ImpactSetReferenceContentForm out;
+  impact_set_reference_content_form_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -33916,6 +34323,24 @@ ThrowawayPrototype prototype_type_throwaway_prototype(const PrototypeType *self)
   return out;
 }
 
+void provider_entry_init(ProviderEntry *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void provider_entry_free(ProviderEntry *self) {
+  som_node_free(&self->node);
+}
+int provider_entry_can_have_content(const ProviderEntry *self) {
+  (void)self;
+  return 0;
+}
+ProviderEntryContentForm provider_entry_content(const ProviderEntry *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  ProviderEntryContentForm out;
+  provider_entry_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
 void pwa_requirements_init(PwaRequirements *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -34947,6 +35372,38 @@ RelationshipAttributeEntryContentForm relationship_attribute_entry_content(const
   return out;
 }
 
+void release_definition_init(ReleaseDefinition *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void release_definition_free(ReleaseDefinition *self) {
+  som_node_free(&self->node);
+}
+int release_definition_can_have_content(const ReleaseDefinition *self) {
+  (void)self;
+  return 0;
+}
+ReleaseDefinitionContentForm release_definition_content(const ReleaseDefinition *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  ReleaseDefinitionContentForm out;
+  release_definition_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+SomList release_definition_taken_in(const ReleaseDefinition *self) {
+  char *path = spec_path_join(self->node.path, "TAKREL-TAKE-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "TAKREL-TAKE-xxx");
+  free(path);
+  return out;
+}
+SomList release_definition_replays(const ReleaseDefinition *self) {
+  char *path = spec_path_join(self->node.path, "REPREL-REPL-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "REPREL-REPL-xxx");
+  free(path);
+  return out;
+}
+
 void release_strategy_init(ReleaseStrategy *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -35234,6 +35691,24 @@ ReplacementSystemDependencyEntryContentForm replacement_system_dependency_entry_
   char *path = spec_path_join(self->node.path, "content");
   ReplacementSystemDependencyEntryContentForm out;
   replacement_system_dependency_entry_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
+void replayed_release_init(ReplayedRelease *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void replayed_release_free(ReplayedRelease *self) {
+  som_node_free(&self->node);
+}
+int replayed_release_can_have_content(const ReplayedRelease *self) {
+  (void)self;
+  return 0;
+}
+ReplayedReleaseContentForm replayed_release_content(const ReplayedRelease *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  ReplayedReleaseContentForm out;
+  replayed_release_content_form_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -43847,6 +44322,42 @@ SupportedLocaleEntryRolloutForm supported_locale_entry_rollout(const SupportedLo
   return out;
 }
 
+void switched_off_feature_init(SwitchedOffFeature *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void switched_off_feature_free(SwitchedOffFeature *self) {
+  som_node_free(&self->node);
+}
+int switched_off_feature_can_have_content(const SwitchedOffFeature *self) {
+  (void)self;
+  return 0;
+}
+SwitchedOffFeatureContentForm switched_off_feature_content(const SwitchedOffFeature *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  SwitchedOffFeatureContentForm out;
+  switched_off_feature_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
+void sync_point_entry_init(SyncPointEntry *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void sync_point_entry_free(SyncPointEntry *self) {
+  som_node_free(&self->node);
+}
+int sync_point_entry_can_have_content(const SyncPointEntry *self) {
+  (void)self;
+  return 0;
+}
+SyncPointEntryContentForm sync_point_entry_content(const SyncPointEntry *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  SyncPointEntryContentForm out;
+  sync_point_entry_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
 void system_architecture_spec_init(SystemArchitectureSpec *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -45728,6 +46239,24 @@ AuthorizationRequirementSpec tab_item_entry_access(const TabItemEntry *self) {
   char *path = spec_path_join(self->node.path, "access");
   AuthorizationRequirementSpec out;
   authorization_requirement_spec_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
+void taken_in_release_init(TakenInRelease *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void taken_in_release_free(TakenInRelease *self) {
+  som_node_free(&self->node);
+}
+int taken_in_release_can_have_content(const TakenInRelease *self) {
+  (void)self;
+  return 0;
+}
+TakenInReleaseContentForm taken_in_release_content(const TakenInRelease *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  TakenInReleaseContentForm out;
+  taken_in_release_content_form_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -65398,6 +65927,104 @@ void change_impact_criterion_entry_thresholds_form_set_critical_threshold(Change
   spec_document_set_form_field(self->node.doc, self->node.path, "criticalThreshold", value);
 }
 
+void change_item_entry_content_form_init(ChangeItemEntryContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void change_item_entry_content_form_free(ChangeItemEntryContentForm *self) {
+  som_node_free(&self->node);
+}
+char *change_item_entry_content_form_content(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_content(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *change_item_entry_content_form_category(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "category");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_category(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "category", value);
+}
+char *change_item_entry_content_form_todo(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "todo");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_todo(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "todo", value);
+}
+char *change_item_entry_content_form_source(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "source");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_source(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "source", value);
+}
+char *change_item_entry_content_form_features(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "features");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_features(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "features", value);
+}
+char *change_item_entry_content_form_requirements(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "requirements");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_requirements(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "requirements", value);
+}
+char *change_item_entry_content_form_stages(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "stages");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_stages(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "stages", value);
+}
+char *change_item_entry_content_form_status(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "status");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_status(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "status", value);
+}
+char *change_item_entry_content_form_status_reason(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "statusReason");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_status_reason(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "statusReason", value);
+}
+char *change_item_entry_content_form_replaces(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "replaces");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_replaces(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "replaces", value);
+}
+char *change_item_entry_content_form_intended_effect(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "intendedEffect");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_intended_effect(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "intendedEffect", value);
+}
+char *change_item_entry_content_form_exclusions(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "exclusions");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_exclusions(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "exclusions", value);
+}
+char *change_item_entry_content_form_user_visible_outcome(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "userVisibleOutcome");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_user_visible_outcome(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "userVisibleOutcome", value);
+}
+
 void change_notification_rules_content_form_init(ChangeNotificationRulesContentForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -82902,6 +83529,48 @@ void deep_link_pattern_entry_content_form_set_share_enabled(DeepLinkPatternEntry
   spec_document_set_form_field(self->node.doc, self->node.path, "shareEnabled", value);
 }
 
+void defect_detail_content_form_init(DefectDetailContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void defect_detail_content_form_free(DefectDetailContentForm *self) {
+  som_node_free(&self->node);
+}
+char *defect_detail_content_form_content(const DefectDetailContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void defect_detail_content_form_set_content(DefectDetailContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *defect_detail_content_form_root_cause(const DefectDetailContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "rootCause");
+  return som_strdup(v != NULL ? v : "");
+}
+void defect_detail_content_form_set_root_cause(DefectDetailContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "rootCause", value);
+}
+char *defect_detail_content_form_clarifications(const DefectDetailContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "clarifications");
+  return som_strdup(v != NULL ? v : "");
+}
+void defect_detail_content_form_set_clarifications(DefectDetailContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "clarifications", value);
+}
+char *defect_detail_content_form_regression_tests(const DefectDetailContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "regressionTests");
+  return som_strdup(v != NULL ? v : "");
+}
+void defect_detail_content_form_set_regression_tests(DefectDetailContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "regressionTests", value);
+}
+char *defect_detail_content_form_escape_note(const DefectDetailContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "escapeNote");
+  return som_strdup(v != NULL ? v : "");
+}
+void defect_detail_content_form_set_escape_note(DefectDetailContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "escapeNote", value);
+}
+
 void defect_resolution_content_form_init(DefectResolutionContentForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -83490,6 +84159,69 @@ void deliverable_entry_version_form_set_backward_compatibility(DeliverableEntryV
   spec_document_set_form_field(self->node.doc, self->node.path, "backwardCompatibility", value);
 }
 
+void delivered_item_content_form_init(DeliveredItemContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void delivered_item_content_form_free(DeliveredItemContentForm *self) {
+  som_node_free(&self->node);
+}
+char *delivered_item_content_form_content(const DeliveredItemContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void delivered_item_content_form_set_content(DeliveredItemContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *delivered_item_content_form_change_item(const DeliveredItemContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "changeItem");
+  return som_strdup(v != NULL ? v : "");
+}
+void delivered_item_content_form_set_change_item(DeliveredItemContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "changeItem", value);
+}
+bool delivered_item_content_form_delivered(const DeliveredItemContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "delivered");
+  return v != NULL && strcmp(v, "true") == 0;
+}
+void delivered_item_content_form_set_delivered(DeliveredItemContentForm *self, bool value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "delivered", value ? "true" : "false");
+}
+bool delivered_item_content_form_released(const DeliveredItemContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "released");
+  return v != NULL && strcmp(v, "true") == 0;
+}
+void delivered_item_content_form_set_released(DeliveredItemContentForm *self, bool value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "released", value ? "true" : "false");
+}
+bool delivered_item_content_form_acceptance_passed(const DeliveredItemContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "acceptancePassed");
+  return v != NULL && strcmp(v, "true") == 0;
+}
+void delivered_item_content_form_set_acceptance_passed(DeliveredItemContentForm *self, bool value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "acceptancePassed", value ? "true" : "false");
+}
+bool delivered_item_content_form_dependencies_in_production(const DeliveredItemContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "dependenciesInProduction");
+  return v != NULL && strcmp(v, "true") == 0;
+}
+void delivered_item_content_form_set_dependencies_in_production(DeliveredItemContentForm *self, bool value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "dependenciesInProduction", value ? "true" : "false");
+}
+bool delivered_item_content_form_enabled_for_users(const DeliveredItemContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "enabledForUsers");
+  return v != NULL && strcmp(v, "true") == 0;
+}
+void delivered_item_content_form_set_enabled_for_users(DeliveredItemContentForm *self, bool value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "enabledForUsers", value ? "true" : "false");
+}
+bool delivered_item_content_form_documentation_updated(const DeliveredItemContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "documentationUpdated");
+  return v != NULL && strcmp(v, "true") == 0;
+}
+void delivered_item_content_form_set_documentation_updated(DeliveredItemContentForm *self, bool value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "documentationUpdated", value ? "true" : "false");
+}
+
 void delivery_acceptance_criterion_entry_content_form_init(DeliveryAcceptanceCriterionEntryContentForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -83684,6 +84416,34 @@ char *delivery_acceptance_criterion_entry_verification_form_evidence_required(co
 }
 void delivery_acceptance_criterion_entry_verification_form_set_evidence_required(DeliveryAcceptanceCriterionEntryVerificationForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "evidenceRequired", value);
+}
+
+void delivery_record_content_form_init(DeliveryRecordContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void delivery_record_content_form_free(DeliveryRecordContentForm *self) {
+  som_node_free(&self->node);
+}
+char *delivery_record_content_form_content(const DeliveryRecordContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void delivery_record_content_form_set_content(DeliveryRecordContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *delivery_record_content_form_stages_delivered(const DeliveryRecordContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "stagesDelivered");
+  return som_strdup(v != NULL ? v : "");
+}
+void delivery_record_content_form_set_stages_delivered(DeliveryRecordContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "stagesDelivered", value);
+}
+char *delivery_record_content_form_change_report(const DeliveryRecordContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "changeReport");
+  return som_strdup(v != NULL ? v : "");
+}
+void delivery_record_content_form_set_change_report(DeliveryRecordContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "changeReport", value);
 }
 
 void dependency_health_monitoring_cache_form_init(DependencyHealthMonitoringCacheForm *self, SpecDocument *doc, const char *path) {
@@ -92832,6 +93592,55 @@ void event_attribute_policy_content_form_set_extended_details(EventAttributePoli
   spec_document_set_form_field(self->node.doc, self->node.path, "extendedDetails", value);
 }
 
+void evidence_run_content_form_init(EvidenceRunContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void evidence_run_content_form_free(EvidenceRunContentForm *self) {
+  som_node_free(&self->node);
+}
+char *evidence_run_content_form_content(const EvidenceRunContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void evidence_run_content_form_set_content(EvidenceRunContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *evidence_run_content_form_side(const EvidenceRunContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "side");
+  return som_strdup(v != NULL ? v : "");
+}
+void evidence_run_content_form_set_side(EvidenceRunContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "side", value);
+}
+char *evidence_run_content_form_commit(const EvidenceRunContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "commit");
+  return som_strdup(v != NULL ? v : "");
+}
+void evidence_run_content_form_set_commit(EvidenceRunContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "commit", value);
+}
+char *evidence_run_content_form_date(const EvidenceRunContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "date");
+  return som_strdup(v != NULL ? v : "");
+}
+void evidence_run_content_form_set_date(EvidenceRunContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "date", value);
+}
+char *evidence_run_content_form_result(const EvidenceRunContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "result");
+  return som_strdup(v != NULL ? v : "");
+}
+void evidence_run_content_form_set_result(EvidenceRunContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "result", value);
+}
+char *evidence_run_content_form_path(const EvidenceRunContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "path");
+  return som_strdup(v != NULL ? v : "");
+}
+void evidence_run_content_form_set_path(EvidenceRunContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "path", value);
+}
+
 void existing_system_entry_business_context_form_init(ExistingSystemEntryBusinessContextForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -98859,6 +99668,34 @@ void functional_suitability_characteristic_functional_suitability_content_form_s
   spec_document_set_form_field(self->node.doc, self->node.path, "correctnessStandard", value);
 }
 
+void gap_closure_content_form_init(GapClosureContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void gap_closure_content_form_free(GapClosureContentForm *self) {
+  som_node_free(&self->node);
+}
+char *gap_closure_content_form_content(const GapClosureContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void gap_closure_content_form_set_content(GapClosureContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *gap_closure_content_form_place(const GapClosureContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "place");
+  return som_strdup(v != NULL ? v : "");
+}
+void gap_closure_content_form_set_place(GapClosureContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "place", value);
+}
+char *gap_closure_content_form_closed_by(const GapClosureContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "closedBy");
+  return som_strdup(v != NULL ? v : "");
+}
+void gap_closure_content_form_set_closed_by(GapClosureContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "closedBy", value);
+}
+
 void gap_entry_content_form_init(GapEntryContentForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -101536,6 +102373,27 @@ char *impact_level_definitions_content_form_critical_approval(const ImpactLevelD
 }
 void impact_level_definitions_content_form_set_critical_approval(ImpactLevelDefinitionsContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "criticalApproval", value);
+}
+
+void impact_set_reference_content_form_init(ImpactSetReferenceContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void impact_set_reference_content_form_free(ImpactSetReferenceContentForm *self) {
+  som_node_free(&self->node);
+}
+char *impact_set_reference_content_form_content(const ImpactSetReferenceContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void impact_set_reference_content_form_set_content(ImpactSetReferenceContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *impact_set_reference_content_form_path(const ImpactSetReferenceContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "path");
+  return som_strdup(v != NULL ? v : "");
+}
+void impact_set_reference_content_form_set_path(ImpactSetReferenceContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "path", value);
 }
 
 void incident_management_requirements_communication_form_init(IncidentManagementRequirementsCommunicationForm *self, SpecDocument *doc, const char *path) {
@@ -129940,6 +130798,62 @@ void prototype_type_prototype_type_overview_form_set_transition_plan(PrototypeTy
   spec_document_set_form_field(self->node.doc, self->node.path, "transitionPlan", value);
 }
 
+void provider_entry_content_form_init(ProviderEntryContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void provider_entry_content_form_free(ProviderEntryContentForm *self) {
+  som_node_free(&self->node);
+}
+char *provider_entry_content_form_content(const ProviderEntryContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void provider_entry_content_form_set_content(ProviderEntryContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *provider_entry_content_form_kind(const ProviderEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "kind");
+  return som_strdup(v != NULL ? v : "");
+}
+void provider_entry_content_form_set_kind(ProviderEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "kind", value);
+}
+char *provider_entry_content_form_quest(const ProviderEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "quest");
+  return som_strdup(v != NULL ? v : "");
+}
+void provider_entry_content_form_set_quest(ProviderEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "quest", value);
+}
+char *provider_entry_content_form_repository(const ProviderEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "repository");
+  return som_strdup(v != NULL ? v : "");
+}
+void provider_entry_content_form_set_repository(ProviderEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "repository", value);
+}
+char *provider_entry_content_form_fork_or_organisation(const ProviderEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "forkOrOrganisation");
+  return som_strdup(v != NULL ? v : "");
+}
+void provider_entry_content_form_set_fork_or_organisation(ProviderEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "forkOrOrganisation", value);
+}
+char *provider_entry_content_form_spec_root(const ProviderEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "specRoot");
+  return som_strdup(v != NULL ? v : "");
+}
+void provider_entry_content_form_set_spec_root(ProviderEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "specRoot", value);
+}
+char *provider_entry_content_form_flow(const ProviderEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "flow");
+  return som_strdup(v != NULL ? v : "");
+}
+void provider_entry_content_form_set_flow(ProviderEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "flow", value);
+}
+
 void pwa_requirements_content_form_init(PwaRequirementsContentForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -132782,6 +133696,104 @@ void relationship_attribute_entry_content_form_set_temporal_aspects(Relationship
   spec_document_set_form_field(self->node.doc, self->node.path, "temporalAspects", value);
 }
 
+void release_definition_content_form_init(ReleaseDefinitionContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void release_definition_content_form_free(ReleaseDefinitionContentForm *self) {
+  som_node_free(&self->node);
+}
+char *release_definition_content_form_content(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_content(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *release_definition_content_form_product(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "product");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_product(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "product", value);
+}
+char *release_definition_content_form_version(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "version");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_version(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "version", value);
+}
+char *release_definition_content_form_kind(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "kind");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_kind(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "kind", value);
+}
+char *release_definition_content_form_line(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "line");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_line(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "line", value);
+}
+char *release_definition_content_form_path(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "path");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_path(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "path", value);
+}
+char *release_definition_content_form_status(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "status");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_status(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "status", value);
+}
+char *release_definition_content_form_base(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "base");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_base(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "base", value);
+}
+char *release_definition_content_form_planned_start(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "plannedStart");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_planned_start(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "plannedStart", value);
+}
+char *release_definition_content_form_actual_start(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "actualStart");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_actual_start(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "actualStart", value);
+}
+char *release_definition_content_form_planned_release(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "plannedRelease");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_planned_release(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "plannedRelease", value);
+}
+char *release_definition_content_form_actual_release(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "actualRelease");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_actual_release(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "actualRelease", value);
+}
+char *release_definition_content_form_tag(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "tag");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_tag(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "tag", value);
+}
+
 void release_strategy_blue_green_form_init(ReleaseStrategyBlueGreenForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -133687,6 +134699,27 @@ char *replacement_system_dependency_entry_content_form_migration_approach(const 
 }
 void replacement_system_dependency_entry_content_form_set_migration_approach(ReplacementSystemDependencyEntryContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "migrationApproach", value);
+}
+
+void replayed_release_content_form_init(ReplayedReleaseContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void replayed_release_content_form_free(ReplayedReleaseContentForm *self) {
+  som_node_free(&self->node);
+}
+char *replayed_release_content_form_content(const ReplayedReleaseContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void replayed_release_content_form_set_content(ReplayedReleaseContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *replayed_release_content_form_version(const ReplayedReleaseContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "version");
+  return som_strdup(v != NULL ? v : "");
+}
+void replayed_release_content_form_set_version(ReplayedReleaseContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "version", value);
 }
 
 void report_chart_axes_content_form_init(ReportChartAxesContentForm *self, SpecDocument *doc, const char *path) {
@@ -157149,6 +158182,90 @@ void supported_locale_entry_rollout_form_set_locale_owner(SupportedLocaleEntryRo
   spec_document_set_form_field(self->node.doc, self->node.path, "localeOwner", value);
 }
 
+void switched_off_feature_content_form_init(SwitchedOffFeatureContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void switched_off_feature_content_form_free(SwitchedOffFeatureContentForm *self) {
+  som_node_free(&self->node);
+}
+char *switched_off_feature_content_form_content(const SwitchedOffFeatureContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void switched_off_feature_content_form_set_content(SwitchedOffFeatureContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *switched_off_feature_content_form_feature(const SwitchedOffFeatureContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "feature");
+  return som_strdup(v != NULL ? v : "");
+}
+void switched_off_feature_content_form_set_feature(SwitchedOffFeatureContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "feature", value);
+}
+char *switched_off_feature_content_form_dependency(const SwitchedOffFeatureContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "dependency");
+  return som_strdup(v != NULL ? v : "");
+}
+void switched_off_feature_content_form_set_dependency(SwitchedOffFeatureContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "dependency", value);
+}
+
+void sync_point_entry_content_form_init(SyncPointEntryContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void sync_point_entry_content_form_free(SyncPointEntryContentForm *self) {
+  som_node_free(&self->node);
+}
+char *sync_point_entry_content_form_content(const SyncPointEntryContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void sync_point_entry_content_form_set_content(SyncPointEntryContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *sync_point_entry_content_form_partner_product(const SyncPointEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "partnerProduct");
+  return som_strdup(v != NULL ? v : "");
+}
+void sync_point_entry_content_form_set_partner_product(SyncPointEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "partnerProduct", value);
+}
+char *sync_point_entry_content_form_partner_release(const SyncPointEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "partnerRelease");
+  return som_strdup(v != NULL ? v : "");
+}
+void sync_point_entry_content_form_set_partner_release(SyncPointEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "partnerRelease", value);
+}
+char *sync_point_entry_content_form_position(const SyncPointEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "position");
+  return som_strdup(v != NULL ? v : "");
+}
+void sync_point_entry_content_form_set_position(SyncPointEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "position", value);
+}
+char *sync_point_entry_content_form_state(const SyncPointEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "state");
+  return som_strdup(v != NULL ? v : "");
+}
+void sync_point_entry_content_form_set_state(SyncPointEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "state", value);
+}
+char *sync_point_entry_content_form_agreed_date(const SyncPointEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "agreedDate");
+  return som_strdup(v != NULL ? v : "");
+}
+void sync_point_entry_content_form_set_agreed_date(SyncPointEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "agreedDate", value);
+}
+char *sync_point_entry_content_form_decision(const SyncPointEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "decision");
+  return som_strdup(v != NULL ? v : "");
+}
+void sync_point_entry_content_form_set_decision(SyncPointEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "decision", value);
+}
+
 void system_architecture_spec_decisions_form_init(SystemArchitectureSpecDecisionsForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -160881,6 +161998,34 @@ char *tab_item_entry_content_form_badge_source(const TabItemEntryContentForm *se
 }
 void tab_item_entry_content_form_set_badge_source(TabItemEntryContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "badgeSource", value);
+}
+
+void taken_in_release_content_form_init(TakenInReleaseContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void taken_in_release_content_form_free(TakenInReleaseContentForm *self) {
+  som_node_free(&self->node);
+}
+char *taken_in_release_content_form_content(const TakenInReleaseContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void taken_in_release_content_form_set_content(TakenInReleaseContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *taken_in_release_content_form_version(const TakenInReleaseContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "version");
+  return som_strdup(v != NULL ? v : "");
+}
+void taken_in_release_content_form_set_version(TakenInReleaseContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "version", value);
+}
+char *taken_in_release_content_form_date(const TakenInReleaseContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "date");
+  return som_strdup(v != NULL ? v : "");
+}
+void taken_in_release_content_form_set_date(TakenInReleaseContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "date", value);
 }
 
 void target_platform_entry_architecture_form_init(TargetPlatformEntryArchitectureForm *self, SpecDocument *doc, const char *path) {

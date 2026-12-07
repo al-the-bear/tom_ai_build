@@ -174,6 +174,72 @@ std::optional<std::string> BindingParameterSource::parse(const std::string& toke
   return std::nullopt;
 }
 
+std::optional<std::string> ChangeCategory::parse(const std::string& token) {
+  if (token == aRequest) {
+    return token;
+  }
+  if (token == bInternal) {
+    return token;
+  }
+  if (token == cFeature) {
+    return token;
+  }
+  if (token == dFix) {
+    return token;
+  }
+  if (token == eCoreIdea) {
+    return token;
+  }
+  if (token == fDefect) {
+    return token;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::string> ChangeItemStatus::parse(const std::string& token) {
+  if (token == proposed) {
+    return token;
+  }
+  if (token == taken) {
+    return token;
+  }
+  if (token == specified) {
+    return token;
+  }
+  if (token == realized) {
+    return token;
+  }
+  if (token == delivered) {
+    return token;
+  }
+  if (token == dropped) {
+    return token;
+  }
+  if (token == moved) {
+    return token;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::string> ChangeSource::parse(const std::string& token) {
+  if (token == request) {
+    return token;
+  }
+  if (token == issue) {
+    return token;
+  }
+  if (token == feature) {
+    return token;
+  }
+  if (token == stage) {
+    return token;
+  }
+  if (token == team) {
+    return token;
+  }
+  return std::nullopt;
+}
+
 std::optional<std::string> ClientApplicationKind::parse(const std::string& token) {
   if (token == graphicalApplication) {
     return token;
@@ -300,11 +366,50 @@ std::optional<std::string> DecisionState::parse(const std::string& token) {
   return std::nullopt;
 }
 
+std::optional<std::string> DefectRootCause::parse(const std::string& token) {
+  if (token == f1TestNotDerived) {
+    return token;
+  }
+  if (token == f2TestWrong) {
+    return token;
+  }
+  if (token == f3SpecificationImplicit) {
+    return token;
+  }
+  if (token == f4TestTypeMissing) {
+    return token;
+  }
+  if (token == f5ProviderBehavesOtherwise) {
+    return token;
+  }
+  return std::nullopt;
+}
+
 std::optional<std::string> EntityTenancy::parse(const std::string& token) {
   if (token == tenant) {
     return token;
   }
   if (token == system) {
+    return token;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::string> EvidenceResult::parse(const std::string& token) {
+  if (token == fail) {
+    return token;
+  }
+  if (token == pass) {
+    return token;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::string> EvidenceSide::parse(const std::string& token) {
+  if (token == base) {
+    return token;
+  }
+  if (token == release) {
     return token;
   }
   return std::nullopt;
@@ -538,6 +643,76 @@ std::optional<std::string> ProtocolFeatureKind::parse(const std::string& token) 
     return token;
   }
   if (token == saml2IdentityProvider) {
+    return token;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::string> ProviderKind::parse(const std::string& token) {
+  if (token == internalTomSpecs) {
+    return token;
+  }
+  if (token == internalOther) {
+    return token;
+  }
+  if (token == openSource) {
+    return token;
+  }
+  if (token == externalInfluenceable) {
+    return token;
+  }
+  if (token == externalProduct) {
+    return token;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::string> ReleaseKind::parse(const std::string& token) {
+  if (token == initial) {
+    return token;
+  }
+  if (token == emergency) {
+    return token;
+  }
+  if (token == patch) {
+    return token;
+  }
+  if (token == minor) {
+    return token;
+  }
+  if (token == major) {
+    return token;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::string> ReleasePath::parse(const std::string& token) {
+  if (token == initial) {
+    return token;
+  }
+  if (token == full) {
+    return token;
+  }
+  if (token == short_) {
+    return token;
+  }
+  if (token == emergency) {
+    return token;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::string> ReleaseStatus::parse(const std::string& token) {
+  if (token == planned) {
+    return token;
+  }
+  if (token == inWork) {
+    return token;
+  }
+  if (token == released) {
+    return token;
+  }
+  if (token == withdrawn) {
     return token;
   }
   return std::nullopt;
@@ -927,6 +1102,32 @@ std::optional<std::string> StepUpRequirement::parse(const std::string& token) {
     return token;
   }
   if (token == tenantListed) {
+    return token;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::string> SyncPointState::parse(const std::string& token) {
+  if (token == open) {
+    return token;
+  }
+  if (token == differences) {
+    return token;
+  }
+  if (token == agreed) {
+    return token;
+  }
+  if (token == decided) {
+    return token;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::string> SyncPosition::parse(const std::string& token) {
+  if (token == beforePhase4) {
+    return token;
+  }
+  if (token == beforeRelease) {
     return token;
   }
   return std::nullopt;
@@ -3086,6 +3287,15 @@ ChangeImpactCriterionEntryApprovalForm ChangeImpactCriterionEntry::approval() co
 }
 ChangeImpactCriterionEntryGovernanceForm ChangeImpactCriterionEntry::governance() const {
   return ChangeImpactCriterionEntryGovernanceForm(doc(), som::joinPath(path(), "CICEG"));
+}
+
+ChangeItemEntry::ChangeItemEntry(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+ChangeItemEntryContentForm ChangeItemEntry::content() const {
+  return ChangeItemEntryContentForm(doc(), som::joinPath(path(), "content"));
+}
+DefectDetail ChangeItemEntry::defectDetail() const {
+  return DefectDetail(doc(), som::joinPath(path(), "defectDetail"));
 }
 
 ChangeNotificationRules::ChangeNotificationRules(som::SpecDocument& doc, std::string path)
@@ -5880,6 +6090,70 @@ ExperienceCodeSpecs D13CodeSpecsProjection::experienceCodeSpecs() const {
   return ExperienceCodeSpecs(doc(), som::joinPath(path(), "experienceCodeSpecs"));
 }
 
+D14ProductReleaseManagement::D14ProductReleaseManagement(som::SpecDocument& doc, const std::string& documentVersion)
+    : som::SomNode(doc, "PRM") {
+  som::checkSomModelVersion(kModelVersion, documentVersion);
+}
+D14ProductReleaseManagement D14ProductReleaseManagement::loadYaml(som::SpecDocument& doc, const std::string& yaml) {
+  std::string err;
+  std::optional<som::SpecDocument> parsed =
+      som::SpecDocument::fromYaml(yaml, tom_som_v0_meta::d14ProductReleaseManagementMetaTree(), &err);
+  if (!parsed) {
+    throw som::SomVersionError(err.empty() ? "loadYaml: decode failed" : err);
+  }
+  doc = std::move(*parsed);
+  return D14ProductReleaseManagement(doc, doc.modelVersion);
+}
+D14ProductReleaseManagement D14ProductReleaseManagement::loadFile(som::SpecDocument& doc, const std::string& path) {
+  std::string err;
+  std::optional<som::SpecDocument> parsed =
+      som::SpecDocument::fromFile(path, tom_som_v0_meta::d14ProductReleaseManagementMetaTree(), &err);
+  if (!parsed) {
+    throw som::SomVersionError(err.empty() ? "loadFile: decode failed" : err);
+  }
+  doc = std::move(*parsed);
+  return D14ProductReleaseManagement(doc, doc.modelVersion);
+}
+std::string D14ProductReleaseManagement::objectModelVersion() const {
+  return kModelVersion;
+}
+som::SomEditability D14ProductReleaseManagement::editabilityFor(const std::string& documentVersion) {
+  return som::somEditabilityFor(kModelVersion, documentVersion);
+}
+std::string D14ProductReleaseManagement::content() const {
+  return doc().content(som::joinPath(path(), "content"));
+}
+void D14ProductReleaseManagement::setContent(const std::string& value) {
+  doc().setContent(som::joinPath(path(), "content"), value);
+}
+DocumentHeader D14ProductReleaseManagement::header() const {
+  return DocumentHeader(doc(), som::joinPath(path(), "header"));
+}
+ReviewTeam D14ProductReleaseManagement::reviewTeam() const {
+  return ReviewTeam(doc(), som::joinPath(path(), "reviewTeam"));
+}
+som::SomList D14ProductReleaseManagement::revisionHistory() const {
+  return som::SomList(doc(), som::joinPath(path(), "RVENT-REVS-LST"), "RVENT-REVS-xxx");
+}
+ReleaseDefinition D14ProductReleaseManagement::release() const {
+  return ReleaseDefinition(doc(), som::joinPath(path(), "release"));
+}
+som::SomList D14ProductReleaseManagement::changeSet() const {
+  return som::SomList(doc(), som::joinPath(path(), "CHI-ITEM-LST"), "CHI-ITEM-xxx");
+}
+som::SomList D14ProductReleaseManagement::providers() const {
+  return som::SomList(doc(), som::joinPath(path(), "PRV-PROV-LST"), "PRV-PROV-xxx");
+}
+som::SomList D14ProductReleaseManagement::synchronizationPoints() const {
+  return som::SomList(doc(), som::joinPath(path(), "SYNPOI-SYNC-LST"), "SYNPOI-SYNC-xxx");
+}
+ImpactSetReference D14ProductReleaseManagement::impactSet() const {
+  return ImpactSetReference(doc(), som::joinPath(path(), "impactSet"));
+}
+DeliveryRecord D14ProductReleaseManagement::deliveryRecord() const {
+  return DeliveryRecord(doc(), som::joinPath(path(), "deliveryRecord"));
+}
+
 DashboardEntry::DashboardEntry(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 DashboardEntryContentForm DashboardEntry::content() const {
@@ -6819,6 +7093,18 @@ som::SomList DeepLinking::patterns() const {
   return som::SomList(doc(), som::joinPath(path(), "DELNPT-PATT-LST"), "DELNPT-PATT-xxx");
 }
 
+DefectDetail::DefectDetail(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+DefectDetailContentForm DefectDetail::content() const {
+  return DefectDetailContentForm(doc(), som::joinPath(path(), "content"));
+}
+som::SomList DefectDetail::evidence() const {
+  return som::SomList(doc(), som::joinPath(path(), "EVIRUN-RUNS-LST"), "EVIRUN-RUNS-xxx");
+}
+som::SomList DefectDetail::sameGapElsewhere() const {
+  return som::SomList(doc(), som::joinPath(path(), "GAPCLO-GAPS-LST"), "GAPCLO-GAPS-xxx");
+}
+
 DefectResolution::DefectResolution(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 DefectResolutionContentForm DefectResolution::content() const {
@@ -6879,6 +7165,12 @@ DeliverableEntryDocumentationForm DeliverableEntry::documentation() const {
   return DeliverableEntryDocumentationForm(doc(), som::joinPath(path(), "DLVDC"));
 }
 
+DeliveredItem::DeliveredItem(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+DeliveredItemContentForm DeliveredItem::content() const {
+  return DeliveredItemContentForm(doc(), som::joinPath(path(), "content"));
+}
+
 DeliveryAcceptanceCriterionEntry::DeliveryAcceptanceCriterionEntry(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 DeliveryAcceptanceCriterionEntryContentForm DeliveryAcceptanceCriterionEntry::content() const {
@@ -6898,6 +7190,18 @@ DeliveryAcceptanceCriterionEntryOwnershipForm DeliveryAcceptanceCriterionEntry::
 }
 DeliveryAcceptanceCriterionEntryStatusForm DeliveryAcceptanceCriterionEntry::status() const {
   return DeliveryAcceptanceCriterionEntryStatusForm(doc(), som::joinPath(path(), "DACES"));
+}
+
+DeliveryRecord::DeliveryRecord(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+DeliveryRecordContentForm DeliveryRecord::content() const {
+  return DeliveryRecordContentForm(doc(), som::joinPath(path(), "content"));
+}
+som::SomList DeliveryRecord::items() const {
+  return som::SomList(doc(), som::joinPath(path(), "DELITE-ITEM-LST"), "DELITE-ITEM-xxx");
+}
+som::SomList DeliveryRecord::switchedOff() const {
+  return som::SomList(doc(), som::joinPath(path(), "SWOFEA-SWIT-LST"), "SWOFEA-SWIT-xxx");
 }
 
 DeliveryScope::DeliveryScope(som::SpecDocument& doc, std::string path)
@@ -8430,6 +8734,12 @@ EventAttributePolicyContentForm EventAttributePolicy::content() const {
   return EventAttributePolicyContentForm(doc(), som::joinPath(path(), "content"));
 }
 
+EvidenceRun::EvidenceRun(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+EvidenceRunContentForm EvidenceRun::content() const {
+  return EvidenceRunContentForm(doc(), som::joinPath(path(), "content"));
+}
+
 ExecutiveSummaryDistribution::ExecutiveSummaryDistribution(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string ExecutiveSummaryDistribution::content() const {
@@ -9387,6 +9697,12 @@ Correctness FunctionalSuitabilityCharacteristic::correctness() const {
   return Correctness(doc(), som::joinPath(path(), "correctness"));
 }
 
+GapClosure::GapClosure(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+GapClosureContentForm GapClosure::content() const {
+  return GapClosureContentForm(doc(), som::joinPath(path(), "content"));
+}
+
 GapEntry::GapEntry(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 GapEntryContentForm GapEntry::content() const {
@@ -9856,6 +10172,12 @@ ImpactLevelDefinitions::ImpactLevelDefinitions(som::SpecDocument& doc, std::stri
     : som::SomNode(doc, std::move(path)) {}
 ImpactLevelDefinitionsContentForm ImpactLevelDefinitions::content() const {
   return ImpactLevelDefinitionsContentForm(doc(), som::joinPath(path(), "content"));
+}
+
+ImpactSetReference::ImpactSetReference(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+ImpactSetReferenceContentForm ImpactSetReference::content() const {
+  return ImpactSetReferenceContentForm(doc(), som::joinPath(path(), "content"));
 }
 
 IncidentManagementRequirements::IncidentManagementRequirements(som::SpecDocument& doc, std::string path)
@@ -14295,6 +14617,12 @@ ThrowawayPrototype PrototypeType::throwawayPrototype() const {
   return ThrowawayPrototype(doc(), som::joinPath(path(), "throwawayPrototype"));
 }
 
+ProviderEntry::ProviderEntry(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+ProviderEntryContentForm ProviderEntry::content() const {
+  return ProviderEntryContentForm(doc(), som::joinPath(path(), "content"));
+}
+
 PwaRequirements::PwaRequirements(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 PwaRequirementsContentForm PwaRequirements::content() const {
@@ -14694,6 +15022,18 @@ RelationshipAttributeEntryContentForm RelationshipAttributeEntry::content() cons
   return RelationshipAttributeEntryContentForm(doc(), som::joinPath(path(), "content"));
 }
 
+ReleaseDefinition::ReleaseDefinition(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+ReleaseDefinitionContentForm ReleaseDefinition::content() const {
+  return ReleaseDefinitionContentForm(doc(), som::joinPath(path(), "content"));
+}
+som::SomList ReleaseDefinition::takenIn() const {
+  return som::SomList(doc(), som::joinPath(path(), "TAKREL-TAKE-LST"), "TAKREL-TAKE-xxx");
+}
+som::SomList ReleaseDefinition::replays() const {
+  return som::SomList(doc(), som::joinPath(path(), "REPREL-REPL-LST"), "REPREL-REPL-xxx");
+}
+
 ReleaseStrategy::ReleaseStrategy(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 ReleaseStrategyContentForm ReleaseStrategy::content() const {
@@ -14803,6 +15143,12 @@ ReplacementSystemDependencyEntry::ReplacementSystemDependencyEntry(som::SpecDocu
     : som::SomNode(doc, std::move(path)) {}
 ReplacementSystemDependencyEntryContentForm ReplacementSystemDependencyEntry::content() const {
   return ReplacementSystemDependencyEntryContentForm(doc(), som::joinPath(path(), "content"));
+}
+
+ReplayedRelease::ReplayedRelease(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+ReplayedReleaseContentForm ReplayedRelease::content() const {
+  return ReplayedReleaseContentForm(doc(), som::joinPath(path(), "content"));
 }
 
 ReportChartAxes::ReportChartAxes(som::SpecDocument& doc, std::string path)
@@ -18180,6 +18526,18 @@ SupportedLocaleEntryRolloutForm SupportedLocaleEntry::rollout() const {
   return SupportedLocaleEntryRolloutForm(doc(), som::joinPath(path(), "SULOENRO"));
 }
 
+SwitchedOffFeature::SwitchedOffFeature(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+SwitchedOffFeatureContentForm SwitchedOffFeature::content() const {
+  return SwitchedOffFeatureContentForm(doc(), som::joinPath(path(), "content"));
+}
+
+SyncPointEntry::SyncPointEntry(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+SyncPointEntryContentForm SyncPointEntry::content() const {
+  return SyncPointEntryContentForm(doc(), som::joinPath(path(), "content"));
+}
+
 SystemArchitectureSpec::SystemArchitectureSpec(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string SystemArchitectureSpec::content() const {
@@ -18937,6 +19295,12 @@ TabItemEntryContentForm TabItemEntry::content() const {
 }
 AuthorizationRequirementSpec TabItemEntry::access() const {
   return AuthorizationRequirementSpec(doc(), som::joinPath(path(), "access"));
+}
+
+TakenInRelease::TakenInRelease(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+TakenInReleaseContentForm TakenInRelease::content() const {
+  return TakenInReleaseContentForm(doc(), som::joinPath(path(), "content"));
 }
 
 TargetOperatingModel::TargetOperatingModel(som::SpecDocument& doc, std::string path)
@@ -32414,6 +32778,87 @@ std::string ChangeImpactCriterionEntryThresholdsForm::criticalThreshold() const 
 }
 void ChangeImpactCriterionEntryThresholdsForm::setCriticalThreshold(const std::string& value) {
   doc().setFormField(path(), "criticalThreshold", value);
+}
+
+ChangeItemEntryContentForm::ChangeItemEntryContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string ChangeItemEntryContentForm::content() const {
+  return doc().content(path());
+}
+void ChangeItemEntryContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string ChangeItemEntryContentForm::category() const {
+  return doc().formField(path(), "category");
+}
+void ChangeItemEntryContentForm::setCategory(const std::string& value) {
+  doc().setFormField(path(), "category", value);
+}
+std::string ChangeItemEntryContentForm::todo() const {
+  return doc().formField(path(), "todo");
+}
+void ChangeItemEntryContentForm::setTodo(const std::string& value) {
+  doc().setFormField(path(), "todo", value);
+}
+std::string ChangeItemEntryContentForm::source() const {
+  return doc().formField(path(), "source");
+}
+void ChangeItemEntryContentForm::setSource(const std::string& value) {
+  doc().setFormField(path(), "source", value);
+}
+std::string ChangeItemEntryContentForm::features() const {
+  return doc().formField(path(), "features");
+}
+void ChangeItemEntryContentForm::setFeatures(const std::string& value) {
+  doc().setFormField(path(), "features", value);
+}
+std::string ChangeItemEntryContentForm::requirements() const {
+  return doc().formField(path(), "requirements");
+}
+void ChangeItemEntryContentForm::setRequirements(const std::string& value) {
+  doc().setFormField(path(), "requirements", value);
+}
+std::string ChangeItemEntryContentForm::stages() const {
+  return doc().formField(path(), "stages");
+}
+void ChangeItemEntryContentForm::setStages(const std::string& value) {
+  doc().setFormField(path(), "stages", value);
+}
+std::string ChangeItemEntryContentForm::status() const {
+  return doc().formField(path(), "status");
+}
+void ChangeItemEntryContentForm::setStatus(const std::string& value) {
+  doc().setFormField(path(), "status", value);
+}
+std::string ChangeItemEntryContentForm::statusReason() const {
+  return doc().formField(path(), "statusReason");
+}
+void ChangeItemEntryContentForm::setStatusReason(const std::string& value) {
+  doc().setFormField(path(), "statusReason", value);
+}
+std::string ChangeItemEntryContentForm::replaces() const {
+  return doc().formField(path(), "replaces");
+}
+void ChangeItemEntryContentForm::setReplaces(const std::string& value) {
+  doc().setFormField(path(), "replaces", value);
+}
+std::string ChangeItemEntryContentForm::intendedEffect() const {
+  return doc().formField(path(), "intendedEffect");
+}
+void ChangeItemEntryContentForm::setIntendedEffect(const std::string& value) {
+  doc().setFormField(path(), "intendedEffect", value);
+}
+std::string ChangeItemEntryContentForm::exclusions() const {
+  return doc().formField(path(), "exclusions");
+}
+void ChangeItemEntryContentForm::setExclusions(const std::string& value) {
+  doc().setFormField(path(), "exclusions", value);
+}
+std::string ChangeItemEntryContentForm::userVisibleOutcome() const {
+  return doc().formField(path(), "userVisibleOutcome");
+}
+void ChangeItemEntryContentForm::setUserVisibleOutcome(const std::string& value) {
+  doc().setFormField(path(), "userVisibleOutcome", value);
 }
 
 ChangeNotificationRulesContentForm::ChangeNotificationRulesContentForm(som::SpecDocument& doc, std::string path)
@@ -46366,6 +46811,39 @@ void DeepLinkPatternEntryContentForm::setShareEnabled(const std::string& value) 
   doc().setFormField(path(), "shareEnabled", value);
 }
 
+DefectDetailContentForm::DefectDetailContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string DefectDetailContentForm::content() const {
+  return doc().content(path());
+}
+void DefectDetailContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string DefectDetailContentForm::rootCause() const {
+  return doc().formField(path(), "rootCause");
+}
+void DefectDetailContentForm::setRootCause(const std::string& value) {
+  doc().setFormField(path(), "rootCause", value);
+}
+std::string DefectDetailContentForm::clarifications() const {
+  return doc().formField(path(), "clarifications");
+}
+void DefectDetailContentForm::setClarifications(const std::string& value) {
+  doc().setFormField(path(), "clarifications", value);
+}
+std::string DefectDetailContentForm::regressionTests() const {
+  return doc().formField(path(), "regressionTests");
+}
+void DefectDetailContentForm::setRegressionTests(const std::string& value) {
+  doc().setFormField(path(), "regressionTests", value);
+}
+std::string DefectDetailContentForm::escapeNote() const {
+  return doc().formField(path(), "escapeNote");
+}
+void DefectDetailContentForm::setEscapeNote(const std::string& value) {
+  doc().setFormField(path(), "escapeNote", value);
+}
+
 DefectResolutionContentForm::DefectResolutionContentForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string DefectResolutionContentForm::content() const {
@@ -46825,6 +47303,69 @@ void DeliverableEntryVersionForm::setBackwardCompatibility(const std::string& va
   doc().setFormField(path(), "backwardCompatibility", value);
 }
 
+DeliveredItemContentForm::DeliveredItemContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string DeliveredItemContentForm::content() const {
+  return doc().content(path());
+}
+void DeliveredItemContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string DeliveredItemContentForm::changeItem() const {
+  return doc().formField(path(), "changeItem");
+}
+void DeliveredItemContentForm::setChangeItem(const std::string& value) {
+  doc().setFormField(path(), "changeItem", value);
+}
+std::optional<bool> DeliveredItemContentForm::delivered() const {
+  const std::string v = doc().formField(path(), "delivered");
+  if (v.empty()) return std::nullopt;
+  return v == "true";
+}
+void DeliveredItemContentForm::setDelivered(std::optional<bool> value) {
+  doc().setFormField(path(), "delivered", value.has_value() ? (*value ? "true" : "false") : "");
+}
+std::optional<bool> DeliveredItemContentForm::released() const {
+  const std::string v = doc().formField(path(), "released");
+  if (v.empty()) return std::nullopt;
+  return v == "true";
+}
+void DeliveredItemContentForm::setReleased(std::optional<bool> value) {
+  doc().setFormField(path(), "released", value.has_value() ? (*value ? "true" : "false") : "");
+}
+std::optional<bool> DeliveredItemContentForm::acceptancePassed() const {
+  const std::string v = doc().formField(path(), "acceptancePassed");
+  if (v.empty()) return std::nullopt;
+  return v == "true";
+}
+void DeliveredItemContentForm::setAcceptancePassed(std::optional<bool> value) {
+  doc().setFormField(path(), "acceptancePassed", value.has_value() ? (*value ? "true" : "false") : "");
+}
+std::optional<bool> DeliveredItemContentForm::dependenciesInProduction() const {
+  const std::string v = doc().formField(path(), "dependenciesInProduction");
+  if (v.empty()) return std::nullopt;
+  return v == "true";
+}
+void DeliveredItemContentForm::setDependenciesInProduction(std::optional<bool> value) {
+  doc().setFormField(path(), "dependenciesInProduction", value.has_value() ? (*value ? "true" : "false") : "");
+}
+std::optional<bool> DeliveredItemContentForm::enabledForUsers() const {
+  const std::string v = doc().formField(path(), "enabledForUsers");
+  if (v.empty()) return std::nullopt;
+  return v == "true";
+}
+void DeliveredItemContentForm::setEnabledForUsers(std::optional<bool> value) {
+  doc().setFormField(path(), "enabledForUsers", value.has_value() ? (*value ? "true" : "false") : "");
+}
+std::optional<bool> DeliveredItemContentForm::documentationUpdated() const {
+  const std::string v = doc().formField(path(), "documentationUpdated");
+  if (v.empty()) return std::nullopt;
+  return v == "true";
+}
+void DeliveredItemContentForm::setDocumentationUpdated(std::optional<bool> value) {
+  doc().setFormField(path(), "documentationUpdated", value.has_value() ? (*value ? "true" : "false") : "");
+}
+
 DeliveryAcceptanceCriterionEntryContentForm::DeliveryAcceptanceCriterionEntryContentForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string DeliveryAcceptanceCriterionEntryContentForm::content() const {
@@ -46973,6 +47514,27 @@ std::string DeliveryAcceptanceCriterionEntryVerificationForm::evidenceRequired()
 }
 void DeliveryAcceptanceCriterionEntryVerificationForm::setEvidenceRequired(const std::string& value) {
   doc().setFormField(path(), "evidenceRequired", value);
+}
+
+DeliveryRecordContentForm::DeliveryRecordContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string DeliveryRecordContentForm::content() const {
+  return doc().content(path());
+}
+void DeliveryRecordContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string DeliveryRecordContentForm::stagesDelivered() const {
+  return doc().formField(path(), "stagesDelivered");
+}
+void DeliveryRecordContentForm::setStagesDelivered(const std::string& value) {
+  doc().setFormField(path(), "stagesDelivered", value);
+}
+std::string DeliveryRecordContentForm::changeReport() const {
+  return doc().formField(path(), "changeReport");
+}
+void DeliveryRecordContentForm::setChangeReport(const std::string& value) {
+  doc().setFormField(path(), "changeReport", value);
 }
 
 DependencyHealthMonitoringCacheForm::DependencyHealthMonitoringCacheForm(som::SpecDocument& doc, std::string path)
@@ -54269,6 +54831,45 @@ void EventAttributePolicyContentForm::setExtendedDetails(const std::string& valu
   doc().setFormField(path(), "extendedDetails", value);
 }
 
+EvidenceRunContentForm::EvidenceRunContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string EvidenceRunContentForm::content() const {
+  return doc().content(path());
+}
+void EvidenceRunContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string EvidenceRunContentForm::side() const {
+  return doc().formField(path(), "side");
+}
+void EvidenceRunContentForm::setSide(const std::string& value) {
+  doc().setFormField(path(), "side", value);
+}
+std::string EvidenceRunContentForm::commit() const {
+  return doc().formField(path(), "commit");
+}
+void EvidenceRunContentForm::setCommit(const std::string& value) {
+  doc().setFormField(path(), "commit", value);
+}
+std::string EvidenceRunContentForm::date() const {
+  return doc().formField(path(), "date");
+}
+void EvidenceRunContentForm::setDate(const std::string& value) {
+  doc().setFormField(path(), "date", value);
+}
+std::string EvidenceRunContentForm::result() const {
+  return doc().formField(path(), "result");
+}
+void EvidenceRunContentForm::setResult(const std::string& value) {
+  doc().setFormField(path(), "result", value);
+}
+std::string EvidenceRunContentForm::path_() const {
+  return doc().formField(path(), "path");
+}
+void EvidenceRunContentForm::setPath(const std::string& value) {
+  doc().setFormField(path(), "path", value);
+}
+
 ExistingSystemEntryBusinessContextForm::ExistingSystemEntryBusinessContextForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string ExistingSystemEntryBusinessContextForm::content() const {
@@ -59093,6 +59694,27 @@ void FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm::setCor
   doc().setFormField(path(), "correctnessStandard", value);
 }
 
+GapClosureContentForm::GapClosureContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string GapClosureContentForm::content() const {
+  return doc().content(path());
+}
+void GapClosureContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string GapClosureContentForm::place() const {
+  return doc().formField(path(), "place");
+}
+void GapClosureContentForm::setPlace(const std::string& value) {
+  doc().setFormField(path(), "place", value);
+}
+std::string GapClosureContentForm::closedBy() const {
+  return doc().formField(path(), "closedBy");
+}
+void GapClosureContentForm::setClosedBy(const std::string& value) {
+  doc().setFormField(path(), "closedBy", value);
+}
+
 GapEntryContentForm::GapEntryContentForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string GapEntryContentForm::content() const {
@@ -61205,6 +61827,21 @@ std::string ImpactLevelDefinitionsContentForm::criticalApproval() const {
 }
 void ImpactLevelDefinitionsContentForm::setCriticalApproval(const std::string& value) {
   doc().setFormField(path(), "criticalApproval", value);
+}
+
+ImpactSetReferenceContentForm::ImpactSetReferenceContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string ImpactSetReferenceContentForm::content() const {
+  return doc().content(path());
+}
+void ImpactSetReferenceContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string ImpactSetReferenceContentForm::path_() const {
+  return doc().formField(path(), "path");
+}
+void ImpactSetReferenceContentForm::setPath(const std::string& value) {
+  doc().setFormField(path(), "path", value);
 }
 
 IncidentManagementRequirementsCommunicationForm::IncidentManagementRequirementsCommunicationForm(som::SpecDocument& doc, std::string path)
@@ -83975,6 +84612,51 @@ void PrototypeTypePrototypeTypeOverviewForm::setTransitionPlan(const std::string
   doc().setFormField(path(), "transitionPlan", value);
 }
 
+ProviderEntryContentForm::ProviderEntryContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string ProviderEntryContentForm::content() const {
+  return doc().content(path());
+}
+void ProviderEntryContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string ProviderEntryContentForm::kind() const {
+  return doc().formField(path(), "kind");
+}
+void ProviderEntryContentForm::setKind(const std::string& value) {
+  doc().setFormField(path(), "kind", value);
+}
+std::string ProviderEntryContentForm::quest() const {
+  return doc().formField(path(), "quest");
+}
+void ProviderEntryContentForm::setQuest(const std::string& value) {
+  doc().setFormField(path(), "quest", value);
+}
+std::string ProviderEntryContentForm::repository() const {
+  return doc().formField(path(), "repository");
+}
+void ProviderEntryContentForm::setRepository(const std::string& value) {
+  doc().setFormField(path(), "repository", value);
+}
+std::string ProviderEntryContentForm::forkOrOrganisation() const {
+  return doc().formField(path(), "forkOrOrganisation");
+}
+void ProviderEntryContentForm::setForkOrOrganisation(const std::string& value) {
+  doc().setFormField(path(), "forkOrOrganisation", value);
+}
+std::string ProviderEntryContentForm::specRoot() const {
+  return doc().formField(path(), "specRoot");
+}
+void ProviderEntryContentForm::setSpecRoot(const std::string& value) {
+  doc().setFormField(path(), "specRoot", value);
+}
+std::string ProviderEntryContentForm::flow() const {
+  return doc().formField(path(), "flow");
+}
+void ProviderEntryContentForm::setFlow(const std::string& value) {
+  doc().setFormField(path(), "flow", value);
+}
+
 PwaRequirementsContentForm::PwaRequirementsContentForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string PwaRequirementsContentForm::content() const {
@@ -86239,6 +86921,87 @@ void RelationshipAttributeEntryContentForm::setTemporalAspects(const std::string
   doc().setFormField(path(), "temporalAspects", value);
 }
 
+ReleaseDefinitionContentForm::ReleaseDefinitionContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string ReleaseDefinitionContentForm::content() const {
+  return doc().content(path());
+}
+void ReleaseDefinitionContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string ReleaseDefinitionContentForm::product() const {
+  return doc().formField(path(), "product");
+}
+void ReleaseDefinitionContentForm::setProduct(const std::string& value) {
+  doc().setFormField(path(), "product", value);
+}
+std::string ReleaseDefinitionContentForm::version() const {
+  return doc().formField(path(), "version");
+}
+void ReleaseDefinitionContentForm::setVersion(const std::string& value) {
+  doc().setFormField(path(), "version", value);
+}
+std::string ReleaseDefinitionContentForm::kind() const {
+  return doc().formField(path(), "kind");
+}
+void ReleaseDefinitionContentForm::setKind(const std::string& value) {
+  doc().setFormField(path(), "kind", value);
+}
+std::string ReleaseDefinitionContentForm::line() const {
+  return doc().formField(path(), "line");
+}
+void ReleaseDefinitionContentForm::setLine(const std::string& value) {
+  doc().setFormField(path(), "line", value);
+}
+std::string ReleaseDefinitionContentForm::path_() const {
+  return doc().formField(path(), "path");
+}
+void ReleaseDefinitionContentForm::setPath(const std::string& value) {
+  doc().setFormField(path(), "path", value);
+}
+std::string ReleaseDefinitionContentForm::status() const {
+  return doc().formField(path(), "status");
+}
+void ReleaseDefinitionContentForm::setStatus(const std::string& value) {
+  doc().setFormField(path(), "status", value);
+}
+std::string ReleaseDefinitionContentForm::base() const {
+  return doc().formField(path(), "base");
+}
+void ReleaseDefinitionContentForm::setBase(const std::string& value) {
+  doc().setFormField(path(), "base", value);
+}
+std::string ReleaseDefinitionContentForm::plannedStart() const {
+  return doc().formField(path(), "plannedStart");
+}
+void ReleaseDefinitionContentForm::setPlannedStart(const std::string& value) {
+  doc().setFormField(path(), "plannedStart", value);
+}
+std::string ReleaseDefinitionContentForm::actualStart() const {
+  return doc().formField(path(), "actualStart");
+}
+void ReleaseDefinitionContentForm::setActualStart(const std::string& value) {
+  doc().setFormField(path(), "actualStart", value);
+}
+std::string ReleaseDefinitionContentForm::plannedRelease() const {
+  return doc().formField(path(), "plannedRelease");
+}
+void ReleaseDefinitionContentForm::setPlannedRelease(const std::string& value) {
+  doc().setFormField(path(), "plannedRelease", value);
+}
+std::string ReleaseDefinitionContentForm::actualRelease() const {
+  return doc().formField(path(), "actualRelease");
+}
+void ReleaseDefinitionContentForm::setActualRelease(const std::string& value) {
+  doc().setFormField(path(), "actualRelease", value);
+}
+std::string ReleaseDefinitionContentForm::tag() const {
+  return doc().formField(path(), "tag");
+}
+void ReleaseDefinitionContentForm::setTag(const std::string& value) {
+  doc().setFormField(path(), "tag", value);
+}
+
 ReleaseStrategyBlueGreenForm::ReleaseStrategyBlueGreenForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string ReleaseStrategyBlueGreenForm::content() const {
@@ -86966,6 +87729,21 @@ std::string ReplacementSystemDependencyEntryContentForm::migrationApproach() con
 }
 void ReplacementSystemDependencyEntryContentForm::setMigrationApproach(const std::string& value) {
   doc().setFormField(path(), "migrationApproach", value);
+}
+
+ReplayedReleaseContentForm::ReplayedReleaseContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string ReplayedReleaseContentForm::content() const {
+  return doc().content(path());
+}
+void ReplayedReleaseContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string ReplayedReleaseContentForm::version() const {
+  return doc().formField(path(), "version");
+}
+void ReplayedReleaseContentForm::setVersion(const std::string& value) {
+  doc().setFormField(path(), "version", value);
 }
 
 ReportChartAxesContentForm::ReportChartAxesContentForm(som::SpecDocument& doc, std::string path)
@@ -105628,6 +106406,72 @@ void SupportedLocaleEntryRolloutForm::setLocaleOwner(const std::string& value) {
   doc().setFormField(path(), "localeOwner", value);
 }
 
+SwitchedOffFeatureContentForm::SwitchedOffFeatureContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string SwitchedOffFeatureContentForm::content() const {
+  return doc().content(path());
+}
+void SwitchedOffFeatureContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string SwitchedOffFeatureContentForm::feature() const {
+  return doc().formField(path(), "feature");
+}
+void SwitchedOffFeatureContentForm::setFeature(const std::string& value) {
+  doc().setFormField(path(), "feature", value);
+}
+std::string SwitchedOffFeatureContentForm::dependency() const {
+  return doc().formField(path(), "dependency");
+}
+void SwitchedOffFeatureContentForm::setDependency(const std::string& value) {
+  doc().setFormField(path(), "dependency", value);
+}
+
+SyncPointEntryContentForm::SyncPointEntryContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string SyncPointEntryContentForm::content() const {
+  return doc().content(path());
+}
+void SyncPointEntryContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string SyncPointEntryContentForm::partnerProduct() const {
+  return doc().formField(path(), "partnerProduct");
+}
+void SyncPointEntryContentForm::setPartnerProduct(const std::string& value) {
+  doc().setFormField(path(), "partnerProduct", value);
+}
+std::string SyncPointEntryContentForm::partnerRelease() const {
+  return doc().formField(path(), "partnerRelease");
+}
+void SyncPointEntryContentForm::setPartnerRelease(const std::string& value) {
+  doc().setFormField(path(), "partnerRelease", value);
+}
+std::string SyncPointEntryContentForm::position() const {
+  return doc().formField(path(), "position");
+}
+void SyncPointEntryContentForm::setPosition(const std::string& value) {
+  doc().setFormField(path(), "position", value);
+}
+std::string SyncPointEntryContentForm::state() const {
+  return doc().formField(path(), "state");
+}
+void SyncPointEntryContentForm::setState(const std::string& value) {
+  doc().setFormField(path(), "state", value);
+}
+std::string SyncPointEntryContentForm::agreedDate() const {
+  return doc().formField(path(), "agreedDate");
+}
+void SyncPointEntryContentForm::setAgreedDate(const std::string& value) {
+  doc().setFormField(path(), "agreedDate", value);
+}
+std::string SyncPointEntryContentForm::decision() const {
+  return doc().formField(path(), "decision");
+}
+void SyncPointEntryContentForm::setDecision(const std::string& value) {
+  doc().setFormField(path(), "decision", value);
+}
+
 SystemArchitectureSpecDecisionsForm::SystemArchitectureSpecDecisionsForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string SystemArchitectureSpecDecisionsForm::content() const {
@@ -108602,6 +109446,27 @@ std::string TabItemEntryContentForm::badgeSource() const {
 }
 void TabItemEntryContentForm::setBadgeSource(const std::string& value) {
   doc().setFormField(path(), "badgeSource", value);
+}
+
+TakenInReleaseContentForm::TakenInReleaseContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string TakenInReleaseContentForm::content() const {
+  return doc().content(path());
+}
+void TakenInReleaseContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string TakenInReleaseContentForm::version() const {
+  return doc().formField(path(), "version");
+}
+void TakenInReleaseContentForm::setVersion(const std::string& value) {
+  doc().setFormField(path(), "version", value);
+}
+std::string TakenInReleaseContentForm::date() const {
+  return doc().formField(path(), "date");
+}
+void TakenInReleaseContentForm::setDate(const std::string& value) {
+  doc().setFormField(path(), "date", value);
 }
 
 TargetPlatformEntryArchitectureForm::TargetPlatformEntryArchitectureForm(som::SpecDocument& doc, std::string path)

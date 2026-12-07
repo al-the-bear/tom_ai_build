@@ -14,7 +14,7 @@
 /// what lets the `tom_specs_model_rules.md` §10.2 invariant `ROUTE-TOTAL`
 /// demand that every `@SectionId`-carrying class reachable from a specification
 /// root carry exactly one of the three verdicts. The reason that goes with it
-/// is one of four ([NoArtifactReason]).
+/// is one of five ([NoArtifactReason]).
 ///
 /// Mutually exclusive with both `@CodeSpecKind` and `@FollowUpKind` — a section
 /// that feeds something is not a section that feeds nothing.
@@ -49,10 +49,10 @@ class NoArtifact {
 /// Why a section is deliberately routed to neither CodeSpecs nor a follow-up
 /// process (`codespecs_mapping.md` §8.3).
 ///
-/// A closed vocabulary of four: the section groups, it restates, it
-/// re-presents, or it steers generation. Anything else that produces nothing
-/// is one of these four in disguise; anything that does not fit is a section
-/// that should have been routed.
+/// A closed vocabulary of five: the section groups, it restates, it
+/// re-presents, it steers generation, or it records a release. Anything else
+/// that produces nothing is one of these five in disguise; anything that does
+/// not fit is a section that should have been routed.
 enum NoArtifactReason {
   /// A structural grouping node. Its own content is a headline plus at most an
   /// introductory sentence; every routable fact lives in its children, which
@@ -78,4 +78,11 @@ enum NoArtifactReason {
   /// is written by. It configures Phase 4 rather than specifying anything
   /// Phase 4 emits, so it becomes no artifact of its own.
   generation,
+
+  /// Part of the record of one release of a product — the product and release
+  /// management document `PRM` (`tom_specs_release_cycles.md`): what the
+  /// release does and when, its change set, providers, synchronization points
+  /// and delivery record. It describes a release, not the system, so no
+  /// artifact is generated from it.
+  release,
 }

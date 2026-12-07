@@ -65,7 +65,7 @@ document, without compiling against the typed classes.
   README, [`tom_specs_clitool/README.md`](../../tom_specs_clitool/README.md),
   is the end-to-end configure / generate / consume guide.
 
-The model exposes **14 document roots** — `D00SolutionBlueprint` (SBP),
+The model exposes **15 document roots** — `D00SolutionBlueprint` (SBP),
 `D01CurrentLandscapeAssessment` (CLA), `D02TargetOperatingModel` (TOM),
 `D03InformationModel` (IFM), `D04RequirementsSpecification` (RSP),
 `D05InteractionScenarios` (ISC), `D06ArchitectureTechnologySpecification` (ATS),
@@ -73,8 +73,9 @@ The model exposes **14 document roots** — `D00SolutionBlueprint` (SBP),
 `D08SecurityAccessSpecification` (SAS),
 `D09ExperienceDesignSpecification` (XDS), `D10QualityAcceptancePlan` (QAP),
 `D11DeliveryRoadmap` (DRM), `D12TransitionRolloutPlan` (TRP),
-`D13CodeSpecsProjection` (CGP) — aggregated by the `DocSpecsProject` container
-root. No retired naming (`ProjectDefinition`, `CsCurrentSituation`, the `PD00` /
+`D13CodeSpecsProjection` (CGP), and the release document
+`D14ProductReleaseManagement` (PRM) — aggregated by the `DocSpecsProject`
+container root. No retired naming (`ProjectDefinition`, `CsCurrentSituation`, the `PD00` /
 `PD` prefix) survives anywhere in the docs, config examples or generated output.
 
 The authoritative counts are the ones the generator stamps into
@@ -1221,7 +1222,7 @@ same way and failed the same way:
 | Artifact | Shipped as | Dart accessor |
 |---|---|---|
 | the object model | `meta/spec_model.meta.json` | `somSpecModel` in `lib/<package>_model.dart` |
-| the 14 DocSpecs schemas | `schemas/<id>/<id>.<major>.0.docspecs-schema.yaml` | `somDocSpecsSchema(id)` in `lib/<package>_schemas.dart` |
+| the 15 DocSpecs schemas | `schemas/<id>/<id>.<major>.0.docspecs-schema.yaml` | `somDocSpecsSchema(id)` in `lib/<package>_schemas.dart` |
 | the CodeSpecs area catalogue | `tom_specs_model`'s `generated-doc/codespecs/codespecs_areas.json` | `somCodeSpecsAreas` in `tom_specs_model`'s `lib/codespecs_areas.dart` |
 
 The rest of this section is written about the model because that is where the

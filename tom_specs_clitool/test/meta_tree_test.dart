@@ -287,8 +287,8 @@ void main() {
       ).buildAllDocumentRoots();
     });
 
-    test('META-E1: all 14 document roots build a tree [2026-07-07]', () {
-      expect(roots, hasLength(14));
+    test('META-E1: all 15 document roots build a tree [2026-07-07]', () {
+      expect(roots, hasLength(15));
       expect(roots.keys, contains('D00SolutionBlueprint'));
       final sbp = roots['D00SolutionBlueprint']!;
       // A document root is its class, so `SBP` is a class-level id — and it is

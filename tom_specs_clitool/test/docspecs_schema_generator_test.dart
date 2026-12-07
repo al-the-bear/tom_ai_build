@@ -576,10 +576,11 @@ void main() {
     tearDown(() => dir.deleteSync(recursive: true));
 
     test(
-      'S1: generates exactly 14 schemas (1 global SBP + 13 projections)',
+      'S1: generates exactly 15 schemas (1 global SBP + 13 projections + the '
+      'release document PRM)',
       () {
         final schemas = DocSpecsSchemaGenerator(classes).generateAll();
-        expect(schemas.length, 14);
+        expect(schemas.length, 15);
         expect(schemas.keys, contains('solution-blueprint'));
       },
     );

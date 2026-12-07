@@ -203,7 +203,12 @@ Marks a class as a document root in the specification model.
 ##### Constructors
 
 ```dart
-const Document({required this.name, required this.description, this.basedOn});
+const Document({
+  required this.name,
+  required this.description,
+  this.basedOn,
+  this.checkedWith,
+});
 ```
 
 ##### Properties
@@ -213,6 +218,7 @@ const Document({required this.name, required this.description, this.basedOn});
 | `name` | `String` | Display name of the document (e.g., 'Information Model'). |
 | `description` | `String` | Description of the document's purpose and scope. |
 | `basedOn` | `List<Type>?` | List of document types this document is derived from or based on. |
+| `checkedWith` | `List<Type>?` | The documents this one is loaded and checked with, for a document of its own whose references point into them (the release document `PRM` with the Solution Blueprint). |
 
 #### Prefix
 
@@ -1036,7 +1042,7 @@ The follow-up-taxonomy vocabulary (`codespecs_mapping.md` §8.3).
 
 Why a section is deliberately routed to neither CodeSpecs nor a follow-up process (`codespecs_mapping.md` §8.3).
 
-**Values (4):** `container`, `overview`, `view`, `generation`
+**Values (5):** `container`, `overview`, `view`, `generation`, `release`
 
 ### LinkRelation
 

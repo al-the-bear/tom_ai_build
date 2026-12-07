@@ -1,4 +1,4 @@
-# TomSpecs Model — The Container Root and the Fourteen Documents
+# TomSpecs Model — The Container Root and the Fifteen Documents
 
 A specification is **one document with fourteen entry points**. This guide
 covers the container that gives them a single true root, the difference between
@@ -17,6 +17,7 @@ here, not restated.
 - [Core Components](#core-components)
   - [DocSpecsProject — the container root](#docspecsproject--the-container-root)
   - [The fourteen entry points](#the-fourteen-entry-points)
+  - [The release document](#the-release-document)
 - [The master and its projections](#the-master-and-its-projections)
 - [The two save paths](#the-two-save-paths)
 - [The connect pass](#the-connect-pass)
@@ -26,7 +27,7 @@ here, not restated.
 ## Overview
 
 `DocSpecsProject` is the canonical root of the whole object model. Without it
-there would be fourteen disconnected trees, and an editor would have to load,
+there would be fifteen disconnected trees, and an editor would have to load,
 snapshot, serialize and undo each separately. With it, every operation runs on
 one object.
 
@@ -135,6 +136,27 @@ Output:
 ```
 14
 D00 D01 D02 D03 D04 D05 D06 D07 D08 D09 D10 D11 D12 D13
+```
+
+### The release document
+
+Beside the specification's fourteen entry points the container holds a
+fifteenth root, `productReleaseManagement`: the release document
+`D14ProductReleaseManagement` (`PRM`), one per release of a product. It is a
+`@Document` of its own rather than a projection — no `basedOn`, so it has no
+connect binding and its per-root save writes it as itself — and it is checked
+with the release's copy of the Solution Blueprint
+(`@Document(checkedWith: [D00SolutionBlueprint])`). Its classes and the checks
+it is held to are
+[`tom_specs_model_rules.md`](../tom_specs_model_rules.md) §2.7.
+
+```dart
+final project = DocSpecsProject();
+project.productReleaseManagement.content = 'Release 1.1.0 of Tom UAM.';
+final yaml = project.toYamlForRoot(
+  project.productReleaseManagement,
+  tree: d14ProductReleaseManagementMetaTree, // from tom_som_dart_v0
+);
 ```
 
 ## The master and its projections

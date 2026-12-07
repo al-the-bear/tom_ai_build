@@ -3,7 +3,7 @@
 The TomSpecs object model is authored once, in `tom_specs_model`, and shipped in
 nine languages. Each `tom_som_<slug>_v0` package under `tom_ai/ai_build` is
 **generator output that is committed**: the typed facade sources, the lossless
-`meta/spec_model.meta.json`, the 14 DocSpecs schemas, and the packaging files.
+`meta/spec_model.meta.json`, the 15 DocSpecs schemas, and the packaging files.
 Consumers never run the generator — the committed artefacts are the product.
 
 They are produced by `tomspecs :som-generate` from the `tom-spec-object-model`

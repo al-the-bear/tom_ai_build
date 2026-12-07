@@ -258,7 +258,7 @@ release is in work and never needs merging: each release has its own.
 | --- | --- |
 | **Header** | The common document header with its revision history. At a major it carries the baseline entry ([RCY-MAJ](#rcy-maj-a-major-release-starts-clean)). |
 | **Release** | The product; the version, unique in the product; the kind (`initial`, `emergency`, `patch`, `minor`, `major`); the line; the path the release takes; the status (`planned`, `in-work`, `released`, `withdrawn`); the base release (none for the initial development); the dates; the tag once released; the releases of other lines taken in, and the releases it replays. |
-| **Change set** | The change items `CI-<n>`: title, category, the todo the item is ([RCY-CAN](#rcy-can-candidates-and-change-sets)), its source (request, issue, feature, stage, team), its links to the Blueprint's features, requirements and stages, its status (`proposed`, `taken`, `specified`, `realized`, `delivered`, `dropped`, `moved`) with the reason when dropped or moved, and for a replay the items it replays. |
+| **Change set** | The change items `CHI-ITEM-<n>`: title, category, the todo the item is ([RCY-CAN](#rcy-can-candidates-and-change-sets)), its source (request, issue, feature, stage, team), its links to the Blueprint's features, requirements and stages, its status (`proposed`, `taken`, `specified`, `realized`, `delivered`, `dropped`, `moved`) with the reason when dropped or moved, and for a replay the items it replays. |
 | **Defect detail** | On a category F item: the root cause, the clarifications, the regression tests, the red-green evidence and the escape note ([RCY-DEF](#rcy-def-defects-through-the-specification)). |
 | **Providers** | The products this release depends on, each with its kind, its quest or organisation, its repository or fork ([RCY-DEP](#rcy-dep-changes-we-need-from-other-products)). |
 | **Dependency changes** | The changes needed from providers, as embedded todos ([RCY-DEP-ENT](#rcy-dep-ent-dependency-changes-are-todos-in-the-prm)). |
@@ -288,7 +288,7 @@ Solution Blueprint and checked with it:
 3. a category C item names a feature none of whose dependency changes is still
    unavailable for this release;
 4. every heading change id names an item of this release's change set, or a
-   qualified item of a release taken in (`1.4.1:CI-2`); every item that is
+   qualified item of a release taken in (`1.4.1:CHI-ITEM-2`); every item that is
    `specified` or later has changed at least one section, except an item that
    changes only code;
 5. a category F item at a gate has its root cause, clarification, regression
@@ -381,8 +381,8 @@ released, its change-set group and its members are completed and archived.
 
 ### RCY-CAN-LEV Change Items Kept Level With Their Todos
 
-Every taken candidate is a change item twice: `CI-<n>` in the `PRM` with the id
-of its todo, and `change_item: <product>@<version>#CI-<n>` on the todo. Both are
+Every taken candidate is a change item twice: `CHI-ITEM-<n>` in the `PRM` with the id
+of its todo, and `change_item: <product>@<version>#CHI-ITEM-<n>` on the todo. Both are
 written in one operation and undone in one; neither is edited by hand. The
 `PRM` records the item's status, the todo records the work. A double check
 reports an item whose todo does not resolve, a todo naming an item the `PRM`
@@ -414,7 +414,7 @@ substitute mark followed by a change-item token naming the items it serves,
 with its author and time:
 
 ```text
-The limit is {~~30~>15~~}{#CI-3} days{++ and every export is logged++}{#CI-7}.
+The limit is {~~30~>15~~}{#CHI-ITEM-3} days{++ and every export is logged++}{#CHI-ITEM-7}.
 ```
 
 A mark with a change-item token is a change mark: it is not decided in a
@@ -425,7 +425,7 @@ in one round give one mark naming both.
 ### RCY-MRK-HDG Heading Change Ids
 
 The heading of a changed section accumulates the ids of the items that changed
-it, in its key-value region: `changes="CI-3,CI-7"`. They are written to the
+it, in its key-value region: `changes="CHI-ITEM-3,CHI-ITEM-7"`. They are written to the
 section the value belongs to, not to its parents. A section renamed or moved
 keeps its ids, and the rename is a change of its item. The heading change ids
 stay for the whole release: they lead to every section the release changed.
@@ -626,7 +626,7 @@ While the release in work is still specifying:
    release's folder three-way, against their common base folder. Values only one
    side changed merge on their own; values both changed differently are a
    conflict a person decides. The merged changes carry change marks naming the
-   other release's qualified items (`1.4.1:CI-2`).
+   other release's qualified items (`1.4.1:CHI-ITEM-2`).
 2. **Recheck.** The consistency checks run over the merged document set.
 3. **Re-evaluate the overlap.** Where the taken-in changes touch sections the
    release's impact set writes or relies on, the release's own items are
@@ -1283,7 +1283,7 @@ run are described in `tom_specs_tooling.md` §5.
 | **Release** | One change set of a product run once through `tom_specs` on one path, from its Phase 0 to its tag. |
 | **Line** | A major version with its patch, minor and emergency releases, such as `1.x`. |
 | **Base** | The released release a release starts from; its folder is copied to create the new one. |
-| **Change item** | One entry `CI-<n>` of a release's change set, with its category and the todo it is. |
+| **Change item** | One entry `CHI-ITEM-<n>` of a release's change set, with its category and the todo it is. |
 | **Candidate** | A change item not yet released, waiting in or taken from its product's candidates group. |
 | **Change set** | The change items one release takes, held in its change-set group and its `PRM`. |
 | **Change mark** | An inline mark recording an old and a new text or value and naming the change items it serves; removed at the round's end. |

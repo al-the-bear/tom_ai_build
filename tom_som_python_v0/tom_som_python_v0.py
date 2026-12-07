@@ -234,6 +234,86 @@ def _parse_BindingParameterSource(token):
             return v
     return None
 
+class ChangeCategory(Enum):
+    """Generated enum for `ChangeCategory` values."""
+
+    # A. A change another product needs from this one.
+    aRequest = "aRequest"
+    # B. A change from inside the product the specification does not hold yet.
+    bInternal = "bInternal"
+    # C. A feature of a later stage, or a deferred feature, the specification
+    # already holds.
+    cFeature = "cFeature"
+    # D. A specification defect or a change too small to name.
+    dFix = "dFix"
+    # E. A core idea of a new major.
+    eCoreIdea = "eCoreIdea"
+    # F. A defect: the implementation does not do what the specification
+    # says.
+    fDefect = "fDefect"
+
+
+def _parse_ChangeCategory(token):
+    """Parses a stored token into a ChangeCategory, or None."""
+    if not token:
+        return None
+    for v in ChangeCategory:
+        if v.value == token:
+            return v
+    return None
+
+class ChangeItemStatus(Enum):
+    """Generated enum for `ChangeItemStatus` values."""
+
+    # Proposed for the release, not yet taken.
+    proposed = "proposed"
+    # Taken into the change set.
+    taken = "taken"
+    # Its sections are changed.
+    specified = "specified"
+    # Implemented and tested.
+    realized = "realized"
+    # Part of the released version, with every delivery condition met.
+    delivered = "delivered"
+    # Taken out after it changed sections; its id is never reused.
+    dropped = "dropped"
+    # Moved to a later release.
+    moved = "moved"
+
+
+def _parse_ChangeItemStatus(token):
+    """Parses a stored token into a ChangeItemStatus, or None."""
+    if not token:
+        return None
+    for v in ChangeItemStatus:
+        if v.value == token:
+            return v
+    return None
+
+class ChangeSource(Enum):
+    """Generated enum for `ChangeSource` values."""
+
+    # A request of another product.
+    request = "request"
+    # An accepted issue.
+    issue = "issue"
+    # A feature of the specification's open scope.
+    feature = "feature"
+    # A stage of the stage plan.
+    stage = "stage"
+    # The team or the product owner.
+    team = "team"
+
+
+def _parse_ChangeSource(token):
+    """Parses a stored token into a ChangeSource, or None."""
+    if not token:
+        return None
+    for v in ChangeSource:
+        if v.value == token:
+            return v
+    return None
+
 class ClientApplicationKind(Enum):
     """Generated enum for `ClientApplicationKind` values."""
 
@@ -452,6 +532,30 @@ def _parse_DecisionState(token):
             return v
     return None
 
+class DefectRootCause(Enum):
+    """Generated enum for `DefectRootCause` values."""
+
+    # F1. The specification states the behaviour; no test was derived from it.
+    f1TestNotDerived = "f1TestNotDerived"
+    # F2. A test exists but asserts too little, or the wrong thing.
+    f2TestWrong = "f2TestWrong"
+    # F3. The behaviour follows only by reading between the lines.
+    f3SpecificationImplicit = "f3SpecificationImplicit"
+    # F4. The test strategy has no test of this kind at all.
+    f4TestTypeMissing = "f4TestTypeMissing"
+    # F5. Another product does not behave as the interface specification says.
+    f5ProviderBehavesOtherwise = "f5ProviderBehavesOtherwise"
+
+
+def _parse_DefectRootCause(token):
+    """Parses a stored token into a DefectRootCause, or None."""
+    if not token:
+        return None
+    for v in DefectRootCause:
+        if v.value == token:
+            return v
+    return None
+
 class EntityTenancy(Enum):
     """Generated enum for `EntityTenancy` values."""
 
@@ -466,6 +570,42 @@ def _parse_EntityTenancy(token):
     if not token:
         return None
     for v in EntityTenancy:
+        if v.value == token:
+            return v
+    return None
+
+class EvidenceResult(Enum):
+    """Generated enum for `EvidenceResult` values."""
+
+    # The tests failed.
+    fail = "fail"
+    # The tests passed.
+    pass_ = "pass"
+
+
+def _parse_EvidenceResult(token):
+    """Parses a stored token into a EvidenceResult, or None."""
+    if not token:
+        return None
+    for v in EvidenceResult:
+        if v.value == token:
+            return v
+    return None
+
+class EvidenceSide(Enum):
+    """Generated enum for `EvidenceSide` values."""
+
+    # The release's base: the run must fail, reproducing the defect.
+    base = "base"
+    # The release: the run must pass.
+    release = "release"
+
+
+def _parse_EvidenceSide(token):
+    """Parses a stored token into a EvidenceSide, or None."""
+    if not token:
+        return None
+    for v in EvidenceSide:
         if v.value == token:
             return v
     return None
@@ -919,6 +1059,102 @@ def _parse_ProtocolFeatureKind(token):
     if not token:
         return None
     for v in ProtocolFeatureKind:
+        if v.value == token:
+            return v
+    return None
+
+class ProviderKind(Enum):
+    """Generated enum for `ProviderKind` values."""
+
+    # A product in reach that is itself specified with `tom_specs`.
+    internalTomSpecs = "internalTomSpecs"
+    # A product in reach worked with a lighter process.
+    internalOther = "internalOther"
+    # A project outside the organisation, used through a fork.
+    openSource = "openSource"
+    # A product of another division or a partner, reached by negotiation.
+    externalInfluenceable = "externalInfluenceable"
+    # A product its maker keeps for many customers: a constraint.
+    externalProduct = "externalProduct"
+
+
+def _parse_ProviderKind(token):
+    """Parses a stored token into a ProviderKind, or None."""
+    if not token:
+        return None
+    for v in ProviderKind:
+        if v.value == token:
+            return v
+    return None
+
+class ReleaseKind(Enum):
+    """Generated enum for `ReleaseKind` values."""
+
+    # The initial development of the product: the whole specification, no
+    # change set and no change marks, in `releases/1.0.0/`.
+    initial = "initial"
+    # A defect, security hole or provider failure in production that cannot
+    # wait for the next patch: urgent D and F items only, the emergency path.
+    emergency = "emergency"
+    # Fixes: fix-sized A items, D and F items.
+    patch = "patch"
+    # Requests, internal changes, features no longer blocked, fixes and
+    # defects.
+    minor = "minor"
+    # Every category, the core ideas of a new major included; starts clean.
+    major = "major"
+
+
+def _parse_ReleaseKind(token):
+    """Parses a stored token into a ReleaseKind, or None."""
+    if not token:
+        return None
+    for v in ReleaseKind:
+        if v.value == token:
+            return v
+    return None
+
+class ReleasePath(Enum):
+    """Generated enum for `ReleasePath` values."""
+
+    # Phases 1 to 8 of the initial development.
+    initial = "initial"
+    # The Phases 1 to 7 the change set touches.
+    full = "full"
+    # Phase S, for a small change set.
+    short = "short"
+    # Phase E: contain, fix, specify, release, propagate.
+    emergency = "emergency"
+
+
+def _parse_ReleasePath(token):
+    """Parses a stored token into a ReleasePath, or None."""
+    if not token:
+        return None
+    for v in ReleasePath:
+        if v.value == token:
+            return v
+    return None
+
+class ReleaseStatus(Enum):
+    """Generated enum for `ReleaseStatus` values."""
+
+    # Prepared ahead: its change set is being arranged, its run has not
+    # started.
+    planned = "planned"
+    # Its run follows the `tom_specs` process.
+    inWork = "inWork"
+    # Tagged and handed over; its folder is the release's record.
+    released = "released"
+    # Abandoned; its folder stays, and it is never a base.
+    withdrawn = "withdrawn"
+
+
+def _parse_ReleaseStatus(token):
+    """Parses a stored token into a ReleaseStatus, or None."""
+    if not token:
+        return None
+    for v in ReleaseStatus:
         if v.value == token:
             return v
     return None
@@ -1698,6 +1934,46 @@ def _parse_StepUpRequirement(token):
     if not token:
         return None
     for v in StepUpRequirement:
+        if v.value == token:
+            return v
+    return None
+
+class SyncPointState(Enum):
+    """Generated enum for `SyncPointState` values."""
+
+    # Not yet checked, or not yet passed.
+    open = "open"
+    # The check found differences between the two copies.
+    differences = "differences"
+    # Both copies agree; the agreed versions are written.
+    agreed = "agreed"
+    # A person decided how to go on despite a difference.
+    decided = "decided"
+
+
+def _parse_SyncPointState(token):
+    """Parses a stored token into a SyncPointState, or None."""
+    if not token:
+        return None
+    for v in SyncPointState:
+        if v.value == token:
+            return v
+    return None
+
+class SyncPosition(Enum):
+    """Generated enum for `SyncPosition` values."""
+
+    # Before Phase 4: a criterion of the gate before Phase 4.
+    beforePhase4 = "beforePhase4"
+    # Before the release: a criterion of the release gate.
+    beforeRelease = "beforeRelease"
+
+
+def _parse_SyncPosition(token):
+    """Parses a stored token into a SyncPosition, or None."""
+    if not token:
+        return None
+    for v in SyncPosition:
         if v.value == token:
             return v
     return None
@@ -6505,6 +6781,23 @@ class ChangeImpactCriterionEntry(SomNode):
     def governance(self):
         return ChangeImpactCriterionEntryGovernanceForm(self.doc, f"{self.path}/CICEG")
 
+class ChangeItemEntry(SomNode):
+    """One change item of the release (form); its headline is the item's title."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return ChangeItemEntryContentForm(self.doc, f"{self.path}/content")
+
+    # On a category F item: why the defect escaped and how it is closed.
+    @property
+    def defectDetail(self):
+        return DefectDetail(self.doc, f"{self.path}/defectDetail")
+
 class ChangeNotificationRules(SomNode):
     """Notification rules for change process events."""
     def __init__(self, doc, path):
@@ -10036,7 +10329,7 @@ class D00SolutionBlueprint(SomNode):
     per the public-standards order of the `@StandardReferences` below.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SBP")
@@ -10163,7 +10456,7 @@ class D01CurrentLandscapeAssessment(SomNode):
     and the inventory / migration plan for the systems being replaced.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CLA")
@@ -10277,7 +10570,7 @@ class D02TargetOperatingModel(SomNode):
     cross-process analysis, exception handling, and KPIs.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TOM")
@@ -10402,7 +10695,7 @@ class D03InformationModel(SomNode):
     integrity constraints.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IFM")
@@ -10591,7 +10884,7 @@ class D04RequirementsSpecification(SomNode):
     and coverage analysis.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "RSP")
@@ -10708,7 +11001,7 @@ class D05InteractionScenarios(SomNode):
     and traceability.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ISC")
@@ -10818,7 +11111,7 @@ class D06ArchitectureTechnologySpecification(SomNode):
     and translation handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ATS")
@@ -10952,7 +11245,7 @@ class D07IntegrationInterfaceSpecification(SomNode):
     migration, operational concerns, and cross-boundary error handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IIS")
@@ -11077,7 +11370,7 @@ class D08SecurityAccessSpecification(SomNode):
     compliance framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SAS")
@@ -11204,7 +11497,7 @@ class D09ExperienceDesignSpecification(SomNode):
     mockups.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "XDS")
@@ -11344,7 +11637,7 @@ class D10QualityAcceptancePlan(SomNode):
     Full quality plan combining quality goals and the acceptance plan.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "QAP")
@@ -11514,7 +11807,7 @@ class D11DeliveryRoadmap(SomNode):
     framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "DRM")
@@ -11634,7 +11927,7 @@ class D12TransitionRolloutPlan(SomNode):
     transfer, and warranty/support.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TRP")
@@ -11784,7 +12077,7 @@ class D13CodeSpecsProjection(SomNode):
     models, the process-step interactions, and the client-side experience seed.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.13'
+    model_version = '1.14'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CGP")
@@ -12019,6 +12312,112 @@ class D13CodeSpecsProjection(SomNode):
     @property
     def experienceCodeSpecs(self):
         return ExperienceCodeSpecs(self.doc, f"{self.path}/experienceCodeSpecs")
+
+class D14ProductReleaseManagement(SomNode):
+    """PRM Product and Release Management.
+    
+    The record of one release of a product: the release, its change set, the
+    providers it depends on, its synchronization points, its impact set and its
+    delivery record.
+    """
+    #: The model version this object model was generated against (SOM §4.2).
+    model_version = '1.14'
+
+    def __init__(self, doc, document_version=None):
+        super().__init__(doc, "PRM")
+        check_som_model_version(D14ProductReleaseManagement.model_version, document_version)
+
+    @classmethod
+    def load_yaml(cls, yaml):
+        """Loads a `*.tomspecs.yaml` document and returns the typed root with the
+        document's authoring stamp already applied (SOM §21) — one call for
+        the former decode → load_json → thread-`document_version` sequence."""
+        doc = SpecDocument.from_yaml(yaml, d14ProductReleaseManagementMetaTree)
+        return cls(doc, document_version=doc.model_version)
+
+    @classmethod
+    def load_file(cls, path):
+        """Loads a `*.tomspecs.yaml` document from the file at *path* — the file
+        companion to :meth:`load_yaml`."""
+        doc = SpecDocument.from_file(path, d14ProductReleaseManagementMetaTree)
+        return cls(doc, document_version=doc.model_version)
+
+    @property
+    def object_model_version(self):
+        """This object model's own model version (major.minor), per SOM §4.2."""
+        return D14ProductReleaseManagement.model_version
+
+    @classmethod
+    def editability_for(cls, document_version):
+        """Classifies whether a document authored under *document_version* is
+        editable by this object model, **without raising** (SOM §21) — the
+        non-throwing companion to the constructor's SOM §4.2 check, so a read-only
+        viewer can branch instead of catching SomVersionError."""
+        return som_editability_for(cls.model_version, document_version)
+
+    @property
+    def can_have_content(self):
+        return True
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return self.doc.content(f"{self.path}/content") or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(f"{self.path}/content", value)
+
+    # Standard TomSpecs document header.
+    @property
+    def header(self):
+        return DocumentHeader(self.doc, f"{self.path}/header")
+
+    # This document's own review team; when it has members it replaces the
+    # Solution Blueprint's team for this document type and its default team.
+    @property
+    def reviewTeam(self):
+        return ReviewTeam(self.doc, f"{self.path}/reviewTeam")
+
+    # Chronological revision history of this document, with the reviewers of
+    # each revision. At a major it carries the baseline entry.
+    @property
+    def revisionHistory(self):
+        return SomList(self.doc, f"{self.path}/RVENT-REVS-LST", lambda d, p: RevisionEntry(d, p), pattern="RVENT-REVS-xxx")
+
+    # The release this document records.
+    @property
+    def release(self):
+        return ReleaseDefinition(self.doc, f"{self.path}/release")
+
+    # The change set: the change items this release takes, one entry each.
+    # An item's id is never reused, even when it is dropped.
+    @property
+    def changeSet(self):
+        return SomList(self.doc, f"{self.path}/CHI-ITEM-LST", lambda d, p: ChangeItemEntry(d, p), pattern="CHI-ITEM-xxx")
+
+    # The products this release depends on.
+    @property
+    def providers(self):
+        return SomList(self.doc, f"{self.path}/PRV-PROV-LST", lambda d, p: ProviderEntry(d, p), pattern="PRV-PROV-xxx")
+
+    # The positions at which this release and a partner product must agree on
+    # the sections they share.
+    @property
+    def synchronizationPoints(self):
+        return SomList(self.doc, f"{self.path}/SYNPOI-SYNC-LST", lambda d, p: SyncPointEntry(d, p), pattern="SYNPOI-SYNC-xxx")
+
+    # The impact set of the change set.
+    @property
+    def impactSet(self):
+        return ImpactSetReference(self.doc, f"{self.path}/impactSet")
+
+    # What the release delivered, written at the release.
+    @property
+    def deliveryRecord(self):
+        return DeliveryRecord(self.doc, f"{self.path}/deliveryRecord")
 
 class DashboardEntry(SomNode):
     """A dashboard entry."""
@@ -14184,6 +14583,29 @@ class DeepLinking(SomNode):
     def patterns(self):
         return SomList(self.doc, f"{self.path}/DELNPT-PATT-LST", lambda d, p: DeepLinkPatternEntry(d, p), pattern="DELNPT-PATT-xxx")
 
+class DefectDetail(SomNode):
+    """DEFDET The defect detail of a category F change item (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return DefectDetailContentForm(self.doc, f"{self.path}/content")
+
+    # The red-green evidence: the run on the base and the run on the release.
+    @property
+    def evidence(self):
+        return SomList(self.doc, f"{self.path}/EVIRUN-RUNS-LST", lambda d, p: EvidenceRun(d, p), pattern="EVIRUN-RUNS-xxx")
+
+    # Every other place with the same gap, each closed by a change item of
+    # this release.
+    @property
+    def sameGapElsewhere(self):
+        return SomList(self.doc, f"{self.path}/GAPCLO-GAPS-LST", lambda d, p: GapClosure(d, p), pattern="GAPCLO-GAPS-xxx")
+
 class DefectResolution(SomNode):
     """14.2.4. Defect Resolution.
     
@@ -14307,6 +14729,18 @@ class DeliverableEntry(SomNode):
     def documentation(self):
         return DeliverableEntryDocumentationForm(self.doc, f"{self.path}/DLVDC")
 
+class DeliveredItem(SomNode):
+    """One change item's delivery: delivered or not, and its conditions (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return DeliveredItemContentForm(self.doc, f"{self.path}/content")
+
 class DeliveryAcceptanceCriterionEntry(SomNode):
     """An acceptance criterion entry (form).
     
@@ -14348,6 +14782,28 @@ class DeliveryAcceptanceCriterionEntry(SomNode):
     @property
     def status(self):
         return DeliveryAcceptanceCriterionEntryStatusForm(self.doc, f"{self.path}/DACES")
+
+class DeliveryRecord(SomNode):
+    """DLR The delivery record, written at the release (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return DeliveryRecordContentForm(self.doc, f"{self.path}/content")
+
+    # Per change item: delivered or not, and the delivery conditions.
+    @property
+    def items(self):
+        return SomList(self.doc, f"{self.path}/DELITE-ITEM-LST", lambda d, p: DeliveredItem(d, p), pattern="DELITE-ITEM-xxx")
+
+    # The features switched off after a late slip.
+    @property
+    def switchedOff(self):
+        return SomList(self.doc, f"{self.path}/SWOFEA-SWIT-LST", lambda d, p: SwitchedOffFeature(d, p), pattern="SWOFEA-SWIT-xxx")
 
 class DeliveryScope(SomNode):
     """14.1. Delivery and Service Scope."""
@@ -17723,6 +18179,18 @@ class EventAttributePolicy(SomNode):
     def notes(self):
         return None  # (skipped: no target type)
 
+class EvidenceRun(SomNode):
+    """One red-green run of a defect's regression tests (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return EvidenceRunContentForm(self.doc, f"{self.path}/content")
+
 class ExecutiveSummaryDistribution(SomNode):
     """3.3.2. Executive Summary Distribution.
     
@@ -19892,6 +20360,18 @@ class FunctionalSuitabilityCharacteristic(SomNode):
     def correctness(self):
         return Correctness(self.doc, f"{self.path}/correctness")
 
+class GapClosure(SomNode):
+    """Another place with the same gap, and the change item that closes it (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return GapClosureContentForm(self.doc, f"{self.path}/content")
+
 class GapEntry(SomNode):
     """A gap entry (form) — a missing capability or feature.
     
@@ -20920,6 +21400,18 @@ class ImpactLevelDefinitions(SomNode):
     @property
     def content(self):
         return ImpactLevelDefinitionsContentForm(self.doc, f"{self.path}/content")
+
+class ImpactSetReference(SomNode):
+    """IMPSET The impact set of the change set (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return ImpactSetReferenceContentForm(self.doc, f"{self.path}/content")
 
 class IncidentManagementRequirements(SomNode):
     """Incident management requirements."""
@@ -30627,6 +31119,18 @@ class PrototypeType(SomNode):
     def throwawayPrototype(self):
         return ThrowawayPrototype(self.doc, f"{self.path}/throwawayPrototype")
 
+class ProviderEntry(SomNode):
+    """One product this release depends on (form); its headline is its name."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return ProviderEntryContentForm(self.doc, f"{self.path}/content")
+
 class PwaRequirements(SomNode):
     """Progressive Web App (PWA) requirements."""
     def __init__(self, doc, path):
@@ -31509,6 +32013,28 @@ class RelationshipAttributeEntry(SomNode):
     def content(self):
         return RelationshipAttributeEntryContentForm(self.doc, f"{self.path}/content")
 
+class ReleaseDefinition(SomNode):
+    """REL The release (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return ReleaseDefinitionContentForm(self.doc, f"{self.path}/content")
+
+    # The releases of other lines taken into this one.
+    @property
+    def takenIn(self):
+        return SomList(self.doc, f"{self.path}/TAKREL-TAKE-LST", lambda d, p: TakenInRelease(d, p), pattern="TAKREL-TAKE-xxx")
+
+    # The releases whose change items this release replays.
+    @property
+    def replays(self):
+        return SomList(self.doc, f"{self.path}/REPREL-REPL-LST", lambda d, p: ReplayedRelease(d, p), pattern="REPREL-REPL-xxx")
+
 class ReleaseStrategy(SomNode):
     """Release strategy."""
     def __init__(self, doc, path):
@@ -31774,6 +32300,18 @@ class ReplacementSystemDependencyEntry(SomNode):
     @property
     def content(self):
         return ReplacementSystemDependencyEntryContentForm(self.doc, f"{self.path}/content")
+
+class ReplayedRelease(SomNode):
+    """A release whose change items this release replays (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return ReplayedReleaseContentForm(self.doc, f"{self.path}/content")
 
 class ReportChartAxes(SomNode):
     """Axes for report chart."""
@@ -39292,6 +39830,30 @@ class SupportedLocaleEntry(SomNode):
     def rollout(self):
         return SupportedLocaleEntryRolloutForm(self.doc, f"{self.path}/SULOENRO")
 
+class SwitchedOffFeature(SomNode):
+    """A feature switched off for this release after a late slip (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return SwitchedOffFeatureContentForm(self.doc, f"{self.path}/content")
+
+class SyncPointEntry(SomNode):
+    """One synchronization point with a partner product (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return SyncPointEntryContentForm(self.doc, f"{self.path}/content")
+
 class SystemArchitectureSpec(SomNode):
     """8.9. System Architecture.
     
@@ -40883,6 +41445,18 @@ class TabItemEntry(SomNode):
     @property
     def access(self):
         return AuthorizationRequirementSpec(self.doc, f"{self.path}/access")
+
+class TakenInRelease(SomNode):
+    """A release of another line taken into this one (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return TakenInReleaseContentForm(self.doc, f"{self.path}/content")
 
 class TargetOperatingModel(SomNode):
     """SBP.7 Target Operating Model concept.
@@ -62159,6 +62733,119 @@ class ChangeImpactCriterionEntryThresholdsForm(SomNode):
     def criticalThreshold(self, value):
         self.doc.set_form_field(self.path, "criticalThreshold", value)
 
+class ChangeItemEntryContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def category(self) -> "ChangeCategory | None":
+        return _parse_ChangeCategory(self.doc.form_field(self.path, "category"))
+
+    @category.setter
+    def category(self, value):
+        self.doc.set_form_field(self.path, "category", "" if value is None else value.value)
+
+    @property
+    def todo(self) -> str:
+        return self.doc.form_field(self.path, "todo") or ""
+
+    @todo.setter
+    def todo(self, value):
+        self.doc.set_form_field(self.path, "todo", value)
+
+    @property
+    def source(self) -> "ChangeSource | None":
+        return _parse_ChangeSource(self.doc.form_field(self.path, "source"))
+
+    @source.setter
+    def source(self, value):
+        self.doc.set_form_field(self.path, "source", "" if value is None else value.value)
+
+    @property
+    def features(self) -> str:
+        return self.doc.form_field(self.path, "features") or ""
+
+    @features.setter
+    def features(self, value):
+        self.doc.set_form_field(self.path, "features", value)
+
+    @property
+    def requirements(self) -> str:
+        return self.doc.form_field(self.path, "requirements") or ""
+
+    @requirements.setter
+    def requirements(self, value):
+        self.doc.set_form_field(self.path, "requirements", value)
+
+    @property
+    def stages(self) -> str:
+        return self.doc.form_field(self.path, "stages") or ""
+
+    @stages.setter
+    def stages(self, value):
+        self.doc.set_form_field(self.path, "stages", value)
+
+    @property
+    def status(self) -> "ChangeItemStatus | None":
+        return _parse_ChangeItemStatus(self.doc.form_field(self.path, "status"))
+
+    @status.setter
+    def status(self, value):
+        self.doc.set_form_field(self.path, "status", "" if value is None else value.value)
+
+    @property
+    def statusReason(self) -> str:
+        return self.doc.form_field(self.path, "statusReason") or ""
+
+    @statusReason.setter
+    def statusReason(self, value):
+        self.doc.set_form_field(self.path, "statusReason", value)
+
+    @property
+    def replaces(self) -> str:
+        return self.doc.form_field(self.path, "replaces") or ""
+
+    @replaces.setter
+    def replaces(self, value):
+        self.doc.set_form_field(self.path, "replaces", value)
+
+    @property
+    def intendedEffect(self) -> str:
+        return self.doc.form_field(self.path, "intendedEffect") or ""
+
+    @intendedEffect.setter
+    def intendedEffect(self, value):
+        self.doc.set_form_field(self.path, "intendedEffect", value)
+
+    @property
+    def exclusions(self) -> str:
+        return self.doc.form_field(self.path, "exclusions") or ""
+
+    @exclusions.setter
+    def exclusions(self, value):
+        self.doc.set_form_field(self.path, "exclusions", value)
+
+    @property
+    def userVisibleOutcome(self) -> str:
+        return self.doc.form_field(self.path, "userVisibleOutcome") or ""
+
+    @userVisibleOutcome.setter
+    def userVisibleOutcome(self, value):
+        self.doc.set_form_field(self.path, "userVisibleOutcome", value)
+
 class ChangeNotificationRulesContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
 
@@ -82784,6 +83471,55 @@ class DeepLinkPatternEntryContentForm(SomNode):
     def shareEnabled(self, value):
         self.doc.set_form_field(self.path, "shareEnabled", value)
 
+class DefectDetailContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def rootCause(self) -> "DefectRootCause | None":
+        return _parse_DefectRootCause(self.doc.form_field(self.path, "rootCause"))
+
+    @rootCause.setter
+    def rootCause(self, value):
+        self.doc.set_form_field(self.path, "rootCause", "" if value is None else value.value)
+
+    @property
+    def clarifications(self) -> str:
+        return self.doc.form_field(self.path, "clarifications") or ""
+
+    @clarifications.setter
+    def clarifications(self, value):
+        self.doc.set_form_field(self.path, "clarifications", value)
+
+    @property
+    def regressionTests(self) -> str:
+        return self.doc.form_field(self.path, "regressionTests") or ""
+
+    @regressionTests.setter
+    def regressionTests(self, value):
+        self.doc.set_form_field(self.path, "regressionTests", value)
+
+    @property
+    def escapeNote(self) -> str:
+        return self.doc.form_field(self.path, "escapeNote") or ""
+
+    @escapeNote.setter
+    def escapeNote(self, value):
+        self.doc.set_form_field(self.path, "escapeNote", value)
+
 class DefectResolutionContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
 
@@ -83471,6 +84207,85 @@ class DeliverableEntryVersionForm(SomNode):
     def backwardCompatibility(self, value):
         self.doc.set_form_field(self.path, "backwardCompatibility", value)
 
+class DeliveredItemContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def changeItem(self) -> str:
+        return self.doc.form_field(self.path, "changeItem") or ""
+
+    @changeItem.setter
+    def changeItem(self, value):
+        self.doc.set_form_field(self.path, "changeItem", value)
+
+    @property
+    def delivered(self) -> "bool | None":
+        v = self.doc.form_field(self.path, "delivered")
+        return None if v is None else (v == "true")
+
+    @delivered.setter
+    def delivered(self, value):
+        self.doc.set_form_field(self.path, "delivered", "" if value is None else ("true" if value else "false"))
+
+    @property
+    def released(self) -> "bool | None":
+        v = self.doc.form_field(self.path, "released")
+        return None if v is None else (v == "true")
+
+    @released.setter
+    def released(self, value):
+        self.doc.set_form_field(self.path, "released", "" if value is None else ("true" if value else "false"))
+
+    @property
+    def acceptancePassed(self) -> "bool | None":
+        v = self.doc.form_field(self.path, "acceptancePassed")
+        return None if v is None else (v == "true")
+
+    @acceptancePassed.setter
+    def acceptancePassed(self, value):
+        self.doc.set_form_field(self.path, "acceptancePassed", "" if value is None else ("true" if value else "false"))
+
+    @property
+    def dependenciesInProduction(self) -> "bool | None":
+        v = self.doc.form_field(self.path, "dependenciesInProduction")
+        return None if v is None else (v == "true")
+
+    @dependenciesInProduction.setter
+    def dependenciesInProduction(self, value):
+        self.doc.set_form_field(self.path, "dependenciesInProduction", "" if value is None else ("true" if value else "false"))
+
+    @property
+    def enabledForUsers(self) -> "bool | None":
+        v = self.doc.form_field(self.path, "enabledForUsers")
+        return None if v is None else (v == "true")
+
+    @enabledForUsers.setter
+    def enabledForUsers(self, value):
+        self.doc.set_form_field(self.path, "enabledForUsers", "" if value is None else ("true" if value else "false"))
+
+    @property
+    def documentationUpdated(self) -> "bool | None":
+        v = self.doc.form_field(self.path, "documentationUpdated")
+        return None if v is None else (v == "true")
+
+    @documentationUpdated.setter
+    def documentationUpdated(self, value):
+        self.doc.set_form_field(self.path, "documentationUpdated", "" if value is None else ("true" if value else "false"))
+
 class DeliveryAcceptanceCriterionEntryContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
 
@@ -83700,6 +84515,39 @@ class DeliveryAcceptanceCriterionEntryVerificationForm(SomNode):
     @evidenceRequired.setter
     def evidenceRequired(self, value):
         self.doc.set_form_field(self.path, "evidenceRequired", value)
+
+class DeliveryRecordContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def stagesDelivered(self) -> str:
+        return self.doc.form_field(self.path, "stagesDelivered") or ""
+
+    @stagesDelivered.setter
+    def stagesDelivered(self, value):
+        self.doc.set_form_field(self.path, "stagesDelivered", value)
+
+    @property
+    def changeReport(self) -> str:
+        return self.doc.form_field(self.path, "changeReport") or ""
+
+    @changeReport.setter
+    def changeReport(self, value):
+        self.doc.set_form_field(self.path, "changeReport", value)
 
 class DependencyHealthMonitoringCacheForm(SomNode):
     """Generated section facade for the `cache` @Form section: its own content text followed by one typed member per form field."""
@@ -94478,6 +95326,63 @@ class EventAttributePolicyContentForm(SomNode):
     def extendedDetails(self, value):
         self.doc.set_form_field(self.path, "extendedDetails", value)
 
+class EvidenceRunContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def side(self) -> "EvidenceSide | None":
+        return _parse_EvidenceSide(self.doc.form_field(self.path, "side"))
+
+    @side.setter
+    def side(self, value):
+        self.doc.set_form_field(self.path, "side", "" if value is None else value.value)
+
+    @property
+    def commit(self) -> str:
+        return self.doc.form_field(self.path, "commit") or ""
+
+    @commit.setter
+    def commit(self, value):
+        self.doc.set_form_field(self.path, "commit", value)
+
+    @property
+    def date(self) -> str:
+        return self.doc.form_field(self.path, "date") or ""
+
+    @date.setter
+    def date(self, value):
+        self.doc.set_form_field(self.path, "date", value)
+
+    @property
+    def result(self) -> "EvidenceResult | None":
+        return _parse_EvidenceResult(self.doc.form_field(self.path, "result"))
+
+    @result.setter
+    def result(self, value):
+        self.doc.set_form_field(self.path, "result", "" if value is None else value.value)
+
+    @property
+    def path_(self) -> str:
+        return self.doc.form_field(self.path, "path") or ""
+
+    @path_.setter
+    def path_(self, value):
+        self.doc.set_form_field(self.path, "path", value)
+
 class ExistingSystemEntryBusinessContextForm(SomNode):
     """Generated section facade for the `businessContext` @Form section: its own content text followed by one typed member per form field."""
 
@@ -101590,6 +102495,39 @@ class FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm(SomNod
     def correctnessStandard(self, value):
         self.doc.set_form_field(self.path, "correctnessStandard", value)
 
+class GapClosureContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def place(self) -> str:
+        return self.doc.form_field(self.path, "place") or ""
+
+    @place.setter
+    def place(self, value):
+        self.doc.set_form_field(self.path, "place", value)
+
+    @property
+    def closedBy(self) -> str:
+        return self.doc.form_field(self.path, "closedBy") or ""
+
+    @closedBy.setter
+    def closedBy(self, value):
+        self.doc.set_form_field(self.path, "closedBy", value)
+
 class GapEntryContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
 
@@ -104751,6 +105689,31 @@ class ImpactLevelDefinitionsContentForm(SomNode):
     @criticalApproval.setter
     def criticalApproval(self, value):
         self.doc.set_form_field(self.path, "criticalApproval", value)
+
+class ImpactSetReferenceContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def path_(self) -> str:
+        return self.doc.form_field(self.path, "path") or ""
+
+    @path_.setter
+    def path_(self, value):
+        self.doc.set_form_field(self.path, "path", value)
 
 class IncidentManagementRequirementsCommunicationForm(SomNode):
     """Generated section facade for the `communication` @Form section: its own content text followed by one typed member per form field."""
@@ -138256,6 +139219,71 @@ class PrototypeTypePrototypeTypeOverviewForm(SomNode):
     def transitionPlan(self, value):
         self.doc.set_form_field(self.path, "transitionPlan", value)
 
+class ProviderEntryContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def kind(self) -> "ProviderKind | None":
+        return _parse_ProviderKind(self.doc.form_field(self.path, "kind"))
+
+    @kind.setter
+    def kind(self, value):
+        self.doc.set_form_field(self.path, "kind", "" if value is None else value.value)
+
+    @property
+    def quest(self) -> str:
+        return self.doc.form_field(self.path, "quest") or ""
+
+    @quest.setter
+    def quest(self, value):
+        self.doc.set_form_field(self.path, "quest", value)
+
+    @property
+    def repository(self) -> str:
+        return self.doc.form_field(self.path, "repository") or ""
+
+    @repository.setter
+    def repository(self, value):
+        self.doc.set_form_field(self.path, "repository", value)
+
+    @property
+    def forkOrOrganisation(self) -> str:
+        return self.doc.form_field(self.path, "forkOrOrganisation") or ""
+
+    @forkOrOrganisation.setter
+    def forkOrOrganisation(self, value):
+        self.doc.set_form_field(self.path, "forkOrOrganisation", value)
+
+    @property
+    def specRoot(self) -> str:
+        return self.doc.form_field(self.path, "specRoot") or ""
+
+    @specRoot.setter
+    def specRoot(self, value):
+        self.doc.set_form_field(self.path, "specRoot", value)
+
+    @property
+    def flow(self) -> str:
+        return self.doc.form_field(self.path, "flow") or ""
+
+    @flow.setter
+    def flow(self, value):
+        self.doc.set_form_field(self.path, "flow", value)
+
 class PwaRequirementsContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
 
@@ -141608,6 +142636,119 @@ class RelationshipAttributeEntryContentForm(SomNode):
     def temporalAspects(self, value):
         self.doc.set_form_field(self.path, "temporalAspects", value)
 
+class ReleaseDefinitionContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def product(self) -> str:
+        return self.doc.form_field(self.path, "product") or ""
+
+    @product.setter
+    def product(self, value):
+        self.doc.set_form_field(self.path, "product", value)
+
+    @property
+    def version(self) -> str:
+        return self.doc.form_field(self.path, "version") or ""
+
+    @version.setter
+    def version(self, value):
+        self.doc.set_form_field(self.path, "version", value)
+
+    @property
+    def kind(self) -> "ReleaseKind | None":
+        return _parse_ReleaseKind(self.doc.form_field(self.path, "kind"))
+
+    @kind.setter
+    def kind(self, value):
+        self.doc.set_form_field(self.path, "kind", "" if value is None else value.value)
+
+    @property
+    def line(self) -> str:
+        return self.doc.form_field(self.path, "line") or ""
+
+    @line.setter
+    def line(self, value):
+        self.doc.set_form_field(self.path, "line", value)
+
+    @property
+    def path_(self) -> "ReleasePath | None":
+        return _parse_ReleasePath(self.doc.form_field(self.path, "path"))
+
+    @path_.setter
+    def path_(self, value):
+        self.doc.set_form_field(self.path, "path", "" if value is None else value.value)
+
+    @property
+    def status(self) -> "ReleaseStatus | None":
+        return _parse_ReleaseStatus(self.doc.form_field(self.path, "status"))
+
+    @status.setter
+    def status(self, value):
+        self.doc.set_form_field(self.path, "status", "" if value is None else value.value)
+
+    @property
+    def base(self) -> str:
+        return self.doc.form_field(self.path, "base") or ""
+
+    @base.setter
+    def base(self, value):
+        self.doc.set_form_field(self.path, "base", value)
+
+    @property
+    def plannedStart(self) -> str:
+        return self.doc.form_field(self.path, "plannedStart") or ""
+
+    @plannedStart.setter
+    def plannedStart(self, value):
+        self.doc.set_form_field(self.path, "plannedStart", value)
+
+    @property
+    def actualStart(self) -> str:
+        return self.doc.form_field(self.path, "actualStart") or ""
+
+    @actualStart.setter
+    def actualStart(self, value):
+        self.doc.set_form_field(self.path, "actualStart", value)
+
+    @property
+    def plannedRelease(self) -> str:
+        return self.doc.form_field(self.path, "plannedRelease") or ""
+
+    @plannedRelease.setter
+    def plannedRelease(self, value):
+        self.doc.set_form_field(self.path, "plannedRelease", value)
+
+    @property
+    def actualRelease(self) -> str:
+        return self.doc.form_field(self.path, "actualRelease") or ""
+
+    @actualRelease.setter
+    def actualRelease(self, value):
+        self.doc.set_form_field(self.path, "actualRelease", value)
+
+    @property
+    def tag(self) -> str:
+        return self.doc.form_field(self.path, "tag") or ""
+
+    @tag.setter
+    def tag(self, value):
+        self.doc.set_form_field(self.path, "tag", value)
+
 class ReleaseStrategyBlueGreenForm(SomNode):
     """Generated section facade for the `blueGreen` @Form section: its own content text followed by one typed member per form field."""
 
@@ -142674,6 +143815,31 @@ class ReplacementSystemDependencyEntryContentForm(SomNode):
     @migrationApproach.setter
     def migrationApproach(self, value):
         self.doc.set_form_field(self.path, "migrationApproach", value)
+
+class ReplayedReleaseContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def version(self) -> str:
+        return self.doc.form_field(self.path, "version") or ""
+
+    @version.setter
+    def version(self, value):
+        self.doc.set_form_field(self.path, "version", value)
 
 class ReportChartAxesContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
@@ -170370,6 +171536,104 @@ class SupportedLocaleEntryRolloutForm(SomNode):
     def localeOwner(self, value):
         self.doc.set_form_field(self.path, "localeOwner", value)
 
+class SwitchedOffFeatureContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def feature(self) -> str:
+        return self.doc.form_field(self.path, "feature") or ""
+
+    @feature.setter
+    def feature(self, value):
+        self.doc.set_form_field(self.path, "feature", value)
+
+    @property
+    def dependency(self) -> str:
+        return self.doc.form_field(self.path, "dependency") or ""
+
+    @dependency.setter
+    def dependency(self, value):
+        self.doc.set_form_field(self.path, "dependency", value)
+
+class SyncPointEntryContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def partnerProduct(self) -> str:
+        return self.doc.form_field(self.path, "partnerProduct") or ""
+
+    @partnerProduct.setter
+    def partnerProduct(self, value):
+        self.doc.set_form_field(self.path, "partnerProduct", value)
+
+    @property
+    def partnerRelease(self) -> str:
+        return self.doc.form_field(self.path, "partnerRelease") or ""
+
+    @partnerRelease.setter
+    def partnerRelease(self, value):
+        self.doc.set_form_field(self.path, "partnerRelease", value)
+
+    @property
+    def position(self) -> "SyncPosition | None":
+        return _parse_SyncPosition(self.doc.form_field(self.path, "position"))
+
+    @position.setter
+    def position(self, value):
+        self.doc.set_form_field(self.path, "position", "" if value is None else value.value)
+
+    @property
+    def state(self) -> "SyncPointState | None":
+        return _parse_SyncPointState(self.doc.form_field(self.path, "state"))
+
+    @state.setter
+    def state(self, value):
+        self.doc.set_form_field(self.path, "state", "" if value is None else value.value)
+
+    @property
+    def agreedDate(self) -> str:
+        return self.doc.form_field(self.path, "agreedDate") or ""
+
+    @agreedDate.setter
+    def agreedDate(self, value):
+        self.doc.set_form_field(self.path, "agreedDate", value)
+
+    @property
+    def decision(self) -> str:
+        return self.doc.form_field(self.path, "decision") or ""
+
+    @decision.setter
+    def decision(self, value):
+        self.doc.set_form_field(self.path, "decision", value)
+
 class SystemArchitectureSpecDecisionsForm(SomNode):
     """Generated section facade for the `decisions` @Form section: its own content text followed by one typed member per form field."""
 
@@ -174822,6 +176086,39 @@ class TabItemEntryContentForm(SomNode):
     @badgeSource.setter
     def badgeSource(self, value):
         self.doc.set_form_field(self.path, "badgeSource", value)
+
+class TakenInReleaseContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def version(self) -> str:
+        return self.doc.form_field(self.path, "version") or ""
+
+    @version.setter
+    def version(self, value):
+        self.doc.set_form_field(self.path, "version", value)
+
+    @property
+    def date(self) -> str:
+        return self.doc.form_field(self.path, "date") or ""
+
+    @date.setter
+    def date(self, value):
+        self.doc.set_form_field(self.path, "date", value)
 
 class TargetPlatformEntryArchitectureForm(SomNode):
     """Generated section facade for the `architecture` @Form section: its own content text followed by one typed member per form field."""

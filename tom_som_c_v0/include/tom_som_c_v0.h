@@ -155,6 +155,59 @@ char *parse_binding_http_method(const char *token);
 // parse_binding_parameter_source returns the token (owned) when it is a known BindingParameterSource value, else "".
 char *parse_binding_parameter_source(const char *token);
 
+// Generated enum tokens for `ChangeCategory` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// A. A change another product needs from this one.
+#define CHANGE_CATEGORY_A_REQUEST "aRequest"
+// B. A change from inside the product the specification does not hold yet.
+#define CHANGE_CATEGORY_B_INTERNAL "bInternal"
+// C. A feature of a later stage, or a deferred feature, the specification
+// already holds.
+#define CHANGE_CATEGORY_C_FEATURE "cFeature"
+// D. A specification defect or a change too small to name.
+#define CHANGE_CATEGORY_D_FIX "dFix"
+// E. A core idea of a new major.
+#define CHANGE_CATEGORY_E_CORE_IDEA "eCoreIdea"
+// F. A defect: the implementation does not do what the specification
+// says.
+#define CHANGE_CATEGORY_F_DEFECT "fDefect"
+// parse_change_category returns the token (owned) when it is a known ChangeCategory value, else "".
+char *parse_change_category(const char *token);
+
+// Generated enum tokens for `ChangeItemStatus` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// Proposed for the release, not yet taken.
+#define CHANGE_ITEM_STATUS_PROPOSED "proposed"
+// Taken into the change set.
+#define CHANGE_ITEM_STATUS_TAKEN "taken"
+// Its sections are changed.
+#define CHANGE_ITEM_STATUS_SPECIFIED "specified"
+// Implemented and tested.
+#define CHANGE_ITEM_STATUS_REALIZED "realized"
+// Part of the released version, with every delivery condition met.
+#define CHANGE_ITEM_STATUS_DELIVERED "delivered"
+// Taken out after it changed sections; its id is never reused.
+#define CHANGE_ITEM_STATUS_DROPPED "dropped"
+// Moved to a later release.
+#define CHANGE_ITEM_STATUS_MOVED "moved"
+// parse_change_item_status returns the token (owned) when it is a known ChangeItemStatus value, else "".
+char *parse_change_item_status(const char *token);
+
+// Generated enum tokens for `ChangeSource` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// A request of another product.
+#define CHANGE_SOURCE_REQUEST "request"
+// An accepted issue.
+#define CHANGE_SOURCE_ISSUE "issue"
+// A feature of the specification's open scope.
+#define CHANGE_SOURCE_FEATURE "feature"
+// A stage of the stage plan.
+#define CHANGE_SOURCE_STAGE "stage"
+// The team or the product owner.
+#define CHANGE_SOURCE_TEAM "team"
+// parse_change_source returns the token (owned) when it is a known ChangeSource value, else "".
+char *parse_change_source(const char *token);
+
 // Generated enum tokens for `ClientApplicationKind` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 // A graphical application with screens, forms and navigation.
@@ -319,6 +372,21 @@ char *parse_data_attribute_kind(const char *token);
 // parse_decision_state returns the token (owned) when it is a known DecisionState value, else "".
 char *parse_decision_state(const char *token);
 
+// Generated enum tokens for `DefectRootCause` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// F1. The specification states the behaviour; no test was derived from it.
+#define DEFECT_ROOT_CAUSE_F1_TEST_NOT_DERIVED "f1TestNotDerived"
+// F2. A test exists but asserts too little, or the wrong thing.
+#define DEFECT_ROOT_CAUSE_F2_TEST_WRONG "f2TestWrong"
+// F3. The behaviour follows only by reading between the lines.
+#define DEFECT_ROOT_CAUSE_F3_SPECIFICATION_IMPLICIT "f3SpecificationImplicit"
+// F4. The test strategy has no test of this kind at all.
+#define DEFECT_ROOT_CAUSE_F4_TEST_TYPE_MISSING "f4TestTypeMissing"
+// F5. Another product does not behave as the interface specification says.
+#define DEFECT_ROOT_CAUSE_F5_PROVIDER_BEHAVES_OTHERWISE "f5ProviderBehavesOtherwise"
+// parse_defect_root_cause returns the token (owned) when it is a known DefectRootCause value, else "".
+char *parse_defect_root_cause(const char *token);
+
 // Generated enum tokens for `EntityTenancy` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 // Each tenant's own rows, isolated from every other tenant's.
@@ -327,6 +395,24 @@ char *parse_decision_state(const char *token);
 #define ENTITY_TENANCY_SYSTEM "system"
 // parse_entity_tenancy returns the token (owned) when it is a known EntityTenancy value, else "".
 char *parse_entity_tenancy(const char *token);
+
+// Generated enum tokens for `EvidenceResult` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// The tests failed.
+#define EVIDENCE_RESULT_FAIL "fail"
+// The tests passed.
+#define EVIDENCE_RESULT_PASS "pass"
+// parse_evidence_result returns the token (owned) when it is a known EvidenceResult value, else "".
+char *parse_evidence_result(const char *token);
+
+// Generated enum tokens for `EvidenceSide` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// The release's base: the run must fail, reproducing the defect.
+#define EVIDENCE_SIDE_BASE "base"
+// The release: the run must pass.
+#define EVIDENCE_SIDE_RELEASE "release"
+// parse_evidence_side returns the token (owned) when it is a known EvidenceSide value, else "".
+char *parse_evidence_side(const char *token);
 
 // Generated enum tokens for `ExportFieldKind` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
@@ -654,6 +740,66 @@ char *parse_probability(const char *token);
 #define PROTOCOL_FEATURE_KIND_SAML2_IDENTITY_PROVIDER "saml2IdentityProvider"
 // parse_protocol_feature_kind returns the token (owned) when it is a known ProtocolFeatureKind value, else "".
 char *parse_protocol_feature_kind(const char *token);
+
+// Generated enum tokens for `ProviderKind` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// A product in reach that is itself specified with `tom_specs`.
+#define PROVIDER_KIND_INTERNAL_TOM_SPECS "internalTomSpecs"
+// A product in reach worked with a lighter process.
+#define PROVIDER_KIND_INTERNAL_OTHER "internalOther"
+// A project outside the organisation, used through a fork.
+#define PROVIDER_KIND_OPEN_SOURCE "openSource"
+// A product of another division or a partner, reached by negotiation.
+#define PROVIDER_KIND_EXTERNAL_INFLUENCEABLE "externalInfluenceable"
+// A product its maker keeps for many customers: a constraint.
+#define PROVIDER_KIND_EXTERNAL_PRODUCT "externalProduct"
+// parse_provider_kind returns the token (owned) when it is a known ProviderKind value, else "".
+char *parse_provider_kind(const char *token);
+
+// Generated enum tokens for `ReleaseKind` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// The initial development of the product: the whole specification, no
+// change set and no change marks, in `releases/1.0.0/`.
+#define RELEASE_KIND_INITIAL "initial"
+// A defect, security hole or provider failure in production that cannot
+// wait for the next patch: urgent D and F items only, the emergency path.
+#define RELEASE_KIND_EMERGENCY "emergency"
+// Fixes: fix-sized A items, D and F items.
+#define RELEASE_KIND_PATCH "patch"
+// Requests, internal changes, features no longer blocked, fixes and
+// defects.
+#define RELEASE_KIND_MINOR "minor"
+// Every category, the core ideas of a new major included; starts clean.
+#define RELEASE_KIND_MAJOR "major"
+// parse_release_kind returns the token (owned) when it is a known ReleaseKind value, else "".
+char *parse_release_kind(const char *token);
+
+// Generated enum tokens for `ReleasePath` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// Phases 1 to 8 of the initial development.
+#define RELEASE_PATH_INITIAL "initial"
+// The Phases 1 to 7 the change set touches.
+#define RELEASE_PATH_FULL "full"
+// Phase S, for a small change set.
+#define RELEASE_PATH_SHORT "short"
+// Phase E: contain, fix, specify, release, propagate.
+#define RELEASE_PATH_EMERGENCY "emergency"
+// parse_release_path returns the token (owned) when it is a known ReleasePath value, else "".
+char *parse_release_path(const char *token);
+
+// Generated enum tokens for `ReleaseStatus` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// Prepared ahead: its change set is being arranged, its run has not
+// started.
+#define RELEASE_STATUS_PLANNED "planned"
+// Its run follows the `tom_specs` process.
+#define RELEASE_STATUS_IN_WORK "inWork"
+// Tagged and handed over; its folder is the release's record.
+#define RELEASE_STATUS_RELEASED "released"
+// Abandoned; its folder stays, and it is never a base.
+#define RELEASE_STATUS_WITHDRAWN "withdrawn"
+// parse_release_status returns the token (owned) when it is a known ReleaseStatus value, else "".
+char *parse_release_status(const char *token);
 
 // Generated enum tokens for `ReportColumnKind` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
@@ -1308,6 +1454,28 @@ char *parse_status(const char *token);
 // parse_step_up_requirement returns the token (owned) when it is a known StepUpRequirement value, else "".
 char *parse_step_up_requirement(const char *token);
 
+// Generated enum tokens for `SyncPointState` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// Not yet checked, or not yet passed.
+#define SYNC_POINT_STATE_OPEN "open"
+// The check found differences between the two copies.
+#define SYNC_POINT_STATE_DIFFERENCES "differences"
+// Both copies agree; the agreed versions are written.
+#define SYNC_POINT_STATE_AGREED "agreed"
+// A person decided how to go on despite a difference.
+#define SYNC_POINT_STATE_DECIDED "decided"
+// parse_sync_point_state returns the token (owned) when it is a known SyncPointState value, else "".
+char *parse_sync_point_state(const char *token);
+
+// Generated enum tokens for `SyncPosition` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// Before Phase 4: a criterion of the gate before Phase 4.
+#define SYNC_POSITION_BEFORE_PHASE4 "beforePhase4"
+// Before the release: a criterion of the release gate.
+#define SYNC_POSITION_BEFORE_RELEASE "beforeRelease"
+// parse_sync_position returns the token (owned) when it is a known SyncPosition value, else "".
+char *parse_sync_position(const char *token);
+
 // Generated enum tokens for `TranslationReviewStatus` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 // Written, not yet reviewed.
@@ -1333,33 +1501,35 @@ char *parse_translation_review_status(const char *token);
 char *parse_user_attribute_placement(const char *token);
 
 // D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version the D00SolutionBlueprint object model was generated against (SOM §4.2).
-#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.13"
+#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.14"
 // D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version the D01CurrentLandscapeAssessment object model was generated against (SOM §4.2).
-#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.13"
+#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.14"
 // D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version the D02TargetOperatingModel object model was generated against (SOM §4.2).
-#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.13"
+#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.14"
 // D03_INFORMATION_MODEL_MODEL_VERSION is the model version the D03InformationModel object model was generated against (SOM §4.2).
-#define D03_INFORMATION_MODEL_MODEL_VERSION "1.13"
+#define D03_INFORMATION_MODEL_MODEL_VERSION "1.14"
 // D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version the D04RequirementsSpecification object model was generated against (SOM §4.2).
-#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.13"
+#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.14"
 // D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version the D05InteractionScenarios object model was generated against (SOM §4.2).
-#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.13"
+#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.14"
 // D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version the D06ArchitectureTechnologySpecification object model was generated against (SOM §4.2).
-#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.13"
+#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.14"
 // D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version the D07IntegrationInterfaceSpecification object model was generated against (SOM §4.2).
-#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.13"
+#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.14"
 // D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version the D08SecurityAccessSpecification object model was generated against (SOM §4.2).
-#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.13"
+#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.14"
 // D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version the D09ExperienceDesignSpecification object model was generated against (SOM §4.2).
-#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.13"
+#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.14"
 // D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version the D10QualityAcceptancePlan object model was generated against (SOM §4.2).
-#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.13"
+#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.14"
 // D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version the D11DeliveryRoadmap object model was generated against (SOM §4.2).
-#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.13"
+#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.14"
 // D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version the D12TransitionRolloutPlan object model was generated against (SOM §4.2).
-#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.13"
+#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.14"
 // D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version the D13CodeSpecsProjection object model was generated against (SOM §4.2).
-#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.13"
+#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.14"
+// D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version the D14ProductReleaseManagement object model was generated against (SOM §4.2).
+#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.14"
 
 // Typed facade structs — each binds a node (document + path).
 typedef struct { SomNode node; } AcceptanceCriteriaList;
@@ -1501,6 +1671,7 @@ typedef struct { SomNode node; } ChangeCategoryEntry;
 typedef struct { SomNode node; } ChangeControlBoard;
 typedef struct { SomNode node; } ChangeImpactCriteria;
 typedef struct { SomNode node; } ChangeImpactCriterionEntry;
+typedef struct { SomNode node; } ChangeItemEntry;
 typedef struct { SomNode node; } ChangeNotificationRules;
 typedef struct { SomNode node; } ChangeProcedure;
 typedef struct { SomNode node; } ChangeProcess;
@@ -1623,6 +1794,7 @@ typedef struct { SomNode node; } D10QualityAcceptancePlan;
 typedef struct { SomNode node; } D11DeliveryRoadmap;
 typedef struct { SomNode node; } D12TransitionRolloutPlan;
 typedef struct { SomNode node; } D13CodeSpecsProjection;
+typedef struct { SomNode node; } D14ProductReleaseManagement;
 typedef struct { SomNode node; } DashboardEntry;
 typedef struct { SomNode node; } DashboardRequirements;
 typedef struct { SomNode node; } DashboardTemplates;
@@ -1681,11 +1853,14 @@ typedef struct { SomNode node; } DecisionPointEntryResolution;
 typedef struct { SomNode node; } DecisionPoints;
 typedef struct { SomNode node; } DeepLinkPatternEntry;
 typedef struct { SomNode node; } DeepLinking;
+typedef struct { SomNode node; } DefectDetail;
 typedef struct { SomNode node; } DefectResolution;
 typedef struct { SomNode node; } DeferredScopeItemEntry;
 typedef struct { SomNode node; } DeliverableDependencies;
 typedef struct { SomNode node; } DeliverableEntry;
+typedef struct { SomNode node; } DeliveredItem;
 typedef struct { SomNode node; } DeliveryAcceptanceCriterionEntry;
+typedef struct { SomNode node; } DeliveryRecord;
 typedef struct { SomNode node; } DeliveryScope;
 typedef struct { SomNode node; } DeliveryScopeAndAcceptance;
 typedef struct { SomNode node; } DeliveryTransitionAndRollout;
@@ -1785,6 +1960,7 @@ typedef struct { SomNode node; } ErrorRecovery;
 typedef struct { SomNode node; } EvaluationCriteria;
 typedef struct { SomNode node; } EvaluationCriterionEntry;
 typedef struct { SomNode node; } EventAttributePolicy;
+typedef struct { SomNode node; } EvidenceRun;
 typedef struct { SomNode node; } ExecutiveSummaryDistribution;
 typedef struct { SomNode node; } ExistingSystemEntry;
 typedef struct { SomNode node; } ExistingSystemsLandscape;
@@ -1844,6 +2020,7 @@ typedef struct { SomNode node; } FunctionalRequirementEntry;
 typedef struct { SomNode node; } FunctionalRequirements;
 typedef struct { SomNode node; } FunctionalResponsibilities;
 typedef struct { SomNode node; } FunctionalSuitabilityCharacteristic;
+typedef struct { SomNode node; } GapClosure;
 typedef struct { SomNode node; } GapEntry;
 typedef struct { SomNode node; } GenerationUnitEmitterEntry;
 typedef struct { SomNode node; } GenerationUnitEntry;
@@ -1880,6 +2057,7 @@ typedef struct { SomNode node; } IdentityProviderEntry;
 typedef struct { SomNode node; } IdentitySourceEntry;
 typedef struct { SomNode node; } IdentityVerificationPolicy;
 typedef struct { SomNode node; } ImpactLevelDefinitions;
+typedef struct { SomNode node; } ImpactSetReference;
 typedef struct { SomNode node; } IncidentManagementRequirements;
 typedef struct { SomNode node; } IncidentResponsePlan;
 typedef struct { SomNode node; } IndustryProtocolComplianceEntry;
@@ -2183,6 +2361,7 @@ typedef struct { SomNode node; } PrototypeFeatureSubset;
 typedef struct { SomNode node; } PrototypeGoalEntry;
 typedef struct { SomNode node; } PrototypeGoals;
 typedef struct { SomNode node; } PrototypeType;
+typedef struct { SomNode node; } ProviderEntry;
 typedef struct { SomNode node; } PwaRequirements;
 typedef struct { SomNode node; } QualityAndAcceptanceModel;
 typedef struct { SomNode node; } QualityCategoryEntry;
@@ -2213,6 +2392,7 @@ typedef struct { SomNode node; } RegulatoryContext;
 typedef struct { SomNode node; } RegulatoryRequirementEntry;
 typedef struct { SomNode node; } RelatedDocumentEntry;
 typedef struct { SomNode node; } RelationshipAttributeEntry;
+typedef struct { SomNode node; } ReleaseDefinition;
 typedef struct { SomNode node; } ReleaseStrategy;
 typedef struct { SomNode node; } RelevantSectionEntry;
 typedef struct { SomNode node; } Reliability;
@@ -2222,6 +2402,7 @@ typedef struct { SomNode node; } RemovedRoleEntry;
 typedef struct { SomNode node; } ReplacementInventory;
 typedef struct { SomNode node; } ReplacementPhaseEntry;
 typedef struct { SomNode node; } ReplacementSystemDependencyEntry;
+typedef struct { SomNode node; } ReplayedRelease;
 typedef struct { SomNode node; } ReportChartAxes;
 typedef struct { SomNode node; } ReportChartEntry;
 typedef struct { SomNode node; } ReportColumnEntry;
@@ -2444,6 +2625,8 @@ typedef struct { SomNode node; } SuccessCriterionRelationships;
 typedef struct { SomNode node; } SupportAccess;
 typedef struct { SomNode node; } SupportDeliverables;
 typedef struct { SomNode node; } SupportedLocaleEntry;
+typedef struct { SomNode node; } SwitchedOffFeature;
+typedef struct { SomNode node; } SyncPointEntry;
 typedef struct { SomNode node; } SystemArchitectureSpec;
 typedef struct { SomNode node; } SystemBoundaries;
 typedef struct { SomNode node; } SystemBusinessCriticality;
@@ -2480,6 +2663,7 @@ typedef struct { SomNode node; } SystemUserImpact;
 typedef struct { SomNode node; } SystemsToReplace;
 typedef struct { SomNode node; } TabBarDefinitionEntry;
 typedef struct { SomNode node; } TabItemEntry;
+typedef struct { SomNode node; } TakenInRelease;
 typedef struct { SomNode node; } TargetOperatingModel;
 typedef struct { SomNode node; } TargetPlatformEntry;
 typedef struct { SomNode node; } TeamMemberEntry;
@@ -2949,6 +3133,7 @@ typedef struct { SomNode node; } ChangeImpactCriterionEntryContentForm;
 typedef struct { SomNode node; } ChangeImpactCriterionEntryGovernanceForm;
 typedef struct { SomNode node; } ChangeImpactCriterionEntryMeasurementForm;
 typedef struct { SomNode node; } ChangeImpactCriterionEntryThresholdsForm;
+typedef struct { SomNode node; } ChangeItemEntryContentForm;
 typedef struct { SomNode node; } ChangeNotificationRulesContentForm;
 typedef struct { SomNode node; } ChangeProcedureSummaryForm;
 typedef struct { SomNode node; } ChangeProcessContentForm;
@@ -3355,6 +3540,7 @@ typedef struct { SomNode node; } DecisionPointEntryResolutionContentForm;
 typedef struct { SomNode node; } DecisionPointEntryStakeholdersForm;
 typedef struct { SomNode node; } DecisionPointsContentForm;
 typedef struct { SomNode node; } DeepLinkPatternEntryContentForm;
+typedef struct { SomNode node; } DefectDetailContentForm;
 typedef struct { SomNode node; } DefectResolutionContentForm;
 typedef struct { SomNode node; } DefectResolutionProcessForm;
 typedef struct { SomNode node; } DefectResolutionReportingForm;
@@ -3370,12 +3556,14 @@ typedef struct { SomNode node; } DeliverableEntryLogisticsForm;
 typedef struct { SomNode node; } DeliverableEntryOwnershipForm;
 typedef struct { SomNode node; } DeliverableEntryQualityForm;
 typedef struct { SomNode node; } DeliverableEntryVersionForm;
+typedef struct { SomNode node; } DeliveredItemContentForm;
 typedef struct { SomNode node; } DeliveryAcceptanceCriterionEntryContentForm;
 typedef struct { SomNode node; } DeliveryAcceptanceCriterionEntryDefinitionForm;
 typedef struct { SomNode node; } DeliveryAcceptanceCriterionEntryOwnershipForm;
 typedef struct { SomNode node; } DeliveryAcceptanceCriterionEntryStatusForm;
 typedef struct { SomNode node; } DeliveryAcceptanceCriterionEntryTraceabilityForm;
 typedef struct { SomNode node; } DeliveryAcceptanceCriterionEntryVerificationForm;
+typedef struct { SomNode node; } DeliveryRecordContentForm;
 typedef struct { SomNode node; } DependencyHealthMonitoringCacheForm;
 typedef struct { SomNode node; } DependencyHealthMonitoringContentForm;
 typedef struct { SomNode node; } DependencyHealthMonitoringExternalForm;
@@ -3602,6 +3790,7 @@ typedef struct { SomNode node; } EvaluationCriterionEntryGuidelinesForm;
 typedef struct { SomNode node; } EvaluationCriterionEntryProcessForm;
 typedef struct { SomNode node; } EvaluationCriterionEntryScoringForm;
 typedef struct { SomNode node; } EventAttributePolicyContentForm;
+typedef struct { SomNode node; } EvidenceRunContentForm;
 typedef struct { SomNode node; } ExistingSystemEntryBusinessContextForm;
 typedef struct { SomNode node; } ExistingSystemEntryContentForm;
 typedef struct { SomNode node; } ExistingSystemEntryInfrastructureForm;
@@ -3740,6 +3929,7 @@ typedef struct { SomNode node; } FunctionalRequirementEntryVerificationForm;
 typedef struct { SomNode node; } FunctionalRequirementsSummaryFormForm;
 typedef struct { SomNode node; } FunctionalResponsibilitiesContentForm;
 typedef struct { SomNode node; } FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm;
+typedef struct { SomNode node; } GapClosureContentForm;
 typedef struct { SomNode node; } GapEntryContentForm;
 typedef struct { SomNode node; } GapEntryDescriptionForm;
 typedef struct { SomNode node; } GapEntryDiscoveryForm;
@@ -3808,6 +3998,7 @@ typedef struct { SomNode node; } IdentityVerificationPolicyLifecycleForm;
 typedef struct { SomNode node; } IdentityVerificationPolicyMethodsForm;
 typedef struct { SomNode node; } IdentityVerificationPolicyWorkflowForm;
 typedef struct { SomNode node; } ImpactLevelDefinitionsContentForm;
+typedef struct { SomNode node; } ImpactSetReferenceContentForm;
 typedef struct { SomNode node; } IncidentManagementRequirementsCommunicationForm;
 typedef struct { SomNode node; } IncidentManagementRequirementsContentForm;
 typedef struct { SomNode node; } IncidentManagementRequirementsMetricsForm;
@@ -4444,6 +4635,7 @@ typedef struct { SomNode node; } PrototypePrototypeOverviewForm;
 typedef struct { SomNode node; } PrototypeResourcesForm;
 typedef struct { SomNode node; } PrototypeTimelineForm;
 typedef struct { SomNode node; } PrototypeTypePrototypeTypeOverviewForm;
+typedef struct { SomNode node; } ProviderEntryContentForm;
 typedef struct { SomNode node; } PwaRequirementsContentForm;
 typedef struct { SomNode node; } PwaRequirementsIconsForm;
 typedef struct { SomNode node; } PwaRequirementsInstallationForm;
@@ -4510,6 +4702,7 @@ typedef struct { SomNode node; } RegulatoryComplianceEntryRequirementsForm;
 typedef struct { SomNode node; } RegulatoryRequirementEntryContentForm;
 typedef struct { SomNode node; } RelatedDocumentEntryContentForm;
 typedef struct { SomNode node; } RelationshipAttributeEntryContentForm;
+typedef struct { SomNode node; } ReleaseDefinitionContentForm;
 typedef struct { SomNode node; } ReleaseStrategyBlueGreenForm;
 typedef struct { SomNode node; } ReleaseStrategyCanaryForm;
 typedef struct { SomNode node; } ReleaseStrategyContentForm;
@@ -4529,6 +4722,7 @@ typedef struct { SomNode node; } RemovedRoleEntryGovernanceForm;
 typedef struct { SomNode node; } RemovedRoleEntryTransitionForm;
 typedef struct { SomNode node; } ReplacementPhaseEntryContentForm;
 typedef struct { SomNode node; } ReplacementSystemDependencyEntryContentForm;
+typedef struct { SomNode node; } ReplayedReleaseContentForm;
 typedef struct { SomNode node; } ReportChartAxesContentForm;
 typedef struct { SomNode node; } ReportChartEntryContentForm;
 typedef struct { SomNode node; } ReportChartEntryDisplayForm;
@@ -5065,6 +5259,8 @@ typedef struct { SomNode node; } SupportAccessTicketsForm;
 typedef struct { SomNode node; } SupportedLocaleEntryContentForm;
 typedef struct { SomNode node; } SupportedLocaleEntryFormattingForm;
 typedef struct { SomNode node; } SupportedLocaleEntryRolloutForm;
+typedef struct { SomNode node; } SwitchedOffFeatureContentForm;
+typedef struct { SomNode node; } SyncPointEntryContentForm;
 typedef struct { SomNode node; } SystemArchitectureSpecDecisionsForm;
 typedef struct { SomNode node; } SystemBusinessCriticalityContentForm;
 typedef struct { SomNode node; } SystemBusinessCriticalityGovernanceForm;
@@ -5157,6 +5353,7 @@ typedef struct { SomNode node; } TabBarDefinitionEntryBehaviorForm;
 typedef struct { SomNode node; } TabBarDefinitionEntryContentForm;
 typedef struct { SomNode node; } TabBarDefinitionEntryLoadingForm;
 typedef struct { SomNode node; } TabItemEntryContentForm;
+typedef struct { SomNode node; } TakenInReleaseContentForm;
 typedef struct { SomNode node; } TargetPlatformEntryArchitectureForm;
 typedef struct { SomNode node; } TargetPlatformEntryContentForm;
 typedef struct { SomNode node; } TargetPlatformEntryLifecycleForm;
@@ -8486,6 +8683,19 @@ ChangeImpactCriterionEntryMeasurementForm change_impact_criterion_entry_measurem
 ChangeImpactCriterionEntryApprovalForm change_impact_criterion_entry_approval(const ChangeImpactCriterionEntry *self);
 // Weighting and supporting notes.
 ChangeImpactCriterionEntryGovernanceForm change_impact_criterion_entry_governance(const ChangeImpactCriterionEntry *self);
+
+// One change item of the release (form); its headline is the item's title.
+// Binds a ChangeItemEntry facade to a document and a path (path copied).
+void change_item_entry_init(ChangeItemEntry *self, SpecDocument *doc, const char *path);
+void change_item_entry_free(ChangeItemEntry *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int change_item_entry_can_have_content(const ChangeItemEntry *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+ChangeItemEntryContentForm change_item_entry_content(const ChangeItemEntry *self);
+// On a category F item: why the defect escaped and how it is closed.
+DefectDetail change_item_entry_defect_detail(const ChangeItemEntry *self);
 
 // Notification rules for change process events.
 // Binds a ChangeNotificationRules facade to a document and a path (path copied).
@@ -11823,6 +12033,70 @@ ProcessStepsAndActorInteractions d13_code_specs_projection_process_steps_and_act
 // Experience CodeSpecs — the client UI seed: CE-EL/FM/LO/TX/AC/NV/ST/ER.
 ExperienceCodeSpecs d13_code_specs_projection_experience_code_specs(const D13CodeSpecsProjection *self);
 
+// PRM Product and Release Management.
+//
+// The record of one release of a product: the release, its change set, the
+// providers it depends on, its synchronization points, its impact set and its
+// delivery record.
+// Creates the typed facade at the document root and verifies the document's
+// authoring version is editable (SOM §4.2). Returns 0 on success; on a non-editable
+// stamp returns non-zero and, when `err` is non-NULL, writes an owned message.
+int d14_product_release_management_new(D14ProductReleaseManagement *self, SpecDocument *doc, const char *document_version, char **err);
+// Returns this object model's own model version (major.minor), per SOM §4.2.
+const char *d14_product_release_management_object_model_version(const D14ProductReleaseManagement *self);
+// Classifies whether a document authored under `document_version` is editable
+// by this object model, without reporting an error (SOM §21) — the non-erroring
+// companion to d14_product_release_management_new's SOM §4.2 check, so a read-only viewer can branch
+// instead of handling the constructor error. `document_version` may be NULL/"".
+SomEditability d14_product_release_management_editability_for(const char *document_version);
+// Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
+// sparse stores, and bind this typed root at the document root with the document's
+// retained authoring stamp — one call for the former decode → load_json →
+// thread-`document_version` sequence (SOM §21). The owned heap document is
+// written to `*out_doc` (which the facade borrows; free it with
+// spec_document_free + free once the root is done). Returns 0 on success; on a
+// non-editable stamp returns non-zero and, when `err` is non-NULL, writes an
+// owned message (and frees the document).
+int d14_product_release_management_load_yaml(D14ProductReleaseManagement *self, const char *yaml, SpecDocument **out_doc, char **err);
+// Loads a `*.tomspecs.yaml` document from the file at `path` — the file companion
+// to d14_product_release_management_load_yaml. Returns non-zero (without writing `*out_doc`) when the
+// file cannot be read.
+int d14_product_release_management_load_file(D14ProductReleaseManagement *self, const char *path, SpecDocument **out_doc, char **err);
+void d14_product_release_management_free(D14ProductReleaseManagement *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int d14_product_release_management_can_have_content(const D14ProductReleaseManagement *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+char *d14_product_release_management_content(const D14ProductReleaseManagement *self);
+void d14_product_release_management_set_content(D14ProductReleaseManagement *self, const char *value);
+// Standard TomSpecs document header.
+DocumentHeader d14_product_release_management_header(const D14ProductReleaseManagement *self);
+// This document's own review team; when it has members it replaces the
+// Solution Blueprint's team for this document type and its default team.
+ReviewTeam d14_product_release_management_review_team(const D14ProductReleaseManagement *self);
+// Chronological revision history of this document, with the reviewers of
+// each revision. At a major it carries the baseline entry.
+// Returns the list view; element type: RevisionEntry (construct from item paths).
+SomList d14_product_release_management_revision_history(const D14ProductReleaseManagement *self);
+// The release this document records.
+ReleaseDefinition d14_product_release_management_release(const D14ProductReleaseManagement *self);
+// The change set: the change items this release takes, one entry each.
+// An item's id is never reused, even when it is dropped.
+// Returns the list view; element type: ChangeItemEntry (construct from item paths).
+SomList d14_product_release_management_change_set(const D14ProductReleaseManagement *self);
+// The products this release depends on.
+// Returns the list view; element type: ProviderEntry (construct from item paths).
+SomList d14_product_release_management_providers(const D14ProductReleaseManagement *self);
+// The positions at which this release and a partner product must agree on
+// the sections they share.
+// Returns the list view; element type: SyncPointEntry (construct from item paths).
+SomList d14_product_release_management_synchronization_points(const D14ProductReleaseManagement *self);
+// The impact set of the change set.
+ImpactSetReference d14_product_release_management_impact_set(const D14ProductReleaseManagement *self);
+// What the release delivered, written at the release.
+DeliveryRecord d14_product_release_management_delivery_record(const D14ProductReleaseManagement *self);
+
 // A dashboard entry.
 // Binds a DashboardEntry facade to a document and a path (path copied).
 void dashboard_entry_init(DashboardEntry *self, SpecDocument *doc, const char *path);
@@ -13230,6 +13504,24 @@ void deep_linking_set_content(DeepLinking *self, const char *value);
 // Returns the list view; element type: DeepLinkPatternEntry (construct from item paths).
 SomList deep_linking_patterns(const DeepLinking *self);
 
+// DEFDET The defect detail of a category F change item (form).
+// Binds a DefectDetail facade to a document and a path (path copied).
+void defect_detail_init(DefectDetail *self, SpecDocument *doc, const char *path);
+void defect_detail_free(DefectDetail *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int defect_detail_can_have_content(const DefectDetail *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+DefectDetailContentForm defect_detail_content(const DefectDetail *self);
+// The red-green evidence: the run on the base and the run on the release.
+// Returns the list view; element type: EvidenceRun (construct from item paths).
+SomList defect_detail_evidence(const DefectDetail *self);
+// Every other place with the same gap, each closed by a change item of
+// this release.
+// Returns the list view; element type: GapClosure (construct from item paths).
+SomList defect_detail_same_gap_elsewhere(const DefectDetail *self);
+
 // 14.2.4. Defect Resolution.
 //
 // Defines how defects found during acceptance testing are classified,
@@ -13309,6 +13601,17 @@ DeliverableEntryLegalForm deliverable_entry_legal(const DeliverableEntry *self);
 // Documentation.
 DeliverableEntryDocumentationForm deliverable_entry_documentation(const DeliverableEntry *self);
 
+// One change item's delivery: delivered or not, and its conditions (form).
+// Binds a DeliveredItem facade to a document and a path (path copied).
+void delivered_item_init(DeliveredItem *self, SpecDocument *doc, const char *path);
+void delivered_item_free(DeliveredItem *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int delivered_item_can_have_content(const DeliveredItem *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+DeliveredItemContentForm delivered_item_content(const DeliveredItem *self);
+
 // An acceptance criterion entry (form).
 //
 // A single criterion that must be met for formal project acceptance.
@@ -13333,6 +13636,23 @@ DeliveryAcceptanceCriterionEntryTraceabilityForm delivery_acceptance_criterion_e
 DeliveryAcceptanceCriterionEntryOwnershipForm delivery_acceptance_criterion_entry_ownership(const DeliveryAcceptanceCriterionEntry *self);
 // Current status and notes.
 DeliveryAcceptanceCriterionEntryStatusForm delivery_acceptance_criterion_entry_status(const DeliveryAcceptanceCriterionEntry *self);
+
+// DLR The delivery record, written at the release (form).
+// Binds a DeliveryRecord facade to a document and a path (path copied).
+void delivery_record_init(DeliveryRecord *self, SpecDocument *doc, const char *path);
+void delivery_record_free(DeliveryRecord *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int delivery_record_can_have_content(const DeliveryRecord *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+DeliveryRecordContentForm delivery_record_content(const DeliveryRecord *self);
+// Per change item: delivered or not, and the delivery conditions.
+// Returns the list view; element type: DeliveredItem (construct from item paths).
+SomList delivery_record_items(const DeliveryRecord *self);
+// The features switched off after a late slip.
+// Returns the list view; element type: SwitchedOffFeature (construct from item paths).
+SomList delivery_record_switched_off(const DeliveryRecord *self);
 
 // 14.1. Delivery and Service Scope.
 // Binds a DeliveryScope facade to a document and a path (path copied).
@@ -15465,6 +15785,17 @@ EventAttributePolicyContentForm event_attribute_policy_content(const EventAttrib
 // Additional Notes (text).
 // (skipped: notes has no target type)
 
+// One red-green run of a defect's regression tests (form).
+// Binds a EvidenceRun facade to a document and a path (path copied).
+void evidence_run_init(EvidenceRun *self, SpecDocument *doc, const char *path);
+void evidence_run_free(EvidenceRun *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int evidence_run_can_have_content(const EvidenceRun *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+EvidenceRunContentForm evidence_run_content(const EvidenceRun *self);
+
 // 3.3.2. Executive Summary Distribution.
 //
 // Recipients who receive only executive summaries and milestone reports.
@@ -16837,6 +17168,17 @@ FunctionalCompleteness functional_suitability_characteristic_functional_complete
 // 11.2.2. Correctness.
 Correctness functional_suitability_characteristic_correctness(const FunctionalSuitabilityCharacteristic *self);
 
+// Another place with the same gap, and the change item that closes it (form).
+// Binds a GapClosure facade to a document and a path (path copied).
+void gap_closure_init(GapClosure *self, SpecDocument *doc, const char *path);
+void gap_closure_free(GapClosure *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int gap_closure_can_have_content(const GapClosure *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+GapClosureContentForm gap_closure_content(const GapClosure *self);
+
 // A gap entry (form) — a missing capability or feature.
 //
 // Documents a specific gap between current capabilities and business needs:
@@ -17524,6 +17866,17 @@ int impact_level_definitions_can_have_content(const ImpactLevelDefinitions *self
 // form's **preamble** — the free text before the first field line (SOM
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 ImpactLevelDefinitionsContentForm impact_level_definitions_content(const ImpactLevelDefinitions *self);
+
+// IMPSET The impact set of the change set (form).
+// Binds a ImpactSetReference facade to a document and a path (path copied).
+void impact_set_reference_init(ImpactSetReference *self, SpecDocument *doc, const char *path);
+void impact_set_reference_free(ImpactSetReference *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int impact_set_reference_can_have_content(const ImpactSetReference *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+ImpactSetReferenceContentForm impact_set_reference_content(const ImpactSetReference *self);
 
 // Incident management requirements.
 // Binds a IncidentManagementRequirements facade to a document and a path (path copied).
@@ -23604,6 +23957,17 @@ TrainingPrototype prototype_type_training_prototype(const PrototypeType *self);
 // 10.13.3.3. Throwaway Prototype.
 ThrowawayPrototype prototype_type_throwaway_prototype(const PrototypeType *self);
 
+// One product this release depends on (form); its headline is its name.
+// Binds a ProviderEntry facade to a document and a path (path copied).
+void provider_entry_init(ProviderEntry *self, SpecDocument *doc, const char *path);
+void provider_entry_free(ProviderEntry *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int provider_entry_can_have_content(const ProviderEntry *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+ProviderEntryContentForm provider_entry_content(const ProviderEntry *self);
+
 // Progressive Web App (PWA) requirements.
 // Binds a PwaRequirements facade to a document and a path (path copied).
 void pwa_requirements_init(PwaRequirements *self, SpecDocument *doc, const char *path);
@@ -24171,6 +24535,23 @@ int relationship_attribute_entry_can_have_content(const RelationshipAttributeEnt
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 RelationshipAttributeEntryContentForm relationship_attribute_entry_content(const RelationshipAttributeEntry *self);
 
+// REL The release (form).
+// Binds a ReleaseDefinition facade to a document and a path (path copied).
+void release_definition_init(ReleaseDefinition *self, SpecDocument *doc, const char *path);
+void release_definition_free(ReleaseDefinition *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int release_definition_can_have_content(const ReleaseDefinition *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+ReleaseDefinitionContentForm release_definition_content(const ReleaseDefinition *self);
+// The releases of other lines taken into this one.
+// Returns the list view; element type: TakenInRelease (construct from item paths).
+SomList release_definition_taken_in(const ReleaseDefinition *self);
+// The releases whose change items this release replays.
+// Returns the list view; element type: ReplayedRelease (construct from item paths).
+SomList release_definition_replays(const ReleaseDefinition *self);
+
 // Release strategy.
 // Binds a ReleaseStrategy facade to a document and a path (path copied).
 void release_strategy_init(ReleaseStrategy *self, SpecDocument *doc, const char *path);
@@ -24343,6 +24724,17 @@ int replacement_system_dependency_entry_can_have_content(const ReplacementSystem
 // form's **preamble** — the free text before the first field line (SOM
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 ReplacementSystemDependencyEntryContentForm replacement_system_dependency_entry_content(const ReplacementSystemDependencyEntry *self);
+
+// A release whose change items this release replays (form).
+// Binds a ReplayedRelease facade to a document and a path (path copied).
+void replayed_release_init(ReplayedRelease *self, SpecDocument *doc, const char *path);
+void replayed_release_free(ReplayedRelease *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int replayed_release_can_have_content(const ReplayedRelease *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+ReplayedReleaseContentForm replayed_release_content(const ReplayedRelease *self);
 
 // Axes for report chart.
 // Binds a ReportChartAxes facade to a document and a path (path copied).
@@ -29160,6 +29552,28 @@ SupportedLocaleEntryFormattingForm supported_locale_entry_formatting(const Suppo
 // Launch readiness and locale ownership.
 SupportedLocaleEntryRolloutForm supported_locale_entry_rollout(const SupportedLocaleEntry *self);
 
+// A feature switched off for this release after a late slip (form).
+// Binds a SwitchedOffFeature facade to a document and a path (path copied).
+void switched_off_feature_init(SwitchedOffFeature *self, SpecDocument *doc, const char *path);
+void switched_off_feature_free(SwitchedOffFeature *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int switched_off_feature_can_have_content(const SwitchedOffFeature *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+SwitchedOffFeatureContentForm switched_off_feature_content(const SwitchedOffFeature *self);
+
+// One synchronization point with a partner product (form).
+// Binds a SyncPointEntry facade to a document and a path (path copied).
+void sync_point_entry_init(SyncPointEntry *self, SpecDocument *doc, const char *path);
+void sync_point_entry_free(SyncPointEntry *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int sync_point_entry_can_have_content(const SyncPointEntry *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+SyncPointEntryContentForm sync_point_entry_content(const SyncPointEntry *self);
+
 // 8.9. System Architecture.
 //
 // Detailed internal architecture (layers, packages, patterns). Covers
@@ -30091,6 +30505,17 @@ TabItemEntryContentForm tab_item_entry_content(const TabItemEntry *self);
 // The shared CE-AZ requirement section (`AZREQ`). A tab that should be shown
 // disabled rather than hidden authors the Graded kind.
 AuthorizationRequirementSpec tab_item_entry_access(const TabItemEntry *self);
+
+// A release of another line taken into this one (form).
+// Binds a TakenInRelease facade to a document and a path (path copied).
+void taken_in_release_init(TakenInRelease *self, SpecDocument *doc, const char *path);
+void taken_in_release_free(TakenInRelease *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int taken_in_release_can_have_content(const TakenInRelease *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+TakenInReleaseContentForm taken_in_release_content(const TakenInRelease *self);
 
 // SBP.7 Target Operating Model concept.
 //
@@ -38071,6 +38496,37 @@ void change_impact_criterion_entry_thresholds_form_set_major_threshold(ChangeImp
 char *change_impact_criterion_entry_thresholds_form_critical_threshold(const ChangeImpactCriterionEntryThresholdsForm *self);
 void change_impact_criterion_entry_thresholds_form_set_critical_threshold(ChangeImpactCriterionEntryThresholdsForm *self, const char *value);
 
+// ChangeItemEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void change_item_entry_content_form_init(ChangeItemEntryContentForm *self, SpecDocument *doc, const char *path);
+void change_item_entry_content_form_free(ChangeItemEntryContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *change_item_entry_content_form_content(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_content(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_category(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_category(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_todo(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_todo(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_source(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_source(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_features(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_features(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_requirements(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_requirements(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_stages(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_stages(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_status(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_status(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_status_reason(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_status_reason(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_replaces(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_replaces(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_intended_effect(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_intended_effect(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_exclusions(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_exclusions(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_user_visible_outcome(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_user_visible_outcome(ChangeItemEntryContentForm *self, const char *value);
+
 // ChangeNotificationRulesContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void change_notification_rules_content_form_init(ChangeNotificationRulesContentForm *self, SpecDocument *doc, const char *path);
 void change_notification_rules_content_form_free(ChangeNotificationRulesContentForm *self);
@@ -44269,6 +44725,21 @@ void deep_link_pattern_entry_content_form_set_fallback_route(DeepLinkPatternEntr
 char *deep_link_pattern_entry_content_form_share_enabled(const DeepLinkPatternEntryContentForm *self);
 void deep_link_pattern_entry_content_form_set_share_enabled(DeepLinkPatternEntryContentForm *self, const char *value);
 
+// DefectDetailContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void defect_detail_content_form_init(DefectDetailContentForm *self, SpecDocument *doc, const char *path);
+void defect_detail_content_form_free(DefectDetailContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *defect_detail_content_form_content(const DefectDetailContentForm *self);
+void defect_detail_content_form_set_content(DefectDetailContentForm *self, const char *value);
+char *defect_detail_content_form_root_cause(const DefectDetailContentForm *self);
+void defect_detail_content_form_set_root_cause(DefectDetailContentForm *self, const char *value);
+char *defect_detail_content_form_clarifications(const DefectDetailContentForm *self);
+void defect_detail_content_form_set_clarifications(DefectDetailContentForm *self, const char *value);
+char *defect_detail_content_form_regression_tests(const DefectDetailContentForm *self);
+void defect_detail_content_form_set_regression_tests(DefectDetailContentForm *self, const char *value);
+char *defect_detail_content_form_escape_note(const DefectDetailContentForm *self);
+void defect_detail_content_form_set_escape_note(DefectDetailContentForm *self, const char *value);
+
 // DefectResolutionContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void defect_resolution_content_form_init(DefectResolutionContentForm *self, SpecDocument *doc, const char *path);
 void defect_resolution_content_form_free(DefectResolutionContentForm *self);
@@ -44482,6 +44953,27 @@ void deliverable_entry_version_form_set_compatibility_constraints(DeliverableEnt
 char *deliverable_entry_version_form_backward_compatibility(const DeliverableEntryVersionForm *self);
 void deliverable_entry_version_form_set_backward_compatibility(DeliverableEntryVersionForm *self, const char *value);
 
+// DeliveredItemContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void delivered_item_content_form_init(DeliveredItemContentForm *self, SpecDocument *doc, const char *path);
+void delivered_item_content_form_free(DeliveredItemContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *delivered_item_content_form_content(const DeliveredItemContentForm *self);
+void delivered_item_content_form_set_content(DeliveredItemContentForm *self, const char *value);
+char *delivered_item_content_form_change_item(const DeliveredItemContentForm *self);
+void delivered_item_content_form_set_change_item(DeliveredItemContentForm *self, const char *value);
+bool delivered_item_content_form_delivered(const DeliveredItemContentForm *self);
+void delivered_item_content_form_set_delivered(DeliveredItemContentForm *self, bool value);
+bool delivered_item_content_form_released(const DeliveredItemContentForm *self);
+void delivered_item_content_form_set_released(DeliveredItemContentForm *self, bool value);
+bool delivered_item_content_form_acceptance_passed(const DeliveredItemContentForm *self);
+void delivered_item_content_form_set_acceptance_passed(DeliveredItemContentForm *self, bool value);
+bool delivered_item_content_form_dependencies_in_production(const DeliveredItemContentForm *self);
+void delivered_item_content_form_set_dependencies_in_production(DeliveredItemContentForm *self, bool value);
+bool delivered_item_content_form_enabled_for_users(const DeliveredItemContentForm *self);
+void delivered_item_content_form_set_enabled_for_users(DeliveredItemContentForm *self, bool value);
+bool delivered_item_content_form_documentation_updated(const DeliveredItemContentForm *self);
+void delivered_item_content_form_set_documentation_updated(DeliveredItemContentForm *self, bool value);
+
 // DeliveryAcceptanceCriterionEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void delivery_acceptance_criterion_entry_content_form_init(DeliveryAcceptanceCriterionEntryContentForm *self, SpecDocument *doc, const char *path);
 void delivery_acceptance_criterion_entry_content_form_free(DeliveryAcceptanceCriterionEntryContentForm *self);
@@ -44555,6 +45047,17 @@ char *delivery_acceptance_criterion_entry_verification_form_measurement_tool(con
 void delivery_acceptance_criterion_entry_verification_form_set_measurement_tool(DeliveryAcceptanceCriterionEntryVerificationForm *self, const char *value);
 char *delivery_acceptance_criterion_entry_verification_form_evidence_required(const DeliveryAcceptanceCriterionEntryVerificationForm *self);
 void delivery_acceptance_criterion_entry_verification_form_set_evidence_required(DeliveryAcceptanceCriterionEntryVerificationForm *self, const char *value);
+
+// DeliveryRecordContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void delivery_record_content_form_init(DeliveryRecordContentForm *self, SpecDocument *doc, const char *path);
+void delivery_record_content_form_free(DeliveryRecordContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *delivery_record_content_form_content(const DeliveryRecordContentForm *self);
+void delivery_record_content_form_set_content(DeliveryRecordContentForm *self, const char *value);
+char *delivery_record_content_form_stages_delivered(const DeliveryRecordContentForm *self);
+void delivery_record_content_form_set_stages_delivered(DeliveryRecordContentForm *self, const char *value);
+char *delivery_record_content_form_change_report(const DeliveryRecordContentForm *self);
+void delivery_record_content_form_set_change_report(DeliveryRecordContentForm *self, const char *value);
 
 // DependencyHealthMonitoringCacheForm is the generated section facade for the `cache` @Form section: its own `content` text followed by one typed member per form field.
 void dependency_health_monitoring_cache_form_init(DependencyHealthMonitoringCacheForm *self, SpecDocument *doc, const char *path);
@@ -47842,6 +48345,23 @@ void event_attribute_policy_content_form_set_result_status(EventAttributePolicyC
 char *event_attribute_policy_content_form_extended_details(const EventAttributePolicyContentForm *self);
 void event_attribute_policy_content_form_set_extended_details(EventAttributePolicyContentForm *self, const char *value);
 
+// EvidenceRunContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void evidence_run_content_form_init(EvidenceRunContentForm *self, SpecDocument *doc, const char *path);
+void evidence_run_content_form_free(EvidenceRunContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *evidence_run_content_form_content(const EvidenceRunContentForm *self);
+void evidence_run_content_form_set_content(EvidenceRunContentForm *self, const char *value);
+char *evidence_run_content_form_side(const EvidenceRunContentForm *self);
+void evidence_run_content_form_set_side(EvidenceRunContentForm *self, const char *value);
+char *evidence_run_content_form_commit(const EvidenceRunContentForm *self);
+void evidence_run_content_form_set_commit(EvidenceRunContentForm *self, const char *value);
+char *evidence_run_content_form_date(const EvidenceRunContentForm *self);
+void evidence_run_content_form_set_date(EvidenceRunContentForm *self, const char *value);
+char *evidence_run_content_form_result(const EvidenceRunContentForm *self);
+void evidence_run_content_form_set_result(EvidenceRunContentForm *self, const char *value);
+char *evidence_run_content_form_path(const EvidenceRunContentForm *self);
+void evidence_run_content_form_set_path(EvidenceRunContentForm *self, const char *value);
+
 // ExistingSystemEntryBusinessContextForm is the generated section facade for the `businessContext` @Form section: its own `content` text followed by one typed member per form field.
 void existing_system_entry_business_context_form_init(ExistingSystemEntryBusinessContextForm *self, SpecDocument *doc, const char *path);
 void existing_system_entry_business_context_form_free(ExistingSystemEntryBusinessContextForm *self);
@@ -49970,6 +50490,17 @@ void functional_suitability_characteristic_functional_suitability_content_form_s
 char *functional_suitability_characteristic_functional_suitability_content_form_correctness_standard(const FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm *self);
 void functional_suitability_characteristic_functional_suitability_content_form_set_correctness_standard(FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm *self, const char *value);
 
+// GapClosureContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void gap_closure_content_form_init(GapClosureContentForm *self, SpecDocument *doc, const char *path);
+void gap_closure_content_form_free(GapClosureContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *gap_closure_content_form_content(const GapClosureContentForm *self);
+void gap_closure_content_form_set_content(GapClosureContentForm *self, const char *value);
+char *gap_closure_content_form_place(const GapClosureContentForm *self);
+void gap_closure_content_form_set_place(GapClosureContentForm *self, const char *value);
+char *gap_closure_content_form_closed_by(const GapClosureContentForm *self);
+void gap_closure_content_form_set_closed_by(GapClosureContentForm *self, const char *value);
+
 // GapEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void gap_entry_content_form_init(GapEntryContentForm *self, SpecDocument *doc, const char *path);
 void gap_entry_content_form_free(GapEntryContentForm *self);
@@ -50935,6 +51466,15 @@ char *impact_level_definitions_content_form_critical_definition(const ImpactLeve
 void impact_level_definitions_content_form_set_critical_definition(ImpactLevelDefinitionsContentForm *self, const char *value);
 char *impact_level_definitions_content_form_critical_approval(const ImpactLevelDefinitionsContentForm *self);
 void impact_level_definitions_content_form_set_critical_approval(ImpactLevelDefinitionsContentForm *self, const char *value);
+
+// ImpactSetReferenceContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void impact_set_reference_content_form_init(ImpactSetReferenceContentForm *self, SpecDocument *doc, const char *path);
+void impact_set_reference_content_form_free(ImpactSetReferenceContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *impact_set_reference_content_form_content(const ImpactSetReferenceContentForm *self);
+void impact_set_reference_content_form_set_content(ImpactSetReferenceContentForm *self, const char *value);
+char *impact_set_reference_content_form_path(const ImpactSetReferenceContentForm *self);
+void impact_set_reference_content_form_set_path(ImpactSetReferenceContentForm *self, const char *value);
 
 // IncidentManagementRequirementsCommunicationForm is the generated section facade for the `communication` @Form section: its own `content` text followed by one typed member per form field.
 void incident_management_requirements_communication_form_init(IncidentManagementRequirementsCommunicationForm *self, SpecDocument *doc, const char *path);
@@ -60920,6 +61460,25 @@ void prototype_type_prototype_type_overview_form_set_documentation_requirement(P
 char *prototype_type_prototype_type_overview_form_transition_plan(const PrototypeTypePrototypeTypeOverviewForm *self);
 void prototype_type_prototype_type_overview_form_set_transition_plan(PrototypeTypePrototypeTypeOverviewForm *self, const char *value);
 
+// ProviderEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void provider_entry_content_form_init(ProviderEntryContentForm *self, SpecDocument *doc, const char *path);
+void provider_entry_content_form_free(ProviderEntryContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *provider_entry_content_form_content(const ProviderEntryContentForm *self);
+void provider_entry_content_form_set_content(ProviderEntryContentForm *self, const char *value);
+char *provider_entry_content_form_kind(const ProviderEntryContentForm *self);
+void provider_entry_content_form_set_kind(ProviderEntryContentForm *self, const char *value);
+char *provider_entry_content_form_quest(const ProviderEntryContentForm *self);
+void provider_entry_content_form_set_quest(ProviderEntryContentForm *self, const char *value);
+char *provider_entry_content_form_repository(const ProviderEntryContentForm *self);
+void provider_entry_content_form_set_repository(ProviderEntryContentForm *self, const char *value);
+char *provider_entry_content_form_fork_or_organisation(const ProviderEntryContentForm *self);
+void provider_entry_content_form_set_fork_or_organisation(ProviderEntryContentForm *self, const char *value);
+char *provider_entry_content_form_spec_root(const ProviderEntryContentForm *self);
+void provider_entry_content_form_set_spec_root(ProviderEntryContentForm *self, const char *value);
+char *provider_entry_content_form_flow(const ProviderEntryContentForm *self);
+void provider_entry_content_form_set_flow(ProviderEntryContentForm *self, const char *value);
+
 // PwaRequirementsContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void pwa_requirements_content_form_init(PwaRequirementsContentForm *self, SpecDocument *doc, const char *path);
 void pwa_requirements_content_form_free(PwaRequirementsContentForm *self);
@@ -61926,6 +62485,37 @@ void relationship_attribute_entry_content_form_set_relationship_attributes(Relat
 char *relationship_attribute_entry_content_form_temporal_aspects(const RelationshipAttributeEntryContentForm *self);
 void relationship_attribute_entry_content_form_set_temporal_aspects(RelationshipAttributeEntryContentForm *self, const char *value);
 
+// ReleaseDefinitionContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void release_definition_content_form_init(ReleaseDefinitionContentForm *self, SpecDocument *doc, const char *path);
+void release_definition_content_form_free(ReleaseDefinitionContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *release_definition_content_form_content(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_content(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_product(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_product(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_version(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_version(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_kind(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_kind(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_line(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_line(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_path(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_path(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_status(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_status(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_base(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_base(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_planned_start(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_planned_start(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_actual_start(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_actual_start(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_planned_release(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_planned_release(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_actual_release(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_actual_release(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_tag(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_tag(ReleaseDefinitionContentForm *self, const char *value);
+
 // ReleaseStrategyBlueGreenForm is the generated section facade for the `blueGreen` @Form section: its own `content` text followed by one typed member per form field.
 void release_strategy_blue_green_form_init(ReleaseStrategyBlueGreenForm *self, SpecDocument *doc, const char *path);
 void release_strategy_blue_green_form_free(ReleaseStrategyBlueGreenForm *self);
@@ -62240,6 +62830,15 @@ char *replacement_system_dependency_entry_content_form_replacement_mapping(const
 void replacement_system_dependency_entry_content_form_set_replacement_mapping(ReplacementSystemDependencyEntryContentForm *self, const char *value);
 char *replacement_system_dependency_entry_content_form_migration_approach(const ReplacementSystemDependencyEntryContentForm *self);
 void replacement_system_dependency_entry_content_form_set_migration_approach(ReplacementSystemDependencyEntryContentForm *self, const char *value);
+
+// ReplayedReleaseContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void replayed_release_content_form_init(ReplayedReleaseContentForm *self, SpecDocument *doc, const char *path);
+void replayed_release_content_form_free(ReplayedReleaseContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *replayed_release_content_form_content(const ReplayedReleaseContentForm *self);
+void replayed_release_content_form_set_content(ReplayedReleaseContentForm *self, const char *value);
+char *replayed_release_content_form_version(const ReplayedReleaseContentForm *self);
+void replayed_release_content_form_set_version(ReplayedReleaseContentForm *self, const char *value);
 
 // ReportChartAxesContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void report_chart_axes_content_form_init(ReportChartAxesContentForm *self, SpecDocument *doc, const char *path);
@@ -70509,6 +71108,36 @@ void supported_locale_entry_rollout_form_set_translation_coverage(SupportedLocal
 char *supported_locale_entry_rollout_form_locale_owner(const SupportedLocaleEntryRolloutForm *self);
 void supported_locale_entry_rollout_form_set_locale_owner(SupportedLocaleEntryRolloutForm *self, const char *value);
 
+// SwitchedOffFeatureContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void switched_off_feature_content_form_init(SwitchedOffFeatureContentForm *self, SpecDocument *doc, const char *path);
+void switched_off_feature_content_form_free(SwitchedOffFeatureContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *switched_off_feature_content_form_content(const SwitchedOffFeatureContentForm *self);
+void switched_off_feature_content_form_set_content(SwitchedOffFeatureContentForm *self, const char *value);
+char *switched_off_feature_content_form_feature(const SwitchedOffFeatureContentForm *self);
+void switched_off_feature_content_form_set_feature(SwitchedOffFeatureContentForm *self, const char *value);
+char *switched_off_feature_content_form_dependency(const SwitchedOffFeatureContentForm *self);
+void switched_off_feature_content_form_set_dependency(SwitchedOffFeatureContentForm *self, const char *value);
+
+// SyncPointEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void sync_point_entry_content_form_init(SyncPointEntryContentForm *self, SpecDocument *doc, const char *path);
+void sync_point_entry_content_form_free(SyncPointEntryContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *sync_point_entry_content_form_content(const SyncPointEntryContentForm *self);
+void sync_point_entry_content_form_set_content(SyncPointEntryContentForm *self, const char *value);
+char *sync_point_entry_content_form_partner_product(const SyncPointEntryContentForm *self);
+void sync_point_entry_content_form_set_partner_product(SyncPointEntryContentForm *self, const char *value);
+char *sync_point_entry_content_form_partner_release(const SyncPointEntryContentForm *self);
+void sync_point_entry_content_form_set_partner_release(SyncPointEntryContentForm *self, const char *value);
+char *sync_point_entry_content_form_position(const SyncPointEntryContentForm *self);
+void sync_point_entry_content_form_set_position(SyncPointEntryContentForm *self, const char *value);
+char *sync_point_entry_content_form_state(const SyncPointEntryContentForm *self);
+void sync_point_entry_content_form_set_state(SyncPointEntryContentForm *self, const char *value);
+char *sync_point_entry_content_form_agreed_date(const SyncPointEntryContentForm *self);
+void sync_point_entry_content_form_set_agreed_date(SyncPointEntryContentForm *self, const char *value);
+char *sync_point_entry_content_form_decision(const SyncPointEntryContentForm *self);
+void sync_point_entry_content_form_set_decision(SyncPointEntryContentForm *self, const char *value);
+
 // SystemArchitectureSpecDecisionsForm is the generated section facade for the `decisions` @Form section: its own `content` text followed by one typed member per form field.
 void system_architecture_spec_decisions_form_init(SystemArchitectureSpecDecisionsForm *self, SpecDocument *doc, const char *path);
 void system_architecture_spec_decisions_form_free(SystemArchitectureSpecDecisionsForm *self);
@@ -71840,6 +72469,17 @@ char *tab_item_entry_content_form_badge_type(const TabItemEntryContentForm *self
 void tab_item_entry_content_form_set_badge_type(TabItemEntryContentForm *self, const char *value);
 char *tab_item_entry_content_form_badge_source(const TabItemEntryContentForm *self);
 void tab_item_entry_content_form_set_badge_source(TabItemEntryContentForm *self, const char *value);
+
+// TakenInReleaseContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void taken_in_release_content_form_init(TakenInReleaseContentForm *self, SpecDocument *doc, const char *path);
+void taken_in_release_content_form_free(TakenInReleaseContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *taken_in_release_content_form_content(const TakenInReleaseContentForm *self);
+void taken_in_release_content_form_set_content(TakenInReleaseContentForm *self, const char *value);
+char *taken_in_release_content_form_version(const TakenInReleaseContentForm *self);
+void taken_in_release_content_form_set_version(TakenInReleaseContentForm *self, const char *value);
+char *taken_in_release_content_form_date(const TakenInReleaseContentForm *self);
+void taken_in_release_content_form_set_date(TakenInReleaseContentForm *self, const char *value);
 
 // TargetPlatformEntryArchitectureForm is the generated section facade for the `architecture` @Form section: its own `content` text followed by one typed member per form field.
 void target_platform_entry_architecture_form_init(TargetPlatformEntryArchitectureForm *self, SpecDocument *doc, const char *path);

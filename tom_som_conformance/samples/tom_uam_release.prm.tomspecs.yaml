@@ -1,0 +1,260 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+document:
+  PRM D14ProductReleaseManagement:
+    content: |2-
+      Tom UAM 1.1.0 is a minor release of the production line 1.x. It brings the tenant export (stage 2), closes a defect in the delegation expiry, and needs a tenant export API from Tom Core.
+    DOCHD header:
+      content:
+        documentId: |2-
+          tom_uam-prm-1.1.0
+        project: |2-
+          Tom UAM
+        version: |2-
+          0.3.0
+        date: |2-
+          2027-02-10
+        author: |2-
+          Product owner
+        status: |2-
+          In review
+    RVENT-REVS-LST revisionHistory:
+      RVENT-REVS-1:
+        content:
+          version: |2-
+            0.3.0
+          date: |2-
+            2027-02-10
+          author: |2-
+            Product owner
+          summary: |2-
+            Change set finalised in Phase 0; impact set accepted.
+          changeId: |2-
+            CHI-ITEM-1, CHI-ITEM-2, CHI-ITEM-3
+    REL release:
+      content:
+        product: |2-
+          tom_uam
+        version: |2-
+          1.1.0
+        kind: |2-
+          minor
+        line: |2-
+          1.x
+        path: |2-
+          full
+        status: |2-
+          inWork
+        base: |2-
+          1.0.0
+        plannedStart: |2-
+          2027-02-01
+        actualStart: |2-
+          2027-02-03
+        plannedRelease: |2-
+          2027-04-30
+      TAKREL-TAKE-LST takenIn:
+        TAKREL-TAKE-1:
+          headline: |2-
+            Patch 1.0.1 taken in
+          content:
+            version: |2-
+              1.0.1
+            date: |2-
+              2027-02-20
+      REPREL-REPL-LST replays:
+        REPREL-REPL-1:
+          headline: |2-
+            Emergency 1.0.2, released after Phase 3
+          content:
+            version: |2-
+              1.0.2
+    CHI-ITEM-LST changeSet:
+      CHI-ITEM-1:
+        headline: |2-
+          Tenant export
+        content:
+          category: |2-
+            cFeature
+          todo: |2-
+            tom_uam/cand_algs-tenant-export
+          source: |2-
+            stage
+          features: |2-
+            FPE-ITEM-4
+          requirements: |2-
+            FRE-REQU-12, SECRQ-SECU-3
+          stages: |2-
+            STAGE-STAG-2
+          status: |2-
+            specified
+          intendedEffect: |2-
+            A tenant administrator exports every user and grant of the tenant as one signed archive.
+          exclusions: |2-
+            No import; the archive format is not yet a public contract.
+          userVisibleOutcome: |2-
+            An Export button on the tenant page, and the archive arriving by mail once it is built.
+      CHI-ITEM-2:
+        headline: |2-
+          Delegations expire in the tenant time zone
+        content:
+          category: |2-
+            fDefect
+          todo: |2-
+            tom_uam/cand_algs-delegation-expiry
+          source: |2-
+            issue
+          requirements: |2-
+            FRE-REQU-21
+          status: |2-
+            realized
+          intendedEffect: |2-
+            A delegation ends at the end of its validity window, in the tenant's time zone.
+          userVisibleOutcome: |2-
+            A delegate loses access at midnight local time, not UTC.
+        DEFDET defectDetail:
+          content:
+            rootCause: |2-
+              f3SpecificationImplicit
+            clarifications: |2-
+              FRE-REQU-21 criterion 3
+            regressionTests: |2-
+              UAM-412-1, UAM-412-2
+            escapeNote: |2-
+              The requirement named the end of the window without a time zone, so the derived test used UTC. Access reviews have the same gap.
+          EVIRUN-RUNS-LST evidence:
+            EVIRUN-RUNS-1:
+              headline: |2-
+                On the base
+              content:
+                side: |2-
+                  base
+                commit: |2-
+                  4f2a9c1
+                date: |2-
+                  2027-02-12
+                result: |2-
+                  fail
+                path: |2-
+                  evidence/CHI-ITEM-2/base.json
+            EVIRUN-RUNS-2:
+              headline: |2-
+                On the release
+              content:
+                side: |2-
+                  release
+                commit: |2-
+                  9b07e33
+                date: |2-
+                  2027-02-14
+                result: |2-
+                  pass
+                path: |2-
+                  evidence/CHI-ITEM-2/release.json
+          GAPCLO-GAPS-LST sameGapElsewhere:
+            GAPCLO-GAPS-1:
+              headline: |2-
+                Access review deadlines
+              content:
+                place: |2-
+                  SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-30
+                closedBy: |2-
+                  CHI-ITEM-3
+      CHI-ITEM-3:
+        headline: |2-
+          Access review deadlines in the tenant time zone
+        content:
+          category: |2-
+            dFix
+          source: |2-
+            team
+          requirements: |2-
+            FRE-REQU-30
+          status: |2-
+            taken
+          intendedEffect: |2-
+            An access review campaign ends in the tenant's time zone.
+      CHI-ITEM-4:
+        headline: |2-
+          Group sync for Forge
+        content:
+          category: |2-
+            aRequest
+          todo: |2-
+            tom_forge/fr7_algs-uam-group-sync
+          source: |2-
+            request
+          status: |2-
+            moved
+          statusReason: |2-
+            Its dependency on Tom Core is not agreed; moved to 1.2.0 at the dependency gate.
+    PRV-PROV-LST providers:
+      PRV-PROV-1:
+        headline: |2-
+          Tom Core
+        content:
+          kind: |2-
+            internalTomSpecs
+          quest: |2-
+            tom_core
+          repository: |2-
+            https://github.com/al-the-bear/tom_core
+          specRoot: |2-
+            tom_core_server/tom_specs
+          flow: |2-
+            candidate
+      PRV-PROV-2:
+        headline: |2-
+          Billing
+        content:
+          kind: |2-
+            externalInfluenceable
+          forkOrOrganisation: |2-
+            Billing division
+          flow: |2-
+            negotiation
+    SYNPOI-SYNC-LST synchronizationPoints:
+      SYNPOI-SYNC-1:
+        headline: |2-
+          Tenant export API before Phase 4
+        content:
+          partnerProduct: |2-
+            PRV-PROV-1
+          partnerRelease: |2-
+            2.3.0
+          position: |2-
+            beforePhase4
+          state: |2-
+            open
+    IMPSET impactSet:
+      content:
+        path: |2-
+          impact/impact_set.yaml
+    DLR deliveryRecord:
+      content:
+        stagesDelivered: |2-
+          STAGE-STAG-2
+        changeReport: |2-
+          change_report/tom_uam-1.1.0.change-report.md
+      DELITE-ITEM-LST items:
+        DELITE-ITEM-1:
+          headline: |2-
+            Delegation expiry
+          content:
+            changeItem: |2-
+              CHI-ITEM-2
+            delivered: true
+            released: true
+            acceptancePassed: true
+            dependenciesInProduction: true
+            enabledForUsers: true
+            documentationUpdated: true
+      SWOFEA-SWIT-LST switchedOff:
+        SWOFEA-SWIT-1:
+          headline: |2-
+            Invoice export
+          content:
+            feature: |2-
+              FPE-ITEM-9
+            dependency: |2-
+              Billing: the invoice export interface

@@ -57,7 +57,7 @@ SpecModel realModel() => _cached ??= SpecModel.fromJson(
       as Map<String, dynamic>,
 );
 
-/// A freshly wired metadata tree for [rootType] (one of the fourteen document
+/// A freshly wired metadata tree for [rootType] (one of the fifteen document
 /// roots, e.g. `D00SolutionBlueprint`).
 SomMetaTree treeFor(String rootType) =>
     buildSomMetaTree(realModel(), rootType: rootType);

@@ -107,8 +107,8 @@ void main() {
       contains('som.FromYaml(yaml, D00SolutionBlueprintMetaTree)'),
     );
 
-    // One DocSpecs schema per @Document root (14).
-    expect(result.schemaPaths.length, 14);
+    // One DocSpecs schema per @Document root (15).
+    expect(result.schemaPaths.length, 15);
     for (final s in result.schemaPaths) {
       expect(File(s).existsSync(), isTrue);
     }

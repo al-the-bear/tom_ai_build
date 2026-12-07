@@ -11,6 +11,7 @@ at once.
 | `meridian_order_management.tomspecs.md` | — | DocSpecs markdown rendition of the same document (generated alongside the YAML). |
 | `uam_access_hub.tomspecs.yaml` | `D00SolutionBlueprint` (SBP) | Hand-authored Solution Blueprint for **"Tom Access Hub" (TAH)**, a multi-tenant, multi-application authorization application managing organizations and applications within a tenant. Grounded in the `tom_uam` DDL (`um_clients` / `um_users` / `um_organizations` / `um_applications` / `um_roles` / `um_role_resource_grants` / `tom_principal_delegation`) and deliberately more complex than what that DDL covers today: graded resource grants with overlay semantics, delegation with approval workflow and validity windows, and periodic access-review campaigns. Instantiates model regions the Meridian sample does not reach (security/organizational requirement details, entity constraints and keys, relationships, domain enums, error-code registry, result envelope, service operations with authorization requirements, screen states/actions/transitions, accessibility statement, quality characteristics). |
 | `exercise_full_model.tomspecs.yaml` | `D00SolutionBlueprint` (SBP) | **Generated exercise specification — placeholder prose by design.** Emitted by `../tool/build_exercise_sample.dart`; its sole purpose is to instantiate *every* model structure reachable from the SBP root (every list structure and every section id), driving `../tool/sample_coverage_manifest.yaml` to empty. Decodes through the typed loader, but is not a narrative document and is deliberately outside the golden harness. Regenerate after model changes and commit the diff. |
+| `tom_uam_release.prm.tomspecs.yaml` | `D14ProductReleaseManagement` (PRM) | The release document of a minor release, Tom UAM 1.1.0: the release with a take-in and a replay, four change items (a feature, a defect with its root cause, red-green evidence and the same gap closed elsewhere, a fix, and an item moved to a later release), two providers, a synchronization point, the impact set and a delivery record with a switched-off feature. Its references into the Blueprint (features, requirements, stages) name ids of the Tom UAM Blueprint, which is not in this folder, so the instance tier skips them here. The same file is `tom_specs_model/test/fixtures/sample.prm.tomspecs.yaml`. |
 | `invalid_demo_document.tomspecs.md` | — | **Invalid on purpose — do not repair.** A small hand-authored document written against `../corpus/docspecs_schema.yaml` (the demo schema, not the generated SBP one) that breaks each of the thirteen `DocSpecsViolationRule` spellings of the plain layout exactly once (the reading notation's nine rules and the reading view's `malformedBlock` / `unknownField` are held by their own corpus cases, and the golden generators leave them out of the vocabulary they assert). |
 
 ## Formats
@@ -32,8 +33,8 @@ Two gates hold every `*.tomspecs.yaml` file here, and both run first in
 `../tool/run_all_suites.sh`:
 
 - **decode** (`tom_som_dart_v0/tool/verify_samples.dart`) — every sample must
-  decode through the typed one-call loader against the SBP metadata tree
-  (SOM §12), so a sample that only *looks* structurally plausible fails with
+  decode through its root's typed one-call loader against that root's metadata
+  tree (SOM §12), the root read off the sample's root key, so a sample that only *looks* structurally plausible fails with
   the offending key and path named;
 - **instantiation coverage** (`../tool/check_sample_coverage.dart`, SOM §19) —
   the samples together must instantiate every reachable list structure and

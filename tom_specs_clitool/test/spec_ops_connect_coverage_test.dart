@@ -19,7 +19,7 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 /// The one child type that is *meant* to stay unbound: document front matter
-/// belongs to each of the fourteen entry points individually.
+/// belongs to each of the entry points individually.
 const _documentLocalTypes = {'DocumentHeader', 'ReviewTeam', 'RevisionEntry'};
 
 /// The Solution Blueprint master — the source every projection binds to, and
@@ -58,10 +58,27 @@ void main() {
       final meta =
           jsonDecode(File(metaPath).readAsStringSync()) as Map<String, dynamic>;
       metaClasses = meta['classes'] as Map<String, dynamic>;
+      // A projection is a root whose `@Document` is `basedOn` the source, the
+      // rule the generator emits bindings by. A document of its own (the
+      // release document `PRM`) has nothing to connect.
+      bool isProjection(String type) {
+        final annotations =
+            ((metaClasses[type] as Map<String, dynamic>)['annotations']
+                    as List<dynamic>)
+                .cast<Map<String, dynamic>>();
+        final document = annotations.where((a) => a['name'] == 'Document');
+        final basedOn = document.isEmpty
+            ? null
+            : (document.first['arguments'] as Map<String, dynamic>)['basedOn'];
+        return basedOn is List && basedOn.contains(_sourceRoot);
+      }
+
       projectionRoots = [
         for (final root
             in (meta['roots'] as List<dynamic>).cast<Map<String, dynamic>>())
-          if (root['type'] != _sourceRoot) root['type'] as String,
+          if (root['type'] != _sourceRoot &&
+              isProjection(root['type'] as String))
+            root['type'] as String,
       ];
       bindings = _readConnectBindings(File(registryPath).readAsStringSync());
     });

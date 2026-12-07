@@ -1477,7 +1477,10 @@ void main() {
       'TargetOperatingModel': _cls(
         'TargetOperatingModel',
         [
-          AnnotationData('Document', {'name': 'Target Operating Model'}),
+          AnnotationData('Document', {
+            'name': 'Target Operating Model',
+            'basedOn': ['D00SolutionBlueprint'],
+          }),
           AnnotationData('SectionId', {'id': 'TOM'}),
         ],
         [_field('shared', 'SharedSection')],
@@ -1537,7 +1540,10 @@ void main() {
           'BizProc': _cls(
             'BizProc',
             [
-              AnnotationData('Document', {'name': 'Target Operating Model'}),
+              AnnotationData('Document', {
+                'name': 'Target Operating Model',
+                'basedOn': ['D00SolutionBlueprint'],
+              }),
               AnnotationData('SectionId', {'id': 'TOM'}),
             ],
             [
@@ -1578,7 +1584,10 @@ void main() {
         'BizProc': _cls(
           'BizProc',
           [
-            AnnotationData('Document', {'name': 'Target Operating Model'}),
+            AnnotationData('Document', {
+              'name': 'Target Operating Model',
+              'basedOn': ['D00SolutionBlueprint'],
+            }),
             AnnotationData('SectionId', {'id': 'TOM'}),
           ],
           [_field('shared', 'SharedSection')],
@@ -1591,6 +1600,39 @@ void main() {
           )
           .toList();
       expect(pureProjectionErrors, isEmpty);
+    });
+
+    test('a document of its own (no basedOn) may reach types of its own', () {
+      // The release document `PRM` is the real case: one per release, beside
+      // the specification rather than a view over it, so it owns its content.
+      final classes = {
+        'D00SolutionBlueprint': _cls('D00SolutionBlueprint', [
+          AnnotationData('SectionId', {'id': 'TST'}),
+        ]),
+        'Release': _cls(
+          'Release',
+          [
+            AnnotationData('Document', {'name': 'Release'}),
+            AnnotationData('SectionId', {'id': 'RLS'}),
+          ],
+          [_field('local', 'ReleaseLocal')],
+        ),
+        'ReleaseLocal': _cls('ReleaseLocal', [
+          AnnotationData('SectionId', {'id': 'RLS-LOC'}),
+        ]),
+      };
+      final result = validateStructuralInvariants(classes);
+      expect(
+        result.errors.where(
+          (e) => e.contains('tom_specs_model_rules.md §10.2 pure-projection'),
+        ),
+        isEmpty,
+      );
+      expect(
+        result.warnings.where((e) => e.contains('detail-count')),
+        isEmpty,
+        reason: 'a document of its own projects nothing to count',
+      );
     });
   });
 
@@ -4081,6 +4123,31 @@ void main() {
       expect(errs.single, contains('Linker.target'));
       expect(errs.single, contains('RTEN.routeId'));
       expect(errs.single, contains('D01Standalone'));
+    });
+
+    test('a document checked with the registry\'s root may cite it', () {
+      // The release document `PRM`: a document of its own whose references
+      // name the Blueprint's registries. Declaring the Blueprint in
+      // `checkedWith` is what makes them resolvable — the two are loaded into
+      // one model and checked together.
+      final classes = {
+        'D00SolutionBlueprint': root('D00SolutionBlueprint', 'SBP00', [
+          routesList(),
+        ]),
+        'D01Standalone': ModelClass(
+          name: 'D01Standalone',
+          annotations: [
+            AnnotationData('Document', {
+              'checkedWith': ['D00SolutionBlueprint'],
+            }),
+            AnnotationData('SectionId', {'id': 'STA01'}),
+          ],
+          fields: [_field('linker', 'Linker')],
+        ),
+        'RouteEntry': routeEntry(),
+        'Linker': linker(['RTEN.routeId']),
+      };
+      expect(coReachErrors(classes), isEmpty);
     });
 
     test('a referrer no root reaches at all is reported', () {

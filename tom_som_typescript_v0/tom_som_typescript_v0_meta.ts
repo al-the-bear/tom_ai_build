@@ -6509,6 +6509,31 @@ function _mc_ChangeImpactCriterionEntry(s: Set<string>): SomMetaNode[] {
   ];
 }
 
+function _mc_ChangeItemEntry(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "ChangeItemEntry",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "category", typeName: "ChangeCategory", description: "Category", required: true, hint: "A request, B internal, C feature, D fix, E core idea, F defect.", order: 0, enumValues: ["aRequest", "bInternal", "cFeature", "dFix", "eCoreIdea", "fDefect"]}), new SomFormFieldMeta({name: "todo", typeName: "String", description: "Todo", hint: "The todo the item is planned as: <quest>/<id>.", order: 1}), new SomFormFieldMeta({name: "source", typeName: "ChangeSource", description: "Source", hint: "request, issue, feature, stage or team.", order: 2, enumValues: ["request", "issue", "feature", "stage", "team"]}), new SomFormFieldMeta({name: "features", typeName: "String", description: "Features", hint: "The Blueprint features it concerns (FPE-…), comma-separated.", order: 3, refersTo: ["FPE.@sectionId"]}), new SomFormFieldMeta({name: "requirements", typeName: "String", description: "Requirements", hint: "The Blueprint requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated.", order: 4, refersTo: ["FRE.@sectionId", "TERQ.@sectionId", "SECRQ.@sectionId", "ORRQ.@sectionId"]}), new SomFormFieldMeta({name: "stages", typeName: "String", description: "Stages", hint: "The Blueprint stages it concerns (STAGE-…), comma-separated.", order: 5, refersTo: ["STAGE.@sectionId"]}), new SomFormFieldMeta({name: "status", typeName: "ChangeItemStatus", description: "Status", required: true, hint: "proposed, taken, specified, realized, delivered, dropped or moved.", order: 6, enumValues: ["proposed", "taken", "specified", "realized", "delivered", "dropped", "moved"]}), new SomFormFieldMeta({name: "statusReason", typeName: "String", description: "Reason", hint: "Why the item was dropped or moved.", order: 7}), new SomFormFieldMeta({name: "replaces", typeName: "String", description: "Replaces", hint: "For a replay: the replayed release's item, <version>:CHI-ITEM-<n>.", order: 8}), new SomFormFieldMeta({name: "intendedEffect", typeName: "String", description: "Intended Effect", hint: "What the item changes in the system.", order: 9, multiParagraph: true}), new SomFormFieldMeta({name: "exclusions", typeName: "String", description: "Exclusions", hint: "What it deliberately leaves as it is.", order: 10, multiParagraph: true}), new SomFormFieldMeta({name: "userVisibleOutcome", typeName: "String", description: "User-Visible Outcome", hint: "What its users notice.", order: 11, multiParagraph: true})])}),
+     _cx("DefectDetail", s, _mc_DefectDetail,
+      (r, c) => new SomMetaNode({
+        className: "DefectDetail",
+        memberName: "defectDetail",
+        classSectionId: "DEFDET",
+        kind: SomMetaKind.COMPLEX,
+        typeName: "DefectDetail",
+        serializationOrder: 1,
+        docComment: "On a category F item: why the defect escaped and how it is closed.",
+        classDocComment: "DEFDET The defect detail of a category F change item (form).",
+        recursive: r,
+        children: c})),
+  ];
+}
+
 function _mc_ChangeNotificationRules(s: Set<string>): SomMetaNode[] {
   return [
      new SomMetaNode({
@@ -14145,6 +14170,124 @@ function _mc_D13CodeSpecsProjection(s: Set<string>): SomMetaNode[] {
   ];
 }
 
+function _mc_D14ProductReleaseManagement(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "D14ProductReleaseManagement",
+      memberName: "content",
+      kind: SomMetaKind.CONTENT,
+      typeName: "String",
+      serializationOrder: 0,
+      contentType: new SomContentTypeMeta("text", ""),
+      contentHelp: "What this release is for, in a few sentences: its kind, its main change items and what it means for its users.",
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`."}),
+     _cx("DocumentHeader", s, _mc_DocumentHeader,
+      (r, c) => new SomMetaNode({
+        className: "DocumentHeader",
+        memberName: "header",
+        classSectionId: "DOCHD",
+        kind: SomMetaKind.COMPLEX,
+        typeName: "DocumentHeader",
+        serializationOrder: 1,
+        docComment: "Standard TomSpecs document header.",
+        classDocComment: "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.",
+        recursive: r,
+        children: c})),
+     _cx("ReviewTeam", s, _mc_ReviewTeam,
+      (r, c) => new SomMetaNode({
+        className: "ReviewTeam",
+        memberName: "reviewTeam",
+        classSectionId: "RVTEAM",
+        kind: SomMetaKind.COMPLEX,
+        typeName: "ReviewTeam",
+        serializationOrder: 2,
+        docComment: "This document's own review team; when it has members it replaces the\nSolution Blueprint's team for this document type and its default team.",
+        classDocComment: "A review team: the members who review a document.",
+        recursive: r,
+        children: c})),
+     new SomMetaNode({
+      className: "D14ProductReleaseManagement",
+      memberName: "revisionHistory",
+      sectionId: "RVENT-REVS-LST",
+      sectionIdPattern: "RVENT-REVS-xxx",
+      kind: SomMetaKind.LIST,
+      typeName: "RevisionEntry",
+      serializationOrder: 3,
+      contentHelp: "Add one entry per revision, newest last: version, date, author, a short summary, the change it records, the review team the round started with and the reviewers who returned a copy.",
+      docComment: "Chronological revision history of this document, with the reviewers of\neach revision. At a major it carries the baseline entry.",
+      elementNode: _cx("RevisionEntry", s, _mc_RevisionEntry, (r, c) => new SomMetaNode({className: "RevisionEntry", classSectionId: "RVENT", kind: SomMetaKind.COMPLEX, typeName: "RevisionEntry", docComment: "A single document revision entry (form).", classDocComment: "A single document revision entry (form).", recursive: r, children: c}))}),
+     _cx("ReleaseDefinition", s, _mc_ReleaseDefinition,
+      (r, c) => new SomMetaNode({
+        className: "ReleaseDefinition",
+        memberName: "release",
+        classSectionId: "REL",
+        kind: SomMetaKind.COMPLEX,
+        typeName: "ReleaseDefinition",
+        serializationOrder: 4,
+        docComment: "The release this document records.",
+        classDocComment: "REL The release (form).",
+        recursive: r,
+        children: c})),
+     new SomMetaNode({
+      className: "D14ProductReleaseManagement",
+      memberName: "changeSet",
+      sectionId: "CHI-ITEM-LST",
+      sectionIdPattern: "CHI-ITEM-xxx",
+      kind: SomMetaKind.LIST,
+      typeName: "ChangeItemEntry",
+      serializationOrder: 5,
+      contentHelp: "Add one entry per change item the release takes; its headline is the item's title. A dropped item keeps its entry and its id.",
+      docComment: "The change set: the change items this release takes, one entry each.\nAn item's id is never reused, even when it is dropped.",
+      elementNode: _cx("ChangeItemEntry", s, _mc_ChangeItemEntry, (r, c) => new SomMetaNode({className: "ChangeItemEntry", classSectionId: "CHI", kind: SomMetaKind.COMPLEX, typeName: "ChangeItemEntry", docComment: "One change item of the release (form); its headline is the item's title.", classDocComment: "One change item of the release (form); its headline is the item's title.", recursive: r, children: c}))}),
+     new SomMetaNode({
+      className: "D14ProductReleaseManagement",
+      memberName: "providers",
+      sectionId: "PRV-PROV-LST",
+      sectionIdPattern: "PRV-PROV-xxx",
+      kind: SomMetaKind.LIST,
+      typeName: "ProviderEntry",
+      serializationOrder: 6,
+      contentHelp: "Add one entry per product this release depends on; its headline is the provider's name.",
+      docComment: "The products this release depends on.",
+      elementNode: _cx("ProviderEntry", s, _mc_ProviderEntry, (r, c) => new SomMetaNode({className: "ProviderEntry", classSectionId: "PRV", kind: SomMetaKind.COMPLEX, typeName: "ProviderEntry", docComment: "One product this release depends on (form); its headline is its name.", classDocComment: "One product this release depends on (form); its headline is its name.", recursive: r, children: c}))}),
+     new SomMetaNode({
+      className: "D14ProductReleaseManagement",
+      memberName: "synchronizationPoints",
+      sectionId: "SYNPOI-SYNC-LST",
+      sectionIdPattern: "SYNPOI-SYNC-xxx",
+      kind: SomMetaKind.LIST,
+      typeName: "SyncPointEntry",
+      serializationOrder: 7,
+      contentHelp: "Add one entry per synchronization point: the partner, its release and the position, before Phase 4 or before the release.",
+      docComment: "The positions at which this release and a partner product must agree on\nthe sections they share.",
+      elementNode: _cx("SyncPointEntry", s, _mc_SyncPointEntry, (r, c) => new SomMetaNode({className: "SyncPointEntry", classSectionId: "SYNPOI", kind: SomMetaKind.COMPLEX, typeName: "SyncPointEntry", docComment: "One synchronization point with a partner product (form).", classDocComment: "One synchronization point with a partner product (form).", recursive: r, children: c}))}),
+     _cx("ImpactSetReference", s, _mc_ImpactSetReference,
+      (r, c) => new SomMetaNode({
+        className: "ImpactSetReference",
+        memberName: "impactSet",
+        classSectionId: "IMPSET",
+        kind: SomMetaKind.COMPLEX,
+        typeName: "ImpactSetReference",
+        serializationOrder: 8,
+        docComment: "The impact set of the change set.",
+        classDocComment: "IMPSET The impact set of the change set (form).",
+        recursive: r,
+        children: c})),
+     _cx("DeliveryRecord", s, _mc_DeliveryRecord,
+      (r, c) => new SomMetaNode({
+        className: "DeliveryRecord",
+        memberName: "deliveryRecord",
+        classSectionId: "DLR",
+        kind: SomMetaKind.COMPLEX,
+        typeName: "DeliveryRecord",
+        serializationOrder: 9,
+        docComment: "What the release delivered, written at the release.",
+        classDocComment: "DLR The delivery record, written at the release (form).",
+        recursive: r,
+        children: c})),
+  ];
+}
+
 function _mc_DashboardEntry(s: Set<string>): SomMetaNode[] {
   return [
      new SomMetaNode({
@@ -16833,6 +16976,41 @@ function _mc_DeepLinking(s: Set<string>): SomMetaNode[] {
   ];
 }
 
+function _mc_DefectDetail(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "DefectDetail",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "rootCause", typeName: "DefectRootCause", description: "Root Cause", hint: "F1 test not derived … F5 provider behaves otherwise.", order: 0, enumValues: ["f1TestNotDerived", "f2TestWrong", "f3SpecificationImplicit", "f4TestTypeMissing", "f5ProviderBehavesOtherwise"]}), new SomFormFieldMeta({name: "clarifications", typeName: "String", description: "Clarifications", hint: "The criteria or examples added or made precise, by section id, comma-separated.", order: 1}), new SomFormFieldMeta({name: "regressionTests", typeName: "String", description: "Regression Tests", hint: "The tests derived from the clarifications, by id, comma-separated.", order: 2}), new SomFormFieldMeta({name: "escapeNote", typeName: "String", description: "Escape Note", hint: "Why the derivation missed the defect.", order: 3, multiParagraph: true})])}),
+     new SomMetaNode({
+      className: "DefectDetail",
+      memberName: "evidence",
+      sectionId: "EVIRUN-RUNS-LST",
+      sectionIdPattern: "EVIRUN-RUNS-xxx",
+      kind: SomMetaKind.LIST,
+      typeName: "EvidenceRun",
+      serializationOrder: 1,
+      contentHelp: "Add the run on the base (it must fail) and the run on the release (it must pass).",
+      docComment: "The red-green evidence: the run on the base and the run on the release.",
+      elementNode: _cx("EvidenceRun", s, _mc_EvidenceRun, (r, c) => new SomMetaNode({className: "EvidenceRun", classSectionId: "EVIRUN", kind: SomMetaKind.COMPLEX, typeName: "EvidenceRun", docComment: "One red-green run of a defect's regression tests (form).", classDocComment: "One red-green run of a defect's regression tests (form).", recursive: r, children: c}))}),
+     new SomMetaNode({
+      className: "DefectDetail",
+      memberName: "sameGapElsewhere",
+      sectionId: "GAPCLO-GAPS-LST",
+      sectionIdPattern: "GAPCLO-GAPS-xxx",
+      kind: SomMetaKind.LIST,
+      typeName: "GapClosure",
+      serializationOrder: 2,
+      contentHelp: "Add one entry per place with the same gap: its section path and the change item that closes it.",
+      docComment: "Every other place with the same gap, each closed by a change item of\nthis release.",
+      elementNode: _cx("GapClosure", s, _mc_GapClosure, (r, c) => new SomMetaNode({className: "GapClosure", classSectionId: "GAPCLO", kind: SomMetaKind.COMPLEX, typeName: "GapClosure", docComment: "Another place with the same gap, and the change item that closes it (form).", classDocComment: "Another place with the same gap, and the change item that closes it (form).", recursive: r, children: c}))}),
+  ];
+}
+
 function _mc_DefectResolution(s: Set<string>): SomMetaNode[] {
   return [
      new SomMetaNode({
@@ -17016,6 +17194,19 @@ function _mc_DeliverableEntry(s: Set<string>): SomMetaNode[] {
   ];
 }
 
+function _mc_DeliveredItem(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "DeliveredItem",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "changeItem", typeName: "String", description: "Change Item", required: true, hint: "The change item (CHI-ITEM-…).", order: 0, refersTo: ["CHI.@sectionId"]}), new SomFormFieldMeta({name: "delivered", typeName: "bool", description: "Delivered", required: true, hint: "true only when every condition below holds.", order: 1}), new SomFormFieldMeta({name: "released", typeName: "bool", description: "Released", hint: "Part of the released version.", order: 2}), new SomFormFieldMeta({name: "acceptancePassed", typeName: "bool", description: "Acceptance Passed", hint: "Its acceptance passed in this release.", order: 3}), new SomFormFieldMeta({name: "dependenciesInProduction", typeName: "bool", description: "Dependencies in Production", hint: "Every change it needs is in production at its provider.", order: 4}), new SomFormFieldMeta({name: "enabledForUsers", typeName: "bool", description: "Enabled for Users", hint: "Not behind a switch that is off.", order: 5}), new SomFormFieldMeta({name: "documentationUpdated", typeName: "bool", description: "Documentation Updated", hint: "Its documentation is updated.", order: 6})])}),
+  ];
+}
+
 function _mc_DeliveryAcceptanceCriterionEntry(s: Set<string>): SomMetaNode[] {
   return [
      new SomMetaNode({
@@ -17076,6 +17267,41 @@ function _mc_DeliveryAcceptanceCriterionEntry(s: Set<string>): SomMetaNode[] {
       docComment: "Current status and notes.",
       form: new SomFormMeta([new SomFormFieldMeta({name: "currentStatus", typeName: "String", description: "Current Status", hint: "NotTested / Passed / Failed / Conditional / Deferred", order: 0}), new SomFormFieldMeta({name: "notes", typeName: "String", description: "Notes", hint: "Clarifications, exceptions, or conditions", order: 1})]),
       extra: [new SomMetaExtra("StandardReferences", {"standards": ["ISO/IEC/IEEE 29119 2022 — the software testing standard defines test-item status and result reporting for acceptance criteria", "IEEE 829-2008 — the standard for software and system test documentation defines the test-log and status records for acceptance items"], "connotation": "Captures the current pass or fail status and notes for an acceptance criterion."})]}),
+  ];
+}
+
+function _mc_DeliveryRecord(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "DeliveryRecord",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "stagesDelivered", typeName: "String", description: "Stages Delivered", hint: "The Blueprint stages delivered (STAGE-…), comma-separated.", order: 0, refersTo: ["STAGE.@sectionId"]}), new SomFormFieldMeta({name: "changeReport", typeName: "String", description: "Change Report", hint: "The exported release change report: change_report/…", order: 1})])}),
+     new SomMetaNode({
+      className: "DeliveryRecord",
+      memberName: "items",
+      sectionId: "DELITE-ITEM-LST",
+      sectionIdPattern: "DELITE-ITEM-xxx",
+      kind: SomMetaKind.LIST,
+      typeName: "DeliveredItem",
+      serializationOrder: 1,
+      contentHelp: "Add one entry per change item of the change set.",
+      docComment: "Per change item: delivered or not, and the delivery conditions.",
+      elementNode: _cx("DeliveredItem", s, _mc_DeliveredItem, (r, c) => new SomMetaNode({className: "DeliveredItem", classSectionId: "DELITE", kind: SomMetaKind.COMPLEX, typeName: "DeliveredItem", docComment: "One change item's delivery: delivered or not, and its conditions (form).", classDocComment: "One change item's delivery: delivered or not, and its conditions (form).", recursive: r, children: c}))}),
+     new SomMetaNode({
+      className: "DeliveryRecord",
+      memberName: "switchedOff",
+      sectionId: "SWOFEA-SWIT-LST",
+      sectionIdPattern: "SWOFEA-SWIT-xxx",
+      kind: SomMetaKind.LIST,
+      typeName: "SwitchedOffFeature",
+      serializationOrder: 2,
+      contentHelp: "Add one entry per feature switched off for this release because a dependency missed its deadline.",
+      docComment: "The features switched off after a late slip.",
+      elementNode: _cx("SwitchedOffFeature", s, _mc_SwitchedOffFeature, (r, c) => new SomMetaNode({className: "SwitchedOffFeature", classSectionId: "SWOFEA", kind: SomMetaKind.COMPLEX, typeName: "SwitchedOffFeature", docComment: "A feature switched off for this release after a late slip (form).", classDocComment: "A feature switched off for this release after a late slip (form).", recursive: r, children: c}))}),
   ];
 }
 
@@ -19442,6 +19668,18 @@ function _mc_DocSpecsProject(s: Set<string>): SomMetaNode[] {
         classDocComment: "CGP00 CodeSpecs Generation Projection.\n\nThe residual `@CodeSpecKind`-tagged content after the Band-F follow-up\nsplits: the shared registries, the server-side data / framework / access\nmodels, the process-step interactions, and the client-side experience seed.",
         recursive: r,
         children: c})),
+     _cx("D14ProductReleaseManagement", s, _mc_D14ProductReleaseManagement,
+      (r, c) => new SomMetaNode({
+        className: "D14ProductReleaseManagement",
+        memberName: "productReleaseManagement",
+        classSectionId: "PRM",
+        kind: SomMetaKind.COMPLEX,
+        typeName: "D14ProductReleaseManagement",
+        serializationOrder: 14,
+        docComment: "D14 — Product and Release Management, the release document.\n\nA `@Document` of its own, not based on the Solution Blueprint: one per\nrelease, beside the release's copy of the specification. It owns its\ncontent, so it has no connect binding and is written as itself.",
+        classDocComment: "PRM Product and Release Management.\n\nThe record of one release of a product: the release, its change set, the\nproviders it depends on, its synchronization points, its impact set and its\ndelivery record.",
+        recursive: r,
+        children: c})),
   ];
 }
 
@@ -21623,6 +21861,19 @@ function _mc_EventAttributePolicy(s: Set<string>): SomMetaNode[] {
       serializationOrder: 1,
       contentType: new SomContentTypeMeta("text", ""),
       docComment: "Additional Notes (text)."}),
+  ];
+}
+
+function _mc_EvidenceRun(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "EvidenceRun",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "side", typeName: "EvidenceSide", description: "Side", required: true, hint: "base or release.", order: 0, enumValues: ["base", "release"]}), new SomFormFieldMeta({name: "commit", typeName: "String", description: "Commit", required: true, hint: "The commit run.", order: 1}), new SomFormFieldMeta({name: "date", typeName: "String", description: "Date", hint: "ISO 8601 date of the run.", order: 2}), new SomFormFieldMeta({name: "result", typeName: "EvidenceResult", description: "Result", required: true, hint: "fail or pass.", order: 3, enumValues: ["fail", "pass"]}), new SomFormFieldMeta({name: "path", typeName: "String", description: "Path", hint: "The run's record in the release folder: evidence/<change item>/…", order: 4})])}),
   ];
 }
 
@@ -24577,6 +24828,19 @@ function _mc_FunctionalSuitabilityCharacteristic(s: Set<string>): SomMetaNode[] 
   ];
 }
 
+function _mc_GapClosure(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "GapClosure",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "place", typeName: "String", description: "Place", required: true, hint: "The section path with the same gap.", order: 0}), new SomFormFieldMeta({name: "closedBy", typeName: "String", description: "Closed By", hint: "The change item of this release that closes it (CHI-ITEM-…).", order: 1, refersTo: ["CHI.@sectionId"]})])}),
+  ];
+}
+
 function _mc_GapEntry(s: Set<string>): SomMetaNode[] {
   return [
      new SomMetaNode({
@@ -25866,6 +26130,19 @@ function _mc_ImpactLevelDefinitions(s: Set<string>): SomMetaNode[] {
       serializationOrder: 0,
       docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
       form: new SomFormMeta([new SomFormFieldMeta({name: "minorDefinition", typeName: "String", description: "Minor Impact Definition", hint: "What constitutes a minor change", order: 0}), new SomFormFieldMeta({name: "minorApproval", typeName: "String", description: "Minor Approval", hint: "Who approves minor changes", order: 1}), new SomFormFieldMeta({name: "moderateDefinition", typeName: "String", description: "Moderate Impact Definition", hint: "What constitutes a moderate change", order: 2}), new SomFormFieldMeta({name: "moderateApproval", typeName: "String", description: "Moderate Approval", hint: "Who approves moderate changes", order: 3}), new SomFormFieldMeta({name: "majorDefinition", typeName: "String", description: "Major Impact Definition", hint: "What constitutes a major change", order: 4}), new SomFormFieldMeta({name: "majorApproval", typeName: "String", description: "Major Approval", hint: "Who approves major changes", order: 5}), new SomFormFieldMeta({name: "criticalDefinition", typeName: "String", description: "Critical Impact Definition", hint: "What constitutes a critical change", order: 6}), new SomFormFieldMeta({name: "criticalApproval", typeName: "String", description: "Critical Approval", hint: "Who approves critical changes", order: 7})])}),
+  ];
+}
+
+function _mc_ImpactSetReference(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "ImpactSetReference",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "path", typeName: "String", description: "Path", hint: "The impact set file in the release folder: impact/impact_set.yaml.", order: 0})])}),
   ];
 }
 
@@ -38860,6 +39137,19 @@ function _mc_PrototypeType(s: Set<string>): SomMetaNode[] {
   ];
 }
 
+function _mc_ProviderEntry(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "ProviderEntry",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "kind", typeName: "ProviderKind", description: "Kind", required: true, hint: "internalTomSpecs, internalOther, openSource, externalInfluenceable or externalProduct.", order: 0, enumValues: ["internalTomSpecs", "internalOther", "openSource", "externalInfluenceable", "externalProduct"]}), new SomFormFieldMeta({name: "quest", typeName: "String", description: "Quest", hint: "Its quest, for an internal provider.", order: 1}), new SomFormFieldMeta({name: "repository", typeName: "String", description: "Repository", hint: "Its repository URL.", order: 2}), new SomFormFieldMeta({name: "forkOrOrganisation", typeName: "String", description: "Fork or Organisation", hint: "Our fork (open source) or its organisation (external).", order: 3}), new SomFormFieldMeta({name: "specRoot", typeName: "String", description: "Product Folder", hint: "Its product folder, for an internal TomSpecs provider.", order: 4}), new SomFormFieldMeta({name: "flow", typeName: "String", description: "Flow", hint: "The process its dependency todos run through, by process id (a process with a flow facet).", order: 5})])}),
+  ];
+}
+
 function _mc_PwaRequirements(s: Set<string>): SomMetaNode[] {
   return [
      new SomMetaNode({
@@ -39995,6 +40285,41 @@ function _mc_RelationshipAttributeEntry(s: Set<string>): SomMetaNode[] {
   ];
 }
 
+function _mc_ReleaseDefinition(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "ReleaseDefinition",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "product", typeName: "String", description: "Product", required: true, hint: "The product id, as its quest record names it, e.g. \"tom_uam\".", order: 0}), new SomFormFieldMeta({name: "version", typeName: "String", description: "Version", required: true, hint: "Semantic version, unique in the product, e.g. \"1.4.1\".", order: 1}), new SomFormFieldMeta({name: "kind", typeName: "ReleaseKind", description: "Kind", required: true, hint: "initial, emergency, patch, minor or major.", order: 2, enumValues: ["initial", "emergency", "patch", "minor", "major"]}), new SomFormFieldMeta({name: "line", typeName: "String", description: "Line", hint: "The major the release belongs to, e.g. \"1.x\".", order: 3}), new SomFormFieldMeta({name: "path", typeName: "ReleasePath", description: "Path", hint: "The path Phase 0 decided: initial, full, short or emergency.", order: 4, enumValues: ["initial", "full", "short", "emergency"]}), new SomFormFieldMeta({name: "status", typeName: "ReleaseStatus", description: "Status", required: true, hint: "planned, inWork, released or withdrawn.", order: 5, enumValues: ["planned", "inWork", "released", "withdrawn"]}), new SomFormFieldMeta({name: "base", typeName: "String", description: "Base Release", hint: "The released version this release starts from; empty for the initial development.", order: 6}), new SomFormFieldMeta({name: "plannedStart", typeName: "String", description: "Planned Start", hint: "ISO 8601 date.", order: 7}), new SomFormFieldMeta({name: "actualStart", typeName: "String", description: "Actual Start", hint: "ISO 8601 date the release run started.", order: 8}), new SomFormFieldMeta({name: "plannedRelease", typeName: "String", description: "Planned Release", hint: "ISO 8601 date.", order: 9}), new SomFormFieldMeta({name: "actualRelease", typeName: "String", description: "Actual Release", hint: "ISO 8601 date the release was tagged.", order: 10}), new SomFormFieldMeta({name: "tag", typeName: "String", description: "Tag", hint: "The git tag, once released.", order: 11})])}),
+     new SomMetaNode({
+      className: "ReleaseDefinition",
+      memberName: "takenIn",
+      sectionId: "TAKREL-TAKE-LST",
+      sectionIdPattern: "TAKREL-TAKE-xxx",
+      kind: SomMetaKind.LIST,
+      typeName: "TakenInRelease",
+      serializationOrder: 1,
+      contentHelp: "Add one entry per release of another line taken in.",
+      docComment: "The releases of other lines taken into this one.",
+      elementNode: _cx("TakenInRelease", s, _mc_TakenInRelease, (r, c) => new SomMetaNode({className: "TakenInRelease", classSectionId: "TAKREL", kind: SomMetaKind.COMPLEX, typeName: "TakenInRelease", docComment: "A release of another line taken into this one (form).", classDocComment: "A release of another line taken into this one (form).", recursive: r, children: c}))}),
+     new SomMetaNode({
+      className: "ReleaseDefinition",
+      memberName: "replays",
+      sectionId: "REPREL-REPL-LST",
+      sectionIdPattern: "REPREL-REPL-xxx",
+      kind: SomMetaKind.LIST,
+      typeName: "ReplayedRelease",
+      serializationOrder: 2,
+      contentHelp: "Add one entry per release this release replays.",
+      docComment: "The releases whose change items this release replays.",
+      elementNode: _cx("ReplayedRelease", s, _mc_ReplayedRelease, (r, c) => new SomMetaNode({className: "ReplayedRelease", classSectionId: "REPREL", kind: SomMetaKind.COMPLEX, typeName: "ReplayedRelease", docComment: "A release whose change items this release replays (form).", classDocComment: "A release whose change items this release replays (form).", recursive: r, children: c}))}),
+  ];
+}
+
 function _mc_ReleaseStrategy(s: Set<string>): SomMetaNode[] {
   return [
      new SomMetaNode({
@@ -40334,6 +40659,19 @@ function _mc_ReplacementSystemDependencyEntry(s: Set<string>): SomMetaNode[] {
       serializationOrder: 0,
       docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
       form: new SomFormMeta([new SomFormFieldMeta({name: "integrationId", typeName: "String", description: "Integration ID", hint: "Identifier for the integration", order: 0}), new SomFormFieldMeta({name: "connectedSystem", typeName: "String", description: "Connected System", required: true, hint: "The other system this one integrates with", order: 1}), new SomFormFieldMeta({name: "systemStatus", typeName: "String", description: "Status (Also being replaced, Remaining, External)", hint: "Disposition of the connected system", order: 2}), new SomFormFieldMeta({name: "direction", typeName: "String", description: "Direction (Inbound, Outbound, Bidirectional)", hint: "Flow direction of the integration", order: 3}), new SomFormFieldMeta({name: "integrationType", typeName: "String", description: "Type (API, File, Database, Message)", hint: "Mechanism used for the integration", order: 4}), new SomFormFieldMeta({name: "protocol", typeName: "String", description: "Protocol", hint: "Protocol or standard used", order: 5}), new SomFormFieldMeta({name: "dataExchanged", typeName: "String", description: "Data Exchanged", hint: "What data flows across the integration", order: 6}), new SomFormFieldMeta({name: "frequency", typeName: "String", description: "Frequency", hint: "How often data is exchanged", order: 7}), new SomFormFieldMeta({name: "volume", typeName: "String", description: "Volume", hint: "Volume of data exchanged", order: 8}), new SomFormFieldMeta({name: "criticality", typeName: "String", description: "Criticality (Critical, Important)", hint: "How critical the integration is", order: 9}), new SomFormFieldMeta({name: "impactIfBroken", typeName: "String", description: "Impact if Broken", hint: "Consequence if the integration fails", order: 10}), new SomFormFieldMeta({name: "owningSystem", typeName: "String", description: "Integration Owner", hint: "Who owns or maintains the integration", order: 11}), new SomFormFieldMeta({name: "replacementMapping", typeName: "String", description: "Replacement Mapping", hint: "How the integration maps in the target state", order: 12}), new SomFormFieldMeta({name: "migrationApproach", typeName: "String", description: "Migration Approach (Rebuild, Adapt, Bridge, Eliminate)", hint: "How the integration will be migrated", order: 13})])}),
+  ];
+}
+
+function _mc_ReplayedRelease(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "ReplayedRelease",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "version", typeName: "String", description: "Version", required: true, hint: "The version replayed, e.g. \"1.4.1\".", order: 0})])}),
   ];
 }
 
@@ -50135,6 +50473,32 @@ function _mc_SupportedLocaleEntry(s: Set<string>): SomMetaNode[] {
   ];
 }
 
+function _mc_SwitchedOffFeature(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "SwitchedOffFeature",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "feature", typeName: "String", description: "Feature", required: true, hint: "The Blueprint feature (FPE-…).", order: 0, refersTo: ["FPE.@sectionId"]}), new SomFormFieldMeta({name: "dependency", typeName: "String", description: "Dependency", hint: "The dependency that missed its deadline.", order: 1})])}),
+  ];
+}
+
+function _mc_SyncPointEntry(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "SyncPointEntry",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "partnerProduct", typeName: "String", description: "Partner Product", required: true, hint: "The partner, as a provider of this document names it (PRV-…).", order: 0, refersTo: ["PRV.@sectionId"]}), new SomFormFieldMeta({name: "partnerRelease", typeName: "String", description: "Partner Release", hint: "The partner's release the point syncs with, e.g. \"2.3.0\".", order: 1}), new SomFormFieldMeta({name: "position", typeName: "SyncPosition", description: "Position", required: true, hint: "beforePhase4 or beforeRelease.", order: 2, enumValues: ["beforePhase4", "beforeRelease"]}), new SomFormFieldMeta({name: "state", typeName: "SyncPointState", description: "State", required: true, hint: "open, differences, agreed or decided.", order: 3, enumValues: ["open", "differences", "agreed", "decided"]}), new SomFormFieldMeta({name: "agreedDate", typeName: "String", description: "Agreed", hint: "ISO 8601 date it passed.", order: 4}), new SomFormFieldMeta({name: "decision", typeName: "String", description: "Decision", hint: "The decision taken on a difference, and by whom.", order: 5, multiParagraph: true})])}),
+  ];
+}
+
 function _mc_SystemArchitectureSpec(s: Set<string>): SomMetaNode[] {
   return [
      new SomMetaNode({
@@ -52586,6 +52950,19 @@ function _mc_TabItemEntry(s: Set<string>): SomMetaNode[] {
         classDocComment: "What a caller must satisfy to reach the thing this section modifies\n(`codespecs_mapping.md` §5.15).\n\nEmbed this section wherever a guarded thing is authored — do not restate its\nfields inline. The kind selects at most one payload subsection; the four\npresets select none, which is why four of the ten arms bind no case.",
         recursive: r,
         children: c})),
+  ];
+}
+
+function _mc_TakenInRelease(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "TakenInRelease",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "version", typeName: "String", description: "Version", required: true, hint: "The version taken in, e.g. \"1.4.1\".", order: 0}), new SomFormFieldMeta({name: "date", typeName: "String", description: "Date", hint: "ISO 8601 date of the take-in.", order: 1})])}),
   ];
 }
 
@@ -62331,6 +62708,20 @@ export class ChangeImpactCriterionEntry$Nav extends SomMetaRef {
   }
 }
 
+// Dot-notation accessors of `ChangeItemEntry` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class ChangeItemEntry$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+
+  get defectDetail(): DefectDetail$Nav {
+    return new DefectDetail$Nav(this.tree, this.path + "/defectDetail");
+  }
+}
+
 // Dot-notation accessors of `ChangeNotificationRules` (SOM §8). Every getter is one
 // navigable position: `.path` is the absolute document path, `.meta` the
 // metadata node. Past a recursive re-entry `.path` chains remain valid
@@ -65659,6 +66050,52 @@ export class D13CodeSpecsProjection$Nav extends SomMetaRef {
   }
 }
 
+// Dot-notation accessors of `D14ProductReleaseManagement` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class D14ProductReleaseManagement$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+
+  get header(): DocumentHeader$Nav {
+    return new DocumentHeader$Nav(this.tree, this.path + "/header");
+  }
+
+  get reviewTeam(): ReviewTeam$Nav {
+    return new ReviewTeam$Nav(this.tree, this.path + "/reviewTeam");
+  }
+
+  get revisionHistory(): SomListMetaRef<RevisionEntry$Nav> {
+    return new SomListMetaRef(this.tree, this.path + "/RVENT-REVS-LST", (t: SomMetaTree, p: string) => new RevisionEntry$Nav(t, p));
+  }
+
+  get release(): ReleaseDefinition$Nav {
+    return new ReleaseDefinition$Nav(this.tree, this.path + "/release");
+  }
+
+  get changeSet(): SomListMetaRef<ChangeItemEntry$Nav> {
+    return new SomListMetaRef(this.tree, this.path + "/CHI-ITEM-LST", (t: SomMetaTree, p: string) => new ChangeItemEntry$Nav(t, p));
+  }
+
+  get providers(): SomListMetaRef<ProviderEntry$Nav> {
+    return new SomListMetaRef(this.tree, this.path + "/PRV-PROV-LST", (t: SomMetaTree, p: string) => new ProviderEntry$Nav(t, p));
+  }
+
+  get synchronizationPoints(): SomListMetaRef<SyncPointEntry$Nav> {
+    return new SomListMetaRef(this.tree, this.path + "/SYNPOI-SYNC-LST", (t: SomMetaTree, p: string) => new SyncPointEntry$Nav(t, p));
+  }
+
+  get impactSet(): ImpactSetReference$Nav {
+    return new ImpactSetReference$Nav(this.tree, this.path + "/impactSet");
+  }
+
+  get deliveryRecord(): DeliveryRecord$Nav {
+    return new DeliveryRecord$Nav(this.tree, this.path + "/deliveryRecord");
+  }
+}
+
 // Dot-notation accessors of `DashboardEntry` (SOM §8). Every getter is one
 // navigable position: `.path` is the absolute document path, `.meta` the
 // metadata node. Past a recursive re-entry `.path` chains remain valid
@@ -66975,6 +67412,24 @@ export class DeepLinking$Nav extends SomMetaRef {
   }
 }
 
+// Dot-notation accessors of `DefectDetail` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class DefectDetail$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+
+  get evidence(): SomListMetaRef<EvidenceRun$Nav> {
+    return new SomListMetaRef(this.tree, this.path + "/EVIRUN-RUNS-LST", (t: SomMetaTree, p: string) => new EvidenceRun$Nav(t, p));
+  }
+
+  get sameGapElsewhere(): SomListMetaRef<GapClosure$Nav> {
+    return new SomListMetaRef(this.tree, this.path + "/GAPCLO-GAPS-LST", (t: SomMetaTree, p: string) => new GapClosure$Nav(t, p));
+  }
+}
+
 // Dot-notation accessors of `DefectResolution` (SOM §8). Every getter is one
 // navigable position: `.path` is the absolute document path, `.meta` the
 // metadata node. Past a recursive re-entry `.path` chains remain valid
@@ -67067,6 +67522,16 @@ export class DeliverableEntry$Nav extends SomMetaRef {
   }
 }
 
+// Dot-notation accessors of `DeliveredItem` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class DeliveredItem$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+}
+
 // Dot-notation accessors of `DeliveryAcceptanceCriterionEntry` (SOM §8). Every getter is one
 // navigable position: `.path` is the absolute document path, `.meta` the
 // metadata node. Past a recursive re-entry `.path` chains remain valid
@@ -67094,6 +67559,24 @@ export class DeliveryAcceptanceCriterionEntry$Nav extends SomMetaRef {
 
   get status(): SomMetaRef {
     return new SomMetaRef(this.tree, this.path + "/DACES");
+  }
+}
+
+// Dot-notation accessors of `DeliveryRecord` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class DeliveryRecord$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+
+  get items(): SomListMetaRef<DeliveredItem$Nav> {
+    return new SomListMetaRef(this.tree, this.path + "/DELITE-ITEM-LST", (t: SomMetaTree, p: string) => new DeliveredItem$Nav(t, p));
+  }
+
+  get switchedOff(): SomListMetaRef<SwitchedOffFeature$Nav> {
+    return new SomListMetaRef(this.tree, this.path + "/SWOFEA-SWIT-LST", (t: SomMetaTree, p: string) => new SwitchedOffFeature$Nav(t, p));
   }
 }
 
@@ -68207,6 +68690,10 @@ export class DocSpecsProject$Nav extends SomMetaRef {
   get codeSpecsProjection(): D13CodeSpecsProjection$Nav {
     return new D13CodeSpecsProjection$Nav(this.tree, this.path + "/codeSpecsProjection");
   }
+
+  get productReleaseManagement(): D14ProductReleaseManagement$Nav {
+    return new D14ProductReleaseManagement$Nav(this.tree, this.path + "/productReleaseManagement");
+  }
 }
 
 // Dot-notation accessors of `DocumentControl` (SOM §8). Every getter is one
@@ -69306,6 +69793,16 @@ export class EventAttributePolicy$Nav extends SomMetaRef {
 
   get notes(): SomMetaRef {
     return new SomMetaRef(this.tree, this.path + "/notes");
+  }
+}
+
+// Dot-notation accessors of `EvidenceRun` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class EvidenceRun$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
   }
 }
 
@@ -70699,6 +71196,16 @@ export class FunctionalSuitabilityCharacteristic$Nav extends SomMetaRef {
   }
 }
 
+// Dot-notation accessors of `GapClosure` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class GapClosure$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+}
+
 // Dot-notation accessors of `GapEntry` (SOM §8). Every getter is one
 // navigable position: `.path` is the absolute document path, `.meta` the
 // metadata node. Past a recursive re-entry `.path` chains remain valid
@@ -71358,6 +71865,16 @@ export class IdentityVerificationPolicy$Nav extends SomMetaRef {
 // metadata node. Past a recursive re-entry `.path` chains remain valid
 // document positions while `.meta` throws (the metadata tree ends there).
 export class ImpactLevelDefinitions$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+}
+
+// Dot-notation accessors of `ImpactSetReference` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class ImpactSetReference$Nav extends SomMetaRef {
   get content(): SomMetaRef {
     return new SomMetaRef(this.tree, this.path + "/content");
   }
@@ -77789,6 +78306,16 @@ export class PrototypeType$Nav extends SomMetaRef {
   }
 }
 
+// Dot-notation accessors of `ProviderEntry` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class ProviderEntry$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+}
+
 // Dot-notation accessors of `PwaRequirements` (SOM §8). Every getter is one
 // navigable position: `.path` is the absolute document path, `.meta` the
 // metadata node. Past a recursive re-entry `.path` chains remain valid
@@ -78377,6 +78904,24 @@ export class RelationshipAttributeEntry$Nav extends SomMetaRef {
   }
 }
 
+// Dot-notation accessors of `ReleaseDefinition` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class ReleaseDefinition$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+
+  get takenIn(): SomListMetaRef<TakenInRelease$Nav> {
+    return new SomListMetaRef(this.tree, this.path + "/TAKREL-TAKE-LST", (t: SomMetaTree, p: string) => new TakenInRelease$Nav(t, p));
+  }
+
+  get replays(): SomListMetaRef<ReplayedRelease$Nav> {
+    return new SomListMetaRef(this.tree, this.path + "/REPREL-REPL-LST", (t: SomMetaTree, p: string) => new ReplayedRelease$Nav(t, p));
+  }
+}
+
 // Dot-notation accessors of `ReleaseStrategy` (SOM §8). Every getter is one
 // navigable position: `.path` is the absolute document path, `.meta` the
 // metadata node. Past a recursive re-entry `.path` chains remain valid
@@ -78550,6 +79095,16 @@ export class ReplacementPhaseEntry$Nav extends SomMetaRef {
 // metadata node. Past a recursive re-entry `.path` chains remain valid
 // document positions while `.meta` throws (the metadata tree ends there).
 export class ReplacementSystemDependencyEntry$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+}
+
+// Dot-notation accessors of `ReplayedRelease` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class ReplayedRelease$Nav extends SomMetaRef {
   get content(): SomMetaRef {
     return new SomMetaRef(this.tree, this.path + "/content");
   }
@@ -83387,6 +83942,26 @@ export class SupportedLocaleEntry$Nav extends SomMetaRef {
   }
 }
 
+// Dot-notation accessors of `SwitchedOffFeature` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class SwitchedOffFeature$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+}
+
+// Dot-notation accessors of `SyncPointEntry` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class SyncPointEntry$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+}
+
 // Dot-notation accessors of `SystemArchitectureSpec` (SOM §8). Every getter is one
 // navigable position: `.path` is the absolute document path, `.meta` the
 // metadata node. Past a recursive re-entry `.path` chains remain valid
@@ -84456,6 +85031,16 @@ export class TabItemEntry$Nav extends SomMetaRef {
 
   get access(): AuthorizationRequirementSpec$Nav {
     return new AuthorizationRequirementSpec$Nav(this.tree, this.path + "/access");
+  }
+}
+
+// Dot-notation accessors of `TakenInRelease` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class TakenInRelease$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
   }
 }
 
@@ -88674,6 +89259,19 @@ export class ChangeImpactCriterionEntry$Id extends SomMetaRef {
 
   get CICEG(): SomMetaRef {
     return new SomMetaRef(this.tree, this.path + "/CICEG");
+  }
+}
+
+// ID-tree accessors of `ChangeItemEntry` (SOM §8): getters named by section id
+// (`-` → `_`), hoisted through id-less members so every reachable id is one
+// step. `.path` and `.meta` agree with the dot-notation surface.
+export class ChangeItemEntry$Id extends SomMetaRef {
+  get EVIRUN_RUNS_LST(): SomListMetaRef<EvidenceRun$Id> {
+    return new SomListMetaRef(this.tree, this.path + "/defectDetail/EVIRUN-RUNS-LST", (t: SomMetaTree, p: string) => new EvidenceRun$Id(t, p));
+  }
+
+  get GAPCLO_GAPS_LST(): SomListMetaRef<GapClosure$Id> {
+    return new SomListMetaRef(this.tree, this.path + "/defectDetail/GAPCLO-GAPS-LST", (t: SomMetaTree, p: string) => new GapClosure$Id(t, p));
   }
 }
 
@@ -102485,6 +103083,47 @@ export class D13CodeSpecsProjection$Id extends SomMetaRef {
   }
 }
 
+// ID-tree accessors of `D14ProductReleaseManagement` (SOM §8): getters named by section id
+// (`-` → `_`), hoisted through id-less members so every reachable id is one
+// step. `.path` and `.meta` agree with the dot-notation surface.
+export class D14ProductReleaseManagement$Id extends SomMetaRef {
+  get RVMEM_MEMB_LST(): SomListMetaRef<ReviewTeamMember$Id> {
+    return new SomListMetaRef(this.tree, this.path + "/reviewTeam/RVMEM-MEMB-LST", (t: SomMetaTree, p: string) => new ReviewTeamMember$Id(t, p));
+  }
+
+  get RVENT_REVS_LST(): SomListMetaRef<RevisionEntry$Id> {
+    return new SomListMetaRef(this.tree, this.path + "/RVENT-REVS-LST", (t: SomMetaTree, p: string) => new RevisionEntry$Id(t, p));
+  }
+
+  get TAKREL_TAKE_LST(): SomListMetaRef<TakenInRelease$Id> {
+    return new SomListMetaRef(this.tree, this.path + "/release/TAKREL-TAKE-LST", (t: SomMetaTree, p: string) => new TakenInRelease$Id(t, p));
+  }
+
+  get REPREL_REPL_LST(): SomListMetaRef<ReplayedRelease$Id> {
+    return new SomListMetaRef(this.tree, this.path + "/release/REPREL-REPL-LST", (t: SomMetaTree, p: string) => new ReplayedRelease$Id(t, p));
+  }
+
+  get CHI_ITEM_LST(): SomListMetaRef<ChangeItemEntry$Id> {
+    return new SomListMetaRef(this.tree, this.path + "/CHI-ITEM-LST", (t: SomMetaTree, p: string) => new ChangeItemEntry$Id(t, p));
+  }
+
+  get PRV_PROV_LST(): SomListMetaRef<ProviderEntry$Id> {
+    return new SomListMetaRef(this.tree, this.path + "/PRV-PROV-LST", (t: SomMetaTree, p: string) => new ProviderEntry$Id(t, p));
+  }
+
+  get SYNPOI_SYNC_LST(): SomListMetaRef<SyncPointEntry$Id> {
+    return new SomListMetaRef(this.tree, this.path + "/SYNPOI-SYNC-LST", (t: SomMetaTree, p: string) => new SyncPointEntry$Id(t, p));
+  }
+
+  get DELITE_ITEM_LST(): SomListMetaRef<DeliveredItem$Id> {
+    return new SomListMetaRef(this.tree, this.path + "/deliveryRecord/DELITE-ITEM-LST", (t: SomMetaTree, p: string) => new DeliveredItem$Id(t, p));
+  }
+
+  get SWOFEA_SWIT_LST(): SomListMetaRef<SwitchedOffFeature$Id> {
+    return new SomListMetaRef(this.tree, this.path + "/deliveryRecord/SWOFEA-SWIT-LST", (t: SomMetaTree, p: string) => new SwitchedOffFeature$Id(t, p));
+  }
+}
+
 // ID-tree accessors of `DashboardEntry` (SOM §8): getters named by section id
 // (`-` → `_`), hoisted through id-less members so every reachable id is one
 // step. `.path` and `.meta` agree with the dot-notation surface.
@@ -102955,6 +103594,12 @@ export class DeliverableEntry$Id extends SomMetaRef {
   get DLVDC(): SomMetaRef {
     return new SomMetaRef(this.tree, this.path + "/DLVDC");
   }
+}
+
+// ID-tree accessors of `DeliveredItem` (SOM §8): getters named by section id
+// (`-` → `_`), hoisted through id-less members so every reachable id is one
+// step. `.path` and `.meta` agree with the dot-notation surface.
+export class DeliveredItem$Id extends SomMetaRef {
 }
 
 // ID-tree accessors of `DeliveryAcceptanceCriterionEntry` (SOM §8): getters named by section id
@@ -103465,6 +104110,12 @@ export class EvaluationCriterionEntry$Id extends SomMetaRef {
   get EVCEG(): SomMetaRef {
     return new SomMetaRef(this.tree, this.path + "/EVCEG");
   }
+}
+
+// ID-tree accessors of `EvidenceRun` (SOM §8): getters named by section id
+// (`-` → `_`), hoisted through id-less members so every reachable id is one
+// step. `.path` and `.meta` agree with the dot-notation surface.
+export class EvidenceRun$Id extends SomMetaRef {
 }
 
 // ID-tree accessors of `ExistingSystemEntry` (SOM §8): getters named by section id
@@ -104168,6 +104819,12 @@ export class FunctionalRequirementEntry$Id extends SomMetaRef {
   get RQTSC_TEST_LST(): SomListMetaRef<RequirementTestCaseEntry$Id> {
     return new SomListMetaRef(this.tree, this.path + "/testCases/RQTSC-TEST-LST", (t: SomMetaTree, p: string) => new RequirementTestCaseEntry$Id(t, p));
   }
+}
+
+// ID-tree accessors of `GapClosure` (SOM §8): getters named by section id
+// (`-` → `_`), hoisted through id-less members so every reachable id is one
+// step. `.path` and `.meta` agree with the dot-notation surface.
+export class GapClosure$Id extends SomMetaRef {
 }
 
 // ID-tree accessors of `GapEntry` (SOM §8): getters named by section id
@@ -105987,6 +106644,12 @@ export class PrototypeFeatureEntry$Id extends SomMetaRef {
 export class PrototypeGoalEntry$Id extends SomMetaRef {
 }
 
+// ID-tree accessors of `ProviderEntry` (SOM §8): getters named by section id
+// (`-` → `_`), hoisted through id-less members so every reachable id is one
+// step. `.path` and `.meta` agree with the dot-notation surface.
+export class ProviderEntry$Id extends SomMetaRef {
+}
+
 // ID-tree accessors of `QualityCategoryEntry` (SOM §8): getters named by section id
 // (`-` → `_`), hoisted through id-less members so every reachable id is one
 // step. `.path` and `.meta` agree with the dot-notation surface.
@@ -106208,6 +106871,12 @@ export class ReplacementPhaseEntry$Id extends SomMetaRef {
 // (`-` → `_`), hoisted through id-less members so every reachable id is one
 // step. `.path` and `.meta` agree with the dot-notation surface.
 export class ReplacementSystemDependencyEntry$Id extends SomMetaRef {
+}
+
+// ID-tree accessors of `ReplayedRelease` (SOM §8): getters named by section id
+// (`-` → `_`), hoisted through id-less members so every reachable id is one
+// step. `.path` and `.meta` agree with the dot-notation surface.
+export class ReplayedRelease$Id extends SomMetaRef {
 }
 
 // ID-tree accessors of `ReportChartAxes` (SOM §8): getters named by section id
@@ -107939,6 +108608,18 @@ export class SupportedLocaleEntry$Id extends SomMetaRef {
   }
 }
 
+// ID-tree accessors of `SwitchedOffFeature` (SOM §8): getters named by section id
+// (`-` → `_`), hoisted through id-less members so every reachable id is one
+// step. `.path` and `.meta` agree with the dot-notation surface.
+export class SwitchedOffFeature$Id extends SomMetaRef {
+}
+
+// ID-tree accessors of `SyncPointEntry` (SOM §8): getters named by section id
+// (`-` → `_`), hoisted through id-less members so every reachable id is one
+// step. `.path` and `.meta` agree with the dot-notation surface.
+export class SyncPointEntry$Id extends SomMetaRef {
+}
+
 // ID-tree accessors of `SystemBusinessProcessEntry` (SOM §8): getters named by section id
 // (`-` → `_`), hoisted through id-less members so every reachable id is one
 // step. `.path` and `.meta` agree with the dot-notation surface.
@@ -108263,6 +108944,12 @@ export class TabItemEntry$Id extends SomMetaRef {
   get AZLVL_LEVE_LST(): SomListMetaRef<GradedAccessLevelEntry$Id> {
     return new SomListMetaRef(this.tree, this.path + "/access/gradedRequirement/AZLVL-LEVE-LST", (t: SomMetaTree, p: string) => new GradedAccessLevelEntry$Id(t, p));
   }
+}
+
+// ID-tree accessors of `TakenInRelease` (SOM §8): getters named by section id
+// (`-` → `_`), hoisted through id-less members so every reachable id is one
+// step. `.path` and `.meta` agree with the dot-notation surface.
+export class TakenInRelease$Id extends SomMetaRef {
 }
 
 // ID-tree accessors of `TargetPlatformEntry` (SOM §8): getters named by section id
@@ -109673,6 +110360,28 @@ export const d13CodeSpecsProjection: D13CodeSpecsProjection$Nav = new D13CodeSpe
 // `CGP.<SECTION-ID>….path` / `.meta`.
 export const CGP: D13CodeSpecsProjection$Id = new D13CodeSpecsProjection$Id(d13CodeSpecsProjectionMetaTree, "CGP");
 
+// The populated metadata tree of the `D14ProductReleaseManagement` document root (SOM §7.2).
+export const d14ProductReleaseManagementMetaTree: SomMetaTree = new SomMetaTree(new SomMetaNode({
+  className: "D14ProductReleaseManagement",
+  sectionId: "PRM",
+  classSectionId: "PRM",
+  kind: SomMetaKind.SECTION,
+  typeName: "D14ProductReleaseManagement",
+  docComment: "PRM Product and Release Management.\n\nThe record of one release of a product: the release, its change set, the\nproviders it depends on, its synchronization points, its impact set and its\ndelivery record.",
+  classDocComment: "PRM Product and Release Management.\n\nThe record of one release of a product: the release, its change set, the\nproviders it depends on, its synchronization points, its impact set and its\ndelivery record.",
+  document: new SomDocMeta({name: "Product and Release Management", description: "The release document: one per release of a product — the release, its change set, the providers it depends on, its synchronization points, its impact set and its delivery record."}),
+  extra: [new SomMetaExtra("StandardReferences", {"standards": ["ISO/IEC/IEEE 12207:2017 §6.4.13 — release management", "ISO/IEC/IEEE 15288:2023 §6.4.13 — maintenance"], "connotation": "The plan and record of one release of a product: what it changes, what it needs from other products, and what it delivered."})],
+  children: _mc_D14ProductReleaseManagement(new Set(["D14ProductReleaseManagement"])),
+}));
+
+// Dot-notation access root of `D14ProductReleaseManagement` (SOM §8):
+// `d14ProductReleaseManagement.<member>….path` / `.meta`.
+export const d14ProductReleaseManagement: D14ProductReleaseManagement$Nav = new D14ProductReleaseManagement$Nav(d14ProductReleaseManagementMetaTree, "PRM");
+
+// ID-tree access root of `D14ProductReleaseManagement` (SOM §8):
+// `PRM.<SECTION-ID>….path` / `.meta`.
+export const PRM: D14ProductReleaseManagement$Id = new D14ProductReleaseManagement$Id(d14ProductReleaseManagementMetaTree, "PRM");
+
 // ── document-root registry (SOM §8) ───────────────────────────────────────
 
 // One entry per document root this module generates: the root class name, the
@@ -109706,5 +110415,6 @@ export const SOM_META_ROOTS: Record<string, SomMetaRootEntry> = {
   "D11DeliveryRoadmap": {type: "D11DeliveryRoadmap", segment: "DRM", tree: d11DeliveryRoadmapMetaTree, nav: d11DeliveryRoadmap, id: DRM},
   "D12TransitionRolloutPlan": {type: "D12TransitionRolloutPlan", segment: "TRP", tree: d12TransitionRolloutPlanMetaTree, nav: d12TransitionRolloutPlan, id: TRP},
   "D13CodeSpecsProjection": {type: "D13CodeSpecsProjection", segment: "CGP", tree: d13CodeSpecsProjectionMetaTree, nav: d13CodeSpecsProjection, id: CGP},
+  "D14ProductReleaseManagement": {type: "D14ProductReleaseManagement", segment: "PRM", tree: d14ProductReleaseManagementMetaTree, nav: d14ProductReleaseManagement, id: PRM},
 };
 

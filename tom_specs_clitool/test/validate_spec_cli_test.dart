@@ -2,7 +2,7 @@
 ///
 /// The clean subject is the Meridian Solution Blueprint shipped with
 /// `tom_som_dart_v0`; each failing case is a copy broken in exactly one tier's
-/// way, and every one of the model's fourteen roots is detected and run.
+/// way, and every one of the model's fifteen roots is detected and run.
 library;
 
 import 'dart:convert';
@@ -191,7 +191,7 @@ void main() {
 
   test('every root of the model is detected, has its schema, and runs all '
       'three tiers', () async {
-    expect(somSpecModel.roots, hasLength(14));
+    expect(somSpecModel.roots, hasLength(15));
     for (final root in somSpecModel.roots) {
       final text =
           'version: 2\n'

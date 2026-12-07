@@ -31,7 +31,7 @@ flowchart LR
   <rect x="310" y="92" width="250" height="190" rx="8" fill="#efe7f7" stroke="#7a4fb0" stroke-width="2"/>
   <text x="322" y="112" font-size="13" fill="#5a3590" font-weight="bold">PRM 2.1.0</text>
   <text x="322" y="130" font-size="12" fill="#222">release: minor, line 2.x</text>
-  <text x="322" y="146" font-size="12" fill="#222">change set: CI-1 … (A–F)</text>
+  <text x="322" y="146" font-size="12" fill="#222">change set: CHI-ITEM-1 … (A–F)</text>
   <text x="322" y="162" font-size="12" fill="#222">defect detail · providers</text>
   <text x="322" y="178" font-size="12" fill="#222">dependency changes</text>
   <text x="322" y="194" font-size="12" fill="#222">sync points · impact set</text>

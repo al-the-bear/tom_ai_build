@@ -15,6 +15,7 @@ import 'architecture_technology_specification/architecture_technology_specificat
 import 'interaction_scenarios/interaction_scenarios.dart';
 import 'experience_design_specification/experience_design_specification.dart';
 import 'codespecs_projection/codespecs_projection.dart';
+import 'product_release_management/product_release_management.dart';
 // `show`n rather than imported wholesale: the runtime barrel also exports a
 // `DocSpecsSection` of its own (the markdown DocSpecs parse tree, SOM §14),
 // which would collide with the `tom_specs_core` base class this extends.
@@ -26,17 +27,19 @@ import 'package:tom_specs_core/tom_specs_core.dart';
 ///
 /// A spec is **one document** with fourteen entry points: the
 /// [D00SolutionBlueprint] master, the twelve Phase 3 projection roots, and the
-/// [D13CodeSpecsProjection] Phase-4 generation projection. This class gives that
-/// document a **single true root** — every document root hangs off one object,
-/// so the editor can load, serialize, snapshot, and undo the entire spec by
-/// operating on a single [DocSpecsProject] instance instead of fourteen
-/// disconnected entry points.
+/// [D13CodeSpecsProjection] Phase-4 generation projection. Beside it stands the
+/// [D14ProductReleaseManagement] release document, a document of its own (one
+/// per release, not a projection). This class gives them a **single true root**
+/// — every document root hangs off one object, so the editor can load,
+/// serialize, snapshot, and undo a release's documents by operating on a single
+/// [DocSpecsProject] instance instead of fifteen disconnected entry points.
 ///
 /// **Not a document node (N9).** The container carries **no `@SectionId`** and
 /// **no `@Document`** annotation: it is the tree root the tooling walks, *not*
-/// a fifteenth sibling document. It never renders in the root navigator as
+/// a sibling document. It never renders in the root navigator as
 /// content — the navigator lists [solutionBlueprint] first, then the twelve
-/// Phase-3 projection roots, then the [D13CodeSpecsProjection]. Tooling
+/// Phase-3 projection roots, then the [D13CodeSpecsProjection], then the
+/// [D14ProductReleaseManagement]. Tooling
 /// (`ModelJsonExporter`, the `tom_specs_model_rules.md` §10.2 validator, the
 /// outliner) treats it as the canonical root and exempts it from `@SectionId`
 /// coverage/uniqueness (T1).
@@ -130,6 +133,15 @@ class DocSpecsProject extends DocSpecsSection {
   @SerializationOrder(13)
   D13CodeSpecsProjection codeSpecsProjection = D13CodeSpecsProjection();
 
+  /// D14 — Product and Release Management, the release document.
+  ///
+  /// A `@Document` of its own, not based on the Solution Blueprint: one per
+  /// release, beside the release's copy of the specification. It owns its
+  /// content, so it has no connect binding and is written as itself.
+  @SerializationOrder(14)
+  D14ProductReleaseManagement productReleaseManagement =
+      D14ProductReleaseManagement();
+
   /// The global `document:` save (`tom_specs_editor_specification.md` §15.1):
   /// serializes the [solutionBlueprint] master alone. Because the twelve
   /// projection roots are views over the same SBP sections, the Solution
@@ -165,6 +177,10 @@ class DocSpecsProject extends DocSpecsSection {
   }) {
     if (identical(root, solutionBlueprint)) {
       return toYaml(tree: tree, modelVersion: modelVersion);
+    }
+    if (identical(root, productReleaseManagement)) {
+      // A document of its own: nothing to connect.
+      return SpecYaml.toYaml(root, tree: tree, modelVersion: modelVersion);
     }
     return SpecYaml.toYamlForProjection(
       root,

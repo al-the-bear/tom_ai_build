@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-03T11:15:57.022804 by tom_d4rt_generator 1.71.0
+// Generated: 2026-12-07T19:58:08.012703 by tom_d4rt_generator 1.72.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -165,6 +165,7 @@ class SomV0Bridge {
       _createChangeControlBoardBridge(),
       _createChangeImpactCriteriaBridge(),
       _createChangeImpactCriterionEntryBridge(),
+      _createChangeItemEntryBridge(),
       _createChangeNotificationRulesBridge(),
       _createChangeProcedureBridge(),
       _createChangeProcessBridge(),
@@ -287,6 +288,7 @@ class SomV0Bridge {
       _createD11DeliveryRoadmapBridge(),
       _createD12TransitionRolloutPlanBridge(),
       _createD13CodeSpecsProjectionBridge(),
+      _createD14ProductReleaseManagementBridge(),
       _createDashboardEntryBridge(),
       _createDashboardRequirementsBridge(),
       _createDashboardTemplatesBridge(),
@@ -345,11 +347,14 @@ class SomV0Bridge {
       _createDecisionPointsBridge(),
       _createDeepLinkPatternEntryBridge(),
       _createDeepLinkingBridge(),
+      _createDefectDetailBridge(),
       _createDefectResolutionBridge(),
       _createDeferredScopeItemEntryBridge(),
       _createDeliverableDependenciesBridge(),
       _createDeliverableEntryBridge(),
+      _createDeliveredItemBridge(),
       _createDeliveryAcceptanceCriterionEntryBridge(),
+      _createDeliveryRecordBridge(),
       _createDeliveryScopeBridge(),
       _createDeliveryScopeAndAcceptanceBridge(),
       _createDeliveryTransitionAndRolloutBridge(),
@@ -449,6 +454,7 @@ class SomV0Bridge {
       _createEvaluationCriteriaBridge(),
       _createEvaluationCriterionEntryBridge(),
       _createEventAttributePolicyBridge(),
+      _createEvidenceRunBridge(),
       _createExecutiveSummaryDistributionBridge(),
       _createExistingSystemEntryBridge(),
       _createExistingSystemsLandscapeBridge(),
@@ -508,6 +514,7 @@ class SomV0Bridge {
       _createFunctionalRequirementsBridge(),
       _createFunctionalResponsibilitiesBridge(),
       _createFunctionalSuitabilityCharacteristicBridge(),
+      _createGapClosureBridge(),
       _createGapEntryBridge(),
       _createGenerationUnitEmitterEntryBridge(),
       _createGenerationUnitEntryBridge(),
@@ -544,6 +551,7 @@ class SomV0Bridge {
       _createIdentitySourceEntryBridge(),
       _createIdentityVerificationPolicyBridge(),
       _createImpactLevelDefinitionsBridge(),
+      _createImpactSetReferenceBridge(),
       _createIncidentManagementRequirementsBridge(),
       _createIncidentResponsePlanBridge(),
       _createIndustryProtocolComplianceEntryBridge(),
@@ -847,6 +855,7 @@ class SomV0Bridge {
       _createPrototypeGoalEntryBridge(),
       _createPrototypeGoalsBridge(),
       _createPrototypeTypeBridge(),
+      _createProviderEntryBridge(),
       _createPwaRequirementsBridge(),
       _createQualityAndAcceptanceModelBridge(),
       _createQualityCategoryEntryBridge(),
@@ -877,6 +886,7 @@ class SomV0Bridge {
       _createRegulatoryRequirementEntryBridge(),
       _createRelatedDocumentEntryBridge(),
       _createRelationshipAttributeEntryBridge(),
+      _createReleaseDefinitionBridge(),
       _createReleaseStrategyBridge(),
       _createRelevantSectionEntryBridge(),
       _createReliabilityBridge(),
@@ -886,6 +896,7 @@ class SomV0Bridge {
       _createReplacementInventoryBridge(),
       _createReplacementPhaseEntryBridge(),
       _createReplacementSystemDependencyEntryBridge(),
+      _createReplayedReleaseBridge(),
       _createReportChartAxesBridge(),
       _createReportChartEntryBridge(),
       _createReportColumnEntryBridge(),
@@ -1108,6 +1119,8 @@ class SomV0Bridge {
       _createSupportAccessBridge(),
       _createSupportDeliverablesBridge(),
       _createSupportedLocaleEntryBridge(),
+      _createSwitchedOffFeatureBridge(),
+      _createSyncPointEntryBridge(),
       _createSystemArchitectureSpecBridge(),
       _createSystemBoundariesBridge(),
       _createSystemBusinessCriticalityBridge(),
@@ -1144,6 +1157,7 @@ class SomV0Bridge {
       _createSystemsToReplaceBridge(),
       _createTabBarDefinitionEntryBridge(),
       _createTabItemEntryBridge(),
+      _createTakenInReleaseBridge(),
       _createTargetOperatingModelBridge(),
       _createTargetPlatformEntryBridge(),
       _createTeamMemberEntryBridge(),
@@ -1613,6 +1627,7 @@ class SomV0Bridge {
       _createChangeImpactCriterionEntryGovernanceFormBridge(),
       _createChangeImpactCriterionEntryMeasurementFormBridge(),
       _createChangeImpactCriterionEntryThresholdsFormBridge(),
+      _createChangeItemEntryContentFormBridge(),
       _createChangeNotificationRulesContentFormBridge(),
       _createChangeProcedureSummaryFormBridge(),
       _createChangeProcessContentFormBridge(),
@@ -2019,6 +2034,7 @@ class SomV0Bridge {
       _createDecisionPointEntryStakeholdersFormBridge(),
       _createDecisionPointsContentFormBridge(),
       _createDeepLinkPatternEntryContentFormBridge(),
+      _createDefectDetailContentFormBridge(),
       _createDefectResolutionContentFormBridge(),
       _createDefectResolutionProcessFormBridge(),
       _createDefectResolutionReportingFormBridge(),
@@ -2034,12 +2050,14 @@ class SomV0Bridge {
       _createDeliverableEntryOwnershipFormBridge(),
       _createDeliverableEntryQualityFormBridge(),
       _createDeliverableEntryVersionFormBridge(),
+      _createDeliveredItemContentFormBridge(),
       _createDeliveryAcceptanceCriterionEntryContentFormBridge(),
       _createDeliveryAcceptanceCriterionEntryDefinitionFormBridge(),
       _createDeliveryAcceptanceCriterionEntryOwnershipFormBridge(),
       _createDeliveryAcceptanceCriterionEntryStatusFormBridge(),
       _createDeliveryAcceptanceCriterionEntryTraceabilityFormBridge(),
       _createDeliveryAcceptanceCriterionEntryVerificationFormBridge(),
+      _createDeliveryRecordContentFormBridge(),
       _createDependencyHealthMonitoringCacheFormBridge(),
       _createDependencyHealthMonitoringContentFormBridge(),
       _createDependencyHealthMonitoringExternalFormBridge(),
@@ -2266,6 +2284,7 @@ class SomV0Bridge {
       _createEvaluationCriterionEntryProcessFormBridge(),
       _createEvaluationCriterionEntryScoringFormBridge(),
       _createEventAttributePolicyContentFormBridge(),
+      _createEvidenceRunContentFormBridge(),
       _createExistingSystemEntryBusinessContextFormBridge(),
       _createExistingSystemEntryContentFormBridge(),
       _createExistingSystemEntryInfrastructureFormBridge(),
@@ -2404,6 +2423,7 @@ class SomV0Bridge {
       _createFunctionalRequirementsSummaryFormFormBridge(),
       _createFunctionalResponsibilitiesContentFormBridge(),
       _createFunctionalSuitabilityCharacteristicFunctionalSuitabilityContentFormBridge(),
+      _createGapClosureContentFormBridge(),
       _createGapEntryContentFormBridge(),
       _createGapEntryDescriptionFormBridge(),
       _createGapEntryDiscoveryFormBridge(),
@@ -2472,6 +2492,7 @@ class SomV0Bridge {
       _createIdentityVerificationPolicyMethodsFormBridge(),
       _createIdentityVerificationPolicyWorkflowFormBridge(),
       _createImpactLevelDefinitionsContentFormBridge(),
+      _createImpactSetReferenceContentFormBridge(),
       _createIncidentManagementRequirementsCommunicationFormBridge(),
       _createIncidentManagementRequirementsContentFormBridge(),
       _createIncidentManagementRequirementsMetricsFormBridge(),
@@ -3108,6 +3129,7 @@ class SomV0Bridge {
       _createPrototypeResourcesFormBridge(),
       _createPrototypeTimelineFormBridge(),
       _createPrototypeTypePrototypeTypeOverviewFormBridge(),
+      _createProviderEntryContentFormBridge(),
       _createPwaRequirementsContentFormBridge(),
       _createPwaRequirementsIconsFormBridge(),
       _createPwaRequirementsInstallationFormBridge(),
@@ -3174,6 +3196,7 @@ class SomV0Bridge {
       _createRegulatoryRequirementEntryContentFormBridge(),
       _createRelatedDocumentEntryContentFormBridge(),
       _createRelationshipAttributeEntryContentFormBridge(),
+      _createReleaseDefinitionContentFormBridge(),
       _createReleaseStrategyBlueGreenFormBridge(),
       _createReleaseStrategyCanaryFormBridge(),
       _createReleaseStrategyContentFormBridge(),
@@ -3193,6 +3216,7 @@ class SomV0Bridge {
       _createRemovedRoleEntryTransitionFormBridge(),
       _createReplacementPhaseEntryContentFormBridge(),
       _createReplacementSystemDependencyEntryContentFormBridge(),
+      _createReplayedReleaseContentFormBridge(),
       _createReportChartAxesContentFormBridge(),
       _createReportChartEntryContentFormBridge(),
       _createReportChartEntryDisplayFormBridge(),
@@ -3729,6 +3753,8 @@ class SomV0Bridge {
       _createSupportedLocaleEntryContentFormBridge(),
       _createSupportedLocaleEntryFormattingFormBridge(),
       _createSupportedLocaleEntryRolloutFormBridge(),
+      _createSwitchedOffFeatureContentFormBridge(),
+      _createSyncPointEntryContentFormBridge(),
       _createSystemArchitectureSpecDecisionsFormBridge(),
       _createSystemBusinessCriticalityContentFormBridge(),
       _createSystemBusinessCriticalityGovernanceFormBridge(),
@@ -3821,6 +3847,7 @@ class SomV0Bridge {
       _createTabBarDefinitionEntryContentFormBridge(),
       _createTabBarDefinitionEntryLoadingFormBridge(),
       _createTabItemEntryContentFormBridge(),
+      _createTakenInReleaseContentFormBridge(),
       _createTargetPlatformEntryArchitectureFormBridge(),
       _createTargetPlatformEntryContentFormBridge(),
       _createTargetPlatformEntryLifecycleFormBridge(),
@@ -4291,6 +4318,7 @@ class SomV0Bridge {
       _createChangeControlBoard$NavBridge(),
       _createChangeImpactCriteria$NavBridge(),
       _createChangeImpactCriterionEntry$NavBridge(),
+      _createChangeItemEntry$NavBridge(),
       _createChangeNotificationRules$NavBridge(),
       _createChangeProcedure$NavBridge(),
       _createChangeProcess$NavBridge(),
@@ -4413,6 +4441,7 @@ class SomV0Bridge {
       _createD11DeliveryRoadmap$NavBridge(),
       _createD12TransitionRolloutPlan$NavBridge(),
       _createD13CodeSpecsProjection$NavBridge(),
+      _createD14ProductReleaseManagement$NavBridge(),
       _createDashboardEntry$NavBridge(),
       _createDashboardRequirements$NavBridge(),
       _createDashboardTemplates$NavBridge(),
@@ -4471,11 +4500,14 @@ class SomV0Bridge {
       _createDecisionPoints$NavBridge(),
       _createDeepLinkPatternEntry$NavBridge(),
       _createDeepLinking$NavBridge(),
+      _createDefectDetail$NavBridge(),
       _createDefectResolution$NavBridge(),
       _createDeferredScopeItemEntry$NavBridge(),
       _createDeliverableDependencies$NavBridge(),
       _createDeliverableEntry$NavBridge(),
+      _createDeliveredItem$NavBridge(),
       _createDeliveryAcceptanceCriterionEntry$NavBridge(),
+      _createDeliveryRecord$NavBridge(),
       _createDeliveryScope$NavBridge(),
       _createDeliveryScopeAndAcceptance$NavBridge(),
       _createDeliveryTransitionAndRollout$NavBridge(),
@@ -4576,6 +4608,7 @@ class SomV0Bridge {
       _createEvaluationCriteria$NavBridge(),
       _createEvaluationCriterionEntry$NavBridge(),
       _createEventAttributePolicy$NavBridge(),
+      _createEvidenceRun$NavBridge(),
       _createExecutiveSummaryDistribution$NavBridge(),
       _createExistingSystemEntry$NavBridge(),
       _createExistingSystemsLandscape$NavBridge(),
@@ -4635,6 +4668,7 @@ class SomV0Bridge {
       _createFunctionalRequirements$NavBridge(),
       _createFunctionalResponsibilities$NavBridge(),
       _createFunctionalSuitabilityCharacteristic$NavBridge(),
+      _createGapClosure$NavBridge(),
       _createGapEntry$NavBridge(),
       _createGenerationUnitEmitterEntry$NavBridge(),
       _createGenerationUnitEntry$NavBridge(),
@@ -4671,6 +4705,7 @@ class SomV0Bridge {
       _createIdentitySourceEntry$NavBridge(),
       _createIdentityVerificationPolicy$NavBridge(),
       _createImpactLevelDefinitions$NavBridge(),
+      _createImpactSetReference$NavBridge(),
       _createIncidentManagementRequirements$NavBridge(),
       _createIncidentResponsePlan$NavBridge(),
       _createIndustryProtocolComplianceEntry$NavBridge(),
@@ -4974,6 +5009,7 @@ class SomV0Bridge {
       _createPrototypeGoalEntry$NavBridge(),
       _createPrototypeGoals$NavBridge(),
       _createPrototypeType$NavBridge(),
+      _createProviderEntry$NavBridge(),
       _createPwaRequirements$NavBridge(),
       _createQualityAndAcceptanceModel$NavBridge(),
       _createQualityCategoryEntry$NavBridge(),
@@ -5004,6 +5040,7 @@ class SomV0Bridge {
       _createRegulatoryRequirementEntry$NavBridge(),
       _createRelatedDocumentEntry$NavBridge(),
       _createRelationshipAttributeEntry$NavBridge(),
+      _createReleaseDefinition$NavBridge(),
       _createReleaseStrategy$NavBridge(),
       _createRelevantSectionEntry$NavBridge(),
       _createReliability$NavBridge(),
@@ -5013,6 +5050,7 @@ class SomV0Bridge {
       _createReplacementInventory$NavBridge(),
       _createReplacementPhaseEntry$NavBridge(),
       _createReplacementSystemDependencyEntry$NavBridge(),
+      _createReplayedRelease$NavBridge(),
       _createReportChartAxes$NavBridge(),
       _createReportChartEntry$NavBridge(),
       _createReportColumnEntry$NavBridge(),
@@ -5235,6 +5273,8 @@ class SomV0Bridge {
       _createSupportAccess$NavBridge(),
       _createSupportDeliverables$NavBridge(),
       _createSupportedLocaleEntry$NavBridge(),
+      _createSwitchedOffFeature$NavBridge(),
+      _createSyncPointEntry$NavBridge(),
       _createSystemArchitectureSpec$NavBridge(),
       _createSystemBoundaries$NavBridge(),
       _createSystemBusinessCriticality$NavBridge(),
@@ -5271,6 +5311,7 @@ class SomV0Bridge {
       _createSystemsToReplace$NavBridge(),
       _createTabBarDefinitionEntry$NavBridge(),
       _createTabItemEntry$NavBridge(),
+      _createTakenInRelease$NavBridge(),
       _createTargetOperatingModel$NavBridge(),
       _createTargetPlatformEntry$NavBridge(),
       _createTeamMemberEntry$NavBridge(),
@@ -5479,6 +5520,7 @@ class SomV0Bridge {
       _createCertificationEntry$IdBridge(),
       _createChangeCategoryEntry$IdBridge(),
       _createChangeImpactCriterionEntry$IdBridge(),
+      _createChangeItemEntry$IdBridge(),
       _createChangeNotificationRules$IdBridge(),
       _createChangeRoleEntry$IdBridge(),
       _createChangeStepEntry$IdBridge(),
@@ -5535,6 +5577,7 @@ class SomV0Bridge {
       _createD11DeliveryRoadmap$IdBridge(),
       _createD12TransitionRolloutPlan$IdBridge(),
       _createD13CodeSpecsProjection$IdBridge(),
+      _createD14ProductReleaseManagement$IdBridge(),
       _createDashboardEntry$IdBridge(),
       _createDashboardTemplates$IdBridge(),
       _createDataAttributeConstraintEntry$IdBridge(),
@@ -5563,6 +5606,7 @@ class SomV0Bridge {
       _createDeferredScopeItemEntry$IdBridge(),
       _createDeliverableDependencies$IdBridge(),
       _createDeliverableEntry$IdBridge(),
+      _createDeliveredItem$IdBridge(),
       _createDeliveryAcceptanceCriterionEntry$IdBridge(),
       _createDependencyRegisterEntry$IdBridge(),
       _createDeploymentEnvironmentEntry$IdBridge(),
@@ -5601,6 +5645,7 @@ class SomV0Bridge {
       _createEnvironmentEntry$IdBridge(),
       _createErrorCodeEntry$IdBridge(),
       _createEvaluationCriterionEntry$IdBridge(),
+      _createEvidenceRun$IdBridge(),
       _createExistingSystemEntry$IdBridge(),
       _createExpectedImprovements$IdBridge(),
       _createExportFieldMappingEntry$IdBridge(),
@@ -5630,6 +5675,7 @@ class SomV0Bridge {
       _createFunctionDataMatrixEntry$IdBridge(),
       _createFunctionEntry$IdBridge(),
       _createFunctionalRequirementEntry$IdBridge(),
+      _createGapClosure$IdBridge(),
       _createGapEntry$IdBridge(),
       _createGenerationUnitEmitterEntry$IdBridge(),
       _createGenerationUnitEntry$IdBridge(),
@@ -5764,6 +5810,7 @@ class SomV0Bridge {
       _createProtocolFeatureEntry$IdBridge(),
       _createPrototypeFeatureEntry$IdBridge(),
       _createPrototypeGoalEntry$IdBridge(),
+      _createProviderEntry$IdBridge(),
       _createQualityCategoryEntry$IdBridge(),
       _createQualityGateAdjustmentDetails$IdBridge(),
       _createQualityGateAdjustmentEntry$IdBridge(),
@@ -5783,6 +5830,7 @@ class SomV0Bridge {
       _createRemovedRoleEntry$IdBridge(),
       _createReplacementPhaseEntry$IdBridge(),
       _createReplacementSystemDependencyEntry$IdBridge(),
+      _createReplayedRelease$IdBridge(),
       _createReportChartAxes$IdBridge(),
       _createReportChartEntry$IdBridge(),
       _createReportColumnEntry$IdBridge(),
@@ -5889,6 +5937,8 @@ class SomV0Bridge {
       _createSuccessCriterionEntry$IdBridge(),
       _createSuccessCriterionRelationships$IdBridge(),
       _createSupportedLocaleEntry$IdBridge(),
+      _createSwitchedOffFeature$IdBridge(),
+      _createSyncPointEntry$IdBridge(),
       _createSystemBusinessProcessEntry$IdBridge(),
       _createSystemBusinessUnitEntry$IdBridge(),
       _createSystemDependencyEntry$IdBridge(),
@@ -5900,6 +5950,7 @@ class SomV0Bridge {
       _createSystemTrainingEntry$IdBridge(),
       _createTabBarDefinitionEntry$IdBridge(),
       _createTabItemEntry$IdBridge(),
+      _createTakenInRelease$IdBridge(),
       _createTargetPlatformEntry$IdBridge(),
       _createTeamMemberEntry$IdBridge(),
       _createTeamMemberResponsibilityEntry$IdBridge(),
@@ -6123,6 +6174,7 @@ class SomV0Bridge {
       'ChangeControlBoard': _createChangeControlBoardBridge,
       'ChangeImpactCriteria': _createChangeImpactCriteriaBridge,
       'ChangeImpactCriterionEntry': _createChangeImpactCriterionEntryBridge,
+      'ChangeItemEntry': _createChangeItemEntryBridge,
       'ChangeNotificationRules': _createChangeNotificationRulesBridge,
       'ChangeProcedure': _createChangeProcedureBridge,
       'ChangeProcess': _createChangeProcessBridge,
@@ -6262,6 +6314,7 @@ class SomV0Bridge {
       'D11DeliveryRoadmap': _createD11DeliveryRoadmapBridge,
       'D12TransitionRolloutPlan': _createD12TransitionRolloutPlanBridge,
       'D13CodeSpecsProjection': _createD13CodeSpecsProjectionBridge,
+      'D14ProductReleaseManagement': _createD14ProductReleaseManagementBridge,
       'DashboardEntry': _createDashboardEntryBridge,
       'DashboardRequirements': _createDashboardRequirementsBridge,
       'DashboardTemplates': _createDashboardTemplatesBridge,
@@ -6323,12 +6376,15 @@ class SomV0Bridge {
       'DecisionPoints': _createDecisionPointsBridge,
       'DeepLinkPatternEntry': _createDeepLinkPatternEntryBridge,
       'DeepLinking': _createDeepLinkingBridge,
+      'DefectDetail': _createDefectDetailBridge,
       'DefectResolution': _createDefectResolutionBridge,
       'DeferredScopeItemEntry': _createDeferredScopeItemEntryBridge,
       'DeliverableDependencies': _createDeliverableDependenciesBridge,
       'DeliverableEntry': _createDeliverableEntryBridge,
+      'DeliveredItem': _createDeliveredItemBridge,
       'DeliveryAcceptanceCriterionEntry':
           _createDeliveryAcceptanceCriterionEntryBridge,
+      'DeliveryRecord': _createDeliveryRecordBridge,
       'DeliveryScope': _createDeliveryScopeBridge,
       'DeliveryScopeAndAcceptance': _createDeliveryScopeAndAcceptanceBridge,
       'DeliveryTransitionAndRollout': _createDeliveryTransitionAndRolloutBridge,
@@ -6433,6 +6489,7 @@ class SomV0Bridge {
       'EvaluationCriteria': _createEvaluationCriteriaBridge,
       'EvaluationCriterionEntry': _createEvaluationCriterionEntryBridge,
       'EventAttributePolicy': _createEventAttributePolicyBridge,
+      'EvidenceRun': _createEvidenceRunBridge,
       'ExecutiveSummaryDistribution': _createExecutiveSummaryDistributionBridge,
       'ExistingSystemEntry': _createExistingSystemEntryBridge,
       'ExistingSystemsLandscape': _createExistingSystemsLandscapeBridge,
@@ -6496,6 +6553,7 @@ class SomV0Bridge {
       'FunctionalResponsibilities': _createFunctionalResponsibilitiesBridge,
       'FunctionalSuitabilityCharacteristic':
           _createFunctionalSuitabilityCharacteristicBridge,
+      'GapClosure': _createGapClosureBridge,
       'GapEntry': _createGapEntryBridge,
       'GenerationUnitEmitterEntry': _createGenerationUnitEmitterEntryBridge,
       'GenerationUnitEntry': _createGenerationUnitEntryBridge,
@@ -6537,6 +6595,7 @@ class SomV0Bridge {
       'IdentitySourceEntry': _createIdentitySourceEntryBridge,
       'IdentityVerificationPolicy': _createIdentityVerificationPolicyBridge,
       'ImpactLevelDefinitions': _createImpactLevelDefinitionsBridge,
+      'ImpactSetReference': _createImpactSetReferenceBridge,
       'IncidentManagementRequirements':
           _createIncidentManagementRequirementsBridge,
       'IncidentResponsePlan': _createIncidentResponsePlanBridge,
@@ -6869,6 +6928,7 @@ class SomV0Bridge {
       'PrototypeGoalEntry': _createPrototypeGoalEntryBridge,
       'PrototypeGoals': _createPrototypeGoalsBridge,
       'PrototypeType': _createPrototypeTypeBridge,
+      'ProviderEntry': _createProviderEntryBridge,
       'PwaRequirements': _createPwaRequirementsBridge,
       'QualityAndAcceptanceModel': _createQualityAndAcceptanceModelBridge,
       'QualityCategoryEntry': _createQualityCategoryEntryBridge,
@@ -6900,6 +6960,7 @@ class SomV0Bridge {
       'RegulatoryRequirementEntry': _createRegulatoryRequirementEntryBridge,
       'RelatedDocumentEntry': _createRelatedDocumentEntryBridge,
       'RelationshipAttributeEntry': _createRelationshipAttributeEntryBridge,
+      'ReleaseDefinition': _createReleaseDefinitionBridge,
       'ReleaseStrategy': _createReleaseStrategyBridge,
       'RelevantSectionEntry': _createRelevantSectionEntryBridge,
       'Reliability': _createReliabilityBridge,
@@ -6910,6 +6971,7 @@ class SomV0Bridge {
       'ReplacementPhaseEntry': _createReplacementPhaseEntryBridge,
       'ReplacementSystemDependencyEntry':
           _createReplacementSystemDependencyEntryBridge,
+      'ReplayedRelease': _createReplayedReleaseBridge,
       'ReportChartAxes': _createReportChartAxesBridge,
       'ReportChartEntry': _createReportChartEntryBridge,
       'ReportColumnEntry': _createReportColumnEntryBridge,
@@ -7143,6 +7205,8 @@ class SomV0Bridge {
       'SupportAccess': _createSupportAccessBridge,
       'SupportDeliverables': _createSupportDeliverablesBridge,
       'SupportedLocaleEntry': _createSupportedLocaleEntryBridge,
+      'SwitchedOffFeature': _createSwitchedOffFeatureBridge,
+      'SyncPointEntry': _createSyncPointEntryBridge,
       'SystemArchitectureSpec': _createSystemArchitectureSpecBridge,
       'SystemBoundaries': _createSystemBoundariesBridge,
       'SystemBusinessCriticality': _createSystemBusinessCriticalityBridge,
@@ -7180,6 +7244,7 @@ class SomV0Bridge {
       'SystemsToReplace': _createSystemsToReplaceBridge,
       'TabBarDefinitionEntry': _createTabBarDefinitionEntryBridge,
       'TabItemEntry': _createTabItemEntryBridge,
+      'TakenInRelease': _createTakenInReleaseBridge,
       'TargetOperatingModel': _createTargetOperatingModelBridge,
       'TargetPlatformEntry': _createTargetPlatformEntryBridge,
       'TeamMemberEntry': _createTeamMemberEntryBridge,
@@ -7935,6 +8000,7 @@ class SomV0Bridge {
           _createChangeImpactCriterionEntryMeasurementFormBridge,
       'ChangeImpactCriterionEntryThresholdsForm':
           _createChangeImpactCriterionEntryThresholdsFormBridge,
+      'ChangeItemEntryContentForm': _createChangeItemEntryContentFormBridge,
       'ChangeNotificationRulesContentForm':
           _createChangeNotificationRulesContentFormBridge,
       'ChangeProcedureSummaryForm': _createChangeProcedureSummaryFormBridge,
@@ -8691,6 +8757,7 @@ class SomV0Bridge {
       'DecisionPointsContentForm': _createDecisionPointsContentFormBridge,
       'DeepLinkPatternEntryContentForm':
           _createDeepLinkPatternEntryContentFormBridge,
+      'DefectDetailContentForm': _createDefectDetailContentFormBridge,
       'DefectResolutionContentForm': _createDefectResolutionContentFormBridge,
       'DefectResolutionProcessForm': _createDefectResolutionProcessFormBridge,
       'DefectResolutionReportingForm':
@@ -8713,6 +8780,7 @@ class SomV0Bridge {
           _createDeliverableEntryOwnershipFormBridge,
       'DeliverableEntryQualityForm': _createDeliverableEntryQualityFormBridge,
       'DeliverableEntryVersionForm': _createDeliverableEntryVersionFormBridge,
+      'DeliveredItemContentForm': _createDeliveredItemContentFormBridge,
       'DeliveryAcceptanceCriterionEntryContentForm':
           _createDeliveryAcceptanceCriterionEntryContentFormBridge,
       'DeliveryAcceptanceCriterionEntryDefinitionForm':
@@ -8725,6 +8793,7 @@ class SomV0Bridge {
           _createDeliveryAcceptanceCriterionEntryTraceabilityFormBridge,
       'DeliveryAcceptanceCriterionEntryVerificationForm':
           _createDeliveryAcceptanceCriterionEntryVerificationFormBridge,
+      'DeliveryRecordContentForm': _createDeliveryRecordContentFormBridge,
       'DependencyHealthMonitoringCacheForm':
           _createDependencyHealthMonitoringCacheFormBridge,
       'DependencyHealthMonitoringContentForm':
@@ -9147,6 +9216,7 @@ class SomV0Bridge {
           _createEvaluationCriterionEntryScoringFormBridge,
       'EventAttributePolicyContentForm':
           _createEventAttributePolicyContentFormBridge,
+      'EvidenceRunContentForm': _createEvidenceRunContentFormBridge,
       'ExistingSystemEntryBusinessContextForm':
           _createExistingSystemEntryBusinessContextFormBridge,
       'ExistingSystemEntryContentForm':
@@ -9409,6 +9479,7 @@ class SomV0Bridge {
           _createFunctionalResponsibilitiesContentFormBridge,
       'FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm':
           _createFunctionalSuitabilityCharacteristicFunctionalSuitabilityContentFormBridge,
+      'GapClosureContentForm': _createGapClosureContentFormBridge,
       'GapEntryContentForm': _createGapEntryContentFormBridge,
       'GapEntryDescriptionForm': _createGapEntryDescriptionFormBridge,
       'GapEntryDiscoveryForm': _createGapEntryDiscoveryFormBridge,
@@ -9533,6 +9604,8 @@ class SomV0Bridge {
           _createIdentityVerificationPolicyWorkflowFormBridge,
       'ImpactLevelDefinitionsContentForm':
           _createImpactLevelDefinitionsContentFormBridge,
+      'ImpactSetReferenceContentForm':
+          _createImpactSetReferenceContentFormBridge,
       'IncidentManagementRequirementsCommunicationForm':
           _createIncidentManagementRequirementsCommunicationFormBridge,
       'IncidentManagementRequirementsContentForm':
@@ -10704,6 +10777,7 @@ class SomV0Bridge {
       'PrototypeTimelineForm': _createPrototypeTimelineFormBridge,
       'PrototypeTypePrototypeTypeOverviewForm':
           _createPrototypeTypePrototypeTypeOverviewFormBridge,
+      'ProviderEntryContentForm': _createProviderEntryContentFormBridge,
       'PwaRequirementsContentForm': _createPwaRequirementsContentFormBridge,
       'PwaRequirementsIconsForm': _createPwaRequirementsIconsFormBridge,
       'PwaRequirementsInstallationForm':
@@ -10825,6 +10899,7 @@ class SomV0Bridge {
           _createRelatedDocumentEntryContentFormBridge,
       'RelationshipAttributeEntryContentForm':
           _createRelationshipAttributeEntryContentFormBridge,
+      'ReleaseDefinitionContentForm': _createReleaseDefinitionContentFormBridge,
       'ReleaseStrategyBlueGreenForm': _createReleaseStrategyBlueGreenFormBridge,
       'ReleaseStrategyCanaryForm': _createReleaseStrategyCanaryFormBridge,
       'ReleaseStrategyContentForm': _createReleaseStrategyContentFormBridge,
@@ -10853,6 +10928,7 @@ class SomV0Bridge {
           _createReplacementPhaseEntryContentFormBridge,
       'ReplacementSystemDependencyEntryContentForm':
           _createReplacementSystemDependencyEntryContentFormBridge,
+      'ReplayedReleaseContentForm': _createReplayedReleaseContentFormBridge,
       'ReportChartAxesContentForm': _createReportChartAxesContentFormBridge,
       'ReportChartEntryContentForm': _createReportChartEntryContentFormBridge,
       'ReportChartEntryDisplayForm': _createReportChartEntryDisplayFormBridge,
@@ -11770,6 +11846,9 @@ class SomV0Bridge {
           _createSupportedLocaleEntryFormattingFormBridge,
       'SupportedLocaleEntryRolloutForm':
           _createSupportedLocaleEntryRolloutFormBridge,
+      'SwitchedOffFeatureContentForm':
+          _createSwitchedOffFeatureContentFormBridge,
+      'SyncPointEntryContentForm': _createSyncPointEntryContentFormBridge,
       'SystemArchitectureSpecDecisionsForm':
           _createSystemArchitectureSpecDecisionsFormBridge,
       'SystemBusinessCriticalityContentForm':
@@ -11938,6 +12017,7 @@ class SomV0Bridge {
       'TabBarDefinitionEntryLoadingForm':
           _createTabBarDefinitionEntryLoadingFormBridge,
       'TabItemEntryContentForm': _createTabItemEntryContentFormBridge,
+      'TakenInReleaseContentForm': _createTakenInReleaseContentFormBridge,
       'TargetPlatformEntryArchitectureForm':
           _createTargetPlatformEntryArchitectureFormBridge,
       'TargetPlatformEntryContentForm':
@@ -12711,6 +12791,7 @@ class SomV0Bridge {
       'ChangeImpactCriteria\$Nav': _createChangeImpactCriteria$NavBridge,
       'ChangeImpactCriterionEntry\$Nav':
           _createChangeImpactCriterionEntry$NavBridge,
+      'ChangeItemEntry\$Nav': _createChangeItemEntry$NavBridge,
       'ChangeNotificationRules\$Nav': _createChangeNotificationRules$NavBridge,
       'ChangeProcedure\$Nav': _createChangeProcedure$NavBridge,
       'ChangeProcess\$Nav': _createChangeProcess$NavBridge,
@@ -12882,6 +12963,8 @@ class SomV0Bridge {
       'D12TransitionRolloutPlan\$Nav':
           _createD12TransitionRolloutPlan$NavBridge,
       'D13CodeSpecsProjection\$Nav': _createD13CodeSpecsProjection$NavBridge,
+      'D14ProductReleaseManagement\$Nav':
+          _createD14ProductReleaseManagement$NavBridge,
       'DashboardEntry\$Nav': _createDashboardEntry$NavBridge,
       'DashboardRequirements\$Nav': _createDashboardRequirements$NavBridge,
       'DashboardTemplates\$Nav': _createDashboardTemplates$NavBridge,
@@ -12955,12 +13038,15 @@ class SomV0Bridge {
       'DecisionPoints\$Nav': _createDecisionPoints$NavBridge,
       'DeepLinkPatternEntry\$Nav': _createDeepLinkPatternEntry$NavBridge,
       'DeepLinking\$Nav': _createDeepLinking$NavBridge,
+      'DefectDetail\$Nav': _createDefectDetail$NavBridge,
       'DefectResolution\$Nav': _createDefectResolution$NavBridge,
       'DeferredScopeItemEntry\$Nav': _createDeferredScopeItemEntry$NavBridge,
       'DeliverableDependencies\$Nav': _createDeliverableDependencies$NavBridge,
       'DeliverableEntry\$Nav': _createDeliverableEntry$NavBridge,
+      'DeliveredItem\$Nav': _createDeliveredItem$NavBridge,
       'DeliveryAcceptanceCriterionEntry\$Nav':
           _createDeliveryAcceptanceCriterionEntry$NavBridge,
+      'DeliveryRecord\$Nav': _createDeliveryRecord$NavBridge,
       'DeliveryScope\$Nav': _createDeliveryScope$NavBridge,
       'DeliveryScopeAndAcceptance\$Nav':
           _createDeliveryScopeAndAcceptance$NavBridge,
@@ -13087,6 +13173,7 @@ class SomV0Bridge {
       'EvaluationCriterionEntry\$Nav':
           _createEvaluationCriterionEntry$NavBridge,
       'EventAttributePolicy\$Nav': _createEventAttributePolicy$NavBridge,
+      'EvidenceRun\$Nav': _createEvidenceRun$NavBridge,
       'ExecutiveSummaryDistribution\$Nav':
           _createExecutiveSummaryDistribution$NavBridge,
       'ExistingSystemEntry\$Nav': _createExistingSystemEntry$NavBridge,
@@ -13167,6 +13254,7 @@ class SomV0Bridge {
           _createFunctionalResponsibilities$NavBridge,
       'FunctionalSuitabilityCharacteristic\$Nav':
           _createFunctionalSuitabilityCharacteristic$NavBridge,
+      'GapClosure\$Nav': _createGapClosure$NavBridge,
       'GapEntry\$Nav': _createGapEntry$NavBridge,
       'GenerationUnitEmitterEntry\$Nav':
           _createGenerationUnitEmitterEntry$NavBridge,
@@ -13216,6 +13304,7 @@ class SomV0Bridge {
       'IdentityVerificationPolicy\$Nav':
           _createIdentityVerificationPolicy$NavBridge,
       'ImpactLevelDefinitions\$Nav': _createImpactLevelDefinitions$NavBridge,
+      'ImpactSetReference\$Nav': _createImpactSetReference$NavBridge,
       'IncidentManagementRequirements\$Nav':
           _createIncidentManagementRequirements$NavBridge,
       'IncidentResponsePlan\$Nav': _createIncidentResponsePlan$NavBridge,
@@ -13612,6 +13701,7 @@ class SomV0Bridge {
       'PrototypeGoalEntry\$Nav': _createPrototypeGoalEntry$NavBridge,
       'PrototypeGoals\$Nav': _createPrototypeGoals$NavBridge,
       'PrototypeType\$Nav': _createPrototypeType$NavBridge,
+      'ProviderEntry\$Nav': _createProviderEntry$NavBridge,
       'PwaRequirements\$Nav': _createPwaRequirements$NavBridge,
       'QualityAndAcceptanceModel\$Nav':
           _createQualityAndAcceptanceModel$NavBridge,
@@ -13649,6 +13739,7 @@ class SomV0Bridge {
       'RelatedDocumentEntry\$Nav': _createRelatedDocumentEntry$NavBridge,
       'RelationshipAttributeEntry\$Nav':
           _createRelationshipAttributeEntry$NavBridge,
+      'ReleaseDefinition\$Nav': _createReleaseDefinition$NavBridge,
       'ReleaseStrategy\$Nav': _createReleaseStrategy$NavBridge,
       'RelevantSectionEntry\$Nav': _createRelevantSectionEntry$NavBridge,
       'Reliability\$Nav': _createReliability$NavBridge,
@@ -13660,6 +13751,7 @@ class SomV0Bridge {
       'ReplacementPhaseEntry\$Nav': _createReplacementPhaseEntry$NavBridge,
       'ReplacementSystemDependencyEntry\$Nav':
           _createReplacementSystemDependencyEntry$NavBridge,
+      'ReplayedRelease\$Nav': _createReplayedRelease$NavBridge,
       'ReportChartAxes\$Nav': _createReportChartAxes$NavBridge,
       'ReportChartEntry\$Nav': _createReportChartEntry$NavBridge,
       'ReportColumnEntry\$Nav': _createReportColumnEntry$NavBridge,
@@ -13947,6 +14039,8 @@ class SomV0Bridge {
       'SupportAccess\$Nav': _createSupportAccess$NavBridge,
       'SupportDeliverables\$Nav': _createSupportDeliverables$NavBridge,
       'SupportedLocaleEntry\$Nav': _createSupportedLocaleEntry$NavBridge,
+      'SwitchedOffFeature\$Nav': _createSwitchedOffFeature$NavBridge,
+      'SyncPointEntry\$Nav': _createSyncPointEntry$NavBridge,
       'SystemArchitectureSpec\$Nav': _createSystemArchitectureSpec$NavBridge,
       'SystemBoundaries\$Nav': _createSystemBoundaries$NavBridge,
       'SystemBusinessCriticality\$Nav':
@@ -13991,6 +14085,7 @@ class SomV0Bridge {
       'SystemsToReplace\$Nav': _createSystemsToReplace$NavBridge,
       'TabBarDefinitionEntry\$Nav': _createTabBarDefinitionEntry$NavBridge,
       'TabItemEntry\$Nav': _createTabItemEntry$NavBridge,
+      'TakenInRelease\$Nav': _createTakenInRelease$NavBridge,
       'TargetOperatingModel\$Nav': _createTargetOperatingModel$NavBridge,
       'TargetPlatformEntry\$Nav': _createTargetPlatformEntry$NavBridge,
       'TeamMemberEntry\$Nav': _createTeamMemberEntry$NavBridge,
@@ -14257,6 +14352,7 @@ class SomV0Bridge {
       'ChangeCategoryEntry\$Id': _createChangeCategoryEntry$IdBridge,
       'ChangeImpactCriterionEntry\$Id':
           _createChangeImpactCriterionEntry$IdBridge,
+      'ChangeItemEntry\$Id': _createChangeItemEntry$IdBridge,
       'ChangeNotificationRules\$Id': _createChangeNotificationRules$IdBridge,
       'ChangeRoleEntry\$Id': _createChangeRoleEntry$IdBridge,
       'ChangeStepEntry\$Id': _createChangeStepEntry$IdBridge,
@@ -14329,6 +14425,8 @@ class SomV0Bridge {
       'D11DeliveryRoadmap\$Id': _createD11DeliveryRoadmap$IdBridge,
       'D12TransitionRolloutPlan\$Id': _createD12TransitionRolloutPlan$IdBridge,
       'D13CodeSpecsProjection\$Id': _createD13CodeSpecsProjection$IdBridge,
+      'D14ProductReleaseManagement\$Id':
+          _createD14ProductReleaseManagement$IdBridge,
       'DashboardEntry\$Id': _createDashboardEntry$IdBridge,
       'DashboardTemplates\$Id': _createDashboardTemplates$IdBridge,
       'DataAttributeConstraintEntry\$Id':
@@ -14363,6 +14461,7 @@ class SomV0Bridge {
       'DeferredScopeItemEntry\$Id': _createDeferredScopeItemEntry$IdBridge,
       'DeliverableDependencies\$Id': _createDeliverableDependencies$IdBridge,
       'DeliverableEntry\$Id': _createDeliverableEntry$IdBridge,
+      'DeliveredItem\$Id': _createDeliveredItem$IdBridge,
       'DeliveryAcceptanceCriterionEntry\$Id':
           _createDeliveryAcceptanceCriterionEntry$IdBridge,
       'DependencyRegisterEntry\$Id': _createDependencyRegisterEntry$IdBridge,
@@ -14411,6 +14510,7 @@ class SomV0Bridge {
       'EnvironmentEntry\$Id': _createEnvironmentEntry$IdBridge,
       'ErrorCodeEntry\$Id': _createErrorCodeEntry$IdBridge,
       'EvaluationCriterionEntry\$Id': _createEvaluationCriterionEntry$IdBridge,
+      'EvidenceRun\$Id': _createEvidenceRun$IdBridge,
       'ExistingSystemEntry\$Id': _createExistingSystemEntry$IdBridge,
       'ExpectedImprovements\$Id': _createExpectedImprovements$IdBridge,
       'ExportFieldMappingEntry\$Id': _createExportFieldMappingEntry$IdBridge,
@@ -14447,6 +14547,7 @@ class SomV0Bridge {
       'FunctionEntry\$Id': _createFunctionEntry$IdBridge,
       'FunctionalRequirementEntry\$Id':
           _createFunctionalRequirementEntry$IdBridge,
+      'GapClosure\$Id': _createGapClosure$IdBridge,
       'GapEntry\$Id': _createGapEntry$IdBridge,
       'GenerationUnitEmitterEntry\$Id':
           _createGenerationUnitEmitterEntry$IdBridge,
@@ -14604,6 +14705,7 @@ class SomV0Bridge {
       'ProtocolFeatureEntry\$Id': _createProtocolFeatureEntry$IdBridge,
       'PrototypeFeatureEntry\$Id': _createPrototypeFeatureEntry$IdBridge,
       'PrototypeGoalEntry\$Id': _createPrototypeGoalEntry$IdBridge,
+      'ProviderEntry\$Id': _createProviderEntry$IdBridge,
       'QualityCategoryEntry\$Id': _createQualityCategoryEntry$IdBridge,
       'QualityGateAdjustmentDetails\$Id':
           _createQualityGateAdjustmentDetails$IdBridge,
@@ -14629,6 +14731,7 @@ class SomV0Bridge {
       'ReplacementPhaseEntry\$Id': _createReplacementPhaseEntry$IdBridge,
       'ReplacementSystemDependencyEntry\$Id':
           _createReplacementSystemDependencyEntry$IdBridge,
+      'ReplayedRelease\$Id': _createReplayedRelease$IdBridge,
       'ReportChartAxes\$Id': _createReportChartAxes$IdBridge,
       'ReportChartEntry\$Id': _createReportChartEntry$IdBridge,
       'ReportColumnEntry\$Id': _createReportColumnEntry$IdBridge,
@@ -14755,6 +14858,8 @@ class SomV0Bridge {
       'SuccessCriterionRelationships\$Id':
           _createSuccessCriterionRelationships$IdBridge,
       'SupportedLocaleEntry\$Id': _createSupportedLocaleEntry$IdBridge,
+      'SwitchedOffFeature\$Id': _createSwitchedOffFeature$IdBridge,
+      'SyncPointEntry\$Id': _createSyncPointEntry$IdBridge,
       'SystemBusinessProcessEntry\$Id':
           _createSystemBusinessProcessEntry$IdBridge,
       'SystemBusinessUnitEntry\$Id': _createSystemBusinessUnitEntry$IdBridge,
@@ -14767,6 +14872,7 @@ class SomV0Bridge {
       'SystemTrainingEntry\$Id': _createSystemTrainingEntry$IdBridge,
       'TabBarDefinitionEntry\$Id': _createTabBarDefinitionEntry$IdBridge,
       'TabItemEntry\$Id': _createTabItemEntry$IdBridge,
+      'TakenInRelease\$Id': _createTakenInRelease$IdBridge,
       'TargetPlatformEntry\$Id': _createTargetPlatformEntry$IdBridge,
       'TeamMemberEntry\$Id': _createTeamMemberEntry$IdBridge,
       'TeamMemberResponsibilityEntry\$Id':
@@ -15021,6 +15127,7 @@ class SomV0Bridge {
       'ChangeImpactCriteria': $tom_som_dart_v0_1.ChangeImpactCriteria,
       'ChangeImpactCriterionEntry':
           $tom_som_dart_v0_1.ChangeImpactCriterionEntry,
+      'ChangeItemEntry': $tom_som_dart_v0_1.ChangeItemEntry,
       'ChangeNotificationRules': $tom_som_dart_v0_1.ChangeNotificationRules,
       'ChangeProcedure': $tom_som_dart_v0_1.ChangeProcedure,
       'ChangeProcess': $tom_som_dart_v0_1.ChangeProcess,
@@ -15173,6 +15280,8 @@ class SomV0Bridge {
       'D11DeliveryRoadmap': $tom_som_dart_v0_1.D11DeliveryRoadmap,
       'D12TransitionRolloutPlan': $tom_som_dart_v0_1.D12TransitionRolloutPlan,
       'D13CodeSpecsProjection': $tom_som_dart_v0_1.D13CodeSpecsProjection,
+      'D14ProductReleaseManagement':
+          $tom_som_dart_v0_1.D14ProductReleaseManagement,
       'DashboardEntry': $tom_som_dart_v0_1.DashboardEntry,
       'DashboardRequirements': $tom_som_dart_v0_1.DashboardRequirements,
       'DashboardTemplates': $tom_som_dart_v0_1.DashboardTemplates,
@@ -15241,12 +15350,15 @@ class SomV0Bridge {
       'DecisionPoints': $tom_som_dart_v0_1.DecisionPoints,
       'DeepLinkPatternEntry': $tom_som_dart_v0_1.DeepLinkPatternEntry,
       'DeepLinking': $tom_som_dart_v0_1.DeepLinking,
+      'DefectDetail': $tom_som_dart_v0_1.DefectDetail,
       'DefectResolution': $tom_som_dart_v0_1.DefectResolution,
       'DeferredScopeItemEntry': $tom_som_dart_v0_1.DeferredScopeItemEntry,
       'DeliverableDependencies': $tom_som_dart_v0_1.DeliverableDependencies,
       'DeliverableEntry': $tom_som_dart_v0_1.DeliverableEntry,
+      'DeliveredItem': $tom_som_dart_v0_1.DeliveredItem,
       'DeliveryAcceptanceCriterionEntry':
           $tom_som_dart_v0_1.DeliveryAcceptanceCriterionEntry,
+      'DeliveryRecord': $tom_som_dart_v0_1.DeliveryRecord,
       'DeliveryScope': $tom_som_dart_v0_1.DeliveryScope,
       'DeliveryScopeAndAcceptance':
           $tom_som_dart_v0_1.DeliveryScopeAndAcceptance,
@@ -15365,6 +15477,7 @@ class SomV0Bridge {
       'EvaluationCriteria': $tom_som_dart_v0_1.EvaluationCriteria,
       'EvaluationCriterionEntry': $tom_som_dart_v0_1.EvaluationCriterionEntry,
       'EventAttributePolicy': $tom_som_dart_v0_1.EventAttributePolicy,
+      'EvidenceRun': $tom_som_dart_v0_1.EvidenceRun,
       'ExecutiveSummaryDistribution':
           $tom_som_dart_v0_1.ExecutiveSummaryDistribution,
       'ExistingSystemEntry': $tom_som_dart_v0_1.ExistingSystemEntry,
@@ -15439,6 +15552,7 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.FunctionalResponsibilities,
       'FunctionalSuitabilityCharacteristic':
           $tom_som_dart_v0_1.FunctionalSuitabilityCharacteristic,
+      'GapClosure': $tom_som_dart_v0_1.GapClosure,
       'GapEntry': $tom_som_dart_v0_1.GapEntry,
       'GenerationUnitEmitterEntry':
           $tom_som_dart_v0_1.GenerationUnitEmitterEntry,
@@ -15484,6 +15598,7 @@ class SomV0Bridge {
       'IdentityVerificationPolicy':
           $tom_som_dart_v0_1.IdentityVerificationPolicy,
       'ImpactLevelDefinitions': $tom_som_dart_v0_1.ImpactLevelDefinitions,
+      'ImpactSetReference': $tom_som_dart_v0_1.ImpactSetReference,
       'IncidentManagementRequirements':
           $tom_som_dart_v0_1.IncidentManagementRequirements,
       'IncidentResponsePlan': $tom_som_dart_v0_1.IncidentResponsePlan,
@@ -15848,6 +15963,7 @@ class SomV0Bridge {
       'PrototypeGoalEntry': $tom_som_dart_v0_1.PrototypeGoalEntry,
       'PrototypeGoals': $tom_som_dart_v0_1.PrototypeGoals,
       'PrototypeType': $tom_som_dart_v0_1.PrototypeType,
+      'ProviderEntry': $tom_som_dart_v0_1.ProviderEntry,
       'PwaRequirements': $tom_som_dart_v0_1.PwaRequirements,
       'QualityAndAcceptanceModel': $tom_som_dart_v0_1.QualityAndAcceptanceModel,
       'QualityCategoryEntry': $tom_som_dart_v0_1.QualityCategoryEntry,
@@ -15883,6 +15999,7 @@ class SomV0Bridge {
       'RelatedDocumentEntry': $tom_som_dart_v0_1.RelatedDocumentEntry,
       'RelationshipAttributeEntry':
           $tom_som_dart_v0_1.RelationshipAttributeEntry,
+      'ReleaseDefinition': $tom_som_dart_v0_1.ReleaseDefinition,
       'ReleaseStrategy': $tom_som_dart_v0_1.ReleaseStrategy,
       'RelevantSectionEntry': $tom_som_dart_v0_1.RelevantSectionEntry,
       'Reliability': $tom_som_dart_v0_1.Reliability,
@@ -15893,6 +16010,7 @@ class SomV0Bridge {
       'ReplacementPhaseEntry': $tom_som_dart_v0_1.ReplacementPhaseEntry,
       'ReplacementSystemDependencyEntry':
           $tom_som_dart_v0_1.ReplacementSystemDependencyEntry,
+      'ReplayedRelease': $tom_som_dart_v0_1.ReplayedRelease,
       'ReportChartAxes': $tom_som_dart_v0_1.ReportChartAxes,
       'ReportChartEntry': $tom_som_dart_v0_1.ReportChartEntry,
       'ReportColumnEntry': $tom_som_dart_v0_1.ReportColumnEntry,
@@ -16151,6 +16269,8 @@ class SomV0Bridge {
       'SupportAccess': $tom_som_dart_v0_1.SupportAccess,
       'SupportDeliverables': $tom_som_dart_v0_1.SupportDeliverables,
       'SupportedLocaleEntry': $tom_som_dart_v0_1.SupportedLocaleEntry,
+      'SwitchedOffFeature': $tom_som_dart_v0_1.SwitchedOffFeature,
+      'SyncPointEntry': $tom_som_dart_v0_1.SyncPointEntry,
       'SystemArchitectureSpec': $tom_som_dart_v0_1.SystemArchitectureSpec,
       'SystemBoundaries': $tom_som_dart_v0_1.SystemBoundaries,
       'SystemBusinessCriticality': $tom_som_dart_v0_1.SystemBusinessCriticality,
@@ -16190,6 +16310,7 @@ class SomV0Bridge {
       'SystemsToReplace': $tom_som_dart_v0_1.SystemsToReplace,
       'TabBarDefinitionEntry': $tom_som_dart_v0_1.TabBarDefinitionEntry,
       'TabItemEntry': $tom_som_dart_v0_1.TabItemEntry,
+      'TakenInRelease': $tom_som_dart_v0_1.TakenInRelease,
       'TargetOperatingModel': $tom_som_dart_v0_1.TargetOperatingModel,
       'TargetPlatformEntry': $tom_som_dart_v0_1.TargetPlatformEntry,
       'TeamMemberEntry': $tom_som_dart_v0_1.TeamMemberEntry,
@@ -16987,6 +17108,8 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.ChangeImpactCriterionEntryMeasurementForm,
       'ChangeImpactCriterionEntryThresholdsForm':
           $tom_som_dart_v0_1.ChangeImpactCriterionEntryThresholdsForm,
+      'ChangeItemEntryContentForm':
+          $tom_som_dart_v0_1.ChangeItemEntryContentForm,
       'ChangeNotificationRulesContentForm':
           $tom_som_dart_v0_1.ChangeNotificationRulesContentForm,
       'ChangeProcedureSummaryForm':
@@ -17783,6 +17906,7 @@ class SomV0Bridge {
       'DecisionPointsContentForm': $tom_som_dart_v0_1.DecisionPointsContentForm,
       'DeepLinkPatternEntryContentForm':
           $tom_som_dart_v0_1.DeepLinkPatternEntryContentForm,
+      'DefectDetailContentForm': $tom_som_dart_v0_1.DefectDetailContentForm,
       'DefectResolutionContentForm':
           $tom_som_dart_v0_1.DefectResolutionContentForm,
       'DefectResolutionProcessForm':
@@ -17811,6 +17935,7 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.DeliverableEntryQualityForm,
       'DeliverableEntryVersionForm':
           $tom_som_dart_v0_1.DeliverableEntryVersionForm,
+      'DeliveredItemContentForm': $tom_som_dart_v0_1.DeliveredItemContentForm,
       'DeliveryAcceptanceCriterionEntryContentForm':
           $tom_som_dart_v0_1.DeliveryAcceptanceCriterionEntryContentForm,
       'DeliveryAcceptanceCriterionEntryDefinitionForm':
@@ -17823,6 +17948,7 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.DeliveryAcceptanceCriterionEntryTraceabilityForm,
       'DeliveryAcceptanceCriterionEntryVerificationForm':
           $tom_som_dart_v0_1.DeliveryAcceptanceCriterionEntryVerificationForm,
+      'DeliveryRecordContentForm': $tom_som_dart_v0_1.DeliveryRecordContentForm,
       'DependencyHealthMonitoringCacheForm':
           $tom_som_dart_v0_1.DependencyHealthMonitoringCacheForm,
       'DependencyHealthMonitoringContentForm':
@@ -18267,6 +18393,7 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.EvaluationCriterionEntryScoringForm,
       'EventAttributePolicyContentForm':
           $tom_som_dart_v0_1.EventAttributePolicyContentForm,
+      'EvidenceRunContentForm': $tom_som_dart_v0_1.EvidenceRunContentForm,
       'ExistingSystemEntryBusinessContextForm':
           $tom_som_dart_v0_1.ExistingSystemEntryBusinessContextForm,
       'ExistingSystemEntryContentForm':
@@ -18539,6 +18666,7 @@ class SomV0Bridge {
       'FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm':
           $tom_som_dart_v0_1
               .FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm,
+      'GapClosureContentForm': $tom_som_dart_v0_1.GapClosureContentForm,
       'GapEntryContentForm': $tom_som_dart_v0_1.GapEntryContentForm,
       'GapEntryDescriptionForm': $tom_som_dart_v0_1.GapEntryDescriptionForm,
       'GapEntryDiscoveryForm': $tom_som_dart_v0_1.GapEntryDiscoveryForm,
@@ -18666,6 +18794,8 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.IdentityVerificationPolicyWorkflowForm,
       'ImpactLevelDefinitionsContentForm':
           $tom_som_dart_v0_1.ImpactLevelDefinitionsContentForm,
+      'ImpactSetReferenceContentForm':
+          $tom_som_dart_v0_1.ImpactSetReferenceContentForm,
       'IncidentManagementRequirementsCommunicationForm':
           $tom_som_dart_v0_1.IncidentManagementRequirementsCommunicationForm,
       'IncidentManagementRequirementsContentForm':
@@ -19913,6 +20043,7 @@ class SomV0Bridge {
       'PrototypeTimelineForm': $tom_som_dart_v0_1.PrototypeTimelineForm,
       'PrototypeTypePrototypeTypeOverviewForm':
           $tom_som_dart_v0_1.PrototypeTypePrototypeTypeOverviewForm,
+      'ProviderEntryContentForm': $tom_som_dart_v0_1.ProviderEntryContentForm,
       'PwaRequirementsContentForm':
           $tom_som_dart_v0_1.PwaRequirementsContentForm,
       'PwaRequirementsIconsForm': $tom_som_dart_v0_1.PwaRequirementsIconsForm,
@@ -20040,6 +20171,8 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.RelatedDocumentEntryContentForm,
       'RelationshipAttributeEntryContentForm':
           $tom_som_dart_v0_1.RelationshipAttributeEntryContentForm,
+      'ReleaseDefinitionContentForm':
+          $tom_som_dart_v0_1.ReleaseDefinitionContentForm,
       'ReleaseStrategyBlueGreenForm':
           $tom_som_dart_v0_1.ReleaseStrategyBlueGreenForm,
       'ReleaseStrategyCanaryForm': $tom_som_dart_v0_1.ReleaseStrategyCanaryForm,
@@ -20073,6 +20206,8 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.ReplacementPhaseEntryContentForm,
       'ReplacementSystemDependencyEntryContentForm':
           $tom_som_dart_v0_1.ReplacementSystemDependencyEntryContentForm,
+      'ReplayedReleaseContentForm':
+          $tom_som_dart_v0_1.ReplayedReleaseContentForm,
       'ReportChartAxesContentForm':
           $tom_som_dart_v0_1.ReportChartAxesContentForm,
       'ReportChartEntryContentForm':
@@ -21075,6 +21210,9 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.SupportedLocaleEntryFormattingForm,
       'SupportedLocaleEntryRolloutForm':
           $tom_som_dart_v0_1.SupportedLocaleEntryRolloutForm,
+      'SwitchedOffFeatureContentForm':
+          $tom_som_dart_v0_1.SwitchedOffFeatureContentForm,
+      'SyncPointEntryContentForm': $tom_som_dart_v0_1.SyncPointEntryContentForm,
       'SystemArchitectureSpecDecisionsForm':
           $tom_som_dart_v0_1.SystemArchitectureSpecDecisionsForm,
       'SystemBusinessCriticalityContentForm':
@@ -21254,6 +21392,7 @@ class SomV0Bridge {
       'TabBarDefinitionEntryLoadingForm':
           $tom_som_dart_v0_1.TabBarDefinitionEntryLoadingForm,
       'TabItemEntryContentForm': $tom_som_dart_v0_1.TabItemEntryContentForm,
+      'TakenInReleaseContentForm': $tom_som_dart_v0_1.TakenInReleaseContentForm,
       'TargetPlatformEntryArchitectureForm':
           $tom_som_dart_v0_1.TargetPlatformEntryArchitectureForm,
       'TargetPlatformEntryContentForm':
@@ -22104,6 +22243,7 @@ class SomV0Bridge {
       'ChangeImpactCriteria\$Nav': $tom_som_dart_v0_2.ChangeImpactCriteria$Nav,
       'ChangeImpactCriterionEntry\$Nav':
           $tom_som_dart_v0_2.ChangeImpactCriterionEntry$Nav,
+      'ChangeItemEntry\$Nav': $tom_som_dart_v0_2.ChangeItemEntry$Nav,
       'ChangeNotificationRules\$Nav':
           $tom_som_dart_v0_2.ChangeNotificationRules$Nav,
       'ChangeProcedure\$Nav': $tom_som_dart_v0_2.ChangeProcedure$Nav,
@@ -22302,6 +22442,8 @@ class SomV0Bridge {
           $tom_som_dart_v0_2.D12TransitionRolloutPlan$Nav,
       'D13CodeSpecsProjection\$Nav':
           $tom_som_dart_v0_2.D13CodeSpecsProjection$Nav,
+      'D14ProductReleaseManagement\$Nav':
+          $tom_som_dart_v0_2.D14ProductReleaseManagement$Nav,
       'DashboardEntry\$Nav': $tom_som_dart_v0_2.DashboardEntry$Nav,
       'DashboardRequirements\$Nav':
           $tom_som_dart_v0_2.DashboardRequirements$Nav,
@@ -22390,14 +22532,17 @@ class SomV0Bridge {
       'DecisionPoints\$Nav': $tom_som_dart_v0_2.DecisionPoints$Nav,
       'DeepLinkPatternEntry\$Nav': $tom_som_dart_v0_2.DeepLinkPatternEntry$Nav,
       'DeepLinking\$Nav': $tom_som_dart_v0_2.DeepLinking$Nav,
+      'DefectDetail\$Nav': $tom_som_dart_v0_2.DefectDetail$Nav,
       'DefectResolution\$Nav': $tom_som_dart_v0_2.DefectResolution$Nav,
       'DeferredScopeItemEntry\$Nav':
           $tom_som_dart_v0_2.DeferredScopeItemEntry$Nav,
       'DeliverableDependencies\$Nav':
           $tom_som_dart_v0_2.DeliverableDependencies$Nav,
       'DeliverableEntry\$Nav': $tom_som_dart_v0_2.DeliverableEntry$Nav,
+      'DeliveredItem\$Nav': $tom_som_dart_v0_2.DeliveredItem$Nav,
       'DeliveryAcceptanceCriterionEntry\$Nav':
           $tom_som_dart_v0_2.DeliveryAcceptanceCriterionEntry$Nav,
+      'DeliveryRecord\$Nav': $tom_som_dart_v0_2.DeliveryRecord$Nav,
       'DeliveryScope\$Nav': $tom_som_dart_v0_2.DeliveryScope$Nav,
       'DeliveryScopeAndAcceptance\$Nav':
           $tom_som_dart_v0_2.DeliveryScopeAndAcceptance$Nav,
@@ -22542,6 +22687,7 @@ class SomV0Bridge {
       'EvaluationCriterionEntry\$Nav':
           $tom_som_dart_v0_2.EvaluationCriterionEntry$Nav,
       'EventAttributePolicy\$Nav': $tom_som_dart_v0_2.EventAttributePolicy$Nav,
+      'EvidenceRun\$Nav': $tom_som_dart_v0_2.EvidenceRun$Nav,
       'ExecutiveSummaryDistribution\$Nav':
           $tom_som_dart_v0_2.ExecutiveSummaryDistribution$Nav,
       'ExistingSystemEntry\$Nav': $tom_som_dart_v0_2.ExistingSystemEntry$Nav,
@@ -22633,6 +22779,7 @@ class SomV0Bridge {
           $tom_som_dart_v0_2.FunctionalResponsibilities$Nav,
       'FunctionalSuitabilityCharacteristic\$Nav':
           $tom_som_dart_v0_2.FunctionalSuitabilityCharacteristic$Nav,
+      'GapClosure\$Nav': $tom_som_dart_v0_2.GapClosure$Nav,
       'GapEntry\$Nav': $tom_som_dart_v0_2.GapEntry$Nav,
       'GenerationUnitEmitterEntry\$Nav':
           $tom_som_dart_v0_2.GenerationUnitEmitterEntry$Nav,
@@ -22686,6 +22833,7 @@ class SomV0Bridge {
           $tom_som_dart_v0_2.IdentityVerificationPolicy$Nav,
       'ImpactLevelDefinitions\$Nav':
           $tom_som_dart_v0_2.ImpactLevelDefinitions$Nav,
+      'ImpactSetReference\$Nav': $tom_som_dart_v0_2.ImpactSetReference$Nav,
       'IncidentManagementRequirements\$Nav':
           $tom_som_dart_v0_2.IncidentManagementRequirements$Nav,
       'IncidentResponsePlan\$Nav': $tom_som_dart_v0_2.IncidentResponsePlan$Nav,
@@ -23147,6 +23295,7 @@ class SomV0Bridge {
       'PrototypeGoalEntry\$Nav': $tom_som_dart_v0_2.PrototypeGoalEntry$Nav,
       'PrototypeGoals\$Nav': $tom_som_dart_v0_2.PrototypeGoals$Nav,
       'PrototypeType\$Nav': $tom_som_dart_v0_2.PrototypeType$Nav,
+      'ProviderEntry\$Nav': $tom_som_dart_v0_2.ProviderEntry$Nav,
       'PwaRequirements\$Nav': $tom_som_dart_v0_2.PwaRequirements$Nav,
       'QualityAndAcceptanceModel\$Nav':
           $tom_som_dart_v0_2.QualityAndAcceptanceModel$Nav,
@@ -23192,6 +23341,7 @@ class SomV0Bridge {
       'RelatedDocumentEntry\$Nav': $tom_som_dart_v0_2.RelatedDocumentEntry$Nav,
       'RelationshipAttributeEntry\$Nav':
           $tom_som_dart_v0_2.RelationshipAttributeEntry$Nav,
+      'ReleaseDefinition\$Nav': $tom_som_dart_v0_2.ReleaseDefinition$Nav,
       'ReleaseStrategy\$Nav': $tom_som_dart_v0_2.ReleaseStrategy$Nav,
       'RelevantSectionEntry\$Nav': $tom_som_dart_v0_2.RelevantSectionEntry$Nav,
       'Reliability\$Nav': $tom_som_dart_v0_2.Reliability$Nav,
@@ -23204,6 +23354,7 @@ class SomV0Bridge {
           $tom_som_dart_v0_2.ReplacementPhaseEntry$Nav,
       'ReplacementSystemDependencyEntry\$Nav':
           $tom_som_dart_v0_2.ReplacementSystemDependencyEntry$Nav,
+      'ReplayedRelease\$Nav': $tom_som_dart_v0_2.ReplayedRelease$Nav,
       'ReportChartAxes\$Nav': $tom_som_dart_v0_2.ReportChartAxes$Nav,
       'ReportChartEntry\$Nav': $tom_som_dart_v0_2.ReportChartEntry$Nav,
       'ReportColumnEntry\$Nav': $tom_som_dart_v0_2.ReportColumnEntry$Nav,
@@ -23527,6 +23678,8 @@ class SomV0Bridge {
       'SupportAccess\$Nav': $tom_som_dart_v0_2.SupportAccess$Nav,
       'SupportDeliverables\$Nav': $tom_som_dart_v0_2.SupportDeliverables$Nav,
       'SupportedLocaleEntry\$Nav': $tom_som_dart_v0_2.SupportedLocaleEntry$Nav,
+      'SwitchedOffFeature\$Nav': $tom_som_dart_v0_2.SwitchedOffFeature$Nav,
+      'SyncPointEntry\$Nav': $tom_som_dart_v0_2.SyncPointEntry$Nav,
       'SystemArchitectureSpec\$Nav':
           $tom_som_dart_v0_2.SystemArchitectureSpec$Nav,
       'SystemBoundaries\$Nav': $tom_som_dart_v0_2.SystemBoundaries$Nav,
@@ -23578,6 +23731,7 @@ class SomV0Bridge {
       'TabBarDefinitionEntry\$Nav':
           $tom_som_dart_v0_2.TabBarDefinitionEntry$Nav,
       'TabItemEntry\$Nav': $tom_som_dart_v0_2.TabItemEntry$Nav,
+      'TakenInRelease\$Nav': $tom_som_dart_v0_2.TakenInRelease$Nav,
       'TargetOperatingModel\$Nav': $tom_som_dart_v0_2.TargetOperatingModel$Nav,
       'TargetPlatformEntry\$Nav': $tom_som_dart_v0_2.TargetPlatformEntry$Nav,
       'TeamMemberEntry\$Nav': $tom_som_dart_v0_2.TeamMemberEntry$Nav,
@@ -23882,6 +24036,7 @@ class SomV0Bridge {
       'ChangeCategoryEntry\$Id': $tom_som_dart_v0_2.ChangeCategoryEntry$Id,
       'ChangeImpactCriterionEntry\$Id':
           $tom_som_dart_v0_2.ChangeImpactCriterionEntry$Id,
+      'ChangeItemEntry\$Id': $tom_som_dart_v0_2.ChangeItemEntry$Id,
       'ChangeNotificationRules\$Id':
           $tom_som_dart_v0_2.ChangeNotificationRules$Id,
       'ChangeRoleEntry\$Id': $tom_som_dart_v0_2.ChangeRoleEntry$Id,
@@ -23972,6 +24127,8 @@ class SomV0Bridge {
           $tom_som_dart_v0_2.D12TransitionRolloutPlan$Id,
       'D13CodeSpecsProjection\$Id':
           $tom_som_dart_v0_2.D13CodeSpecsProjection$Id,
+      'D14ProductReleaseManagement\$Id':
+          $tom_som_dart_v0_2.D14ProductReleaseManagement$Id,
       'DashboardEntry\$Id': $tom_som_dart_v0_2.DashboardEntry$Id,
       'DashboardTemplates\$Id': $tom_som_dart_v0_2.DashboardTemplates$Id,
       'DataAttributeConstraintEntry\$Id':
@@ -24012,6 +24169,7 @@ class SomV0Bridge {
       'DeliverableDependencies\$Id':
           $tom_som_dart_v0_2.DeliverableDependencies$Id,
       'DeliverableEntry\$Id': $tom_som_dart_v0_2.DeliverableEntry$Id,
+      'DeliveredItem\$Id': $tom_som_dart_v0_2.DeliveredItem$Id,
       'DeliveryAcceptanceCriterionEntry\$Id':
           $tom_som_dart_v0_2.DeliveryAcceptanceCriterionEntry$Id,
       'DependencyRegisterEntry\$Id':
@@ -24066,6 +24224,7 @@ class SomV0Bridge {
       'ErrorCodeEntry\$Id': $tom_som_dart_v0_2.ErrorCodeEntry$Id,
       'EvaluationCriterionEntry\$Id':
           $tom_som_dart_v0_2.EvaluationCriterionEntry$Id,
+      'EvidenceRun\$Id': $tom_som_dart_v0_2.EvidenceRun$Id,
       'ExistingSystemEntry\$Id': $tom_som_dart_v0_2.ExistingSystemEntry$Id,
       'ExpectedImprovements\$Id': $tom_som_dart_v0_2.ExpectedImprovements$Id,
       'ExportFieldMappingEntry\$Id':
@@ -24106,6 +24265,7 @@ class SomV0Bridge {
       'FunctionEntry\$Id': $tom_som_dart_v0_2.FunctionEntry$Id,
       'FunctionalRequirementEntry\$Id':
           $tom_som_dart_v0_2.FunctionalRequirementEntry$Id,
+      'GapClosure\$Id': $tom_som_dart_v0_2.GapClosure$Id,
       'GapEntry\$Id': $tom_som_dart_v0_2.GapEntry$Id,
       'GenerationUnitEmitterEntry\$Id':
           $tom_som_dart_v0_2.GenerationUnitEmitterEntry$Id,
@@ -24291,6 +24451,7 @@ class SomV0Bridge {
       'ProtocolFeatureEntry\$Id': $tom_som_dart_v0_2.ProtocolFeatureEntry$Id,
       'PrototypeFeatureEntry\$Id': $tom_som_dart_v0_2.PrototypeFeatureEntry$Id,
       'PrototypeGoalEntry\$Id': $tom_som_dart_v0_2.PrototypeGoalEntry$Id,
+      'ProviderEntry\$Id': $tom_som_dart_v0_2.ProviderEntry$Id,
       'QualityCategoryEntry\$Id': $tom_som_dart_v0_2.QualityCategoryEntry$Id,
       'QualityGateAdjustmentDetails\$Id':
           $tom_som_dart_v0_2.QualityGateAdjustmentDetails$Id,
@@ -24318,6 +24479,7 @@ class SomV0Bridge {
       'ReplacementPhaseEntry\$Id': $tom_som_dart_v0_2.ReplacementPhaseEntry$Id,
       'ReplacementSystemDependencyEntry\$Id':
           $tom_som_dart_v0_2.ReplacementSystemDependencyEntry$Id,
+      'ReplayedRelease\$Id': $tom_som_dart_v0_2.ReplayedRelease$Id,
       'ReportChartAxes\$Id': $tom_som_dart_v0_2.ReportChartAxes$Id,
       'ReportChartEntry\$Id': $tom_som_dart_v0_2.ReportChartEntry$Id,
       'ReportColumnEntry\$Id': $tom_som_dart_v0_2.ReportColumnEntry$Id,
@@ -24464,6 +24626,8 @@ class SomV0Bridge {
       'SuccessCriterionRelationships\$Id':
           $tom_som_dart_v0_2.SuccessCriterionRelationships$Id,
       'SupportedLocaleEntry\$Id': $tom_som_dart_v0_2.SupportedLocaleEntry$Id,
+      'SwitchedOffFeature\$Id': $tom_som_dart_v0_2.SwitchedOffFeature$Id,
+      'SyncPointEntry\$Id': $tom_som_dart_v0_2.SyncPointEntry$Id,
       'SystemBusinessProcessEntry\$Id':
           $tom_som_dart_v0_2.SystemBusinessProcessEntry$Id,
       'SystemBusinessUnitEntry\$Id':
@@ -24479,6 +24643,7 @@ class SomV0Bridge {
       'SystemTrainingEntry\$Id': $tom_som_dart_v0_2.SystemTrainingEntry$Id,
       'TabBarDefinitionEntry\$Id': $tom_som_dart_v0_2.TabBarDefinitionEntry$Id,
       'TabItemEntry\$Id': $tom_som_dart_v0_2.TabItemEntry$Id,
+      'TakenInRelease\$Id': $tom_som_dart_v0_2.TakenInRelease$Id,
       'TargetPlatformEntry\$Id': $tom_som_dart_v0_2.TargetPlatformEntry$Id,
       'TeamMemberEntry\$Id': $tom_som_dart_v0_2.TeamMemberEntry$Id,
       'TeamMemberResponsibilityEntry\$Id':
@@ -24760,6 +24925,7 @@ class SomV0Bridge {
       'ChangeImpactCriteria': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ChangeImpactCriterionEntry':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ChangeItemEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ChangeNotificationRules': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ChangeProcedure': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ChangeProcess': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -24931,6 +25097,8 @@ class SomV0Bridge {
       'D12TransitionRolloutPlan':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'D13CodeSpecsProjection': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'D14ProductReleaseManagement':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DashboardEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DashboardRequirements': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DashboardTemplates': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -25004,12 +25172,15 @@ class SomV0Bridge {
       'DecisionPoints': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeepLinkPatternEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeepLinking': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'DefectDetail': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DefectResolution': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeferredScopeItemEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeliverableDependencies': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeliverableEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'DeliveredItem': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeliveryAcceptanceCriterionEntry':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'DeliveryRecord': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeliveryScope': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeliveryScopeAndAcceptance':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -25135,6 +25306,7 @@ class SomV0Bridge {
       'EvaluationCriterionEntry':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'EventAttributePolicy': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'EvidenceRun': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ExecutiveSummaryDistribution':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ExistingSystemEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -25215,6 +25387,7 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FunctionalSuitabilityCharacteristic':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'GapClosure': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'GapEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'GenerationUnitEmitterEntry':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -25264,6 +25437,7 @@ class SomV0Bridge {
       'IdentityVerificationPolicy':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ImpactLevelDefinitions': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ImpactSetReference': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'IncidentManagementRequirements':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'IncidentResponsePlan': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -25660,6 +25834,7 @@ class SomV0Bridge {
       'PrototypeGoalEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'PrototypeGoals': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'PrototypeType': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ProviderEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'PwaRequirements': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'QualityAndAcceptanceModel':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -25697,6 +25872,7 @@ class SomV0Bridge {
       'RelatedDocumentEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'RelationshipAttributeEntry':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ReleaseDefinition': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ReleaseStrategy': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'RelevantSectionEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'Reliability': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -25708,6 +25884,7 @@ class SomV0Bridge {
       'ReplacementPhaseEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ReplacementSystemDependencyEntry':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ReplayedRelease': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ReportChartAxes': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ReportChartEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ReportColumnEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -25995,6 +26172,8 @@ class SomV0Bridge {
       'SupportAccess': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SupportDeliverables': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SupportedLocaleEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'SwitchedOffFeature': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'SyncPointEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SystemArchitectureSpec': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SystemBoundaries': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SystemBusinessCriticality':
@@ -26039,6 +26218,7 @@ class SomV0Bridge {
       'SystemsToReplace': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'TabBarDefinitionEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'TabItemEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'TakenInRelease': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'TargetOperatingModel': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'TargetPlatformEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'TeamMemberEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -26865,6 +27045,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ChangeImpactCriterionEntryThresholdsForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ChangeItemEntryContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ChangeNotificationRulesContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ChangeProcedureSummaryForm':
@@ -27672,6 +27854,7 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeepLinkPatternEntryContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'DefectDetailContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DefectResolutionContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DefectResolutionProcessForm':
@@ -27701,6 +27884,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeliverableEntryVersionForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'DeliveredItemContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeliveryAcceptanceCriterionEntryContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeliveryAcceptanceCriterionEntryDefinitionForm':
@@ -27712,6 +27897,8 @@ class SomV0Bridge {
       'DeliveryAcceptanceCriterionEntryTraceabilityForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DeliveryAcceptanceCriterionEntryVerificationForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'DeliveryRecordContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DependencyHealthMonitoringCacheForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -28162,6 +28349,7 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'EventAttributePolicyContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'EvidenceRunContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ExistingSystemEntryBusinessContextForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ExistingSystemEntryContentForm':
@@ -28437,6 +28625,7 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'GapClosureContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'GapEntryContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'GapEntryDescriptionForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'GapEntryDiscoveryForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -28567,6 +28756,8 @@ class SomV0Bridge {
       'IdentityVerificationPolicyWorkflowForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ImpactLevelDefinitionsContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ImpactSetReferenceContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'IncidentManagementRequirementsCommunicationForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -29827,6 +30018,8 @@ class SomV0Bridge {
       'PrototypeTimelineForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'PrototypeTypePrototypeTypeOverviewForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ProviderEntryContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'PwaRequirementsContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'PwaRequirementsIconsForm':
@@ -29956,6 +30149,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'RelationshipAttributeEntryContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ReleaseDefinitionContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ReleaseStrategyBlueGreenForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ReleaseStrategyCanaryForm':
@@ -29990,6 +30185,8 @@ class SomV0Bridge {
       'ReplacementPhaseEntryContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ReplacementSystemDependencyEntryContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ReplayedReleaseContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ReportChartAxesContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -31032,6 +31229,10 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SupportedLocaleEntryRolloutForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'SwitchedOffFeatureContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'SyncPointEntryContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SystemArchitectureSpecDecisionsForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SystemBusinessCriticalityContentForm':
@@ -31212,6 +31413,8 @@ class SomV0Bridge {
       'TabBarDefinitionEntryLoadingForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'TabItemEntryContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'TakenInReleaseContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'TargetPlatformEntryArchitectureForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'TargetPlatformEntryContentForm':
@@ -32125,6 +32328,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ChangeImpactCriterionEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'ChangeItemEntry\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ChangeNotificationRules\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ChangeProcedure\$Nav':
@@ -32366,6 +32571,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'D13CodeSpecsProjection\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'D14ProductReleaseManagement\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DashboardEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DashboardRequirements\$Nav':
@@ -32479,6 +32686,7 @@ class SomV0Bridge {
       'DeepLinkPatternEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DeepLinking\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'DefectDetail\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DefectResolution\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DeferredScopeItemEntry\$Nav':
@@ -32487,7 +32695,10 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DeliverableEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'DeliveredItem\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DeliveryAcceptanceCriterionEntry\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'DeliveryRecord\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DeliveryScope\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DeliveryScopeAndAcceptance\$Nav':
@@ -32681,6 +32892,7 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'EventAttributePolicy\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'EvidenceRun\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ExecutiveSummaryDistribution\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ExistingSystemEntry\$Nav':
@@ -32796,6 +33008,7 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'FunctionalSuitabilityCharacteristic\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'GapClosure\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'GapEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'GenerationUnitEmitterEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -32861,6 +33074,8 @@ class SomV0Bridge {
       'IdentityVerificationPolicy\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ImpactLevelDefinitions\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'ImpactSetReference\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'IncidentManagementRequirements\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -33448,6 +33663,7 @@ class SomV0Bridge {
       'PrototypeGoals\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'PrototypeType\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'ProviderEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'PwaRequirements\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'QualityAndAcceptanceModel\$Nav':
@@ -33506,6 +33722,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'RelationshipAttributeEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'ReleaseDefinition\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ReleaseStrategy\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'RelevantSectionEntry\$Nav':
@@ -33522,6 +33740,8 @@ class SomV0Bridge {
       'ReplacementPhaseEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ReplacementSystemDependencyEntry\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'ReplayedRelease\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ReportChartAxes\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -33943,6 +34163,10 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SupportedLocaleEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'SwitchedOffFeature\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'SyncPointEntry\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SystemArchitectureSpec\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SystemBoundaries\$Nav':
@@ -34010,6 +34234,8 @@ class SomV0Bridge {
       'TabBarDefinitionEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'TabItemEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'TakenInRelease\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'TargetOperatingModel\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'TargetPlatformEntry\$Nav':
@@ -34408,6 +34634,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ChangeImpactCriterionEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'ChangeItemEntry\$Id':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ChangeNotificationRules\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ChangeRoleEntry\$Id':
@@ -34518,6 +34746,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'D13CodeSpecsProjection\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'D14ProductReleaseManagement\$Id':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DashboardEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DashboardTemplates\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -34573,6 +34803,7 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DeliverableEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'DeliveredItem\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DeliveryAcceptanceCriterionEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DependencyRegisterEntry\$Id':
@@ -34648,6 +34879,7 @@ class SomV0Bridge {
       'ErrorCodeEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'EvaluationCriterionEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'EvidenceRun\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ExistingSystemEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ExpectedImprovements\$Id':
@@ -34703,6 +34935,7 @@ class SomV0Bridge {
       'FunctionEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'FunctionalRequirementEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'GapClosure\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'GapEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'GenerationUnitEmitterEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -34958,6 +35191,7 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'PrototypeGoalEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'ProviderEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'QualityCategoryEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'QualityGateAdjustmentDetails\$Id':
@@ -34994,6 +35228,8 @@ class SomV0Bridge {
       'ReplacementPhaseEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ReplacementSystemDependencyEntry\$Id':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'ReplayedRelease\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ReportChartAxes\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -35193,6 +35429,9 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SupportedLocaleEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'SwitchedOffFeature\$Id':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'SyncPointEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SystemBusinessProcessEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SystemBusinessUnitEntry\$Id':
@@ -35214,6 +35453,7 @@ class SomV0Bridge {
       'TabBarDefinitionEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'TabItemEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'TakenInRelease\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'TargetPlatformEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'TeamMemberEntry\$Id':
@@ -35491,6 +35731,7 @@ class SomV0Bridge {
       'ChangeControlBoard': ['SomNode'],
       'ChangeImpactCriteria': ['SomNode'],
       'ChangeImpactCriterionEntry': ['SomNode'],
+      'ChangeItemEntry': ['SomNode'],
       'ChangeNotificationRules': ['SomNode'],
       'ChangeProcedure': ['SomNode'],
       'ChangeProcess': ['SomNode'],
@@ -35613,6 +35854,7 @@ class SomV0Bridge {
       'D11DeliveryRoadmap': ['SomNode'],
       'D12TransitionRolloutPlan': ['SomNode'],
       'D13CodeSpecsProjection': ['SomNode'],
+      'D14ProductReleaseManagement': ['SomNode'],
       'DashboardEntry': ['SomNode'],
       'DashboardRequirements': ['SomNode'],
       'DashboardTemplates': ['SomNode'],
@@ -35671,11 +35913,14 @@ class SomV0Bridge {
       'DecisionPoints': ['SomNode'],
       'DeepLinkPatternEntry': ['SomNode'],
       'DeepLinking': ['SomNode'],
+      'DefectDetail': ['SomNode'],
       'DefectResolution': ['SomNode'],
       'DeferredScopeItemEntry': ['SomNode'],
       'DeliverableDependencies': ['SomNode'],
       'DeliverableEntry': ['SomNode'],
+      'DeliveredItem': ['SomNode'],
       'DeliveryAcceptanceCriterionEntry': ['SomNode'],
+      'DeliveryRecord': ['SomNode'],
       'DeliveryScope': ['SomNode'],
       'DeliveryScopeAndAcceptance': ['SomNode'],
       'DeliveryTransitionAndRollout': ['SomNode'],
@@ -35775,6 +36020,7 @@ class SomV0Bridge {
       'EvaluationCriteria': ['SomNode'],
       'EvaluationCriterionEntry': ['SomNode'],
       'EventAttributePolicy': ['SomNode'],
+      'EvidenceRun': ['SomNode'],
       'ExecutiveSummaryDistribution': ['SomNode'],
       'ExistingSystemEntry': ['SomNode'],
       'ExistingSystemsLandscape': ['SomNode'],
@@ -35834,6 +36080,7 @@ class SomV0Bridge {
       'FunctionalRequirements': ['SomNode'],
       'FunctionalResponsibilities': ['SomNode'],
       'FunctionalSuitabilityCharacteristic': ['SomNode'],
+      'GapClosure': ['SomNode'],
       'GapEntry': ['SomNode'],
       'GenerationUnitEmitterEntry': ['SomNode'],
       'GenerationUnitEntry': ['SomNode'],
@@ -35870,6 +36117,7 @@ class SomV0Bridge {
       'IdentitySourceEntry': ['SomNode'],
       'IdentityVerificationPolicy': ['SomNode'],
       'ImpactLevelDefinitions': ['SomNode'],
+      'ImpactSetReference': ['SomNode'],
       'IncidentManagementRequirements': ['SomNode'],
       'IncidentResponsePlan': ['SomNode'],
       'IndustryProtocolComplianceEntry': ['SomNode'],
@@ -36173,6 +36421,7 @@ class SomV0Bridge {
       'PrototypeGoalEntry': ['SomNode'],
       'PrototypeGoals': ['SomNode'],
       'PrototypeType': ['SomNode'],
+      'ProviderEntry': ['SomNode'],
       'PwaRequirements': ['SomNode'],
       'QualityAndAcceptanceModel': ['SomNode'],
       'QualityCategoryEntry': ['SomNode'],
@@ -36203,6 +36452,7 @@ class SomV0Bridge {
       'RegulatoryRequirementEntry': ['SomNode'],
       'RelatedDocumentEntry': ['SomNode'],
       'RelationshipAttributeEntry': ['SomNode'],
+      'ReleaseDefinition': ['SomNode'],
       'ReleaseStrategy': ['SomNode'],
       'RelevantSectionEntry': ['SomNode'],
       'Reliability': ['SomNode'],
@@ -36212,6 +36462,7 @@ class SomV0Bridge {
       'ReplacementInventory': ['SomNode'],
       'ReplacementPhaseEntry': ['SomNode'],
       'ReplacementSystemDependencyEntry': ['SomNode'],
+      'ReplayedRelease': ['SomNode'],
       'ReportChartAxes': ['SomNode'],
       'ReportChartEntry': ['SomNode'],
       'ReportColumnEntry': ['SomNode'],
@@ -36434,6 +36685,8 @@ class SomV0Bridge {
       'SupportAccess': ['SomNode'],
       'SupportDeliverables': ['SomNode'],
       'SupportedLocaleEntry': ['SomNode'],
+      'SwitchedOffFeature': ['SomNode'],
+      'SyncPointEntry': ['SomNode'],
       'SystemArchitectureSpec': ['SomNode'],
       'SystemBoundaries': ['SomNode'],
       'SystemBusinessCriticality': ['SomNode'],
@@ -36470,6 +36723,7 @@ class SomV0Bridge {
       'SystemsToReplace': ['SomNode'],
       'TabBarDefinitionEntry': ['SomNode'],
       'TabItemEntry': ['SomNode'],
+      'TakenInRelease': ['SomNode'],
       'TargetOperatingModel': ['SomNode'],
       'TargetPlatformEntry': ['SomNode'],
       'TeamMemberEntry': ['SomNode'],
@@ -36939,6 +37193,7 @@ class SomV0Bridge {
       'ChangeImpactCriterionEntryGovernanceForm': ['SomNode'],
       'ChangeImpactCriterionEntryMeasurementForm': ['SomNode'],
       'ChangeImpactCriterionEntryThresholdsForm': ['SomNode'],
+      'ChangeItemEntryContentForm': ['SomNode'],
       'ChangeNotificationRulesContentForm': ['SomNode'],
       'ChangeProcedureSummaryForm': ['SomNode'],
       'ChangeProcessContentForm': ['SomNode'],
@@ -37345,6 +37600,7 @@ class SomV0Bridge {
       'DecisionPointEntryStakeholdersForm': ['SomNode'],
       'DecisionPointsContentForm': ['SomNode'],
       'DeepLinkPatternEntryContentForm': ['SomNode'],
+      'DefectDetailContentForm': ['SomNode'],
       'DefectResolutionContentForm': ['SomNode'],
       'DefectResolutionProcessForm': ['SomNode'],
       'DefectResolutionReportingForm': ['SomNode'],
@@ -37360,12 +37616,14 @@ class SomV0Bridge {
       'DeliverableEntryOwnershipForm': ['SomNode'],
       'DeliverableEntryQualityForm': ['SomNode'],
       'DeliverableEntryVersionForm': ['SomNode'],
+      'DeliveredItemContentForm': ['SomNode'],
       'DeliveryAcceptanceCriterionEntryContentForm': ['SomNode'],
       'DeliveryAcceptanceCriterionEntryDefinitionForm': ['SomNode'],
       'DeliveryAcceptanceCriterionEntryOwnershipForm': ['SomNode'],
       'DeliveryAcceptanceCriterionEntryStatusForm': ['SomNode'],
       'DeliveryAcceptanceCriterionEntryTraceabilityForm': ['SomNode'],
       'DeliveryAcceptanceCriterionEntryVerificationForm': ['SomNode'],
+      'DeliveryRecordContentForm': ['SomNode'],
       'DependencyHealthMonitoringCacheForm': ['SomNode'],
       'DependencyHealthMonitoringContentForm': ['SomNode'],
       'DependencyHealthMonitoringExternalForm': ['SomNode'],
@@ -37594,6 +37852,7 @@ class SomV0Bridge {
       'EvaluationCriterionEntryProcessForm': ['SomNode'],
       'EvaluationCriterionEntryScoringForm': ['SomNode'],
       'EventAttributePolicyContentForm': ['SomNode'],
+      'EvidenceRunContentForm': ['SomNode'],
       'ExistingSystemEntryBusinessContextForm': ['SomNode'],
       'ExistingSystemEntryContentForm': ['SomNode'],
       'ExistingSystemEntryInfrastructureForm': ['SomNode'],
@@ -37734,6 +37993,7 @@ class SomV0Bridge {
       'FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm': [
         'SomNode',
       ],
+      'GapClosureContentForm': ['SomNode'],
       'GapEntryContentForm': ['SomNode'],
       'GapEntryDescriptionForm': ['SomNode'],
       'GapEntryDiscoveryForm': ['SomNode'],
@@ -37802,6 +38062,7 @@ class SomV0Bridge {
       'IdentityVerificationPolicyMethodsForm': ['SomNode'],
       'IdentityVerificationPolicyWorkflowForm': ['SomNode'],
       'ImpactLevelDefinitionsContentForm': ['SomNode'],
+      'ImpactSetReferenceContentForm': ['SomNode'],
       'IncidentManagementRequirementsCommunicationForm': ['SomNode'],
       'IncidentManagementRequirementsContentForm': ['SomNode'],
       'IncidentManagementRequirementsMetricsForm': ['SomNode'],
@@ -38442,6 +38703,7 @@ class SomV0Bridge {
       'PrototypeResourcesForm': ['SomNode'],
       'PrototypeTimelineForm': ['SomNode'],
       'PrototypeTypePrototypeTypeOverviewForm': ['SomNode'],
+      'ProviderEntryContentForm': ['SomNode'],
       'PwaRequirementsContentForm': ['SomNode'],
       'PwaRequirementsIconsForm': ['SomNode'],
       'PwaRequirementsInstallationForm': ['SomNode'],
@@ -38508,6 +38770,7 @@ class SomV0Bridge {
       'RegulatoryRequirementEntryContentForm': ['SomNode'],
       'RelatedDocumentEntryContentForm': ['SomNode'],
       'RelationshipAttributeEntryContentForm': ['SomNode'],
+      'ReleaseDefinitionContentForm': ['SomNode'],
       'ReleaseStrategyBlueGreenForm': ['SomNode'],
       'ReleaseStrategyCanaryForm': ['SomNode'],
       'ReleaseStrategyContentForm': ['SomNode'],
@@ -38527,6 +38790,7 @@ class SomV0Bridge {
       'RemovedRoleEntryTransitionForm': ['SomNode'],
       'ReplacementPhaseEntryContentForm': ['SomNode'],
       'ReplacementSystemDependencyEntryContentForm': ['SomNode'],
+      'ReplayedReleaseContentForm': ['SomNode'],
       'ReportChartAxesContentForm': ['SomNode'],
       'ReportChartEntryContentForm': ['SomNode'],
       'ReportChartEntryDisplayForm': ['SomNode'],
@@ -39063,6 +39327,8 @@ class SomV0Bridge {
       'SupportedLocaleEntryContentForm': ['SomNode'],
       'SupportedLocaleEntryFormattingForm': ['SomNode'],
       'SupportedLocaleEntryRolloutForm': ['SomNode'],
+      'SwitchedOffFeatureContentForm': ['SomNode'],
+      'SyncPointEntryContentForm': ['SomNode'],
       'SystemArchitectureSpecDecisionsForm': ['SomNode'],
       'SystemBusinessCriticalityContentForm': ['SomNode'],
       'SystemBusinessCriticalityGovernanceForm': ['SomNode'],
@@ -39155,6 +39421,7 @@ class SomV0Bridge {
       'TabBarDefinitionEntryContentForm': ['SomNode'],
       'TabBarDefinitionEntryLoadingForm': ['SomNode'],
       'TabItemEntryContentForm': ['SomNode'],
+      'TakenInReleaseContentForm': ['SomNode'],
       'TargetPlatformEntryArchitectureForm': ['SomNode'],
       'TargetPlatformEntryContentForm': ['SomNode'],
       'TargetPlatformEntryLifecycleForm': ['SomNode'],
@@ -39624,6 +39891,7 @@ class SomV0Bridge {
       'ChangeControlBoard\$Nav': ['SomMetaRef'],
       'ChangeImpactCriteria\$Nav': ['SomMetaRef'],
       'ChangeImpactCriterionEntry\$Nav': ['SomMetaRef'],
+      'ChangeItemEntry\$Nav': ['SomMetaRef'],
       'ChangeNotificationRules\$Nav': ['SomMetaRef'],
       'ChangeProcedure\$Nav': ['SomMetaRef'],
       'ChangeProcess\$Nav': ['SomMetaRef'],
@@ -39746,6 +40014,7 @@ class SomV0Bridge {
       'D11DeliveryRoadmap\$Nav': ['SomMetaRef'],
       'D12TransitionRolloutPlan\$Nav': ['SomMetaRef'],
       'D13CodeSpecsProjection\$Nav': ['SomMetaRef'],
+      'D14ProductReleaseManagement\$Nav': ['SomMetaRef'],
       'DashboardEntry\$Nav': ['SomMetaRef'],
       'DashboardRequirements\$Nav': ['SomMetaRef'],
       'DashboardTemplates\$Nav': ['SomMetaRef'],
@@ -39804,11 +40073,14 @@ class SomV0Bridge {
       'DecisionPoints\$Nav': ['SomMetaRef'],
       'DeepLinkPatternEntry\$Nav': ['SomMetaRef'],
       'DeepLinking\$Nav': ['SomMetaRef'],
+      'DefectDetail\$Nav': ['SomMetaRef'],
       'DefectResolution\$Nav': ['SomMetaRef'],
       'DeferredScopeItemEntry\$Nav': ['SomMetaRef'],
       'DeliverableDependencies\$Nav': ['SomMetaRef'],
       'DeliverableEntry\$Nav': ['SomMetaRef'],
+      'DeliveredItem\$Nav': ['SomMetaRef'],
       'DeliveryAcceptanceCriterionEntry\$Nav': ['SomMetaRef'],
+      'DeliveryRecord\$Nav': ['SomMetaRef'],
       'DeliveryScope\$Nav': ['SomMetaRef'],
       'DeliveryScopeAndAcceptance\$Nav': ['SomMetaRef'],
       'DeliveryTransitionAndRollout\$Nav': ['SomMetaRef'],
@@ -39909,6 +40181,7 @@ class SomV0Bridge {
       'EvaluationCriteria\$Nav': ['SomMetaRef'],
       'EvaluationCriterionEntry\$Nav': ['SomMetaRef'],
       'EventAttributePolicy\$Nav': ['SomMetaRef'],
+      'EvidenceRun\$Nav': ['SomMetaRef'],
       'ExecutiveSummaryDistribution\$Nav': ['SomMetaRef'],
       'ExistingSystemEntry\$Nav': ['SomMetaRef'],
       'ExistingSystemsLandscape\$Nav': ['SomMetaRef'],
@@ -39968,6 +40241,7 @@ class SomV0Bridge {
       'FunctionalRequirements\$Nav': ['SomMetaRef'],
       'FunctionalResponsibilities\$Nav': ['SomMetaRef'],
       'FunctionalSuitabilityCharacteristic\$Nav': ['SomMetaRef'],
+      'GapClosure\$Nav': ['SomMetaRef'],
       'GapEntry\$Nav': ['SomMetaRef'],
       'GenerationUnitEmitterEntry\$Nav': ['SomMetaRef'],
       'GenerationUnitEntry\$Nav': ['SomMetaRef'],
@@ -40004,6 +40278,7 @@ class SomV0Bridge {
       'IdentitySourceEntry\$Nav': ['SomMetaRef'],
       'IdentityVerificationPolicy\$Nav': ['SomMetaRef'],
       'ImpactLevelDefinitions\$Nav': ['SomMetaRef'],
+      'ImpactSetReference\$Nav': ['SomMetaRef'],
       'IncidentManagementRequirements\$Nav': ['SomMetaRef'],
       'IncidentResponsePlan\$Nav': ['SomMetaRef'],
       'IndustryProtocolComplianceEntry\$Nav': ['SomMetaRef'],
@@ -40307,6 +40582,7 @@ class SomV0Bridge {
       'PrototypeGoalEntry\$Nav': ['SomMetaRef'],
       'PrototypeGoals\$Nav': ['SomMetaRef'],
       'PrototypeType\$Nav': ['SomMetaRef'],
+      'ProviderEntry\$Nav': ['SomMetaRef'],
       'PwaRequirements\$Nav': ['SomMetaRef'],
       'QualityAndAcceptanceModel\$Nav': ['SomMetaRef'],
       'QualityCategoryEntry\$Nav': ['SomMetaRef'],
@@ -40337,6 +40613,7 @@ class SomV0Bridge {
       'RegulatoryRequirementEntry\$Nav': ['SomMetaRef'],
       'RelatedDocumentEntry\$Nav': ['SomMetaRef'],
       'RelationshipAttributeEntry\$Nav': ['SomMetaRef'],
+      'ReleaseDefinition\$Nav': ['SomMetaRef'],
       'ReleaseStrategy\$Nav': ['SomMetaRef'],
       'RelevantSectionEntry\$Nav': ['SomMetaRef'],
       'Reliability\$Nav': ['SomMetaRef'],
@@ -40346,6 +40623,7 @@ class SomV0Bridge {
       'ReplacementInventory\$Nav': ['SomMetaRef'],
       'ReplacementPhaseEntry\$Nav': ['SomMetaRef'],
       'ReplacementSystemDependencyEntry\$Nav': ['SomMetaRef'],
+      'ReplayedRelease\$Nav': ['SomMetaRef'],
       'ReportChartAxes\$Nav': ['SomMetaRef'],
       'ReportChartEntry\$Nav': ['SomMetaRef'],
       'ReportColumnEntry\$Nav': ['SomMetaRef'],
@@ -40568,6 +40846,8 @@ class SomV0Bridge {
       'SupportAccess\$Nav': ['SomMetaRef'],
       'SupportDeliverables\$Nav': ['SomMetaRef'],
       'SupportedLocaleEntry\$Nav': ['SomMetaRef'],
+      'SwitchedOffFeature\$Nav': ['SomMetaRef'],
+      'SyncPointEntry\$Nav': ['SomMetaRef'],
       'SystemArchitectureSpec\$Nav': ['SomMetaRef'],
       'SystemBoundaries\$Nav': ['SomMetaRef'],
       'SystemBusinessCriticality\$Nav': ['SomMetaRef'],
@@ -40604,6 +40884,7 @@ class SomV0Bridge {
       'SystemsToReplace\$Nav': ['SomMetaRef'],
       'TabBarDefinitionEntry\$Nav': ['SomMetaRef'],
       'TabItemEntry\$Nav': ['SomMetaRef'],
+      'TakenInRelease\$Nav': ['SomMetaRef'],
       'TargetOperatingModel\$Nav': ['SomMetaRef'],
       'TargetPlatformEntry\$Nav': ['SomMetaRef'],
       'TeamMemberEntry\$Nav': ['SomMetaRef'],
@@ -40812,6 +41093,7 @@ class SomV0Bridge {
       'CertificationEntry\$Id': ['SomMetaRef'],
       'ChangeCategoryEntry\$Id': ['SomMetaRef'],
       'ChangeImpactCriterionEntry\$Id': ['SomMetaRef'],
+      'ChangeItemEntry\$Id': ['SomMetaRef'],
       'ChangeNotificationRules\$Id': ['SomMetaRef'],
       'ChangeRoleEntry\$Id': ['SomMetaRef'],
       'ChangeStepEntry\$Id': ['SomMetaRef'],
@@ -40868,6 +41150,7 @@ class SomV0Bridge {
       'D11DeliveryRoadmap\$Id': ['SomMetaRef'],
       'D12TransitionRolloutPlan\$Id': ['SomMetaRef'],
       'D13CodeSpecsProjection\$Id': ['SomMetaRef'],
+      'D14ProductReleaseManagement\$Id': ['SomMetaRef'],
       'DashboardEntry\$Id': ['SomMetaRef'],
       'DashboardTemplates\$Id': ['SomMetaRef'],
       'DataAttributeConstraintEntry\$Id': ['SomMetaRef'],
@@ -40896,6 +41179,7 @@ class SomV0Bridge {
       'DeferredScopeItemEntry\$Id': ['SomMetaRef'],
       'DeliverableDependencies\$Id': ['SomMetaRef'],
       'DeliverableEntry\$Id': ['SomMetaRef'],
+      'DeliveredItem\$Id': ['SomMetaRef'],
       'DeliveryAcceptanceCriterionEntry\$Id': ['SomMetaRef'],
       'DependencyRegisterEntry\$Id': ['SomMetaRef'],
       'DeploymentEnvironmentEntry\$Id': ['SomMetaRef'],
@@ -40934,6 +41218,7 @@ class SomV0Bridge {
       'EnvironmentEntry\$Id': ['SomMetaRef'],
       'ErrorCodeEntry\$Id': ['SomMetaRef'],
       'EvaluationCriterionEntry\$Id': ['SomMetaRef'],
+      'EvidenceRun\$Id': ['SomMetaRef'],
       'ExistingSystemEntry\$Id': ['SomMetaRef'],
       'ExpectedImprovements\$Id': ['SomMetaRef'],
       'ExportFieldMappingEntry\$Id': ['SomMetaRef'],
@@ -40963,6 +41248,7 @@ class SomV0Bridge {
       'FunctionDataMatrixEntry\$Id': ['SomMetaRef'],
       'FunctionEntry\$Id': ['SomMetaRef'],
       'FunctionalRequirementEntry\$Id': ['SomMetaRef'],
+      'GapClosure\$Id': ['SomMetaRef'],
       'GapEntry\$Id': ['SomMetaRef'],
       'GenerationUnitEmitterEntry\$Id': ['SomMetaRef'],
       'GenerationUnitEntry\$Id': ['SomMetaRef'],
@@ -41097,6 +41383,7 @@ class SomV0Bridge {
       'ProtocolFeatureEntry\$Id': ['SomMetaRef'],
       'PrototypeFeatureEntry\$Id': ['SomMetaRef'],
       'PrototypeGoalEntry\$Id': ['SomMetaRef'],
+      'ProviderEntry\$Id': ['SomMetaRef'],
       'QualityCategoryEntry\$Id': ['SomMetaRef'],
       'QualityGateAdjustmentDetails\$Id': ['SomMetaRef'],
       'QualityGateAdjustmentEntry\$Id': ['SomMetaRef'],
@@ -41116,6 +41403,7 @@ class SomV0Bridge {
       'RemovedRoleEntry\$Id': ['SomMetaRef'],
       'ReplacementPhaseEntry\$Id': ['SomMetaRef'],
       'ReplacementSystemDependencyEntry\$Id': ['SomMetaRef'],
+      'ReplayedRelease\$Id': ['SomMetaRef'],
       'ReportChartAxes\$Id': ['SomMetaRef'],
       'ReportChartEntry\$Id': ['SomMetaRef'],
       'ReportColumnEntry\$Id': ['SomMetaRef'],
@@ -41222,6 +41510,8 @@ class SomV0Bridge {
       'SuccessCriterionEntry\$Id': ['SomMetaRef'],
       'SuccessCriterionRelationships\$Id': ['SomMetaRef'],
       'SupportedLocaleEntry\$Id': ['SomMetaRef'],
+      'SwitchedOffFeature\$Id': ['SomMetaRef'],
+      'SyncPointEntry\$Id': ['SomMetaRef'],
       'SystemBusinessProcessEntry\$Id': ['SomMetaRef'],
       'SystemBusinessUnitEntry\$Id': ['SomMetaRef'],
       'SystemDependencyEntry\$Id': ['SomMetaRef'],
@@ -41233,6 +41523,7 @@ class SomV0Bridge {
       'SystemTrainingEntry\$Id': ['SomMetaRef'],
       'TabBarDefinitionEntry\$Id': ['SomMetaRef'],
       'TabItemEntry\$Id': ['SomMetaRef'],
+      'TakenInRelease\$Id': ['SomMetaRef'],
       'TargetPlatformEntry\$Id': ['SomMetaRef'],
       'TeamMemberEntry\$Id': ['SomMetaRef'],
       'TeamMemberResponsibilityEntry\$Id': ['SomMetaRef'],
@@ -41359,6 +41650,18 @@ class SomV0Bridge {
         name: 'BindingParameterSource',
         values: $tom_som_dart_v0_1.BindingParameterSource.values,
       ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.ChangeCategory>(
+        name: 'ChangeCategory',
+        values: $tom_som_dart_v0_1.ChangeCategory.values,
+      ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.ChangeItemStatus>(
+        name: 'ChangeItemStatus',
+        values: $tom_som_dart_v0_1.ChangeItemStatus.values,
+      ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.ChangeSource>(
+        name: 'ChangeSource',
+        values: $tom_som_dart_v0_1.ChangeSource.values,
+      ),
       BridgedEnumDefinition<$tom_som_dart_v0_1.ClientApplicationKind>(
         name: 'ClientApplicationKind',
         values: $tom_som_dart_v0_1.ClientApplicationKind.values,
@@ -41383,9 +41686,21 @@ class SomV0Bridge {
         name: 'DecisionState',
         values: $tom_som_dart_v0_1.DecisionState.values,
       ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.DefectRootCause>(
+        name: 'DefectRootCause',
+        values: $tom_som_dart_v0_1.DefectRootCause.values,
+      ),
       BridgedEnumDefinition<$tom_som_dart_v0_1.EntityTenancy>(
         name: 'EntityTenancy',
         values: $tom_som_dart_v0_1.EntityTenancy.values,
+      ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.EvidenceResult>(
+        name: 'EvidenceResult',
+        values: $tom_som_dart_v0_1.EvidenceResult.values,
+      ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.EvidenceSide>(
+        name: 'EvidenceSide',
+        values: $tom_som_dart_v0_1.EvidenceSide.values,
       ),
       BridgedEnumDefinition<$tom_som_dart_v0_1.ExportFieldKind>(
         name: 'ExportFieldKind',
@@ -41443,6 +41758,22 @@ class SomV0Bridge {
         name: 'ProtocolFeatureKind',
         values: $tom_som_dart_v0_1.ProtocolFeatureKind.values,
       ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.ProviderKind>(
+        name: 'ProviderKind',
+        values: $tom_som_dart_v0_1.ProviderKind.values,
+      ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.ReleaseKind>(
+        name: 'ReleaseKind',
+        values: $tom_som_dart_v0_1.ReleaseKind.values,
+      ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.ReleasePath>(
+        name: 'ReleasePath',
+        values: $tom_som_dart_v0_1.ReleasePath.values,
+      ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.ReleaseStatus>(
+        name: 'ReleaseStatus',
+        values: $tom_som_dart_v0_1.ReleaseStatus.values,
+      ),
       BridgedEnumDefinition<$tom_som_dart_v0_1.ReportColumnKind>(
         name: 'ReportColumnKind',
         values: $tom_som_dart_v0_1.ReportColumnKind.values,
@@ -41499,6 +41830,14 @@ class SomV0Bridge {
         name: 'StepUpRequirement',
         values: $tom_som_dart_v0_1.StepUpRequirement.values,
       ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.SyncPointState>(
+        name: 'SyncPointState',
+        values: $tom_som_dart_v0_1.SyncPointState.values,
+      ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.SyncPosition>(
+        name: 'SyncPosition',
+        values: $tom_som_dart_v0_1.SyncPosition.values,
+      ),
       BridgedEnumDefinition<$tom_som_dart_v0_1.TranslationReviewStatus>(
         name: 'TranslationReviewStatus',
         values: $tom_som_dart_v0_1.TranslationReviewStatus.values,
@@ -41526,13 +41865,19 @@ class SomV0Bridge {
       'BindingErrorFormat': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'BindingHttpMethod': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'BindingParameterSource': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ChangeCategory': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ChangeItemStatus': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ChangeSource': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ClientApplicationKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ConfigValueType': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ConstraintEnforcement': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ContextRelationshipType': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DataAttributeKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DecisionState': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'DefectRootCause': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'EntityTenancy': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'EvidenceResult': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'EvidenceSide': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ExportFieldKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FlowReturnPoint': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'GenerationUnitKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -41547,6 +41892,10 @@ class SomV0Bridge {
       'Priority': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'Probability': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ProtocolFeatureKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ProviderKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ReleaseKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ReleasePath': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ReleaseStatus': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ReportColumnKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ReportFilterValueKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'RequirementDependencyType':
@@ -41562,6 +41911,8 @@ class SomV0Bridge {
       'SpecDocumentType': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'Status': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'StepUpRequirement': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'SyncPointState': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'SyncPosition': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'TranslationReviewStatus': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'UserAttributePlacement': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
     };
@@ -42271,6 +42622,49 @@ class SomV0Bridge {
         include('package:tom_som_dart_v0/tom_som_dart_v0_meta.dart')) {
       try {
         interpreter.registerGlobalVariable(
+          'd14ProductReleaseManagementMetaTree',
+          $tom_som_dart_v0_2.d14ProductReleaseManagementMetaTree,
+          importPath,
+          sourceUri: 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+        );
+      } catch (e) {
+        errors.add(
+          'Failed to register variable "d14ProductReleaseManagementMetaTree": $e',
+        );
+      }
+    }
+    if (include == null ||
+        include('package:tom_som_dart_v0/tom_som_dart_v0_meta.dart')) {
+      try {
+        interpreter.registerGlobalVariable(
+          'd14ProductReleaseManagement',
+          $tom_som_dart_v0_2.d14ProductReleaseManagement,
+          importPath,
+          sourceUri: 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+        );
+      } catch (e) {
+        errors.add(
+          'Failed to register variable "d14ProductReleaseManagement": $e',
+        );
+      }
+    }
+    if (include == null ||
+        include('package:tom_som_dart_v0/tom_som_dart_v0_meta.dart')) {
+      try {
+        interpreter.registerGlobalVariable(
+          'PRM',
+          $tom_som_dart_v0_2.PRM,
+          importPath,
+          sourceUri: 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "PRM": $e');
+      }
+    }
+    if (include == null ||
+        include('package:tom_som_dart_v0/tom_som_dart_v0_meta.dart')) {
+      try {
+        interpreter.registerGlobalVariable(
           'somMetaRoots',
           $tom_som_dart_v0_2.somMetaRoots,
           importPath,
@@ -42349,13 +42743,19 @@ class SomV0Bridge {
     'BindingErrorFormat',
     'BindingHttpMethod',
     'BindingParameterSource',
+    'ChangeCategory',
+    'ChangeItemStatus',
+    'ChangeSource',
     'ClientApplicationKind',
     'ConfigValueType',
     'ConstraintEnforcement',
     'ContextRelationshipType',
     'DataAttributeKind',
     'DecisionState',
+    'DefectRootCause',
     'EntityTenancy',
+    'EvidenceResult',
+    'EvidenceSide',
     'ExportFieldKind',
     'FlowReturnPoint',
     'GenerationUnitKind',
@@ -42370,6 +42770,10 @@ class SomV0Bridge {
     'Priority',
     'Probability',
     'ProtocolFeatureKind',
+    'ProviderKind',
+    'ReleaseKind',
+    'ReleasePath',
+    'ReleaseStatus',
     'ReportColumnKind',
     'ReportFilterValueKind',
     'RequirementDependencyType',
@@ -42384,6 +42788,8 @@ class SomV0Bridge {
     'SpecDocumentType',
     'Status',
     'StepUpRequirement',
+    'SyncPointState',
+    'SyncPosition',
     'TranslationReviewStatus',
     'UserAttributePlacement',
   ];
@@ -66155,6 +66561,162 @@ BridgedClass _createChangeImpactCriterionEntryBridge() {
 }
 
 // =============================================================================
+// ChangeItemEntry Bridge
+// =============================================================================
+
+BridgedClass _createChangeItemEntryBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ChangeItemEntry,
+    name: 'ChangeItemEntry',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ChangeItemEntry,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ChangeItemEntry');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ChangeItemEntry',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ChangeItemEntry',
+        );
+        return $tom_som_dart_v0_1.ChangeItemEntry(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+            target,
+            'ChangeItemEntry',
+          )
+          .content,
+      'defectDetail': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+            target,
+            'ChangeItemEntry',
+          )
+          .defectDetail,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+            target,
+            'ChangeItemEntry',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+            target,
+            'ChangeItemEntry',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+            target,
+            'ChangeItemEntry',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+            target,
+            'ChangeItemEntry',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+            target,
+            'ChangeItemEntry',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+            target,
+            'ChangeItemEntry',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+            target,
+            'ChangeItemEntry',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+            target,
+            'ChangeItemEntry',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+                target,
+                'ChangeItemEntry',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+                target,
+                'ChangeItemEntry',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+                target,
+                'ChangeItemEntry',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntry>(
+                target,
+                'ChangeItemEntry',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'ChangeItemEntry(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'ChangeItemEntryContentForm get content',
+      'defectDetail': 'DefectDetail get defectDetail',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // ChangeNotificationRules Bridge
 // =============================================================================
 
@@ -89192,6 +89754,283 @@ BridgedClass _createD13CodeSpecsProjectionBridge() {
 }
 
 // =============================================================================
+// D14ProductReleaseManagement Bridge
+// =============================================================================
+
+BridgedClass _createD14ProductReleaseManagementBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.D14ProductReleaseManagement,
+    name: 'D14ProductReleaseManagement',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.D14ProductReleaseManagement,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 1, 'D14ProductReleaseManagement');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'D14ProductReleaseManagement',
+        );
+        final documentVersion = D4.getOptionalNamedArg<String?>(
+          named,
+          'documentVersion',
+        );
+        return $tom_som_dart_v0_1.D14ProductReleaseManagement(
+          doc,
+          documentVersion: documentVersion,
+        );
+      },
+    },
+    getters: {
+      'objectModelVersion': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .objectModelVersion,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .content,
+      'header': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .header,
+      'reviewTeam': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .reviewTeam,
+      'revisionHistory': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .revisionHistory,
+      'release': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .release,
+      'changeSet': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .changeSet,
+      'providers': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .providers,
+      'synchronizationPoints': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .synchronizationPoints,
+      'impactSet': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .impactSet,
+      'deliveryRecord': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .deliveryRecord,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+                target,
+                'D14ProductReleaseManagement',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+                target,
+                'D14ProductReleaseManagement',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+                target,
+                'D14ProductReleaseManagement',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+                target,
+                'D14ProductReleaseManagement',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+                target,
+                'D14ProductReleaseManagement',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    staticGetters: {
+      'modelVersion': (visitor) =>
+          $tom_som_dart_v0_1.D14ProductReleaseManagement.modelVersion,
+    },
+    staticMethods: {
+      'loadYaml': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'loadYaml');
+        final yaml = D4.getRequiredArg<String>(
+          positional,
+          0,
+          'yaml',
+          'loadYaml',
+        );
+        return $tom_som_dart_v0_1.D14ProductReleaseManagement.loadYaml(yaml);
+      },
+      'loadFile': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'loadFile');
+        final path = D4.getRequiredArg<String>(
+          positional,
+          0,
+          'path',
+          'loadFile',
+        );
+        return $tom_som_dart_v0_1.D14ProductReleaseManagement.loadFile(path);
+      },
+      'editabilityFor': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'editabilityFor');
+        final documentVersion = D4.getRequiredArg<String?>(
+          positional,
+          0,
+          'documentVersion',
+          'editabilityFor',
+        );
+        return $tom_som_dart_v0_1.D14ProductReleaseManagement.editabilityFor(
+          documentVersion,
+        );
+      },
+    },
+    constructorSignatures: {
+      '': 'D14ProductReleaseManagement(SpecDocument doc, {String? documentVersion})',
+    },
+    getterSignatures: {
+      'objectModelVersion': 'String get objectModelVersion',
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'header': 'DocumentHeader get header',
+      'reviewTeam': 'ReviewTeam get reviewTeam',
+      'revisionHistory': 'SomList<RevisionEntry> get revisionHistory',
+      'release': 'ReleaseDefinition get release',
+      'changeSet': 'SomList<ChangeItemEntry> get changeSet',
+      'providers': 'SomList<ProviderEntry> get providers',
+      'synchronizationPoints':
+          'SomList<SyncPointEntry> get synchronizationPoints',
+      'impactSet': 'ImpactSetReference get impactSet',
+      'deliveryRecord': 'DeliveryRecord get deliveryRecord',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+    staticMethodSignatures: {
+      'loadYaml': 'D14ProductReleaseManagement loadYaml(String yaml)',
+      'loadFile': 'D14ProductReleaseManagement loadFile(String path)',
+      'editabilityFor':
+          'SomEditability editabilityFor(String? documentVersion)',
+    },
+    staticGetterSignatures: {'modelVersion': 'String get modelVersion'},
+  );
+}
+
+// =============================================================================
 // DashboardEntry Bridge
 // =============================================================================
 
@@ -99252,6 +100091,167 @@ BridgedClass _createDeepLinkingBridge() {
 }
 
 // =============================================================================
+// DefectDetail Bridge
+// =============================================================================
+
+BridgedClass _createDefectDetailBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.DefectDetail,
+    name: 'DefectDetail',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.DefectDetail,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'DefectDetail');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'DefectDetail',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'DefectDetail',
+        );
+        return $tom_som_dart_v0_1.DefectDetail(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+            target,
+            'DefectDetail',
+          )
+          .content,
+      'evidence': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+            target,
+            'DefectDetail',
+          )
+          .evidence,
+      'sameGapElsewhere': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+            target,
+            'DefectDetail',
+          )
+          .sameGapElsewhere,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+            target,
+            'DefectDetail',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+            target,
+            'DefectDetail',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+            target,
+            'DefectDetail',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+            target,
+            'DefectDetail',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+            target,
+            'DefectDetail',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+            target,
+            'DefectDetail',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+            target,
+            'DefectDetail',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+            target,
+            'DefectDetail',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+                target,
+                'DefectDetail',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+                target,
+                'DefectDetail',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+                target,
+                'DefectDetail',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetail>(
+                target,
+                'DefectDetail',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {'': 'DefectDetail(SpecDocument doc, String path)'},
+    getterSignatures: {
+      'content': 'DefectDetailContentForm get content',
+      'evidence': 'SomList<EvidenceRun> get evidence',
+      'sameGapElsewhere': 'SomList<GapClosure> get sameGapElsewhere',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // DefectResolution Bridge
 // =============================================================================
 
@@ -99932,6 +100932,153 @@ BridgedClass _createDeliverableEntryBridge() {
 }
 
 // =============================================================================
+// DeliveredItem Bridge
+// =============================================================================
+
+BridgedClass _createDeliveredItemBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.DeliveredItem,
+    name: 'DeliveredItem',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.DeliveredItem,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'DeliveredItem');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'DeliveredItem',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'DeliveredItem',
+        );
+        return $tom_som_dart_v0_1.DeliveredItem(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+            target,
+            'DeliveredItem',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+            target,
+            'DeliveredItem',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+            target,
+            'DeliveredItem',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+            target,
+            'DeliveredItem',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+            target,
+            'DeliveredItem',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+            target,
+            'DeliveredItem',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+            target,
+            'DeliveredItem',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+            target,
+            'DeliveredItem',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+            target,
+            'DeliveredItem',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+                target,
+                'DeliveredItem',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+                target,
+                'DeliveredItem',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+                target,
+                'DeliveredItem',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItem>(
+                target,
+                'DeliveredItem',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {'': 'DeliveredItem(SpecDocument doc, String path)'},
+    getterSignatures: {
+      'content': 'DeliveredItemContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // DeliveryAcceptanceCriterionEntry Bridge
 // =============================================================================
 
@@ -100098,6 +101245,169 @@ BridgedClass _createDeliveryAcceptanceCriterionEntryBridge() {
       'ownership':
           'DeliveryAcceptanceCriterionEntryOwnershipForm get ownership',
       'status': 'DeliveryAcceptanceCriterionEntryStatusForm get status',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// DeliveryRecord Bridge
+// =============================================================================
+
+BridgedClass _createDeliveryRecordBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.DeliveryRecord,
+    name: 'DeliveryRecord',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.DeliveryRecord,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'DeliveryRecord');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'DeliveryRecord',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'DeliveryRecord',
+        );
+        return $tom_som_dart_v0_1.DeliveryRecord(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+            target,
+            'DeliveryRecord',
+          )
+          .content,
+      'items': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+            target,
+            'DeliveryRecord',
+          )
+          .items,
+      'switchedOff': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+            target,
+            'DeliveryRecord',
+          )
+          .switchedOff,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+            target,
+            'DeliveryRecord',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+            target,
+            'DeliveryRecord',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+            target,
+            'DeliveryRecord',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+            target,
+            'DeliveryRecord',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+            target,
+            'DeliveryRecord',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+            target,
+            'DeliveryRecord',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+            target,
+            'DeliveryRecord',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+            target,
+            'DeliveryRecord',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+                target,
+                'DeliveryRecord',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+                target,
+                'DeliveryRecord',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+                target,
+                'DeliveryRecord',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+                target,
+                'DeliveryRecord',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'DeliveryRecord(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'DeliveryRecordContentForm get content',
+      'items': 'SomList<DeliveredItem> get items',
+      'switchedOff': 'SomList<SwitchedOffFeature> get switchedOff',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -117163,6 +118473,126 @@ BridgedClass _createEventAttributePolicyBridge() {
 }
 
 // =============================================================================
+// EvidenceRun Bridge
+// =============================================================================
+
+BridgedClass _createEvidenceRunBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.EvidenceRun,
+    name: 'EvidenceRun',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.EvidenceRun,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'EvidenceRun');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'EvidenceRun',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'EvidenceRun',
+        );
+        return $tom_som_dart_v0_1.EvidenceRun(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(target, 'EvidenceRun')
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(target, 'EvidenceRun')
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(target, 'EvidenceRun')
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(target, 'EvidenceRun')
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(target, 'EvidenceRun')
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(target, 'EvidenceRun')
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(target, 'EvidenceRun')
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(target, 'EvidenceRun')
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(target, 'EvidenceRun')
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(
+                target,
+                'EvidenceRun',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(
+                target,
+                'EvidenceRun',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(
+                target,
+                'EvidenceRun',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRun>(
+                target,
+                'EvidenceRun',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {'': 'EvidenceRun(SpecDocument doc, String path)'},
+    getterSignatures: {
+      'content': 'EvidenceRunContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // ExecutiveSummaryDistribution Bridge
 // =============================================================================
 
@@ -127410,6 +128840,126 @@ BridgedClass _createFunctionalSuitabilityCharacteristicBridge() {
 }
 
 // =============================================================================
+// GapClosure Bridge
+// =============================================================================
+
+BridgedClass _createGapClosureBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.GapClosure,
+    name: 'GapClosure',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.GapClosure,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'GapClosure');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'GapClosure',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'GapClosure',
+        );
+        return $tom_som_dart_v0_1.GapClosure(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosure>(target, 'GapClosure')
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosure>(target, 'GapClosure')
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosure>(target, 'GapClosure')
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosure>(target, 'GapClosure')
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosure>(target, 'GapClosure')
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosure>(target, 'GapClosure')
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosure>(target, 'GapClosure')
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosure>(target, 'GapClosure')
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosure>(target, 'GapClosure')
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.GapClosure>(
+                target,
+                'GapClosure',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.GapClosure>(
+                target,
+                'GapClosure',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.GapClosure>(
+                target,
+                'GapClosure',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.GapClosure>(
+                target,
+                'GapClosure',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {'': 'GapClosure(SpecDocument doc, String path)'},
+    getterSignatures: {
+      'content': 'GapClosureContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // GapEntry Bridge
 // =============================================================================
 
@@ -133203,6 +134753,155 @@ BridgedClass _createImpactLevelDefinitionsBridge() {
     },
     getterSignatures: {
       'content': 'ImpactLevelDefinitionsContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// ImpactSetReference Bridge
+// =============================================================================
+
+BridgedClass _createImpactSetReferenceBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ImpactSetReference,
+    name: 'ImpactSetReference',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ImpactSetReference,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ImpactSetReference');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ImpactSetReference',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ImpactSetReference',
+        );
+        return $tom_som_dart_v0_1.ImpactSetReference(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+            target,
+            'ImpactSetReference',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+            target,
+            'ImpactSetReference',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+            target,
+            'ImpactSetReference',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+            target,
+            'ImpactSetReference',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+            target,
+            'ImpactSetReference',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+            target,
+            'ImpactSetReference',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+            target,
+            'ImpactSetReference',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+            target,
+            'ImpactSetReference',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+            target,
+            'ImpactSetReference',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+                target,
+                'ImpactSetReference',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+                target,
+                'ImpactSetReference',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+                target,
+                'ImpactSetReference',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ImpactSetReference>(
+                target,
+                'ImpactSetReference',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'ImpactSetReference(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'ImpactSetReferenceContentForm get content',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -184647,6 +186346,153 @@ BridgedClass _createPrototypeTypeBridge() {
 }
 
 // =============================================================================
+// ProviderEntry Bridge
+// =============================================================================
+
+BridgedClass _createProviderEntryBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ProviderEntry,
+    name: 'ProviderEntry',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ProviderEntry,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ProviderEntry');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ProviderEntry',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ProviderEntry',
+        );
+        return $tom_som_dart_v0_1.ProviderEntry(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+            target,
+            'ProviderEntry',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+            target,
+            'ProviderEntry',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+            target,
+            'ProviderEntry',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+            target,
+            'ProviderEntry',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+            target,
+            'ProviderEntry',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+            target,
+            'ProviderEntry',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+            target,
+            'ProviderEntry',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+            target,
+            'ProviderEntry',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+            target,
+            'ProviderEntry',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+                target,
+                'ProviderEntry',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+                target,
+                'ProviderEntry',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+                target,
+                'ProviderEntry',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntry>(
+                target,
+                'ProviderEntry',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {'': 'ProviderEntry(SpecDocument doc, String path)'},
+    getterSignatures: {
+      'content': 'ProviderEntryContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // PwaRequirements Bridge
 // =============================================================================
 
@@ -189594,6 +191440,169 @@ BridgedClass _createRelationshipAttributeEntryBridge() {
 }
 
 // =============================================================================
+// ReleaseDefinition Bridge
+// =============================================================================
+
+BridgedClass _createReleaseDefinitionBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ReleaseDefinition,
+    name: 'ReleaseDefinition',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ReleaseDefinition,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ReleaseDefinition');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ReleaseDefinition',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ReleaseDefinition',
+        );
+        return $tom_som_dart_v0_1.ReleaseDefinition(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+            target,
+            'ReleaseDefinition',
+          )
+          .content,
+      'takenIn': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+            target,
+            'ReleaseDefinition',
+          )
+          .takenIn,
+      'replays': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+            target,
+            'ReleaseDefinition',
+          )
+          .replays,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+            target,
+            'ReleaseDefinition',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+            target,
+            'ReleaseDefinition',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+            target,
+            'ReleaseDefinition',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+            target,
+            'ReleaseDefinition',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+            target,
+            'ReleaseDefinition',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+            target,
+            'ReleaseDefinition',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+            target,
+            'ReleaseDefinition',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+            target,
+            'ReleaseDefinition',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+                target,
+                'ReleaseDefinition',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+                target,
+                'ReleaseDefinition',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+                target,
+                'ReleaseDefinition',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+                target,
+                'ReleaseDefinition',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'ReleaseDefinition(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'ReleaseDefinitionContentForm get content',
+      'takenIn': 'SomList<TakenInRelease> get takenIn',
+      'replays': 'SomList<ReplayedRelease> get replays',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // ReleaseStrategy Bridge
 // =============================================================================
 
@@ -191015,6 +193024,155 @@ BridgedClass _createReplacementSystemDependencyEntryBridge() {
     },
     getterSignatures: {
       'content': 'ReplacementSystemDependencyEntryContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// ReplayedRelease Bridge
+// =============================================================================
+
+BridgedClass _createReplayedReleaseBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ReplayedRelease,
+    name: 'ReplayedRelease',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ReplayedRelease,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ReplayedRelease');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ReplayedRelease',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ReplayedRelease',
+        );
+        return $tom_som_dart_v0_1.ReplayedRelease(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+            target,
+            'ReplayedRelease',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+            target,
+            'ReplayedRelease',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+            target,
+            'ReplayedRelease',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+            target,
+            'ReplayedRelease',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+            target,
+            'ReplayedRelease',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+            target,
+            'ReplayedRelease',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+            target,
+            'ReplayedRelease',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+            target,
+            'ReplayedRelease',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+            target,
+            'ReplayedRelease',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+                target,
+                'ReplayedRelease',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+                target,
+                'ReplayedRelease',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+                target,
+                'ReplayedRelease',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReplayedRelease>(
+                target,
+                'ReplayedRelease',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'ReplayedRelease(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'ReplayedReleaseContentForm get content',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -228743,6 +230901,304 @@ BridgedClass _createSupportedLocaleEntryBridge() {
 }
 
 // =============================================================================
+// SwitchedOffFeature Bridge
+// =============================================================================
+
+BridgedClass _createSwitchedOffFeatureBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.SwitchedOffFeature,
+    name: 'SwitchedOffFeature',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.SwitchedOffFeature,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SwitchedOffFeature');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'SwitchedOffFeature',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SwitchedOffFeature',
+        );
+        return $tom_som_dart_v0_1.SwitchedOffFeature(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+            target,
+            'SwitchedOffFeature',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+            target,
+            'SwitchedOffFeature',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+            target,
+            'SwitchedOffFeature',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+            target,
+            'SwitchedOffFeature',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+            target,
+            'SwitchedOffFeature',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+            target,
+            'SwitchedOffFeature',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+            target,
+            'SwitchedOffFeature',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+            target,
+            'SwitchedOffFeature',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+            target,
+            'SwitchedOffFeature',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+                target,
+                'SwitchedOffFeature',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+                target,
+                'SwitchedOffFeature',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+                target,
+                'SwitchedOffFeature',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeature>(
+                target,
+                'SwitchedOffFeature',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'SwitchedOffFeature(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'SwitchedOffFeatureContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// SyncPointEntry Bridge
+// =============================================================================
+
+BridgedClass _createSyncPointEntryBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.SyncPointEntry,
+    name: 'SyncPointEntry',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.SyncPointEntry,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SyncPointEntry');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'SyncPointEntry',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SyncPointEntry',
+        );
+        return $tom_som_dart_v0_1.SyncPointEntry(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+            target,
+            'SyncPointEntry',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+            target,
+            'SyncPointEntry',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+            target,
+            'SyncPointEntry',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+            target,
+            'SyncPointEntry',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+            target,
+            'SyncPointEntry',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+            target,
+            'SyncPointEntry',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+            target,
+            'SyncPointEntry',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+            target,
+            'SyncPointEntry',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+            target,
+            'SyncPointEntry',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+                target,
+                'SyncPointEntry',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+                target,
+                'SyncPointEntry',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+                target,
+                'SyncPointEntry',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+                target,
+                'SyncPointEntry',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'SyncPointEntry(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'SyncPointEntryContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // SystemArchitectureSpec Bridge
 // =============================================================================
 
@@ -235440,6 +237896,155 @@ BridgedClass _createTabItemEntryBridge() {
     getterSignatures: {
       'content': 'TabItemEntryContentForm get content',
       'access': 'AuthorizationRequirementSpec get access',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// TakenInRelease Bridge
+// =============================================================================
+
+BridgedClass _createTakenInReleaseBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.TakenInRelease,
+    name: 'TakenInRelease',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.TakenInRelease,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'TakenInRelease');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'TakenInRelease',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'TakenInRelease',
+        );
+        return $tom_som_dart_v0_1.TakenInRelease(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+            target,
+            'TakenInRelease',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+            target,
+            'TakenInRelease',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+            target,
+            'TakenInRelease',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+            target,
+            'TakenInRelease',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+            target,
+            'TakenInRelease',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+            target,
+            'TakenInRelease',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+            target,
+            'TakenInRelease',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+            target,
+            'TakenInRelease',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+            target,
+            'TakenInRelease',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+                target,
+                'TakenInRelease',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+                target,
+                'TakenInRelease',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+                target,
+                'TakenInRelease',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.TakenInRelease>(
+                target,
+                'TakenInRelease',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'TakenInRelease(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'TakenInReleaseContentForm get content',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -333001,6 +335606,385 @@ BridgedClass _createChangeImpactCriterionEntryThresholdsFormBridge() {
 }
 
 // =============================================================================
+// ChangeItemEntryContentForm Bridge
+// =============================================================================
+
+BridgedClass _createChangeItemEntryContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ChangeItemEntryContentForm,
+    name: 'ChangeItemEntryContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ChangeItemEntryContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ChangeItemEntryContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ChangeItemEntryContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ChangeItemEntryContentForm',
+        );
+        return $tom_som_dart_v0_1.ChangeItemEntryContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .content,
+      'category': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .category,
+      'todo': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .todo,
+      'source': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .source,
+      'features': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .features,
+      'requirements': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .requirements,
+      'stages': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .stages,
+      'status': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .status,
+      'statusReason': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .statusReason,
+      'replaces': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .replaces,
+      'intendedEffect': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .intendedEffect,
+      'exclusions': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .exclusions,
+      'userVisibleOutcome': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .userVisibleOutcome,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+            target,
+            'ChangeItemEntryContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'category': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .category = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.ChangeCategory>(
+                value,
+                'category',
+              ),
+      'todo': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .todo = D4.extractBridgedArg<String>(
+            value,
+            'todo',
+          ),
+      'source': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .source = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.ChangeSource>(
+                value,
+                'source',
+              ),
+      'features': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .features = D4.extractBridgedArg<String>(
+            value,
+            'features',
+          ),
+      'requirements': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .requirements = D4.extractBridgedArg<String>(
+            value,
+            'requirements',
+          ),
+      'stages': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .stages = D4.extractBridgedArg<String>(
+            value,
+            'stages',
+          ),
+      'status': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .status = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.ChangeItemStatus>(
+                value,
+                'status',
+              ),
+      'statusReason': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .statusReason = D4.extractBridgedArg<String>(
+            value,
+            'statusReason',
+          ),
+      'replaces': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .replaces = D4.extractBridgedArg<String>(
+            value,
+            'replaces',
+          ),
+      'intendedEffect': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .intendedEffect = D4.extractBridgedArg<String>(
+            value,
+            'intendedEffect',
+          ),
+      'exclusions': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .exclusions = D4.extractBridgedArg<String>(
+            value,
+            'exclusions',
+          ),
+      'userVisibleOutcome': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .userVisibleOutcome = D4.extractBridgedArg<String>(
+            value,
+            'userVisibleOutcome',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(
+                target,
+                'ChangeItemEntryContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'ChangeItemEntryContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'category': 'ChangeCategory? get category',
+      'todo': 'String get todo',
+      'source': 'ChangeSource? get source',
+      'features': 'String get features',
+      'requirements': 'String get requirements',
+      'stages': 'String get stages',
+      'status': 'ChangeItemStatus? get status',
+      'statusReason': 'String get statusReason',
+      'replaces': 'String get replaces',
+      'intendedEffect': 'String get intendedEffect',
+      'exclusions': 'String get exclusions',
+      'userVisibleOutcome': 'String get userVisibleOutcome',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'category': 'set category(ChangeCategory? value)',
+      'todo': 'set todo(String value)',
+      'source': 'set source(ChangeSource? value)',
+      'features': 'set features(String value)',
+      'requirements': 'set requirements(String value)',
+      'stages': 'set stages(String value)',
+      'status': 'set status(ChangeItemStatus? value)',
+      'statusReason': 'set statusReason(String value)',
+      'replaces': 'set replaces(String value)',
+      'intendedEffect': 'set intendedEffect(String value)',
+      'exclusions': 'set exclusions(String value)',
+      'userVisibleOutcome': 'set userVisibleOutcome(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // ChangeNotificationRulesContentForm Bridge
 // =============================================================================
 
@@ -423957,6 +426941,239 @@ BridgedClass _createDeepLinkPatternEntryContentFormBridge() {
 }
 
 // =============================================================================
+// DefectDetailContentForm Bridge
+// =============================================================================
+
+BridgedClass _createDefectDetailContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.DefectDetailContentForm,
+    name: 'DefectDetailContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.DefectDetailContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'DefectDetailContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'DefectDetailContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'DefectDetailContentForm',
+        );
+        return $tom_som_dart_v0_1.DefectDetailContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .content,
+      'rootCause': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .rootCause,
+      'clarifications': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .clarifications,
+      'regressionTests': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .regressionTests,
+      'escapeNote': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .escapeNote,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+            target,
+            'DefectDetailContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+                target,
+                'DefectDetailContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'rootCause': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+                target,
+                'DefectDetailContentForm',
+              )
+              .rootCause = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.DefectRootCause>(
+                value,
+                'rootCause',
+              ),
+      'clarifications': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+                target,
+                'DefectDetailContentForm',
+              )
+              .clarifications = D4.extractBridgedArg<String>(
+            value,
+            'clarifications',
+          ),
+      'regressionTests': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+                target,
+                'DefectDetailContentForm',
+              )
+              .regressionTests = D4.extractBridgedArg<String>(
+            value,
+            'regressionTests',
+          ),
+      'escapeNote': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+                target,
+                'DefectDetailContentForm',
+              )
+              .escapeNote = D4.extractBridgedArg<String>(
+            value,
+            'escapeNote',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+                target,
+                'DefectDetailContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+                target,
+                'DefectDetailContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+                target,
+                'DefectDetailContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DefectDetailContentForm>(
+                target,
+                'DefectDetailContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'DefectDetailContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'rootCause': 'DefectRootCause? get rootCause',
+      'clarifications': 'String get clarifications',
+      'regressionTests': 'String get regressionTests',
+      'escapeNote': 'String get escapeNote',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'rootCause': 'set rootCause(DefectRootCause? value)',
+      'clarifications': 'set clarifications(String value)',
+      'regressionTests': 'set regressionTests(String value)',
+      'escapeNote': 'set escapeNote(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // DefectResolutionContentForm Bridge
 // =============================================================================
 
@@ -427288,6 +430505,292 @@ BridgedClass _createDeliverableEntryVersionFormBridge() {
 }
 
 // =============================================================================
+// DeliveredItemContentForm Bridge
+// =============================================================================
+
+BridgedClass _createDeliveredItemContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.DeliveredItemContentForm,
+    name: 'DeliveredItemContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.DeliveredItemContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'DeliveredItemContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'DeliveredItemContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'DeliveredItemContentForm',
+        );
+        return $tom_som_dart_v0_1.DeliveredItemContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .content,
+      'changeItem': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .changeItem,
+      'delivered': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .delivered,
+      'released': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .released,
+      'acceptancePassed': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .acceptancePassed,
+      'dependenciesInProduction': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .dependenciesInProduction,
+      'enabledForUsers': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .enabledForUsers,
+      'documentationUpdated': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .documentationUpdated,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+            target,
+            'DeliveredItemContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+                target,
+                'DeliveredItemContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'changeItem': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+                target,
+                'DeliveredItemContentForm',
+              )
+              .changeItem = D4.extractBridgedArg<String>(
+            value,
+            'changeItem',
+          ),
+      'delivered': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+                target,
+                'DeliveredItemContentForm',
+              )
+              .delivered = D4.extractBridgedArgOrNull<bool>(
+            value,
+            'delivered',
+          ),
+      'released': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+                target,
+                'DeliveredItemContentForm',
+              )
+              .released = D4.extractBridgedArgOrNull<bool>(
+            value,
+            'released',
+          ),
+      'acceptancePassed': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+                target,
+                'DeliveredItemContentForm',
+              )
+              .acceptancePassed = D4.extractBridgedArgOrNull<bool>(
+            value,
+            'acceptancePassed',
+          ),
+      'dependenciesInProduction': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+                target,
+                'DeliveredItemContentForm',
+              )
+              .dependenciesInProduction = D4.extractBridgedArgOrNull<bool>(
+            value,
+            'dependenciesInProduction',
+          ),
+      'enabledForUsers': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+                target,
+                'DeliveredItemContentForm',
+              )
+              .enabledForUsers = D4.extractBridgedArgOrNull<bool>(
+            value,
+            'enabledForUsers',
+          ),
+      'documentationUpdated': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+                target,
+                'DeliveredItemContentForm',
+              )
+              .documentationUpdated = D4.extractBridgedArgOrNull<bool>(
+            value,
+            'documentationUpdated',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+                target,
+                'DeliveredItemContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+                target,
+                'DeliveredItemContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+                target,
+                'DeliveredItemContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(
+                target,
+                'DeliveredItemContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'DeliveredItemContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'changeItem': 'String get changeItem',
+      'delivered': 'bool? get delivered',
+      'released': 'bool? get released',
+      'acceptancePassed': 'bool? get acceptancePassed',
+      'dependenciesInProduction': 'bool? get dependenciesInProduction',
+      'enabledForUsers': 'bool? get enabledForUsers',
+      'documentationUpdated': 'bool? get documentationUpdated',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'changeItem': 'set changeItem(String value)',
+      'delivered': 'set delivered(bool? value)',
+      'released': 'set released(bool? value)',
+      'acceptancePassed': 'set acceptancePassed(bool? value)',
+      'dependenciesInProduction': 'set dependenciesInProduction(bool? value)',
+      'enabledForUsers': 'set enabledForUsers(bool? value)',
+      'documentationUpdated': 'set documentationUpdated(bool? value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // DeliveryAcceptanceCriterionEntryContentForm Bridge
 // =============================================================================
 
@@ -428463,6 +431966,202 @@ BridgedClass _createDeliveryAcceptanceCriterionEntryVerificationFormBridge() {
       'acceptanceThreshold': 'set acceptanceThreshold(String value)',
       'measurementTool': 'set measurementTool(String value)',
       'evidenceRequired': 'set evidenceRequired(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// DeliveryRecordContentForm Bridge
+// =============================================================================
+
+BridgedClass _createDeliveryRecordContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.DeliveryRecordContentForm,
+    name: 'DeliveryRecordContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.DeliveryRecordContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'DeliveryRecordContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'DeliveryRecordContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'DeliveryRecordContentForm',
+        );
+        return $tom_som_dart_v0_1.DeliveryRecordContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+            target,
+            'DeliveryRecordContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+            target,
+            'DeliveryRecordContentForm',
+          )
+          .content,
+      'stagesDelivered': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+            target,
+            'DeliveryRecordContentForm',
+          )
+          .stagesDelivered,
+      'changeReport': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+            target,
+            'DeliveryRecordContentForm',
+          )
+          .changeReport,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+            target,
+            'DeliveryRecordContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+            target,
+            'DeliveryRecordContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+            target,
+            'DeliveryRecordContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+            target,
+            'DeliveryRecordContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+            target,
+            'DeliveryRecordContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+            target,
+            'DeliveryRecordContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+            target,
+            'DeliveryRecordContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+                target,
+                'DeliveryRecordContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'stagesDelivered': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+                target,
+                'DeliveryRecordContentForm',
+              )
+              .stagesDelivered = D4.extractBridgedArg<String>(
+            value,
+            'stagesDelivered',
+          ),
+      'changeReport': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+                target,
+                'DeliveryRecordContentForm',
+              )
+              .changeReport = D4.extractBridgedArg<String>(
+            value,
+            'changeReport',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+                target,
+                'DeliveryRecordContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+                target,
+                'DeliveryRecordContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+                target,
+                'DeliveryRecordContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(
+                target,
+                'DeliveryRecordContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'DeliveryRecordContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'stagesDelivered': 'String get stagesDelivered',
+      'changeReport': 'String get changeReport',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'stagesDelivered': 'set stagesDelivered(String value)',
+      'changeReport': 'set changeReport(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -477822,6 +481521,258 @@ BridgedClass _createEventAttributePolicyContentFormBridge() {
 }
 
 // =============================================================================
+// EvidenceRunContentForm Bridge
+// =============================================================================
+
+BridgedClass _createEvidenceRunContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.EvidenceRunContentForm,
+    name: 'EvidenceRunContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.EvidenceRunContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'EvidenceRunContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'EvidenceRunContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'EvidenceRunContentForm',
+        );
+        return $tom_som_dart_v0_1.EvidenceRunContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .content,
+      'side': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .side,
+      'commit': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .commit,
+      'date': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .date,
+      'result': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .result,
+      'path_': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .path_,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+            target,
+            'EvidenceRunContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+                target,
+                'EvidenceRunContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'side': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+                target,
+                'EvidenceRunContentForm',
+              )
+              .side = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.EvidenceSide>(
+                value,
+                'side',
+              ),
+      'commit': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+                target,
+                'EvidenceRunContentForm',
+              )
+              .commit = D4.extractBridgedArg<String>(
+            value,
+            'commit',
+          ),
+      'date': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+                target,
+                'EvidenceRunContentForm',
+              )
+              .date = D4.extractBridgedArg<String>(
+            value,
+            'date',
+          ),
+      'result': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+                target,
+                'EvidenceRunContentForm',
+              )
+              .result = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.EvidenceResult>(
+                value,
+                'result',
+              ),
+      'path_': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+                target,
+                'EvidenceRunContentForm',
+              )
+              .path_ = D4.extractBridgedArg<String>(
+            value,
+            'path_',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+                target,
+                'EvidenceRunContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+                target,
+                'EvidenceRunContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+                target,
+                'EvidenceRunContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.EvidenceRunContentForm>(
+                target,
+                'EvidenceRunContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'EvidenceRunContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'side': 'EvidenceSide? get side',
+      'commit': 'String get commit',
+      'date': 'String get date',
+      'result': 'EvidenceResult? get result',
+      'path_': 'String get path_',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'side': 'set side(EvidenceSide? value)',
+      'commit': 'set commit(String value)',
+      'date': 'set date(String value)',
+      'result': 'set result(EvidenceResult? value)',
+      'path_': 'set path_(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // ExistingSystemEntryBusinessContextForm Bridge
 // =============================================================================
 
@@ -509077,6 +513028,202 @@ _createFunctionalSuitabilityCharacteristicFunctionalSuitabilityContentFormBridge
 }
 
 // =============================================================================
+// GapClosureContentForm Bridge
+// =============================================================================
+
+BridgedClass _createGapClosureContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.GapClosureContentForm,
+    name: 'GapClosureContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.GapClosureContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'GapClosureContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'GapClosureContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'GapClosureContentForm',
+        );
+        return $tom_som_dart_v0_1.GapClosureContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+            target,
+            'GapClosureContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+            target,
+            'GapClosureContentForm',
+          )
+          .content,
+      'place': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+            target,
+            'GapClosureContentForm',
+          )
+          .place,
+      'closedBy': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+            target,
+            'GapClosureContentForm',
+          )
+          .closedBy,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+            target,
+            'GapClosureContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+            target,
+            'GapClosureContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+            target,
+            'GapClosureContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+            target,
+            'GapClosureContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+            target,
+            'GapClosureContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+            target,
+            'GapClosureContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+            target,
+            'GapClosureContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+                target,
+                'GapClosureContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'place': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+                target,
+                'GapClosureContentForm',
+              )
+              .place = D4.extractBridgedArg<String>(
+            value,
+            'place',
+          ),
+      'closedBy': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+                target,
+                'GapClosureContentForm',
+              )
+              .closedBy = D4.extractBridgedArg<String>(
+            value,
+            'closedBy',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+                target,
+                'GapClosureContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+                target,
+                'GapClosureContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+                target,
+                'GapClosureContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.GapClosureContentForm>(
+                target,
+                'GapClosureContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'GapClosureContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'place': 'String get place',
+      'closedBy': 'String get closedBy',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'place': 'set place(String value)',
+      'closedBy': 'set closedBy(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // GapEntryContentForm Bridge
 // =============================================================================
 
@@ -523743,6 +527890,184 @@ BridgedClass _createImpactLevelDefinitionsContentFormBridge() {
       'majorApproval': 'set majorApproval(String value)',
       'criticalDefinition': 'set criticalDefinition(String value)',
       'criticalApproval': 'set criticalApproval(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// ImpactSetReferenceContentForm Bridge
+// =============================================================================
+
+BridgedClass _createImpactSetReferenceContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ImpactSetReferenceContentForm,
+    name: 'ImpactSetReferenceContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ImpactSetReferenceContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ImpactSetReferenceContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ImpactSetReferenceContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ImpactSetReferenceContentForm',
+        );
+        return $tom_som_dart_v0_1.ImpactSetReferenceContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+            target,
+            'ImpactSetReferenceContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+            target,
+            'ImpactSetReferenceContentForm',
+          )
+          .content,
+      'path_': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+            target,
+            'ImpactSetReferenceContentForm',
+          )
+          .path_,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+            target,
+            'ImpactSetReferenceContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+            target,
+            'ImpactSetReferenceContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+            target,
+            'ImpactSetReferenceContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+            target,
+            'ImpactSetReferenceContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+            target,
+            'ImpactSetReferenceContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+            target,
+            'ImpactSetReferenceContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+            target,
+            'ImpactSetReferenceContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+                target,
+                'ImpactSetReferenceContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'path_': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+                target,
+                'ImpactSetReferenceContentForm',
+              )
+              .path_ = D4.extractBridgedArg<String>(
+            value,
+            'path_',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+                target,
+                'ImpactSetReferenceContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+                target,
+                'ImpactSetReferenceContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+                target,
+                'ImpactSetReferenceContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ImpactSetReferenceContentForm>(
+                target,
+                'ImpactSetReferenceContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'ImpactSetReferenceContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'path_': 'String get path_',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'path_': 'set path_(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -668951,6 +673276,275 @@ BridgedClass _createPrototypeTypePrototypeTypeOverviewFormBridge() {
 }
 
 // =============================================================================
+// ProviderEntryContentForm Bridge
+// =============================================================================
+
+BridgedClass _createProviderEntryContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ProviderEntryContentForm,
+    name: 'ProviderEntryContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ProviderEntryContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ProviderEntryContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ProviderEntryContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ProviderEntryContentForm',
+        );
+        return $tom_som_dart_v0_1.ProviderEntryContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .content,
+      'kind': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .kind,
+      'quest': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .quest,
+      'repository': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .repository,
+      'forkOrOrganisation': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .forkOrOrganisation,
+      'specRoot': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .specRoot,
+      'flow': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .flow,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+            target,
+            'ProviderEntryContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+                target,
+                'ProviderEntryContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'kind': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+                target,
+                'ProviderEntryContentForm',
+              )
+              .kind = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.ProviderKind>(
+                value,
+                'kind',
+              ),
+      'quest': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+                target,
+                'ProviderEntryContentForm',
+              )
+              .quest = D4.extractBridgedArg<String>(
+            value,
+            'quest',
+          ),
+      'repository': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+                target,
+                'ProviderEntryContentForm',
+              )
+              .repository = D4.extractBridgedArg<String>(
+            value,
+            'repository',
+          ),
+      'forkOrOrganisation': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+                target,
+                'ProviderEntryContentForm',
+              )
+              .forkOrOrganisation = D4.extractBridgedArg<String>(
+            value,
+            'forkOrOrganisation',
+          ),
+      'specRoot': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+                target,
+                'ProviderEntryContentForm',
+              )
+              .specRoot = D4.extractBridgedArg<String>(
+            value,
+            'specRoot',
+          ),
+      'flow': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+                target,
+                'ProviderEntryContentForm',
+              )
+              .flow = D4.extractBridgedArg<String>(
+            value,
+            'flow',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+                target,
+                'ProviderEntryContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+                target,
+                'ProviderEntryContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+                target,
+                'ProviderEntryContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ProviderEntryContentForm>(
+                target,
+                'ProviderEntryContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'ProviderEntryContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'kind': 'ProviderKind? get kind',
+      'quest': 'String get quest',
+      'repository': 'String get repository',
+      'forkOrOrganisation': 'String get forkOrOrganisation',
+      'specRoot': 'String get specRoot',
+      'flow': 'String get flow',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'kind': 'set kind(ProviderKind? value)',
+      'quest': 'set quest(String value)',
+      'repository': 'set repository(String value)',
+      'forkOrOrganisation': 'set forkOrOrganisation(String value)',
+      'specRoot': 'set specRoot(String value)',
+      'flow': 'set flow(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // PwaRequirementsContentForm Bridge
 // =============================================================================
 
@@ -683820,6 +688414,385 @@ BridgedClass _createRelationshipAttributeEntryContentFormBridge() {
 }
 
 // =============================================================================
+// ReleaseDefinitionContentForm Bridge
+// =============================================================================
+
+BridgedClass _createReleaseDefinitionContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ReleaseDefinitionContentForm,
+    name: 'ReleaseDefinitionContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ReleaseDefinitionContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ReleaseDefinitionContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ReleaseDefinitionContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ReleaseDefinitionContentForm',
+        );
+        return $tom_som_dart_v0_1.ReleaseDefinitionContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .content,
+      'product': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .product,
+      'version': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .version,
+      'kind': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .kind,
+      'line': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .line,
+      'path_': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .path_,
+      'status': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .status,
+      'base': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .base,
+      'plannedStart': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .plannedStart,
+      'actualStart': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .actualStart,
+      'plannedRelease': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .plannedRelease,
+      'actualRelease': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .actualRelease,
+      'tag': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .tag,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'product': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .product = D4.extractBridgedArg<String>(
+            value,
+            'product',
+          ),
+      'version': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .version = D4.extractBridgedArg<String>(
+            value,
+            'version',
+          ),
+      'kind': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .kind = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.ReleaseKind>(
+                value,
+                'kind',
+              ),
+      'line': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .line = D4.extractBridgedArg<String>(
+            value,
+            'line',
+          ),
+      'path_': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .path_ = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.ReleasePath>(
+                value,
+                'path_',
+              ),
+      'status': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .status = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.ReleaseStatus>(
+                value,
+                'status',
+              ),
+      'base': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .base = D4.extractBridgedArg<String>(
+            value,
+            'base',
+          ),
+      'plannedStart': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .plannedStart = D4.extractBridgedArg<String>(
+            value,
+            'plannedStart',
+          ),
+      'actualStart': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .actualStart = D4.extractBridgedArg<String>(
+            value,
+            'actualStart',
+          ),
+      'plannedRelease': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .plannedRelease = D4.extractBridgedArg<String>(
+            value,
+            'plannedRelease',
+          ),
+      'actualRelease': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .actualRelease = D4.extractBridgedArg<String>(
+            value,
+            'actualRelease',
+          ),
+      'tag': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .tag = D4.extractBridgedArg<String>(
+            value,
+            'tag',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'ReleaseDefinitionContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'product': 'String get product',
+      'version': 'String get version',
+      'kind': 'ReleaseKind? get kind',
+      'line': 'String get line',
+      'path_': 'ReleasePath? get path_',
+      'status': 'ReleaseStatus? get status',
+      'base': 'String get base',
+      'plannedStart': 'String get plannedStart',
+      'actualStart': 'String get actualStart',
+      'plannedRelease': 'String get plannedRelease',
+      'actualRelease': 'String get actualRelease',
+      'tag': 'String get tag',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'product': 'set product(String value)',
+      'version': 'set version(String value)',
+      'kind': 'set kind(ReleaseKind? value)',
+      'line': 'set line(String value)',
+      'path_': 'set path_(ReleasePath? value)',
+      'status': 'set status(ReleaseStatus? value)',
+      'base': 'set base(String value)',
+      'plannedStart': 'set plannedStart(String value)',
+      'actualStart': 'set actualStart(String value)',
+      'plannedRelease': 'set plannedRelease(String value)',
+      'actualRelease': 'set actualRelease(String value)',
+      'tag': 'set tag(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // ReleaseStrategyBlueGreenForm Bridge
 // =============================================================================
 
@@ -688394,6 +693367,184 @@ BridgedClass _createReplacementSystemDependencyEntryContentFormBridge() {
       'owningSystem': 'set owningSystem(String value)',
       'replacementMapping': 'set replacementMapping(String value)',
       'migrationApproach': 'set migrationApproach(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// ReplayedReleaseContentForm Bridge
+// =============================================================================
+
+BridgedClass _createReplayedReleaseContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ReplayedReleaseContentForm,
+    name: 'ReplayedReleaseContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ReplayedReleaseContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ReplayedReleaseContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ReplayedReleaseContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ReplayedReleaseContentForm',
+        );
+        return $tom_som_dart_v0_1.ReplayedReleaseContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+            target,
+            'ReplayedReleaseContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+            target,
+            'ReplayedReleaseContentForm',
+          )
+          .content,
+      'version': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+            target,
+            'ReplayedReleaseContentForm',
+          )
+          .version,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+            target,
+            'ReplayedReleaseContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+            target,
+            'ReplayedReleaseContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+            target,
+            'ReplayedReleaseContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+            target,
+            'ReplayedReleaseContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+            target,
+            'ReplayedReleaseContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+            target,
+            'ReplayedReleaseContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+            target,
+            'ReplayedReleaseContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+                target,
+                'ReplayedReleaseContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'version': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+                target,
+                'ReplayedReleaseContentForm',
+              )
+              .version = D4.extractBridgedArg<String>(
+            value,
+            'version',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+                target,
+                'ReplayedReleaseContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+                target,
+                'ReplayedReleaseContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+                target,
+                'ReplayedReleaseContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReplayedReleaseContentForm>(
+                target,
+                'ReplayedReleaseContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'ReplayedReleaseContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'version': 'String get version',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'version': 'set version(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -810424,6 +815575,472 @@ BridgedClass _createSupportedLocaleEntryRolloutFormBridge() {
 }
 
 // =============================================================================
+// SwitchedOffFeatureContentForm Bridge
+// =============================================================================
+
+BridgedClass _createSwitchedOffFeatureContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.SwitchedOffFeatureContentForm,
+    name: 'SwitchedOffFeatureContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.SwitchedOffFeatureContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SwitchedOffFeatureContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'SwitchedOffFeatureContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SwitchedOffFeatureContentForm',
+        );
+        return $tom_som_dart_v0_1.SwitchedOffFeatureContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+            target,
+            'SwitchedOffFeatureContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+            target,
+            'SwitchedOffFeatureContentForm',
+          )
+          .content,
+      'feature': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+            target,
+            'SwitchedOffFeatureContentForm',
+          )
+          .feature,
+      'dependency': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+            target,
+            'SwitchedOffFeatureContentForm',
+          )
+          .dependency,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+            target,
+            'SwitchedOffFeatureContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+            target,
+            'SwitchedOffFeatureContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+            target,
+            'SwitchedOffFeatureContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+            target,
+            'SwitchedOffFeatureContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+            target,
+            'SwitchedOffFeatureContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+            target,
+            'SwitchedOffFeatureContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+            target,
+            'SwitchedOffFeatureContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+                target,
+                'SwitchedOffFeatureContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'feature': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+                target,
+                'SwitchedOffFeatureContentForm',
+              )
+              .feature = D4.extractBridgedArg<String>(
+            value,
+            'feature',
+          ),
+      'dependency': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+                target,
+                'SwitchedOffFeatureContentForm',
+              )
+              .dependency = D4.extractBridgedArg<String>(
+            value,
+            'dependency',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+                target,
+                'SwitchedOffFeatureContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+                target,
+                'SwitchedOffFeatureContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+                target,
+                'SwitchedOffFeatureContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SwitchedOffFeatureContentForm>(
+                target,
+                'SwitchedOffFeatureContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'SwitchedOffFeatureContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'feature': 'String get feature',
+      'dependency': 'String get dependency',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'feature': 'set feature(String value)',
+      'dependency': 'set dependency(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// SyncPointEntryContentForm Bridge
+// =============================================================================
+
+BridgedClass _createSyncPointEntryContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.SyncPointEntryContentForm,
+    name: 'SyncPointEntryContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.SyncPointEntryContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SyncPointEntryContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'SyncPointEntryContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SyncPointEntryContentForm',
+        );
+        return $tom_som_dart_v0_1.SyncPointEntryContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .content,
+      'partnerProduct': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .partnerProduct,
+      'partnerRelease': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .partnerRelease,
+      'position': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .position,
+      'state': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .state,
+      'agreedDate': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .agreedDate,
+      'decision': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .decision,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+            target,
+            'SyncPointEntryContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+                target,
+                'SyncPointEntryContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'partnerProduct': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+                target,
+                'SyncPointEntryContentForm',
+              )
+              .partnerProduct = D4.extractBridgedArg<String>(
+            value,
+            'partnerProduct',
+          ),
+      'partnerRelease': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+                target,
+                'SyncPointEntryContentForm',
+              )
+              .partnerRelease = D4.extractBridgedArg<String>(
+            value,
+            'partnerRelease',
+          ),
+      'position': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+                target,
+                'SyncPointEntryContentForm',
+              )
+              .position = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.SyncPosition>(
+                value,
+                'position',
+              ),
+      'state': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+                target,
+                'SyncPointEntryContentForm',
+              )
+              .state = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.SyncPointState>(
+                value,
+                'state',
+              ),
+      'agreedDate': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+                target,
+                'SyncPointEntryContentForm',
+              )
+              .agreedDate = D4.extractBridgedArg<String>(
+            value,
+            'agreedDate',
+          ),
+      'decision': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+                target,
+                'SyncPointEntryContentForm',
+              )
+              .decision = D4.extractBridgedArg<String>(
+            value,
+            'decision',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+                target,
+                'SyncPointEntryContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+                target,
+                'SyncPointEntryContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+                target,
+                'SyncPointEntryContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SyncPointEntryContentForm>(
+                target,
+                'SyncPointEntryContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'SyncPointEntryContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'partnerProduct': 'String get partnerProduct',
+      'partnerRelease': 'String get partnerRelease',
+      'position': 'SyncPosition? get position',
+      'state': 'SyncPointState? get state',
+      'agreedDate': 'String get agreedDate',
+      'decision': 'String get decision',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'partnerProduct': 'set partnerProduct(String value)',
+      'partnerRelease': 'set partnerRelease(String value)',
+      'position': 'set position(SyncPosition? value)',
+      'state': 'set state(SyncPointState? value)',
+      'agreedDate': 'set agreedDate(String value)',
+      'decision': 'set decision(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // SystemArchitectureSpecDecisionsForm Bridge
 // =============================================================================
 
@@ -830463,6 +836080,202 @@ BridgedClass _createTabItemEntryContentFormBridge() {
       'visibilityCondition': 'set visibilityCondition(String value)',
       'badgeType': 'set badgeType(String value)',
       'badgeSource': 'set badgeSource(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// TakenInReleaseContentForm Bridge
+// =============================================================================
+
+BridgedClass _createTakenInReleaseContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.TakenInReleaseContentForm,
+    name: 'TakenInReleaseContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.TakenInReleaseContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'TakenInReleaseContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'TakenInReleaseContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'TakenInReleaseContentForm',
+        );
+        return $tom_som_dart_v0_1.TakenInReleaseContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+            target,
+            'TakenInReleaseContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+            target,
+            'TakenInReleaseContentForm',
+          )
+          .content,
+      'version': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+            target,
+            'TakenInReleaseContentForm',
+          )
+          .version,
+      'date': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+            target,
+            'TakenInReleaseContentForm',
+          )
+          .date,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+            target,
+            'TakenInReleaseContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+            target,
+            'TakenInReleaseContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+            target,
+            'TakenInReleaseContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+            target,
+            'TakenInReleaseContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+            target,
+            'TakenInReleaseContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+            target,
+            'TakenInReleaseContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+            target,
+            'TakenInReleaseContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+                target,
+                'TakenInReleaseContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'version': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+                target,
+                'TakenInReleaseContentForm',
+              )
+              .version = D4.extractBridgedArg<String>(
+            value,
+            'version',
+          ),
+      'date': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+                target,
+                'TakenInReleaseContentForm',
+              )
+              .date = D4.extractBridgedArg<String>(
+            value,
+            'date',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+                target,
+                'TakenInReleaseContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+                target,
+                'TakenInReleaseContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+                target,
+                'TakenInReleaseContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(
+                target,
+                'TakenInReleaseContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'TakenInReleaseContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'version': 'String get version',
+      'date': 'String get date',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'version': 'set version(String value)',
+      'date': 'set date(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -919448,6 +925261,79 @@ BridgedClass _createChangeImpactCriterionEntry$NavBridge() {
 }
 
 // =============================================================================
+// ChangeItemEntry$Nav Bridge
+// =============================================================================
+
+BridgedClass _createChangeItemEntry$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.ChangeItemEntry$Nav,
+    name: 'ChangeItemEntry\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.ChangeItemEntry$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ChangeItemEntry\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'ChangeItemEntry\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ChangeItemEntry\$Nav',
+        );
+        return $tom_som_dart_v0_2.ChangeItemEntry$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ChangeItemEntry$Nav>(
+            target,
+            'ChangeItemEntry\$Nav',
+          )
+          .content,
+      'defectDetail': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ChangeItemEntry$Nav>(
+            target,
+            'ChangeItemEntry\$Nav',
+          )
+          .defectDetail,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ChangeItemEntry$Nav>(
+            target,
+            'ChangeItemEntry\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ChangeItemEntry$Nav>(
+            target,
+            'ChangeItemEntry\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ChangeItemEntry$Nav>(
+            target,
+            'ChangeItemEntry\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'ChangeItemEntry\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'defectDetail': 'DefectDetail\$Nav get defectDetail',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // ChangeNotificationRules$Nav Bridge
 // =============================================================================
 
@@ -931326,6 +937212,138 @@ BridgedClass _createD13CodeSpecsProjection$NavBridge() {
 }
 
 // =============================================================================
+// D14ProductReleaseManagement$Nav Bridge
+// =============================================================================
+
+BridgedClass _createD14ProductReleaseManagement$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.D14ProductReleaseManagement$Nav,
+    name: 'D14ProductReleaseManagement\$Nav',
+    isAssignable: (v) =>
+        v is $tom_som_dart_v0_2.D14ProductReleaseManagement$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'D14ProductReleaseManagement\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'D14ProductReleaseManagement\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'D14ProductReleaseManagement\$Nav',
+        );
+        return $tom_som_dart_v0_2.D14ProductReleaseManagement$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .content,
+      'header': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .header,
+      'reviewTeam': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .reviewTeam,
+      'revisionHistory': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .revisionHistory,
+      'release': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .release,
+      'changeSet': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .changeSet,
+      'providers': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .providers,
+      'synchronizationPoints': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .synchronizationPoints,
+      'impactSet': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .impactSet,
+      'deliveryRecord': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .deliveryRecord,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'D14ProductReleaseManagement\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'header': 'DocumentHeader\$Nav get header',
+      'reviewTeam': 'ReviewTeam\$Nav get reviewTeam',
+      'revisionHistory':
+          'SomListMetaRef<RevisionEntry\$Nav> get revisionHistory',
+      'release': 'ReleaseDefinition\$Nav get release',
+      'changeSet': 'SomListMetaRef<ChangeItemEntry\$Nav> get changeSet',
+      'providers': 'SomListMetaRef<ProviderEntry\$Nav> get providers',
+      'synchronizationPoints':
+          'SomListMetaRef<SyncPointEntry\$Nav> get synchronizationPoints',
+      'impactSet': 'ImpactSetReference\$Nav get impactSet',
+      'deliveryRecord': 'DeliveryRecord\$Nav get deliveryRecord',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // DashboardEntry$Nav Bridge
 // =============================================================================
 
@@ -936475,6 +942493,87 @@ BridgedClass _createDeepLinking$NavBridge() {
 }
 
 // =============================================================================
+// DefectDetail$Nav Bridge
+// =============================================================================
+
+BridgedClass _createDefectDetail$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.DefectDetail$Nav,
+    name: 'DefectDetail\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.DefectDetail$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'DefectDetail\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'DefectDetail\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'DefectDetail\$Nav',
+        );
+        return $tom_som_dart_v0_2.DefectDetail$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DefectDetail$Nav>(
+            target,
+            'DefectDetail\$Nav',
+          )
+          .content,
+      'evidence': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DefectDetail$Nav>(
+            target,
+            'DefectDetail\$Nav',
+          )
+          .evidence,
+      'sameGapElsewhere': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DefectDetail$Nav>(
+            target,
+            'DefectDetail\$Nav',
+          )
+          .sameGapElsewhere,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DefectDetail$Nav>(
+            target,
+            'DefectDetail\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DefectDetail$Nav>(
+            target,
+            'DefectDetail\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DefectDetail$Nav>(
+            target,
+            'DefectDetail\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'DefectDetail\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'evidence': 'SomListMetaRef<EvidenceRun\$Nav> get evidence',
+      'sameGapElsewhere':
+          'SomListMetaRef<GapClosure\$Nav> get sameGapElsewhere',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // DefectResolution$Nav Bridge
 // =============================================================================
 
@@ -936831,6 +942930,72 @@ BridgedClass _createDeliverableEntry$NavBridge() {
 }
 
 // =============================================================================
+// DeliveredItem$Nav Bridge
+// =============================================================================
+
+BridgedClass _createDeliveredItem$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.DeliveredItem$Nav,
+    name: 'DeliveredItem\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.DeliveredItem$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'DeliveredItem\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'DeliveredItem\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'DeliveredItem\$Nav',
+        );
+        return $tom_som_dart_v0_2.DeliveredItem$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveredItem$Nav>(
+            target,
+            'DeliveredItem\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveredItem$Nav>(
+            target,
+            'DeliveredItem\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveredItem$Nav>(
+            target,
+            'DeliveredItem\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveredItem$Nav>(
+            target,
+            'DeliveredItem\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'DeliveredItem\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // DeliveryAcceptanceCriterionEntry$Nav Bridge
 // =============================================================================
 
@@ -936923,6 +943088,86 @@ BridgedClass _createDeliveryAcceptanceCriterionEntry$NavBridge() {
       'traceability': 'SomMetaRef get traceability',
       'ownership': 'SomMetaRef get ownership',
       'status': 'SomMetaRef get status',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// DeliveryRecord$Nav Bridge
+// =============================================================================
+
+BridgedClass _createDeliveryRecord$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.DeliveryRecord$Nav,
+    name: 'DeliveryRecord\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.DeliveryRecord$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'DeliveryRecord\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'DeliveryRecord\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'DeliveryRecord\$Nav',
+        );
+        return $tom_som_dart_v0_2.DeliveryRecord$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveryRecord$Nav>(
+            target,
+            'DeliveryRecord\$Nav',
+          )
+          .content,
+      'items': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveryRecord$Nav>(
+            target,
+            'DeliveryRecord\$Nav',
+          )
+          .items,
+      'switchedOff': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveryRecord$Nav>(
+            target,
+            'DeliveryRecord\$Nav',
+          )
+          .switchedOff,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveryRecord$Nav>(
+            target,
+            'DeliveryRecord\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveryRecord$Nav>(
+            target,
+            'DeliveryRecord\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveryRecord$Nav>(
+            target,
+            'DeliveryRecord\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'DeliveryRecord\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'items': 'SomListMetaRef<DeliveredItem\$Nav> get items',
+      'switchedOff': 'SomListMetaRef<SwitchedOffFeature\$Nav> get switchedOff',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -941089,6 +947334,12 @@ BridgedClass _createDocSpecsProject$NavBridge() {
             'DocSpecsProject\$Nav',
           )
           .codeSpecsProjection,
+      'productReleaseManagement': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DocSpecsProject$Nav>(
+            target,
+            'DocSpecsProject\$Nav',
+          )
+          .productReleaseManagement,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.DocSpecsProject$Nav>(
             target,
@@ -941137,6 +947388,8 @@ BridgedClass _createDocSpecsProject$NavBridge() {
           'D09ExperienceDesignSpecification\$Nav get experienceDesignSpecification',
       'codeSpecsProjection':
           'D13CodeSpecsProjection\$Nav get codeSpecsProjection',
+      'productReleaseManagement':
+          'D14ProductReleaseManagement\$Nav get productReleaseManagement',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -945701,6 +951954,72 @@ BridgedClass _createEventAttributePolicy$NavBridge() {
     getterSignatures: {
       'content': 'SomMetaRef get content',
       'notes': 'SomMetaRef get notes',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// EvidenceRun$Nav Bridge
+// =============================================================================
+
+BridgedClass _createEvidenceRun$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.EvidenceRun$Nav,
+    name: 'EvidenceRun\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.EvidenceRun$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'EvidenceRun\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'EvidenceRun\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'EvidenceRun\$Nav',
+        );
+        return $tom_som_dart_v0_2.EvidenceRun$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.EvidenceRun$Nav>(
+            target,
+            'EvidenceRun\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.EvidenceRun$Nav>(
+            target,
+            'EvidenceRun\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.EvidenceRun$Nav>(
+            target,
+            'EvidenceRun\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.EvidenceRun$Nav>(
+            target,
+            'EvidenceRun\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'EvidenceRun\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -951028,6 +957347,72 @@ BridgedClass _createFunctionalSuitabilityCharacteristic$NavBridge() {
 }
 
 // =============================================================================
+// GapClosure$Nav Bridge
+// =============================================================================
+
+BridgedClass _createGapClosure$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.GapClosure$Nav,
+    name: 'GapClosure\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.GapClosure$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'GapClosure\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'GapClosure\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'GapClosure\$Nav',
+        );
+        return $tom_som_dart_v0_2.GapClosure$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.GapClosure$Nav>(
+            target,
+            'GapClosure\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.GapClosure$Nav>(
+            target,
+            'GapClosure\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.GapClosure$Nav>(
+            target,
+            'GapClosure\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.GapClosure$Nav>(
+            target,
+            'GapClosure\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'GapClosure\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // GapEntry$Nav Bridge
 // =============================================================================
 
@@ -953912,6 +960297,72 @@ BridgedClass _createImpactLevelDefinitions$NavBridge() {
     },
     constructorSignatures: {
       '': 'ImpactLevelDefinitions\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// ImpactSetReference$Nav Bridge
+// =============================================================================
+
+BridgedClass _createImpactSetReference$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.ImpactSetReference$Nav,
+    name: 'ImpactSetReference\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.ImpactSetReference$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ImpactSetReference\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'ImpactSetReference\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ImpactSetReference\$Nav',
+        );
+        return $tom_som_dart_v0_2.ImpactSetReference$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ImpactSetReference$Nav>(
+            target,
+            'ImpactSetReference\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ImpactSetReference$Nav>(
+            target,
+            'ImpactSetReference\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ImpactSetReference$Nav>(
+            target,
+            'ImpactSetReference\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ImpactSetReference$Nav>(
+            target,
+            'ImpactSetReference\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'ImpactSetReference\$Nav(SomMetaTree tree, String path)',
     },
     getterSignatures: {
       'content': 'SomMetaRef get content',
@@ -980016,6 +986467,72 @@ BridgedClass _createPrototypeType$NavBridge() {
 }
 
 // =============================================================================
+// ProviderEntry$Nav Bridge
+// =============================================================================
+
+BridgedClass _createProviderEntry$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.ProviderEntry$Nav,
+    name: 'ProviderEntry\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.ProviderEntry$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ProviderEntry\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'ProviderEntry\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ProviderEntry\$Nav',
+        );
+        return $tom_som_dart_v0_2.ProviderEntry$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ProviderEntry$Nav>(
+            target,
+            'ProviderEntry\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ProviderEntry$Nav>(
+            target,
+            'ProviderEntry\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ProviderEntry$Nav>(
+            target,
+            'ProviderEntry\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ProviderEntry$Nav>(
+            target,
+            'ProviderEntry\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'ProviderEntry\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // PwaRequirements$Nav Bridge
 // =============================================================================
 
@@ -982512,6 +989029,86 @@ BridgedClass _createRelationshipAttributeEntry$NavBridge() {
 }
 
 // =============================================================================
+// ReleaseDefinition$Nav Bridge
+// =============================================================================
+
+BridgedClass _createReleaseDefinition$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.ReleaseDefinition$Nav,
+    name: 'ReleaseDefinition\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.ReleaseDefinition$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ReleaseDefinition\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'ReleaseDefinition\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ReleaseDefinition\$Nav',
+        );
+        return $tom_som_dart_v0_2.ReleaseDefinition$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReleaseDefinition$Nav>(
+            target,
+            'ReleaseDefinition\$Nav',
+          )
+          .content,
+      'takenIn': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReleaseDefinition$Nav>(
+            target,
+            'ReleaseDefinition\$Nav',
+          )
+          .takenIn,
+      'replays': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReleaseDefinition$Nav>(
+            target,
+            'ReleaseDefinition\$Nav',
+          )
+          .replays,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReleaseDefinition$Nav>(
+            target,
+            'ReleaseDefinition\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReleaseDefinition$Nav>(
+            target,
+            'ReleaseDefinition\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReleaseDefinition$Nav>(
+            target,
+            'ReleaseDefinition\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'ReleaseDefinition\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'takenIn': 'SomListMetaRef<TakenInRelease\$Nav> get takenIn',
+      'replays': 'SomListMetaRef<ReplayedRelease\$Nav> get replays',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // ReleaseStrategy$Nav Bridge
 // =============================================================================
 
@@ -983255,6 +989852,72 @@ BridgedClass _createReplacementSystemDependencyEntry$NavBridge() {
     },
     constructorSignatures: {
       '': 'ReplacementSystemDependencyEntry\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// ReplayedRelease$Nav Bridge
+// =============================================================================
+
+BridgedClass _createReplayedRelease$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.ReplayedRelease$Nav,
+    name: 'ReplayedRelease\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.ReplayedRelease$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ReplayedRelease\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'ReplayedRelease\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ReplayedRelease\$Nav',
+        );
+        return $tom_som_dart_v0_2.ReplayedRelease$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReplayedRelease$Nav>(
+            target,
+            'ReplayedRelease\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReplayedRelease$Nav>(
+            target,
+            'ReplayedRelease\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReplayedRelease$Nav>(
+            target,
+            'ReplayedRelease\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReplayedRelease$Nav>(
+            target,
+            'ReplayedRelease\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'ReplayedRelease\$Nav(SomMetaTree tree, String path)',
     },
     getterSignatures: {
       'content': 'SomMetaRef get content',
@@ -1002600,6 +1009263,138 @@ BridgedClass _createSupportedLocaleEntry$NavBridge() {
 }
 
 // =============================================================================
+// SwitchedOffFeature$Nav Bridge
+// =============================================================================
+
+BridgedClass _createSwitchedOffFeature$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.SwitchedOffFeature$Nav,
+    name: 'SwitchedOffFeature\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.SwitchedOffFeature$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SwitchedOffFeature\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'SwitchedOffFeature\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SwitchedOffFeature\$Nav',
+        );
+        return $tom_som_dart_v0_2.SwitchedOffFeature$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SwitchedOffFeature$Nav>(
+            target,
+            'SwitchedOffFeature\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SwitchedOffFeature$Nav>(
+            target,
+            'SwitchedOffFeature\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SwitchedOffFeature$Nav>(
+            target,
+            'SwitchedOffFeature\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SwitchedOffFeature$Nav>(
+            target,
+            'SwitchedOffFeature\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'SwitchedOffFeature\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// SyncPointEntry$Nav Bridge
+// =============================================================================
+
+BridgedClass _createSyncPointEntry$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.SyncPointEntry$Nav,
+    name: 'SyncPointEntry\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.SyncPointEntry$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SyncPointEntry\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'SyncPointEntry\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SyncPointEntry\$Nav',
+        );
+        return $tom_som_dart_v0_2.SyncPointEntry$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SyncPointEntry$Nav>(
+            target,
+            'SyncPointEntry\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SyncPointEntry$Nav>(
+            target,
+            'SyncPointEntry\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SyncPointEntry$Nav>(
+            target,
+            'SyncPointEntry\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SyncPointEntry$Nav>(
+            target,
+            'SyncPointEntry\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'SyncPointEntry\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // SystemArchitectureSpec$Nav Bridge
 // =============================================================================
 
@@ -1006252,6 +1013047,72 @@ BridgedClass _createTabItemEntry$NavBridge() {
     getterSignatures: {
       'content': 'SomMetaRef get content',
       'access': 'AuthorizationRequirementSpec\$Nav get access',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// TakenInRelease$Nav Bridge
+// =============================================================================
+
+BridgedClass _createTakenInRelease$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.TakenInRelease$Nav,
+    name: 'TakenInRelease\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.TakenInRelease$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'TakenInRelease\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'TakenInRelease\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'TakenInRelease\$Nav',
+        );
+        return $tom_som_dart_v0_2.TakenInRelease$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.TakenInRelease$Nav>(
+            target,
+            'TakenInRelease\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.TakenInRelease$Nav>(
+            target,
+            'TakenInRelease\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.TakenInRelease$Nav>(
+            target,
+            'TakenInRelease\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.TakenInRelease$Nav>(
+            target,
+            'TakenInRelease\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'TakenInRelease\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1023897,6 +1030758,79 @@ BridgedClass _createChangeImpactCriterionEntry$IdBridge() {
       'CICEM': 'SomMetaRef get CICEM',
       'CICEA': 'SomMetaRef get CICEA',
       'CICEG': 'SomMetaRef get CICEG',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// ChangeItemEntry$Id Bridge
+// =============================================================================
+
+BridgedClass _createChangeItemEntry$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.ChangeItemEntry$Id,
+    name: 'ChangeItemEntry\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.ChangeItemEntry$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ChangeItemEntry\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'ChangeItemEntry\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ChangeItemEntry\$Id',
+        );
+        return $tom_som_dart_v0_2.ChangeItemEntry$Id(tree, path);
+      },
+    },
+    getters: {
+      'EVIRUN_RUNS_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ChangeItemEntry$Id>(
+            target,
+            'ChangeItemEntry\$Id',
+          )
+          .EVIRUN_RUNS_LST,
+      'GAPCLO_GAPS_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ChangeItemEntry$Id>(
+            target,
+            'ChangeItemEntry\$Id',
+          )
+          .GAPCLO_GAPS_LST,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ChangeItemEntry$Id>(
+            target,
+            'ChangeItemEntry\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ChangeItemEntry$Id>(
+            target,
+            'ChangeItemEntry\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ChangeItemEntry$Id>(
+            target,
+            'ChangeItemEntry\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'ChangeItemEntry\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'EVIRUN_RUNS_LST': 'SomListMetaRef<EvidenceRun\$Id> get EVIRUN_RUNS_LST',
+      'GAPCLO_GAPS_LST': 'SomListMetaRef<GapClosure\$Id> get GAPCLO_GAPS_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1050688,6 +1057622,134 @@ BridgedClass _createD13CodeSpecsProjection$IdBridge() {
 }
 
 // =============================================================================
+// D14ProductReleaseManagement$Id Bridge
+// =============================================================================
+
+BridgedClass _createD14ProductReleaseManagement$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.D14ProductReleaseManagement$Id,
+    name: 'D14ProductReleaseManagement\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.D14ProductReleaseManagement$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'D14ProductReleaseManagement\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'D14ProductReleaseManagement\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'D14ProductReleaseManagement\$Id',
+        );
+        return $tom_som_dart_v0_2.D14ProductReleaseManagement$Id(tree, path);
+      },
+    },
+    getters: {
+      'RVMEM_MEMB_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .RVMEM_MEMB_LST,
+      'RVENT_REVS_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .RVENT_REVS_LST,
+      'TAKREL_TAKE_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .TAKREL_TAKE_LST,
+      'REPREL_REPL_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .REPREL_REPL_LST,
+      'CHI_ITEM_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .CHI_ITEM_LST,
+      'PRV_PROV_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .PRV_PROV_LST,
+      'SYNPOI_SYNC_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .SYNPOI_SYNC_LST,
+      'DELITE_ITEM_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .DELITE_ITEM_LST,
+      'SWOFEA_SWIT_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .SWOFEA_SWIT_LST,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'D14ProductReleaseManagement\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'RVMEM_MEMB_LST':
+          'SomListMetaRef<ReviewTeamMember\$Id> get RVMEM_MEMB_LST',
+      'RVENT_REVS_LST': 'SomListMetaRef<RevisionEntry\$Id> get RVENT_REVS_LST',
+      'TAKREL_TAKE_LST':
+          'SomListMetaRef<TakenInRelease\$Id> get TAKREL_TAKE_LST',
+      'REPREL_REPL_LST':
+          'SomListMetaRef<ReplayedRelease\$Id> get REPREL_REPL_LST',
+      'CHI_ITEM_LST': 'SomListMetaRef<ChangeItemEntry\$Id> get CHI_ITEM_LST',
+      'PRV_PROV_LST': 'SomListMetaRef<ProviderEntry\$Id> get PRV_PROV_LST',
+      'SYNPOI_SYNC_LST':
+          'SomListMetaRef<SyncPointEntry\$Id> get SYNPOI_SYNC_LST',
+      'DELITE_ITEM_LST':
+          'SomListMetaRef<DeliveredItem\$Id> get DELITE_ITEM_LST',
+      'SWOFEA_SWIT_LST':
+          'SomListMetaRef<SwitchedOffFeature\$Id> get SWOFEA_SWIT_LST',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // DashboardEntry$Id Bridge
 // =============================================================================
 
@@ -1052907,6 +1059969,65 @@ BridgedClass _createDeliverableEntry$IdBridge() {
           'SomListMetaRef<DeliverableDependencies\$Id> get DLVDP_DEPE_LST',
       'DLVLG': 'SomMetaRef get DLVLG',
       'DLVDC': 'SomMetaRef get DLVDC',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// DeliveredItem$Id Bridge
+// =============================================================================
+
+BridgedClass _createDeliveredItem$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.DeliveredItem$Id,
+    name: 'DeliveredItem\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.DeliveredItem$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'DeliveredItem\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'DeliveredItem\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'DeliveredItem\$Id',
+        );
+        return $tom_som_dart_v0_2.DeliveredItem$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveredItem$Id>(
+            target,
+            'DeliveredItem\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveredItem$Id>(
+            target,
+            'DeliveredItem\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveredItem$Id>(
+            target,
+            'DeliveredItem\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'DeliveredItem\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1055698,6 +1062819,65 @@ BridgedClass _createEvaluationCriterionEntry$IdBridge() {
 }
 
 // =============================================================================
+// EvidenceRun$Id Bridge
+// =============================================================================
+
+BridgedClass _createEvidenceRun$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.EvidenceRun$Id,
+    name: 'EvidenceRun\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.EvidenceRun$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'EvidenceRun\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'EvidenceRun\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'EvidenceRun\$Id',
+        );
+        return $tom_som_dart_v0_2.EvidenceRun$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.EvidenceRun$Id>(
+            target,
+            'EvidenceRun\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.EvidenceRun$Id>(
+            target,
+            'EvidenceRun\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.EvidenceRun$Id>(
+            target,
+            'EvidenceRun\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'EvidenceRun\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // ExistingSystemEntry$Id Bridge
 // =============================================================================
 
@@ -1058383,6 +1065563,65 @@ BridgedClass _createFunctionalRequirementEntry$IdBridge() {
       'RETRIM': 'SomMetaRef get RETRIM',
       'RQTSC_TEST_LST':
           'SomListMetaRef<RequirementTestCaseEntry\$Id> get RQTSC_TEST_LST',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// GapClosure$Id Bridge
+// =============================================================================
+
+BridgedClass _createGapClosure$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.GapClosure$Id,
+    name: 'GapClosure\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.GapClosure$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'GapClosure\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'GapClosure\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'GapClosure\$Id',
+        );
+        return $tom_som_dart_v0_2.GapClosure$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.GapClosure$Id>(
+            target,
+            'GapClosure\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.GapClosure$Id>(
+            target,
+            'GapClosure\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.GapClosure$Id>(
+            target,
+            'GapClosure\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'GapClosure\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1068214,6 +1075453,65 @@ BridgedClass _createPrototypeGoalEntry$IdBridge() {
 }
 
 // =============================================================================
+// ProviderEntry$Id Bridge
+// =============================================================================
+
+BridgedClass _createProviderEntry$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.ProviderEntry$Id,
+    name: 'ProviderEntry\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.ProviderEntry$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ProviderEntry\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'ProviderEntry\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ProviderEntry\$Id',
+        );
+        return $tom_som_dart_v0_2.ProviderEntry$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ProviderEntry$Id>(
+            target,
+            'ProviderEntry\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ProviderEntry$Id>(
+            target,
+            'ProviderEntry\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ProviderEntry$Id>(
+            target,
+            'ProviderEntry\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'ProviderEntry\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // QualityCategoryEntry$Id Bridge
 // =============================================================================
 
@@ -1069535,6 +1076833,65 @@ BridgedClass _createReplacementSystemDependencyEntry$IdBridge() {
     },
     constructorSignatures: {
       '': 'ReplacementSystemDependencyEntry\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// ReplayedRelease$Id Bridge
+// =============================================================================
+
+BridgedClass _createReplayedRelease$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.ReplayedRelease$Id,
+    name: 'ReplayedRelease\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.ReplayedRelease$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ReplayedRelease\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'ReplayedRelease\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ReplayedRelease\$Id',
+        );
+        return $tom_som_dart_v0_2.ReplayedRelease$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReplayedRelease$Id>(
+            target,
+            'ReplayedRelease\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReplayedRelease$Id>(
+            target,
+            'ReplayedRelease\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReplayedRelease$Id>(
+            target,
+            'ReplayedRelease\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'ReplayedRelease\$Id(SomMetaTree tree, String path)',
     },
     getterSignatures: {
       'tree': 'SomMetaTree get tree',
@@ -1077839,6 +1085196,124 @@ BridgedClass _createSupportedLocaleEntry$IdBridge() {
 }
 
 // =============================================================================
+// SwitchedOffFeature$Id Bridge
+// =============================================================================
+
+BridgedClass _createSwitchedOffFeature$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.SwitchedOffFeature$Id,
+    name: 'SwitchedOffFeature\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.SwitchedOffFeature$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SwitchedOffFeature\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'SwitchedOffFeature\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SwitchedOffFeature\$Id',
+        );
+        return $tom_som_dart_v0_2.SwitchedOffFeature$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SwitchedOffFeature$Id>(
+            target,
+            'SwitchedOffFeature\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SwitchedOffFeature$Id>(
+            target,
+            'SwitchedOffFeature\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SwitchedOffFeature$Id>(
+            target,
+            'SwitchedOffFeature\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'SwitchedOffFeature\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// SyncPointEntry$Id Bridge
+// =============================================================================
+
+BridgedClass _createSyncPointEntry$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.SyncPointEntry$Id,
+    name: 'SyncPointEntry\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.SyncPointEntry$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SyncPointEntry\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'SyncPointEntry\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SyncPointEntry\$Id',
+        );
+        return $tom_som_dart_v0_2.SyncPointEntry$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SyncPointEntry$Id>(
+            target,
+            'SyncPointEntry\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SyncPointEntry$Id>(
+            target,
+            'SyncPointEntry\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SyncPointEntry$Id>(
+            target,
+            'SyncPointEntry\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'SyncPointEntry\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // SystemBusinessProcessEntry$Id Bridge
 // =============================================================================
 
@@ -1078957,6 +1086432,65 @@ BridgedClass _createTabItemEntry$IdBridge() {
       'AZREQ_CUST': 'SomMetaRef get AZREQ_CUST',
       'AZLVL_LEVE_LST':
           'SomListMetaRef<GradedAccessLevelEntry\$Id> get AZLVL_LEVE_LST',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// TakenInRelease$Id Bridge
+// =============================================================================
+
+BridgedClass _createTakenInRelease$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.TakenInRelease$Id,
+    name: 'TakenInRelease\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.TakenInRelease$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'TakenInRelease\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'TakenInRelease\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'TakenInRelease\$Id',
+        );
+        return $tom_som_dart_v0_2.TakenInRelease$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.TakenInRelease$Id>(
+            target,
+            'TakenInRelease\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.TakenInRelease$Id>(
+            target,
+            'TakenInRelease\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.TakenInRelease$Id>(
+            target,
+            'TakenInRelease\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'TakenInRelease\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',

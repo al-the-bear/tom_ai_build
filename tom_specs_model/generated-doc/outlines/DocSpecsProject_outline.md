@@ -6913,3 +6913,43 @@
           - content @Form(familyDescription, componentCount, sharedPatterns, consistencyRules), familyNarrative @text
           - components: `FamilyComponentRef`[]
             - content @Form(componentId, familyRole, relationToOthers)
+  - productReleaseManagement: `D14ProductReleaseManagement`
+    - content
+    - header: `DocumentHeader`
+      - content @Form(documentId, project, version, date, author, status)
+    - `ReviewTeam`
+      - content
+      - members: `ReviewTeamMember`[]
+        - content @Form(memberId, displayName, role, stakeholder, email, owner)
+    - revisionHistory: `RevisionEntry`[]
+      - content @Form(version, date, author, summary, changeId)
+      - reviewTeam: `ReviewerRecord`[]
+        - content @Form(memberId, displayName, role, guest)
+      - reviewers: `ReviewerRecord`[]
+        - content @Form(memberId, displayName, role, guest)
+    - release: `ReleaseDefinition`
+      - content @Form(product, version, kind, line, path, status, base, plannedStart, actualStart, plannedRelease, actualRelease, tag)
+      - takenIn: `TakenInRelease`[]
+        - content @Form(version, date)
+      - replays: `ReplayedRelease`[]
+        - content @Form(version)
+    - changeSet: `ChangeItemEntry`[]
+      - content @Form(category, todo, source, features, requirements, stages, status, statusReason, replaces, intendedEffect, exclusions, userVisibleOutcome)
+      - `DefectDetail`
+        - content @Form(rootCause, clarifications, regressionTests, escapeNote)
+        - evidence: `EvidenceRun`[]
+          - content @Form(side, commit, date, result, path)
+        - sameGapElsewhere: `GapClosure`[]
+          - content @Form(place, closedBy)
+    - providers: `ProviderEntry`[]
+      - content @Form(kind, quest, repository, forkOrOrganisation, specRoot, flow)
+    - synchronizationPoints: `SyncPointEntry`[]
+      - content @Form(partnerProduct, partnerRelease, position, state, agreedDate, decision)
+    - impactSet: `ImpactSetReference`
+      - content @Form(path)
+    - `DeliveryRecord`
+      - content @Form(stagesDelivered, changeReport)
+      - items: `DeliveredItem`[]
+        - content @Form(changeItem, delivered, released, acceptancePassed, dependenciesInProduction, enabledForUsers, documentationUpdated)
+      - switchedOff: `SwitchedOffFeature`[]
+        - content @Form(feature, dependency)

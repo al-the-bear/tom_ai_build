@@ -182,6 +182,68 @@ struct BindingParameterSource {
   BindingParameterSource() = delete;
 };
 
+// Generated enum tokens for `ChangeCategory` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct ChangeCategory {
+  // A. A change another product needs from this one.
+  static constexpr const char* aRequest = "aRequest";
+  // B. A change from inside the product the specification does not hold yet.
+  static constexpr const char* bInternal = "bInternal";
+  // C. A feature of a later stage, or a deferred feature, the specification
+  // already holds.
+  static constexpr const char* cFeature = "cFeature";
+  // D. A specification defect or a change too small to name.
+  static constexpr const char* dFix = "dFix";
+  // E. A core idea of a new major.
+  static constexpr const char* eCoreIdea = "eCoreIdea";
+  // F. A defect: the implementation does not do what the specification
+  // says.
+  static constexpr const char* fDefect = "fDefect";
+  // Returns the token when it is a known ChangeCategory value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  ChangeCategory() = delete;
+};
+
+// Generated enum tokens for `ChangeItemStatus` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct ChangeItemStatus {
+  // Proposed for the release, not yet taken.
+  static constexpr const char* proposed = "proposed";
+  // Taken into the change set.
+  static constexpr const char* taken = "taken";
+  // Its sections are changed.
+  static constexpr const char* specified = "specified";
+  // Implemented and tested.
+  static constexpr const char* realized = "realized";
+  // Part of the released version, with every delivery condition met.
+  static constexpr const char* delivered = "delivered";
+  // Taken out after it changed sections; its id is never reused.
+  static constexpr const char* dropped = "dropped";
+  // Moved to a later release.
+  static constexpr const char* moved = "moved";
+  // Returns the token when it is a known ChangeItemStatus value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  ChangeItemStatus() = delete;
+};
+
+// Generated enum tokens for `ChangeSource` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct ChangeSource {
+  // A request of another product.
+  static constexpr const char* request = "request";
+  // An accepted issue.
+  static constexpr const char* issue = "issue";
+  // A feature of the specification's open scope.
+  static constexpr const char* feature = "feature";
+  // A stage of the stage plan.
+  static constexpr const char* stage = "stage";
+  // The team or the product owner.
+  static constexpr const char* team = "team";
+  // Returns the token when it is a known ChangeSource value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  ChangeSource() = delete;
+};
+
 // Generated enum tokens for `ClientApplicationKind` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 struct ClientApplicationKind {
@@ -364,6 +426,24 @@ struct DecisionState {
   DecisionState() = delete;
 };
 
+// Generated enum tokens for `DefectRootCause` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct DefectRootCause {
+  // F1. The specification states the behaviour; no test was derived from it.
+  static constexpr const char* f1TestNotDerived = "f1TestNotDerived";
+  // F2. A test exists but asserts too little, or the wrong thing.
+  static constexpr const char* f2TestWrong = "f2TestWrong";
+  // F3. The behaviour follows only by reading between the lines.
+  static constexpr const char* f3SpecificationImplicit = "f3SpecificationImplicit";
+  // F4. The test strategy has no test of this kind at all.
+  static constexpr const char* f4TestTypeMissing = "f4TestTypeMissing";
+  // F5. Another product does not behave as the interface specification says.
+  static constexpr const char* f5ProviderBehavesOtherwise = "f5ProviderBehavesOtherwise";
+  // Returns the token when it is a known DefectRootCause value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  DefectRootCause() = delete;
+};
+
 // Generated enum tokens for `EntityTenancy` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 struct EntityTenancy {
@@ -374,6 +454,30 @@ struct EntityTenancy {
   // Returns the token when it is a known EntityTenancy value, else std::nullopt.
   static std::optional<std::string> parse(const std::string& token);
   EntityTenancy() = delete;
+};
+
+// Generated enum tokens for `EvidenceResult` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct EvidenceResult {
+  // The tests failed.
+  static constexpr const char* fail = "fail";
+  // The tests passed.
+  static constexpr const char* pass = "pass";
+  // Returns the token when it is a known EvidenceResult value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  EvidenceResult() = delete;
+};
+
+// Generated enum tokens for `EvidenceSide` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct EvidenceSide {
+  // The release's base: the run must fail, reproducing the defect.
+  static constexpr const char* base = "base";
+  // The release: the run must pass.
+  static constexpr const char* release = "release";
+  // Returns the token when it is a known EvidenceSide value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  EvidenceSide() = delete;
 };
 
 // Generated enum tokens for `ExportFieldKind` values. The stored token is byte-
@@ -743,6 +847,78 @@ struct ProtocolFeatureKind {
   // Returns the token when it is a known ProtocolFeatureKind value, else std::nullopt.
   static std::optional<std::string> parse(const std::string& token);
   ProtocolFeatureKind() = delete;
+};
+
+// Generated enum tokens for `ProviderKind` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct ProviderKind {
+  // A product in reach that is itself specified with `tom_specs`.
+  static constexpr const char* internalTomSpecs = "internalTomSpecs";
+  // A product in reach worked with a lighter process.
+  static constexpr const char* internalOther = "internalOther";
+  // A project outside the organisation, used through a fork.
+  static constexpr const char* openSource = "openSource";
+  // A product of another division or a partner, reached by negotiation.
+  static constexpr const char* externalInfluenceable = "externalInfluenceable";
+  // A product its maker keeps for many customers: a constraint.
+  static constexpr const char* externalProduct = "externalProduct";
+  // Returns the token when it is a known ProviderKind value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  ProviderKind() = delete;
+};
+
+// Generated enum tokens for `ReleaseKind` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct ReleaseKind {
+  // The initial development of the product: the whole specification, no
+  // change set and no change marks, in `releases/1.0.0/`.
+  static constexpr const char* initial = "initial";
+  // A defect, security hole or provider failure in production that cannot
+  // wait for the next patch: urgent D and F items only, the emergency path.
+  static constexpr const char* emergency = "emergency";
+  // Fixes: fix-sized A items, D and F items.
+  static constexpr const char* patch = "patch";
+  // Requests, internal changes, features no longer blocked, fixes and
+  // defects.
+  static constexpr const char* minor = "minor";
+  // Every category, the core ideas of a new major included; starts clean.
+  static constexpr const char* major = "major";
+  // Returns the token when it is a known ReleaseKind value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  ReleaseKind() = delete;
+};
+
+// Generated enum tokens for `ReleasePath` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct ReleasePath {
+  // Phases 1 to 8 of the initial development.
+  static constexpr const char* initial = "initial";
+  // The Phases 1 to 7 the change set touches.
+  static constexpr const char* full = "full";
+  // Phase S, for a small change set.
+  static constexpr const char* short_ = "short";
+  // Phase E: contain, fix, specify, release, propagate.
+  static constexpr const char* emergency = "emergency";
+  // Returns the token when it is a known ReleasePath value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  ReleasePath() = delete;
+};
+
+// Generated enum tokens for `ReleaseStatus` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct ReleaseStatus {
+  // Prepared ahead: its change set is being arranged, its run has not
+  // started.
+  static constexpr const char* planned = "planned";
+  // Its run follows the `tom_specs` process.
+  static constexpr const char* inWork = "inWork";
+  // Tagged and handed over; its folder is the release's record.
+  static constexpr const char* released = "released";
+  // Abandoned; its folder stays, and it is never a base.
+  static constexpr const char* withdrawn = "withdrawn";
+  // Returns the token when it is a known ReleaseStatus value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  ReleaseStatus() = delete;
 };
 
 // Generated enum tokens for `ReportColumnKind` values. The stored token is byte-
@@ -1440,6 +1616,34 @@ struct StepUpRequirement {
   StepUpRequirement() = delete;
 };
 
+// Generated enum tokens for `SyncPointState` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct SyncPointState {
+  // Not yet checked, or not yet passed.
+  static constexpr const char* open = "open";
+  // The check found differences between the two copies.
+  static constexpr const char* differences = "differences";
+  // Both copies agree; the agreed versions are written.
+  static constexpr const char* agreed = "agreed";
+  // A person decided how to go on despite a difference.
+  static constexpr const char* decided = "decided";
+  // Returns the token when it is a known SyncPointState value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  SyncPointState() = delete;
+};
+
+// Generated enum tokens for `SyncPosition` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct SyncPosition {
+  // Before Phase 4: a criterion of the gate before Phase 4.
+  static constexpr const char* beforePhase4 = "beforePhase4";
+  // Before the release: a criterion of the release gate.
+  static constexpr const char* beforeRelease = "beforeRelease";
+  // Returns the token when it is a known SyncPosition value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  SyncPosition() = delete;
+};
+
 // Generated enum tokens for `TranslationReviewStatus` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 struct TranslationReviewStatus {
@@ -1610,6 +1814,7 @@ class ChangeCategoryEntry;
 class ChangeControlBoard;
 class ChangeImpactCriteria;
 class ChangeImpactCriterionEntry;
+class ChangeItemEntry;
 class ChangeNotificationRules;
 class ChangeProcedure;
 class ChangeProcess;
@@ -1732,6 +1937,7 @@ class D10QualityAcceptancePlan;
 class D11DeliveryRoadmap;
 class D12TransitionRolloutPlan;
 class D13CodeSpecsProjection;
+class D14ProductReleaseManagement;
 class DashboardEntry;
 class DashboardRequirements;
 class DashboardTemplates;
@@ -1790,11 +1996,14 @@ class DecisionPointEntryResolution;
 class DecisionPoints;
 class DeepLinkPatternEntry;
 class DeepLinking;
+class DefectDetail;
 class DefectResolution;
 class DeferredScopeItemEntry;
 class DeliverableDependencies;
 class DeliverableEntry;
+class DeliveredItem;
 class DeliveryAcceptanceCriterionEntry;
+class DeliveryRecord;
 class DeliveryScope;
 class DeliveryScopeAndAcceptance;
 class DeliveryTransitionAndRollout;
@@ -1894,6 +2103,7 @@ class ErrorRecovery;
 class EvaluationCriteria;
 class EvaluationCriterionEntry;
 class EventAttributePolicy;
+class EvidenceRun;
 class ExecutiveSummaryDistribution;
 class ExistingSystemEntry;
 class ExistingSystemsLandscape;
@@ -1953,6 +2163,7 @@ class FunctionalRequirementEntry;
 class FunctionalRequirements;
 class FunctionalResponsibilities;
 class FunctionalSuitabilityCharacteristic;
+class GapClosure;
 class GapEntry;
 class GenerationUnitEmitterEntry;
 class GenerationUnitEntry;
@@ -1989,6 +2200,7 @@ class IdentityProviderEntry;
 class IdentitySourceEntry;
 class IdentityVerificationPolicy;
 class ImpactLevelDefinitions;
+class ImpactSetReference;
 class IncidentManagementRequirements;
 class IncidentResponsePlan;
 class IndustryProtocolComplianceEntry;
@@ -2292,6 +2504,7 @@ class PrototypeFeatureSubset;
 class PrototypeGoalEntry;
 class PrototypeGoals;
 class PrototypeType;
+class ProviderEntry;
 class PwaRequirements;
 class QualityAndAcceptanceModel;
 class QualityCategoryEntry;
@@ -2322,6 +2535,7 @@ class RegulatoryContext;
 class RegulatoryRequirementEntry;
 class RelatedDocumentEntry;
 class RelationshipAttributeEntry;
+class ReleaseDefinition;
 class ReleaseStrategy;
 class RelevantSectionEntry;
 class Reliability;
@@ -2331,6 +2545,7 @@ class RemovedRoleEntry;
 class ReplacementInventory;
 class ReplacementPhaseEntry;
 class ReplacementSystemDependencyEntry;
+class ReplayedRelease;
 class ReportChartAxes;
 class ReportChartEntry;
 class ReportColumnEntry;
@@ -2553,6 +2768,8 @@ class SuccessCriterionRelationships;
 class SupportAccess;
 class SupportDeliverables;
 class SupportedLocaleEntry;
+class SwitchedOffFeature;
+class SyncPointEntry;
 class SystemArchitectureSpec;
 class SystemBoundaries;
 class SystemBusinessCriticality;
@@ -2589,6 +2806,7 @@ class SystemUserImpact;
 class SystemsToReplace;
 class TabBarDefinitionEntry;
 class TabItemEntry;
+class TakenInRelease;
 class TargetOperatingModel;
 class TargetPlatformEntry;
 class TeamMemberEntry;
@@ -3058,6 +3276,7 @@ class ChangeImpactCriterionEntryContentForm;
 class ChangeImpactCriterionEntryGovernanceForm;
 class ChangeImpactCriterionEntryMeasurementForm;
 class ChangeImpactCriterionEntryThresholdsForm;
+class ChangeItemEntryContentForm;
 class ChangeNotificationRulesContentForm;
 class ChangeProcedureSummaryForm;
 class ChangeProcessContentForm;
@@ -3464,6 +3683,7 @@ class DecisionPointEntryResolutionContentForm;
 class DecisionPointEntryStakeholdersForm;
 class DecisionPointsContentForm;
 class DeepLinkPatternEntryContentForm;
+class DefectDetailContentForm;
 class DefectResolutionContentForm;
 class DefectResolutionProcessForm;
 class DefectResolutionReportingForm;
@@ -3479,12 +3699,14 @@ class DeliverableEntryLogisticsForm;
 class DeliverableEntryOwnershipForm;
 class DeliverableEntryQualityForm;
 class DeliverableEntryVersionForm;
+class DeliveredItemContentForm;
 class DeliveryAcceptanceCriterionEntryContentForm;
 class DeliveryAcceptanceCriterionEntryDefinitionForm;
 class DeliveryAcceptanceCriterionEntryOwnershipForm;
 class DeliveryAcceptanceCriterionEntryStatusForm;
 class DeliveryAcceptanceCriterionEntryTraceabilityForm;
 class DeliveryAcceptanceCriterionEntryVerificationForm;
+class DeliveryRecordContentForm;
 class DependencyHealthMonitoringCacheForm;
 class DependencyHealthMonitoringContentForm;
 class DependencyHealthMonitoringExternalForm;
@@ -3711,6 +3933,7 @@ class EvaluationCriterionEntryGuidelinesForm;
 class EvaluationCriterionEntryProcessForm;
 class EvaluationCriterionEntryScoringForm;
 class EventAttributePolicyContentForm;
+class EvidenceRunContentForm;
 class ExistingSystemEntryBusinessContextForm;
 class ExistingSystemEntryContentForm;
 class ExistingSystemEntryInfrastructureForm;
@@ -3849,6 +4072,7 @@ class FunctionalRequirementEntryVerificationForm;
 class FunctionalRequirementsSummaryFormForm;
 class FunctionalResponsibilitiesContentForm;
 class FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm;
+class GapClosureContentForm;
 class GapEntryContentForm;
 class GapEntryDescriptionForm;
 class GapEntryDiscoveryForm;
@@ -3917,6 +4141,7 @@ class IdentityVerificationPolicyLifecycleForm;
 class IdentityVerificationPolicyMethodsForm;
 class IdentityVerificationPolicyWorkflowForm;
 class ImpactLevelDefinitionsContentForm;
+class ImpactSetReferenceContentForm;
 class IncidentManagementRequirementsCommunicationForm;
 class IncidentManagementRequirementsContentForm;
 class IncidentManagementRequirementsMetricsForm;
@@ -4553,6 +4778,7 @@ class PrototypePrototypeOverviewForm;
 class PrototypeResourcesForm;
 class PrototypeTimelineForm;
 class PrototypeTypePrototypeTypeOverviewForm;
+class ProviderEntryContentForm;
 class PwaRequirementsContentForm;
 class PwaRequirementsIconsForm;
 class PwaRequirementsInstallationForm;
@@ -4619,6 +4845,7 @@ class RegulatoryComplianceEntryRequirementsForm;
 class RegulatoryRequirementEntryContentForm;
 class RelatedDocumentEntryContentForm;
 class RelationshipAttributeEntryContentForm;
+class ReleaseDefinitionContentForm;
 class ReleaseStrategyBlueGreenForm;
 class ReleaseStrategyCanaryForm;
 class ReleaseStrategyContentForm;
@@ -4638,6 +4865,7 @@ class RemovedRoleEntryGovernanceForm;
 class RemovedRoleEntryTransitionForm;
 class ReplacementPhaseEntryContentForm;
 class ReplacementSystemDependencyEntryContentForm;
+class ReplayedReleaseContentForm;
 class ReportChartAxesContentForm;
 class ReportChartEntryContentForm;
 class ReportChartEntryDisplayForm;
@@ -5174,6 +5402,8 @@ class SupportAccessTicketsForm;
 class SupportedLocaleEntryContentForm;
 class SupportedLocaleEntryFormattingForm;
 class SupportedLocaleEntryRolloutForm;
+class SwitchedOffFeatureContentForm;
+class SyncPointEntryContentForm;
 class SystemArchitectureSpecDecisionsForm;
 class SystemBusinessCriticalityContentForm;
 class SystemBusinessCriticalityGovernanceForm;
@@ -5266,6 +5496,7 @@ class TabBarDefinitionEntryBehaviorForm;
 class TabBarDefinitionEntryContentForm;
 class TabBarDefinitionEntryLoadingForm;
 class TabItemEntryContentForm;
+class TakenInReleaseContentForm;
 class TargetPlatformEntryArchitectureForm;
 class TargetPlatformEntryContentForm;
 class TargetPlatformEntryLifecycleForm;
@@ -8621,6 +8852,18 @@ class ChangeImpactCriterionEntry : public som::SomNode {
   ChangeImpactCriterionEntryGovernanceForm governance() const;
 };
 
+// One change item of the release (form); its headline is the item's title.
+class ChangeItemEntry : public som::SomNode {
+ public:
+  ChangeItemEntry(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  ChangeItemEntryContentForm content() const;
+  // On a category F item: why the defect escaped and how it is closed.
+  DefectDetail defectDetail() const;
+};
+
 // Notification rules for change process events.
 class ChangeNotificationRules : public som::SomNode {
  public:
@@ -10842,7 +11085,7 @@ class CutoverProcedure : public som::SomNode {
 class D00SolutionBlueprint : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -10911,7 +11154,7 @@ class D00SolutionBlueprint : public som::SomNode {
 class D01CurrentLandscapeAssessment : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -10978,7 +11221,7 @@ class D01CurrentLandscapeAssessment : public som::SomNode {
 class D02TargetOperatingModel : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11051,7 +11294,7 @@ class D02TargetOperatingModel : public som::SomNode {
 class D03InformationModel : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11167,7 +11410,7 @@ class D03InformationModel : public som::SomNode {
 class D04RequirementsSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11237,7 +11480,7 @@ class D04RequirementsSpecification : public som::SomNode {
 class D05InteractionScenarios : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11303,7 +11546,7 @@ class D05InteractionScenarios : public som::SomNode {
 class D06ArchitectureTechnologySpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11377,7 +11620,7 @@ class D06ArchitectureTechnologySpecification : public som::SomNode {
 class D07IntegrationInterfaceSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11451,7 +11694,7 @@ class D07IntegrationInterfaceSpecification : public som::SomNode {
 class D08SecurityAccessSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11527,7 +11770,7 @@ class D08SecurityAccessSpecification : public som::SomNode {
 class D09ExperienceDesignSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11604,7 +11847,7 @@ class D09ExperienceDesignSpecification : public som::SomNode {
 class D10QualityAcceptancePlan : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11693,7 +11936,7 @@ class D10QualityAcceptancePlan : public som::SomNode {
 class D11DeliveryRoadmap : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11763,7 +12006,7 @@ class D11DeliveryRoadmap : public som::SomNode {
 class D12TransitionRolloutPlan : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11850,7 +12093,7 @@ class D12TransitionRolloutPlan : public som::SomNode {
 class D13CodeSpecsProjection : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.13";
+  static constexpr const char* kModelVersion = "1.14";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12013,6 +12256,73 @@ class D13CodeSpecsProjection : public som::SomNode {
   ProcessStepsAndActorInteractions processStepsAndActorInteractions() const;
   // Experience CodeSpecs — the client UI seed: CE-EL/FM/LO/TX/AC/NV/ST/ER.
   ExperienceCodeSpecs experienceCodeSpecs() const;
+  // This section type declares the standard `content` text leaf (SOM §21):
+  // a structural, document-independent override of the `som::SomNode`
+  // `canHaveContent` default (`false`).
+  bool canHaveContent() const override { return true; }
+};
+
+// PRM Product and Release Management.
+//
+// The record of one release of a product: the release, its change set, the
+// providers it depends on, its synchronization points, its impact set and its
+// delivery record.
+class D14ProductReleaseManagement : public som::SomNode {
+ public:
+  // The model version this object model was generated against (SOM §4.2).
+  static constexpr const char* kModelVersion = "1.14";
+  // Creates the typed facade at the document root and verifies the document's
+  // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
+  // when it is not.
+  explicit D14ProductReleaseManagement(som::SpecDocument& doc, const std::string& documentVersion = "");
+  // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
+  // returns the typed root with the document's authoring stamp already
+  // applied (SOM §21) — one call for the former decode → loadJson →
+  // thread-documentVersion sequence. `doc` is borrowed by the returned
+  // root and must outlive it (RAII ownership model).
+  static D14ProductReleaseManagement loadYaml(som::SpecDocument& doc, const std::string& yaml);
+  // Loads a `*.tomspecs.yaml` document from the file at `path` into the
+  // caller-owned `doc` — the file companion to loadYaml.
+  static D14ProductReleaseManagement loadFile(som::SpecDocument& doc, const std::string& path);
+  // This object model's own model version (major.minor), per SOM §4.2.
+  std::string objectModelVersion() const;
+  // Classifies a document's editability against this object model without
+  // throwing — the non-throwing companion to the constructor check (SOM §21):
+  // a read-only viewer can branch on the result instead of catching
+  // som::SomVersionError. An empty documentVersion is the absent-stamp
+  // sentinel and classifies as editable.
+  static som::SomEditability editabilityFor(const std::string& documentVersion);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  std::string content() const;
+  void setContent(const std::string& value);
+  // Standard TomSpecs document header.
+  DocumentHeader header() const;
+  // This document's own review team; when it has members it replaces the
+  // Solution Blueprint's team for this document type and its default team.
+  ReviewTeam reviewTeam() const;
+  // Chronological revision history of this document, with the reviewers of
+  // each revision. At a major it carries the baseline entry.
+  // Returns the list view; element type: RevisionEntry (construct from item paths).
+  som::SomList revisionHistory() const;
+  // The release this document records.
+  ReleaseDefinition release() const;
+  // The change set: the change items this release takes, one entry each.
+  // An item's id is never reused, even when it is dropped.
+  // Returns the list view; element type: ChangeItemEntry (construct from item paths).
+  som::SomList changeSet() const;
+  // The products this release depends on.
+  // Returns the list view; element type: ProviderEntry (construct from item paths).
+  som::SomList providers() const;
+  // The positions at which this release and a partner product must agree on
+  // the sections they share.
+  // Returns the list view; element type: SyncPointEntry (construct from item paths).
+  som::SomList synchronizationPoints() const;
+  // The impact set of the change set.
+  ImpactSetReference impactSet() const;
+  // What the release delivered, written at the release.
+  DeliveryRecord deliveryRecord() const;
   // This section type declares the standard `content` text leaf (SOM §21):
   // a structural, document-independent override of the `som::SomNode`
   // `canHaveContent` default (`false`).
@@ -13440,6 +13750,23 @@ class DeepLinking : public som::SomNode {
   bool canHaveContent() const override { return true; }
 };
 
+// DEFDET The defect detail of a category F change item (form).
+class DefectDetail : public som::SomNode {
+ public:
+  DefectDetail(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  DefectDetailContentForm content() const;
+  // The red-green evidence: the run on the base and the run on the release.
+  // Returns the list view; element type: EvidenceRun (construct from item paths).
+  som::SomList evidence() const;
+  // Every other place with the same gap, each closed by a change item of
+  // this release.
+  // Returns the list view; element type: GapClosure (construct from item paths).
+  som::SomList sameGapElsewhere() const;
+};
+
 // 14.2.4. Defect Resolution.
 //
 // Defines how defects found during acceptance testing are classified,
@@ -13515,6 +13842,16 @@ class DeliverableEntry : public som::SomNode {
   DeliverableEntryDocumentationForm documentation() const;
 };
 
+// One change item's delivery: delivered or not, and its conditions (form).
+class DeliveredItem : public som::SomNode {
+ public:
+  DeliveredItem(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  DeliveredItemContentForm content() const;
+};
+
 // An acceptance criterion entry (form).
 //
 // A single criterion that must be met for formal project acceptance.
@@ -13537,6 +13874,22 @@ class DeliveryAcceptanceCriterionEntry : public som::SomNode {
   DeliveryAcceptanceCriterionEntryOwnershipForm ownership() const;
   // Current status and notes.
   DeliveryAcceptanceCriterionEntryStatusForm status() const;
+};
+
+// DLR The delivery record, written at the release (form).
+class DeliveryRecord : public som::SomNode {
+ public:
+  DeliveryRecord(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  DeliveryRecordContentForm content() const;
+  // Per change item: delivered or not, and the delivery conditions.
+  // Returns the list view; element type: DeliveredItem (construct from item paths).
+  som::SomList items() const;
+  // The features switched off after a late slip.
+  // Returns the list view; element type: SwitchedOffFeature (construct from item paths).
+  som::SomList switchedOff() const;
 };
 
 // 14.1. Delivery and Service Scope.
@@ -15715,6 +16068,16 @@ class EventAttributePolicy : public som::SomNode {
   // (skipped: notes has no target type)
 };
 
+// One red-green run of a defect's regression tests (form).
+class EvidenceRun : public som::SomNode {
+ public:
+  EvidenceRun(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  EvidenceRunContentForm content() const;
+};
+
 // 3.3.2. Executive Summary Distribution.
 //
 // Recipients who receive only executive summaries and milestone reports.
@@ -17100,6 +17463,16 @@ class FunctionalSuitabilityCharacteristic : public som::SomNode {
   bool canHaveContent() const override { return true; }
 };
 
+// Another place with the same gap, and the change item that closes it (form).
+class GapClosure : public som::SomNode {
+ public:
+  GapClosure(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  GapClosureContentForm content() const;
+};
+
 // A gap entry (form) — a missing capability or feature.
 //
 // Documents a specific gap between current capabilities and business needs:
@@ -17790,6 +18163,16 @@ class ImpactLevelDefinitions : public som::SomNode {
   // form's **preamble** — the free text before the first field line (SOM
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   ImpactLevelDefinitionsContentForm content() const;
+};
+
+// IMPSET The impact set of the change set (form).
+class ImpactSetReference : public som::SomNode {
+ public:
+  ImpactSetReference(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  ImpactSetReferenceContentForm content() const;
 };
 
 // Incident management requirements.
@@ -23992,6 +24375,16 @@ class PrototypeType : public som::SomNode {
   bool canHaveContent() const override { return true; }
 };
 
+// One product this release depends on (form); its headline is its name.
+class ProviderEntry : public som::SomNode {
+ public:
+  ProviderEntry(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  ProviderEntryContentForm content() const;
+};
+
 // Progressive Web App (PWA) requirements.
 class PwaRequirements : public som::SomNode {
  public:
@@ -24565,6 +24958,22 @@ class RelationshipAttributeEntry : public som::SomNode {
   RelationshipAttributeEntryContentForm content() const;
 };
 
+// REL The release (form).
+class ReleaseDefinition : public som::SomNode {
+ public:
+  ReleaseDefinition(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  ReleaseDefinitionContentForm content() const;
+  // The releases of other lines taken into this one.
+  // Returns the list view; element type: TakenInRelease (construct from item paths).
+  som::SomList takenIn() const;
+  // The releases whose change items this release replays.
+  // Returns the list view; element type: ReplayedRelease (construct from item paths).
+  som::SomList replays() const;
+};
+
 // Release strategy.
 class ReleaseStrategy : public som::SomNode {
  public:
@@ -24735,6 +25144,16 @@ class ReplacementSystemDependencyEntry : public som::SomNode {
   // form's **preamble** — the free text before the first field line (SOM
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   ReplacementSystemDependencyEntryContentForm content() const;
+};
+
+// A release whose change items this release replays (form).
+class ReplayedRelease : public som::SomNode {
+ public:
+  ReplayedRelease(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  ReplayedReleaseContentForm content() const;
 };
 
 // Axes for report chart.
@@ -29599,6 +30018,26 @@ class SupportedLocaleEntry : public som::SomNode {
   SupportedLocaleEntryRolloutForm rollout() const;
 };
 
+// A feature switched off for this release after a late slip (form).
+class SwitchedOffFeature : public som::SomNode {
+ public:
+  SwitchedOffFeature(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  SwitchedOffFeatureContentForm content() const;
+};
+
+// One synchronization point with a partner product (form).
+class SyncPointEntry : public som::SomNode {
+ public:
+  SyncPointEntry(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  SyncPointEntryContentForm content() const;
+};
+
 // 8.9. System Architecture.
 //
 // Detailed internal architecture (layers, packages, patterns). Covers
@@ -30549,6 +30988,16 @@ class TabItemEntry : public som::SomNode {
   // The shared CE-AZ requirement section (`AZREQ`). A tab that should be shown
   // disabled rather than hidden authors the Graded kind.
   AuthorizationRequirementSpec access() const;
+};
+
+// A release of another line taken into this one (form).
+class TakenInRelease : public som::SomNode {
+ public:
+  TakenInRelease(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  TakenInReleaseContentForm content() const;
 };
 
 // SBP.7 Target Operating Model concept.
@@ -39550,6 +39999,40 @@ class ChangeImpactCriterionEntryThresholdsForm : public som::SomNode {
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class ChangeItemEntryContentForm : public som::SomNode {
+ public:
+  ChangeItemEntryContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string category() const;
+  void setCategory(const std::string& value);
+  std::string todo() const;
+  void setTodo(const std::string& value);
+  std::string source() const;
+  void setSource(const std::string& value);
+  std::string features() const;
+  void setFeatures(const std::string& value);
+  std::string requirements() const;
+  void setRequirements(const std::string& value);
+  std::string stages() const;
+  void setStages(const std::string& value);
+  std::string status() const;
+  void setStatus(const std::string& value);
+  std::string statusReason() const;
+  void setStatusReason(const std::string& value);
+  std::string replaces() const;
+  void setReplaces(const std::string& value);
+  std::string intendedEffect() const;
+  void setIntendedEffect(const std::string& value);
+  std::string exclusions() const;
+  void setExclusions(const std::string& value);
+  std::string userVisibleOutcome() const;
+  void setUserVisibleOutcome(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 class ChangeNotificationRulesContentForm : public som::SomNode {
  public:
   ChangeNotificationRulesContentForm(som::SpecDocument& doc, std::string path);
@@ -46966,6 +47449,24 @@ class DeepLinkPatternEntryContentForm : public som::SomNode {
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class DefectDetailContentForm : public som::SomNode {
+ public:
+  DefectDetailContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string rootCause() const;
+  void setRootCause(const std::string& value);
+  std::string clarifications() const;
+  void setClarifications(const std::string& value);
+  std::string regressionTests() const;
+  void setRegressionTests(const std::string& value);
+  std::string escapeNote() const;
+  void setEscapeNote(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 class DefectResolutionContentForm : public som::SomNode {
  public:
   DefectResolutionContentForm(som::SpecDocument& doc, std::string path);
@@ -47224,6 +47725,30 @@ class DeliverableEntryVersionForm : public som::SomNode {
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class DeliveredItemContentForm : public som::SomNode {
+ public:
+  DeliveredItemContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string changeItem() const;
+  void setChangeItem(const std::string& value);
+  std::optional<bool> delivered() const;
+  void setDelivered(std::optional<bool> value);
+  std::optional<bool> released() const;
+  void setReleased(std::optional<bool> value);
+  std::optional<bool> acceptancePassed() const;
+  void setAcceptancePassed(std::optional<bool> value);
+  std::optional<bool> dependenciesInProduction() const;
+  void setDependenciesInProduction(std::optional<bool> value);
+  std::optional<bool> enabledForUsers() const;
+  void setEnabledForUsers(std::optional<bool> value);
+  std::optional<bool> documentationUpdated() const;
+  void setDocumentationUpdated(std::optional<bool> value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 class DeliveryAcceptanceCriterionEntryContentForm : public som::SomNode {
  public:
   DeliveryAcceptanceCriterionEntryContentForm(som::SpecDocument& doc, std::string path);
@@ -47313,6 +47838,20 @@ class DeliveryAcceptanceCriterionEntryVerificationForm : public som::SomNode {
   void setMeasurementTool(const std::string& value);
   std::string evidenceRequired() const;
   void setEvidenceRequired(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class DeliveryRecordContentForm : public som::SomNode {
+ public:
+  DeliveryRecordContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string stagesDelivered() const;
+  void setStagesDelivered(const std::string& value);
+  std::string changeReport() const;
+  void setChangeReport(const std::string& value);
 };
 
 // Generated section facade for the `cache` @Form section: its own `content` text followed by one typed member per form field.
@@ -51279,6 +51818,26 @@ class EventAttributePolicyContentForm : public som::SomNode {
   void setExtendedDetails(const std::string& value);
 };
 
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class EvidenceRunContentForm : public som::SomNode {
+ public:
+  EvidenceRunContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string side() const;
+  void setSide(const std::string& value);
+  std::string commit() const;
+  void setCommit(const std::string& value);
+  std::string date() const;
+  void setDate(const std::string& value);
+  std::string result() const;
+  void setResult(const std::string& value);
+  std::string path_() const;
+  void setPath(const std::string& value);
+};
+
 // Generated section facade for the `businessContext` @Form section: its own `content` text followed by one typed member per form field.
 class ExistingSystemEntryBusinessContextForm : public som::SomNode {
  public:
@@ -53822,6 +54381,20 @@ class FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm : publ
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class GapClosureContentForm : public som::SomNode {
+ public:
+  GapClosureContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string place() const;
+  void setPlace(const std::string& value);
+  std::string closedBy() const;
+  void setClosedBy(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 class GapEntryContentForm : public som::SomNode {
  public:
   GapEntryContentForm(som::SpecDocument& doc, std::string path);
@@ -54989,6 +55562,18 @@ class ImpactLevelDefinitionsContentForm : public som::SomNode {
   void setCriticalDefinition(const std::string& value);
   std::string criticalApproval() const;
   void setCriticalApproval(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class ImpactSetReferenceContentForm : public som::SomNode {
+ public:
+  ImpactSetReferenceContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string path_() const;
+  void setPath(const std::string& value);
 };
 
 // Generated section facade for the `communication` @Form section: its own `content` text followed by one typed member per form field.
@@ -66884,6 +67469,28 @@ class PrototypeTypePrototypeTypeOverviewForm : public som::SomNode {
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class ProviderEntryContentForm : public som::SomNode {
+ public:
+  ProviderEntryContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string kind() const;
+  void setKind(const std::string& value);
+  std::string quest() const;
+  void setQuest(const std::string& value);
+  std::string repository() const;
+  void setRepository(const std::string& value);
+  std::string forkOrOrganisation() const;
+  void setForkOrOrganisation(const std::string& value);
+  std::string specRoot() const;
+  void setSpecRoot(const std::string& value);
+  std::string flow() const;
+  void setFlow(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 class PwaRequirementsContentForm : public som::SomNode {
  public:
   PwaRequirementsContentForm(som::SpecDocument& doc, std::string path);
@@ -68087,6 +68694,40 @@ class RelationshipAttributeEntryContentForm : public som::SomNode {
   void setTemporalAspects(const std::string& value);
 };
 
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class ReleaseDefinitionContentForm : public som::SomNode {
+ public:
+  ReleaseDefinitionContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string product() const;
+  void setProduct(const std::string& value);
+  std::string version() const;
+  void setVersion(const std::string& value);
+  std::string kind() const;
+  void setKind(const std::string& value);
+  std::string line() const;
+  void setLine(const std::string& value);
+  std::string path_() const;
+  void setPath(const std::string& value);
+  std::string status() const;
+  void setStatus(const std::string& value);
+  std::string base() const;
+  void setBase(const std::string& value);
+  std::string plannedStart() const;
+  void setPlannedStart(const std::string& value);
+  std::string actualStart() const;
+  void setActualStart(const std::string& value);
+  std::string plannedRelease() const;
+  void setPlannedRelease(const std::string& value);
+  std::string actualRelease() const;
+  void setActualRelease(const std::string& value);
+  std::string tag() const;
+  void setTag(const std::string& value);
+};
+
 // Generated section facade for the `blueGreen` @Form section: its own `content` text followed by one typed member per form field.
 class ReleaseStrategyBlueGreenForm : public som::SomNode {
  public:
@@ -68457,6 +69098,18 @@ class ReplacementSystemDependencyEntryContentForm : public som::SomNode {
   void setReplacementMapping(const std::string& value);
   std::string migrationApproach() const;
   void setMigrationApproach(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class ReplayedReleaseContentForm : public som::SomNode {
+ public:
+  ReplayedReleaseContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string version() const;
+  void setVersion(const std::string& value);
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
@@ -78335,6 +78988,42 @@ class SupportedLocaleEntryRolloutForm : public som::SomNode {
   void setLocaleOwner(const std::string& value);
 };
 
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class SwitchedOffFeatureContentForm : public som::SomNode {
+ public:
+  SwitchedOffFeatureContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string feature() const;
+  void setFeature(const std::string& value);
+  std::string dependency() const;
+  void setDependency(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class SyncPointEntryContentForm : public som::SomNode {
+ public:
+  SyncPointEntryContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string partnerProduct() const;
+  void setPartnerProduct(const std::string& value);
+  std::string partnerRelease() const;
+  void setPartnerRelease(const std::string& value);
+  std::string position() const;
+  void setPosition(const std::string& value);
+  std::string state() const;
+  void setState(const std::string& value);
+  std::string agreedDate() const;
+  void setAgreedDate(const std::string& value);
+  std::string decision() const;
+  void setDecision(const std::string& value);
+};
+
 // Generated section facade for the `decisions` @Form section: its own `content` text followed by one typed member per form field.
 class SystemArchitectureSpecDecisionsForm : public som::SomNode {
  public:
@@ -79941,6 +80630,20 @@ class TabItemEntryContentForm : public som::SomNode {
   void setBadgeType(const std::string& value);
   std::string badgeSource() const;
   void setBadgeSource(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class TakenInReleaseContentForm : public som::SomNode {
+ public:
+  TakenInReleaseContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string version() const;
+  void setVersion(const std::string& value);
+  std::string date() const;
+  void setDate(const std::string& value);
 };
 
 // Generated section facade for the `architecture` @Form section: its own `content` text followed by one typed member per form field.

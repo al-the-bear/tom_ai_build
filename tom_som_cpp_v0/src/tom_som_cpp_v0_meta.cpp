@@ -175,6 +175,7 @@ void buildChangeCategoryEntryChildren(som::SomMetaNode& parent, std::vector<std:
 void buildChangeControlBoardChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildChangeImpactCriteriaChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildChangeImpactCriterionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildChangeItemEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildChangeNotificationRulesChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildChangeProcedureChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildChangeProcessChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -297,6 +298,7 @@ void buildD10QualityAcceptancePlanChildren(som::SomMetaNode& parent, std::vector
 void buildD11DeliveryRoadmapChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildD12TransitionRolloutPlanChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildD13CodeSpecsProjectionChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildD14ProductReleaseManagementChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDashboardEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDashboardRequirementsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDashboardTemplatesChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -355,11 +357,14 @@ void buildDecisionPointEntryResolutionChildren(som::SomMetaNode& parent, std::ve
 void buildDecisionPointsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDeepLinkPatternEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDeepLinkingChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildDefectDetailChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDefectResolutionChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDeferredScopeItemEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDeliverableDependenciesChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDeliverableEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildDeliveredItemChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDeliveryAcceptanceCriterionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildDeliveryRecordChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDeliveryScopeChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDeliveryScopeAndAcceptanceChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDeliveryTransitionAndRolloutChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -459,6 +464,7 @@ void buildErrorRecoveryChildren(som::SomMetaNode& parent, std::vector<std::strin
 void buildEvaluationCriteriaChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildEvaluationCriterionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildEventAttributePolicyChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildEvidenceRunChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildExecutiveSummaryDistributionChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildExistingSystemEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildExistingSystemsLandscapeChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -518,6 +524,7 @@ void buildFunctionalRequirementEntryChildren(som::SomMetaNode& parent, std::vect
 void buildFunctionalRequirementsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildFunctionalResponsibilitiesChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildFunctionalSuitabilityCharacteristicChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildGapClosureChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildGapEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildGenerationUnitEmitterEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildGenerationUnitEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -554,6 +561,7 @@ void buildIdentityProviderEntryChildren(som::SomMetaNode& parent, std::vector<st
 void buildIdentitySourceEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildIdentityVerificationPolicyChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildImpactLevelDefinitionsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildImpactSetReferenceChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildIncidentManagementRequirementsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildIncidentResponsePlanChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildIndustryProtocolComplianceEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -857,6 +865,7 @@ void buildPrototypeFeatureSubsetChildren(som::SomMetaNode& parent, std::vector<s
 void buildPrototypeGoalEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildPrototypeGoalsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildPrototypeTypeChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildProviderEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildPwaRequirementsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildQualityAndAcceptanceModelChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildQualityCategoryEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -887,6 +896,7 @@ void buildRegulatoryContextChildren(som::SomMetaNode& parent, std::vector<std::s
 void buildRegulatoryRequirementEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildRelatedDocumentEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildRelationshipAttributeEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildReleaseDefinitionChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildReleaseStrategyChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildRelevantSectionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildReliabilityChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -896,6 +906,7 @@ void buildRemovedRoleEntryChildren(som::SomMetaNode& parent, std::vector<std::st
 void buildReplacementInventoryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildReplacementPhaseEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildReplacementSystemDependencyEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildReplayedReleaseChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildReportChartAxesChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildReportChartEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildReportColumnEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -1118,6 +1129,8 @@ void buildSuccessCriterionRelationshipsChildren(som::SomMetaNode& parent, std::v
 void buildSupportAccessChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildSupportDeliverablesChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildSupportedLocaleEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildSwitchedOffFeatureChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildSyncPointEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildSystemArchitectureSpecChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildSystemBoundariesChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildSystemBusinessCriticalityChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -1154,6 +1167,7 @@ void buildSystemUserImpactChildren(som::SomMetaNode& parent, std::vector<std::st
 void buildSystemsToReplaceChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildTabBarDefinitionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildTabItemEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildTakenInReleaseChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildTargetOperatingModelChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildTargetPlatformEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildTeamMemberEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -11730,6 +11744,49 @@ void buildChangeImpactCriterionEntryChildren(som::SomMetaNode& parent, std::vect
     (*n).form->fields.push_back(som::SomFormFieldMeta{"examples", "String", "Examples", false, "Examples of changes at different impact levels", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"notes", "String", "Notes", false, "Additional notes about this criterion", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO/IEC/IEEE 12207 — change impact analysis\"],\"connotation\":\"The weighting, mandatory flag, examples, and notes that govern how one impact criterion contributes to the overall assessment.\"}", nullptr)});
+    parent.addChild(std::move(n));
+  }
+}
+
+void buildChangeItemEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "ChangeItemEntry";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"category", "ChangeCategory", "Category", true, "A request, B internal, C feature, D fix, E core idea, F defect.", 0, std::vector<std::string>{"aRequest", "bInternal", "cFeature", "dFix", "eCoreIdea", "fDefect"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"todo", "String", "Todo", false, "The todo the item is planned as: <quest>/<id>.", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"source", "ChangeSource", "Source", false, "request, issue, feature, stage or team.", 2, std::vector<std::string>{"request", "issue", "feature", "stage", "team"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"features", "String", "Features", false, "The Blueprint features it concerns (FPE-…), comma-separated.", 3, std::vector<std::string>{}, std::vector<std::string>{"FPE.@sectionId"}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"requirements", "String", "Requirements", false, "The Blueprint requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated.", 4, std::vector<std::string>{}, std::vector<std::string>{"FRE.@sectionId", "TERQ.@sectionId", "SECRQ.@sectionId", "ORRQ.@sectionId"}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"stages", "String", "Stages", false, "The Blueprint stages it concerns (STAGE-…), comma-separated.", 5, std::vector<std::string>{}, std::vector<std::string>{"STAGE.@sectionId"}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"status", "ChangeItemStatus", "Status", true, "proposed, taken, specified, realized, delivered, dropped or moved.", 6, std::vector<std::string>{"proposed", "taken", "specified", "realized", "delivered", "dropped", "moved"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"statusReason", "String", "Reason", false, "Why the item was dropped or moved.", 7, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"replaces", "String", "Replaces", false, "For a replay: the replayed release's item, <version>:CHI-ITEM-<n>.", 8, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"intendedEffect", "String", "Intended Effect", false, "What the item changes in the system.", 9, std::vector<std::string>{}, std::vector<std::string>{}, false, true});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"exclusions", "String", "Exclusions", false, "What it deliberately leaves as it is.", 10, std::vector<std::string>{}, std::vector<std::string>{}, false, true});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"userVisibleOutcome", "String", "User-Visible Outcome", false, "What its users notice.", 11, std::vector<std::string>{}, std::vector<std::string>{}, false, true});
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = metaCx("DefectDetail", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "DefectDetail";
+        n.memberName = "defectDetail";
+        n.classSectionId = "DEFDET";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "DefectDetail";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 1;
+        n.docComment = "On a category F item: why the defect escaped and how it is closed.";
+        n.classDocComment = "DEFDET The defect detail of a category F change item (form).";
+      },
+      buildDefectDetailChildren);
     parent.addChild(std::move(n));
   }
 }
@@ -23582,6 +23639,198 @@ void buildD13CodeSpecsProjectionChildren(som::SomMetaNode& parent, std::vector<s
   }
 }
 
+void buildD14ProductReleaseManagementChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "D14ProductReleaseManagement";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindContent;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).contentType = som::SomContentTypeMeta{"text", ""};
+    (*n).contentHelp = "What this release is for, in a few sentences: its kind, its main change items and what it means for its users.";
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = metaCx("DocumentHeader", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "DocumentHeader";
+        n.memberName = "header";
+        n.classSectionId = "DOCHD";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "DocumentHeader";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 1;
+        n.docComment = "Standard TomSpecs document header.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+      },
+      buildDocumentHeaderChildren);
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = metaCx("ReviewTeam", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ReviewTeam";
+        n.memberName = "reviewTeam";
+        n.classSectionId = "RVTEAM";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ReviewTeam";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 2;
+        n.docComment = "This document's own review team; when it has members it replaces the\nSolution Blueprint's team for this document type and its default team.";
+        n.classDocComment = "A review team: the members who review a document.";
+      },
+      buildReviewTeamChildren);
+    parent.addChild(std::move(n));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "D14ProductReleaseManagement";
+    (*ln).memberName = "revisionHistory";
+    (*ln).sectionId = "RVENT-REVS-LST";
+    (*ln).sectionIdPattern = "RVENT-REVS-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "RevisionEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 3;
+    (*ln).contentHelp = "Add one entry per revision, newest last: version, date, author, a short summary, the change it records, the review team the round started with and the reviewers who returned a copy.";
+    (*ln).docComment = "Chronological revision history of this document, with the reviewers of\neach revision. At a major it carries the baseline entry.";
+    ln->elementNode = metaCx("RevisionEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "RevisionEntry";
+        n.classSectionId = "RVENT";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "RevisionEntry";
+        n.docComment = "A single document revision entry (form).";
+        n.classDocComment = "A single document revision entry (form).";
+      },
+      buildRevisionEntryChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto n = metaCx("ReleaseDefinition", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ReleaseDefinition";
+        n.memberName = "release";
+        n.classSectionId = "REL";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ReleaseDefinition";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 4;
+        n.docComment = "The release this document records.";
+        n.classDocComment = "REL The release (form).";
+      },
+      buildReleaseDefinitionChildren);
+    parent.addChild(std::move(n));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "D14ProductReleaseManagement";
+    (*ln).memberName = "changeSet";
+    (*ln).sectionId = "CHI-ITEM-LST";
+    (*ln).sectionIdPattern = "CHI-ITEM-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "ChangeItemEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 5;
+    (*ln).contentHelp = "Add one entry per change item the release takes; its headline is the item's title. A dropped item keeps its entry and its id.";
+    (*ln).docComment = "The change set: the change items this release takes, one entry each.\nAn item's id is never reused, even when it is dropped.";
+    ln->elementNode = metaCx("ChangeItemEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ChangeItemEntry";
+        n.classSectionId = "CHI";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ChangeItemEntry";
+        n.docComment = "One change item of the release (form); its headline is the item's title.";
+        n.classDocComment = "One change item of the release (form); its headline is the item's title.";
+      },
+      buildChangeItemEntryChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "D14ProductReleaseManagement";
+    (*ln).memberName = "providers";
+    (*ln).sectionId = "PRV-PROV-LST";
+    (*ln).sectionIdPattern = "PRV-PROV-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "ProviderEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 6;
+    (*ln).contentHelp = "Add one entry per product this release depends on; its headline is the provider's name.";
+    (*ln).docComment = "The products this release depends on.";
+    ln->elementNode = metaCx("ProviderEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ProviderEntry";
+        n.classSectionId = "PRV";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ProviderEntry";
+        n.docComment = "One product this release depends on (form); its headline is its name.";
+        n.classDocComment = "One product this release depends on (form); its headline is its name.";
+      },
+      buildProviderEntryChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "D14ProductReleaseManagement";
+    (*ln).memberName = "synchronizationPoints";
+    (*ln).sectionId = "SYNPOI-SYNC-LST";
+    (*ln).sectionIdPattern = "SYNPOI-SYNC-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "SyncPointEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 7;
+    (*ln).contentHelp = "Add one entry per synchronization point: the partner, its release and the position, before Phase 4 or before the release.";
+    (*ln).docComment = "The positions at which this release and a partner product must agree on\nthe sections they share.";
+    ln->elementNode = metaCx("SyncPointEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "SyncPointEntry";
+        n.classSectionId = "SYNPOI";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "SyncPointEntry";
+        n.docComment = "One synchronization point with a partner product (form).";
+        n.classDocComment = "One synchronization point with a partner product (form).";
+      },
+      buildSyncPointEntryChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto n = metaCx("ImpactSetReference", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ImpactSetReference";
+        n.memberName = "impactSet";
+        n.classSectionId = "IMPSET";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ImpactSetReference";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 8;
+        n.docComment = "The impact set of the change set.";
+        n.classDocComment = "IMPSET The impact set of the change set (form).";
+      },
+      buildImpactSetReferenceChildren);
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = metaCx("DeliveryRecord", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "DeliveryRecord";
+        n.memberName = "deliveryRecord";
+        n.classSectionId = "DLR";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "DeliveryRecord";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 9;
+        n.docComment = "What the release delivered, written at the release.";
+        n.classDocComment = "DLR The delivery record, written at the release (form).";
+      },
+      buildDeliveryRecordChildren);
+    parent.addChild(std::move(n));
+  }
+}
+
 void buildDashboardEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
   (void)stack;
   {
@@ -28089,6 +28338,73 @@ void buildDeepLinkingChildren(som::SomMetaNode& parent, std::vector<std::string>
   }
 }
 
+void buildDefectDetailChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "DefectDetail";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"rootCause", "DefectRootCause", "Root Cause", false, "F1 test not derived … F5 provider behaves otherwise.", 0, std::vector<std::string>{"f1TestNotDerived", "f2TestWrong", "f3SpecificationImplicit", "f4TestTypeMissing", "f5ProviderBehavesOtherwise"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"clarifications", "String", "Clarifications", false, "The criteria or examples added or made precise, by section id, comma-separated.", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"regressionTests", "String", "Regression Tests", false, "The tests derived from the clarifications, by id, comma-separated.", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"escapeNote", "String", "Escape Note", false, "Why the derivation missed the defect.", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, true});
+    parent.addChild(std::move(n));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "DefectDetail";
+    (*ln).memberName = "evidence";
+    (*ln).sectionId = "EVIRUN-RUNS-LST";
+    (*ln).sectionIdPattern = "EVIRUN-RUNS-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "EvidenceRun";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 1;
+    (*ln).contentHelp = "Add the run on the base (it must fail) and the run on the release (it must pass).";
+    (*ln).docComment = "The red-green evidence: the run on the base and the run on the release.";
+    ln->elementNode = metaCx("EvidenceRun", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "EvidenceRun";
+        n.classSectionId = "EVIRUN";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "EvidenceRun";
+        n.docComment = "One red-green run of a defect's regression tests (form).";
+        n.classDocComment = "One red-green run of a defect's regression tests (form).";
+      },
+      buildEvidenceRunChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "DefectDetail";
+    (*ln).memberName = "sameGapElsewhere";
+    (*ln).sectionId = "GAPCLO-GAPS-LST";
+    (*ln).sectionIdPattern = "GAPCLO-GAPS-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "GapClosure";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 2;
+    (*ln).contentHelp = "Add one entry per place with the same gap: its section path and the change item that closes it.";
+    (*ln).docComment = "Every other place with the same gap, each closed by a change item of\nthis release.";
+    ln->elementNode = metaCx("GapClosure", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "GapClosure";
+        n.classSectionId = "GAPCLO";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "GapClosure";
+        n.docComment = "Another place with the same gap, and the change item that closes it (form).";
+        n.classDocComment = "Another place with the same gap, and the change item that closes it (form).";
+      },
+      buildGapClosureChildren);
+    parent.addChild(std::move(ln));
+  }
+}
+
 void buildDefectResolutionChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
   (void)stack;
   {
@@ -28398,6 +28714,29 @@ void buildDeliverableEntryChildren(som::SomMetaNode& parent, std::vector<std::st
   }
 }
 
+void buildDeliveredItemChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "DeliveredItem";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"changeItem", "String", "Change Item", true, "The change item (CHI-ITEM-…).", 0, std::vector<std::string>{}, std::vector<std::string>{"CHI.@sectionId"}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"delivered", "bool", "Delivered", true, "true only when every condition below holds.", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"released", "bool", "Released", false, "Part of the released version.", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"acceptancePassed", "bool", "Acceptance Passed", false, "Its acceptance passed in this release.", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"dependenciesInProduction", "bool", "Dependencies in Production", false, "Every change it needs is in production at its provider.", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"enabledForUsers", "bool", "Enabled for Users", false, "Not behind a switch that is off.", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"documentationUpdated", "bool", "Documentation Updated", false, "Its documentation is updated.", 6, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+}
+
 void buildDeliveryAcceptanceCriterionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
   (void)stack;
   {
@@ -28497,6 +28836,71 @@ void buildDeliveryAcceptanceCriterionEntryChildren(som::SomMetaNode& parent, std
     (*n).form->fields.push_back(som::SomFormFieldMeta{"notes", "String", "Notes", false, "Clarifications, exceptions, or conditions", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO/IEC/IEEE 29119 2022 — the software testing standard defines test-item status and result reporting for acceptance criteria\",\"IEEE 829-2008 — the standard for software and system test documentation defines the test-log and status records for acceptance items\"],\"connotation\":\"Captures the current pass or fail status and notes for an acceptance criterion.\"}", nullptr)});
     parent.addChild(std::move(n));
+  }
+}
+
+void buildDeliveryRecordChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "DeliveryRecord";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"stagesDelivered", "String", "Stages Delivered", false, "The Blueprint stages delivered (STAGE-…), comma-separated.", 0, std::vector<std::string>{}, std::vector<std::string>{"STAGE.@sectionId"}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"changeReport", "String", "Change Report", false, "The exported release change report: change_report/…", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "DeliveryRecord";
+    (*ln).memberName = "items";
+    (*ln).sectionId = "DELITE-ITEM-LST";
+    (*ln).sectionIdPattern = "DELITE-ITEM-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "DeliveredItem";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 1;
+    (*ln).contentHelp = "Add one entry per change item of the change set.";
+    (*ln).docComment = "Per change item: delivered or not, and the delivery conditions.";
+    ln->elementNode = metaCx("DeliveredItem", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "DeliveredItem";
+        n.classSectionId = "DELITE";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "DeliveredItem";
+        n.docComment = "One change item's delivery: delivered or not, and its conditions (form).";
+        n.classDocComment = "One change item's delivery: delivered or not, and its conditions (form).";
+      },
+      buildDeliveredItemChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "DeliveryRecord";
+    (*ln).memberName = "switchedOff";
+    (*ln).sectionId = "SWOFEA-SWIT-LST";
+    (*ln).sectionIdPattern = "SWOFEA-SWIT-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "SwitchedOffFeature";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 2;
+    (*ln).contentHelp = "Add one entry per feature switched off for this release because a dependency missed its deadline.";
+    (*ln).docComment = "The features switched off after a late slip.";
+    ln->elementNode = metaCx("SwitchedOffFeature", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "SwitchedOffFeature";
+        n.classSectionId = "SWOFEA";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "SwitchedOffFeature";
+        n.docComment = "A feature switched off for this release after a late slip (form).";
+        n.classDocComment = "A feature switched off for this release after a late slip (form).";
+      },
+      buildSwitchedOffFeatureChildren);
+    parent.addChild(std::move(ln));
   }
 }
 
@@ -35534,6 +35938,27 @@ void buildEventAttributePolicyChildren(som::SomMetaNode& parent, std::vector<std
   }
 }
 
+void buildEvidenceRunChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "EvidenceRun";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"side", "EvidenceSide", "Side", true, "base or release.", 0, std::vector<std::string>{"base", "release"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"commit", "String", "Commit", true, "The commit run.", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"date", "String", "Date", false, "ISO 8601 date of the run.", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"result", "EvidenceResult", "Result", true, "fail or pass.", 3, std::vector<std::string>{"fail", "pass"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"path", "String", "Path", false, "The run's record in the release folder: evidence/<change item>/…", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+}
+
 void buildExecutiveSummaryDistributionChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
   {
     auto n = std::make_unique<som::SomMetaNode>();
@@ -40251,6 +40676,24 @@ void buildFunctionalSuitabilityCharacteristicChildren(som::SomMetaNode& parent, 
   }
 }
 
+void buildGapClosureChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "GapClosure";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"place", "String", "Place", true, "The section path with the same gap.", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"closedBy", "String", "Closed By", false, "The change item of this release that closes it (CHI-ITEM-…).", 1, std::vector<std::string>{}, std::vector<std::string>{"CHI.@sectionId"}, false, false});
+    parent.addChild(std::move(n));
+  }
+}
+
 void buildGapEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
   (void)stack;
   {
@@ -42317,6 +42760,23 @@ void buildImpactLevelDefinitionsChildren(som::SomMetaNode& parent, std::vector<s
     (*n).form->fields.push_back(som::SomFormFieldMeta{"majorApproval", "String", "Major Approval", false, "Who approves major changes", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"criticalDefinition", "String", "Critical Impact Definition", false, "What constitutes a critical change", 6, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"criticalApproval", "String", "Critical Approval", false, "Who approves critical changes", 7, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+}
+
+void buildImpactSetReferenceChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "ImpactSetReference";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"path", "String", "Path", false, "The impact set file in the release folder: impact/impact_set.yaml.", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
   }
 }
@@ -63433,6 +63893,28 @@ void buildPrototypeTypeChildren(som::SomMetaNode& parent, std::vector<std::strin
   }
 }
 
+void buildProviderEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "ProviderEntry";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"kind", "ProviderKind", "Kind", true, "internalTomSpecs, internalOther, openSource, externalInfluenceable or externalProduct.", 0, std::vector<std::string>{"internalTomSpecs", "internalOther", "openSource", "externalInfluenceable", "externalProduct"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"quest", "String", "Quest", false, "Its quest, for an internal provider.", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"repository", "String", "Repository", false, "Its repository URL.", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"forkOrOrganisation", "String", "Fork or Organisation", false, "Our fork (open source) or its organisation (external).", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"specRoot", "String", "Product Folder", false, "Its product folder, for an internal TomSpecs provider.", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"flow", "String", "Flow", false, "The process its dependency todos run through, by process id (a process with a flow facet).", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+}
+
 void buildPwaRequirementsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
   (void)stack;
   {
@@ -65288,6 +65770,81 @@ void buildRelationshipAttributeEntryChildren(som::SomMetaNode& parent, std::vect
   }
 }
 
+void buildReleaseDefinitionChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "ReleaseDefinition";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"product", "String", "Product", true, "The product id, as its quest record names it, e.g. \"tom_uam\".", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"version", "String", "Version", true, "Semantic version, unique in the product, e.g. \"1.4.1\".", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"kind", "ReleaseKind", "Kind", true, "initial, emergency, patch, minor or major.", 2, std::vector<std::string>{"initial", "emergency", "patch", "minor", "major"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"line", "String", "Line", false, "The major the release belongs to, e.g. \"1.x\".", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"path", "ReleasePath", "Path", false, "The path Phase 0 decided: initial, full, short or emergency.", 4, std::vector<std::string>{"initial", "full", "short", "emergency"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"status", "ReleaseStatus", "Status", true, "planned, inWork, released or withdrawn.", 5, std::vector<std::string>{"planned", "inWork", "released", "withdrawn"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"base", "String", "Base Release", false, "The released version this release starts from; empty for the initial development.", 6, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"plannedStart", "String", "Planned Start", false, "ISO 8601 date.", 7, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"actualStart", "String", "Actual Start", false, "ISO 8601 date the release run started.", 8, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"plannedRelease", "String", "Planned Release", false, "ISO 8601 date.", 9, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"actualRelease", "String", "Actual Release", false, "ISO 8601 date the release was tagged.", 10, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"tag", "String", "Tag", false, "The git tag, once released.", 11, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "ReleaseDefinition";
+    (*ln).memberName = "takenIn";
+    (*ln).sectionId = "TAKREL-TAKE-LST";
+    (*ln).sectionIdPattern = "TAKREL-TAKE-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "TakenInRelease";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 1;
+    (*ln).contentHelp = "Add one entry per release of another line taken in.";
+    (*ln).docComment = "The releases of other lines taken into this one.";
+    ln->elementNode = metaCx("TakenInRelease", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "TakenInRelease";
+        n.classSectionId = "TAKREL";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "TakenInRelease";
+        n.docComment = "A release of another line taken into this one (form).";
+        n.classDocComment = "A release of another line taken into this one (form).";
+      },
+      buildTakenInReleaseChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "ReleaseDefinition";
+    (*ln).memberName = "replays";
+    (*ln).sectionId = "REPREL-REPL-LST";
+    (*ln).sectionIdPattern = "REPREL-REPL-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "ReplayedRelease";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 2;
+    (*ln).contentHelp = "Add one entry per release this release replays.";
+    (*ln).docComment = "The releases whose change items this release replays.";
+    ln->elementNode = metaCx("ReplayedRelease", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ReplayedRelease";
+        n.classSectionId = "REPREL";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ReplayedRelease";
+        n.docComment = "A release whose change items this release replays (form).";
+        n.classDocComment = "A release whose change items this release replays (form).";
+      },
+      buildReplayedReleaseChildren);
+    parent.addChild(std::move(ln));
+  }
+}
+
 void buildReleaseStrategyChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
   (void)stack;
   {
@@ -65840,6 +66397,23 @@ void buildReplacementSystemDependencyEntryChildren(som::SomMetaNode& parent, std
     (*n).form->fields.push_back(som::SomFormFieldMeta{"owningSystem", "String", "Integration Owner", false, "Who owns or maintains the integration", 11, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"replacementMapping", "String", "Replacement Mapping", false, "How the integration maps in the target state", 12, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"migrationApproach", "String", "Migration Approach (Rebuild, Adapt, Bridge, Eliminate)", false, "How the integration will be migrated", 13, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+}
+
+void buildReplayedReleaseChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "ReplayedRelease";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"version", "String", "Version", true, "The version replayed, e.g. \"1.4.1\".", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
   }
 }
@@ -82122,6 +82696,46 @@ void buildSupportedLocaleEntryChildren(som::SomMetaNode& parent, std::vector<std
   }
 }
 
+void buildSwitchedOffFeatureChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "SwitchedOffFeature";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"feature", "String", "Feature", true, "The Blueprint feature (FPE-…).", 0, std::vector<std::string>{}, std::vector<std::string>{"FPE.@sectionId"}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"dependency", "String", "Dependency", false, "The dependency that missed its deadline.", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+}
+
+void buildSyncPointEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "SyncPointEntry";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"partnerProduct", "String", "Partner Product", true, "The partner, as a provider of this document names it (PRV-…).", 0, std::vector<std::string>{}, std::vector<std::string>{"PRV.@sectionId"}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"partnerRelease", "String", "Partner Release", false, "The partner's release the point syncs with, e.g. \"2.3.0\".", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"position", "SyncPosition", "Position", true, "beforePhase4 or beforeRelease.", 2, std::vector<std::string>{"beforePhase4", "beforeRelease"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"state", "SyncPointState", "State", true, "open, differences, agreed or decided.", 3, std::vector<std::string>{"open", "differences", "agreed", "decided"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"agreedDate", "String", "Agreed", false, "ISO 8601 date it passed.", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"decision", "String", "Decision", false, "The decision taken on a difference, and by whom.", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, true});
+    parent.addChild(std::move(n));
+  }
+}
+
 void buildSystemArchitectureSpecChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
   (void)stack;
   {
@@ -85876,6 +86490,24 @@ void buildTabItemEntryChildren(som::SomMetaNode& parent, std::vector<std::string
         n.classDocComment = "What a caller must satisfy to reach the thing this section modifies\n(`codespecs_mapping.md` §5.15).\n\nEmbed this section wherever a guarded thing is authored — do not restate its\nfields inline. The kind selects at most one payload subsection; the four\npresets select none, which is why four of the ten arms bind no case.";
       },
       buildAuthorizationRequirementSpecChildren);
+    parent.addChild(std::move(n));
+  }
+}
+
+void buildTakenInReleaseChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "TakenInRelease";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"version", "String", "Version", true, "The version taken in, e.g. \"1.4.1\".", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"date", "String", "Date", false, "ISO 8601 date of the take-in.", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
   }
 }
@@ -96932,6 +97564,9 @@ void* metaNavFactoryChangeCategoryEntry(const som::SomMetaTree* tree, const std:
 void* metaNavFactoryChangeImpactCriterionEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavChangeImpactCriterionEntry{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactoryChangeItemEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavChangeItemEntry{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactoryChangeNotificationRules(const som::SomMetaTree* tree, const std::string& path) {
   return new NavChangeNotificationRules{som::SomMetaRef(tree, path)};
 }
@@ -97142,6 +97777,9 @@ void* metaNavFactoryDeliverableDependencies(const som::SomMetaTree* tree, const 
 void* metaNavFactoryDeliverableEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavDeliverableEntry{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactoryDeliveredItem(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavDeliveredItem{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactoryDeliveryAcceptanceCriterionEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavDeliveryAcceptanceCriterionEntry{som::SomMetaRef(tree, path)};
 }
@@ -97256,6 +97894,9 @@ void* metaNavFactoryErrorCodeEntry(const som::SomMetaTree* tree, const std::stri
 void* metaNavFactoryEvaluationCriterionEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavEvaluationCriterionEntry{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactoryEvidenceRun(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavEvidenceRun{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactoryExistingSystemEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavExistingSystemEntry{som::SomMetaRef(tree, path)};
 }
@@ -97342,6 +97983,9 @@ void* metaNavFactoryFunctionEntry(const som::SomMetaTree* tree, const std::strin
 }
 void* metaNavFactoryFunctionalRequirementEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavFunctionalRequirementEntry{som::SomMetaRef(tree, path)};
+}
+void* metaNavFactoryGapClosure(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavGapClosure{som::SomMetaRef(tree, path)};
 }
 void* metaNavFactoryGapEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavGapEntry{som::SomMetaRef(tree, path)};
@@ -97745,6 +98389,9 @@ void* metaNavFactoryPrototypeFeatureEntry(const som::SomMetaTree* tree, const st
 void* metaNavFactoryPrototypeGoalEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavPrototypeGoalEntry{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactoryProviderEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavProviderEntry{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactoryQualityCategoryEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavQualityCategoryEntry{som::SomMetaRef(tree, path)};
 }
@@ -97801,6 +98448,9 @@ void* metaNavFactoryReplacementPhaseEntry(const som::SomMetaTree* tree, const st
 }
 void* metaNavFactoryReplacementSystemDependencyEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavReplacementSystemDependencyEntry{som::SomMetaRef(tree, path)};
+}
+void* metaNavFactoryReplayedRelease(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavReplayedRelease{som::SomMetaRef(tree, path)};
 }
 void* metaNavFactoryReportChartAxes(const som::SomMetaTree* tree, const std::string& path) {
   return new NavReportChartAxes{som::SomMetaRef(tree, path)};
@@ -98120,6 +98770,12 @@ void* metaNavFactorySuccessCriterionRelationships(const som::SomMetaTree* tree, 
 void* metaNavFactorySupportedLocaleEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavSupportedLocaleEntry{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactorySwitchedOffFeature(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavSwitchedOffFeature{som::SomMetaRef(tree, path)};
+}
+void* metaNavFactorySyncPointEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavSyncPointEntry{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactorySystemBusinessProcessEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavSystemBusinessProcessEntry{som::SomMetaRef(tree, path)};
 }
@@ -98152,6 +98808,9 @@ void* metaNavFactoryTabBarDefinitionEntry(const som::SomMetaTree* tree, const st
 }
 void* metaNavFactoryTabItemEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavTabItemEntry{som::SomMetaRef(tree, path)};
+}
+void* metaNavFactoryTakenInRelease(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavTakenInRelease{som::SomMetaRef(tree, path)};
 }
 void* metaNavFactoryTargetPlatformEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavTargetPlatformEntry{som::SomMetaRef(tree, path)};
@@ -98501,6 +99160,9 @@ void* metaIdFactoryChangeCategoryEntry(const som::SomMetaTree* tree, const std::
 void* metaIdFactoryChangeImpactCriterionEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdChangeImpactCriterionEntry{som::SomMetaRef(tree, path)};
 }
+void* metaIdFactoryChangeItemEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdChangeItemEntry{som::SomMetaRef(tree, path)};
+}
 void* metaIdFactoryChangeNotificationRules(const som::SomMetaTree* tree, const std::string& path) {
   return new IdChangeNotificationRules{som::SomMetaRef(tree, path)};
 }
@@ -98711,6 +99373,9 @@ void* metaIdFactoryDeliverableDependencies(const som::SomMetaTree* tree, const s
 void* metaIdFactoryDeliverableEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdDeliverableEntry{som::SomMetaRef(tree, path)};
 }
+void* metaIdFactoryDeliveredItem(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdDeliveredItem{som::SomMetaRef(tree, path)};
+}
 void* metaIdFactoryDeliveryAcceptanceCriterionEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdDeliveryAcceptanceCriterionEntry{som::SomMetaRef(tree, path)};
 }
@@ -98825,6 +99490,9 @@ void* metaIdFactoryErrorCodeEntry(const som::SomMetaTree* tree, const std::strin
 void* metaIdFactoryEvaluationCriterionEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdEvaluationCriterionEntry{som::SomMetaRef(tree, path)};
 }
+void* metaIdFactoryEvidenceRun(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdEvidenceRun{som::SomMetaRef(tree, path)};
+}
 void* metaIdFactoryExistingSystemEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdExistingSystemEntry{som::SomMetaRef(tree, path)};
 }
@@ -98911,6 +99579,9 @@ void* metaIdFactoryFunctionEntry(const som::SomMetaTree* tree, const std::string
 }
 void* metaIdFactoryFunctionalRequirementEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdFunctionalRequirementEntry{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactoryGapClosure(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdGapClosure{som::SomMetaRef(tree, path)};
 }
 void* metaIdFactoryGapEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdGapEntry{som::SomMetaRef(tree, path)};
@@ -99314,6 +99985,9 @@ void* metaIdFactoryPrototypeFeatureEntry(const som::SomMetaTree* tree, const std
 void* metaIdFactoryPrototypeGoalEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdPrototypeGoalEntry{som::SomMetaRef(tree, path)};
 }
+void* metaIdFactoryProviderEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdProviderEntry{som::SomMetaRef(tree, path)};
+}
 void* metaIdFactoryQualityCategoryEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdQualityCategoryEntry{som::SomMetaRef(tree, path)};
 }
@@ -99370,6 +100044,9 @@ void* metaIdFactoryReplacementPhaseEntry(const som::SomMetaTree* tree, const std
 }
 void* metaIdFactoryReplacementSystemDependencyEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdReplacementSystemDependencyEntry{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactoryReplayedRelease(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdReplayedRelease{som::SomMetaRef(tree, path)};
 }
 void* metaIdFactoryReportChartAxes(const som::SomMetaTree* tree, const std::string& path) {
   return new IdReportChartAxes{som::SomMetaRef(tree, path)};
@@ -99689,6 +100366,12 @@ void* metaIdFactorySuccessCriterionRelationships(const som::SomMetaTree* tree, c
 void* metaIdFactorySupportedLocaleEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdSupportedLocaleEntry{som::SomMetaRef(tree, path)};
 }
+void* metaIdFactorySwitchedOffFeature(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdSwitchedOffFeature{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactorySyncPointEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdSyncPointEntry{som::SomMetaRef(tree, path)};
+}
 void* metaIdFactorySystemBusinessProcessEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdSystemBusinessProcessEntry{som::SomMetaRef(tree, path)};
 }
@@ -99721,6 +100404,9 @@ void* metaIdFactoryTabBarDefinitionEntry(const som::SomMetaTree* tree, const std
 }
 void* metaIdFactoryTabItemEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdTabItemEntry{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactoryTakenInRelease(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdTakenInRelease{som::SomMetaRef(tree, path)};
 }
 void* metaIdFactoryTargetPlatformEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdTargetPlatformEntry{som::SomMetaRef(tree, path)};
@@ -100322,6 +101008,34 @@ NavD13CodeSpecsProjection d13CodeSpecsProjectionMetaNav(const som::SomMetaTree& 
 }
 IdD13CodeSpecsProjection d13CodeSpecsProjectionMetaId(const som::SomMetaTree& tree) {
   return IdD13CodeSpecsProjection{som::SomMetaRef(&tree, "CGP")};
+}
+
+const som::SomMetaTree& d14ProductReleaseManagementMetaTree() {
+  static const std::unique_ptr<som::SomMetaTree> cached = []() {
+    auto n = std::make_unique<som::SomMetaNode>();
+    n->className = "D14ProductReleaseManagement";
+    n->sectionId = "PRM";
+    n->classSectionId = "PRM";
+    n->kind = som::kSomMetaKindSection;
+    n->typeName = "D14ProductReleaseManagement";
+    n->docComment = "PRM Product and Release Management.\n\nThe record of one release of a product: the release, its change set, the\nproviders it depends on, its synchronization points, its impact set and its\ndelivery record.";
+    n->classDocComment = "PRM Product and Release Management.\n\nThe record of one release of a product: the release, its change set, the\nproviders it depends on, its synchronization points, its impact set and its\ndelivery record.";
+    n->document = som::SomDocMeta{};
+    n->document->name = "Product and Release Management";
+    n->document->description = "The release document: one per release of a product — the release, its change set, the providers it depends on, its synchronization points, its impact set and its delivery record.";
+    (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO/IEC/IEEE 12207:2017 §6.4.13 — release management\",\"ISO/IEC/IEEE 15288:2023 §6.4.13 — maintenance\"],\"connotation\":\"The plan and record of one release of a product: what it changes, what it needs from other products, and what it delivered.\"}", nullptr)});
+    std::vector<std::string> stack;
+    stack.push_back("D14ProductReleaseManagement");
+    buildD14ProductReleaseManagementChildren(*n, stack);
+    return som::SomMetaTree::create(std::move(n));
+  }();
+  return *cached;
+}
+NavD14ProductReleaseManagement d14ProductReleaseManagementMetaNav(const som::SomMetaTree& tree) {
+  return NavD14ProductReleaseManagement{som::SomMetaRef(&tree, "PRM")};
+}
+IdD14ProductReleaseManagement d14ProductReleaseManagementMetaId(const som::SomMetaTree& tree) {
+  return IdD14ProductReleaseManagement{som::SomMetaRef(&tree, "PRM")};
 }
 
 // ── dot-notation accessors (SOM §8) ──────────────────────────────────────
@@ -102046,6 +102760,12 @@ som::SomMetaRef navChangeImpactCriterionEntry_approval(NavChangeImpactCriterionE
 }
 som::SomMetaRef navChangeImpactCriterionEntry_governance(NavChangeImpactCriterionEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "CICEG"));
+}
+som::SomMetaRef navChangeItemEntry_content(NavChangeItemEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+NavDefectDetail navChangeItemEntry_defectDetail(NavChangeItemEntry x) {
+  return NavDefectDetail{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "defectDetail"))};
 }
 som::SomMetaRef navChangeNotificationRules_content(NavChangeNotificationRules x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -103994,6 +104714,36 @@ NavProcessStepsAndActorInteractions navD13CodeSpecsProjection_processStepsAndAct
 NavExperienceCodeSpecs navD13CodeSpecsProjection_experienceCodeSpecs(NavD13CodeSpecsProjection x) {
   return NavExperienceCodeSpecs{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "experienceCodeSpecs"))};
 }
+som::SomMetaRef navD14ProductReleaseManagement_content(NavD14ProductReleaseManagement x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+NavDocumentHeader navD14ProductReleaseManagement_header(NavD14ProductReleaseManagement x) {
+  return NavDocumentHeader{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "header"))};
+}
+NavReviewTeam navD14ProductReleaseManagement_reviewTeam(NavD14ProductReleaseManagement x) {
+  return NavReviewTeam{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "reviewTeam"))};
+}
+som::SomListMetaRef navD14ProductReleaseManagement_revisionHistory(NavD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "RVENT-REVS-LST"), metaNavFactoryRevisionEntry);
+}
+NavReleaseDefinition navD14ProductReleaseManagement_release(NavD14ProductReleaseManagement x) {
+  return NavReleaseDefinition{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "release"))};
+}
+som::SomListMetaRef navD14ProductReleaseManagement_changeSet(NavD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "CHI-ITEM-LST"), metaNavFactoryChangeItemEntry);
+}
+som::SomListMetaRef navD14ProductReleaseManagement_providers(NavD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "PRV-PROV-LST"), metaNavFactoryProviderEntry);
+}
+som::SomListMetaRef navD14ProductReleaseManagement_synchronizationPoints(NavD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SYNPOI-SYNC-LST"), metaNavFactorySyncPointEntry);
+}
+NavImpactSetReference navD14ProductReleaseManagement_impactSet(NavD14ProductReleaseManagement x) {
+  return NavImpactSetReference{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "impactSet"))};
+}
+NavDeliveryRecord navD14ProductReleaseManagement_deliveryRecord(NavD14ProductReleaseManagement x) {
+  return NavDeliveryRecord{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "deliveryRecord"))};
+}
 som::SomMetaRef navDashboardEntry_content(NavDashboardEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -104720,6 +105470,15 @@ som::SomMetaRef navDeepLinking_strategy(NavDeepLinking x) {
 som::SomListMetaRef navDeepLinking_patterns(NavDeepLinking x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "DELNPT-PATT-LST"), metaNavFactoryDeepLinkPatternEntry);
 }
+som::SomMetaRef navDefectDetail_content(NavDefectDetail x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+som::SomListMetaRef navDefectDetail_evidence(NavDefectDetail x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "EVIRUN-RUNS-LST"), metaNavFactoryEvidenceRun);
+}
+som::SomListMetaRef navDefectDetail_sameGapElsewhere(NavDefectDetail x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "GAPCLO-GAPS-LST"), metaNavFactoryGapClosure);
+}
 som::SomMetaRef navDefectResolution_content(NavDefectResolution x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -104771,6 +105530,9 @@ som::SomMetaRef navDeliverableEntry_legal(NavDeliverableEntry x) {
 som::SomMetaRef navDeliverableEntry_documentation(NavDeliverableEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "DLVDC"));
 }
+som::SomMetaRef navDeliveredItem_content(NavDeliveredItem x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
 som::SomMetaRef navDeliveryAcceptanceCriterionEntry_content(NavDeliveryAcceptanceCriterionEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -104788,6 +105550,15 @@ som::SomMetaRef navDeliveryAcceptanceCriterionEntry_ownership(NavDeliveryAccepta
 }
 som::SomMetaRef navDeliveryAcceptanceCriterionEntry_status(NavDeliveryAcceptanceCriterionEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "DACES"));
+}
+som::SomMetaRef navDeliveryRecord_content(NavDeliveryRecord x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+som::SomListMetaRef navDeliveryRecord_items(NavDeliveryRecord x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "DELITE-ITEM-LST"), metaNavFactoryDeliveredItem);
+}
+som::SomListMetaRef navDeliveryRecord_switchedOff(NavDeliveryRecord x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SWOFEA-SWIT-LST"), metaNavFactorySwitchedOffFeature);
 }
 som::SomMetaRef navDeliveryScope_content(NavDeliveryScope x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -105956,6 +106727,9 @@ som::SomMetaRef navEventAttributePolicy_content(NavEventAttributePolicy x) {
 som::SomMetaRef navEventAttributePolicy_notes(NavEventAttributePolicy x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "notes"));
 }
+som::SomMetaRef navEvidenceRun_content(NavEvidenceRun x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
 som::SomMetaRef navExecutiveSummaryDistribution_content(NavExecutiveSummaryDistribution x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -106733,6 +107507,9 @@ NavFunctionalCompleteness navFunctionalSuitabilityCharacteristic_functionalCompl
 NavCorrectness navFunctionalSuitabilityCharacteristic_correctness(NavFunctionalSuitabilityCharacteristic x) {
   return NavCorrectness{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "correctness"))};
 }
+som::SomMetaRef navGapClosure_content(NavGapClosure x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
 som::SomMetaRef navGapEntry_content(NavGapEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -107067,6 +107844,9 @@ som::SomMetaRef navIdentityVerificationPolicy_verificationDetails(NavIdentityVer
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "verificationDetails"));
 }
 som::SomMetaRef navImpactLevelDefinitions_content(NavImpactLevelDefinitions x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+som::SomMetaRef navImpactSetReference_content(NavImpactSetReference x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
 som::SomMetaRef navIncidentManagementRequirements_content(NavIncidentManagementRequirements x) {
@@ -110525,6 +111305,9 @@ NavTrainingPrototype navPrototypeType_trainingPrototype(NavPrototypeType x) {
 NavThrowawayPrototype navPrototypeType_throwawayPrototype(NavPrototypeType x) {
   return NavThrowawayPrototype{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "throwawayPrototype"))};
 }
+som::SomMetaRef navProviderEntry_content(NavProviderEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
 som::SomMetaRef navPwaRequirements_content(NavPwaRequirements x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -110831,6 +111614,15 @@ som::SomMetaRef navRelatedDocumentEntry_content(NavRelatedDocumentEntry x) {
 som::SomMetaRef navRelationshipAttributeEntry_content(NavRelationshipAttributeEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
+som::SomMetaRef navReleaseDefinition_content(NavReleaseDefinition x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+som::SomListMetaRef navReleaseDefinition_takenIn(NavReleaseDefinition x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "TAKREL-TAKE-LST"), metaNavFactoryTakenInRelease);
+}
+som::SomListMetaRef navReleaseDefinition_replays(NavReleaseDefinition x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "REPREL-REPL-LST"), metaNavFactoryReplayedRelease);
+}
 som::SomMetaRef navReleaseStrategy_content(NavReleaseStrategy x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -110922,6 +111714,9 @@ som::SomMetaRef navReplacementPhaseEntry_content(NavReplacementPhaseEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
 som::SomMetaRef navReplacementSystemDependencyEntry_content(NavReplacementSystemDependencyEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+som::SomMetaRef navReplayedRelease_content(NavReplayedRelease x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
 som::SomMetaRef navReportChartAxes_content(NavReportChartAxes x) {
@@ -113549,6 +114344,12 @@ som::SomMetaRef navSupportedLocaleEntry_formatting(NavSupportedLocaleEntry x) {
 som::SomMetaRef navSupportedLocaleEntry_rollout(NavSupportedLocaleEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SULOENRO"));
 }
+som::SomMetaRef navSwitchedOffFeature_content(NavSwitchedOffFeature x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+som::SomMetaRef navSyncPointEntry_content(NavSyncPointEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
 som::SomMetaRef navSystemArchitectureSpec_content(NavSystemArchitectureSpec x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -114190,6 +114991,9 @@ som::SomMetaRef navTabItemEntry_content(NavTabItemEntry x) {
 }
 NavAuthorizationRequirementSpec navTabItemEntry_access(NavTabItemEntry x) {
   return NavAuthorizationRequirementSpec{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "access"))};
+}
+som::SomMetaRef navTakenInRelease_content(NavTakenInRelease x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
 som::SomMetaRef navTargetOperatingModel_content(NavTargetOperatingModel x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -116444,6 +117248,12 @@ som::SomMetaRef idChangeImpactCriterionEntry_CICEA(IdChangeImpactCriterionEntry 
 }
 som::SomMetaRef idChangeImpactCriterionEntry_CICEG(IdChangeImpactCriterionEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "CICEG"));
+}
+som::SomListMetaRef idChangeItemEntry_EVIRUN_RUNS_LST(IdChangeItemEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "defectDetail/EVIRUN-RUNS-LST"), metaIdFactoryEvidenceRun);
+}
+som::SomListMetaRef idChangeItemEntry_GAPCLO_GAPS_LST(IdChangeItemEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "defectDetail/GAPCLO-GAPS-LST"), metaIdFactoryGapClosure);
 }
 som::SomMetaRef idChangeStepEntry_CSER(IdChangeStepEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "CSER"));
@@ -126573,6 +127383,33 @@ som::SomListMetaRef idD13CodeSpecsProjection_UICOM_COMP_LST(IdD13CodeSpecsProjec
 som::SomListMetaRef idD13CodeSpecsProjection_CMFA_COMP_LST(IdD13CodeSpecsProjection x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "experienceCodeSpecs/uiComponents/CMFA-COMP-LST"), metaIdFactoryComponentFamilyEntry);
 }
+som::SomListMetaRef idD14ProductReleaseManagement_RVMEM_MEMB_LST(IdD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "reviewTeam/RVMEM-MEMB-LST"), metaIdFactoryReviewTeamMember);
+}
+som::SomListMetaRef idD14ProductReleaseManagement_RVENT_REVS_LST(IdD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "RVENT-REVS-LST"), metaIdFactoryRevisionEntry);
+}
+som::SomListMetaRef idD14ProductReleaseManagement_TAKREL_TAKE_LST(IdD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "release/TAKREL-TAKE-LST"), metaIdFactoryTakenInRelease);
+}
+som::SomListMetaRef idD14ProductReleaseManagement_REPREL_REPL_LST(IdD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "release/REPREL-REPL-LST"), metaIdFactoryReplayedRelease);
+}
+som::SomListMetaRef idD14ProductReleaseManagement_CHI_ITEM_LST(IdD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "CHI-ITEM-LST"), metaIdFactoryChangeItemEntry);
+}
+som::SomListMetaRef idD14ProductReleaseManagement_PRV_PROV_LST(IdD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "PRV-PROV-LST"), metaIdFactoryProviderEntry);
+}
+som::SomListMetaRef idD14ProductReleaseManagement_SYNPOI_SYNC_LST(IdD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SYNPOI-SYNC-LST"), metaIdFactorySyncPointEntry);
+}
+som::SomListMetaRef idD14ProductReleaseManagement_DELITE_ITEM_LST(IdD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "deliveryRecord/DELITE-ITEM-LST"), metaIdFactoryDeliveredItem);
+}
+som::SomListMetaRef idD14ProductReleaseManagement_SWOFEA_SWIT_LST(IdD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "deliveryRecord/SWOFEA-SWIT-LST"), metaIdFactorySwitchedOffFeature);
+}
 som::SomMetaRef idDashboardEntry_DAENCO(IdDashboardEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "DAENCO"));
 }
@@ -129960,7 +130797,7 @@ som::SomMetaRef idWorkplaceDescriptionEntry_WSRI(IdWorkplaceDescriptionEntry x) 
 // ── document-root registry (SOM §8) ──────────────────────────────────────
 std::vector<SomMetaRootEntry> somMetaRoots() {
   std::vector<SomMetaRootEntry> out;
-  out.reserve(14);
+  out.reserve(15);
   out.push_back(SomMetaRootEntry{
     "D00SolutionBlueprint",
     "SBP",
@@ -130058,6 +130895,13 @@ std::vector<SomMetaRootEntry> somMetaRoots() {
     &d13CodeSpecsProjectionMetaTree(),
     d13CodeSpecsProjectionMetaNav(d13CodeSpecsProjectionMetaTree()).ref,
     d13CodeSpecsProjectionMetaId(d13CodeSpecsProjectionMetaTree()).ref,
+  });
+  out.push_back(SomMetaRootEntry{
+    "D14ProductReleaseManagement",
+    "PRM",
+    &d14ProductReleaseManagementMetaTree(),
+    d14ProductReleaseManagementMetaNav(d14ProductReleaseManagementMetaTree()).ref,
+    d14ProductReleaseManagementMetaId(d14ProductReleaseManagementMetaTree()).ref,
   });
   return out;
 }

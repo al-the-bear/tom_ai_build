@@ -122,7 +122,7 @@ dart run bin/tomspecs.dart :<command>
 
 | Capability | Entry point | Produces |
 | --- | --- | --- |
-| Class-tree outlines | `tomspecs :model-outline` | A compact outline of the model from any of the 14 document roots, or from the container root |
+| Class-tree outlines | `tomspecs :model-outline` | A compact outline of the model from any of the 15 document roots, or from the container root |
 | Class-graph export | `tomspecs :model-json` | `spec_model.json` — the resolved graph the editor and reviewer apps browse |
 | Static validation | `SpecModelValidator` (`lib/src/validator.dart`) | Field-type rules, `@ContentType` compatibility, cycle detection, the `content: String?` override, and all twenty-seven `tom_specs_model_rules.md` §10.2 structural invariants, the link-vocabulary ones in `lib/src/link_invariants.dart` |
 
@@ -191,7 +191,7 @@ tom-spec-object-model:
   version-label: v0            # optional, default "v0" — suffix on tom_som_<slug>_<label>
   output-base: ..              # optional, default "." — base for default output roots,
                                #   resolved RELATIVE TO THE CONFIG FILE'S DIRECTORY.
-  document-roots:              # optional — absent/empty ⇒ generate ALL 14 document roots
+  document-roots:              # optional — absent/empty ⇒ generate ALL 15 document roots
     - D00SolutionBlueprint
     - D01CurrentLandscapeAssessment
   languages:                   # required, non-empty
@@ -206,7 +206,7 @@ tom-spec-object-model:
 | --- | --- | --- | --- |
 | `version-label` | String | `v0` | Version suffix on generated project names (`_v0`, `_v1`, …). |
 | `output-base` | String | `.` | Base dir for **default** per-language output roots, resolved relative to the config file. The shipped `..` places generated projects as siblings of `tom_specs_clitool` under `tom_ai/ai_build/`. |
-| `document-roots` | List\<String\> | *all 14 roots* | Document root type names to generate; empty/absent means every root. |
+| `document-roots` | List\<String\> | *all 15 roots* | Document root type names to generate; empty/absent means every root. |
 | `languages` | List | *(required)* | Generation targets, in order. Each entry is a token string or a `{language, output}` map. |
 
 **Language tokens** are case-insensitive and alias-aware (`js`→`javascript`,
@@ -555,7 +555,7 @@ value-free:
 final meta = File('meta/spec_model.meta.json').readAsStringSync();
 final model = SpecModel.fromJson(json.decode(meta));
 final reflection = SpecReflection(model);
-for (final root in model.roots) { /* 14 roots: type, title, sectionId, doc */ }
+for (final root in model.roots) { /* 15 roots: type, title, sectionId, doc */ }
 reflection.fieldsOf('D00SolutionBlueprint'); // each SpecField: kind, type, …
 reflection.resolve('SBP/currentLandscape');  // path → model node
 ```

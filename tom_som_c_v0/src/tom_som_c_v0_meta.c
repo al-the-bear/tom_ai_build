@@ -197,6 +197,7 @@ static SomMetaNode **meta_children_change_category_entry(SomStrList *stack, size
 static SomMetaNode **meta_children_change_control_board(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_change_impact_criteria(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_change_impact_criterion_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_change_item_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_change_notification_rules(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_change_procedure(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_change_process(SomStrList *stack, size_t *len);
@@ -319,6 +320,7 @@ static SomMetaNode **meta_children_d10_quality_acceptance_plan(SomStrList *stack
 static SomMetaNode **meta_children_d11_delivery_roadmap(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_d12_transition_rollout_plan(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_d13_code_specs_projection(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_d14_product_release_management(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_dashboard_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_dashboard_requirements(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_dashboard_templates(SomStrList *stack, size_t *len);
@@ -377,11 +379,14 @@ static SomMetaNode **meta_children_decision_point_entry_resolution(SomStrList *s
 static SomMetaNode **meta_children_decision_points(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_deep_link_pattern_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_deep_linking(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_defect_detail(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_defect_resolution(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_deferred_scope_item_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_deliverable_dependencies(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_deliverable_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_delivered_item(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_delivery_acceptance_criterion_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_delivery_record(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_delivery_scope(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_delivery_scope_and_acceptance(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_delivery_transition_and_rollout(SomStrList *stack, size_t *len);
@@ -481,6 +486,7 @@ static SomMetaNode **meta_children_error_recovery(SomStrList *stack, size_t *len
 static SomMetaNode **meta_children_evaluation_criteria(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_evaluation_criterion_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_event_attribute_policy(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_evidence_run(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_executive_summary_distribution(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_existing_system_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_existing_systems_landscape(SomStrList *stack, size_t *len);
@@ -540,6 +546,7 @@ static SomMetaNode **meta_children_functional_requirement_entry(SomStrList *stac
 static SomMetaNode **meta_children_functional_requirements(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_functional_responsibilities(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_functional_suitability_characteristic(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_gap_closure(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_gap_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_generation_unit_emitter_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_generation_unit_entry(SomStrList *stack, size_t *len);
@@ -576,6 +583,7 @@ static SomMetaNode **meta_children_identity_provider_entry(SomStrList *stack, si
 static SomMetaNode **meta_children_identity_source_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_identity_verification_policy(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_impact_level_definitions(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_impact_set_reference(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_incident_management_requirements(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_incident_response_plan(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_industry_protocol_compliance_entry(SomStrList *stack, size_t *len);
@@ -879,6 +887,7 @@ static SomMetaNode **meta_children_prototype_feature_subset(SomStrList *stack, s
 static SomMetaNode **meta_children_prototype_goal_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_prototype_goals(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_prototype_type(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_provider_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_pwa_requirements(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_quality_and_acceptance_model(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_quality_category_entry(SomStrList *stack, size_t *len);
@@ -909,6 +918,7 @@ static SomMetaNode **meta_children_regulatory_context(SomStrList *stack, size_t 
 static SomMetaNode **meta_children_regulatory_requirement_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_related_document_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_relationship_attribute_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_release_definition(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_release_strategy(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_relevant_section_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_reliability(SomStrList *stack, size_t *len);
@@ -918,6 +928,7 @@ static SomMetaNode **meta_children_removed_role_entry(SomStrList *stack, size_t 
 static SomMetaNode **meta_children_replacement_inventory(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_replacement_phase_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_replacement_system_dependency_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_replayed_release(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_report_chart_axes(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_report_chart_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_report_column_entry(SomStrList *stack, size_t *len);
@@ -1140,6 +1151,8 @@ static SomMetaNode **meta_children_success_criterion_relationships(SomStrList *s
 static SomMetaNode **meta_children_support_access(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_support_deliverables(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_supported_locale_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_switched_off_feature(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_sync_point_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_system_architecture_spec(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_system_boundaries(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_system_business_criticality(SomStrList *stack, size_t *len);
@@ -1176,6 +1189,7 @@ static SomMetaNode **meta_children_system_user_impact(SomStrList *stack, size_t 
 static SomMetaNode **meta_children_systems_to_replace(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_tab_bar_definition_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_tab_item_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_taken_in_release(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_target_operating_model(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_target_platform_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_team_member_entry(SomStrList *stack, size_t *len);
@@ -1961,6 +1975,8 @@ static void meta_build_change_impact_criterion_entry_thresholds(SomMetaNode *n);
 static void meta_build_change_impact_criterion_entry_measurement(SomMetaNode *n);
 static void meta_build_change_impact_criterion_entry_approval(SomMetaNode *n);
 static void meta_build_change_impact_criterion_entry_governance(SomMetaNode *n);
+static void meta_build_change_item_entry_content(SomMetaNode *n);
+static void meta_build_change_item_entry_defect_detail(SomMetaNode *n);
 static void meta_build_change_notification_rules_content(SomMetaNode *n);
 static void meta_build_change_procedure_content(SomMetaNode *n);
 static void meta_build_change_procedure_summary(SomMetaNode *n);
@@ -2693,6 +2709,20 @@ static void meta_build_d13_code_specs_projection_schema_versioning_and_migration
 static void meta_build_d13_code_specs_projection_server_operation_registry(SomMetaNode *n);
 static void meta_build_d13_code_specs_projection_process_steps_and_actor_interactions(SomMetaNode *n);
 static void meta_build_d13_code_specs_projection_experience_code_specs(SomMetaNode *n);
+static void meta_build_d14_product_release_management_content(SomMetaNode *n);
+static void meta_build_d14_product_release_management_header(SomMetaNode *n);
+static void meta_build_d14_product_release_management_review_team(SomMetaNode *n);
+static void meta_build_d14_product_release_management_revision_history(SomMetaNode *n);
+static void meta_build_d14_product_release_management_revision_history_elem(SomMetaNode *n);
+static void meta_build_d14_product_release_management_release(SomMetaNode *n);
+static void meta_build_d14_product_release_management_change_set(SomMetaNode *n);
+static void meta_build_d14_product_release_management_change_set_elem(SomMetaNode *n);
+static void meta_build_d14_product_release_management_providers(SomMetaNode *n);
+static void meta_build_d14_product_release_management_providers_elem(SomMetaNode *n);
+static void meta_build_d14_product_release_management_synchronization_points(SomMetaNode *n);
+static void meta_build_d14_product_release_management_synchronization_points_elem(SomMetaNode *n);
+static void meta_build_d14_product_release_management_impact_set(SomMetaNode *n);
+static void meta_build_d14_product_release_management_delivery_record(SomMetaNode *n);
 static void meta_build_dashboard_entry_content(SomMetaNode *n);
 static void meta_build_dashboard_entry_configuration(SomMetaNode *n);
 static void meta_build_dashboard_entry_operations(SomMetaNode *n);
@@ -2963,6 +2993,11 @@ static void meta_build_deep_linking_content(SomMetaNode *n);
 static void meta_build_deep_linking_strategy(SomMetaNode *n);
 static void meta_build_deep_linking_patterns(SomMetaNode *n);
 static void meta_build_deep_linking_patterns_elem(SomMetaNode *n);
+static void meta_build_defect_detail_content(SomMetaNode *n);
+static void meta_build_defect_detail_evidence(SomMetaNode *n);
+static void meta_build_defect_detail_evidence_elem(SomMetaNode *n);
+static void meta_build_defect_detail_same_gap_elsewhere(SomMetaNode *n);
+static void meta_build_defect_detail_same_gap_elsewhere_elem(SomMetaNode *n);
 static void meta_build_defect_resolution_content(SomMetaNode *n);
 static void meta_build_defect_resolution_sla(SomMetaNode *n);
 static void meta_build_defect_resolution_thresholds(SomMetaNode *n);
@@ -2981,12 +3016,18 @@ static void meta_build_deliverable_entry_dependencies(SomMetaNode *n);
 static void meta_build_deliverable_entry_dependencies_elem(SomMetaNode *n);
 static void meta_build_deliverable_entry_legal(SomMetaNode *n);
 static void meta_build_deliverable_entry_documentation(SomMetaNode *n);
+static void meta_build_delivered_item_content(SomMetaNode *n);
 static void meta_build_delivery_acceptance_criterion_entry_content(SomMetaNode *n);
 static void meta_build_delivery_acceptance_criterion_entry_definition(SomMetaNode *n);
 static void meta_build_delivery_acceptance_criterion_entry_verification(SomMetaNode *n);
 static void meta_build_delivery_acceptance_criterion_entry_traceability(SomMetaNode *n);
 static void meta_build_delivery_acceptance_criterion_entry_ownership(SomMetaNode *n);
 static void meta_build_delivery_acceptance_criterion_entry_status(SomMetaNode *n);
+static void meta_build_delivery_record_content(SomMetaNode *n);
+static void meta_build_delivery_record_items(SomMetaNode *n);
+static void meta_build_delivery_record_items_elem(SomMetaNode *n);
+static void meta_build_delivery_record_switched_off(SomMetaNode *n);
+static void meta_build_delivery_record_switched_off_elem(SomMetaNode *n);
 static void meta_build_delivery_scope_content(SomMetaNode *n);
 static void meta_build_delivery_scope_software_deliverables(SomMetaNode *n);
 static void meta_build_delivery_scope_documentation_deliverables(SomMetaNode *n);
@@ -3419,6 +3460,7 @@ static void meta_build_evaluation_criterion_entry_process(SomMetaNode *n);
 static void meta_build_evaluation_criterion_entry_guidelines(SomMetaNode *n);
 static void meta_build_event_attribute_policy_content(SomMetaNode *n);
 static void meta_build_event_attribute_policy_notes(SomMetaNode *n);
+static void meta_build_evidence_run_content(SomMetaNode *n);
 static void meta_build_executive_summary_distribution_content(SomMetaNode *n);
 static void meta_build_executive_summary_distribution_group_summary(SomMetaNode *n);
 static void meta_build_executive_summary_distribution_items(SomMetaNode *n);
@@ -3703,6 +3745,7 @@ static void meta_build_functional_suitability_characteristic_functional_suitabil
 static void meta_build_functional_suitability_characteristic_overview(SomMetaNode *n);
 static void meta_build_functional_suitability_characteristic_functional_completeness(SomMetaNode *n);
 static void meta_build_functional_suitability_characteristic_correctness(SomMetaNode *n);
+static void meta_build_gap_closure_content(SomMetaNode *n);
 static void meta_build_gap_entry_content(SomMetaNode *n);
 static void meta_build_gap_entry_description(SomMetaNode *n);
 static void meta_build_gap_entry_discovery(SomMetaNode *n);
@@ -3830,6 +3873,7 @@ static void meta_build_identity_verification_policy_lifecycle(SomMetaNode *n);
 static void meta_build_identity_verification_policy_failure(SomMetaNode *n);
 static void meta_build_identity_verification_policy_verification_details(SomMetaNode *n);
 static void meta_build_impact_level_definitions_content(SomMetaNode *n);
+static void meta_build_impact_set_reference_content(SomMetaNode *n);
 static void meta_build_incident_management_requirements_content(SomMetaNode *n);
 static void meta_build_incident_management_requirements_communication(SomMetaNode *n);
 static void meta_build_incident_management_requirements_war_room(SomMetaNode *n);
@@ -5110,6 +5154,7 @@ static void meta_build_prototype_type_prototype_type_overview(SomMetaNode *n);
 static void meta_build_prototype_type_reusable_prototype(SomMetaNode *n);
 static void meta_build_prototype_type_training_prototype(SomMetaNode *n);
 static void meta_build_prototype_type_throwaway_prototype(SomMetaNode *n);
+static void meta_build_provider_entry_content(SomMetaNode *n);
 static void meta_build_pwa_requirements_content(SomMetaNode *n);
 static void meta_build_pwa_requirements_icons(SomMetaNode *n);
 static void meta_build_pwa_requirements_installation(SomMetaNode *n);
@@ -5221,6 +5266,11 @@ static void meta_build_regulatory_context_regulations_elem(SomMetaNode *n);
 static void meta_build_regulatory_requirement_entry_content(SomMetaNode *n);
 static void meta_build_related_document_entry_content(SomMetaNode *n);
 static void meta_build_relationship_attribute_entry_content(SomMetaNode *n);
+static void meta_build_release_definition_content(SomMetaNode *n);
+static void meta_build_release_definition_taken_in(SomMetaNode *n);
+static void meta_build_release_definition_taken_in_elem(SomMetaNode *n);
+static void meta_build_release_definition_replays(SomMetaNode *n);
+static void meta_build_release_definition_replays_elem(SomMetaNode *n);
 static void meta_build_release_strategy_content(SomMetaNode *n);
 static void meta_build_release_strategy_blue_green(SomMetaNode *n);
 static void meta_build_release_strategy_canary(SomMetaNode *n);
@@ -5253,6 +5303,7 @@ static void meta_build_replacement_inventory_systems(SomMetaNode *n);
 static void meta_build_replacement_inventory_systems_elem(SomMetaNode *n);
 static void meta_build_replacement_phase_entry_content(SomMetaNode *n);
 static void meta_build_replacement_system_dependency_entry_content(SomMetaNode *n);
+static void meta_build_replayed_release_content(SomMetaNode *n);
 static void meta_build_report_chart_axes_content(SomMetaNode *n);
 static void meta_build_report_chart_entry_content(SomMetaNode *n);
 static void meta_build_report_chart_entry_axes(SomMetaNode *n);
@@ -6233,6 +6284,8 @@ static void meta_build_support_deliverables_items_elem(SomMetaNode *n);
 static void meta_build_supported_locale_entry_content(SomMetaNode *n);
 static void meta_build_supported_locale_entry_formatting(SomMetaNode *n);
 static void meta_build_supported_locale_entry_rollout(SomMetaNode *n);
+static void meta_build_switched_off_feature_content(SomMetaNode *n);
+static void meta_build_sync_point_entry_content(SomMetaNode *n);
 static void meta_build_system_architecture_spec_content(SomMetaNode *n);
 static void meta_build_system_architecture_spec_decisions(SomMetaNode *n);
 static void meta_build_system_boundaries_content(SomMetaNode *n);
@@ -6464,6 +6517,7 @@ static void meta_build_tab_bar_definition_entry_tabs(SomMetaNode *n);
 static void meta_build_tab_bar_definition_entry_tabs_elem(SomMetaNode *n);
 static void meta_build_tab_item_entry_content(SomMetaNode *n);
 static void meta_build_tab_item_entry_access(SomMetaNode *n);
+static void meta_build_taken_in_release_content(SomMetaNode *n);
 static void meta_build_target_operating_model_content(SomMetaNode *n);
 static void meta_build_target_operating_model_organization_and_process(SomMetaNode *n);
 static void meta_build_target_operating_model_process_steps_and_actor_interactions(SomMetaNode *n);
@@ -7391,6 +7445,11 @@ static void *meta_nav_factory_change_impact_criterion_entry(const SomMetaTree *t
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_change_item_entry(const SomMetaTree *tree, const char *path) {
+  som_nav_change_item_entry *r = (som_nav_change_item_entry *)malloc(sizeof(som_nav_change_item_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_change_notification_rules(const SomMetaTree *tree, const char *path) {
   som_nav_change_notification_rules *r = (som_nav_change_notification_rules *)malloc(sizeof(som_nav_change_notification_rules));
   som_meta_ref_init(&r->ref, tree, path);
@@ -7741,6 +7800,11 @@ static void *meta_nav_factory_deliverable_entry(const SomMetaTree *tree, const c
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_delivered_item(const SomMetaTree *tree, const char *path) {
+  som_nav_delivered_item *r = (som_nav_delivered_item *)malloc(sizeof(som_nav_delivered_item));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_delivery_acceptance_criterion_entry(const SomMetaTree *tree, const char *path) {
   som_nav_delivery_acceptance_criterion_entry *r = (som_nav_delivery_acceptance_criterion_entry *)malloc(sizeof(som_nav_delivery_acceptance_criterion_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -7931,6 +7995,11 @@ static void *meta_nav_factory_evaluation_criterion_entry(const SomMetaTree *tree
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_evidence_run(const SomMetaTree *tree, const char *path) {
+  som_nav_evidence_run *r = (som_nav_evidence_run *)malloc(sizeof(som_nav_evidence_run));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_existing_system_entry(const SomMetaTree *tree, const char *path) {
   som_nav_existing_system_entry *r = (som_nav_existing_system_entry *)malloc(sizeof(som_nav_existing_system_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -8073,6 +8142,11 @@ static void *meta_nav_factory_function_entry(const SomMetaTree *tree, const char
 }
 static void *meta_nav_factory_functional_requirement_entry(const SomMetaTree *tree, const char *path) {
   som_nav_functional_requirement_entry *r = (som_nav_functional_requirement_entry *)malloc(sizeof(som_nav_functional_requirement_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_nav_factory_gap_closure(const SomMetaTree *tree, const char *path) {
+  som_nav_gap_closure *r = (som_nav_gap_closure *)malloc(sizeof(som_nav_gap_closure));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -8746,6 +8820,11 @@ static void *meta_nav_factory_prototype_goal_entry(const SomMetaTree *tree, cons
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_provider_entry(const SomMetaTree *tree, const char *path) {
+  som_nav_provider_entry *r = (som_nav_provider_entry *)malloc(sizeof(som_nav_provider_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_quality_category_entry(const SomMetaTree *tree, const char *path) {
   som_nav_quality_category_entry *r = (som_nav_quality_category_entry *)malloc(sizeof(som_nav_quality_category_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -8838,6 +8917,11 @@ static void *meta_nav_factory_replacement_phase_entry(const SomMetaTree *tree, c
 }
 static void *meta_nav_factory_replacement_system_dependency_entry(const SomMetaTree *tree, const char *path) {
   som_nav_replacement_system_dependency_entry *r = (som_nav_replacement_system_dependency_entry *)malloc(sizeof(som_nav_replacement_system_dependency_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_nav_factory_replayed_release(const SomMetaTree *tree, const char *path) {
+  som_nav_replayed_release *r = (som_nav_replayed_release *)malloc(sizeof(som_nav_replayed_release));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -9371,6 +9455,16 @@ static void *meta_nav_factory_supported_locale_entry(const SomMetaTree *tree, co
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_switched_off_feature(const SomMetaTree *tree, const char *path) {
+  som_nav_switched_off_feature *r = (som_nav_switched_off_feature *)malloc(sizeof(som_nav_switched_off_feature));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_nav_factory_sync_point_entry(const SomMetaTree *tree, const char *path) {
+  som_nav_sync_point_entry *r = (som_nav_sync_point_entry *)malloc(sizeof(som_nav_sync_point_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_system_business_process_entry(const SomMetaTree *tree, const char *path) {
   som_nav_system_business_process_entry *r = (som_nav_system_business_process_entry *)malloc(sizeof(som_nav_system_business_process_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -9423,6 +9517,11 @@ static void *meta_nav_factory_tab_bar_definition_entry(const SomMetaTree *tree, 
 }
 static void *meta_nav_factory_tab_item_entry(const SomMetaTree *tree, const char *path) {
   som_nav_tab_item_entry *r = (som_nav_tab_item_entry *)malloc(sizeof(som_nav_tab_item_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_nav_factory_taken_in_release(const SomMetaTree *tree, const char *path) {
+  som_nav_taken_in_release *r = (som_nav_taken_in_release *)malloc(sizeof(som_nav_taken_in_release));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -10006,6 +10105,11 @@ static void *meta_id_factory_change_impact_criterion_entry(const SomMetaTree *tr
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_id_factory_change_item_entry(const SomMetaTree *tree, const char *path) {
+  som_id_change_item_entry *r = (som_id_change_item_entry *)malloc(sizeof(som_id_change_item_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_id_factory_change_notification_rules(const SomMetaTree *tree, const char *path) {
   som_id_change_notification_rules *r = (som_id_change_notification_rules *)malloc(sizeof(som_id_change_notification_rules));
   som_meta_ref_init(&r->ref, tree, path);
@@ -10356,6 +10460,11 @@ static void *meta_id_factory_deliverable_entry(const SomMetaTree *tree, const ch
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_id_factory_delivered_item(const SomMetaTree *tree, const char *path) {
+  som_id_delivered_item *r = (som_id_delivered_item *)malloc(sizeof(som_id_delivered_item));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_id_factory_delivery_acceptance_criterion_entry(const SomMetaTree *tree, const char *path) {
   som_id_delivery_acceptance_criterion_entry *r = (som_id_delivery_acceptance_criterion_entry *)malloc(sizeof(som_id_delivery_acceptance_criterion_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -10546,6 +10655,11 @@ static void *meta_id_factory_evaluation_criterion_entry(const SomMetaTree *tree,
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_id_factory_evidence_run(const SomMetaTree *tree, const char *path) {
+  som_id_evidence_run *r = (som_id_evidence_run *)malloc(sizeof(som_id_evidence_run));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_id_factory_existing_system_entry(const SomMetaTree *tree, const char *path) {
   som_id_existing_system_entry *r = (som_id_existing_system_entry *)malloc(sizeof(som_id_existing_system_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -10688,6 +10802,11 @@ static void *meta_id_factory_function_entry(const SomMetaTree *tree, const char 
 }
 static void *meta_id_factory_functional_requirement_entry(const SomMetaTree *tree, const char *path) {
   som_id_functional_requirement_entry *r = (som_id_functional_requirement_entry *)malloc(sizeof(som_id_functional_requirement_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_gap_closure(const SomMetaTree *tree, const char *path) {
+  som_id_gap_closure *r = (som_id_gap_closure *)malloc(sizeof(som_id_gap_closure));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -11361,6 +11480,11 @@ static void *meta_id_factory_prototype_goal_entry(const SomMetaTree *tree, const
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_id_factory_provider_entry(const SomMetaTree *tree, const char *path) {
+  som_id_provider_entry *r = (som_id_provider_entry *)malloc(sizeof(som_id_provider_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_id_factory_quality_category_entry(const SomMetaTree *tree, const char *path) {
   som_id_quality_category_entry *r = (som_id_quality_category_entry *)malloc(sizeof(som_id_quality_category_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -11453,6 +11577,11 @@ static void *meta_id_factory_replacement_phase_entry(const SomMetaTree *tree, co
 }
 static void *meta_id_factory_replacement_system_dependency_entry(const SomMetaTree *tree, const char *path) {
   som_id_replacement_system_dependency_entry *r = (som_id_replacement_system_dependency_entry *)malloc(sizeof(som_id_replacement_system_dependency_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_replayed_release(const SomMetaTree *tree, const char *path) {
+  som_id_replayed_release *r = (som_id_replayed_release *)malloc(sizeof(som_id_replayed_release));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -11986,6 +12115,16 @@ static void *meta_id_factory_supported_locale_entry(const SomMetaTree *tree, con
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_id_factory_switched_off_feature(const SomMetaTree *tree, const char *path) {
+  som_id_switched_off_feature *r = (som_id_switched_off_feature *)malloc(sizeof(som_id_switched_off_feature));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_sync_point_entry(const SomMetaTree *tree, const char *path) {
+  som_id_sync_point_entry *r = (som_id_sync_point_entry *)malloc(sizeof(som_id_sync_point_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_id_factory_system_business_process_entry(const SomMetaTree *tree, const char *path) {
   som_id_system_business_process_entry *r = (som_id_system_business_process_entry *)malloc(sizeof(som_id_system_business_process_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -12038,6 +12177,11 @@ static void *meta_id_factory_tab_bar_definition_entry(const SomMetaTree *tree, c
 }
 static void *meta_id_factory_tab_item_entry(const SomMetaTree *tree, const char *path) {
   som_id_tab_item_entry *r = (som_id_tab_item_entry *)malloc(sizeof(som_id_tab_item_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_taken_in_release(const SomMetaTree *tree, const char *path) {
+  som_id_taken_in_release *r = (som_id_taken_in_release *)malloc(sizeof(som_id_taken_in_release));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -29157,6 +29301,140 @@ static void meta_build_change_impact_criterion_entry_governance(SomMetaNode *n) 
   n->extra[0].annotation = som_strdup("StandardReferences");
   n->extra[0].args = som_json_parse("{\"standards\":[\"ISO/IEC/IEEE 12207 — change impact analysis\"],\"connotation\":\"The weighting, mandatory flag, examples, and notes that govern how one impact criterion contributes to the overall assessment.\"}", NULL);
 }
+static void meta_build_change_item_entry_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "ChangeItemEntry");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 12;
+  n->form->fields = (SomFormFieldMeta *)calloc(12, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("category");
+  n->form->fields[0].type_name = som_strdup("ChangeCategory");
+  n->form->fields[0].description = som_strdup("Category");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("A request, B internal, C feature, D fix, E core idea, F defect.");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].enum_values_len = 6;
+  n->form->fields[0].enum_values = (char **)calloc(6, sizeof(char *));
+  n->form->fields[0].enum_values[0] = som_strdup("aRequest");
+  n->form->fields[0].enum_values[1] = som_strdup("bInternal");
+  n->form->fields[0].enum_values[2] = som_strdup("cFeature");
+  n->form->fields[0].enum_values[3] = som_strdup("dFix");
+  n->form->fields[0].enum_values[4] = som_strdup("eCoreIdea");
+  n->form->fields[0].enum_values[5] = som_strdup("fDefect");
+  n->form->fields[1].name = som_strdup("todo");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Todo");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("The todo the item is planned as: <quest>/<id>.");
+  n->form->fields[1].order = 1;
+  n->form->fields[2].name = som_strdup("source");
+  n->form->fields[2].type_name = som_strdup("ChangeSource");
+  n->form->fields[2].description = som_strdup("Source");
+  n->form->fields[2].required = 0;
+  n->form->fields[2].hint = som_strdup("request, issue, feature, stage or team.");
+  n->form->fields[2].order = 2;
+  n->form->fields[2].enum_values_len = 5;
+  n->form->fields[2].enum_values = (char **)calloc(5, sizeof(char *));
+  n->form->fields[2].enum_values[0] = som_strdup("request");
+  n->form->fields[2].enum_values[1] = som_strdup("issue");
+  n->form->fields[2].enum_values[2] = som_strdup("feature");
+  n->form->fields[2].enum_values[3] = som_strdup("stage");
+  n->form->fields[2].enum_values[4] = som_strdup("team");
+  n->form->fields[3].name = som_strdup("features");
+  n->form->fields[3].type_name = som_strdup("String");
+  n->form->fields[3].description = som_strdup("Features");
+  n->form->fields[3].required = 0;
+  n->form->fields[3].hint = som_strdup("The Blueprint features it concerns (FPE-…), comma-separated.");
+  n->form->fields[3].order = 3;
+  n->form->fields[3].refers_to_len = 1;
+  n->form->fields[3].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[3].refers_to[0] = som_strdup("FPE.@sectionId");
+  n->form->fields[4].name = som_strdup("requirements");
+  n->form->fields[4].type_name = som_strdup("String");
+  n->form->fields[4].description = som_strdup("Requirements");
+  n->form->fields[4].required = 0;
+  n->form->fields[4].hint = som_strdup("The Blueprint requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated.");
+  n->form->fields[4].order = 4;
+  n->form->fields[4].refers_to_len = 4;
+  n->form->fields[4].refers_to = (char **)calloc(4, sizeof(char *));
+  n->form->fields[4].refers_to[0] = som_strdup("FRE.@sectionId");
+  n->form->fields[4].refers_to[1] = som_strdup("TERQ.@sectionId");
+  n->form->fields[4].refers_to[2] = som_strdup("SECRQ.@sectionId");
+  n->form->fields[4].refers_to[3] = som_strdup("ORRQ.@sectionId");
+  n->form->fields[5].name = som_strdup("stages");
+  n->form->fields[5].type_name = som_strdup("String");
+  n->form->fields[5].description = som_strdup("Stages");
+  n->form->fields[5].required = 0;
+  n->form->fields[5].hint = som_strdup("The Blueprint stages it concerns (STAGE-…), comma-separated.");
+  n->form->fields[5].order = 5;
+  n->form->fields[5].refers_to_len = 1;
+  n->form->fields[5].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[5].refers_to[0] = som_strdup("STAGE.@sectionId");
+  n->form->fields[6].name = som_strdup("status");
+  n->form->fields[6].type_name = som_strdup("ChangeItemStatus");
+  n->form->fields[6].description = som_strdup("Status");
+  n->form->fields[6].required = 1;
+  n->form->fields[6].hint = som_strdup("proposed, taken, specified, realized, delivered, dropped or moved.");
+  n->form->fields[6].order = 6;
+  n->form->fields[6].enum_values_len = 7;
+  n->form->fields[6].enum_values = (char **)calloc(7, sizeof(char *));
+  n->form->fields[6].enum_values[0] = som_strdup("proposed");
+  n->form->fields[6].enum_values[1] = som_strdup("taken");
+  n->form->fields[6].enum_values[2] = som_strdup("specified");
+  n->form->fields[6].enum_values[3] = som_strdup("realized");
+  n->form->fields[6].enum_values[4] = som_strdup("delivered");
+  n->form->fields[6].enum_values[5] = som_strdup("dropped");
+  n->form->fields[6].enum_values[6] = som_strdup("moved");
+  n->form->fields[7].name = som_strdup("statusReason");
+  n->form->fields[7].type_name = som_strdup("String");
+  n->form->fields[7].description = som_strdup("Reason");
+  n->form->fields[7].required = 0;
+  n->form->fields[7].hint = som_strdup("Why the item was dropped or moved.");
+  n->form->fields[7].order = 7;
+  n->form->fields[8].name = som_strdup("replaces");
+  n->form->fields[8].type_name = som_strdup("String");
+  n->form->fields[8].description = som_strdup("Replaces");
+  n->form->fields[8].required = 0;
+  n->form->fields[8].hint = som_strdup("For a replay: the replayed release's item, <version>:CHI-ITEM-<n>.");
+  n->form->fields[8].order = 8;
+  n->form->fields[9].name = som_strdup("intendedEffect");
+  n->form->fields[9].type_name = som_strdup("String");
+  n->form->fields[9].description = som_strdup("Intended Effect");
+  n->form->fields[9].required = 0;
+  n->form->fields[9].hint = som_strdup("What the item changes in the system.");
+  n->form->fields[9].order = 9;
+  n->form->fields[9].multi_paragraph = 1;
+  n->form->fields[10].name = som_strdup("exclusions");
+  n->form->fields[10].type_name = som_strdup("String");
+  n->form->fields[10].description = som_strdup("Exclusions");
+  n->form->fields[10].required = 0;
+  n->form->fields[10].hint = som_strdup("What it deliberately leaves as it is.");
+  n->form->fields[10].order = 10;
+  n->form->fields[10].multi_paragraph = 1;
+  n->form->fields[11].name = som_strdup("userVisibleOutcome");
+  n->form->fields[11].type_name = som_strdup("String");
+  n->form->fields[11].description = som_strdup("User-Visible Outcome");
+  n->form->fields[11].required = 0;
+  n->form->fields[11].hint = som_strdup("What its users notice.");
+  n->form->fields[11].order = 11;
+  n->form->fields[11].multi_paragraph = 1;
+}
+static void meta_build_change_item_entry_defect_detail(SomMetaNode *n) {
+  meta_set(&n->class_name, "DefectDetail");
+  meta_set(&n->member_name, "defectDetail");
+  meta_set(&n->class_section_id, "DEFDET");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "DefectDetail");
+  n->has_serialization_order = 1;
+  n->serialization_order = 1;
+  meta_set(&n->doc_comment, "On a category F item: why the defect escaped and how it is closed.");
+  meta_set(&n->class_doc_comment, "DEFDET The defect detail of a category F change item (form).");
+}
 static void meta_build_change_notification_rules_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ChangeNotificationRules");
   meta_set(&n->member_name, "content");
@@ -44998,6 +45276,154 @@ static void meta_build_d13_code_specs_projection_experience_code_specs(SomMetaNo
   meta_set(&n->doc_comment, "Experience CodeSpecs — the client UI seed: CE-EL/FM/LO/TX/AC/NV/ST/ER.");
   meta_set(&n->class_doc_comment, "SBP.13 Experience & Interface Design — Experience CodeSpecs subtree.\n\nGroups the UI concerns CodeSpecs generates (`codespecs_mapping.md` §8.3):\nscreen descriptions (CE-EL/CE-FM/CE-LO/CE-VA/ CE-AC), screen-flow navigation\n(CE-NV), data-structure alignment (CE-DB cross-ref), error handling\n(CE-ER/CE-VA), responsive design (CE-LO), and the reusable UI component\nlibrary (CE-EL/CE-LO). The container itself carries no `@CodeSpecKind` — the\nmapped parts live on the child sections — but the whole subtree is the\nCodeSpecs-relevant portion, kept separate from the DOC/L10N/CMP follow-up\nsubtrees.");
 }
+static void meta_build_d14_product_release_management_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "D14ProductReleaseManagement");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_CONTENT;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  n->content_type = (SomContentTypeMeta *)calloc(1, sizeof(SomContentTypeMeta));
+  n->content_type->type = som_strdup("text");
+  n->content_type->description = som_strdup("");
+  meta_set(&n->content_help, "What this release is for, in a few sentences: its kind, its main change items and what it means for its users.");
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+}
+static void meta_build_d14_product_release_management_header(SomMetaNode *n) {
+  meta_set(&n->class_name, "DocumentHeader");
+  meta_set(&n->member_name, "header");
+  meta_set(&n->class_section_id, "DOCHD");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "DocumentHeader");
+  n->has_serialization_order = 1;
+  n->serialization_order = 1;
+  meta_set(&n->doc_comment, "Standard TomSpecs document header.");
+  meta_set(&n->class_doc_comment, "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.");
+}
+static void meta_build_d14_product_release_management_review_team(SomMetaNode *n) {
+  meta_set(&n->class_name, "ReviewTeam");
+  meta_set(&n->member_name, "reviewTeam");
+  meta_set(&n->class_section_id, "RVTEAM");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ReviewTeam");
+  n->has_serialization_order = 1;
+  n->serialization_order = 2;
+  meta_set(&n->doc_comment, "This document's own review team; when it has members it replaces the\nSolution Blueprint's team for this document type and its default team.");
+  meta_set(&n->class_doc_comment, "A review team: the members who review a document.");
+}
+static void meta_build_d14_product_release_management_revision_history(SomMetaNode *n) {
+  meta_set(&n->class_name, "D14ProductReleaseManagement");
+  meta_set(&n->member_name, "revisionHistory");
+  meta_set(&n->section_id, "RVENT-REVS-LST");
+  meta_set(&n->section_id_pattern, "RVENT-REVS-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "RevisionEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 3;
+  meta_set(&n->content_help, "Add one entry per revision, newest last: version, date, author, a short summary, the change it records, the review team the round started with and the reviewers who returned a copy.");
+  meta_set(&n->doc_comment, "Chronological revision history of this document, with the reviewers of\neach revision. At a major it carries the baseline entry.");
+}
+static void meta_build_d14_product_release_management_revision_history_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "RevisionEntry");
+  meta_set(&n->class_section_id, "RVENT");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "RevisionEntry");
+  meta_set(&n->doc_comment, "A single document revision entry (form).");
+  meta_set(&n->class_doc_comment, "A single document revision entry (form).");
+}
+static void meta_build_d14_product_release_management_release(SomMetaNode *n) {
+  meta_set(&n->class_name, "ReleaseDefinition");
+  meta_set(&n->member_name, "release");
+  meta_set(&n->class_section_id, "REL");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ReleaseDefinition");
+  n->has_serialization_order = 1;
+  n->serialization_order = 4;
+  meta_set(&n->doc_comment, "The release this document records.");
+  meta_set(&n->class_doc_comment, "REL The release (form).");
+}
+static void meta_build_d14_product_release_management_change_set(SomMetaNode *n) {
+  meta_set(&n->class_name, "D14ProductReleaseManagement");
+  meta_set(&n->member_name, "changeSet");
+  meta_set(&n->section_id, "CHI-ITEM-LST");
+  meta_set(&n->section_id_pattern, "CHI-ITEM-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "ChangeItemEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 5;
+  meta_set(&n->content_help, "Add one entry per change item the release takes; its headline is the item's title. A dropped item keeps its entry and its id.");
+  meta_set(&n->doc_comment, "The change set: the change items this release takes, one entry each.\nAn item's id is never reused, even when it is dropped.");
+}
+static void meta_build_d14_product_release_management_change_set_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "ChangeItemEntry");
+  meta_set(&n->class_section_id, "CHI");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ChangeItemEntry");
+  meta_set(&n->doc_comment, "One change item of the release (form); its headline is the item's title.");
+  meta_set(&n->class_doc_comment, "One change item of the release (form); its headline is the item's title.");
+}
+static void meta_build_d14_product_release_management_providers(SomMetaNode *n) {
+  meta_set(&n->class_name, "D14ProductReleaseManagement");
+  meta_set(&n->member_name, "providers");
+  meta_set(&n->section_id, "PRV-PROV-LST");
+  meta_set(&n->section_id_pattern, "PRV-PROV-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "ProviderEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 6;
+  meta_set(&n->content_help, "Add one entry per product this release depends on; its headline is the provider's name.");
+  meta_set(&n->doc_comment, "The products this release depends on.");
+}
+static void meta_build_d14_product_release_management_providers_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "ProviderEntry");
+  meta_set(&n->class_section_id, "PRV");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ProviderEntry");
+  meta_set(&n->doc_comment, "One product this release depends on (form); its headline is its name.");
+  meta_set(&n->class_doc_comment, "One product this release depends on (form); its headline is its name.");
+}
+static void meta_build_d14_product_release_management_synchronization_points(SomMetaNode *n) {
+  meta_set(&n->class_name, "D14ProductReleaseManagement");
+  meta_set(&n->member_name, "synchronizationPoints");
+  meta_set(&n->section_id, "SYNPOI-SYNC-LST");
+  meta_set(&n->section_id_pattern, "SYNPOI-SYNC-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "SyncPointEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 7;
+  meta_set(&n->content_help, "Add one entry per synchronization point: the partner, its release and the position, before Phase 4 or before the release.");
+  meta_set(&n->doc_comment, "The positions at which this release and a partner product must agree on\nthe sections they share.");
+}
+static void meta_build_d14_product_release_management_synchronization_points_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "SyncPointEntry");
+  meta_set(&n->class_section_id, "SYNPOI");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "SyncPointEntry");
+  meta_set(&n->doc_comment, "One synchronization point with a partner product (form).");
+  meta_set(&n->class_doc_comment, "One synchronization point with a partner product (form).");
+}
+static void meta_build_d14_product_release_management_impact_set(SomMetaNode *n) {
+  meta_set(&n->class_name, "ImpactSetReference");
+  meta_set(&n->member_name, "impactSet");
+  meta_set(&n->class_section_id, "IMPSET");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ImpactSetReference");
+  n->has_serialization_order = 1;
+  n->serialization_order = 8;
+  meta_set(&n->doc_comment, "The impact set of the change set.");
+  meta_set(&n->class_doc_comment, "IMPSET The impact set of the change set (form).");
+}
+static void meta_build_d14_product_release_management_delivery_record(SomMetaNode *n) {
+  meta_set(&n->class_name, "DeliveryRecord");
+  meta_set(&n->member_name, "deliveryRecord");
+  meta_set(&n->class_section_id, "DLR");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "DeliveryRecord");
+  n->has_serialization_order = 1;
+  n->serialization_order = 9;
+  meta_set(&n->doc_comment, "What the release delivered, written at the release.");
+  meta_set(&n->class_doc_comment, "DLR The delivery record, written at the release (form).");
+}
 static void meta_build_dashboard_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "DashboardEntry");
   meta_set(&n->member_name, "content");
@@ -52868,6 +53294,90 @@ static void meta_build_deep_linking_patterns_elem(SomMetaNode *n) {
   meta_set(&n->doc_comment, "A deep link pattern entry (form).");
   meta_set(&n->class_doc_comment, "A deep link pattern entry (form).");
 }
+static void meta_build_defect_detail_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "DefectDetail");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 4;
+  n->form->fields = (SomFormFieldMeta *)calloc(4, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("rootCause");
+  n->form->fields[0].type_name = som_strdup("DefectRootCause");
+  n->form->fields[0].description = som_strdup("Root Cause");
+  n->form->fields[0].required = 0;
+  n->form->fields[0].hint = som_strdup("F1 test not derived … F5 provider behaves otherwise.");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].enum_values_len = 5;
+  n->form->fields[0].enum_values = (char **)calloc(5, sizeof(char *));
+  n->form->fields[0].enum_values[0] = som_strdup("f1TestNotDerived");
+  n->form->fields[0].enum_values[1] = som_strdup("f2TestWrong");
+  n->form->fields[0].enum_values[2] = som_strdup("f3SpecificationImplicit");
+  n->form->fields[0].enum_values[3] = som_strdup("f4TestTypeMissing");
+  n->form->fields[0].enum_values[4] = som_strdup("f5ProviderBehavesOtherwise");
+  n->form->fields[1].name = som_strdup("clarifications");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Clarifications");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("The criteria or examples added or made precise, by section id, comma-separated.");
+  n->form->fields[1].order = 1;
+  n->form->fields[2].name = som_strdup("regressionTests");
+  n->form->fields[2].type_name = som_strdup("String");
+  n->form->fields[2].description = som_strdup("Regression Tests");
+  n->form->fields[2].required = 0;
+  n->form->fields[2].hint = som_strdup("The tests derived from the clarifications, by id, comma-separated.");
+  n->form->fields[2].order = 2;
+  n->form->fields[3].name = som_strdup("escapeNote");
+  n->form->fields[3].type_name = som_strdup("String");
+  n->form->fields[3].description = som_strdup("Escape Note");
+  n->form->fields[3].required = 0;
+  n->form->fields[3].hint = som_strdup("Why the derivation missed the defect.");
+  n->form->fields[3].order = 3;
+  n->form->fields[3].multi_paragraph = 1;
+}
+static void meta_build_defect_detail_evidence(SomMetaNode *n) {
+  meta_set(&n->class_name, "DefectDetail");
+  meta_set(&n->member_name, "evidence");
+  meta_set(&n->section_id, "EVIRUN-RUNS-LST");
+  meta_set(&n->section_id_pattern, "EVIRUN-RUNS-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "EvidenceRun");
+  n->has_serialization_order = 1;
+  n->serialization_order = 1;
+  meta_set(&n->content_help, "Add the run on the base (it must fail) and the run on the release (it must pass).");
+  meta_set(&n->doc_comment, "The red-green evidence: the run on the base and the run on the release.");
+}
+static void meta_build_defect_detail_evidence_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "EvidenceRun");
+  meta_set(&n->class_section_id, "EVIRUN");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "EvidenceRun");
+  meta_set(&n->doc_comment, "One red-green run of a defect's regression tests (form).");
+  meta_set(&n->class_doc_comment, "One red-green run of a defect's regression tests (form).");
+}
+static void meta_build_defect_detail_same_gap_elsewhere(SomMetaNode *n) {
+  meta_set(&n->class_name, "DefectDetail");
+  meta_set(&n->member_name, "sameGapElsewhere");
+  meta_set(&n->section_id, "GAPCLO-GAPS-LST");
+  meta_set(&n->section_id_pattern, "GAPCLO-GAPS-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "GapClosure");
+  n->has_serialization_order = 1;
+  n->serialization_order = 2;
+  meta_set(&n->content_help, "Add one entry per place with the same gap: its section path and the change item that closes it.");
+  meta_set(&n->doc_comment, "Every other place with the same gap, each closed by a change item of\nthis release.");
+}
+static void meta_build_defect_detail_same_gap_elsewhere_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "GapClosure");
+  meta_set(&n->class_section_id, "GAPCLO");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "GapClosure");
+  meta_set(&n->doc_comment, "Another place with the same gap, and the change item that closes it (form).");
+  meta_set(&n->class_doc_comment, "Another place with the same gap, and the change item that closes it (form).");
+}
 static void meta_build_defect_resolution_content(SomMetaNode *n) {
   meta_set(&n->class_name, "DefectResolution");
   meta_set(&n->member_name, "content");
@@ -53477,6 +53987,63 @@ static void meta_build_deliverable_entry_documentation(SomMetaNode *n) {
   n->extra[0].annotation = som_strdup("StandardReferences");
   n->extra[0].args = som_json_parse("{\"standards\":[\"ISO/IEC/IEEE 15289:2019 — the standard for life-cycle information items defines the documentation and information products\",\"ISO/IEC/IEEE 12207:2017 — the software life-cycle processes standard defines software products, delivery, and transition\"],\"connotation\":\"Captures the documentation associated with a deliverable and its release-note requirements.\"}", NULL);
 }
+static void meta_build_delivered_item_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "DeliveredItem");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 7;
+  n->form->fields = (SomFormFieldMeta *)calloc(7, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("changeItem");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Change Item");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("The change item (CHI-ITEM-…).");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("CHI.@sectionId");
+  n->form->fields[1].name = som_strdup("delivered");
+  n->form->fields[1].type_name = som_strdup("bool");
+  n->form->fields[1].description = som_strdup("Delivered");
+  n->form->fields[1].required = 1;
+  n->form->fields[1].hint = som_strdup("true only when every condition below holds.");
+  n->form->fields[1].order = 1;
+  n->form->fields[2].name = som_strdup("released");
+  n->form->fields[2].type_name = som_strdup("bool");
+  n->form->fields[2].description = som_strdup("Released");
+  n->form->fields[2].required = 0;
+  n->form->fields[2].hint = som_strdup("Part of the released version.");
+  n->form->fields[2].order = 2;
+  n->form->fields[3].name = som_strdup("acceptancePassed");
+  n->form->fields[3].type_name = som_strdup("bool");
+  n->form->fields[3].description = som_strdup("Acceptance Passed");
+  n->form->fields[3].required = 0;
+  n->form->fields[3].hint = som_strdup("Its acceptance passed in this release.");
+  n->form->fields[3].order = 3;
+  n->form->fields[4].name = som_strdup("dependenciesInProduction");
+  n->form->fields[4].type_name = som_strdup("bool");
+  n->form->fields[4].description = som_strdup("Dependencies in Production");
+  n->form->fields[4].required = 0;
+  n->form->fields[4].hint = som_strdup("Every change it needs is in production at its provider.");
+  n->form->fields[4].order = 4;
+  n->form->fields[5].name = som_strdup("enabledForUsers");
+  n->form->fields[5].type_name = som_strdup("bool");
+  n->form->fields[5].description = som_strdup("Enabled for Users");
+  n->form->fields[5].required = 0;
+  n->form->fields[5].hint = som_strdup("Not behind a switch that is off.");
+  n->form->fields[5].order = 5;
+  n->form->fields[6].name = som_strdup("documentationUpdated");
+  n->form->fields[6].type_name = som_strdup("bool");
+  n->form->fields[6].description = som_strdup("Documentation Updated");
+  n->form->fields[6].required = 0;
+  n->form->fields[6].hint = som_strdup("Its documentation is updated.");
+  n->form->fields[6].order = 6;
+}
 static void meta_build_delivery_acceptance_criterion_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "DeliveryAcceptanceCriterionEntry");
   meta_set(&n->member_name, "content");
@@ -53681,6 +54248,73 @@ static void meta_build_delivery_acceptance_criterion_entry_status(SomMetaNode *n
   n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
   n->extra[0].annotation = som_strdup("StandardReferences");
   n->extra[0].args = som_json_parse("{\"standards\":[\"ISO/IEC/IEEE 29119 2022 — the software testing standard defines test-item status and result reporting for acceptance criteria\",\"IEEE 829-2008 — the standard for software and system test documentation defines the test-log and status records for acceptance items\"],\"connotation\":\"Captures the current pass or fail status and notes for an acceptance criterion.\"}", NULL);
+}
+static void meta_build_delivery_record_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "DeliveryRecord");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 2;
+  n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("stagesDelivered");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Stages Delivered");
+  n->form->fields[0].required = 0;
+  n->form->fields[0].hint = som_strdup("The Blueprint stages delivered (STAGE-…), comma-separated.");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("STAGE.@sectionId");
+  n->form->fields[1].name = som_strdup("changeReport");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Change Report");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("The exported release change report: change_report/…");
+  n->form->fields[1].order = 1;
+}
+static void meta_build_delivery_record_items(SomMetaNode *n) {
+  meta_set(&n->class_name, "DeliveryRecord");
+  meta_set(&n->member_name, "items");
+  meta_set(&n->section_id, "DELITE-ITEM-LST");
+  meta_set(&n->section_id_pattern, "DELITE-ITEM-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "DeliveredItem");
+  n->has_serialization_order = 1;
+  n->serialization_order = 1;
+  meta_set(&n->content_help, "Add one entry per change item of the change set.");
+  meta_set(&n->doc_comment, "Per change item: delivered or not, and the delivery conditions.");
+}
+static void meta_build_delivery_record_items_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "DeliveredItem");
+  meta_set(&n->class_section_id, "DELITE");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "DeliveredItem");
+  meta_set(&n->doc_comment, "One change item's delivery: delivered or not, and its conditions (form).");
+  meta_set(&n->class_doc_comment, "One change item's delivery: delivered or not, and its conditions (form).");
+}
+static void meta_build_delivery_record_switched_off(SomMetaNode *n) {
+  meta_set(&n->class_name, "DeliveryRecord");
+  meta_set(&n->member_name, "switchedOff");
+  meta_set(&n->section_id, "SWOFEA-SWIT-LST");
+  meta_set(&n->section_id_pattern, "SWOFEA-SWIT-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "SwitchedOffFeature");
+  n->has_serialization_order = 1;
+  n->serialization_order = 2;
+  meta_set(&n->content_help, "Add one entry per feature switched off for this release because a dependency missed its deadline.");
+  meta_set(&n->doc_comment, "The features switched off after a late slip.");
+}
+static void meta_build_delivery_record_switched_off_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "SwitchedOffFeature");
+  meta_set(&n->class_section_id, "SWOFEA");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "SwitchedOffFeature");
+  meta_set(&n->doc_comment, "A feature switched off for this release after a late slip (form).");
+  meta_set(&n->class_doc_comment, "A feature switched off for this release after a late slip (form).");
 }
 static void meta_build_delivery_scope_content(SomMetaNode *n) {
   meta_set(&n->class_name, "DeliveryScope");
@@ -64795,6 +65429,56 @@ static void meta_build_event_attribute_policy_notes(SomMetaNode *n) {
   n->content_type->description = som_strdup("");
   meta_set(&n->doc_comment, "Additional Notes (text).");
 }
+static void meta_build_evidence_run_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "EvidenceRun");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 5;
+  n->form->fields = (SomFormFieldMeta *)calloc(5, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("side");
+  n->form->fields[0].type_name = som_strdup("EvidenceSide");
+  n->form->fields[0].description = som_strdup("Side");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("base or release.");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].enum_values_len = 2;
+  n->form->fields[0].enum_values = (char **)calloc(2, sizeof(char *));
+  n->form->fields[0].enum_values[0] = som_strdup("base");
+  n->form->fields[0].enum_values[1] = som_strdup("release");
+  n->form->fields[1].name = som_strdup("commit");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Commit");
+  n->form->fields[1].required = 1;
+  n->form->fields[1].hint = som_strdup("The commit run.");
+  n->form->fields[1].order = 1;
+  n->form->fields[2].name = som_strdup("date");
+  n->form->fields[2].type_name = som_strdup("String");
+  n->form->fields[2].description = som_strdup("Date");
+  n->form->fields[2].required = 0;
+  n->form->fields[2].hint = som_strdup("ISO 8601 date of the run.");
+  n->form->fields[2].order = 2;
+  n->form->fields[3].name = som_strdup("result");
+  n->form->fields[3].type_name = som_strdup("EvidenceResult");
+  n->form->fields[3].description = som_strdup("Result");
+  n->form->fields[3].required = 1;
+  n->form->fields[3].hint = som_strdup("fail or pass.");
+  n->form->fields[3].order = 3;
+  n->form->fields[3].enum_values_len = 2;
+  n->form->fields[3].enum_values = (char **)calloc(2, sizeof(char *));
+  n->form->fields[3].enum_values[0] = som_strdup("fail");
+  n->form->fields[3].enum_values[1] = som_strdup("pass");
+  n->form->fields[4].name = som_strdup("path");
+  n->form->fields[4].type_name = som_strdup("String");
+  n->form->fields[4].description = som_strdup("Path");
+  n->form->fields[4].required = 0;
+  n->form->fields[4].hint = som_strdup("The run's record in the release folder: evidence/<change item>/…");
+  n->form->fields[4].order = 4;
+}
 static void meta_build_executive_summary_distribution_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ExecutiveSummaryDistribution");
   meta_set(&n->member_name, "content");
@@ -72383,6 +73067,33 @@ static void meta_build_functional_suitability_characteristic_correctness(SomMeta
   meta_set(&n->doc_comment, "11.2.2. Correctness.");
   meta_set(&n->class_doc_comment, "11.2.3. Correctness quality.");
 }
+static void meta_build_gap_closure_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "GapClosure");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 2;
+  n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("place");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Place");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("The section path with the same gap.");
+  n->form->fields[0].order = 0;
+  n->form->fields[1].name = som_strdup("closedBy");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Closed By");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("The change item of this release that closes it (CHI-ITEM-…).");
+  n->form->fields[1].order = 1;
+  n->form->fields[1].refers_to_len = 1;
+  n->form->fields[1].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[1].refers_to[0] = som_strdup("CHI.@sectionId");
+}
 static void meta_build_gap_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "GapEntry");
   meta_set(&n->member_name, "content");
@@ -75651,6 +76362,24 @@ static void meta_build_impact_level_definitions_content(SomMetaNode *n) {
   n->form->fields[7].required = 0;
   n->form->fields[7].hint = som_strdup("Who approves critical changes");
   n->form->fields[7].order = 7;
+}
+static void meta_build_impact_set_reference_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "ImpactSetReference");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 1;
+  n->form->fields = (SomFormFieldMeta *)calloc(1, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("path");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Path");
+  n->form->fields[0].required = 0;
+  n->form->fields[0].hint = som_strdup("The impact set file in the release folder: impact/impact_set.yaml.");
+  n->form->fields[0].order = 0;
 }
 static void meta_build_incident_management_requirements_content(SomMetaNode *n) {
   meta_set(&n->class_name, "IncidentManagementRequirements");
@@ -110258,6 +110987,61 @@ static void meta_build_prototype_type_throwaway_prototype(SomMetaNode *n) {
   meta_set(&n->doc_comment, "10.13.3.3. Throwaway Prototype.");
   meta_set(&n->class_doc_comment, "10.13.3.3. Throwaway Prototype.\n\nPrototype evaluated and then discarded.");
 }
+static void meta_build_provider_entry_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "ProviderEntry");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 6;
+  n->form->fields = (SomFormFieldMeta *)calloc(6, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("kind");
+  n->form->fields[0].type_name = som_strdup("ProviderKind");
+  n->form->fields[0].description = som_strdup("Kind");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("internalTomSpecs, internalOther, openSource, externalInfluenceable or externalProduct.");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].enum_values_len = 5;
+  n->form->fields[0].enum_values = (char **)calloc(5, sizeof(char *));
+  n->form->fields[0].enum_values[0] = som_strdup("internalTomSpecs");
+  n->form->fields[0].enum_values[1] = som_strdup("internalOther");
+  n->form->fields[0].enum_values[2] = som_strdup("openSource");
+  n->form->fields[0].enum_values[3] = som_strdup("externalInfluenceable");
+  n->form->fields[0].enum_values[4] = som_strdup("externalProduct");
+  n->form->fields[1].name = som_strdup("quest");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Quest");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("Its quest, for an internal provider.");
+  n->form->fields[1].order = 1;
+  n->form->fields[2].name = som_strdup("repository");
+  n->form->fields[2].type_name = som_strdup("String");
+  n->form->fields[2].description = som_strdup("Repository");
+  n->form->fields[2].required = 0;
+  n->form->fields[2].hint = som_strdup("Its repository URL.");
+  n->form->fields[2].order = 2;
+  n->form->fields[3].name = som_strdup("forkOrOrganisation");
+  n->form->fields[3].type_name = som_strdup("String");
+  n->form->fields[3].description = som_strdup("Fork or Organisation");
+  n->form->fields[3].required = 0;
+  n->form->fields[3].hint = som_strdup("Our fork (open source) or its organisation (external).");
+  n->form->fields[3].order = 3;
+  n->form->fields[4].name = som_strdup("specRoot");
+  n->form->fields[4].type_name = som_strdup("String");
+  n->form->fields[4].description = som_strdup("Product Folder");
+  n->form->fields[4].required = 0;
+  n->form->fields[4].hint = som_strdup("Its product folder, for an internal TomSpecs provider.");
+  n->form->fields[4].order = 4;
+  n->form->fields[5].name = som_strdup("flow");
+  n->form->fields[5].type_name = som_strdup("String");
+  n->form->fields[5].description = som_strdup("Flow");
+  n->form->fields[5].required = 0;
+  n->form->fields[5].hint = som_strdup("The process its dependency todos run through, by process id (a process with a flow facet).");
+  n->form->fields[5].order = 5;
+}
 static void meta_build_pwa_requirements_content(SomMetaNode *n) {
   meta_set(&n->class_name, "PwaRequirements");
   meta_set(&n->member_name, "content");
@@ -113507,6 +114291,149 @@ static void meta_build_relationship_attribute_entry_content(SomMetaNode *n) {
   n->form->fields[2].hint = som_strdup("Effective dates, versioning: None | EffectiveDates | FullHistory");
   n->form->fields[2].order = 2;
 }
+static void meta_build_release_definition_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "ReleaseDefinition");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 12;
+  n->form->fields = (SomFormFieldMeta *)calloc(12, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("product");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Product");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("The product id, as its quest record names it, e.g. \"tom_uam\".");
+  n->form->fields[0].order = 0;
+  n->form->fields[1].name = som_strdup("version");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Version");
+  n->form->fields[1].required = 1;
+  n->form->fields[1].hint = som_strdup("Semantic version, unique in the product, e.g. \"1.4.1\".");
+  n->form->fields[1].order = 1;
+  n->form->fields[2].name = som_strdup("kind");
+  n->form->fields[2].type_name = som_strdup("ReleaseKind");
+  n->form->fields[2].description = som_strdup("Kind");
+  n->form->fields[2].required = 1;
+  n->form->fields[2].hint = som_strdup("initial, emergency, patch, minor or major.");
+  n->form->fields[2].order = 2;
+  n->form->fields[2].enum_values_len = 5;
+  n->form->fields[2].enum_values = (char **)calloc(5, sizeof(char *));
+  n->form->fields[2].enum_values[0] = som_strdup("initial");
+  n->form->fields[2].enum_values[1] = som_strdup("emergency");
+  n->form->fields[2].enum_values[2] = som_strdup("patch");
+  n->form->fields[2].enum_values[3] = som_strdup("minor");
+  n->form->fields[2].enum_values[4] = som_strdup("major");
+  n->form->fields[3].name = som_strdup("line");
+  n->form->fields[3].type_name = som_strdup("String");
+  n->form->fields[3].description = som_strdup("Line");
+  n->form->fields[3].required = 0;
+  n->form->fields[3].hint = som_strdup("The major the release belongs to, e.g. \"1.x\".");
+  n->form->fields[3].order = 3;
+  n->form->fields[4].name = som_strdup("path");
+  n->form->fields[4].type_name = som_strdup("ReleasePath");
+  n->form->fields[4].description = som_strdup("Path");
+  n->form->fields[4].required = 0;
+  n->form->fields[4].hint = som_strdup("The path Phase 0 decided: initial, full, short or emergency.");
+  n->form->fields[4].order = 4;
+  n->form->fields[4].enum_values_len = 4;
+  n->form->fields[4].enum_values = (char **)calloc(4, sizeof(char *));
+  n->form->fields[4].enum_values[0] = som_strdup("initial");
+  n->form->fields[4].enum_values[1] = som_strdup("full");
+  n->form->fields[4].enum_values[2] = som_strdup("short");
+  n->form->fields[4].enum_values[3] = som_strdup("emergency");
+  n->form->fields[5].name = som_strdup("status");
+  n->form->fields[5].type_name = som_strdup("ReleaseStatus");
+  n->form->fields[5].description = som_strdup("Status");
+  n->form->fields[5].required = 1;
+  n->form->fields[5].hint = som_strdup("planned, inWork, released or withdrawn.");
+  n->form->fields[5].order = 5;
+  n->form->fields[5].enum_values_len = 4;
+  n->form->fields[5].enum_values = (char **)calloc(4, sizeof(char *));
+  n->form->fields[5].enum_values[0] = som_strdup("planned");
+  n->form->fields[5].enum_values[1] = som_strdup("inWork");
+  n->form->fields[5].enum_values[2] = som_strdup("released");
+  n->form->fields[5].enum_values[3] = som_strdup("withdrawn");
+  n->form->fields[6].name = som_strdup("base");
+  n->form->fields[6].type_name = som_strdup("String");
+  n->form->fields[6].description = som_strdup("Base Release");
+  n->form->fields[6].required = 0;
+  n->form->fields[6].hint = som_strdup("The released version this release starts from; empty for the initial development.");
+  n->form->fields[6].order = 6;
+  n->form->fields[7].name = som_strdup("plannedStart");
+  n->form->fields[7].type_name = som_strdup("String");
+  n->form->fields[7].description = som_strdup("Planned Start");
+  n->form->fields[7].required = 0;
+  n->form->fields[7].hint = som_strdup("ISO 8601 date.");
+  n->form->fields[7].order = 7;
+  n->form->fields[8].name = som_strdup("actualStart");
+  n->form->fields[8].type_name = som_strdup("String");
+  n->form->fields[8].description = som_strdup("Actual Start");
+  n->form->fields[8].required = 0;
+  n->form->fields[8].hint = som_strdup("ISO 8601 date the release run started.");
+  n->form->fields[8].order = 8;
+  n->form->fields[9].name = som_strdup("plannedRelease");
+  n->form->fields[9].type_name = som_strdup("String");
+  n->form->fields[9].description = som_strdup("Planned Release");
+  n->form->fields[9].required = 0;
+  n->form->fields[9].hint = som_strdup("ISO 8601 date.");
+  n->form->fields[9].order = 9;
+  n->form->fields[10].name = som_strdup("actualRelease");
+  n->form->fields[10].type_name = som_strdup("String");
+  n->form->fields[10].description = som_strdup("Actual Release");
+  n->form->fields[10].required = 0;
+  n->form->fields[10].hint = som_strdup("ISO 8601 date the release was tagged.");
+  n->form->fields[10].order = 10;
+  n->form->fields[11].name = som_strdup("tag");
+  n->form->fields[11].type_name = som_strdup("String");
+  n->form->fields[11].description = som_strdup("Tag");
+  n->form->fields[11].required = 0;
+  n->form->fields[11].hint = som_strdup("The git tag, once released.");
+  n->form->fields[11].order = 11;
+}
+static void meta_build_release_definition_taken_in(SomMetaNode *n) {
+  meta_set(&n->class_name, "ReleaseDefinition");
+  meta_set(&n->member_name, "takenIn");
+  meta_set(&n->section_id, "TAKREL-TAKE-LST");
+  meta_set(&n->section_id_pattern, "TAKREL-TAKE-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "TakenInRelease");
+  n->has_serialization_order = 1;
+  n->serialization_order = 1;
+  meta_set(&n->content_help, "Add one entry per release of another line taken in.");
+  meta_set(&n->doc_comment, "The releases of other lines taken into this one.");
+}
+static void meta_build_release_definition_taken_in_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "TakenInRelease");
+  meta_set(&n->class_section_id, "TAKREL");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "TakenInRelease");
+  meta_set(&n->doc_comment, "A release of another line taken into this one (form).");
+  meta_set(&n->class_doc_comment, "A release of another line taken into this one (form).");
+}
+static void meta_build_release_definition_replays(SomMetaNode *n) {
+  meta_set(&n->class_name, "ReleaseDefinition");
+  meta_set(&n->member_name, "replays");
+  meta_set(&n->section_id, "REPREL-REPL-LST");
+  meta_set(&n->section_id_pattern, "REPREL-REPL-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "ReplayedRelease");
+  n->has_serialization_order = 1;
+  n->serialization_order = 2;
+  meta_set(&n->content_help, "Add one entry per release this release replays.");
+  meta_set(&n->doc_comment, "The releases whose change items this release replays.");
+}
+static void meta_build_release_definition_replays_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "ReplayedRelease");
+  meta_set(&n->class_section_id, "REPREL");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ReplayedRelease");
+  meta_set(&n->doc_comment, "A release whose change items this release replays (form).");
+  meta_set(&n->class_doc_comment, "A release whose change items this release replays (form).");
+}
 static void meta_build_release_strategy_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ReleaseStrategy");
   meta_set(&n->member_name, "content");
@@ -114497,6 +115424,24 @@ static void meta_build_replacement_system_dependency_entry_content(SomMetaNode *
   n->form->fields[13].required = 0;
   n->form->fields[13].hint = som_strdup("How the integration will be migrated");
   n->form->fields[13].order = 13;
+}
+static void meta_build_replayed_release_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "ReplayedRelease");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 1;
+  n->form->fields = (SomFormFieldMeta *)calloc(1, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("version");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Version");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("The version replayed, e.g. \"1.4.1\".");
+  n->form->fields[0].order = 0;
 }
 static void meta_build_report_chart_axes_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ReportChartAxes");
@@ -142470,6 +143415,95 @@ static void meta_build_supported_locale_entry_rollout(SomMetaNode *n) {
   n->extra[0].annotation = som_strdup("StandardReferences");
   n->extra[0].args = som_json_parse("{\"standards\":[\"ISO/IEC 25010:2023 — adaptability lets the product be rolled out to additional locales without rework\",\"ISO 17100:2015 — the translation process assigns ownership and coverage for each target language\"],\"connotation\":\"The launch phasing, translation coverage, and ownership assigned to a supported locale.\"}", NULL);
 }
+static void meta_build_switched_off_feature_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "SwitchedOffFeature");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 2;
+  n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("feature");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Feature");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("The Blueprint feature (FPE-…).");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("FPE.@sectionId");
+  n->form->fields[1].name = som_strdup("dependency");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Dependency");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("The dependency that missed its deadline.");
+  n->form->fields[1].order = 1;
+}
+static void meta_build_sync_point_entry_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "SyncPointEntry");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 6;
+  n->form->fields = (SomFormFieldMeta *)calloc(6, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("partnerProduct");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Partner Product");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("The partner, as a provider of this document names it (PRV-…).");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("PRV.@sectionId");
+  n->form->fields[1].name = som_strdup("partnerRelease");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Partner Release");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("The partner's release the point syncs with, e.g. \"2.3.0\".");
+  n->form->fields[1].order = 1;
+  n->form->fields[2].name = som_strdup("position");
+  n->form->fields[2].type_name = som_strdup("SyncPosition");
+  n->form->fields[2].description = som_strdup("Position");
+  n->form->fields[2].required = 1;
+  n->form->fields[2].hint = som_strdup("beforePhase4 or beforeRelease.");
+  n->form->fields[2].order = 2;
+  n->form->fields[2].enum_values_len = 2;
+  n->form->fields[2].enum_values = (char **)calloc(2, sizeof(char *));
+  n->form->fields[2].enum_values[0] = som_strdup("beforePhase4");
+  n->form->fields[2].enum_values[1] = som_strdup("beforeRelease");
+  n->form->fields[3].name = som_strdup("state");
+  n->form->fields[3].type_name = som_strdup("SyncPointState");
+  n->form->fields[3].description = som_strdup("State");
+  n->form->fields[3].required = 1;
+  n->form->fields[3].hint = som_strdup("open, differences, agreed or decided.");
+  n->form->fields[3].order = 3;
+  n->form->fields[3].enum_values_len = 4;
+  n->form->fields[3].enum_values = (char **)calloc(4, sizeof(char *));
+  n->form->fields[3].enum_values[0] = som_strdup("open");
+  n->form->fields[3].enum_values[1] = som_strdup("differences");
+  n->form->fields[3].enum_values[2] = som_strdup("agreed");
+  n->form->fields[3].enum_values[3] = som_strdup("decided");
+  n->form->fields[4].name = som_strdup("agreedDate");
+  n->form->fields[4].type_name = som_strdup("String");
+  n->form->fields[4].description = som_strdup("Agreed");
+  n->form->fields[4].required = 0;
+  n->form->fields[4].hint = som_strdup("ISO 8601 date it passed.");
+  n->form->fields[4].order = 4;
+  n->form->fields[5].name = som_strdup("decision");
+  n->form->fields[5].type_name = som_strdup("String");
+  n->form->fields[5].description = som_strdup("Decision");
+  n->form->fields[5].required = 0;
+  n->form->fields[5].hint = som_strdup("The decision taken on a difference, and by whom.");
+  n->form->fields[5].order = 5;
+  n->form->fields[5].multi_paragraph = 1;
+}
 static void meta_build_system_architecture_spec_content(SomMetaNode *n) {
   meta_set(&n->class_name, "SystemArchitectureSpec");
   meta_set(&n->member_name, "content");
@@ -147732,6 +148766,30 @@ static void meta_build_tab_item_entry_access(SomMetaNode *n) {
   n->serialization_order = 1;
   meta_set(&n->doc_comment, "Access control — what a caller must satisfy to reach this tab.\n\nThe shared CE-AZ requirement section (`AZREQ`). A tab that should be shown\ndisabled rather than hidden authors the Graded kind.");
   meta_set(&n->class_doc_comment, "What a caller must satisfy to reach the thing this section modifies\n(`codespecs_mapping.md` §5.15).\n\nEmbed this section wherever a guarded thing is authored — do not restate its\nfields inline. The kind selects at most one payload subsection; the four\npresets select none, which is why four of the ten arms bind no case.");
+}
+static void meta_build_taken_in_release_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "TakenInRelease");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 2;
+  n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("version");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Version");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("The version taken in, e.g. \"1.4.1\".");
+  n->form->fields[0].order = 0;
+  n->form->fields[1].name = som_strdup("date");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Date");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("ISO 8601 date of the take-in.");
+  n->form->fields[1].order = 1;
 }
 static void meta_build_target_operating_model_content(SomMetaNode *n) {
   meta_set(&n->class_name, "TargetOperatingModel");
@@ -169405,6 +170463,19 @@ static SomMetaNode **meta_children_change_impact_criterion_entry(SomStrList *sta
   return arr;
 }
 
+static SomMetaNode **meta_children_change_item_entry(SomStrList *stack, size_t *len) {
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_change_item_entry_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  meta_push(&arr, len, &cap, meta_cx("DefectDetail", stack, meta_children_defect_detail, meta_build_change_item_entry_defect_detail));
+  return arr;
+}
+
 static SomMetaNode **meta_children_change_notification_rules(SomStrList *stack, size_t *len) {
   (void)stack;
   SomMetaNode **arr = NULL;
@@ -172747,6 +173818,47 @@ static SomMetaNode **meta_children_d13_code_specs_projection(SomStrList *stack, 
   return arr;
 }
 
+static SomMetaNode **meta_children_d14_product_release_management(SomStrList *stack, size_t *len) {
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_d14_product_release_management_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  meta_push(&arr, len, &cap, meta_cx("DocumentHeader", stack, meta_children_document_header, meta_build_d14_product_release_management_header));
+  meta_push(&arr, len, &cap, meta_cx("ReviewTeam", stack, meta_children_review_team, meta_build_d14_product_release_management_review_team));
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_d14_product_release_management_revision_history(ln);
+    ln->element_node = meta_cx("RevisionEntry", stack, meta_children_revision_entry, meta_build_d14_product_release_management_revision_history_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  meta_push(&arr, len, &cap, meta_cx("ReleaseDefinition", stack, meta_children_release_definition, meta_build_d14_product_release_management_release));
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_d14_product_release_management_change_set(ln);
+    ln->element_node = meta_cx("ChangeItemEntry", stack, meta_children_change_item_entry, meta_build_d14_product_release_management_change_set_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_d14_product_release_management_providers(ln);
+    ln->element_node = meta_cx("ProviderEntry", stack, meta_children_provider_entry, meta_build_d14_product_release_management_providers_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_d14_product_release_management_synchronization_points(ln);
+    ln->element_node = meta_cx("SyncPointEntry", stack, meta_children_sync_point_entry, meta_build_d14_product_release_management_synchronization_points_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  meta_push(&arr, len, &cap, meta_cx("ImpactSetReference", stack, meta_children_impact_set_reference, meta_build_d14_product_release_management_impact_set));
+  meta_push(&arr, len, &cap, meta_cx("DeliveryRecord", stack, meta_children_delivery_record, meta_build_d14_product_release_management_delivery_record));
+  return arr;
+}
+
 static SomMetaNode **meta_children_dashboard_entry(SomStrList *stack, size_t *len) {
   (void)stack;
   SomMetaNode **arr = NULL;
@@ -174334,6 +175446,30 @@ static SomMetaNode **meta_children_deep_linking(SomStrList *stack, size_t *len) 
   return arr;
 }
 
+static SomMetaNode **meta_children_defect_detail(SomStrList *stack, size_t *len) {
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_defect_detail_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_defect_detail_evidence(ln);
+    ln->element_node = meta_cx("EvidenceRun", stack, meta_children_evidence_run, meta_build_defect_detail_evidence_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_defect_detail_same_gap_elsewhere(ln);
+    ln->element_node = meta_cx("GapClosure", stack, meta_children_gap_closure, meta_build_defect_detail_same_gap_elsewhere_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  return arr;
+}
+
 static SomMetaNode **meta_children_defect_resolution(SomStrList *stack, size_t *len) {
   (void)stack;
   SomMetaNode **arr = NULL;
@@ -174451,6 +175587,19 @@ static SomMetaNode **meta_children_deliverable_entry(SomStrList *stack, size_t *
   return arr;
 }
 
+static SomMetaNode **meta_children_delivered_item(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_delivered_item_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
 static SomMetaNode **meta_children_delivery_acceptance_criterion_entry(SomStrList *stack, size_t *len) {
   (void)stack;
   SomMetaNode **arr = NULL;
@@ -174485,6 +175634,30 @@ static SomMetaNode **meta_children_delivery_acceptance_criterion_entry(SomStrLis
     SomMetaNode *n = som_meta_node_new();
     meta_build_delivery_acceptance_criterion_entry_status(n);
     meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
+static SomMetaNode **meta_children_delivery_record(SomStrList *stack, size_t *len) {
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_delivery_record_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_delivery_record_items(ln);
+    ln->element_node = meta_cx("DeliveredItem", stack, meta_children_delivered_item, meta_build_delivery_record_items_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_delivery_record_switched_off(ln);
+    ln->element_node = meta_cx("SwitchedOffFeature", stack, meta_children_switched_off_feature, meta_build_delivery_record_switched_off_elem);
+    meta_push(&arr, len, &cap, ln);
   }
   return arr;
 }
@@ -176995,6 +178168,19 @@ static SomMetaNode **meta_children_event_attribute_policy(SomStrList *stack, siz
   return arr;
 }
 
+static SomMetaNode **meta_children_evidence_run(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_evidence_run_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
 static SomMetaNode **meta_children_executive_summary_distribution(SomStrList *stack, size_t *len) {
   SomMetaNode **arr = NULL;
   size_t cap = 0;
@@ -178521,6 +179707,19 @@ static SomMetaNode **meta_children_functional_suitability_characteristic(SomStrL
   return arr;
 }
 
+static SomMetaNode **meta_children_gap_closure(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_gap_closure_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
 static SomMetaNode **meta_children_gap_entry(SomStrList *stack, size_t *len) {
   (void)stack;
   SomMetaNode **arr = NULL;
@@ -179300,6 +180499,19 @@ static SomMetaNode **meta_children_impact_level_definitions(SomStrList *stack, s
   {
     SomMetaNode *n = som_meta_node_new();
     meta_build_impact_level_definitions_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
+static SomMetaNode **meta_children_impact_set_reference(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_impact_set_reference_content(n);
     meta_push(&arr, len, &cap, n);
   }
   return arr;
@@ -186845,6 +188057,19 @@ static SomMetaNode **meta_children_prototype_type(SomStrList *stack, size_t *len
   return arr;
 }
 
+static SomMetaNode **meta_children_provider_entry(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_provider_entry_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
 static SomMetaNode **meta_children_pwa_requirements(SomStrList *stack, size_t *len) {
   (void)stack;
   SomMetaNode **arr = NULL;
@@ -187565,6 +188790,30 @@ static SomMetaNode **meta_children_relationship_attribute_entry(SomStrList *stac
   return arr;
 }
 
+static SomMetaNode **meta_children_release_definition(SomStrList *stack, size_t *len) {
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_release_definition_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_release_definition_taken_in(ln);
+    ln->element_node = meta_cx("TakenInRelease", stack, meta_children_taken_in_release, meta_build_release_definition_taken_in_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_release_definition_replays(ln);
+    ln->element_node = meta_cx("ReplayedRelease", stack, meta_children_replayed_release, meta_build_release_definition_replays_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  return arr;
+}
+
 static SomMetaNode **meta_children_release_strategy(SomStrList *stack, size_t *len) {
   (void)stack;
   SomMetaNode **arr = NULL;
@@ -187770,6 +189019,19 @@ static SomMetaNode **meta_children_replacement_system_dependency_entry(SomStrLis
   {
     SomMetaNode *n = som_meta_node_new();
     meta_build_replacement_system_dependency_entry_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
+static SomMetaNode **meta_children_replayed_release(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_replayed_release_content(n);
     meta_push(&arr, len, &cap, n);
   }
   return arr;
@@ -193534,6 +194796,32 @@ static SomMetaNode **meta_children_supported_locale_entry(SomStrList *stack, siz
   return arr;
 }
 
+static SomMetaNode **meta_children_switched_off_feature(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_switched_off_feature_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
+static SomMetaNode **meta_children_sync_point_entry(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_sync_point_entry_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
 static SomMetaNode **meta_children_system_architecture_spec(SomStrList *stack, size_t *len) {
   (void)stack;
   SomMetaNode **arr = NULL;
@@ -194613,6 +195901,19 @@ static SomMetaNode **meta_children_tab_item_entry(SomStrList *stack, size_t *len
     meta_push(&arr, len, &cap, n);
   }
   meta_push(&arr, len, &cap, meta_cx("AuthorizationRequirementSpec", stack, meta_children_authorization_requirement_spec, meta_build_tab_item_entry_access));
+  return arr;
+}
+
+static SomMetaNode **meta_children_taken_in_release(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_taken_in_release_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
   return arr;
 }
 
@@ -199201,6 +200502,53 @@ som_id_d13_code_specs_projection CGP(const SomMetaTree *tree) {
   return x;
 }
 
+static SomMetaNode *meta_build_root_d14_product_release_management(void) {
+  SomMetaNode *n = som_meta_node_new();
+  meta_set(&n->class_name, "D14ProductReleaseManagement");
+  meta_set(&n->section_id, "PRM");
+  meta_set(&n->class_section_id, "PRM");
+  n->kind = SOM_META_KIND_SECTION;
+  meta_set(&n->type_name, "D14ProductReleaseManagement");
+  meta_set(&n->doc_comment, "PRM Product and Release Management.\n\nThe record of one release of a product: the release, its change set, the\nproviders it depends on, its synchronization points, its impact set and its\ndelivery record.");
+  meta_set(&n->class_doc_comment, "PRM Product and Release Management.\n\nThe record of one release of a product: the release, its change set, the\nproviders it depends on, its synchronization points, its impact set and its\ndelivery record.");
+  n->document = (SomDocMeta *)calloc(1, sizeof(SomDocMeta));
+  n->document->name = som_strdup("Product and Release Management");
+  n->document->description = som_strdup("The release document: one per release of a product — the release, its change set, the providers it depends on, its synchronization points, its impact set and its delivery record.");
+  som_strlist_init(&n->document->based_on);
+  n->extra_len = 1;
+  n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
+  n->extra[0].annotation = som_strdup("StandardReferences");
+  n->extra[0].args = som_json_parse("{\"standards\":[\"ISO/IEC/IEEE 12207:2017 §6.4.13 — release management\",\"ISO/IEC/IEEE 15288:2023 §6.4.13 — maintenance\"],\"connotation\":\"The plan and record of one release of a product: what it changes, what it needs from other products, and what it delivered.\"}", NULL);
+  SomStrList stack;
+  som_strlist_init(&stack);
+  som_strlist_push_copy(&stack, "D14ProductReleaseManagement");
+  size_t clen = 0;
+  SomMetaNode **c = meta_children_d14_product_release_management(&stack, &clen);
+  for (size_t i = 0; i < clen; i++) {
+    som_meta_node_add_child(n, c[i]);
+  }
+  free(c);
+  som_strlist_free(&stack);
+  return n;
+}
+const SomMetaTree *d14_product_release_management_meta_tree(void) {
+  static SomMetaTree *cached = NULL;
+  if (cached == NULL) {
+    cached = must_meta_tree(meta_build_root_d14_product_release_management());
+  }
+  return cached;
+}
+som_nav_d14_product_release_management d14_product_release_management_meta(const SomMetaTree *tree) {
+  som_nav_d14_product_release_management x;
+  som_meta_ref_init(&x.ref, tree, "PRM");
+  return x;
+}
+som_id_d14_product_release_management PRM(const SomMetaTree *tree) {
+  som_id_d14_product_release_management x;
+  som_meta_ref_init(&x.ref, tree, "PRM");
+  return x;
+}
+
 /* ── dot-notation accessors (SOM §8) ─────────────────────────────────────── */
 SomMetaRef acceptance_criteria_list_nav_content(som_nav_acceptance_criteria_list x) {
   SomMetaRef out;
@@ -203217,6 +204565,20 @@ SomMetaRef change_impact_criterion_entry_nav_governance(som_nav_change_impact_cr
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "CICEG");
   som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef change_item_entry_nav_content(som_nav_change_item_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+som_nav_defect_detail change_item_entry_nav_defect_detail(som_nav_change_item_entry x) {
+  som_nav_defect_detail out;
+  char *path = spec_path_join(x.ref.path, "defectDetail");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
   free(path);
   return out;
 }
@@ -207763,6 +209125,76 @@ som_nav_experience_code_specs d13_code_specs_projection_nav_experience_code_spec
   free(path);
   return out;
 }
+SomMetaRef d14_product_release_management_nav_content(som_nav_d14_product_release_management x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+som_nav_document_header d14_product_release_management_nav_header(som_nav_d14_product_release_management x) {
+  som_nav_document_header out;
+  char *path = spec_path_join(x.ref.path, "header");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
+som_nav_review_team d14_product_release_management_nav_review_team(som_nav_d14_product_release_management x) {
+  som_nav_review_team out;
+  char *path = spec_path_join(x.ref.path, "reviewTeam");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_nav_revision_history(som_nav_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "RVENT-REVS-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_revision_entry);
+  free(path);
+  return out;
+}
+som_nav_release_definition d14_product_release_management_nav_release(som_nav_d14_product_release_management x) {
+  som_nav_release_definition out;
+  char *path = spec_path_join(x.ref.path, "release");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_nav_change_set(som_nav_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "CHI-ITEM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_change_item_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_nav_providers(som_nav_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "PRV-PROV-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_provider_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_nav_synchronization_points(som_nav_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SYNPOI-SYNC-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_sync_point_entry);
+  free(path);
+  return out;
+}
+som_nav_impact_set_reference d14_product_release_management_nav_impact_set(som_nav_d14_product_release_management x) {
+  som_nav_impact_set_reference out;
+  char *path = spec_path_join(x.ref.path, "impactSet");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
+som_nav_delivery_record d14_product_release_management_nav_delivery_record(som_nav_d14_product_release_management x) {
+  som_nav_delivery_record out;
+  char *path = spec_path_join(x.ref.path, "deliveryRecord");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef dashboard_entry_nav_content(som_nav_dashboard_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -209457,6 +210889,27 @@ SomListMetaRef deep_linking_nav_patterns(som_nav_deep_linking x) {
   free(path);
   return out;
 }
+SomMetaRef defect_detail_nav_content(som_nav_defect_detail x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomListMetaRef defect_detail_nav_evidence(som_nav_defect_detail x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "EVIRUN-RUNS-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_evidence_run);
+  free(path);
+  return out;
+}
+SomListMetaRef defect_detail_nav_same_gap_elsewhere(som_nav_defect_detail x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "GAPCLO-GAPS-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_gap_closure);
+  free(path);
+  return out;
+}
 SomMetaRef defect_resolution_nav_content(som_nav_defect_resolution x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -209576,6 +211029,13 @@ SomMetaRef deliverable_entry_nav_documentation(som_nav_deliverable_entry x) {
   free(path);
   return out;
 }
+SomMetaRef delivered_item_nav_content(som_nav_delivered_item x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef delivery_acceptance_criterion_entry_nav_content(som_nav_delivery_acceptance_criterion_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -209615,6 +211075,27 @@ SomMetaRef delivery_acceptance_criterion_entry_nav_status(som_nav_delivery_accep
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "DACES");
   som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef delivery_record_nav_content(som_nav_delivery_record x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomListMetaRef delivery_record_nav_items(som_nav_delivery_record x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "DELITE-ITEM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_delivered_item);
+  free(path);
+  return out;
+}
+SomListMetaRef delivery_record_nav_switched_off(som_nav_delivery_record x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SWOFEA-SWIT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_switched_off_feature);
   free(path);
   return out;
 }
@@ -212341,6 +213822,13 @@ SomMetaRef event_attribute_policy_nav_notes(som_nav_event_attribute_policy x) {
   free(path);
   return out;
 }
+SomMetaRef evidence_run_nav_content(som_nav_evidence_run x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef executive_summary_distribution_nav_content(som_nav_executive_summary_distribution x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -214154,6 +215642,13 @@ som_nav_correctness functional_suitability_characteristic_nav_correctness(som_na
   free(path);
   return out;
 }
+SomMetaRef gap_closure_nav_content(som_nav_gap_closure x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef gap_entry_nav_content(som_nav_gap_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -214932,6 +216427,13 @@ SomMetaRef identity_verification_policy_nav_verification_details(som_nav_identit
   return out;
 }
 SomMetaRef impact_level_definitions_nav_content(som_nav_impact_level_definitions x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef impact_set_reference_nav_content(som_nav_impact_set_reference x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
   som_meta_ref_init(&out, x.ref.tree, path);
@@ -223002,6 +224504,13 @@ som_nav_throwaway_prototype prototype_type_nav_throwaway_prototype(som_nav_proto
   free(path);
   return out;
 }
+SomMetaRef provider_entry_nav_content(som_nav_provider_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef pwa_requirements_nav_content(som_nav_pwa_requirements x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -223716,6 +225225,27 @@ SomMetaRef relationship_attribute_entry_nav_content(som_nav_relationship_attribu
   free(path);
   return out;
 }
+SomMetaRef release_definition_nav_content(som_nav_release_definition x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomListMetaRef release_definition_nav_taken_in(som_nav_release_definition x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "TAKREL-TAKE-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_taken_in_release);
+  free(path);
+  return out;
+}
+SomListMetaRef release_definition_nav_replays(som_nav_release_definition x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "REPREL-REPL-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_replayed_release);
+  free(path);
+  return out;
+}
 SomMetaRef release_strategy_nav_content(som_nav_release_strategy x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -223927,6 +225457,13 @@ SomMetaRef replacement_phase_entry_nav_content(som_nav_replacement_phase_entry x
   return out;
 }
 SomMetaRef replacement_system_dependency_entry_nav_content(som_nav_replacement_system_dependency_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef replayed_release_nav_content(som_nav_replayed_release x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
   som_meta_ref_init(&out, x.ref.tree, path);
@@ -230058,6 +231595,20 @@ SomMetaRef supported_locale_entry_nav_rollout(som_nav_supported_locale_entry x) 
   free(path);
   return out;
 }
+SomMetaRef switched_off_feature_nav_content(som_nav_switched_off_feature x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef sync_point_entry_nav_content(som_nav_sync_point_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef system_architecture_spec_nav_content(som_nav_system_architecture_spec x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -231553,6 +233104,13 @@ som_nav_authorization_requirement_spec tab_item_entry_nav_access(som_nav_tab_ite
   som_nav_authorization_requirement_spec out;
   char *path = spec_path_join(x.ref.path, "access");
   som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef taken_in_release_nav_content(som_nav_taken_in_release x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
   free(path);
   return out;
 }
@@ -236811,6 +238369,20 @@ SomMetaRef change_impact_criterion_entry_id_ciceg(som_id_change_impact_criterion
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "CICEG");
   som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomListMetaRef change_item_entry_id_evirun_runs_lst(som_id_change_item_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "defectDetail/EVIRUN-RUNS-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_evidence_run);
+  free(path);
+  return out;
+}
+SomListMetaRef change_item_entry_id_gapclo_gaps_lst(som_id_change_item_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "defectDetail/GAPCLO-GAPS-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_gap_closure);
   free(path);
   return out;
 }
@@ -260446,6 +262018,69 @@ SomListMetaRef d13_code_specs_projection_id_cmfa_comp_lst(som_id_d13_code_specs_
   free(path);
   return out;
 }
+SomListMetaRef d14_product_release_management_id_rvmem_memb_lst(som_id_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "reviewTeam/RVMEM-MEMB-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_review_team_member);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_id_rvent_revs_lst(som_id_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "RVENT-REVS-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_revision_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_id_takrel_take_lst(som_id_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "release/TAKREL-TAKE-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_taken_in_release);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_id_reprel_repl_lst(som_id_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "release/REPREL-REPL-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_replayed_release);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_id_chi_item_lst(som_id_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "CHI-ITEM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_change_item_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_id_prv_prov_lst(som_id_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "PRV-PROV-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_provider_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_id_synpoi_sync_lst(som_id_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SYNPOI-SYNC-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_sync_point_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_id_delite_item_lst(som_id_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "deliveryRecord/DELITE-ITEM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_delivered_item);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_id_swofea_swit_lst(som_id_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "deliveryRecord/SWOFEA-SWIT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_switched_off_feature);
+  free(path);
+  return out;
+}
 SomMetaRef dashboard_entry_id_daenco(som_id_dashboard_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "DAENCO");
@@ -268469,6 +270104,15 @@ size_t som_meta_roots(SomMetaRootEntry *out, size_t cap) {
     out[i].tree = t;
     out[i].nav = d13_code_specs_projection_meta(t).ref;
     out[i].id = CGP(t).ref;
+    i++;
+  }
+  if (i < cap) {
+    const SomMetaTree *t = d14_product_release_management_meta_tree();
+    out[i].type = "D14ProductReleaseManagement";
+    out[i].segment = "PRM";
+    out[i].tree = t;
+    out[i].nav = d14_product_release_management_meta(t).ref;
+    out[i].id = PRM(t).ref;
     i++;
   }
   return i;

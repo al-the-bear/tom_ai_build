@@ -671,21 +671,21 @@ packages:
       path: "../tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.13.9"
+    version: "1.14.0"
   tom_som_dart_v0:
     dependency: "direct main"
     description:
       path: "../tom_som_dart_v0"
       relative: true
     source: path
-    version: "1.13.9"
+    version: "1.14.0"
   tom_specs_core:
     dependency: "direct main"
     description:
       path: "../tom_specs_core"
       relative: true
     source: path
-    version: "0.5.4"
+    version: "0.5.5"
   typed_data:
     dependency: transitive
     description:

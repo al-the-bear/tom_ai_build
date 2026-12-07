@@ -45,10 +45,11 @@ nine generated runtime/facade pairs.
 The package is a data model and nothing else — no I/O, no logic beyond
 serialization support. Its content is:
 
-- **Fourteen document roots.** `D00SolutionBlueprint` is the master document;
+- **Fifteen document roots.** `D00SolutionBlueprint` is the master document;
   `D01`–`D12` are the Phase-3 detail documents derived from it; `D13` is the
-  flat CodeSpecs generation projection. Each is a class marked `@Document`.
-- **One container.** `DocSpecsProject` holds all fourteen roots, so the whole
+  flat CodeSpecs generation projection; `D14` is the release document `PRM`,
+  one per release, beside the specification. Each is a class marked `@Document`.
+- **One container.** `DocSpecsProject` holds all fifteen roots, so the whole
   model has a single reachable root for the generator and the tooling to walk.
 - **Shared types** in `lib/src/common/` — the enums, `Requirement`, `Risk`,
   `DocumentHeader` and section metadata that more than one document uses.
@@ -91,7 +92,7 @@ dart pub add tom_specs_model
 import 'package:tom_specs_model/tom_specs_model.dart';
 ```
 
-The single barrel exports all fourteen document roots, the container, the
+The single barrel exports all fifteen document roots, the container, the
 shared types, and the serialization and snapshot support.
 
 ## Features
@@ -160,7 +161,7 @@ void main() {
 
 ### Working with the whole project
 
-`DocSpecsProject` is the single root over all fourteen documents. Constructing
+`DocSpecsProject` is the single root over all fifteen documents. Constructing
 it registers the generated `SpecClassOps` contracts, so serialization and
 snapshotting work without a separate setup call.
 
@@ -225,7 +226,7 @@ tom_specs_model
 
 | Type | Responsibility |
 | --- | --- |
-| `DocSpecsProject` | The container root holding all fourteen document roots; registers the generated `SpecClassOps` on construction. |
+| `DocSpecsProject` | The container root holding all fifteen document roots; registers the generated `SpecClassOps` on construction. |
 | `D00SolutionBlueprint` | The master document; every Phase-3 document's content is traced back to a section of it. |
 | `D01`–`D12` roots | The twelve Phase-3 detail documents, each a `@Document` class tree. |
 | `D13CodeSpecsProjection` | The flat CodeSpecs generation projection — references the CodeSpecs subtree roots directly, grouped by locus. |

@@ -391,6 +391,149 @@ public final class TomSomV0 {
     }
   }
 
+  // Generated enum for `ChangeCategory` values.
+  public enum ChangeCategory {
+    /**
+     * A. A change another product needs from this one.
+     */
+    aRequest("aRequest"),
+    /**
+     * B. A change from inside the product the specification does not hold yet.
+     */
+    bInternal("bInternal"),
+    /**
+     * C. A feature of a later stage, or a deferred feature, the specification
+     * already holds.
+     */
+    cFeature("cFeature"),
+    /**
+     * D. A specification defect or a change too small to name.
+     */
+    dFix("dFix"),
+    /**
+     * E. A core idea of a new major.
+     */
+    eCoreIdea("eCoreIdea"),
+    /**
+     * F. A defect: the implementation does not do what the specification
+     * says.
+     */
+    fDefect("fDefect");
+
+    public final String token;
+
+    ChangeCategory(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a ChangeCategory, or null.
+    public static ChangeCategory parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (ChangeCategory v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
+  // Generated enum for `ChangeItemStatus` values.
+  public enum ChangeItemStatus {
+    /**
+     * Proposed for the release, not yet taken.
+     */
+    proposed("proposed"),
+    /**
+     * Taken into the change set.
+     */
+    taken("taken"),
+    /**
+     * Its sections are changed.
+     */
+    specified("specified"),
+    /**
+     * Implemented and tested.
+     */
+    realized("realized"),
+    /**
+     * Part of the released version, with every delivery condition met.
+     */
+    delivered("delivered"),
+    /**
+     * Taken out after it changed sections; its id is never reused.
+     */
+    dropped("dropped"),
+    /**
+     * Moved to a later release.
+     */
+    moved("moved");
+
+    public final String token;
+
+    ChangeItemStatus(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a ChangeItemStatus, or null.
+    public static ChangeItemStatus parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (ChangeItemStatus v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
+  // Generated enum for `ChangeSource` values.
+  public enum ChangeSource {
+    /**
+     * A request of another product.
+     */
+    request("request"),
+    /**
+     * An accepted issue.
+     */
+    issue("issue"),
+    /**
+     * A feature of the specification's open scope.
+     */
+    feature("feature"),
+    /**
+     * A stage of the stage plan.
+     */
+    stage("stage"),
+    /**
+     * The team or the product owner.
+     */
+    team("team");
+
+    public final String token;
+
+    ChangeSource(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a ChangeSource, or null.
+    public static ChangeSource parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (ChangeSource v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
   // Generated enum for `ClientApplicationKind` values.
   public enum ClientApplicationKind {
     /**
@@ -731,6 +874,49 @@ public final class TomSomV0 {
     }
   }
 
+  // Generated enum for `DefectRootCause` values.
+  public enum DefectRootCause {
+    /**
+     * F1. The specification states the behaviour; no test was derived from it.
+     */
+    f1TestNotDerived("f1TestNotDerived"),
+    /**
+     * F2. A test exists but asserts too little, or the wrong thing.
+     */
+    f2TestWrong("f2TestWrong"),
+    /**
+     * F3. The behaviour follows only by reading between the lines.
+     */
+    f3SpecificationImplicit("f3SpecificationImplicit"),
+    /**
+     * F4. The test strategy has no test of this kind at all.
+     */
+    f4TestTypeMissing("f4TestTypeMissing"),
+    /**
+     * F5. Another product does not behave as the interface specification says.
+     */
+    f5ProviderBehavesOtherwise("f5ProviderBehavesOtherwise");
+
+    public final String token;
+
+    DefectRootCause(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a DefectRootCause, or null.
+    public static DefectRootCause parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (DefectRootCause v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
   // Generated enum for `EntityTenancy` values.
   public enum EntityTenancy {
     /**
@@ -754,6 +940,68 @@ public final class TomSomV0 {
         return null;
       }
       for (EntityTenancy v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
+  // Generated enum for `EvidenceResult` values.
+  public enum EvidenceResult {
+    /**
+     * The tests failed.
+     */
+    fail("fail"),
+    /**
+     * The tests passed.
+     */
+    pass("pass");
+
+    public final String token;
+
+    EvidenceResult(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a EvidenceResult, or null.
+    public static EvidenceResult parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (EvidenceResult v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
+  // Generated enum for `EvidenceSide` values.
+  public enum EvidenceSide {
+    /**
+     * The release's base: the run must fail, reproducing the defect.
+     */
+    base("base"),
+    /**
+     * The release: the run must pass.
+     */
+    release("release");
+
+    public final String token;
+
+    EvidenceSide(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a EvidenceSide, or null.
+    public static EvidenceSide parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (EvidenceSide v : values()) {
         if (v.token.equals(token)) {
           return v;
         }
@@ -1451,6 +1699,174 @@ public final class TomSomV0 {
         return null;
       }
       for (ProtocolFeatureKind v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
+  // Generated enum for `ProviderKind` values.
+  public enum ProviderKind {
+    /**
+     * A product in reach that is itself specified with `tom_specs`.
+     */
+    internalTomSpecs("internalTomSpecs"),
+    /**
+     * A product in reach worked with a lighter process.
+     */
+    internalOther("internalOther"),
+    /**
+     * A project outside the organisation, used through a fork.
+     */
+    openSource("openSource"),
+    /**
+     * A product of another division or a partner, reached by negotiation.
+     */
+    externalInfluenceable("externalInfluenceable"),
+    /**
+     * A product its maker keeps for many customers: a constraint.
+     */
+    externalProduct("externalProduct");
+
+    public final String token;
+
+    ProviderKind(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a ProviderKind, or null.
+    public static ProviderKind parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (ProviderKind v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
+  // Generated enum for `ReleaseKind` values.
+  public enum ReleaseKind {
+    /**
+     * The initial development of the product: the whole specification, no
+     * change set and no change marks, in `releases/1.0.0/`.
+     */
+    initial("initial"),
+    /**
+     * A defect, security hole or provider failure in production that cannot
+     * wait for the next patch: urgent D and F items only, the emergency path.
+     */
+    emergency("emergency"),
+    /**
+     * Fixes: fix-sized A items, D and F items.
+     */
+    patch("patch"),
+    /**
+     * Requests, internal changes, features no longer blocked, fixes and
+     * defects.
+     */
+    minor("minor"),
+    /**
+     * Every category, the core ideas of a new major included; starts clean.
+     */
+    major("major");
+
+    public final String token;
+
+    ReleaseKind(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a ReleaseKind, or null.
+    public static ReleaseKind parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (ReleaseKind v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
+  // Generated enum for `ReleasePath` values.
+  public enum ReleasePath {
+    /**
+     * Phases 1 to 8 of the initial development.
+     */
+    initial("initial"),
+    /**
+     * The Phases 1 to 7 the change set touches.
+     */
+    full("full"),
+    /**
+     * Phase S, for a small change set.
+     */
+    short_("short"),
+    /**
+     * Phase E: contain, fix, specify, release, propagate.
+     */
+    emergency("emergency");
+
+    public final String token;
+
+    ReleasePath(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a ReleasePath, or null.
+    public static ReleasePath parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (ReleasePath v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
+  // Generated enum for `ReleaseStatus` values.
+  public enum ReleaseStatus {
+    /**
+     * Prepared ahead: its change set is being arranged, its run has not
+     * started.
+     */
+    planned("planned"),
+    /**
+     * Its run follows the `tom_specs` process.
+     */
+    inWork("inWork"),
+    /**
+     * Tagged and handed over; its folder is the release's record.
+     */
+    released("released"),
+    /**
+     * Abandoned; its folder stays, and it is never a base.
+     */
+    withdrawn("withdrawn");
+
+    public final String token;
+
+    ReleaseStatus(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a ReleaseStatus, or null.
+    public static ReleaseStatus parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (ReleaseStatus v : values()) {
         if (v.token.equals(token)) {
           return v;
         }
@@ -2578,6 +2994,76 @@ public final class TomSomV0 {
         return null;
       }
       for (StepUpRequirement v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
+  // Generated enum for `SyncPointState` values.
+  public enum SyncPointState {
+    /**
+     * Not yet checked, or not yet passed.
+     */
+    open("open"),
+    /**
+     * The check found differences between the two copies.
+     */
+    differences("differences"),
+    /**
+     * Both copies agree; the agreed versions are written.
+     */
+    agreed("agreed"),
+    /**
+     * A person decided how to go on despite a difference.
+     */
+    decided("decided");
+
+    public final String token;
+
+    SyncPointState(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a SyncPointState, or null.
+    public static SyncPointState parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (SyncPointState v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
+  // Generated enum for `SyncPosition` values.
+  public enum SyncPosition {
+    /**
+     * Before Phase 4: a criterion of the gate before Phase 4.
+     */
+    beforePhase4("beforePhase4"),
+    /**
+     * Before the release: a criterion of the release gate.
+     */
+    beforeRelease("beforeRelease");
+
+    public final String token;
+
+    SyncPosition(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a SyncPosition, or null.
+    public static SyncPosition parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (SyncPosition v : values()) {
         if (v.token.equals(token)) {
           return v;
         }
@@ -7612,6 +8098,25 @@ public final class TomSomV0 {
     }
   }
 
+  // One change item of the release (form); its headline is the item's title.
+  public static final class ChangeItemEntry extends SomNode {
+    public ChangeItemEntry(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public ChangeItemEntryContentForm content() {
+      return new ChangeItemEntryContentForm(doc, path + "/content");
+    }
+
+    // On a category F item: why the defect escaped and how it is closed.
+    public DefectDetail defectDetail() {
+      return new DefectDetail(doc, path + "/defectDetail");
+    }
+  }
+
   // Notification rules for change process events.
   public static final class ChangeNotificationRules extends SomNode {
     public ChangeNotificationRules(SpecDocument doc, String path) {
@@ -11326,7 +11831,7 @@ public final class TomSomV0 {
   // per the public-standards order of the `@StandardReferences` below.
   public static final class D00SolutionBlueprint extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -11464,7 +11969,7 @@ public final class TomSomV0 {
   // and the inventory / migration plan for the systems being replaced.
   public static final class D01CurrentLandscapeAssessment extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -11589,7 +12094,7 @@ public final class TomSomV0 {
   // cross-process analysis, exception handling, and KPIs.
   public static final class D02TargetOperatingModel extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -11725,7 +12230,7 @@ public final class TomSomV0 {
   // integrity constraints.
   public static final class D03InformationModel extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -11921,7 +12426,7 @@ public final class TomSomV0 {
   // and coverage analysis.
   public static final class D04RequirementsSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12050,7 +12555,7 @@ public final class TomSomV0 {
   // and traceability.
   public static final class D05InteractionScenarios extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12171,7 +12676,7 @@ public final class TomSomV0 {
   // and translation handling.
   public static final class D06ArchitectureTechnologySpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12316,7 +12821,7 @@ public final class TomSomV0 {
   // migration, operational concerns, and cross-boundary error handling.
   public static final class D07IntegrationInterfaceSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12452,7 +12957,7 @@ public final class TomSomV0 {
   // compliance framework.
   public static final class D08SecurityAccessSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12590,7 +13095,7 @@ public final class TomSomV0 {
   // mockups.
   public static final class D09ExperienceDesignSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12741,7 +13246,7 @@ public final class TomSomV0 {
   // Full quality plan combining quality goals and the acceptance plan.
   public static final class D10QualityAcceptancePlan extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12922,7 +13427,7 @@ public final class TomSomV0 {
   // framework.
   public static final class D11DeliveryRoadmap extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13053,7 +13558,7 @@ public final class TomSomV0 {
   // transfer, and warranty/support.
   public static final class D12TransitionRolloutPlan extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13214,7 +13719,7 @@ public final class TomSomV0 {
   // models, the process-step interactions, and the client-side experience seed.
   public static final class D13CodeSpecsProjection extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.13";
+    public static final String MODEL_VERSION = "1.14";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13459,6 +13964,123 @@ public final class TomSomV0 {
     // Experience CodeSpecs — the client UI seed: CE-EL/FM/LO/TX/AC/NV/ST/ER.
     public ExperienceCodeSpecs experienceCodeSpecs() {
       return new ExperienceCodeSpecs(doc, path + "/experienceCodeSpecs");
+    }
+  }
+
+  // PRM Product and Release Management.
+  //
+  // The record of one release of a product: the release, its change set, the
+  // providers it depends on, its synchronization points, its impact set and its
+  // delivery record.
+  public static final class D14ProductReleaseManagement extends SomNode {
+    // The model version this object model was generated against (SOM §4.2).
+    public static final String MODEL_VERSION = "1.14";
+
+    // Creates the typed facade over doc at the document root and verifies the
+    // document's authoring documentVersion is editable (SOM §4.2).
+    public D14ProductReleaseManagement(SpecDocument doc, String documentVersion) {
+      super(doc, "PRM");
+      SomFacade.checkModelVersion(MODEL_VERSION, documentVersion);
+    }
+
+    public D14ProductReleaseManagement(SpecDocument doc) {
+      this(doc, null);
+    }
+
+    // Loads a *.tomspecs.yaml document and returns the typed root with the
+    // document's authoring stamp already applied (SOM §21) — one call for
+    // the former decode → loadJson → thread-documentVersion sequence. The
+    // root's generated metadata tree is threaded into the runtime,
+    // keying the YAML mapping off SomMetaTree instead of the meta-JSON model.
+    public static D14ProductReleaseManagement loadYaml(String yaml) {
+      SpecDocument doc = SpecDocument.fromYaml(yaml, TomSomV0Meta.D14ProductReleaseManagementMetaTree);
+      return new D14ProductReleaseManagement(doc, doc.modelVersion());
+    }
+
+    // Loads a *.tomspecs.yaml document from the file at path — the file
+    // companion to loadYaml.
+    public static D14ProductReleaseManagement loadFile(String path) {
+      SpecDocument doc = SpecDocument.fromFile(path, TomSomV0Meta.D14ProductReleaseManagementMetaTree);
+      return new D14ProductReleaseManagement(doc, doc.modelVersion());
+    }
+
+    // This object model's own model version (major.minor), per SOM §4.2.
+    public String objectModelVersion() {
+      return MODEL_VERSION;
+    }
+
+    // Classifies whether a document authored under documentVersion is
+    // editable by this object model, without throwing (SOM §21) — the
+    // non-throwing companion to the constructor's SOM §4.2 check, so a read-only
+    // viewer can branch instead of catching SomVersionError.
+    public static SomEditability editabilityFor(String documentVersion) {
+      return SomFacade.somEditabilityFor(MODEL_VERSION, documentVersion);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public String content() {
+      String v = doc.content(path + "/content");
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path + "/content", value);
+    }
+
+    // Standard TomSpecs document header.
+    public DocumentHeader header() {
+      return new DocumentHeader(doc, path + "/header");
+    }
+
+    // This document's own review team; when it has members it replaces the
+    // Solution Blueprint's team for this document type and its default team.
+    public ReviewTeam reviewTeam() {
+      return new ReviewTeam(doc, path + "/reviewTeam");
+    }
+
+    // Chronological revision history of this document, with the reviewers of
+    // each revision. At a major it carries the baseline entry.
+    public SomList<RevisionEntry> revisionHistory() {
+      return new SomList<>(doc, path + "/RVENT-REVS-LST", (d, p) -> new RevisionEntry(d, p), "RVENT-REVS-xxx");
+    }
+
+    // The release this document records.
+    public ReleaseDefinition release() {
+      return new ReleaseDefinition(doc, path + "/release");
+    }
+
+    // The change set: the change items this release takes, one entry each.
+    // An item's id is never reused, even when it is dropped.
+    public SomList<ChangeItemEntry> changeSet() {
+      return new SomList<>(doc, path + "/CHI-ITEM-LST", (d, p) -> new ChangeItemEntry(d, p), "CHI-ITEM-xxx");
+    }
+
+    // The products this release depends on.
+    public SomList<ProviderEntry> providers() {
+      return new SomList<>(doc, path + "/PRV-PROV-LST", (d, p) -> new ProviderEntry(d, p), "PRV-PROV-xxx");
+    }
+
+    // The positions at which this release and a partner product must agree on
+    // the sections they share.
+    public SomList<SyncPointEntry> synchronizationPoints() {
+      return new SomList<>(doc, path + "/SYNPOI-SYNC-LST", (d, p) -> new SyncPointEntry(d, p), "SYNPOI-SYNC-xxx");
+    }
+
+    // The impact set of the change set.
+    public ImpactSetReference impactSet() {
+      return new ImpactSetReference(doc, path + "/impactSet");
+    }
+
+    // What the release delivered, written at the release.
+    public DeliveryRecord deliveryRecord() {
+      return new DeliveryRecord(doc, path + "/deliveryRecord");
     }
   }
 
@@ -15733,6 +16355,31 @@ public final class TomSomV0 {
     }
   }
 
+  // DEFDET The defect detail of a category F change item (form).
+  public static final class DefectDetail extends SomNode {
+    public DefectDetail(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public DefectDetailContentForm content() {
+      return new DefectDetailContentForm(doc, path + "/content");
+    }
+
+    // The red-green evidence: the run on the base and the run on the release.
+    public SomList<EvidenceRun> evidence() {
+      return new SomList<>(doc, path + "/EVIRUN-RUNS-LST", (d, p) -> new EvidenceRun(d, p), "EVIRUN-RUNS-xxx");
+    }
+
+    // Every other place with the same gap, each closed by a change item of
+    // this release.
+    public SomList<GapClosure> sameGapElsewhere() {
+      return new SomList<>(doc, path + "/GAPCLO-GAPS-LST", (d, p) -> new GapClosure(d, p), "GAPCLO-GAPS-xxx");
+    }
+  }
+
   // 14.2.4. Defect Resolution.
   //
   // Defines how defects found during acceptance testing are classified,
@@ -15860,6 +16507,20 @@ public final class TomSomV0 {
     }
   }
 
+  // One change item's delivery: delivered or not, and its conditions (form).
+  public static final class DeliveredItem extends SomNode {
+    public DeliveredItem(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public DeliveredItemContentForm content() {
+      return new DeliveredItemContentForm(doc, path + "/content");
+    }
+  }
+
   // An acceptance criterion entry (form).
   //
   // A single criterion that must be met for formal project acceptance.
@@ -15900,6 +16561,30 @@ public final class TomSomV0 {
     // Current status and notes.
     public DeliveryAcceptanceCriterionEntryStatusForm status() {
       return new DeliveryAcceptanceCriterionEntryStatusForm(doc, path + "/DACES");
+    }
+  }
+
+  // DLR The delivery record, written at the release (form).
+  public static final class DeliveryRecord extends SomNode {
+    public DeliveryRecord(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public DeliveryRecordContentForm content() {
+      return new DeliveryRecordContentForm(doc, path + "/content");
+    }
+
+    // Per change item: delivered or not, and the delivery conditions.
+    public SomList<DeliveredItem> items() {
+      return new SomList<>(doc, path + "/DELITE-ITEM-LST", (d, p) -> new DeliveredItem(d, p), "DELITE-ITEM-xxx");
+    }
+
+    // The features switched off after a late slip.
+    public SomList<SwitchedOffFeature> switchedOff() {
+      return new SomList<>(doc, path + "/SWOFEA-SWIT-LST", (d, p) -> new SwitchedOffFeature(d, p), "SWOFEA-SWIT-xxx");
     }
   }
 
@@ -19463,6 +20148,20 @@ public final class TomSomV0 {
     // (skipped: notes has no target type)
   }
 
+  // One red-green run of a defect's regression tests (form).
+  public static final class EvidenceRun extends SomNode {
+    public EvidenceRun(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public EvidenceRunContentForm content() {
+      return new EvidenceRunContentForm(doc, path + "/content");
+    }
+  }
+
   // 3.3.2. Executive Summary Distribution.
   //
   // Recipients who receive only executive summaries and milestone reports.
@@ -21716,6 +22415,20 @@ public final class TomSomV0 {
     }
   }
 
+  // Another place with the same gap, and the change item that closes it (form).
+  public static final class GapClosure extends SomNode {
+    public GapClosure(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public GapClosureContentForm content() {
+      return new GapClosureContentForm(doc, path + "/content");
+    }
+  }
+
   // A gap entry (form) — a missing capability or feature.
   //
   // Documents a specific gap between current capabilities and business needs:
@@ -22812,6 +23525,20 @@ public final class TomSomV0 {
     // §11.4 rule 7); the field values themselves live in the section's `form`.
     public ImpactLevelDefinitionsContentForm content() {
       return new ImpactLevelDefinitionsContentForm(doc, path + "/content");
+    }
+  }
+
+  // IMPSET The impact set of the change set (form).
+  public static final class ImpactSetReference extends SomNode {
+    public ImpactSetReference(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public ImpactSetReferenceContentForm content() {
+      return new ImpactSetReferenceContentForm(doc, path + "/content");
     }
   }
 
@@ -33016,6 +33743,20 @@ public final class TomSomV0 {
     }
   }
 
+  // One product this release depends on (form); its headline is its name.
+  public static final class ProviderEntry extends SomNode {
+    public ProviderEntry(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public ProviderEntryContentForm content() {
+      return new ProviderEntryContentForm(doc, path + "/content");
+    }
+  }
+
   // Progressive Web App (PWA) requirements.
   public static final class PwaRequirements extends SomNode {
     public PwaRequirements(SpecDocument doc, String path) {
@@ -33946,6 +34687,30 @@ public final class TomSomV0 {
     }
   }
 
+  // REL The release (form).
+  public static final class ReleaseDefinition extends SomNode {
+    public ReleaseDefinition(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public ReleaseDefinitionContentForm content() {
+      return new ReleaseDefinitionContentForm(doc, path + "/content");
+    }
+
+    // The releases of other lines taken into this one.
+    public SomList<TakenInRelease> takenIn() {
+      return new SomList<>(doc, path + "/TAKREL-TAKE-LST", (d, p) -> new TakenInRelease(d, p), "TAKREL-TAKE-xxx");
+    }
+
+    // The releases whose change items this release replays.
+    public SomList<ReplayedRelease> replays() {
+      return new SomList<>(doc, path + "/REPREL-REPL-LST", (d, p) -> new ReplayedRelease(d, p), "REPREL-REPL-xxx");
+    }
+  }
+
   // Release strategy.
   public static final class ReleaseStrategy extends SomNode {
     public ReleaseStrategy(SpecDocument doc, String path) {
@@ -34216,6 +34981,20 @@ public final class TomSomV0 {
     // §11.4 rule 7); the field values themselves live in the section's `form`.
     public ReplacementSystemDependencyEntryContentForm content() {
       return new ReplacementSystemDependencyEntryContentForm(doc, path + "/content");
+    }
+  }
+
+  // A release whose change items this release replays (form).
+  public static final class ReplayedRelease extends SomNode {
+    public ReplayedRelease(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public ReplayedReleaseContentForm content() {
+      return new ReplayedReleaseContentForm(doc, path + "/content");
     }
   }
 
@@ -42096,6 +42875,34 @@ public final class TomSomV0 {
     }
   }
 
+  // A feature switched off for this release after a late slip (form).
+  public static final class SwitchedOffFeature extends SomNode {
+    public SwitchedOffFeature(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public SwitchedOffFeatureContentForm content() {
+      return new SwitchedOffFeatureContentForm(doc, path + "/content");
+    }
+  }
+
+  // One synchronization point with a partner product (form).
+  public static final class SyncPointEntry extends SomNode {
+    public SyncPointEntry(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public SyncPointEntryContentForm content() {
+      return new SyncPointEntryContentForm(doc, path + "/content");
+    }
+  }
+
   // 8.9. System Architecture.
   //
   // Detailed internal architecture (layers, packages, patterns). Covers
@@ -43746,6 +44553,20 @@ public final class TomSomV0 {
     // disabled rather than hidden authors the Graded kind.
     public AuthorizationRequirementSpec access() {
       return new AuthorizationRequirementSpec(doc, path + "/access");
+    }
+  }
+
+  // A release of another line taken into this one (form).
+  public static final class TakenInRelease extends SomNode {
+    public TakenInRelease(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public TakenInReleaseContentForm content() {
+      return new TakenInReleaseContentForm(doc, path + "/content");
     }
   }
 
@@ -68109,6 +68930,133 @@ public final class TomSomV0 {
 
   // Generated section facade for the `content` @Form section: its own content
   // text followed by one typed member per form field.
+  public static final class ChangeItemEntryContentForm extends SomNode {
+    public ChangeItemEntryContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public ChangeCategory category() {
+      return ChangeCategory.parse(doc.formField(path, "category"));
+    }
+
+    public void setCategory(ChangeCategory value) {
+      doc.setFormField(path, "category", value == null ? "" : value.token);
+    }
+
+    public String todo() {
+      String v = doc.formField(path, "todo");
+      return v == null ? "" : v;
+    }
+
+    public void todo(String value) {
+      doc.setFormField(path, "todo", value);
+    }
+
+    public ChangeSource source() {
+      return ChangeSource.parse(doc.formField(path, "source"));
+    }
+
+    public void setSource(ChangeSource value) {
+      doc.setFormField(path, "source", value == null ? "" : value.token);
+    }
+
+    public String features() {
+      String v = doc.formField(path, "features");
+      return v == null ? "" : v;
+    }
+
+    public void features(String value) {
+      doc.setFormField(path, "features", value);
+    }
+
+    public String requirements() {
+      String v = doc.formField(path, "requirements");
+      return v == null ? "" : v;
+    }
+
+    public void requirements(String value) {
+      doc.setFormField(path, "requirements", value);
+    }
+
+    public String stages() {
+      String v = doc.formField(path, "stages");
+      return v == null ? "" : v;
+    }
+
+    public void stages(String value) {
+      doc.setFormField(path, "stages", value);
+    }
+
+    public ChangeItemStatus status() {
+      return ChangeItemStatus.parse(doc.formField(path, "status"));
+    }
+
+    public void setStatus(ChangeItemStatus value) {
+      doc.setFormField(path, "status", value == null ? "" : value.token);
+    }
+
+    public String statusReason() {
+      String v = doc.formField(path, "statusReason");
+      return v == null ? "" : v;
+    }
+
+    public void statusReason(String value) {
+      doc.setFormField(path, "statusReason", value);
+    }
+
+    public String replaces() {
+      String v = doc.formField(path, "replaces");
+      return v == null ? "" : v;
+    }
+
+    public void replaces(String value) {
+      doc.setFormField(path, "replaces", value);
+    }
+
+    public String intendedEffect() {
+      String v = doc.formField(path, "intendedEffect");
+      return v == null ? "" : v;
+    }
+
+    public void intendedEffect(String value) {
+      doc.setFormField(path, "intendedEffect", value);
+    }
+
+    public String exclusions() {
+      String v = doc.formField(path, "exclusions");
+      return v == null ? "" : v;
+    }
+
+    public void exclusions(String value) {
+      doc.setFormField(path, "exclusions", value);
+    }
+
+    public String userVisibleOutcome() {
+      String v = doc.formField(path, "userVisibleOutcome");
+      return v == null ? "" : v;
+    }
+
+    public void userVisibleOutcome(String value) {
+      doc.setFormField(path, "userVisibleOutcome", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
   public static final class ChangeNotificationRulesContentForm extends SomNode {
     public ChangeNotificationRulesContentForm(SpecDocument doc, String path) {
       super(doc, path);
@@ -92237,6 +93185,63 @@ public final class TomSomV0 {
 
   // Generated section facade for the `content` @Form section: its own content
   // text followed by one typed member per form field.
+  public static final class DefectDetailContentForm extends SomNode {
+    public DefectDetailContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public DefectRootCause rootCause() {
+      return DefectRootCause.parse(doc.formField(path, "rootCause"));
+    }
+
+    public void setRootCause(DefectRootCause value) {
+      doc.setFormField(path, "rootCause", value == null ? "" : value.token);
+    }
+
+    public String clarifications() {
+      String v = doc.formField(path, "clarifications");
+      return v == null ? "" : v;
+    }
+
+    public void clarifications(String value) {
+      doc.setFormField(path, "clarifications", value);
+    }
+
+    public String regressionTests() {
+      String v = doc.formField(path, "regressionTests");
+      return v == null ? "" : v;
+    }
+
+    public void regressionTests(String value) {
+      doc.setFormField(path, "regressionTests", value);
+    }
+
+    public String escapeNote() {
+      String v = doc.formField(path, "escapeNote");
+      return v == null ? "" : v;
+    }
+
+    public void escapeNote(String value) {
+      doc.setFormField(path, "escapeNote", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
   public static final class DefectResolutionContentForm extends SomNode {
     public DefectResolutionContentForm(SpecDocument doc, String path) {
       super(doc, path);
@@ -93052,6 +94057,97 @@ public final class TomSomV0 {
 
   // Generated section facade for the `content` @Form section: its own content
   // text followed by one typed member per form field.
+  public static final class DeliveredItemContentForm extends SomNode {
+    public DeliveredItemContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String changeItem() {
+      String v = doc.formField(path, "changeItem");
+      return v == null ? "" : v;
+    }
+
+    public void changeItem(String value) {
+      doc.setFormField(path, "changeItem", value);
+    }
+
+    public Boolean delivered() {
+      String v = doc.formField(path, "delivered");
+      if (v == null) return null;
+      return Boolean.valueOf("true".equals(v));
+    }
+
+    public void delivered(Boolean value) {
+      doc.setFormField(path, "delivered", value == null ? "" : (value ? "true" : "false"));
+    }
+
+    public Boolean released() {
+      String v = doc.formField(path, "released");
+      if (v == null) return null;
+      return Boolean.valueOf("true".equals(v));
+    }
+
+    public void released(Boolean value) {
+      doc.setFormField(path, "released", value == null ? "" : (value ? "true" : "false"));
+    }
+
+    public Boolean acceptancePassed() {
+      String v = doc.formField(path, "acceptancePassed");
+      if (v == null) return null;
+      return Boolean.valueOf("true".equals(v));
+    }
+
+    public void acceptancePassed(Boolean value) {
+      doc.setFormField(path, "acceptancePassed", value == null ? "" : (value ? "true" : "false"));
+    }
+
+    public Boolean dependenciesInProduction() {
+      String v = doc.formField(path, "dependenciesInProduction");
+      if (v == null) return null;
+      return Boolean.valueOf("true".equals(v));
+    }
+
+    public void dependenciesInProduction(Boolean value) {
+      doc.setFormField(path, "dependenciesInProduction", value == null ? "" : (value ? "true" : "false"));
+    }
+
+    public Boolean enabledForUsers() {
+      String v = doc.formField(path, "enabledForUsers");
+      if (v == null) return null;
+      return Boolean.valueOf("true".equals(v));
+    }
+
+    public void enabledForUsers(Boolean value) {
+      doc.setFormField(path, "enabledForUsers", value == null ? "" : (value ? "true" : "false"));
+    }
+
+    public Boolean documentationUpdated() {
+      String v = doc.formField(path, "documentationUpdated");
+      if (v == null) return null;
+      return Boolean.valueOf("true".equals(v));
+    }
+
+    public void documentationUpdated(Boolean value) {
+      doc.setFormField(path, "documentationUpdated", value == null ? "" : (value ? "true" : "false"));
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
   public static final class DeliveryAcceptanceCriterionEntryContentForm extends SomNode {
     public DeliveryAcceptanceCriterionEntryContentForm(SpecDocument doc, String path) {
       super(doc, path);
@@ -93323,6 +94419,46 @@ public final class TomSomV0 {
 
     public void evidenceRequired(String value) {
       doc.setFormField(path, "evidenceRequired", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class DeliveryRecordContentForm extends SomNode {
+    public DeliveryRecordContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String stagesDelivered() {
+      String v = doc.formField(path, "stagesDelivered");
+      return v == null ? "" : v;
+    }
+
+    public void stagesDelivered(String value) {
+      doc.setFormField(path, "stagesDelivered", value);
+    }
+
+    public String changeReport() {
+      String v = doc.formField(path, "changeReport");
+      return v == null ? "" : v;
+    }
+
+    public void changeReport(String value) {
+      doc.setFormField(path, "changeReport", value);
     }
   }
 
@@ -106037,6 +107173,71 @@ public final class TomSomV0 {
     }
   }
 
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class EvidenceRunContentForm extends SomNode {
+    public EvidenceRunContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public EvidenceSide side() {
+      return EvidenceSide.parse(doc.formField(path, "side"));
+    }
+
+    public void setSide(EvidenceSide value) {
+      doc.setFormField(path, "side", value == null ? "" : value.token);
+    }
+
+    public String commit() {
+      String v = doc.formField(path, "commit");
+      return v == null ? "" : v;
+    }
+
+    public void commit(String value) {
+      doc.setFormField(path, "commit", value);
+    }
+
+    public String date() {
+      String v = doc.formField(path, "date");
+      return v == null ? "" : v;
+    }
+
+    public void date(String value) {
+      doc.setFormField(path, "date", value);
+    }
+
+    public EvidenceResult result() {
+      return EvidenceResult.parse(doc.formField(path, "result"));
+    }
+
+    public void setResult(EvidenceResult value) {
+      doc.setFormField(path, "result", value == null ? "" : value.token);
+    }
+
+    public String path_() {
+      String v = doc.formField(path, "path");
+      return v == null ? "" : v;
+    }
+
+    public void path_(String value) {
+      doc.setFormField(path, "path", value);
+    }
+  }
+
   // Generated section facade for the `businessContext` @Form section: its own content
   // text followed by one typed member per form field.
   public static final class ExistingSystemEntryBusinessContextForm extends SomNode {
@@ -114335,6 +115536,46 @@ public final class TomSomV0 {
 
   // Generated section facade for the `content` @Form section: its own content
   // text followed by one typed member per form field.
+  public static final class GapClosureContentForm extends SomNode {
+    public GapClosureContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String place() {
+      String v = doc.formField(path, "place");
+      return v == null ? "" : v;
+    }
+
+    public void place(String value) {
+      doc.setFormField(path, "place", value);
+    }
+
+    public String closedBy() {
+      String v = doc.formField(path, "closedBy");
+      return v == null ? "" : v;
+    }
+
+    public void closedBy(String value) {
+      doc.setFormField(path, "closedBy", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
   public static final class GapEntryContentForm extends SomNode {
     public GapEntryContentForm(SpecDocument doc, String path) {
       super(doc, path);
@@ -118040,6 +119281,37 @@ public final class TomSomV0 {
 
     public void criticalApproval(String value) {
       doc.setFormField(path, "criticalApproval", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class ImpactSetReferenceContentForm extends SomNode {
+    public ImpactSetReferenceContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String path_() {
+      String v = doc.formField(path, "path");
+      return v == null ? "" : v;
+    }
+
+    public void path_(String value) {
+      doc.setFormField(path, "path", value);
     }
   }
 
@@ -157117,6 +158389,81 @@ public final class TomSomV0 {
 
   // Generated section facade for the `content` @Form section: its own content
   // text followed by one typed member per form field.
+  public static final class ProviderEntryContentForm extends SomNode {
+    public ProviderEntryContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public ProviderKind kind() {
+      return ProviderKind.parse(doc.formField(path, "kind"));
+    }
+
+    public void setKind(ProviderKind value) {
+      doc.setFormField(path, "kind", value == null ? "" : value.token);
+    }
+
+    public String quest() {
+      String v = doc.formField(path, "quest");
+      return v == null ? "" : v;
+    }
+
+    public void quest(String value) {
+      doc.setFormField(path, "quest", value);
+    }
+
+    public String repository() {
+      String v = doc.formField(path, "repository");
+      return v == null ? "" : v;
+    }
+
+    public void repository(String value) {
+      doc.setFormField(path, "repository", value);
+    }
+
+    public String forkOrOrganisation() {
+      String v = doc.formField(path, "forkOrOrganisation");
+      return v == null ? "" : v;
+    }
+
+    public void forkOrOrganisation(String value) {
+      doc.setFormField(path, "forkOrOrganisation", value);
+    }
+
+    public String specRoot() {
+      String v = doc.formField(path, "specRoot");
+      return v == null ? "" : v;
+    }
+
+    public void specRoot(String value) {
+      doc.setFormField(path, "specRoot", value);
+    }
+
+    public String flow() {
+      String v = doc.formField(path, "flow");
+      return v == null ? "" : v;
+    }
+
+    public void flow(String value) {
+      doc.setFormField(path, "flow", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
   public static final class PwaRequirementsContentForm extends SomNode {
     public PwaRequirementsContentForm(SpecDocument doc, String path) {
       super(doc, path);
@@ -161029,6 +162376,133 @@ public final class TomSomV0 {
     }
   }
 
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class ReleaseDefinitionContentForm extends SomNode {
+    public ReleaseDefinitionContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String product() {
+      String v = doc.formField(path, "product");
+      return v == null ? "" : v;
+    }
+
+    public void product(String value) {
+      doc.setFormField(path, "product", value);
+    }
+
+    public String version() {
+      String v = doc.formField(path, "version");
+      return v == null ? "" : v;
+    }
+
+    public void version(String value) {
+      doc.setFormField(path, "version", value);
+    }
+
+    public ReleaseKind kind() {
+      return ReleaseKind.parse(doc.formField(path, "kind"));
+    }
+
+    public void setKind(ReleaseKind value) {
+      doc.setFormField(path, "kind", value == null ? "" : value.token);
+    }
+
+    public String line() {
+      String v = doc.formField(path, "line");
+      return v == null ? "" : v;
+    }
+
+    public void line(String value) {
+      doc.setFormField(path, "line", value);
+    }
+
+    public ReleasePath path_() {
+      return ReleasePath.parse(doc.formField(path, "path"));
+    }
+
+    public void setPath(ReleasePath value) {
+      doc.setFormField(path, "path", value == null ? "" : value.token);
+    }
+
+    public ReleaseStatus status() {
+      return ReleaseStatus.parse(doc.formField(path, "status"));
+    }
+
+    public void setStatus(ReleaseStatus value) {
+      doc.setFormField(path, "status", value == null ? "" : value.token);
+    }
+
+    public String base() {
+      String v = doc.formField(path, "base");
+      return v == null ? "" : v;
+    }
+
+    public void base(String value) {
+      doc.setFormField(path, "base", value);
+    }
+
+    public String plannedStart() {
+      String v = doc.formField(path, "plannedStart");
+      return v == null ? "" : v;
+    }
+
+    public void plannedStart(String value) {
+      doc.setFormField(path, "plannedStart", value);
+    }
+
+    public String actualStart() {
+      String v = doc.formField(path, "actualStart");
+      return v == null ? "" : v;
+    }
+
+    public void actualStart(String value) {
+      doc.setFormField(path, "actualStart", value);
+    }
+
+    public String plannedRelease() {
+      String v = doc.formField(path, "plannedRelease");
+      return v == null ? "" : v;
+    }
+
+    public void plannedRelease(String value) {
+      doc.setFormField(path, "plannedRelease", value);
+    }
+
+    public String actualRelease() {
+      String v = doc.formField(path, "actualRelease");
+      return v == null ? "" : v;
+    }
+
+    public void actualRelease(String value) {
+      doc.setFormField(path, "actualRelease", value);
+    }
+
+    public String tag() {
+      String v = doc.formField(path, "tag");
+      return v == null ? "" : v;
+    }
+
+    public void tag(String value) {
+      doc.setFormField(path, "tag", value);
+    }
+  }
+
   // Generated section facade for the `blueGreen` @Form section: its own content
   // text followed by one typed member per form field.
   public static final class ReleaseStrategyBlueGreenForm extends SomNode {
@@ -162269,6 +163743,37 @@ public final class TomSomV0 {
 
     public void migrationApproach(String value) {
       doc.setFormField(path, "migrationApproach", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class ReplayedReleaseContentForm extends SomNode {
+    public ReplayedReleaseContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String version() {
+      String v = doc.formField(path, "version");
+      return v == null ? "" : v;
+    }
+
+    public void version(String value) {
+      doc.setFormField(path, "version", value);
     }
   }
 
@@ -194472,6 +195977,120 @@ public final class TomSomV0 {
     }
   }
 
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class SwitchedOffFeatureContentForm extends SomNode {
+    public SwitchedOffFeatureContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String feature() {
+      String v = doc.formField(path, "feature");
+      return v == null ? "" : v;
+    }
+
+    public void feature(String value) {
+      doc.setFormField(path, "feature", value);
+    }
+
+    public String dependency() {
+      String v = doc.formField(path, "dependency");
+      return v == null ? "" : v;
+    }
+
+    public void dependency(String value) {
+      doc.setFormField(path, "dependency", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class SyncPointEntryContentForm extends SomNode {
+    public SyncPointEntryContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String partnerProduct() {
+      String v = doc.formField(path, "partnerProduct");
+      return v == null ? "" : v;
+    }
+
+    public void partnerProduct(String value) {
+      doc.setFormField(path, "partnerProduct", value);
+    }
+
+    public String partnerRelease() {
+      String v = doc.formField(path, "partnerRelease");
+      return v == null ? "" : v;
+    }
+
+    public void partnerRelease(String value) {
+      doc.setFormField(path, "partnerRelease", value);
+    }
+
+    public SyncPosition position() {
+      return SyncPosition.parse(doc.formField(path, "position"));
+    }
+
+    public void setPosition(SyncPosition value) {
+      doc.setFormField(path, "position", value == null ? "" : value.token);
+    }
+
+    public SyncPointState state() {
+      return SyncPointState.parse(doc.formField(path, "state"));
+    }
+
+    public void setState(SyncPointState value) {
+      doc.setFormField(path, "state", value == null ? "" : value.token);
+    }
+
+    public String agreedDate() {
+      String v = doc.formField(path, "agreedDate");
+      return v == null ? "" : v;
+    }
+
+    public void agreedDate(String value) {
+      doc.setFormField(path, "agreedDate", value);
+    }
+
+    public String decision() {
+      String v = doc.formField(path, "decision");
+      return v == null ? "" : v;
+    }
+
+    public void decision(String value) {
+      doc.setFormField(path, "decision", value);
+    }
+  }
+
   // Generated section facade for the `decisions` @Form section: its own content
   // text followed by one typed member per form field.
   public static final class SystemArchitectureSpecDecisionsForm extends SomNode {
@@ -199624,6 +201243,46 @@ public final class TomSomV0 {
 
     public void badgeSource(String value) {
       doc.setFormField(path, "badgeSource", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class TakenInReleaseContentForm extends SomNode {
+    public TakenInReleaseContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String version() {
+      String v = doc.formField(path, "version");
+      return v == null ? "" : v;
+    }
+
+    public void version(String value) {
+      doc.setFormField(path, "version", value);
+    }
+
+    public String date() {
+      String v = doc.formField(path, "date");
+      return v == null ? "" : v;
+    }
+
+    public void date(String value) {
+      doc.setFormField(path, "date", value);
     }
   }
 

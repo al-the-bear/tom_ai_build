@@ -1,9 +1,12 @@
 // Decode gate for every shared conformance sample.
 //
-// Loads every `*.tomspecs.yaml` sample through the typed
-// one-call loader (`D00SolutionBlueprint.loadFile`), which decodes the file
-// against the SBP metadata tree — so every mapping key must match a model
-// member at its position (SOM §12) and every value must have a legal shape.
+// Loads every `*.tomspecs.yaml` sample through its root's typed one-call
+// loader (`D00SolutionBlueprint.loadFile`, `D14ProductReleaseManagement.loadFile`),
+// which decodes the file against that root's metadata tree — so every mapping
+// key must match a model member at its position (SOM §12) and every value must
+// have a legal shape. The root is read off the sample's root key
+// (`tool/sample_root.dart`); a root with no typed loader here is decoded
+// generically against its metadata tree.
 // A sample that only *looks* structurally plausible fails here with a precise
 // `SpecYamlFormatException` naming the offending key and path.
 //
@@ -27,7 +30,12 @@
 // Exit code 0 when every sample decodes; 1 otherwise.
 import 'dart:io';
 
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+    show SpecDocument, buildSomMetaTree;
 import 'package:tom_som_dart_v0/tom_som_dart_v0.dart';
+import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
+
+import 'sample_root.dart';
 
 void main() {
   final samplesDirs = [
@@ -44,26 +52,38 @@ void main() {
   }
   final files = [
     for (final d in samplesDirs)
-      ...d
-          .listSync()
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.tomspecs.yaml')),
+      ...d.listSync().whereType<File>().where(
+        (f) => f.path.endsWith('.tomspecs.yaml'),
+      ),
   ]..sort((a, b) => a.path.compareTo(b.path));
   if (files.isEmpty) {
-    stderr.writeln('no *.tomspecs.yaml samples under '
-        '${samplesDirs.map((d) => d.path).join(', ')}');
+    stderr.writeln(
+      'no *.tomspecs.yaml samples under '
+      '${samplesDirs.map((d) => d.path).join(', ')}',
+    );
     exit(1);
   }
   var failures = 0;
   for (final f in files) {
     final name = f.uri.pathSegments.last;
     try {
-      final sbp = D00SolutionBlueprint.loadFile(f.path);
-      final doc = sbp.doc;
-      stdout.writeln('OK  $name '
-          '(${doc.contentPaths.length} content, '
-          '${doc.formPaths.length} forms, '
-          '${doc.listPaths.length} lists)');
+      final rootType = sampleRootType(f.path);
+      final SpecDocument doc = switch (rootType) {
+        'D00SolutionBlueprint' => D00SolutionBlueprint.loadFile(f.path).doc,
+        'D14ProductReleaseManagement' => D14ProductReleaseManagement.loadFile(
+          f.path,
+        ).doc,
+        _ => SpecDocument.fromFile(
+          f.path,
+          buildSomMetaTree(somSpecModel, rootType: rootType),
+        ),
+      };
+      stdout.writeln(
+        'OK  $name [$rootType] '
+        '(${doc.contentPaths.length} content, '
+        '${doc.formPaths.length} forms, '
+        '${doc.listPaths.length} lists)',
+      );
     } catch (e) {
       failures++;
       stderr.writeln('FAIL $name: $e');

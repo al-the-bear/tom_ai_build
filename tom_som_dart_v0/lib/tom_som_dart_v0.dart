@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, unused_import, document_ignores
 
 /// The generated typed object model for the TomSpecs specification documents
-/// (`v0`), model version `1.13`.
+/// (`v0`), model version `1.14`.
 ///
 /// **Generated — do not edit.** Regenerate with `tomspecs :som-generate`; a hand
 /// edit is overwritten by the next run. The generator is
@@ -273,6 +273,98 @@ BindingParameterSource? _parseBindingParameterSource(String? token) {
   return null;
 }
 
+/// Generated enum for `ChangeCategory` values.
+enum ChangeCategory {
+  /// A. A change another product needs from this one.
+  aRequest,
+
+  /// B. A change from inside the product the specification does not hold yet.
+  bInternal,
+
+  /// C. A feature of a later stage, or a deferred feature, the specification
+  /// already holds.
+  cFeature,
+
+  /// D. A specification defect or a change too small to name.
+  dFix,
+
+  /// E. A core idea of a new major.
+  eCoreIdea,
+
+  /// F. A defect: the implementation does not do what the specification
+  /// says.
+  fDefect;
+}
+
+/// Parses a stored token into a [ChangeCategory], or `null`.
+ChangeCategory? _parseChangeCategory(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in ChangeCategory.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `ChangeItemStatus` values.
+enum ChangeItemStatus {
+  /// Proposed for the release, not yet taken.
+  proposed,
+
+  /// Taken into the change set.
+  taken,
+
+  /// Its sections are changed.
+  specified,
+
+  /// Implemented and tested.
+  realized,
+
+  /// Part of the released version, with every delivery condition met.
+  delivered,
+
+  /// Taken out after it changed sections; its id is never reused.
+  dropped,
+
+  /// Moved to a later release.
+  moved;
+}
+
+/// Parses a stored token into a [ChangeItemStatus], or `null`.
+ChangeItemStatus? _parseChangeItemStatus(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in ChangeItemStatus.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `ChangeSource` values.
+enum ChangeSource {
+  /// A request of another product.
+  request,
+
+  /// An accepted issue.
+  issue,
+
+  /// A feature of the specification's open scope.
+  feature,
+
+  /// A stage of the stage plan.
+  stage,
+
+  /// The team or the product owner.
+  team;
+}
+
+/// Parses a stored token into a [ChangeSource], or `null`.
+ChangeSource? _parseChangeSource(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in ChangeSource.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
 /// Generated enum for `ClientApplicationKind` values.
 enum ClientApplicationKind {
   /// A graphical application with screens, forms and navigation.
@@ -513,6 +605,33 @@ DecisionState? _parseDecisionState(String? token) {
   return null;
 }
 
+/// Generated enum for `DefectRootCause` values.
+enum DefectRootCause {
+  /// F1. The specification states the behaviour; no test was derived from it.
+  f1TestNotDerived,
+
+  /// F2. A test exists but asserts too little, or the wrong thing.
+  f2TestWrong,
+
+  /// F3. The behaviour follows only by reading between the lines.
+  f3SpecificationImplicit,
+
+  /// F4. The test strategy has no test of this kind at all.
+  f4TestTypeMissing,
+
+  /// F5. Another product does not behave as the interface specification says.
+  f5ProviderBehavesOtherwise;
+}
+
+/// Parses a stored token into a [DefectRootCause], or `null`.
+DefectRootCause? _parseDefectRootCause(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in DefectRootCause.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
 /// Generated enum for `EntityTenancy` values.
 enum EntityTenancy {
   /// Each tenant's own rows, isolated from every other tenant's.
@@ -526,6 +645,42 @@ enum EntityTenancy {
 EntityTenancy? _parseEntityTenancy(String? token) {
   if (token == null || token.isEmpty) return null;
   for (final v in EntityTenancy.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `EvidenceResult` values.
+enum EvidenceResult {
+  /// The tests failed.
+  fail,
+
+  /// The tests passed.
+  pass;
+}
+
+/// Parses a stored token into a [EvidenceResult], or `null`.
+EvidenceResult? _parseEvidenceResult(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in EvidenceResult.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `EvidenceSide` values.
+enum EvidenceSide {
+  /// The release's base: the run must fail, reproducing the defect.
+  base,
+
+  /// The release: the run must pass.
+  release;
+}
+
+/// Parses a stored token into a [EvidenceSide], or `null`.
+EvidenceSide? _parseEvidenceSide(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in EvidenceSide.values) {
     if (v.name == token) return v;
   }
   return null;
@@ -1010,6 +1165,112 @@ enum ProtocolFeatureKind {
 ProtocolFeatureKind? _parseProtocolFeatureKind(String? token) {
   if (token == null || token.isEmpty) return null;
   for (final v in ProtocolFeatureKind.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `ProviderKind` values.
+enum ProviderKind {
+  /// A product in reach that is itself specified with `tom_specs`.
+  internalTomSpecs,
+
+  /// A product in reach worked with a lighter process.
+  internalOther,
+
+  /// A project outside the organisation, used through a fork.
+  openSource,
+
+  /// A product of another division or a partner, reached by negotiation.
+  externalInfluenceable,
+
+  /// A product its maker keeps for many customers: a constraint.
+  externalProduct;
+}
+
+/// Parses a stored token into a [ProviderKind], or `null`.
+ProviderKind? _parseProviderKind(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in ProviderKind.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `ReleaseKind` values.
+enum ReleaseKind {
+  /// The initial development of the product: the whole specification, no
+  /// change set and no change marks, in `releases/1.0.0/`.
+  initial,
+
+  /// A defect, security hole or provider failure in production that cannot
+  /// wait for the next patch: urgent D and F items only, the emergency path.
+  emergency,
+
+  /// Fixes: fix-sized A items, D and F items.
+  patch,
+
+  /// Requests, internal changes, features no longer blocked, fixes and
+  /// defects.
+  minor,
+
+  /// Every category, the core ideas of a new major included; starts clean.
+  major;
+}
+
+/// Parses a stored token into a [ReleaseKind], or `null`.
+ReleaseKind? _parseReleaseKind(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in ReleaseKind.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `ReleasePath` values.
+enum ReleasePath {
+  /// Phases 1 to 8 of the initial development.
+  initial,
+
+  /// The Phases 1 to 7 the change set touches.
+  full,
+
+  /// Phase S, for a small change set.
+  short,
+
+  /// Phase E: contain, fix, specify, release, propagate.
+  emergency;
+}
+
+/// Parses a stored token into a [ReleasePath], or `null`.
+ReleasePath? _parseReleasePath(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in ReleasePath.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `ReleaseStatus` values.
+enum ReleaseStatus {
+  /// Prepared ahead: its change set is being arranged, its run has not
+  /// started.
+  planned,
+
+  /// Its run follows the `tom_specs` process.
+  inWork,
+
+  /// Tagged and handed over; its folder is the release's record.
+  released,
+
+  /// Abandoned; its folder stays, and it is never a base.
+  withdrawn;
+}
+
+/// Parses a stored token into a [ReleaseStatus], or `null`.
+ReleaseStatus? _parseReleaseStatus(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in ReleaseStatus.values) {
     if (v.name == token) return v;
   }
   return null;
@@ -1872,6 +2133,48 @@ enum StepUpRequirement {
 StepUpRequirement? _parseStepUpRequirement(String? token) {
   if (token == null || token.isEmpty) return null;
   for (final v in StepUpRequirement.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `SyncPointState` values.
+enum SyncPointState {
+  /// Not yet checked, or not yet passed.
+  open,
+
+  /// The check found differences between the two copies.
+  differences,
+
+  /// Both copies agree; the agreed versions are written.
+  agreed,
+
+  /// A person decided how to go on despite a difference.
+  decided;
+}
+
+/// Parses a stored token into a [SyncPointState], or `null`.
+SyncPointState? _parseSyncPointState(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in SyncPointState.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `SyncPosition` values.
+enum SyncPosition {
+  /// Before Phase 4: a criterion of the gate before Phase 4.
+  beforePhase4,
+
+  /// Before the release: a criterion of the release gate.
+  beforeRelease;
+}
+
+/// Parses a stored token into a [SyncPosition], or `null`.
+SyncPosition? _parseSyncPosition(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in SyncPosition.values) {
     if (v.name == token) return v;
   }
   return null;
@@ -6791,6 +7094,24 @@ class ChangeImpactCriterionEntry extends SomNode {
   ChangeImpactCriterionEntryGovernanceForm get governance => ChangeImpactCriterionEntryGovernanceForm(doc, '$path/CICEG');
 }
 
+/// One change item of the release (form); its headline is the item's title.
+class ChangeItemEntry extends SomNode {
+  /// Names the `ChangeItemEntry` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  ChangeItemEntry(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  ChangeItemEntryContentForm get content => ChangeItemEntryContentForm(doc, '$path/content');
+
+  /// On a category F item: why the defect escaped and how it is closed.
+  DefectDetail get defectDetail => DefectDetail(doc, '$path/defectDetail');
+}
+
 /// Notification rules for change process events.
 class ChangeNotificationRules extends SomNode {
   /// Names the `ChangeNotificationRules` section at [path] inside [doc].
@@ -10358,7 +10679,7 @@ class CutoverProcedure extends SomNode {
 /// per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10451,7 +10772,7 @@ class D00SolutionBlueprint extends SomNode {
 /// and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10541,7 +10862,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 /// cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10638,7 +10959,7 @@ class D02TargetOperatingModel extends SomNode {
 /// integrity constraints.
 class D03InformationModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10783,7 +11104,7 @@ class D03InformationModel extends SomNode {
 /// and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10875,7 +11196,7 @@ class D04RequirementsSpecification extends SomNode {
 /// and traceability.
 class D05InteractionScenarios extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10963,7 +11284,7 @@ class D05InteractionScenarios extends SomNode {
 /// and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11065,7 +11386,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 /// migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11162,7 +11483,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 /// compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11263,7 +11584,7 @@ class D08SecurityAccessSpecification extends SomNode {
 /// mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11369,7 +11690,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 /// Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11493,7 +11814,7 @@ class D10QualityAcceptancePlan extends SomNode {
 /// framework.
 class D11DeliveryRoadmap extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11587,7 +11908,7 @@ class D11DeliveryRoadmap extends SomNode {
 /// transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11703,7 +12024,7 @@ class D12TransitionRolloutPlan extends SomNode {
 /// models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.13';
+  static const String modelVersion = '1.14';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11900,6 +12221,98 @@ class D13CodeSpecsProjection extends SomNode {
 
   /// Experience CodeSpecs — the client UI seed: CE-EL/FM/LO/TX/AC/NV/ST/ER.
   ExperienceCodeSpecs get experienceCodeSpecs => ExperienceCodeSpecs(doc, '$path/experienceCodeSpecs');
+}
+
+/// PRM Product and Release Management.
+/// 
+/// The record of one release of a product: the release, its change set, the
+/// providers it depends on, its synchronization points, its impact set and its
+/// delivery record.
+class D14ProductReleaseManagement extends SomNode {
+  /// The model version this object model was generated against (SOM §4.2).
+  static const String modelVersion = '1.14';
+
+  /// Creates the typed facade over [doc] at the document root and verifies
+  /// the document's authoring [documentVersion] is editable (SOM §4.2).
+  D14ProductReleaseManagement(SpecDocument doc, {String? documentVersion})
+      : super(doc, 'PRM') {
+    checkSomModelVersion(modelVersion, documentVersion);
+  }
+
+  /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
+  /// document's authoring stamp already applied (SOM §21) — one call for
+  /// the former decode → loadJson → thread-`documentVersion` sequence.
+  static D14ProductReleaseManagement loadYaml(String yaml) {
+    final doc = SpecDocument.fromYaml(yaml, d14ProductReleaseManagementMetaTree);
+    return D14ProductReleaseManagement(doc, documentVersion: doc.modelVersion);
+  }
+
+  /// Loads a `*.tomspecs.yaml` document from the file at [path] — the file
+  /// companion to [loadYaml].
+  static D14ProductReleaseManagement loadFile(String path) {
+    final doc = SpecDocument.fromFile(path, d14ProductReleaseManagementMetaTree);
+    return D14ProductReleaseManagement(doc, documentVersion: doc.modelVersion);
+  }
+
+  /// This object model's own model version (`major.minor`), per SOM §4.2.
+  String get objectModelVersion => modelVersion;
+
+  /// Classifies whether a document authored under [documentVersion] is
+  /// editable by this object model, **without throwing** (SOM §21) — the
+  /// non-throwing companion to the constructor's SOM §4.2 check, so a read-only
+  /// viewer can branch instead of catching [SomVersionException].
+  static SomEditability editabilityFor(String? documentVersion) =>
+      somEditabilityFor(modelVersion, documentVersion);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  ///
+  /// **Authoring guidance.** What this release is for, in a few sentences: its kind, its main change items and what it means for its users.
+  String get content => doc.content('$path/content') ?? '';
+  set content(String value) => doc.setContent('$path/content', value);
+
+  /// Standard TomSpecs document header.
+  DocumentHeader get header => DocumentHeader(doc, '$path/header');
+
+  /// This document's own review team; when it has members it replaces the
+  /// Solution Blueprint's team for this document type and its default team.
+  ReviewTeam get reviewTeam => ReviewTeam(doc, '$path/reviewTeam');
+
+  /// Chronological revision history of this document, with the reviewers of
+  /// each revision. At a major it carries the baseline entry.
+  ///
+  /// **Authoring guidance.** Add one entry per revision, newest last: version, date, author, a short summary, the change it records, the review team the round started with and the reviewers who returned a copy.
+  SomList<RevisionEntry> get revisionHistory => SomList<RevisionEntry>(doc, '$path/RVENT-REVS-LST', (d, p) => RevisionEntry(d, p), pattern: 'RVENT-REVS-xxx');
+
+  /// The release this document records.
+  ReleaseDefinition get release => ReleaseDefinition(doc, '$path/release');
+
+  /// The change set: the change items this release takes, one entry each.
+  /// An item's id is never reused, even when it is dropped.
+  ///
+  /// **Authoring guidance.** Add one entry per change item the release takes; its headline is the item's title. A dropped item keeps its entry and its id.
+  SomList<ChangeItemEntry> get changeSet => SomList<ChangeItemEntry>(doc, '$path/CHI-ITEM-LST', (d, p) => ChangeItemEntry(d, p), pattern: 'CHI-ITEM-xxx');
+
+  /// The products this release depends on.
+  ///
+  /// **Authoring guidance.** Add one entry per product this release depends on; its headline is the provider's name.
+  SomList<ProviderEntry> get providers => SomList<ProviderEntry>(doc, '$path/PRV-PROV-LST', (d, p) => ProviderEntry(d, p), pattern: 'PRV-PROV-xxx');
+
+  /// The positions at which this release and a partner product must agree on
+  /// the sections they share.
+  ///
+  /// **Authoring guidance.** Add one entry per synchronization point: the partner, its release and the position, before Phase 4 or before the release.
+  SomList<SyncPointEntry> get synchronizationPoints => SomList<SyncPointEntry>(doc, '$path/SYNPOI-SYNC-LST', (d, p) => SyncPointEntry(d, p), pattern: 'SYNPOI-SYNC-xxx');
+
+  /// The impact set of the change set.
+  ImpactSetReference get impactSet => ImpactSetReference(doc, '$path/impactSet');
+
+  /// What the release delivered, written at the release.
+  DeliveryRecord get deliveryRecord => DeliveryRecord(doc, '$path/deliveryRecord');
 }
 
 /// A dashboard entry.
@@ -13997,6 +14410,32 @@ class DeepLinking extends SomNode {
   SomList<DeepLinkPatternEntry> get patterns => SomList<DeepLinkPatternEntry>(doc, '$path/DELNPT-PATT-LST', (d, p) => DeepLinkPatternEntry(d, p), pattern: 'DELNPT-PATT-xxx');
 }
 
+/// DEFDET The defect detail of a category F change item (form).
+class DefectDetail extends SomNode {
+  /// Names the `DefectDetail` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  DefectDetail(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  DefectDetailContentForm get content => DefectDetailContentForm(doc, '$path/content');
+
+  /// The red-green evidence: the run on the base and the run on the release.
+  ///
+  /// **Authoring guidance.** Add the run on the base (it must fail) and the run on the release (it must pass).
+  SomList<EvidenceRun> get evidence => SomList<EvidenceRun>(doc, '$path/EVIRUN-RUNS-LST', (d, p) => EvidenceRun(d, p), pattern: 'EVIRUN-RUNS-xxx');
+
+  /// Every other place with the same gap, each closed by a change item of
+  /// this release.
+  ///
+  /// **Authoring guidance.** Add one entry per place with the same gap: its section path and the change item that closes it.
+  SomList<GapClosure> get sameGapElsewhere => SomList<GapClosure>(doc, '$path/GAPCLO-GAPS-LST', (d, p) => GapClosure(d, p), pattern: 'GAPCLO-GAPS-xxx');
+}
+
 /// 14.2.4. Defect Resolution.
 /// 
 /// Defines how defects found during acceptance testing are classified,
@@ -14108,6 +14547,21 @@ class DeliverableEntry extends SomNode {
   DeliverableEntryDocumentationForm get documentation => DeliverableEntryDocumentationForm(doc, '$path/DLVDC');
 }
 
+/// One change item's delivery: delivered or not, and its conditions (form).
+class DeliveredItem extends SomNode {
+  /// Names the `DeliveredItem` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  DeliveredItem(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  DeliveredItemContentForm get content => DeliveredItemContentForm(doc, '$path/content');
+}
+
 /// An acceptance criterion entry (form).
 /// 
 /// A single criterion that must be met for formal project acceptance.
@@ -14140,6 +14594,31 @@ class DeliveryAcceptanceCriterionEntry extends SomNode {
 
   /// Current status and notes.
   DeliveryAcceptanceCriterionEntryStatusForm get status => DeliveryAcceptanceCriterionEntryStatusForm(doc, '$path/DACES');
+}
+
+/// DLR The delivery record, written at the release (form).
+class DeliveryRecord extends SomNode {
+  /// Names the `DeliveryRecord` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  DeliveryRecord(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  DeliveryRecordContentForm get content => DeliveryRecordContentForm(doc, '$path/content');
+
+  /// Per change item: delivered or not, and the delivery conditions.
+  ///
+  /// **Authoring guidance.** Add one entry per change item of the change set.
+  SomList<DeliveredItem> get items => SomList<DeliveredItem>(doc, '$path/DELITE-ITEM-LST', (d, p) => DeliveredItem(d, p), pattern: 'DELITE-ITEM-xxx');
+
+  /// The features switched off after a late slip.
+  ///
+  /// **Authoring guidance.** Add one entry per feature switched off for this release because a dependency missed its deadline.
+  SomList<SwitchedOffFeature> get switchedOff => SomList<SwitchedOffFeature>(doc, '$path/SWOFEA-SWIT-LST', (d, p) => SwitchedOffFeature(d, p), pattern: 'SWOFEA-SWIT-xxx');
 }
 
 /// 14.1. Delivery and Service Scope.
@@ -17553,6 +18032,21 @@ class EventAttributePolicy extends SomNode {
   // (skipped: notes has no target type)
 }
 
+/// One red-green run of a defect's regression tests (form).
+class EvidenceRun extends SomNode {
+  /// Names the `EvidenceRun` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  EvidenceRun(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  EvidenceRunContentForm get content => EvidenceRunContentForm(doc, '$path/content');
+}
+
 /// 3.3.2. Executive Summary Distribution.
 /// 
 /// Recipients who receive only executive summaries and milestone reports.
@@ -19633,6 +20127,21 @@ class FunctionalSuitabilityCharacteristic extends SomNode {
   Correctness get correctness => Correctness(doc, '$path/correctness');
 }
 
+/// Another place with the same gap, and the change item that closes it (form).
+class GapClosure extends SomNode {
+  /// Names the `GapClosure` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  GapClosure(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  GapClosureContentForm get content => GapClosureContentForm(doc, '$path/content');
+}
+
 /// A gap entry (form) — a missing capability or feature.
 /// 
 /// Documents a specific gap between current capabilities and business needs:
@@ -20743,6 +21252,21 @@ class ImpactLevelDefinitions extends SomNode {
   /// form's **preamble** — the free text before the first field line (SOM
   /// §11.4 rule 7); the field values themselves live in the section's `form`.
   ImpactLevelDefinitionsContentForm get content => ImpactLevelDefinitionsContentForm(doc, '$path/content');
+}
+
+/// IMPSET The impact set of the change set (form).
+class ImpactSetReference extends SomNode {
+  /// Names the `ImpactSetReference` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  ImpactSetReference(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  ImpactSetReferenceContentForm get content => ImpactSetReferenceContentForm(doc, '$path/content');
 }
 
 /// Incident management requirements.
@@ -30456,6 +30980,21 @@ class PrototypeType extends SomNode {
   ThrowawayPrototype get throwawayPrototype => ThrowawayPrototype(doc, '$path/throwawayPrototype');
 }
 
+/// One product this release depends on (form); its headline is its name.
+class ProviderEntry extends SomNode {
+  /// Names the `ProviderEntry` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  ProviderEntry(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  ProviderEntryContentForm get content => ProviderEntryContentForm(doc, '$path/content');
+}
+
 /// Progressive Web App (PWA) requirements.
 class PwaRequirements extends SomNode {
   /// Names the `PwaRequirements` section at [path] inside [doc].
@@ -31286,6 +31825,31 @@ class RelationshipAttributeEntry extends SomNode {
   RelationshipAttributeEntryContentForm get content => RelationshipAttributeEntryContentForm(doc, '$path/content');
 }
 
+/// REL The release (form).
+class ReleaseDefinition extends SomNode {
+  /// Names the `ReleaseDefinition` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  ReleaseDefinition(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  ReleaseDefinitionContentForm get content => ReleaseDefinitionContentForm(doc, '$path/content');
+
+  /// The releases of other lines taken into this one.
+  ///
+  /// **Authoring guidance.** Add one entry per release of another line taken in.
+  SomList<TakenInRelease> get takenIn => SomList<TakenInRelease>(doc, '$path/TAKREL-TAKE-LST', (d, p) => TakenInRelease(d, p), pattern: 'TAKREL-TAKE-xxx');
+
+  /// The releases whose change items this release replays.
+  ///
+  /// **Authoring guidance.** Add one entry per release this release replays.
+  SomList<ReplayedRelease> get replays => SomList<ReplayedRelease>(doc, '$path/REPREL-REPL-LST', (d, p) => ReplayedRelease(d, p), pattern: 'REPREL-REPL-xxx');
+}
+
 /// Release strategy.
 class ReleaseStrategy extends SomNode {
   /// Names the `ReleaseStrategy` section at [path] inside [doc].
@@ -31534,6 +32098,21 @@ class ReplacementSystemDependencyEntry extends SomNode {
   /// form's **preamble** — the free text before the first field line (SOM
   /// §11.4 rule 7); the field values themselves live in the section's `form`.
   ReplacementSystemDependencyEntryContentForm get content => ReplacementSystemDependencyEntryContentForm(doc, '$path/content');
+}
+
+/// A release whose change items this release replays (form).
+class ReplayedRelease extends SomNode {
+  /// Names the `ReplayedRelease` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  ReplayedRelease(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  ReplayedReleaseContentForm get content => ReplayedReleaseContentForm(doc, '$path/content');
 }
 
 /// Axes for report chart.
@@ -39163,6 +39742,36 @@ class SupportedLocaleEntry extends SomNode {
   SupportedLocaleEntryRolloutForm get rollout => SupportedLocaleEntryRolloutForm(doc, '$path/SULOENRO');
 }
 
+/// A feature switched off for this release after a late slip (form).
+class SwitchedOffFeature extends SomNode {
+  /// Names the `SwitchedOffFeature` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  SwitchedOffFeature(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  SwitchedOffFeatureContentForm get content => SwitchedOffFeatureContentForm(doc, '$path/content');
+}
+
+/// One synchronization point with a partner product (form).
+class SyncPointEntry extends SomNode {
+  /// Names the `SyncPointEntry` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  SyncPointEntry(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  SyncPointEntryContentForm get content => SyncPointEntryContentForm(doc, '$path/content');
+}
+
 /// 8.9. System Architecture.
 /// 
 /// Detailed internal architecture (layers, packages, patterns). Covers
@@ -40659,6 +41268,21 @@ class TabItemEntry extends SomNode {
   /// The shared CE-AZ requirement section (`AZREQ`). A tab that should be shown
   /// disabled rather than hidden authors the Graded kind.
   AuthorizationRequirementSpec get access => AuthorizationRequirementSpec(doc, '$path/access');
+}
+
+/// A release of another line taken into this one (form).
+class TakenInRelease extends SomNode {
+  /// Names the `TakenInRelease` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  TakenInRelease(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  TakenInReleaseContentForm get content => TakenInReleaseContentForm(doc, '$path/content');
 }
 
 /// SBP.7 Target Operating Model concept.
@@ -58150,6 +58774,102 @@ class ChangeImpactCriterionEntryThresholdsForm extends SomNode {
 
 /// Generated section facade for the `content` `@Form` section:
 /// its own `content` text followed by one typed member per form field.
+class ChangeItemEntryContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  ChangeItemEntryContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Category.
+  ///
+  /// A request, B internal, C feature, D fix, E core idea, F defect.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  ///
+  /// Stored as one of: `aRequest`, `bInternal`, `cFeature`, `dFix`, `eCoreIdea`, `fDefect`.
+  ChangeCategory? get category => _parseChangeCategory(doc.formField(path, 'category'));
+  set category(ChangeCategory? value) => doc.setFormField(path, 'category', value?.name ?? '');
+
+  /// Todo.
+  ///
+  /// The todo the item is planned as: <quest>/<id>.
+  String get todo => doc.formField(path, 'todo') ?? '';
+  set todo(String value) => doc.setFormField(path, 'todo', value);
+
+  /// Source.
+  ///
+  /// request, issue, feature, stage or team.
+  ///
+  /// Stored as one of: `request`, `issue`, `feature`, `stage`, `team`.
+  ChangeSource? get source => _parseChangeSource(doc.formField(path, 'source'));
+  set source(ChangeSource? value) => doc.setFormField(path, 'source', value?.name ?? '');
+
+  /// Features.
+  ///
+  /// The Blueprint features it concerns (FPE-…), comma-separated.
+  String get features => doc.formField(path, 'features') ?? '';
+  set features(String value) => doc.setFormField(path, 'features', value);
+
+  /// Requirements.
+  ///
+  /// The Blueprint requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated.
+  String get requirements => doc.formField(path, 'requirements') ?? '';
+  set requirements(String value) => doc.setFormField(path, 'requirements', value);
+
+  /// Stages.
+  ///
+  /// The Blueprint stages it concerns (STAGE-…), comma-separated.
+  String get stages => doc.formField(path, 'stages') ?? '';
+  set stages(String value) => doc.setFormField(path, 'stages', value);
+
+  /// Status.
+  ///
+  /// proposed, taken, specified, realized, delivered, dropped or moved.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  ///
+  /// Stored as one of: `proposed`, `taken`, `specified`, `realized`, `delivered`, `dropped`, `moved`.
+  ChangeItemStatus? get status => _parseChangeItemStatus(doc.formField(path, 'status'));
+  set status(ChangeItemStatus? value) => doc.setFormField(path, 'status', value?.name ?? '');
+
+  /// Reason.
+  ///
+  /// Why the item was dropped or moved.
+  String get statusReason => doc.formField(path, 'statusReason') ?? '';
+  set statusReason(String value) => doc.setFormField(path, 'statusReason', value);
+
+  /// Replaces.
+  ///
+  /// For a replay: the replayed release's item, <version>:CHI-ITEM-<n>.
+  String get replaces => doc.formField(path, 'replaces') ?? '';
+  set replaces(String value) => doc.setFormField(path, 'replaces', value);
+
+  /// Intended Effect.
+  ///
+  /// What the item changes in the system.
+  String get intendedEffect => doc.formField(path, 'intendedEffect') ?? '';
+  set intendedEffect(String value) => doc.setFormField(path, 'intendedEffect', value);
+
+  /// Exclusions.
+  ///
+  /// What it deliberately leaves as it is.
+  String get exclusions => doc.formField(path, 'exclusions') ?? '';
+  set exclusions(String value) => doc.setFormField(path, 'exclusions', value);
+
+  /// User-Visible Outcome.
+  ///
+  /// What its users notice.
+  String get userVisibleOutcome => doc.formField(path, 'userVisibleOutcome') ?? '';
+  set userVisibleOutcome(String value) => doc.setFormField(path, 'userVisibleOutcome', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
 class ChangeNotificationRulesContentForm extends SomNode {
   /// Names the `content` form section at [path] inside [doc].
   ChangeNotificationRulesContentForm(super.doc, super.path);
@@ -73978,6 +74698,46 @@ class DeepLinkPatternEntryContentForm extends SomNode {
 
 /// Generated section facade for the `content` `@Form` section:
 /// its own `content` text followed by one typed member per form field.
+class DefectDetailContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  DefectDetailContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Root Cause.
+  ///
+  /// F1 test not derived … F5 provider behaves otherwise.
+  ///
+  /// Stored as one of: `f1TestNotDerived`, `f2TestWrong`, `f3SpecificationImplicit`, `f4TestTypeMissing`, `f5ProviderBehavesOtherwise`.
+  DefectRootCause? get rootCause => _parseDefectRootCause(doc.formField(path, 'rootCause'));
+  set rootCause(DefectRootCause? value) => doc.setFormField(path, 'rootCause', value?.name ?? '');
+
+  /// Clarifications.
+  ///
+  /// The criteria or examples added or made precise, by section id, comma-separated.
+  String get clarifications => doc.formField(path, 'clarifications') ?? '';
+  set clarifications(String value) => doc.setFormField(path, 'clarifications', value);
+
+  /// Regression Tests.
+  ///
+  /// The tests derived from the clarifications, by id, comma-separated.
+  String get regressionTests => doc.formField(path, 'regressionTests') ?? '';
+  set regressionTests(String value) => doc.setFormField(path, 'regressionTests', value);
+
+  /// Escape Note.
+  ///
+  /// Why the derivation missed the defect.
+  String get escapeNote => doc.formField(path, 'escapeNote') ?? '';
+  set escapeNote(String value) => doc.setFormField(path, 'escapeNote', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
 class DefectResolutionContentForm extends SomNode {
   /// Names the `content` form section at [path] inside [doc].
   DefectResolutionContentForm(super.doc, super.path);
@@ -74516,6 +75276,66 @@ class DeliverableEntryVersionForm extends SomNode {
 
 /// Generated section facade for the `content` `@Form` section:
 /// its own `content` text followed by one typed member per form field.
+class DeliveredItemContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  DeliveredItemContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Change Item.
+  ///
+  /// The change item (CHI-ITEM-…).
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get changeItem => doc.formField(path, 'changeItem') ?? '';
+  set changeItem(String value) => doc.setFormField(path, 'changeItem', value);
+
+  /// Delivered.
+  ///
+  /// true only when every condition below holds.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  bool? get delivered => somParseBool(doc.formField(path, 'delivered'));
+  set delivered(bool? value) => doc.setFormField(path, 'delivered', somFormatBool(value));
+
+  /// Released.
+  ///
+  /// Part of the released version.
+  bool? get released => somParseBool(doc.formField(path, 'released'));
+  set released(bool? value) => doc.setFormField(path, 'released', somFormatBool(value));
+
+  /// Acceptance Passed.
+  ///
+  /// Its acceptance passed in this release.
+  bool? get acceptancePassed => somParseBool(doc.formField(path, 'acceptancePassed'));
+  set acceptancePassed(bool? value) => doc.setFormField(path, 'acceptancePassed', somFormatBool(value));
+
+  /// Dependencies in Production.
+  ///
+  /// Every change it needs is in production at its provider.
+  bool? get dependenciesInProduction => somParseBool(doc.formField(path, 'dependenciesInProduction'));
+  set dependenciesInProduction(bool? value) => doc.setFormField(path, 'dependenciesInProduction', somFormatBool(value));
+
+  /// Enabled for Users.
+  ///
+  /// Not behind a switch that is off.
+  bool? get enabledForUsers => somParseBool(doc.formField(path, 'enabledForUsers'));
+  set enabledForUsers(bool? value) => doc.setFormField(path, 'enabledForUsers', somFormatBool(value));
+
+  /// Documentation Updated.
+  ///
+  /// Its documentation is updated.
+  bool? get documentationUpdated => somParseBool(doc.formField(path, 'documentationUpdated'));
+  set documentationUpdated(bool? value) => doc.setFormField(path, 'documentationUpdated', somFormatBool(value));
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
 class DeliveryAcceptanceCriterionEntryContentForm extends SomNode {
   /// Names the `content` form section at [path] inside [doc].
   DeliveryAcceptanceCriterionEntryContentForm(super.doc, super.path);
@@ -74694,6 +75514,32 @@ class DeliveryAcceptanceCriterionEntryVerificationForm extends SomNode {
   /// Documentation of proof — test report, screenshot, certificate
   String get evidenceRequired => doc.formField(path, 'evidenceRequired') ?? '';
   set evidenceRequired(String value) => doc.setFormField(path, 'evidenceRequired', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class DeliveryRecordContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  DeliveryRecordContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Stages Delivered.
+  ///
+  /// The Blueprint stages delivered (STAGE-…), comma-separated.
+  String get stagesDelivered => doc.formField(path, 'stagesDelivered') ?? '';
+  set stagesDelivered(String value) => doc.setFormField(path, 'stagesDelivered', value);
+
+  /// Change Report.
+  ///
+  /// The exported release change report: change_report/…
+  String get changeReport => doc.formField(path, 'changeReport') ?? '';
+  set changeReport(String value) => doc.setFormField(path, 'changeReport', value);
 }
 
 /// Generated section facade for the `cache` `@Form` section:
@@ -82990,6 +83836,60 @@ class EventAttributePolicyContentForm extends SomNode {
   set extendedDetails(String value) => doc.setFormField(path, 'extendedDetails', value);
 }
 
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class EvidenceRunContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  EvidenceRunContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Side.
+  ///
+  /// base or release.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  ///
+  /// Stored as one of: `base`, `release`.
+  EvidenceSide? get side => _parseEvidenceSide(doc.formField(path, 'side'));
+  set side(EvidenceSide? value) => doc.setFormField(path, 'side', value?.name ?? '');
+
+  /// Commit.
+  ///
+  /// The commit run.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get commit => doc.formField(path, 'commit') ?? '';
+  set commit(String value) => doc.setFormField(path, 'commit', value);
+
+  /// Date.
+  ///
+  /// ISO 8601 date of the run.
+  String get date => doc.formField(path, 'date') ?? '';
+  set date(String value) => doc.setFormField(path, 'date', value);
+
+  /// Result.
+  ///
+  /// fail or pass.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  ///
+  /// Stored as one of: `fail`, `pass`.
+  EvidenceResult? get result => _parseEvidenceResult(doc.formField(path, 'result'));
+  set result(EvidenceResult? value) => doc.setFormField(path, 'result', value?.name ?? '');
+
+  /// Path.
+  ///
+  /// The run's record in the release folder: evidence/<change item>/…
+  String get path_ => doc.formField(path, 'path') ?? '';
+  set path_(String value) => doc.setFormField(path, 'path', value);
+}
+
 /// Generated section facade for the `businessContext` `@Form` section:
 /// its own `content` text followed by one typed member per form field.
 class ExistingSystemEntryBusinessContextForm extends SomNode {
@@ -88540,6 +89440,34 @@ class FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm extend
 
 /// Generated section facade for the `content` `@Form` section:
 /// its own `content` text followed by one typed member per form field.
+class GapClosureContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  GapClosureContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Place.
+  ///
+  /// The section path with the same gap.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get place => doc.formField(path, 'place') ?? '';
+  set place(String value) => doc.setFormField(path, 'place', value);
+
+  /// Closed By.
+  ///
+  /// The change item of this release that closes it (CHI-ITEM-…).
+  String get closedBy => doc.formField(path, 'closedBy') ?? '';
+  set closedBy(String value) => doc.setFormField(path, 'closedBy', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
 class GapEntryContentForm extends SomNode {
   /// Names the `content` form section at [path] inside [doc].
   GapEntryContentForm(super.doc, super.path);
@@ -91010,6 +91938,26 @@ class ImpactLevelDefinitionsContentForm extends SomNode {
   /// Who approves critical changes
   String get criticalApproval => doc.formField(path, 'criticalApproval') ?? '';
   set criticalApproval(String value) => doc.setFormField(path, 'criticalApproval', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class ImpactSetReferenceContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  ImpactSetReferenceContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Path.
+  ///
+  /// The impact set file in the release folder: impact/impact_set.yaml.
+  String get path_ => doc.formField(path, 'path') ?? '';
+  set path_(String value) => doc.setFormField(path, 'path', value);
 }
 
 /// Generated section facade for the `communication` `@Form` section:
@@ -116598,6 +117546,60 @@ class PrototypeTypePrototypeTypeOverviewForm extends SomNode {
 
 /// Generated section facade for the `content` `@Form` section:
 /// its own `content` text followed by one typed member per form field.
+class ProviderEntryContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  ProviderEntryContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Kind.
+  ///
+  /// internalTomSpecs, internalOther, openSource, externalInfluenceable or externalProduct.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  ///
+  /// Stored as one of: `internalTomSpecs`, `internalOther`, `openSource`, `externalInfluenceable`, `externalProduct`.
+  ProviderKind? get kind => _parseProviderKind(doc.formField(path, 'kind'));
+  set kind(ProviderKind? value) => doc.setFormField(path, 'kind', value?.name ?? '');
+
+  /// Quest.
+  ///
+  /// Its quest, for an internal provider.
+  String get quest => doc.formField(path, 'quest') ?? '';
+  set quest(String value) => doc.setFormField(path, 'quest', value);
+
+  /// Repository.
+  ///
+  /// Its repository URL.
+  String get repository => doc.formField(path, 'repository') ?? '';
+  set repository(String value) => doc.setFormField(path, 'repository', value);
+
+  /// Fork or Organisation.
+  ///
+  /// Our fork (open source) or its organisation (external).
+  String get forkOrOrganisation => doc.formField(path, 'forkOrOrganisation') ?? '';
+  set forkOrOrganisation(String value) => doc.setFormField(path, 'forkOrOrganisation', value);
+
+  /// Product Folder.
+  ///
+  /// Its product folder, for an internal TomSpecs provider.
+  String get specRoot => doc.formField(path, 'specRoot') ?? '';
+  set specRoot(String value) => doc.setFormField(path, 'specRoot', value);
+
+  /// Flow.
+  ///
+  /// The process its dependency todos run through, by process id (a process with a flow facet).
+  String get flow => doc.formField(path, 'flow') ?? '';
+  set flow(String value) => doc.setFormField(path, 'flow', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
 class PwaRequirementsContentForm extends SomNode {
   /// Names the `content` form section at [path] inside [doc].
   PwaRequirementsContentForm(super.doc, super.path);
@@ -119190,6 +120192,106 @@ class RelationshipAttributeEntryContentForm extends SomNode {
   set temporalAspects(String value) => doc.setFormField(path, 'temporalAspects', value);
 }
 
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class ReleaseDefinitionContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  ReleaseDefinitionContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Product.
+  ///
+  /// The product id, as its quest record names it, e.g. "tom_uam".
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get product => doc.formField(path, 'product') ?? '';
+  set product(String value) => doc.setFormField(path, 'product', value);
+
+  /// Version.
+  ///
+  /// Semantic version, unique in the product, e.g. "1.4.1".
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get version => doc.formField(path, 'version') ?? '';
+  set version(String value) => doc.setFormField(path, 'version', value);
+
+  /// Kind.
+  ///
+  /// initial, emergency, patch, minor or major.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  ///
+  /// Stored as one of: `initial`, `emergency`, `patch`, `minor`, `major`.
+  ReleaseKind? get kind => _parseReleaseKind(doc.formField(path, 'kind'));
+  set kind(ReleaseKind? value) => doc.setFormField(path, 'kind', value?.name ?? '');
+
+  /// Line.
+  ///
+  /// The major the release belongs to, e.g. "1.x".
+  String get line => doc.formField(path, 'line') ?? '';
+  set line(String value) => doc.setFormField(path, 'line', value);
+
+  /// Path.
+  ///
+  /// The path Phase 0 decided: initial, full, short or emergency.
+  ///
+  /// Stored as one of: `initial`, `full`, `short`, `emergency`.
+  ReleasePath? get path_ => _parseReleasePath(doc.formField(path, 'path'));
+  set path_(ReleasePath? value) => doc.setFormField(path, 'path', value?.name ?? '');
+
+  /// Status.
+  ///
+  /// planned, inWork, released or withdrawn.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  ///
+  /// Stored as one of: `planned`, `inWork`, `released`, `withdrawn`.
+  ReleaseStatus? get status => _parseReleaseStatus(doc.formField(path, 'status'));
+  set status(ReleaseStatus? value) => doc.setFormField(path, 'status', value?.name ?? '');
+
+  /// Base Release.
+  ///
+  /// The released version this release starts from; empty for the initial development.
+  String get base => doc.formField(path, 'base') ?? '';
+  set base(String value) => doc.setFormField(path, 'base', value);
+
+  /// Planned Start.
+  ///
+  /// ISO 8601 date.
+  String get plannedStart => doc.formField(path, 'plannedStart') ?? '';
+  set plannedStart(String value) => doc.setFormField(path, 'plannedStart', value);
+
+  /// Actual Start.
+  ///
+  /// ISO 8601 date the release run started.
+  String get actualStart => doc.formField(path, 'actualStart') ?? '';
+  set actualStart(String value) => doc.setFormField(path, 'actualStart', value);
+
+  /// Planned Release.
+  ///
+  /// ISO 8601 date.
+  String get plannedRelease => doc.formField(path, 'plannedRelease') ?? '';
+  set plannedRelease(String value) => doc.setFormField(path, 'plannedRelease', value);
+
+  /// Actual Release.
+  ///
+  /// ISO 8601 date the release was tagged.
+  String get actualRelease => doc.formField(path, 'actualRelease') ?? '';
+  set actualRelease(String value) => doc.setFormField(path, 'actualRelease', value);
+
+  /// Tag.
+  ///
+  /// The git tag, once released.
+  String get tag => doc.formField(path, 'tag') ?? '';
+  set tag(String value) => doc.setFormField(path, 'tag', value);
+}
+
 /// Generated section facade for the `blueGreen` `@Form` section:
 /// its own `content` text followed by one typed member per form field.
 class ReleaseStrategyBlueGreenForm extends SomNode {
@@ -120006,6 +121108,28 @@ class ReplacementSystemDependencyEntryContentForm extends SomNode {
   /// How the integration will be migrated
   String get migrationApproach => doc.formField(path, 'migrationApproach') ?? '';
   set migrationApproach(String value) => doc.setFormField(path, 'migrationApproach', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class ReplayedReleaseContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  ReplayedReleaseContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Version.
+  ///
+  /// The version replayed, e.g. "1.4.1".
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get version => doc.formField(path, 'version') ?? '';
+  set version(String value) => doc.setFormField(path, 'version', value);
 }
 
 /// Generated section facade for the `content` `@Form` section:
@@ -141422,6 +142546,94 @@ class SupportedLocaleEntryRolloutForm extends SomNode {
   set localeOwner(String value) => doc.setFormField(path, 'localeOwner', value);
 }
 
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class SwitchedOffFeatureContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  SwitchedOffFeatureContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Feature.
+  ///
+  /// The Blueprint feature (FPE-…).
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get feature => doc.formField(path, 'feature') ?? '';
+  set feature(String value) => doc.setFormField(path, 'feature', value);
+
+  /// Dependency.
+  ///
+  /// The dependency that missed its deadline.
+  String get dependency => doc.formField(path, 'dependency') ?? '';
+  set dependency(String value) => doc.setFormField(path, 'dependency', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class SyncPointEntryContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  SyncPointEntryContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Partner Product.
+  ///
+  /// The partner, as a provider of this document names it (PRV-…).
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get partnerProduct => doc.formField(path, 'partnerProduct') ?? '';
+  set partnerProduct(String value) => doc.setFormField(path, 'partnerProduct', value);
+
+  /// Partner Release.
+  ///
+  /// The partner's release the point syncs with, e.g. "2.3.0".
+  String get partnerRelease => doc.formField(path, 'partnerRelease') ?? '';
+  set partnerRelease(String value) => doc.setFormField(path, 'partnerRelease', value);
+
+  /// Position.
+  ///
+  /// beforePhase4 or beforeRelease.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  ///
+  /// Stored as one of: `beforePhase4`, `beforeRelease`.
+  SyncPosition? get position => _parseSyncPosition(doc.formField(path, 'position'));
+  set position(SyncPosition? value) => doc.setFormField(path, 'position', value?.name ?? '');
+
+  /// State.
+  ///
+  /// open, differences, agreed or decided.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  ///
+  /// Stored as one of: `open`, `differences`, `agreed`, `decided`.
+  SyncPointState? get state => _parseSyncPointState(doc.formField(path, 'state'));
+  set state(SyncPointState? value) => doc.setFormField(path, 'state', value?.name ?? '');
+
+  /// Agreed.
+  ///
+  /// ISO 8601 date it passed.
+  String get agreedDate => doc.formField(path, 'agreedDate') ?? '';
+  set agreedDate(String value) => doc.setFormField(path, 'agreedDate', value);
+
+  /// Decision.
+  ///
+  /// The decision taken on a difference, and by whom.
+  String get decision => doc.formField(path, 'decision') ?? '';
+  set decision(String value) => doc.setFormField(path, 'decision', value);
+}
+
 /// Generated section facade for the `decisions` `@Form` section:
 /// its own `content` text followed by one typed member per form field.
 class SystemArchitectureSpecDecisionsForm extends SomNode {
@@ -144782,6 +145994,34 @@ class TabItemEntryContentForm extends SomNode {
   /// Data source for badge
   String get badgeSource => doc.formField(path, 'badgeSource') ?? '';
   set badgeSource(String value) => doc.setFormField(path, 'badgeSource', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class TakenInReleaseContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  TakenInReleaseContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Version.
+  ///
+  /// The version taken in, e.g. "1.4.1".
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get version => doc.formField(path, 'version') ?? '';
+  set version(String value) => doc.setFormField(path, 'version', value);
+
+  /// Date.
+  ///
+  /// ISO 8601 date of the take-in.
+  String get date => doc.formField(path, 'date') ?? '';
+  set date(String value) => doc.setFormField(path, 'date', value);
 }
 
 /// Generated section facade for the `architecture` `@Form` section:

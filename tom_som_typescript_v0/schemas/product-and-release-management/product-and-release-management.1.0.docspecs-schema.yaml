@@ -1,0 +1,260 @@
+# Generated from the TomSpecs object model — do not edit.
+# Schema: product-and-release-management/1.14
+
+title-format: "# <!--[PRM]--> Product and Release Management"
+section-types:
+  delite-item-lst:
+    prefix: DELITE_ITEM_LST
+    subsection-types:
+      delite-item:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one entry per change item of the change set.
+  evirun-runs-lst:
+    prefix: EVIRUN_RUNS_LST
+    subsection-types:
+      evirun-runs:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add the run on the base (it must fail) and the run on the release (it must pass).
+  gapclo-gaps-lst:
+    prefix: GAPCLO_GAPS_LST
+    subsection-types:
+      gapclo-gaps:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one entry per place with the same gap: its section path and the change item that closes it."
+  reprel-repl-lst:
+    prefix: REPREL_REPL_LST
+    subsection-types:
+      reprel-repl:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one entry per release this release replays.
+  swofea-swit-lst:
+    prefix: SWOFEA_SWIT_LST
+    subsection-types:
+      swofea-swit:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one entry per feature switched off for this release because a dependency missed its deadline.
+  synpoi-sync-lst:
+    prefix: SYNPOI_SYNC_LST
+    subsection-types:
+      synpoi-sync:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one entry per synchronization point: the partner, its release and the position, before Phase 4 or before the release."
+  takrel-take-lst:
+    prefix: TAKREL_TAKE_LST
+    subsection-types:
+      takrel-take:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one entry per release of another line taken in.
+  rvent-revs-lst:
+    prefix: RVENT_REVS_LST
+    subsection-types:
+      rvent-revs:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one entry per revision, newest last: version, date, author, a short summary, the change it records, the review team the round started with and the reviewers who returned a copy."
+  rvmem-memb-lst:
+    prefix: RVMEM_MEMB_LST
+    subsection-types:
+      rvmem-memb:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one entry per member. Mark the specification owner with owner: true in the default team."
+  rvwer-retn-lst:
+    prefix: RVWER_RETN_LST
+    subsection-types:
+      rvwer-retn:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Everybody who returned a reviewed copy, team members and guests (guest: true). There is always at least one: the owner."
+  rvwer-team-lst:
+    prefix: RVWER_TEAM_LST
+    subsection-types:
+      rvwer-team:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "The members the review round started with, each written out in full."
+  chi-item-lst:
+    prefix: CHI_ITEM_LST
+    subsection-types:
+      chi-item:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one entry per change item the release takes; its headline is the item's title. A dropped item keeps its entry and its id.
+  delite-item:
+    prefix: DELITE_ITEM_
+    pattern-check-id:
+      pattern: ^DELITE-ITEM-.+$
+      error-message: IDs of this section must match DELITE-ITEM-xxx
+    description: Add one entry per change item of the change set.
+  evirun-runs:
+    prefix: EVIRUN_RUNS_
+    pattern-check-id:
+      pattern: ^EVIRUN-RUNS-.+$
+      error-message: IDs of this section must match EVIRUN-RUNS-xxx
+    description: Add the run on the base (it must fail) and the run on the release (it must pass).
+  gapclo-gaps:
+    prefix: GAPCLO_GAPS_
+    pattern-check-id:
+      pattern: ^GAPCLO-GAPS-.+$
+      error-message: IDs of this section must match GAPCLO-GAPS-xxx
+    description: "Add one entry per place with the same gap: its section path and the change item that closes it."
+  prv-prov-lst:
+    prefix: PRV_PROV_LST
+    subsection-types:
+      prv-prov:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one entry per product this release depends on; its headline is the provider's name.
+  reprel-repl:
+    prefix: REPREL_REPL_
+    pattern-check-id:
+      pattern: ^REPREL-REPL-.+$
+      error-message: IDs of this section must match REPREL-REPL-xxx
+    description: Add one entry per release this release replays.
+  swofea-swit:
+    prefix: SWOFEA_SWIT_
+    pattern-check-id:
+      pattern: ^SWOFEA-SWIT-.+$
+      error-message: IDs of this section must match SWOFEA-SWIT-xxx
+    description: Add one entry per feature switched off for this release because a dependency missed its deadline.
+  synpoi-sync:
+    prefix: SYNPOI_SYNC_
+    pattern-check-id:
+      pattern: ^SYNPOI-SYNC-.+$
+      error-message: IDs of this section must match SYNPOI-SYNC-xxx
+    description: "Add one entry per synchronization point: the partner, its release and the position, before Phase 4 or before the release."
+  takrel-take:
+    prefix: TAKREL_TAKE_
+    pattern-check-id:
+      pattern: ^TAKREL-TAKE-.+$
+      error-message: IDs of this section must match TAKREL-TAKE-xxx
+    description: Add one entry per release of another line taken in.
+  rvent-revs:
+    prefix: RVENT_REVS_
+    subsection-types:
+      rvwer-team-lst:
+        max-count: 1
+      rvwer-retn-lst:
+        max-count: 1
+    pattern-check-id:
+      pattern: ^RVENT-REVS-.+$
+      error-message: IDs of this section must match RVENT-REVS-xxx
+    description: "Add one entry per revision, newest last: version, date, author, a short summary, the change it records, the review team the round started with and the reviewers who returned a copy."
+  rvmem-memb:
+    prefix: RVMEM_MEMB_
+    pattern-check-id:
+      pattern: ^RVMEM-MEMB-.+$
+      error-message: IDs of this section must match RVMEM-MEMB-xxx
+    description: "Add one entry per member. Mark the specification owner with owner: true in the default team."
+  rvwer-retn:
+    prefix: RVWER_RETN_
+    pattern-check-id:
+      pattern: ^RVWER-RETN-.+$
+      error-message: IDs of this section must match RVWER-RETN-xxx
+    description: "Everybody who returned a reviewed copy, team members and guests (guest: true). There is always at least one: the owner."
+  rvwer-team:
+    prefix: RVWER_TEAM_
+    pattern-check-id:
+      pattern: ^RVWER-TEAM-.+$
+      error-message: IDs of this section must match RVWER-TEAM-xxx
+    description: "The members the review round started with, each written out in full."
+  chi-item:
+    prefix: CHI_ITEM_
+    subsection-types:
+      defdet:
+        max-count: 1
+    pattern-check-id:
+      pattern: ^CHI-ITEM-.+$
+      error-message: IDs of this section must match CHI-ITEM-xxx
+    description: Add one entry per change item the release takes; its headline is the item's title. A dropped item keeps its entry and its id.
+  prv-prov:
+    prefix: PRV_PROV_
+    pattern-check-id:
+      pattern: ^PRV-PROV-.+$
+      error-message: IDs of this section must match PRV-PROV-xxx
+    description: Add one entry per product this release depends on; its headline is the provider's name.
+  defdet:
+    prefix: DEFDET
+    subsection-types:
+      evirun-runs-lst:
+        max-count: 1
+      gapclo-gaps-lst:
+        max-count: 1
+    description: "On a category F item: why the defect escaped and how it is closed."
+  impset:
+    prefix: IMPSET
+    description: The impact set of the change set.
+  rvteam:
+    prefix: RVTEAM
+    subsection-types:
+      rvmem-memb-lst:
+        max-count: 1
+    description: This document's own review team; when it has members it replaces the
+  dochd:
+    prefix: DOCHD
+    description: Standard TomSpecs document header.
+  dlr:
+    prefix: DLR
+    subsection-types:
+      delite-item-lst:
+        max-count: 1
+      swofea-swit-lst:
+        max-count: 1
+    description: "What the release delivered, written at the release."
+  rel:
+    prefix: REL
+    subsection-types:
+      takrel-take-lst:
+        max-count: 1
+      reprel-repl-lst:
+        max-count: 1
+    description: The release this document records.
+document:
+  sections:
+    dochd:
+      section-type: dochd
+      optional: true
+    rvteam:
+      section-type: rvteam
+      optional: true
+    rvent-revs-lst:
+      section-type: rvent-revs-lst
+      optional: true
+    rel:
+      section-type: rel
+      optional: true
+    chi-item-lst:
+      section-type: chi-item-lst
+      optional: true
+    prv-prov-lst:
+      section-type: prv-prov-lst
+      optional: true
+    synpoi-sync-lst:
+      section-type: synpoi-sync-lst
+      optional: true
+    impset:
+      section-type: impset
+      optional: true
+    dlr:
+      section-type: dlr
+      optional: true

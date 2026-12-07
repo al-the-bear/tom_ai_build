@@ -631,6 +631,229 @@ pub fn parse_binding_parameter_source(token: &str) -> String {
     }
 }
 
+/// Generated enum constants for `ChangeCategory` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// A. A change another product needs from this one.
+pub const CHANGE_CATEGORY_A_REQUEST: &str = "aRequest";
+/// B. A change from inside the product the specification does not hold yet.
+pub const CHANGE_CATEGORY_B_INTERNAL: &str = "bInternal";
+/// C. A feature of a later stage, or a deferred feature, the specification
+/// already holds.
+pub const CHANGE_CATEGORY_C_FEATURE: &str = "cFeature";
+/// D. A specification defect or a change too small to name.
+pub const CHANGE_CATEGORY_D_FIX: &str = "dFix";
+/// E. A core idea of a new major.
+pub const CHANGE_CATEGORY_E_CORE_IDEA: &str = "eCoreIdea";
+/// F. A defect: the implementation does not do what the specification
+/// says.
+pub const CHANGE_CATEGORY_F_DEFECT: &str = "fDefect";
+
+/// ChangeCategory is the generated enum for `ChangeCategory` values.
+///
+/// The stored token is what [ChangeCategory::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ChangeCategory {
+    /// A. A change another product needs from this one.
+    ARequest,
+    /// B. A change from inside the product the specification does not hold yet.
+    BInternal,
+    /// C. A feature of a later stage, or a deferred feature, the specification
+    /// already holds.
+    CFeature,
+    /// D. A specification defect or a change too small to name.
+    DFix,
+    /// E. A core idea of a new major.
+    ECoreIdea,
+    /// F. A defect: the implementation does not do what the specification
+    /// says.
+    FDefect,
+}
+
+impl ChangeCategory {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ChangeCategory::ARequest => "aRequest",
+            ChangeCategory::BInternal => "bInternal",
+            ChangeCategory::CFeature => "cFeature",
+            ChangeCategory::DFix => "dFix",
+            ChangeCategory::ECoreIdea => "eCoreIdea",
+            ChangeCategory::FDefect => "fDefect",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "aRequest" => Some(ChangeCategory::ARequest),
+            "bInternal" => Some(ChangeCategory::BInternal),
+            "cFeature" => Some(ChangeCategory::CFeature),
+            "dFix" => Some(ChangeCategory::DFix),
+            "eCoreIdea" => Some(ChangeCategory::ECoreIdea),
+            "fDefect" => Some(ChangeCategory::FDefect),
+            _ => None,
+        }
+    }
+}
+
+/// parse_change_category returns token when it is a known ChangeCategory value, else "".
+pub fn parse_change_category(token: &str) -> String {
+    match token {
+        CHANGE_CATEGORY_A_REQUEST | CHANGE_CATEGORY_B_INTERNAL | CHANGE_CATEGORY_C_FEATURE | CHANGE_CATEGORY_D_FIX | CHANGE_CATEGORY_E_CORE_IDEA | CHANGE_CATEGORY_F_DEFECT => token.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// Generated enum constants for `ChangeItemStatus` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// Proposed for the release, not yet taken.
+pub const CHANGE_ITEM_STATUS_PROPOSED: &str = "proposed";
+/// Taken into the change set.
+pub const CHANGE_ITEM_STATUS_TAKEN: &str = "taken";
+/// Its sections are changed.
+pub const CHANGE_ITEM_STATUS_SPECIFIED: &str = "specified";
+/// Implemented and tested.
+pub const CHANGE_ITEM_STATUS_REALIZED: &str = "realized";
+/// Part of the released version, with every delivery condition met.
+pub const CHANGE_ITEM_STATUS_DELIVERED: &str = "delivered";
+/// Taken out after it changed sections; its id is never reused.
+pub const CHANGE_ITEM_STATUS_DROPPED: &str = "dropped";
+/// Moved to a later release.
+pub const CHANGE_ITEM_STATUS_MOVED: &str = "moved";
+
+/// ChangeItemStatus is the generated enum for `ChangeItemStatus` values.
+///
+/// The stored token is what [ChangeItemStatus::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ChangeItemStatus {
+    /// Proposed for the release, not yet taken.
+    Proposed,
+    /// Taken into the change set.
+    Taken,
+    /// Its sections are changed.
+    Specified,
+    /// Implemented and tested.
+    Realized,
+    /// Part of the released version, with every delivery condition met.
+    Delivered,
+    /// Taken out after it changed sections; its id is never reused.
+    Dropped,
+    /// Moved to a later release.
+    Moved,
+}
+
+impl ChangeItemStatus {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ChangeItemStatus::Proposed => "proposed",
+            ChangeItemStatus::Taken => "taken",
+            ChangeItemStatus::Specified => "specified",
+            ChangeItemStatus::Realized => "realized",
+            ChangeItemStatus::Delivered => "delivered",
+            ChangeItemStatus::Dropped => "dropped",
+            ChangeItemStatus::Moved => "moved",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "proposed" => Some(ChangeItemStatus::Proposed),
+            "taken" => Some(ChangeItemStatus::Taken),
+            "specified" => Some(ChangeItemStatus::Specified),
+            "realized" => Some(ChangeItemStatus::Realized),
+            "delivered" => Some(ChangeItemStatus::Delivered),
+            "dropped" => Some(ChangeItemStatus::Dropped),
+            "moved" => Some(ChangeItemStatus::Moved),
+            _ => None,
+        }
+    }
+}
+
+/// parse_change_item_status returns token when it is a known ChangeItemStatus value, else "".
+pub fn parse_change_item_status(token: &str) -> String {
+    match token {
+        CHANGE_ITEM_STATUS_PROPOSED | CHANGE_ITEM_STATUS_TAKEN | CHANGE_ITEM_STATUS_SPECIFIED | CHANGE_ITEM_STATUS_REALIZED | CHANGE_ITEM_STATUS_DELIVERED | CHANGE_ITEM_STATUS_DROPPED | CHANGE_ITEM_STATUS_MOVED => token.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// Generated enum constants for `ChangeSource` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// A request of another product.
+pub const CHANGE_SOURCE_REQUEST: &str = "request";
+/// An accepted issue.
+pub const CHANGE_SOURCE_ISSUE: &str = "issue";
+/// A feature of the specification's open scope.
+pub const CHANGE_SOURCE_FEATURE: &str = "feature";
+/// A stage of the stage plan.
+pub const CHANGE_SOURCE_STAGE: &str = "stage";
+/// The team or the product owner.
+pub const CHANGE_SOURCE_TEAM: &str = "team";
+
+/// ChangeSource is the generated enum for `ChangeSource` values.
+///
+/// The stored token is what [ChangeSource::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ChangeSource {
+    /// A request of another product.
+    Request,
+    /// An accepted issue.
+    Issue,
+    /// A feature of the specification's open scope.
+    Feature,
+    /// A stage of the stage plan.
+    Stage,
+    /// The team or the product owner.
+    Team,
+}
+
+impl ChangeSource {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ChangeSource::Request => "request",
+            ChangeSource::Issue => "issue",
+            ChangeSource::Feature => "feature",
+            ChangeSource::Stage => "stage",
+            ChangeSource::Team => "team",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "request" => Some(ChangeSource::Request),
+            "issue" => Some(ChangeSource::Issue),
+            "feature" => Some(ChangeSource::Feature),
+            "stage" => Some(ChangeSource::Stage),
+            "team" => Some(ChangeSource::Team),
+            _ => None,
+        }
+    }
+}
+
+/// parse_change_source returns token when it is a known ChangeSource value, else "".
+pub fn parse_change_source(token: &str) -> String {
+    match token {
+        CHANGE_SOURCE_REQUEST | CHANGE_SOURCE_ISSUE | CHANGE_SOURCE_FEATURE | CHANGE_SOURCE_STAGE | CHANGE_SOURCE_TEAM => token.to_string(),
+        _ => String::new(),
+    }
+}
+
 /// Generated enum constants for `ClientApplicationKind` values. The stored token is byte-
 /// identical across every language port, so documents stay cross-compatible.
 /// A graphical application with screens, forms and navigation.
@@ -1189,6 +1412,73 @@ pub fn parse_decision_state(token: &str) -> String {
     }
 }
 
+/// Generated enum constants for `DefectRootCause` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// F1. The specification states the behaviour; no test was derived from it.
+pub const DEFECT_ROOT_CAUSE_F1_TEST_NOT_DERIVED: &str = "f1TestNotDerived";
+/// F2. A test exists but asserts too little, or the wrong thing.
+pub const DEFECT_ROOT_CAUSE_F2_TEST_WRONG: &str = "f2TestWrong";
+/// F3. The behaviour follows only by reading between the lines.
+pub const DEFECT_ROOT_CAUSE_F3_SPECIFICATION_IMPLICIT: &str = "f3SpecificationImplicit";
+/// F4. The test strategy has no test of this kind at all.
+pub const DEFECT_ROOT_CAUSE_F4_TEST_TYPE_MISSING: &str = "f4TestTypeMissing";
+/// F5. Another product does not behave as the interface specification says.
+pub const DEFECT_ROOT_CAUSE_F5_PROVIDER_BEHAVES_OTHERWISE: &str = "f5ProviderBehavesOtherwise";
+
+/// DefectRootCause is the generated enum for `DefectRootCause` values.
+///
+/// The stored token is what [DefectRootCause::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum DefectRootCause {
+    /// F1. The specification states the behaviour; no test was derived from it.
+    F1TestNotDerived,
+    /// F2. A test exists but asserts too little, or the wrong thing.
+    F2TestWrong,
+    /// F3. The behaviour follows only by reading between the lines.
+    F3SpecificationImplicit,
+    /// F4. The test strategy has no test of this kind at all.
+    F4TestTypeMissing,
+    /// F5. Another product does not behave as the interface specification says.
+    F5ProviderBehavesOtherwise,
+}
+
+impl DefectRootCause {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            DefectRootCause::F1TestNotDerived => "f1TestNotDerived",
+            DefectRootCause::F2TestWrong => "f2TestWrong",
+            DefectRootCause::F3SpecificationImplicit => "f3SpecificationImplicit",
+            DefectRootCause::F4TestTypeMissing => "f4TestTypeMissing",
+            DefectRootCause::F5ProviderBehavesOtherwise => "f5ProviderBehavesOtherwise",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "f1TestNotDerived" => Some(DefectRootCause::F1TestNotDerived),
+            "f2TestWrong" => Some(DefectRootCause::F2TestWrong),
+            "f3SpecificationImplicit" => Some(DefectRootCause::F3SpecificationImplicit),
+            "f4TestTypeMissing" => Some(DefectRootCause::F4TestTypeMissing),
+            "f5ProviderBehavesOtherwise" => Some(DefectRootCause::F5ProviderBehavesOtherwise),
+            _ => None,
+        }
+    }
+}
+
+/// parse_defect_root_cause returns token when it is a known DefectRootCause value, else "".
+pub fn parse_defect_root_cause(token: &str) -> String {
+    match token {
+        DEFECT_ROOT_CAUSE_F1_TEST_NOT_DERIVED | DEFECT_ROOT_CAUSE_F2_TEST_WRONG | DEFECT_ROOT_CAUSE_F3_SPECIFICATION_IMPLICIT | DEFECT_ROOT_CAUSE_F4_TEST_TYPE_MISSING | DEFECT_ROOT_CAUSE_F5_PROVIDER_BEHAVES_OTHERWISE => token.to_string(),
+        _ => String::new(),
+    }
+}
+
 /// Generated enum constants for `EntityTenancy` values. The stored token is byte-
 /// identical across every language port, so documents stay cross-compatible.
 /// Each tenant's own rows, isolated from every other tenant's.
@@ -1234,6 +1524,104 @@ impl EntityTenancy {
 pub fn parse_entity_tenancy(token: &str) -> String {
     match token {
         ENTITY_TENANCY_TENANT | ENTITY_TENANCY_SYSTEM => token.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// Generated enum constants for `EvidenceResult` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// The tests failed.
+pub const EVIDENCE_RESULT_FAIL: &str = "fail";
+/// The tests passed.
+pub const EVIDENCE_RESULT_PASS: &str = "pass";
+
+/// EvidenceResult is the generated enum for `EvidenceResult` values.
+///
+/// The stored token is what [EvidenceResult::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum EvidenceResult {
+    /// The tests failed.
+    Fail,
+    /// The tests passed.
+    Pass,
+}
+
+impl EvidenceResult {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            EvidenceResult::Fail => "fail",
+            EvidenceResult::Pass => "pass",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "fail" => Some(EvidenceResult::Fail),
+            "pass" => Some(EvidenceResult::Pass),
+            _ => None,
+        }
+    }
+}
+
+/// parse_evidence_result returns token when it is a known EvidenceResult value, else "".
+pub fn parse_evidence_result(token: &str) -> String {
+    match token {
+        EVIDENCE_RESULT_FAIL | EVIDENCE_RESULT_PASS => token.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// Generated enum constants for `EvidenceSide` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// The release's base: the run must fail, reproducing the defect.
+pub const EVIDENCE_SIDE_BASE: &str = "base";
+/// The release: the run must pass.
+pub const EVIDENCE_SIDE_RELEASE: &str = "release";
+
+/// EvidenceSide is the generated enum for `EvidenceSide` values.
+///
+/// The stored token is what [EvidenceSide::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum EvidenceSide {
+    /// The release's base: the run must fail, reproducing the defect.
+    Base,
+    /// The release: the run must pass.
+    Release,
+}
+
+impl EvidenceSide {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            EvidenceSide::Base => "base",
+            EvidenceSide::Release => "release",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "base" => Some(EvidenceSide::Base),
+            "release" => Some(EvidenceSide::Release),
+            _ => None,
+        }
+    }
+}
+
+/// parse_evidence_side returns token when it is a known EvidenceSide value, else "".
+pub fn parse_evidence_side(token: &str) -> String {
+    match token {
+        EVIDENCE_SIDE_BASE | EVIDENCE_SIDE_RELEASE => token.to_string(),
         _ => String::new(),
     }
 }
@@ -2384,6 +2772,270 @@ impl ProtocolFeatureKind {
 pub fn parse_protocol_feature_kind(token: &str) -> String {
     match token {
         PROTOCOL_FEATURE_KIND_OIDC_AUTHORIZATION_SERVER | PROTOCOL_FEATURE_KIND_SCIM2_SERVER | PROTOCOL_FEATURE_KIND_SAML2_IDENTITY_PROVIDER => token.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// Generated enum constants for `ProviderKind` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// A product in reach that is itself specified with `tom_specs`.
+pub const PROVIDER_KIND_INTERNAL_TOM_SPECS: &str = "internalTomSpecs";
+/// A product in reach worked with a lighter process.
+pub const PROVIDER_KIND_INTERNAL_OTHER: &str = "internalOther";
+/// A project outside the organisation, used through a fork.
+pub const PROVIDER_KIND_OPEN_SOURCE: &str = "openSource";
+/// A product of another division or a partner, reached by negotiation.
+pub const PROVIDER_KIND_EXTERNAL_INFLUENCEABLE: &str = "externalInfluenceable";
+/// A product its maker keeps for many customers: a constraint.
+pub const PROVIDER_KIND_EXTERNAL_PRODUCT: &str = "externalProduct";
+
+/// ProviderKind is the generated enum for `ProviderKind` values.
+///
+/// The stored token is what [ProviderKind::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ProviderKind {
+    /// A product in reach that is itself specified with `tom_specs`.
+    InternalTomSpecs,
+    /// A product in reach worked with a lighter process.
+    InternalOther,
+    /// A project outside the organisation, used through a fork.
+    OpenSource,
+    /// A product of another division or a partner, reached by negotiation.
+    ExternalInfluenceable,
+    /// A product its maker keeps for many customers: a constraint.
+    ExternalProduct,
+}
+
+impl ProviderKind {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ProviderKind::InternalTomSpecs => "internalTomSpecs",
+            ProviderKind::InternalOther => "internalOther",
+            ProviderKind::OpenSource => "openSource",
+            ProviderKind::ExternalInfluenceable => "externalInfluenceable",
+            ProviderKind::ExternalProduct => "externalProduct",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "internalTomSpecs" => Some(ProviderKind::InternalTomSpecs),
+            "internalOther" => Some(ProviderKind::InternalOther),
+            "openSource" => Some(ProviderKind::OpenSource),
+            "externalInfluenceable" => Some(ProviderKind::ExternalInfluenceable),
+            "externalProduct" => Some(ProviderKind::ExternalProduct),
+            _ => None,
+        }
+    }
+}
+
+/// parse_provider_kind returns token when it is a known ProviderKind value, else "".
+pub fn parse_provider_kind(token: &str) -> String {
+    match token {
+        PROVIDER_KIND_INTERNAL_TOM_SPECS | PROVIDER_KIND_INTERNAL_OTHER | PROVIDER_KIND_OPEN_SOURCE | PROVIDER_KIND_EXTERNAL_INFLUENCEABLE | PROVIDER_KIND_EXTERNAL_PRODUCT => token.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// Generated enum constants for `ReleaseKind` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// The initial development of the product: the whole specification, no
+/// change set and no change marks, in `releases/1.0.0/`.
+pub const RELEASE_KIND_INITIAL: &str = "initial";
+/// A defect, security hole or provider failure in production that cannot
+/// wait for the next patch: urgent D and F items only, the emergency path.
+pub const RELEASE_KIND_EMERGENCY: &str = "emergency";
+/// Fixes: fix-sized A items, D and F items.
+pub const RELEASE_KIND_PATCH: &str = "patch";
+/// Requests, internal changes, features no longer blocked, fixes and
+/// defects.
+pub const RELEASE_KIND_MINOR: &str = "minor";
+/// Every category, the core ideas of a new major included; starts clean.
+pub const RELEASE_KIND_MAJOR: &str = "major";
+
+/// ReleaseKind is the generated enum for `ReleaseKind` values.
+///
+/// The stored token is what [ReleaseKind::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ReleaseKind {
+    /// The initial development of the product: the whole specification, no
+    /// change set and no change marks, in `releases/1.0.0/`.
+    Initial,
+    /// A defect, security hole or provider failure in production that cannot
+    /// wait for the next patch: urgent D and F items only, the emergency path.
+    Emergency,
+    /// Fixes: fix-sized A items, D and F items.
+    Patch,
+    /// Requests, internal changes, features no longer blocked, fixes and
+    /// defects.
+    Minor,
+    /// Every category, the core ideas of a new major included; starts clean.
+    Major,
+}
+
+impl ReleaseKind {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ReleaseKind::Initial => "initial",
+            ReleaseKind::Emergency => "emergency",
+            ReleaseKind::Patch => "patch",
+            ReleaseKind::Minor => "minor",
+            ReleaseKind::Major => "major",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "initial" => Some(ReleaseKind::Initial),
+            "emergency" => Some(ReleaseKind::Emergency),
+            "patch" => Some(ReleaseKind::Patch),
+            "minor" => Some(ReleaseKind::Minor),
+            "major" => Some(ReleaseKind::Major),
+            _ => None,
+        }
+    }
+}
+
+/// parse_release_kind returns token when it is a known ReleaseKind value, else "".
+pub fn parse_release_kind(token: &str) -> String {
+    match token {
+        RELEASE_KIND_INITIAL | RELEASE_KIND_EMERGENCY | RELEASE_KIND_PATCH | RELEASE_KIND_MINOR | RELEASE_KIND_MAJOR => token.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// Generated enum constants for `ReleasePath` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// Phases 1 to 8 of the initial development.
+pub const RELEASE_PATH_INITIAL: &str = "initial";
+/// The Phases 1 to 7 the change set touches.
+pub const RELEASE_PATH_FULL: &str = "full";
+/// Phase S, for a small change set.
+pub const RELEASE_PATH_SHORT: &str = "short";
+/// Phase E: contain, fix, specify, release, propagate.
+pub const RELEASE_PATH_EMERGENCY: &str = "emergency";
+
+/// ReleasePath is the generated enum for `ReleasePath` values.
+///
+/// The stored token is what [ReleasePath::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ReleasePath {
+    /// Phases 1 to 8 of the initial development.
+    Initial,
+    /// The Phases 1 to 7 the change set touches.
+    Full,
+    /// Phase S, for a small change set.
+    Short,
+    /// Phase E: contain, fix, specify, release, propagate.
+    Emergency,
+}
+
+impl ReleasePath {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ReleasePath::Initial => "initial",
+            ReleasePath::Full => "full",
+            ReleasePath::Short => "short",
+            ReleasePath::Emergency => "emergency",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "initial" => Some(ReleasePath::Initial),
+            "full" => Some(ReleasePath::Full),
+            "short" => Some(ReleasePath::Short),
+            "emergency" => Some(ReleasePath::Emergency),
+            _ => None,
+        }
+    }
+}
+
+/// parse_release_path returns token when it is a known ReleasePath value, else "".
+pub fn parse_release_path(token: &str) -> String {
+    match token {
+        RELEASE_PATH_INITIAL | RELEASE_PATH_FULL | RELEASE_PATH_SHORT | RELEASE_PATH_EMERGENCY => token.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// Generated enum constants for `ReleaseStatus` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// Prepared ahead: its change set is being arranged, its run has not
+/// started.
+pub const RELEASE_STATUS_PLANNED: &str = "planned";
+/// Its run follows the `tom_specs` process.
+pub const RELEASE_STATUS_IN_WORK: &str = "inWork";
+/// Tagged and handed over; its folder is the release's record.
+pub const RELEASE_STATUS_RELEASED: &str = "released";
+/// Abandoned; its folder stays, and it is never a base.
+pub const RELEASE_STATUS_WITHDRAWN: &str = "withdrawn";
+
+/// ReleaseStatus is the generated enum for `ReleaseStatus` values.
+///
+/// The stored token is what [ReleaseStatus::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ReleaseStatus {
+    /// Prepared ahead: its change set is being arranged, its run has not
+    /// started.
+    Planned,
+    /// Its run follows the `tom_specs` process.
+    InWork,
+    /// Tagged and handed over; its folder is the release's record.
+    Released,
+    /// Abandoned; its folder stays, and it is never a base.
+    Withdrawn,
+}
+
+impl ReleaseStatus {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ReleaseStatus::Planned => "planned",
+            ReleaseStatus::InWork => "inWork",
+            ReleaseStatus::Released => "released",
+            ReleaseStatus::Withdrawn => "withdrawn",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "planned" => Some(ReleaseStatus::Planned),
+            "inWork" => Some(ReleaseStatus::InWork),
+            "released" => Some(ReleaseStatus::Released),
+            "withdrawn" => Some(ReleaseStatus::Withdrawn),
+            _ => None,
+        }
+    }
+}
+
+/// parse_release_status returns token when it is a known ReleaseStatus value, else "".
+pub fn parse_release_status(token: &str) -> String {
+    match token {
+        RELEASE_STATUS_PLANNED | RELEASE_STATUS_IN_WORK | RELEASE_STATUS_RELEASED | RELEASE_STATUS_WITHDRAWN => token.to_string(),
         _ => String::new(),
     }
 }
@@ -4290,6 +4942,116 @@ impl StepUpRequirement {
 pub fn parse_step_up_requirement(token: &str) -> String {
     match token {
         STEP_UP_REQUIREMENT_NONE | STEP_UP_REQUIREMENT_ALWAYS | STEP_UP_REQUIREMENT_CONDITIONAL | STEP_UP_REQUIREMENT_TENANT_LISTED => token.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// Generated enum constants for `SyncPointState` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// Not yet checked, or not yet passed.
+pub const SYNC_POINT_STATE_OPEN: &str = "open";
+/// The check found differences between the two copies.
+pub const SYNC_POINT_STATE_DIFFERENCES: &str = "differences";
+/// Both copies agree; the agreed versions are written.
+pub const SYNC_POINT_STATE_AGREED: &str = "agreed";
+/// A person decided how to go on despite a difference.
+pub const SYNC_POINT_STATE_DECIDED: &str = "decided";
+
+/// SyncPointState is the generated enum for `SyncPointState` values.
+///
+/// The stored token is what [SyncPointState::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SyncPointState {
+    /// Not yet checked, or not yet passed.
+    Open,
+    /// The check found differences between the two copies.
+    Differences,
+    /// Both copies agree; the agreed versions are written.
+    Agreed,
+    /// A person decided how to go on despite a difference.
+    Decided,
+}
+
+impl SyncPointState {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            SyncPointState::Open => "open",
+            SyncPointState::Differences => "differences",
+            SyncPointState::Agreed => "agreed",
+            SyncPointState::Decided => "decided",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "open" => Some(SyncPointState::Open),
+            "differences" => Some(SyncPointState::Differences),
+            "agreed" => Some(SyncPointState::Agreed),
+            "decided" => Some(SyncPointState::Decided),
+            _ => None,
+        }
+    }
+}
+
+/// parse_sync_point_state returns token when it is a known SyncPointState value, else "".
+pub fn parse_sync_point_state(token: &str) -> String {
+    match token {
+        SYNC_POINT_STATE_OPEN | SYNC_POINT_STATE_DIFFERENCES | SYNC_POINT_STATE_AGREED | SYNC_POINT_STATE_DECIDED => token.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// Generated enum constants for `SyncPosition` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// Before Phase 4: a criterion of the gate before Phase 4.
+pub const SYNC_POSITION_BEFORE_PHASE4: &str = "beforePhase4";
+/// Before the release: a criterion of the release gate.
+pub const SYNC_POSITION_BEFORE_RELEASE: &str = "beforeRelease";
+
+/// SyncPosition is the generated enum for `SyncPosition` values.
+///
+/// The stored token is what [SyncPosition::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SyncPosition {
+    /// Before Phase 4: a criterion of the gate before Phase 4.
+    BeforePhase4,
+    /// Before the release: a criterion of the release gate.
+    BeforeRelease,
+}
+
+impl SyncPosition {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            SyncPosition::BeforePhase4 => "beforePhase4",
+            SyncPosition::BeforeRelease => "beforeRelease",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "beforePhase4" => Some(SyncPosition::BeforePhase4),
+            "beforeRelease" => Some(SyncPosition::BeforeRelease),
+            _ => None,
+        }
+    }
+}
+
+/// parse_sync_position returns token when it is a known SyncPosition value, else "".
+pub fn parse_sync_position(token: &str) -> String {
+    match token {
+        SYNC_POSITION_BEFORE_PHASE4 | SYNC_POSITION_BEFORE_RELEASE => token.to_string(),
         _ => String::new(),
     }
 }
@@ -11105,6 +11867,37 @@ impl ChangeImpactCriterionEntry {
     }
 }
 
+/// One change item of the release (form); its headline is the item's title.
+pub struct ChangeItemEntry {
+    pub node: som::SomNode,
+}
+
+impl ChangeItemEntry {
+    /// Binds a ChangeItemEntry facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ChangeItemEntry {
+        ChangeItemEntry { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> ChangeItemEntryContentForm {
+        ChangeItemEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+
+    /// On a category F item: why the defect escaped and how it is closed.
+    pub fn defect_detail(&self) -> DefectDetail {
+        DefectDetail::new(self.node.doc(), format!("{}/{}", self.node.path(), "defectDetail"))
+    }
+}
+
 /// Notification rules for change process events.
 pub struct ChangeNotificationRules {
     pub node: som::SomNode,
@@ -16253,7 +17046,7 @@ pub struct D00SolutionBlueprint {
 }
 
 /// D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D00_SOLUTION_BLUEPRINT_MODEL_VERSION: &str = "1.13";
+pub const D00_SOLUTION_BLUEPRINT_MODEL_VERSION: &str = "1.14";
 
 impl D00SolutionBlueprint {
     /// Creates the typed facade at the document root and verifies the
@@ -16398,7 +17191,7 @@ pub struct D01CurrentLandscapeAssessment {
 }
 
 /// D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION: &str = "1.13";
+pub const D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION: &str = "1.14";
 
 impl D01CurrentLandscapeAssessment {
     /// Creates the typed facade at the document root and verifies the
@@ -16540,7 +17333,7 @@ pub struct D02TargetOperatingModel {
 }
 
 /// D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D02_TARGET_OPERATING_MODEL_MODEL_VERSION: &str = "1.13";
+pub const D02_TARGET_OPERATING_MODEL_MODEL_VERSION: &str = "1.14";
 
 impl D02TargetOperatingModel {
     /// Creates the typed facade at the document root and verifies the
@@ -16698,7 +17491,7 @@ pub struct D03InformationModel {
 }
 
 /// D03_INFORMATION_MODEL_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D03_INFORMATION_MODEL_MODEL_VERSION: &str = "1.13";
+pub const D03_INFORMATION_MODEL_MODEL_VERSION: &str = "1.14";
 
 impl D03InformationModel {
     /// Creates the typed facade at the document root and verifies the
@@ -16931,7 +17724,7 @@ pub struct D04RequirementsSpecification {
 }
 
 /// D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION: &str = "1.13";
+pub const D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION: &str = "1.14";
 
 impl D04RequirementsSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -17077,7 +17870,7 @@ pub struct D05InteractionScenarios {
 }
 
 /// D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D05_INTERACTION_SCENARIOS_MODEL_VERSION: &str = "1.13";
+pub const D05_INTERACTION_SCENARIOS_MODEL_VERSION: &str = "1.14";
 
 impl D05InteractionScenarios {
     /// Creates the typed facade at the document root and verifies the
@@ -17215,7 +18008,7 @@ pub struct D06ArchitectureTechnologySpecification {
 }
 
 /// D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION: &str = "1.13";
+pub const D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION: &str = "1.14";
 
 impl D06ArchitectureTechnologySpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -17372,7 +18165,7 @@ pub struct D07IntegrationInterfaceSpecification {
 }
 
 /// D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION: &str = "1.13";
+pub const D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION: &str = "1.14";
 
 impl D07IntegrationInterfaceSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -17535,7 +18328,7 @@ pub struct D08SecurityAccessSpecification {
 }
 
 /// D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION: &str = "1.13";
+pub const D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION: &str = "1.14";
 
 impl D08SecurityAccessSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -17685,7 +18478,7 @@ pub struct D09ExperienceDesignSpecification {
 }
 
 /// D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION: &str = "1.13";
+pub const D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION: &str = "1.14";
 
 impl D09ExperienceDesignSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -17848,7 +18641,7 @@ pub struct D10QualityAcceptancePlan {
 }
 
 /// D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION: &str = "1.13";
+pub const D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION: &str = "1.14";
 
 impl D10QualityAcceptancePlan {
     /// Creates the typed facade at the document root and verifies the
@@ -18041,7 +18834,7 @@ pub struct D11DeliveryRoadmap {
 }
 
 /// D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D11_DELIVERY_ROADMAP_MODEL_VERSION: &str = "1.13";
+pub const D11_DELIVERY_ROADMAP_MODEL_VERSION: &str = "1.14";
 
 impl D11DeliveryRoadmap {
     /// Creates the typed facade at the document root and verifies the
@@ -18189,7 +18982,7 @@ pub struct D12TransitionRolloutPlan {
 }
 
 /// D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION: &str = "1.13";
+pub const D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION: &str = "1.14";
 
 impl D12TransitionRolloutPlan {
     /// Creates the typed facade at the document root and verifies the
@@ -18362,7 +19155,7 @@ pub struct D13CodeSpecsProjection {
 }
 
 /// D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D13_CODE_SPECS_PROJECTION_MODEL_VERSION: &str = "1.13";
+pub const D13_CODE_SPECS_PROJECTION_MODEL_VERSION: &str = "1.14";
 
 impl D13CodeSpecsProjection {
     /// Creates the typed facade at the document root and verifies the
@@ -18611,6 +19404,150 @@ impl D13CodeSpecsProjection {
     /// Experience CodeSpecs — the client UI seed: CE-EL/FM/LO/TX/AC/NV/ST/ER.
     pub fn experience_code_specs(&self) -> ExperienceCodeSpecs {
         ExperienceCodeSpecs::new(self.node.doc(), format!("{}/{}", self.node.path(), "experienceCodeSpecs"))
+    }
+}
+
+/// PRM Product and Release Management.
+///
+/// The record of one release of a product: the release, its change set, the
+/// providers it depends on, its synchronization points, its impact set and its
+/// delivery record.
+pub struct D14ProductReleaseManagement {
+    pub node: som::SomNode,
+}
+
+/// D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
+pub const D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION: &str = "1.14";
+
+impl D14ProductReleaseManagement {
+    /// Creates the typed facade at the document root and verifies the
+    /// document's authoring `document_version` is editable (SOM §4.2). A non-editable
+    /// stamp yields a `som::SomVersionError`.
+    pub fn new(doc: som::DocRef, document_version: &str) -> Result<D14ProductReleaseManagement, som::SomVersionError> {
+        som::check_som_model_version(D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION, document_version)?;
+        Ok(D14ProductReleaseManagement { node: som::SomNode::new(doc, "PRM".to_string()) })
+    }
+
+    /// Returns this object model's own model version (major.minor), per SOM §4.2.
+    pub fn object_model_version(&self) -> &'static str {
+        D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION
+    }
+
+    /// Classifies whether a document authored under `document_version` is
+    /// editable by this object model **without erroring** (SOM §21) — the
+    /// non-erroring companion to the constructor's SOM §4.2 check, so a read-only
+    /// viewer can branch instead of handling a `som::SomVersionError`.
+    pub fn editability_for(document_version: &str) -> som::SomEditability {
+        som::som_editability_for(D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION, document_version)
+    }
+
+    /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
+    /// document's authoring stamp already applied (SOM §21) — one call for
+    /// the former decode → load_json → thread-`document_version` sequence.
+    /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
+    /// the tree-based codec.
+    pub fn load_yaml(yaml: &str) -> Result<D14ProductReleaseManagement, SomLoadError> {
+        let tree = meta::d14_product_release_management_meta_tree();
+        let doc = som::SpecDocument::from_yaml(yaml, &tree).map_err(SomLoadError::Yaml)?;
+        let version = doc.model_version.clone();
+        D14ProductReleaseManagement::new(som::doc_ref(doc), &version).map_err(SomLoadError::Version)
+    }
+
+    /// Loads a `*.tomspecs.yaml` document from the file at `path` — the file
+    /// companion to [`D14ProductReleaseManagement::load_yaml`].
+    pub fn load_file(path: &str) -> Result<D14ProductReleaseManagement, SomLoadError> {
+        let tree = meta::d14_product_release_management_meta_tree();
+        let doc = som::SpecDocument::from_file(path, &tree).map_err(SomLoadError::Yaml)?;
+        let version = doc.model_version.clone();
+        D14ProductReleaseManagement::new(som::doc_ref(doc), &version).map_err(SomLoadError::Version)
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(&format!("{}/{}", self.node.path(), "content"))
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = format!("{}/{}", self.node.path(), "content");
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    /// Standard TomSpecs document header.
+    pub fn header(&self) -> DocumentHeader {
+        DocumentHeader::new(self.node.doc(), format!("{}/{}", self.node.path(), "header"))
+    }
+
+    /// This document's own review team; when it has members it replaces the
+    /// Solution Blueprint's team for this document type and its default team.
+    pub fn review_team(&self) -> ReviewTeam {
+        ReviewTeam::new(self.node.doc(), format!("{}/{}", self.node.path(), "reviewTeam"))
+    }
+
+    /// Chronological revision history of this document, with the reviewers of
+    /// each revision. At a major it carries the baseline entry.
+    pub fn revision_history(&self) -> som::SomList<RevisionEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "RVENT-REVS-LST"),
+            Box::new(RevisionEntry::new),
+            "RVENT-REVS-xxx".to_string(),
+        )
+    }
+
+    /// The release this document records.
+    pub fn release(&self) -> ReleaseDefinition {
+        ReleaseDefinition::new(self.node.doc(), format!("{}/{}", self.node.path(), "release"))
+    }
+
+    /// The change set: the change items this release takes, one entry each.
+    /// An item's id is never reused, even when it is dropped.
+    pub fn change_set(&self) -> som::SomList<ChangeItemEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "CHI-ITEM-LST"),
+            Box::new(ChangeItemEntry::new),
+            "CHI-ITEM-xxx".to_string(),
+        )
+    }
+
+    /// The products this release depends on.
+    pub fn providers(&self) -> som::SomList<ProviderEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "PRV-PROV-LST"),
+            Box::new(ProviderEntry::new),
+            "PRV-PROV-xxx".to_string(),
+        )
+    }
+
+    /// The positions at which this release and a partner product must agree on
+    /// the sections they share.
+    pub fn synchronization_points(&self) -> som::SomList<SyncPointEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "SYNPOI-SYNC-LST"),
+            Box::new(SyncPointEntry::new),
+            "SYNPOI-SYNC-xxx".to_string(),
+        )
+    }
+
+    /// The impact set of the change set.
+    pub fn impact_set(&self) -> ImpactSetReference {
+        ImpactSetReference::new(self.node.doc(), format!("{}/{}", self.node.path(), "impactSet"))
+    }
+
+    /// What the release delivered, written at the release.
+    pub fn delivery_record(&self) -> DeliveryRecord {
+        DeliveryRecord::new(self.node.doc(), format!("{}/{}", self.node.path(), "deliveryRecord"))
     }
 }
 
@@ -21631,6 +22568,53 @@ impl DeepLinking {
     }
 }
 
+/// DEFDET The defect detail of a category F change item (form).
+pub struct DefectDetail {
+    pub node: som::SomNode,
+}
+
+impl DefectDetail {
+    /// Binds a DefectDetail facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> DefectDetail {
+        DefectDetail { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> DefectDetailContentForm {
+        DefectDetailContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+
+    /// The red-green evidence: the run on the base and the run on the release.
+    pub fn evidence(&self) -> som::SomList<EvidenceRun> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "EVIRUN-RUNS-LST"),
+            Box::new(EvidenceRun::new),
+            "EVIRUN-RUNS-xxx".to_string(),
+        )
+    }
+
+    /// Every other place with the same gap, each closed by a change item of
+    /// this release.
+    pub fn same_gap_elsewhere(&self) -> som::SomList<GapClosure> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "GAPCLO-GAPS-LST"),
+            Box::new(GapClosure::new),
+            "GAPCLO-GAPS-xxx".to_string(),
+        )
+    }
+}
+
 /// 14.2.4. Defect Resolution.
 ///
 /// Defines how defects found during acceptance testing are classified,
@@ -21811,6 +22795,32 @@ impl DeliverableEntry {
     }
 }
 
+/// One change item's delivery: delivered or not, and its conditions (form).
+pub struct DeliveredItem {
+    pub node: som::SomNode,
+}
+
+impl DeliveredItem {
+    /// Binds a DeliveredItem facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> DeliveredItem {
+        DeliveredItem { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> DeliveredItemContentForm {
+        DeliveredItemContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
 /// An acceptance criterion entry (form).
 ///
 /// A single criterion that must be met for formal project acceptance.
@@ -21863,6 +22873,52 @@ impl DeliveryAcceptanceCriterionEntry {
     /// Current status and notes.
     pub fn status(&self) -> DeliveryAcceptanceCriterionEntryStatusForm {
         DeliveryAcceptanceCriterionEntryStatusForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "DACES"))
+    }
+}
+
+/// DLR The delivery record, written at the release (form).
+pub struct DeliveryRecord {
+    pub node: som::SomNode,
+}
+
+impl DeliveryRecord {
+    /// Binds a DeliveryRecord facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> DeliveryRecord {
+        DeliveryRecord { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> DeliveryRecordContentForm {
+        DeliveryRecordContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+
+    /// Per change item: delivered or not, and the delivery conditions.
+    pub fn items(&self) -> som::SomList<DeliveredItem> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "DELITE-ITEM-LST"),
+            Box::new(DeliveredItem::new),
+            "DELITE-ITEM-xxx".to_string(),
+        )
+    }
+
+    /// The features switched off after a late slip.
+    pub fn switched_off(&self) -> som::SomList<SwitchedOffFeature> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "SWOFEA-SWIT-LST"),
+            Box::new(SwitchedOffFeature::new),
+            "SWOFEA-SWIT-xxx".to_string(),
+        )
     }
 }
 
@@ -26654,6 +27710,32 @@ impl EventAttributePolicy {
     // (skipped: notes has no target type)
 }
 
+/// One red-green run of a defect's regression tests (form).
+pub struct EvidenceRun {
+    pub node: som::SomNode,
+}
+
+impl EvidenceRun {
+    /// Binds a EvidenceRun facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> EvidenceRun {
+        EvidenceRun { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> EvidenceRunContentForm {
+        EvidenceRunContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
 /// 3.3.2. Executive Summary Distribution.
 ///
 /// Recipients who receive only executive summaries and milestone reports.
@@ -29655,6 +30737,32 @@ impl FunctionalSuitabilityCharacteristic {
     }
 }
 
+/// Another place with the same gap, and the change item that closes it (form).
+pub struct GapClosure {
+    pub node: som::SomNode,
+}
+
+impl GapClosure {
+    /// Binds a GapClosure facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> GapClosure {
+        GapClosure { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> GapClosureContentForm {
+        GapClosureContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
 /// A gap entry (form) — a missing capability or feature.
 ///
 /// Documents a specific gap between current capabilities and business needs:
@@ -31208,6 +32316,32 @@ impl ImpactLevelDefinitions {
     /// §11.4 rule 7); the field values themselves live in the section's `form`.
     pub fn content(&self) -> ImpactLevelDefinitionsContentForm {
         ImpactLevelDefinitionsContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
+/// IMPSET The impact set of the change set (form).
+pub struct ImpactSetReference {
+    pub node: som::SomNode,
+}
+
+impl ImpactSetReference {
+    /// Binds a ImpactSetReference facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ImpactSetReference {
+        ImpactSetReference { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> ImpactSetReferenceContentForm {
+        ImpactSetReferenceContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
     }
 }
 
@@ -45238,6 +46372,32 @@ impl PrototypeType {
     }
 }
 
+/// One product this release depends on (form); its headline is its name.
+pub struct ProviderEntry {
+    pub node: som::SomNode,
+}
+
+impl ProviderEntry {
+    /// Binds a ProviderEntry facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ProviderEntry {
+        ProviderEntry { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> ProviderEntryContentForm {
+        ProviderEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
 /// Progressive Web App (PWA) requirements.
 pub struct PwaRequirements {
     pub node: som::SomNode,
@@ -46533,6 +47693,52 @@ impl RelationshipAttributeEntry {
     }
 }
 
+/// REL The release (form).
+pub struct ReleaseDefinition {
+    pub node: som::SomNode,
+}
+
+impl ReleaseDefinition {
+    /// Binds a ReleaseDefinition facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ReleaseDefinition {
+        ReleaseDefinition { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> ReleaseDefinitionContentForm {
+        ReleaseDefinitionContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+
+    /// The releases of other lines taken into this one.
+    pub fn taken_in(&self) -> som::SomList<TakenInRelease> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "TAKREL-TAKE-LST"),
+            Box::new(TakenInRelease::new),
+            "TAKREL-TAKE-xxx".to_string(),
+        )
+    }
+
+    /// The releases whose change items this release replays.
+    pub fn replays(&self) -> som::SomList<ReplayedRelease> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "REPREL-REPL-LST"),
+            Box::new(ReplayedRelease::new),
+            "REPREL-REPL-xxx".to_string(),
+        )
+    }
+}
+
 /// Release strategy.
 pub struct ReleaseStrategy {
     pub node: som::SomNode,
@@ -46906,6 +48112,32 @@ impl ReplacementSystemDependencyEntry {
     /// §11.4 rule 7); the field values themselves live in the section's `form`.
     pub fn content(&self) -> ReplacementSystemDependencyEntryContentForm {
         ReplacementSystemDependencyEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
+/// A release whose change items this release replays (form).
+pub struct ReplayedRelease {
+    pub node: som::SomNode,
+}
+
+impl ReplayedRelease {
+    /// Binds a ReplayedRelease facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ReplayedRelease {
+        ReplayedRelease { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> ReplayedReleaseContentForm {
+        ReplayedReleaseContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
     }
 }
 
@@ -57660,6 +58892,58 @@ impl SupportedLocaleEntry {
     }
 }
 
+/// A feature switched off for this release after a late slip (form).
+pub struct SwitchedOffFeature {
+    pub node: som::SomNode,
+}
+
+impl SwitchedOffFeature {
+    /// Binds a SwitchedOffFeature facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> SwitchedOffFeature {
+        SwitchedOffFeature { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> SwitchedOffFeatureContentForm {
+        SwitchedOffFeatureContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
+/// One synchronization point with a partner product (form).
+pub struct SyncPointEntry {
+    pub node: som::SomNode,
+}
+
+impl SyncPointEntry {
+    /// Binds a SyncPointEntry facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> SyncPointEntry {
+        SyncPointEntry { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> SyncPointEntryContentForm {
+        SyncPointEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
 /// 8.9. System Architecture.
 ///
 /// Detailed internal architecture (layers, packages, patterns). Covers
@@ -59807,6 +61091,32 @@ impl TabItemEntry {
     /// disabled rather than hidden authors the Graded kind.
     pub fn access(&self) -> AuthorizationRequirementSpec {
         AuthorizationRequirementSpec::new(self.node.doc(), format!("{}/{}", self.node.path(), "access"))
+    }
+}
+
+/// A release of another line taken into this one (form).
+pub struct TakenInRelease {
+    pub node: som::SomNode,
+}
+
+impl TakenInRelease {
+    /// Binds a TakenInRelease facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> TakenInRelease {
+        TakenInRelease { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> TakenInReleaseContentForm {
+        TakenInReleaseContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
     }
 }
 
@@ -88835,6 +90145,147 @@ impl ChangeImpactCriterionEntryThresholdsForm {
     }
 }
 
+/// ChangeItemEntryContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct ChangeItemEntryContentForm {
+    pub node: som::SomNode,
+}
+
+impl ChangeItemEntryContentForm {
+    /// Binds a ChangeItemEntryContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ChangeItemEntryContentForm {
+        ChangeItemEntryContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn category(&self) -> Option<ChangeCategory> {
+        ChangeCategory::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "category"))
+    }
+
+    pub fn set_category(&self, value: Option<ChangeCategory>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "category", text);
+    }
+
+    pub fn todo(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "todo")
+    }
+
+    pub fn set_todo(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "todo", value);
+    }
+
+    pub fn source(&self) -> Option<ChangeSource> {
+        ChangeSource::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "source"))
+    }
+
+    pub fn set_source(&self, value: Option<ChangeSource>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "source", text);
+    }
+
+    pub fn features(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "features")
+    }
+
+    pub fn set_features(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "features", value);
+    }
+
+    pub fn requirements(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "requirements")
+    }
+
+    pub fn set_requirements(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "requirements", value);
+    }
+
+    pub fn stages(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "stages")
+    }
+
+    pub fn set_stages(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "stages", value);
+    }
+
+    pub fn status(&self) -> Option<ChangeItemStatus> {
+        ChangeItemStatus::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "status"))
+    }
+
+    pub fn set_status(&self, value: Option<ChangeItemStatus>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "status", text);
+    }
+
+    pub fn status_reason(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "statusReason")
+    }
+
+    pub fn set_status_reason(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "statusReason", value);
+    }
+
+    pub fn replaces(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "replaces")
+    }
+
+    pub fn set_replaces(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "replaces", value);
+    }
+
+    pub fn intended_effect(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "intendedEffect")
+    }
+
+    pub fn set_intended_effect(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "intendedEffect", value);
+    }
+
+    pub fn exclusions(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "exclusions")
+    }
+
+    pub fn set_exclusions(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "exclusions", value);
+    }
+
+    pub fn user_visible_outcome(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "userVisibleOutcome")
+    }
+
+    pub fn set_user_visible_outcome(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "userVisibleOutcome", value);
+    }
+}
+
 /// ChangeNotificationRulesContentForm is the generated section facade for the `content` @Form section: its own
 /// content text followed by one typed member per form field.
 pub struct ChangeNotificationRulesContentForm {
@@ -116365,6 +117816,73 @@ impl DeepLinkPatternEntryContentForm {
     }
 }
 
+/// DefectDetailContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct DefectDetailContentForm {
+    pub node: som::SomNode,
+}
+
+impl DefectDetailContentForm {
+    /// Binds a DefectDetailContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> DefectDetailContentForm {
+        DefectDetailContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn root_cause(&self) -> Option<DefectRootCause> {
+        DefectRootCause::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "rootCause"))
+    }
+
+    pub fn set_root_cause(&self, value: Option<DefectRootCause>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "rootCause", text);
+    }
+
+    pub fn clarifications(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "clarifications")
+    }
+
+    pub fn set_clarifications(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "clarifications", value);
+    }
+
+    pub fn regression_tests(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "regressionTests")
+    }
+
+    pub fn set_regression_tests(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "regressionTests", value);
+    }
+
+    pub fn escape_note(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "escapeNote")
+    }
+
+    pub fn set_escape_note(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "escapeNote", value);
+    }
+}
+
 /// DefectResolutionContentForm is the generated section facade for the `content` @Form section: its own
 /// content text followed by one typed member per form field.
 pub struct DefectResolutionContentForm {
@@ -117302,6 +118820,111 @@ impl DeliverableEntryVersionForm {
     }
 }
 
+/// DeliveredItemContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct DeliveredItemContentForm {
+    pub node: som::SomNode,
+}
+
+impl DeliveredItemContentForm {
+    /// Binds a DeliveredItemContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> DeliveredItemContentForm {
+        DeliveredItemContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn change_item(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "changeItem")
+    }
+
+    pub fn set_change_item(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "changeItem", value);
+    }
+
+    pub fn delivered(&self) -> Option<bool> {
+        let v = self.node.doc().borrow().form_field_or(self.node.path(), "delivered");
+        if v.is_empty() { None } else { Some(v == "true") }
+    }
+
+    pub fn set_delivered(&self, value: Option<bool>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(true) => "true".to_string(), Some(false) => "false".to_string(), None => String::new() };
+        self.node.doc().borrow_mut().set_form_field(&path, "delivered", &text);
+    }
+
+    pub fn released(&self) -> Option<bool> {
+        let v = self.node.doc().borrow().form_field_or(self.node.path(), "released");
+        if v.is_empty() { None } else { Some(v == "true") }
+    }
+
+    pub fn set_released(&self, value: Option<bool>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(true) => "true".to_string(), Some(false) => "false".to_string(), None => String::new() };
+        self.node.doc().borrow_mut().set_form_field(&path, "released", &text);
+    }
+
+    pub fn acceptance_passed(&self) -> Option<bool> {
+        let v = self.node.doc().borrow().form_field_or(self.node.path(), "acceptancePassed");
+        if v.is_empty() { None } else { Some(v == "true") }
+    }
+
+    pub fn set_acceptance_passed(&self, value: Option<bool>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(true) => "true".to_string(), Some(false) => "false".to_string(), None => String::new() };
+        self.node.doc().borrow_mut().set_form_field(&path, "acceptancePassed", &text);
+    }
+
+    pub fn dependencies_in_production(&self) -> Option<bool> {
+        let v = self.node.doc().borrow().form_field_or(self.node.path(), "dependenciesInProduction");
+        if v.is_empty() { None } else { Some(v == "true") }
+    }
+
+    pub fn set_dependencies_in_production(&self, value: Option<bool>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(true) => "true".to_string(), Some(false) => "false".to_string(), None => String::new() };
+        self.node.doc().borrow_mut().set_form_field(&path, "dependenciesInProduction", &text);
+    }
+
+    pub fn enabled_for_users(&self) -> Option<bool> {
+        let v = self.node.doc().borrow().form_field_or(self.node.path(), "enabledForUsers");
+        if v.is_empty() { None } else { Some(v == "true") }
+    }
+
+    pub fn set_enabled_for_users(&self, value: Option<bool>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(true) => "true".to_string(), Some(false) => "false".to_string(), None => String::new() };
+        self.node.doc().borrow_mut().set_form_field(&path, "enabledForUsers", &text);
+    }
+
+    pub fn documentation_updated(&self) -> Option<bool> {
+        let v = self.node.doc().borrow().form_field_or(self.node.path(), "documentationUpdated");
+        if v.is_empty() { None } else { Some(v == "true") }
+    }
+
+    pub fn set_documentation_updated(&self, value: Option<bool>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(true) => "true".to_string(), Some(false) => "false".to_string(), None => String::new() };
+        self.node.doc().borrow_mut().set_form_field(&path, "documentationUpdated", &text);
+    }
+}
+
 /// DeliveryAcceptanceCriterionEntryContentForm is the generated section facade for the `content` @Form section: its own
 /// content text followed by one typed member per form field.
 pub struct DeliveryAcceptanceCriterionEntryContentForm {
@@ -117623,6 +119246,54 @@ impl DeliveryAcceptanceCriterionEntryVerificationForm {
     pub fn set_evidence_required(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "evidenceRequired", value);
+    }
+}
+
+/// DeliveryRecordContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct DeliveryRecordContentForm {
+    pub node: som::SomNode,
+}
+
+impl DeliveryRecordContentForm {
+    /// Binds a DeliveryRecordContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> DeliveryRecordContentForm {
+        DeliveryRecordContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn stages_delivered(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "stagesDelivered")
+    }
+
+    pub fn set_stages_delivered(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "stagesDelivered", value);
+    }
+
+    pub fn change_report(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "changeReport")
+    }
+
+    pub fn set_change_report(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "changeReport", value);
     }
 }
 
@@ -132225,6 +133896,83 @@ impl EventAttributePolicyContentForm {
     }
 }
 
+/// EvidenceRunContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct EvidenceRunContentForm {
+    pub node: som::SomNode,
+}
+
+impl EvidenceRunContentForm {
+    /// Binds a EvidenceRunContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> EvidenceRunContentForm {
+        EvidenceRunContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn side(&self) -> Option<EvidenceSide> {
+        EvidenceSide::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "side"))
+    }
+
+    pub fn set_side(&self, value: Option<EvidenceSide>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "side", text);
+    }
+
+    pub fn commit(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "commit")
+    }
+
+    pub fn set_commit(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "commit", value);
+    }
+
+    pub fn date(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "date")
+    }
+
+    pub fn set_date(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "date", value);
+    }
+
+    pub fn result(&self) -> Option<EvidenceResult> {
+        EvidenceResult::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "result"))
+    }
+
+    pub fn set_result(&self, value: Option<EvidenceResult>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "result", text);
+    }
+
+    pub fn path(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "path")
+    }
+
+    pub fn set_path(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "path", value);
+    }
+}
+
 /// ExistingSystemEntryBusinessContextForm is the generated section facade for the `businessContext` @Form section: its own
 /// content text followed by one typed member per form field.
 pub struct ExistingSystemEntryBusinessContextForm {
@@ -141707,6 +143455,54 @@ impl FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm {
     }
 }
 
+/// GapClosureContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct GapClosureContentForm {
+    pub node: som::SomNode,
+}
+
+impl GapClosureContentForm {
+    /// Binds a GapClosureContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> GapClosureContentForm {
+        GapClosureContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn place(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "place")
+    }
+
+    pub fn set_place(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "place", value);
+    }
+
+    pub fn closed_by(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "closedBy")
+    }
+
+    pub fn set_closed_by(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "closedBy", value);
+    }
+}
+
 /// GapEntryContentForm is the generated section facade for the `content` @Form section: its own
 /// content text followed by one typed member per form field.
 pub struct GapEntryContentForm {
@@ -145988,6 +147784,45 @@ impl ImpactLevelDefinitionsContentForm {
     pub fn set_critical_approval(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "criticalApproval", value);
+    }
+}
+
+/// ImpactSetReferenceContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct ImpactSetReferenceContentForm {
+    pub node: som::SomNode,
+}
+
+impl ImpactSetReferenceContentForm {
+    /// Binds a ImpactSetReferenceContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ImpactSetReferenceContentForm {
+        ImpactSetReferenceContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn path(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "path")
+    }
+
+    pub fn set_path(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "path", value);
     }
 }
 
@@ -190451,6 +192286,91 @@ impl PrototypeTypePrototypeTypeOverviewForm {
     }
 }
 
+/// ProviderEntryContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct ProviderEntryContentForm {
+    pub node: som::SomNode,
+}
+
+impl ProviderEntryContentForm {
+    /// Binds a ProviderEntryContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ProviderEntryContentForm {
+        ProviderEntryContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn kind(&self) -> Option<ProviderKind> {
+        ProviderKind::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "kind"))
+    }
+
+    pub fn set_kind(&self, value: Option<ProviderKind>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "kind", text);
+    }
+
+    pub fn quest(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "quest")
+    }
+
+    pub fn set_quest(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "quest", value);
+    }
+
+    pub fn repository(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "repository")
+    }
+
+    pub fn set_repository(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "repository", value);
+    }
+
+    pub fn fork_or_organisation(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "forkOrOrganisation")
+    }
+
+    pub fn set_fork_or_organisation(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "forkOrOrganisation", value);
+    }
+
+    pub fn spec_root(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "specRoot")
+    }
+
+    pub fn set_spec_root(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "specRoot", value);
+    }
+
+    pub fn flow(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "flow")
+    }
+
+    pub fn set_flow(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "flow", value);
+    }
+}
+
 /// PwaRequirementsContentForm is the generated section facade for the `content` @Form section: its own
 /// content text followed by one typed member per form field.
 pub struct PwaRequirementsContentForm {
@@ -194922,6 +196842,147 @@ impl RelationshipAttributeEntryContentForm {
     }
 }
 
+/// ReleaseDefinitionContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct ReleaseDefinitionContentForm {
+    pub node: som::SomNode,
+}
+
+impl ReleaseDefinitionContentForm {
+    /// Binds a ReleaseDefinitionContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ReleaseDefinitionContentForm {
+        ReleaseDefinitionContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn product(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "product")
+    }
+
+    pub fn set_product(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "product", value);
+    }
+
+    pub fn version(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "version")
+    }
+
+    pub fn set_version(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "version", value);
+    }
+
+    pub fn kind(&self) -> Option<ReleaseKind> {
+        ReleaseKind::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "kind"))
+    }
+
+    pub fn set_kind(&self, value: Option<ReleaseKind>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "kind", text);
+    }
+
+    pub fn line(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "line")
+    }
+
+    pub fn set_line(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "line", value);
+    }
+
+    pub fn path(&self) -> Option<ReleasePath> {
+        ReleasePath::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "path"))
+    }
+
+    pub fn set_path(&self, value: Option<ReleasePath>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "path", text);
+    }
+
+    pub fn status(&self) -> Option<ReleaseStatus> {
+        ReleaseStatus::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "status"))
+    }
+
+    pub fn set_status(&self, value: Option<ReleaseStatus>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "status", text);
+    }
+
+    pub fn base(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "base")
+    }
+
+    pub fn set_base(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "base", value);
+    }
+
+    pub fn planned_start(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "plannedStart")
+    }
+
+    pub fn set_planned_start(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "plannedStart", value);
+    }
+
+    pub fn actual_start(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "actualStart")
+    }
+
+    pub fn set_actual_start(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "actualStart", value);
+    }
+
+    pub fn planned_release(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "plannedRelease")
+    }
+
+    pub fn set_planned_release(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "plannedRelease", value);
+    }
+
+    pub fn actual_release(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "actualRelease")
+    }
+
+    pub fn set_actual_release(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "actualRelease", value);
+    }
+
+    pub fn tag(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "tag")
+    }
+
+    pub fn set_tag(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "tag", value);
+    }
+}
+
 /// ReleaseStrategyBlueGreenForm is the generated section facade for the `blueGreen` @Form section: its own
 /// content text followed by one typed member per form field.
 pub struct ReleaseStrategyBlueGreenForm {
@@ -196320,6 +198381,45 @@ impl ReplacementSystemDependencyEntryContentForm {
     pub fn set_migration_approach(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "migrationApproach", value);
+    }
+}
+
+/// ReplayedReleaseContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct ReplayedReleaseContentForm {
+    pub node: som::SomNode,
+}
+
+impl ReplayedReleaseContentForm {
+    /// Binds a ReplayedReleaseContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ReplayedReleaseContentForm {
+        ReplayedReleaseContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn version(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "version")
+    }
+
+    pub fn set_version(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "version", value);
     }
 }
 
@@ -233071,6 +235171,140 @@ impl SupportedLocaleEntryRolloutForm {
     }
 }
 
+/// SwitchedOffFeatureContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct SwitchedOffFeatureContentForm {
+    pub node: som::SomNode,
+}
+
+impl SwitchedOffFeatureContentForm {
+    /// Binds a SwitchedOffFeatureContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> SwitchedOffFeatureContentForm {
+        SwitchedOffFeatureContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn feature(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "feature")
+    }
+
+    pub fn set_feature(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "feature", value);
+    }
+
+    pub fn dependency(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "dependency")
+    }
+
+    pub fn set_dependency(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "dependency", value);
+    }
+}
+
+/// SyncPointEntryContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct SyncPointEntryContentForm {
+    pub node: som::SomNode,
+}
+
+impl SyncPointEntryContentForm {
+    /// Binds a SyncPointEntryContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> SyncPointEntryContentForm {
+        SyncPointEntryContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn partner_product(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "partnerProduct")
+    }
+
+    pub fn set_partner_product(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "partnerProduct", value);
+    }
+
+    pub fn partner_release(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "partnerRelease")
+    }
+
+    pub fn set_partner_release(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "partnerRelease", value);
+    }
+
+    pub fn position(&self) -> Option<SyncPosition> {
+        SyncPosition::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "position"))
+    }
+
+    pub fn set_position(&self, value: Option<SyncPosition>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "position", text);
+    }
+
+    pub fn state(&self) -> Option<SyncPointState> {
+        SyncPointState::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "state"))
+    }
+
+    pub fn set_state(&self, value: Option<SyncPointState>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "state", text);
+    }
+
+    pub fn agreed_date(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "agreedDate")
+    }
+
+    pub fn set_agreed_date(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "agreedDate", value);
+    }
+
+    pub fn decision(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "decision")
+    }
+
+    pub fn set_decision(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "decision", value);
+    }
+}
+
 /// SystemArchitectureSpecDecisionsForm is the generated section facade for the `decisions` @Form section: its own
 /// content text followed by one typed member per form field.
 pub struct SystemArchitectureSpecDecisionsForm {
@@ -239015,6 +241249,54 @@ impl TabItemEntryContentForm {
     pub fn set_badge_source(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "badgeSource", value);
+    }
+}
+
+/// TakenInReleaseContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct TakenInReleaseContentForm {
+    pub node: som::SomNode,
+}
+
+impl TakenInReleaseContentForm {
+    /// Binds a TakenInReleaseContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> TakenInReleaseContentForm {
+        TakenInReleaseContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn version(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "version")
+    }
+
+    pub fn set_version(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "version", value);
+    }
+
+    pub fn date(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "date")
+    }
+
+    pub fn set_date(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "date", value);
     }
 }
 

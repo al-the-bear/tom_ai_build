@@ -803,8 +803,19 @@ void _validateStructuralInvariants(
 
   // --- Step 4 — `tom_specs_model_rules.md` §10.2 invariant DETAIL-PRESENT: per-@Document details
 
+  // A `@Document` without `basedOn` is a document of its own (the release
+  // document `PRM`): it projects nothing, so neither the detail-count check
+  // nor the pure-projection check below concerns it.
+  bool isProjection(String docClassName) {
+    final basedOn = classes[docClassName]
+        ?.getAnnotation('Document')
+        ?.arguments['basedOn'];
+    return basedOn is List && basedOn.isNotEmpty;
+  }
+
   for (final docClassName in documentClasses) {
     if (docClassName == sbpRoot) continue; // SBP is the root, not a target
+    if (!isProjection(docClassName)) continue; // a standalone document
     // A CodeSpecs generation projection is `@CodeSpecKind`-driven, not
     // `@DetailedIn`-driven: the single-valued `@DetailedIn`/`@MapsTo` pair on
     // each subtree root is already spent on its Phase-3 document, so no SBP
@@ -841,9 +852,11 @@ void _validateStructuralInvariants(
   // class itself) must also be reachable from D00SolutionBlueprint. A reachable
   // type with no SBP counterpart is projection-local content — a violation.
   // The unannotated container is structural, never a projection target, so it
-  // is excluded here.
+  // is excluded here, and so is a `@Document` without `basedOn`: a document of
+  // its own, such as the release document `PRM`, owns its content.
   for (final docClassName in documentClasses) {
     if (docClassName == sbpRoot) continue;
+    if (!isProjection(docClassName)) continue; // owns its content
     final projectionReachable = _findReachableTypes(classes, docClassName);
     for (final type in projectionReachable) {
       if (type == docClassName) continue; // the projection root class itself
@@ -2138,6 +2151,20 @@ void _validateReferenceCoReachability(
     ownerBySectionId[id] = ownerBySectionId.containsKey(id) ? null : entry.key;
   }
 
+  // A document of its own may declare the documents it is loaded and checked
+  // with (`@Document(checkedWith: [...])`, the release document `PRM` with the
+  // Solution Blueprint); a reference from it resolves in their registries too.
+  List<String> checkedWith(String root) {
+    final raw = classes[root]
+        ?.getAnnotation('Document')
+        ?.arguments['checkedWith'];
+    return [
+      if (raw is List)
+        for (final t in raw)
+          if (t is String && reachableByRoot.containsKey(t)) t,
+    ];
+  }
+
   for (final className in classes.keys.toList()..sort()) {
     final cls = classes[className]!;
     final referrerRoots = [
@@ -2152,7 +2179,11 @@ void _validateReferenceCoReachability(
         final owner = ownerBySectionId[target.substring(0, dot)];
         if (owner == null) continue; // unresolvable or ambiguous — (ii) owns it
 
-        if (referrerRoots.any((r) => reachableByRoot[r]!.contains(owner))) {
+        if (referrerRoots.any(
+          (r) =>
+              reachableByRoot[r]!.contains(owner) ||
+              checkedWith(r).any((c) => reachableByRoot[c]!.contains(owner)),
+        )) {
           continue;
         }
         errors.add(

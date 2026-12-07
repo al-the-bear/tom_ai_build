@@ -265,6 +265,95 @@ function _parseBindingParameterSource(token) {
   return null;
 }
 
+// Generated enum for `ChangeCategory` values.
+const ChangeCategory = Object.freeze({
+  // A. A change another product needs from this one.
+  "aRequest": "aRequest",
+  // B. A change from inside the product the specification does not hold yet.
+  "bInternal": "bInternal",
+  // C. A feature of a later stage, or a deferred feature, the specification
+  // already holds.
+  "cFeature": "cFeature",
+  // D. A specification defect or a change too small to name.
+  "dFix": "dFix",
+  // E. A core idea of a new major.
+  "eCoreIdea": "eCoreIdea",
+  // F. A defect: the implementation does not do what the specification
+  // says.
+  "fDefect": "fDefect",
+});
+
+// Parses a stored token into a ChangeCategory value, or null.
+function _parseChangeCategory(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(ChangeCategory)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
+// Generated enum for `ChangeItemStatus` values.
+const ChangeItemStatus = Object.freeze({
+  // Proposed for the release, not yet taken.
+  "proposed": "proposed",
+  // Taken into the change set.
+  "taken": "taken",
+  // Its sections are changed.
+  "specified": "specified",
+  // Implemented and tested.
+  "realized": "realized",
+  // Part of the released version, with every delivery condition met.
+  "delivered": "delivered",
+  // Taken out after it changed sections; its id is never reused.
+  "dropped": "dropped",
+  // Moved to a later release.
+  "moved": "moved",
+});
+
+// Parses a stored token into a ChangeItemStatus value, or null.
+function _parseChangeItemStatus(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(ChangeItemStatus)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
+// Generated enum for `ChangeSource` values.
+const ChangeSource = Object.freeze({
+  // A request of another product.
+  "request": "request",
+  // An accepted issue.
+  "issue": "issue",
+  // A feature of the specification's open scope.
+  "feature": "feature",
+  // A stage of the stage plan.
+  "stage": "stage",
+  // The team or the product owner.
+  "team": "team",
+});
+
+// Parses a stored token into a ChangeSource value, or null.
+function _parseChangeSource(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(ChangeSource)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
 // Generated enum for `ClientApplicationKind` values.
 const ClientApplicationKind = Object.freeze({
   // A graphical application with screens, forms and navigation.
@@ -501,6 +590,33 @@ function _parseDecisionState(token) {
   return null;
 }
 
+// Generated enum for `DefectRootCause` values.
+const DefectRootCause = Object.freeze({
+  // F1. The specification states the behaviour; no test was derived from it.
+  "f1TestNotDerived": "f1TestNotDerived",
+  // F2. A test exists but asserts too little, or the wrong thing.
+  "f2TestWrong": "f2TestWrong",
+  // F3. The behaviour follows only by reading between the lines.
+  "f3SpecificationImplicit": "f3SpecificationImplicit",
+  // F4. The test strategy has no test of this kind at all.
+  "f4TestTypeMissing": "f4TestTypeMissing",
+  // F5. Another product does not behave as the interface specification says.
+  "f5ProviderBehavesOtherwise": "f5ProviderBehavesOtherwise",
+});
+
+// Parses a stored token into a DefectRootCause value, or null.
+function _parseDefectRootCause(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(DefectRootCause)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
 // Generated enum for `EntityTenancy` values.
 const EntityTenancy = Object.freeze({
   // Each tenant's own rows, isolated from every other tenant's.
@@ -515,6 +631,48 @@ function _parseEntityTenancy(token) {
     return null;
   }
   for (const value of Object.values(EntityTenancy)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
+// Generated enum for `EvidenceResult` values.
+const EvidenceResult = Object.freeze({
+  // The tests failed.
+  "fail": "fail",
+  // The tests passed.
+  "pass": "pass",
+});
+
+// Parses a stored token into a EvidenceResult value, or null.
+function _parseEvidenceResult(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(EvidenceResult)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
+// Generated enum for `EvidenceSide` values.
+const EvidenceSide = Object.freeze({
+  // The release's base: the run must fail, reproducing the defect.
+  "base": "base",
+  // The release: the run must pass.
+  "release": "release",
+});
+
+// Parses a stored token into a EvidenceSide value, or null.
+function _parseEvidenceSide(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(EvidenceSide)) {
     if (value === token) {
       return value;
     }
@@ -1010,6 +1168,114 @@ function _parseProtocolFeatureKind(token) {
     return null;
   }
   for (const value of Object.values(ProtocolFeatureKind)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
+// Generated enum for `ProviderKind` values.
+const ProviderKind = Object.freeze({
+  // A product in reach that is itself specified with `tom_specs`.
+  "internalTomSpecs": "internalTomSpecs",
+  // A product in reach worked with a lighter process.
+  "internalOther": "internalOther",
+  // A project outside the organisation, used through a fork.
+  "openSource": "openSource",
+  // A product of another division or a partner, reached by negotiation.
+  "externalInfluenceable": "externalInfluenceable",
+  // A product its maker keeps for many customers: a constraint.
+  "externalProduct": "externalProduct",
+});
+
+// Parses a stored token into a ProviderKind value, or null.
+function _parseProviderKind(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(ProviderKind)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
+// Generated enum for `ReleaseKind` values.
+const ReleaseKind = Object.freeze({
+  // The initial development of the product: the whole specification, no
+  // change set and no change marks, in `releases/1.0.0/`.
+  "initial": "initial",
+  // A defect, security hole or provider failure in production that cannot
+  // wait for the next patch: urgent D and F items only, the emergency path.
+  "emergency": "emergency",
+  // Fixes: fix-sized A items, D and F items.
+  "patch": "patch",
+  // Requests, internal changes, features no longer blocked, fixes and
+  // defects.
+  "minor": "minor",
+  // Every category, the core ideas of a new major included; starts clean.
+  "major": "major",
+});
+
+// Parses a stored token into a ReleaseKind value, or null.
+function _parseReleaseKind(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(ReleaseKind)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
+// Generated enum for `ReleasePath` values.
+const ReleasePath = Object.freeze({
+  // Phases 1 to 8 of the initial development.
+  "initial": "initial",
+  // The Phases 1 to 7 the change set touches.
+  "full": "full",
+  // Phase S, for a small change set.
+  "short": "short",
+  // Phase E: contain, fix, specify, release, propagate.
+  "emergency": "emergency",
+});
+
+// Parses a stored token into a ReleasePath value, or null.
+function _parseReleasePath(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(ReleasePath)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
+// Generated enum for `ReleaseStatus` values.
+const ReleaseStatus = Object.freeze({
+  // Prepared ahead: its change set is being arranged, its run has not
+  // started.
+  "planned": "planned",
+  // Its run follows the `tom_specs` process.
+  "inWork": "inWork",
+  // Tagged and handed over; its folder is the release's record.
+  "released": "released",
+  // Abandoned; its folder stays, and it is never a base.
+  "withdrawn": "withdrawn",
+});
+
+// Parses a stored token into a ReleaseStatus value, or null.
+function _parseReleaseStatus(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(ReleaseStatus)) {
     if (value === token) {
       return value;
     }
@@ -1831,6 +2097,52 @@ function _parseStepUpRequirement(token) {
     return null;
   }
   for (const value of Object.values(StepUpRequirement)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
+// Generated enum for `SyncPointState` values.
+const SyncPointState = Object.freeze({
+  // Not yet checked, or not yet passed.
+  "open": "open",
+  // The check found differences between the two copies.
+  "differences": "differences",
+  // Both copies agree; the agreed versions are written.
+  "agreed": "agreed",
+  // A person decided how to go on despite a difference.
+  "decided": "decided",
+});
+
+// Parses a stored token into a SyncPointState value, or null.
+function _parseSyncPointState(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(SyncPointState)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
+// Generated enum for `SyncPosition` values.
+const SyncPosition = Object.freeze({
+  // Before Phase 4: a criterion of the gate before Phase 4.
+  "beforePhase4": "beforePhase4",
+  // Before the release: a criterion of the release gate.
+  "beforeRelease": "beforeRelease",
+});
+
+// Parses a stored token into a SyncPosition value, or null.
+function _parseSyncPosition(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(SyncPosition)) {
     if (value === token) {
       return value;
     }
@@ -6850,6 +7162,25 @@ class ChangeImpactCriterionEntry extends SomNode {
   }
 }
 
+// One change item of the release (form); its headline is the item's title.
+class ChangeItemEntry extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new ChangeItemEntryContentForm(this.doc, this.path + "/content");
+  }
+
+  // On a category F item: why the defect escaped and how it is closed.
+  get defectDetail() {
+    return new DefectDetail(this.doc, this.path + "/defectDetail");
+  }
+}
+
 // Notification rules for change process events.
 class ChangeNotificationRules extends SomNode {
   constructor(doc, path) {
@@ -10541,7 +10872,7 @@ class CutoverProcedure extends SomNode {
 // per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -10671,7 +11002,7 @@ class D00SolutionBlueprint extends SomNode {
 // and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -10788,7 +11119,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 // cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -10916,7 +11247,7 @@ class D02TargetOperatingModel extends SomNode {
 // integrity constraints.
 class D03InformationModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11108,7 +11439,7 @@ class D03InformationModel extends SomNode {
 // and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11228,7 +11559,7 @@ class D04RequirementsSpecification extends SomNode {
 // and traceability.
 class D05InteractionScenarios extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11341,7 +11672,7 @@ class D05InteractionScenarios extends SomNode {
 // and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11478,7 +11809,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 // migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11606,7 +11937,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 // compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11736,7 +12067,7 @@ class D08SecurityAccessSpecification extends SomNode {
 // mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11879,7 +12210,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 // Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12052,7 +12383,7 @@ class D10QualityAcceptancePlan extends SomNode {
 // framework.
 class D11DeliveryRoadmap extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12175,7 +12506,7 @@ class D11DeliveryRoadmap extends SomNode {
 // transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12328,7 +12659,7 @@ class D12TransitionRolloutPlan extends SomNode {
 // models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.13";
+  static MODEL_VERSION = "1.14";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12565,6 +12896,115 @@ class D13CodeSpecsProjection extends SomNode {
   // Experience CodeSpecs — the client UI seed: CE-EL/FM/LO/TX/AC/NV/ST/ER.
   get experienceCodeSpecs() {
     return new ExperienceCodeSpecs(this.doc, this.path + "/experienceCodeSpecs");
+  }
+}
+
+// PRM Product and Release Management.
+//
+// The record of one release of a product: the release, its change set, the
+// providers it depends on, its synchronization points, its impact set and its
+// delivery record.
+class D14ProductReleaseManagement extends SomNode {
+  // The model version this object model was generated against (SOM §4.2).
+  static MODEL_VERSION = "1.14";
+
+  // Creates the typed facade at the document root and verifies the
+  // document's authoring documentVersion is editable (SOM §4.2).
+  constructor(doc, documentVersion = null) {
+    super(doc, "PRM");
+    checkSomModelVersion(D14ProductReleaseManagement.MODEL_VERSION, documentVersion);
+  }
+
+  // Loads a `*.tomspecs.yaml` document and returns the typed root with the
+  // document's authoring stamp already applied (SOM §21) — one call for
+  // the former decode → loadJson → thread-`documentVersion` sequence.
+  static loadYaml(yaml) {
+    const doc = SpecDocument.fromYaml(yaml, _meta.d14ProductReleaseManagementMetaTree);
+    return new D14ProductReleaseManagement(doc, doc.modelVersion);
+  }
+
+  // Loads a `*.tomspecs.yaml` document from the file at `path` — the file
+  // companion to `loadYaml`.
+  static loadFile(path) {
+    const doc = SpecDocument.fromFile(path, _meta.d14ProductReleaseManagementMetaTree);
+    return new D14ProductReleaseManagement(doc, doc.modelVersion);
+  }
+
+  // This object model's own model version (major.minor), per SOM §4.2.
+  get objectModelVersion() {
+    return D14ProductReleaseManagement.MODEL_VERSION;
+  }
+
+  // Classifies whether a document authored under `documentVersion` is
+  // editable by this object model, **without throwing** (SOM §21) — the
+  // non-throwing companion to the constructor's SOM §4.2 check, so a read-only
+  // viewer can branch instead of catching a SomVersionError.
+  static editabilityFor(documentVersion) {
+    return somEditabilityFor(D14ProductReleaseManagement.MODEL_VERSION, documentVersion);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return this.doc.content(this.path + "/content") || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path + "/content", value);
+  }
+
+  // Standard TomSpecs document header.
+  get header() {
+    return new DocumentHeader(this.doc, this.path + "/header");
+  }
+
+  // This document's own review team; when it has members it replaces the
+  // Solution Blueprint's team for this document type and its default team.
+  get reviewTeam() {
+    return new ReviewTeam(this.doc, this.path + "/reviewTeam");
+  }
+
+  // Chronological revision history of this document, with the reviewers of
+  // each revision. At a major it carries the baseline entry.
+  get revisionHistory() {
+    return new SomList(this.doc, this.path + "/RVENT-REVS-LST", (d, p) => new RevisionEntry(d, p), "RVENT-REVS-xxx");
+  }
+
+  // The release this document records.
+  get release() {
+    return new ReleaseDefinition(this.doc, this.path + "/release");
+  }
+
+  // The change set: the change items this release takes, one entry each.
+  // An item's id is never reused, even when it is dropped.
+  get changeSet() {
+    return new SomList(this.doc, this.path + "/CHI-ITEM-LST", (d, p) => new ChangeItemEntry(d, p), "CHI-ITEM-xxx");
+  }
+
+  // The products this release depends on.
+  get providers() {
+    return new SomList(this.doc, this.path + "/PRV-PROV-LST", (d, p) => new ProviderEntry(d, p), "PRV-PROV-xxx");
+  }
+
+  // The positions at which this release and a partner product must agree on
+  // the sections they share.
+  get synchronizationPoints() {
+    return new SomList(this.doc, this.path + "/SYNPOI-SYNC-LST", (d, p) => new SyncPointEntry(d, p), "SYNPOI-SYNC-xxx");
+  }
+
+  // The impact set of the change set.
+  get impactSet() {
+    return new ImpactSetReference(this.doc, this.path + "/impactSet");
+  }
+
+  // What the release delivered, written at the release.
+  get deliveryRecord() {
+    return new DeliveryRecord(this.doc, this.path + "/deliveryRecord");
   }
 }
 
@@ -14820,6 +15260,31 @@ class DeepLinking extends SomNode {
   }
 }
 
+// DEFDET The defect detail of a category F change item (form).
+class DefectDetail extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new DefectDetailContentForm(this.doc, this.path + "/content");
+  }
+
+  // The red-green evidence: the run on the base and the run on the release.
+  get evidence() {
+    return new SomList(this.doc, this.path + "/EVIRUN-RUNS-LST", (d, p) => new EvidenceRun(d, p), "EVIRUN-RUNS-xxx");
+  }
+
+  // Every other place with the same gap, each closed by a change item of
+  // this release.
+  get sameGapElsewhere() {
+    return new SomList(this.doc, this.path + "/GAPCLO-GAPS-LST", (d, p) => new GapClosure(d, p), "GAPCLO-GAPS-xxx");
+  }
+}
+
 // 14.2.4. Defect Resolution.
 //
 // Defines how defects found during acceptance testing are classified,
@@ -14949,6 +15414,20 @@ class DeliverableEntry extends SomNode {
   }
 }
 
+// One change item's delivery: delivered or not, and its conditions (form).
+class DeliveredItem extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new DeliveredItemContentForm(this.doc, this.path + "/content");
+  }
+}
+
 // An acceptance criterion entry (form).
 //
 // A single criterion that must be met for formal project acceptance.
@@ -14989,6 +15468,30 @@ class DeliveryAcceptanceCriterionEntry extends SomNode {
   // Current status and notes.
   get status() {
     return new DeliveryAcceptanceCriterionEntryStatusForm(this.doc, this.path + "/DACES");
+  }
+}
+
+// DLR The delivery record, written at the release (form).
+class DeliveryRecord extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new DeliveryRecordContentForm(this.doc, this.path + "/content");
+  }
+
+  // Per change item: delivered or not, and the delivery conditions.
+  get items() {
+    return new SomList(this.doc, this.path + "/DELITE-ITEM-LST", (d, p) => new DeliveredItem(d, p), "DELITE-ITEM-xxx");
+  }
+
+  // The features switched off after a late slip.
+  get switchedOff() {
+    return new SomList(this.doc, this.path + "/SWOFEA-SWIT-LST", (d, p) => new SwitchedOffFeature(d, p), "SWOFEA-SWIT-xxx");
   }
 }
 
@@ -18513,6 +19016,20 @@ class EventAttributePolicy extends SomNode {
   }
 }
 
+// One red-green run of a defect's regression tests (form).
+class EvidenceRun extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new EvidenceRunContentForm(this.doc, this.path + "/content");
+  }
+}
+
 // 3.3.2. Executive Summary Distribution.
 //
 // Recipients who receive only executive summaries and milestone reports.
@@ -20765,6 +21282,20 @@ class FunctionalSuitabilityCharacteristic extends SomNode {
   }
 }
 
+// Another place with the same gap, and the change item that closes it (form).
+class GapClosure extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new GapClosureContentForm(this.doc, this.path + "/content");
+  }
+}
+
 // A gap entry (form) — a missing capability or feature.
 //
 // Documents a specific gap between current capabilities and business needs:
@@ -21844,6 +22375,20 @@ class ImpactLevelDefinitions extends SomNode {
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   get content() {
     return new ImpactLevelDefinitionsContentForm(this.doc, this.path + "/content");
+  }
+}
+
+// IMPSET The impact set of the change set (form).
+class ImpactSetReference extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new ImpactSetReferenceContentForm(this.doc, this.path + "/content");
   }
 }
 
@@ -32010,6 +32555,20 @@ class PrototypeType extends SomNode {
   }
 }
 
+// One product this release depends on (form); its headline is its name.
+class ProviderEntry extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new ProviderEntryContentForm(this.doc, this.path + "/content");
+  }
+}
+
 // Progressive Web App (PWA) requirements.
 class PwaRequirements extends SomNode {
   constructor(doc, path) {
@@ -32939,6 +33498,30 @@ class RelationshipAttributeEntry extends SomNode {
   }
 }
 
+// REL The release (form).
+class ReleaseDefinition extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new ReleaseDefinitionContentForm(this.doc, this.path + "/content");
+  }
+
+  // The releases of other lines taken into this one.
+  get takenIn() {
+    return new SomList(this.doc, this.path + "/TAKREL-TAKE-LST", (d, p) => new TakenInRelease(d, p), "TAKREL-TAKE-xxx");
+  }
+
+  // The releases whose change items this release replays.
+  get replays() {
+    return new SomList(this.doc, this.path + "/REPREL-REPL-LST", (d, p) => new ReplayedRelease(d, p), "REPREL-REPL-xxx");
+  }
+}
+
 // Release strategy.
 class ReleaseStrategy extends SomNode {
   constructor(doc, path) {
@@ -33215,6 +33798,20 @@ class ReplacementSystemDependencyEntry extends SomNode {
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   get content() {
     return new ReplacementSystemDependencyEntryContentForm(this.doc, this.path + "/content");
+  }
+}
+
+// A release whose change items this release replays (form).
+class ReplayedRelease extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new ReplayedReleaseContentForm(this.doc, this.path + "/content");
   }
 }
 
@@ -41049,6 +41646,34 @@ class SupportedLocaleEntry extends SomNode {
   }
 }
 
+// A feature switched off for this release after a late slip (form).
+class SwitchedOffFeature extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new SwitchedOffFeatureContentForm(this.doc, this.path + "/content");
+  }
+}
+
+// One synchronization point with a partner product (form).
+class SyncPointEntry extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new SyncPointEntryContentForm(this.doc, this.path + "/content");
+  }
+}
+
 // 8.9. System Architecture.
 //
 // Detailed internal architecture (layers, packages, patterns). Covers
@@ -42694,6 +43319,20 @@ class TabItemEntry extends SomNode {
   // disabled rather than hidden authors the Graded kind.
   get access() {
     return new AuthorizationRequirementSpec(this.doc, this.path + "/access");
+  }
+}
+
+// A release of another line taken into this one (form).
+class TakenInRelease extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new TakenInReleaseContentForm(this.doc, this.path + "/content");
   }
 }
 
@@ -64756,6 +65395,121 @@ class ChangeImpactCriterionEntryThresholdsForm extends SomNode {
 }
 
 // Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class ChangeItemEntryContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get category() {
+    return this.doc.formField(this.path, "category") || '';
+  }
+
+  set category(value) {
+    this.doc.setFormField(this.path, "category", value);
+  }
+
+  get todo() {
+    return this.doc.formField(this.path, "todo") || '';
+  }
+
+  set todo(value) {
+    this.doc.setFormField(this.path, "todo", value);
+  }
+
+  get source() {
+    return this.doc.formField(this.path, "source") || '';
+  }
+
+  set source(value) {
+    this.doc.setFormField(this.path, "source", value);
+  }
+
+  get features() {
+    return this.doc.formField(this.path, "features") || '';
+  }
+
+  set features(value) {
+    this.doc.setFormField(this.path, "features", value);
+  }
+
+  get requirements() {
+    return this.doc.formField(this.path, "requirements") || '';
+  }
+
+  set requirements(value) {
+    this.doc.setFormField(this.path, "requirements", value);
+  }
+
+  get stages() {
+    return this.doc.formField(this.path, "stages") || '';
+  }
+
+  set stages(value) {
+    this.doc.setFormField(this.path, "stages", value);
+  }
+
+  get status() {
+    return this.doc.formField(this.path, "status") || '';
+  }
+
+  set status(value) {
+    this.doc.setFormField(this.path, "status", value);
+  }
+
+  get statusReason() {
+    return this.doc.formField(this.path, "statusReason") || '';
+  }
+
+  set statusReason(value) {
+    this.doc.setFormField(this.path, "statusReason", value);
+  }
+
+  get replaces() {
+    return this.doc.formField(this.path, "replaces") || '';
+  }
+
+  set replaces(value) {
+    this.doc.setFormField(this.path, "replaces", value);
+  }
+
+  get intendedEffect() {
+    return this.doc.formField(this.path, "intendedEffect") || '';
+  }
+
+  set intendedEffect(value) {
+    this.doc.setFormField(this.path, "intendedEffect", value);
+  }
+
+  get exclusions() {
+    return this.doc.formField(this.path, "exclusions") || '';
+  }
+
+  set exclusions(value) {
+    this.doc.setFormField(this.path, "exclusions", value);
+  }
+
+  get userVisibleOutcome() {
+    return this.doc.formField(this.path, "userVisibleOutcome") || '';
+  }
+
+  set userVisibleOutcome(value) {
+    this.doc.setFormField(this.path, "userVisibleOutcome", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
 class ChangeNotificationRulesContentForm extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -86008,6 +86762,57 @@ class DeepLinkPatternEntryContentForm extends SomNode {
 }
 
 // Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class DefectDetailContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get rootCause() {
+    return this.doc.formField(this.path, "rootCause") || '';
+  }
+
+  set rootCause(value) {
+    this.doc.setFormField(this.path, "rootCause", value);
+  }
+
+  get clarifications() {
+    return this.doc.formField(this.path, "clarifications") || '';
+  }
+
+  set clarifications(value) {
+    this.doc.setFormField(this.path, "clarifications", value);
+  }
+
+  get regressionTests() {
+    return this.doc.formField(this.path, "regressionTests") || '';
+  }
+
+  set regressionTests(value) {
+    this.doc.setFormField(this.path, "regressionTests", value);
+  }
+
+  get escapeNote() {
+    return this.doc.formField(this.path, "escapeNote") || '';
+  }
+
+  set escapeNote(value) {
+    this.doc.setFormField(this.path, "escapeNote", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
 class DefectResolutionContentForm extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -86725,6 +87530,87 @@ class DeliverableEntryVersionForm extends SomNode {
 }
 
 // Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class DeliveredItemContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get changeItem() {
+    return this.doc.formField(this.path, "changeItem") || '';
+  }
+
+  set changeItem(value) {
+    this.doc.setFormField(this.path, "changeItem", value);
+  }
+
+  get delivered() {
+    const v = this.doc.formField(this.path, "delivered");
+    return v == null ? null : v === 'true';
+  }
+
+  set delivered(value) {
+    this.doc.setFormField(this.path, "delivered", value == null ? '' : (value ? 'true' : 'false'));
+  }
+
+  get released() {
+    const v = this.doc.formField(this.path, "released");
+    return v == null ? null : v === 'true';
+  }
+
+  set released(value) {
+    this.doc.setFormField(this.path, "released", value == null ? '' : (value ? 'true' : 'false'));
+  }
+
+  get acceptancePassed() {
+    const v = this.doc.formField(this.path, "acceptancePassed");
+    return v == null ? null : v === 'true';
+  }
+
+  set acceptancePassed(value) {
+    this.doc.setFormField(this.path, "acceptancePassed", value == null ? '' : (value ? 'true' : 'false'));
+  }
+
+  get dependenciesInProduction() {
+    const v = this.doc.formField(this.path, "dependenciesInProduction");
+    return v == null ? null : v === 'true';
+  }
+
+  set dependenciesInProduction(value) {
+    this.doc.setFormField(this.path, "dependenciesInProduction", value == null ? '' : (value ? 'true' : 'false'));
+  }
+
+  get enabledForUsers() {
+    const v = this.doc.formField(this.path, "enabledForUsers");
+    return v == null ? null : v === 'true';
+  }
+
+  set enabledForUsers(value) {
+    this.doc.setFormField(this.path, "enabledForUsers", value == null ? '' : (value ? 'true' : 'false'));
+  }
+
+  get documentationUpdated() {
+    const v = this.doc.formField(this.path, "documentationUpdated");
+    return v == null ? null : v === 'true';
+  }
+
+  set documentationUpdated(value) {
+    this.doc.setFormField(this.path, "documentationUpdated", value == null ? '' : (value ? 'true' : 'false'));
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
 class DeliveryAcceptanceCriterionEntryContentForm extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -86963,6 +87849,41 @@ class DeliveryAcceptanceCriterionEntryVerificationForm extends SomNode {
 
   set evidenceRequired(value) {
     this.doc.setFormField(this.path, "evidenceRequired", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class DeliveryRecordContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get stagesDelivered() {
+    return this.doc.formField(this.path, "stagesDelivered") || '';
+  }
+
+  set stagesDelivered(value) {
+    this.doc.setFormField(this.path, "stagesDelivered", value);
+  }
+
+  get changeReport() {
+    return this.doc.formField(this.path, "changeReport") || '';
+  }
+
+  set changeReport(value) {
+    this.doc.setFormField(this.path, "changeReport", value);
   }
 }
 
@@ -98150,6 +99071,65 @@ class EventAttributePolicyContentForm extends SomNode {
   }
 }
 
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class EvidenceRunContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get side() {
+    return this.doc.formField(this.path, "side") || '';
+  }
+
+  set side(value) {
+    this.doc.setFormField(this.path, "side", value);
+  }
+
+  get commit() {
+    return this.doc.formField(this.path, "commit") || '';
+  }
+
+  set commit(value) {
+    this.doc.setFormField(this.path, "commit", value);
+  }
+
+  get date() {
+    return this.doc.formField(this.path, "date") || '';
+  }
+
+  set date(value) {
+    this.doc.setFormField(this.path, "date", value);
+  }
+
+  get result() {
+    return this.doc.formField(this.path, "result") || '';
+  }
+
+  set result(value) {
+    this.doc.setFormField(this.path, "result", value);
+  }
+
+  get path_() {
+    return this.doc.formField(this.path, "path") || '';
+  }
+
+  set path_(value) {
+    this.doc.setFormField(this.path, "path", value);
+  }
+}
+
 // Generated section facade for the `businessContext` @Form section: its own content text followed by one typed member per form field.
 class ExistingSystemEntryBusinessContextForm extends SomNode {
   constructor(doc, path) {
@@ -105469,6 +106449,41 @@ class FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm extend
 }
 
 // Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class GapClosureContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get place() {
+    return this.doc.formField(this.path, "place") || '';
+  }
+
+  set place(value) {
+    this.doc.setFormField(this.path, "place", value);
+  }
+
+  get closedBy() {
+    return this.doc.formField(this.path, "closedBy") || '';
+  }
+
+  set closedBy(value) {
+    this.doc.setFormField(this.path, "closedBy", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
 class GapEntryContentForm extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -108733,6 +109748,33 @@ class ImpactLevelDefinitionsContentForm extends SomNode {
 
   set criticalApproval(value) {
     this.doc.setFormField(this.path, "criticalApproval", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class ImpactSetReferenceContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get path_() {
+    return this.doc.formField(this.path, "path") || '';
+  }
+
+  set path_(value) {
+    this.doc.setFormField(this.path, "path", value);
   }
 }
 
@@ -143173,6 +144215,73 @@ class PrototypeTypePrototypeTypeOverviewForm extends SomNode {
 }
 
 // Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class ProviderEntryContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get kind() {
+    return this.doc.formField(this.path, "kind") || '';
+  }
+
+  set kind(value) {
+    this.doc.setFormField(this.path, "kind", value);
+  }
+
+  get quest() {
+    return this.doc.formField(this.path, "quest") || '';
+  }
+
+  set quest(value) {
+    this.doc.setFormField(this.path, "quest", value);
+  }
+
+  get repository() {
+    return this.doc.formField(this.path, "repository") || '';
+  }
+
+  set repository(value) {
+    this.doc.setFormField(this.path, "repository", value);
+  }
+
+  get forkOrOrganisation() {
+    return this.doc.formField(this.path, "forkOrOrganisation") || '';
+  }
+
+  set forkOrOrganisation(value) {
+    this.doc.setFormField(this.path, "forkOrOrganisation", value);
+  }
+
+  get specRoot() {
+    return this.doc.formField(this.path, "specRoot") || '';
+  }
+
+  set specRoot(value) {
+    this.doc.setFormField(this.path, "specRoot", value);
+  }
+
+  get flow() {
+    return this.doc.formField(this.path, "flow") || '';
+  }
+
+  set flow(value) {
+    this.doc.setFormField(this.path, "flow", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
 class PwaRequirementsContentForm extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -146621,6 +147730,121 @@ class RelationshipAttributeEntryContentForm extends SomNode {
   }
 }
 
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class ReleaseDefinitionContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get product() {
+    return this.doc.formField(this.path, "product") || '';
+  }
+
+  set product(value) {
+    this.doc.setFormField(this.path, "product", value);
+  }
+
+  get version() {
+    return this.doc.formField(this.path, "version") || '';
+  }
+
+  set version(value) {
+    this.doc.setFormField(this.path, "version", value);
+  }
+
+  get kind() {
+    return this.doc.formField(this.path, "kind") || '';
+  }
+
+  set kind(value) {
+    this.doc.setFormField(this.path, "kind", value);
+  }
+
+  get line() {
+    return this.doc.formField(this.path, "line") || '';
+  }
+
+  set line(value) {
+    this.doc.setFormField(this.path, "line", value);
+  }
+
+  get path_() {
+    return this.doc.formField(this.path, "path") || '';
+  }
+
+  set path_(value) {
+    this.doc.setFormField(this.path, "path", value);
+  }
+
+  get status() {
+    return this.doc.formField(this.path, "status") || '';
+  }
+
+  set status(value) {
+    this.doc.setFormField(this.path, "status", value);
+  }
+
+  get base() {
+    return this.doc.formField(this.path, "base") || '';
+  }
+
+  set base(value) {
+    this.doc.setFormField(this.path, "base", value);
+  }
+
+  get plannedStart() {
+    return this.doc.formField(this.path, "plannedStart") || '';
+  }
+
+  set plannedStart(value) {
+    this.doc.setFormField(this.path, "plannedStart", value);
+  }
+
+  get actualStart() {
+    return this.doc.formField(this.path, "actualStart") || '';
+  }
+
+  set actualStart(value) {
+    this.doc.setFormField(this.path, "actualStart", value);
+  }
+
+  get plannedRelease() {
+    return this.doc.formField(this.path, "plannedRelease") || '';
+  }
+
+  set plannedRelease(value) {
+    this.doc.setFormField(this.path, "plannedRelease", value);
+  }
+
+  get actualRelease() {
+    return this.doc.formField(this.path, "actualRelease") || '';
+  }
+
+  set actualRelease(value) {
+    this.doc.setFormField(this.path, "actualRelease", value);
+  }
+
+  get tag() {
+    return this.doc.formField(this.path, "tag") || '';
+  }
+
+  set tag(value) {
+    this.doc.setFormField(this.path, "tag", value);
+  }
+}
+
 // Generated section facade for the `blueGreen` @Form section: its own content text followed by one typed member per form field.
 class ReleaseStrategyBlueGreenForm extends SomNode {
   constructor(doc, path) {
@@ -147713,6 +148937,33 @@ class ReplacementSystemDependencyEntryContentForm extends SomNode {
 
   set migrationApproach(value) {
     this.doc.setFormField(this.path, "migrationApproach", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class ReplayedReleaseContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get version() {
+    return this.doc.formField(this.path, "version") || '';
+  }
+
+  set version(value) {
+    this.doc.setFormField(this.path, "version", value);
   }
 }
 
@@ -176108,6 +177359,108 @@ class SupportedLocaleEntryRolloutForm extends SomNode {
   }
 }
 
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class SwitchedOffFeatureContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get feature() {
+    return this.doc.formField(this.path, "feature") || '';
+  }
+
+  set feature(value) {
+    this.doc.setFormField(this.path, "feature", value);
+  }
+
+  get dependency() {
+    return this.doc.formField(this.path, "dependency") || '';
+  }
+
+  set dependency(value) {
+    this.doc.setFormField(this.path, "dependency", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class SyncPointEntryContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get partnerProduct() {
+    return this.doc.formField(this.path, "partnerProduct") || '';
+  }
+
+  set partnerProduct(value) {
+    this.doc.setFormField(this.path, "partnerProduct", value);
+  }
+
+  get partnerRelease() {
+    return this.doc.formField(this.path, "partnerRelease") || '';
+  }
+
+  set partnerRelease(value) {
+    this.doc.setFormField(this.path, "partnerRelease", value);
+  }
+
+  get position() {
+    return this.doc.formField(this.path, "position") || '';
+  }
+
+  set position(value) {
+    this.doc.setFormField(this.path, "position", value);
+  }
+
+  get state() {
+    return this.doc.formField(this.path, "state") || '';
+  }
+
+  set state(value) {
+    this.doc.setFormField(this.path, "state", value);
+  }
+
+  get agreedDate() {
+    return this.doc.formField(this.path, "agreedDate") || '';
+  }
+
+  set agreedDate(value) {
+    this.doc.setFormField(this.path, "agreedDate", value);
+  }
+
+  get decision() {
+    return this.doc.formField(this.path, "decision") || '';
+  }
+
+  set decision(value) {
+    this.doc.setFormField(this.path, "decision", value);
+  }
+}
+
 // Generated section facade for the `decisions` @Form section: its own content text followed by one typed member per form field.
 class SystemArchitectureSpecDecisionsForm extends SomNode {
   constructor(doc, path) {
@@ -180647,6 +182000,41 @@ class TabItemEntryContentForm extends SomNode {
 
   set badgeSource(value) {
     this.doc.setFormField(this.path, "badgeSource", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class TakenInReleaseContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get version() {
+    return this.doc.formField(this.path, "version") || '';
+  }
+
+  set version(value) {
+    this.doc.setFormField(this.path, "version", value);
+  }
+
+  get date() {
+    return this.doc.formField(this.path, "date") || '';
+  }
+
+  set date(value) {
+    this.doc.setFormField(this.path, "date", value);
   }
 }
 
@@ -199015,13 +200403,19 @@ module.exports = {
   BindingErrorFormat,
   BindingHttpMethod,
   BindingParameterSource,
+  ChangeCategory,
+  ChangeItemStatus,
+  ChangeSource,
   ClientApplicationKind,
   ConfigValueType,
   ConstraintEnforcement,
   ContextRelationshipType,
   DataAttributeKind,
   DecisionState,
+  DefectRootCause,
   EntityTenancy,
+  EvidenceResult,
+  EvidenceSide,
   ExportFieldKind,
   FlowReturnPoint,
   GenerationUnitKind,
@@ -199036,6 +200430,10 @@ module.exports = {
   Priority,
   Probability,
   ProtocolFeatureKind,
+  ProviderKind,
+  ReleaseKind,
+  ReleasePath,
+  ReleaseStatus,
   ReportColumnKind,
   ReportFilterValueKind,
   RequirementDependencyType,
@@ -199050,6 +200448,8 @@ module.exports = {
   SpecDocumentType,
   Status,
   StepUpRequirement,
+  SyncPointState,
+  SyncPosition,
   TranslationReviewStatus,
   UserAttributePlacement,
   AcceptanceCriteriaList,
@@ -199191,6 +200591,7 @@ module.exports = {
   ChangeControlBoard,
   ChangeImpactCriteria,
   ChangeImpactCriterionEntry,
+  ChangeItemEntry,
   ChangeNotificationRules,
   ChangeProcedure,
   ChangeProcess,
@@ -199313,6 +200714,7 @@ module.exports = {
   D11DeliveryRoadmap,
   D12TransitionRolloutPlan,
   D13CodeSpecsProjection,
+  D14ProductReleaseManagement,
   DashboardEntry,
   DashboardRequirements,
   DashboardTemplates,
@@ -199371,11 +200773,14 @@ module.exports = {
   DecisionPoints,
   DeepLinkPatternEntry,
   DeepLinking,
+  DefectDetail,
   DefectResolution,
   DeferredScopeItemEntry,
   DeliverableDependencies,
   DeliverableEntry,
+  DeliveredItem,
   DeliveryAcceptanceCriterionEntry,
+  DeliveryRecord,
   DeliveryScope,
   DeliveryScopeAndAcceptance,
   DeliveryTransitionAndRollout,
@@ -199475,6 +200880,7 @@ module.exports = {
   EvaluationCriteria,
   EvaluationCriterionEntry,
   EventAttributePolicy,
+  EvidenceRun,
   ExecutiveSummaryDistribution,
   ExistingSystemEntry,
   ExistingSystemsLandscape,
@@ -199534,6 +200940,7 @@ module.exports = {
   FunctionalRequirements,
   FunctionalResponsibilities,
   FunctionalSuitabilityCharacteristic,
+  GapClosure,
   GapEntry,
   GenerationUnitEmitterEntry,
   GenerationUnitEntry,
@@ -199570,6 +200977,7 @@ module.exports = {
   IdentitySourceEntry,
   IdentityVerificationPolicy,
   ImpactLevelDefinitions,
+  ImpactSetReference,
   IncidentManagementRequirements,
   IncidentResponsePlan,
   IndustryProtocolComplianceEntry,
@@ -199873,6 +201281,7 @@ module.exports = {
   PrototypeGoalEntry,
   PrototypeGoals,
   PrototypeType,
+  ProviderEntry,
   PwaRequirements,
   QualityAndAcceptanceModel,
   QualityCategoryEntry,
@@ -199903,6 +201312,7 @@ module.exports = {
   RegulatoryRequirementEntry,
   RelatedDocumentEntry,
   RelationshipAttributeEntry,
+  ReleaseDefinition,
   ReleaseStrategy,
   RelevantSectionEntry,
   Reliability,
@@ -199912,6 +201322,7 @@ module.exports = {
   ReplacementInventory,
   ReplacementPhaseEntry,
   ReplacementSystemDependencyEntry,
+  ReplayedRelease,
   ReportChartAxes,
   ReportChartEntry,
   ReportColumnEntry,
@@ -200134,6 +201545,8 @@ module.exports = {
   SupportAccess,
   SupportDeliverables,
   SupportedLocaleEntry,
+  SwitchedOffFeature,
+  SyncPointEntry,
   SystemArchitectureSpec,
   SystemBoundaries,
   SystemBusinessCriticality,
@@ -200170,6 +201583,7 @@ module.exports = {
   SystemsToReplace,
   TabBarDefinitionEntry,
   TabItemEntry,
+  TakenInRelease,
   TargetOperatingModel,
   TargetPlatformEntry,
   TeamMemberEntry,
@@ -200639,6 +202053,7 @@ module.exports = {
   ChangeImpactCriterionEntryGovernanceForm,
   ChangeImpactCriterionEntryMeasurementForm,
   ChangeImpactCriterionEntryThresholdsForm,
+  ChangeItemEntryContentForm,
   ChangeNotificationRulesContentForm,
   ChangeProcedureSummaryForm,
   ChangeProcessContentForm,
@@ -201045,6 +202460,7 @@ module.exports = {
   DecisionPointEntryStakeholdersForm,
   DecisionPointsContentForm,
   DeepLinkPatternEntryContentForm,
+  DefectDetailContentForm,
   DefectResolutionContentForm,
   DefectResolutionProcessForm,
   DefectResolutionReportingForm,
@@ -201060,12 +202476,14 @@ module.exports = {
   DeliverableEntryOwnershipForm,
   DeliverableEntryQualityForm,
   DeliverableEntryVersionForm,
+  DeliveredItemContentForm,
   DeliveryAcceptanceCriterionEntryContentForm,
   DeliveryAcceptanceCriterionEntryDefinitionForm,
   DeliveryAcceptanceCriterionEntryOwnershipForm,
   DeliveryAcceptanceCriterionEntryStatusForm,
   DeliveryAcceptanceCriterionEntryTraceabilityForm,
   DeliveryAcceptanceCriterionEntryVerificationForm,
+  DeliveryRecordContentForm,
   DependencyHealthMonitoringCacheForm,
   DependencyHealthMonitoringContentForm,
   DependencyHealthMonitoringExternalForm,
@@ -201292,6 +202710,7 @@ module.exports = {
   EvaluationCriterionEntryProcessForm,
   EvaluationCriterionEntryScoringForm,
   EventAttributePolicyContentForm,
+  EvidenceRunContentForm,
   ExistingSystemEntryBusinessContextForm,
   ExistingSystemEntryContentForm,
   ExistingSystemEntryInfrastructureForm,
@@ -201430,6 +202849,7 @@ module.exports = {
   FunctionalRequirementsSummaryFormForm,
   FunctionalResponsibilitiesContentForm,
   FunctionalSuitabilityCharacteristicFunctionalSuitabilityContentForm,
+  GapClosureContentForm,
   GapEntryContentForm,
   GapEntryDescriptionForm,
   GapEntryDiscoveryForm,
@@ -201498,6 +202918,7 @@ module.exports = {
   IdentityVerificationPolicyMethodsForm,
   IdentityVerificationPolicyWorkflowForm,
   ImpactLevelDefinitionsContentForm,
+  ImpactSetReferenceContentForm,
   IncidentManagementRequirementsCommunicationForm,
   IncidentManagementRequirementsContentForm,
   IncidentManagementRequirementsMetricsForm,
@@ -202134,6 +203555,7 @@ module.exports = {
   PrototypeResourcesForm,
   PrototypeTimelineForm,
   PrototypeTypePrototypeTypeOverviewForm,
+  ProviderEntryContentForm,
   PwaRequirementsContentForm,
   PwaRequirementsIconsForm,
   PwaRequirementsInstallationForm,
@@ -202200,6 +203622,7 @@ module.exports = {
   RegulatoryRequirementEntryContentForm,
   RelatedDocumentEntryContentForm,
   RelationshipAttributeEntryContentForm,
+  ReleaseDefinitionContentForm,
   ReleaseStrategyBlueGreenForm,
   ReleaseStrategyCanaryForm,
   ReleaseStrategyContentForm,
@@ -202219,6 +203642,7 @@ module.exports = {
   RemovedRoleEntryTransitionForm,
   ReplacementPhaseEntryContentForm,
   ReplacementSystemDependencyEntryContentForm,
+  ReplayedReleaseContentForm,
   ReportChartAxesContentForm,
   ReportChartEntryContentForm,
   ReportChartEntryDisplayForm,
@@ -202755,6 +204179,8 @@ module.exports = {
   SupportedLocaleEntryContentForm,
   SupportedLocaleEntryFormattingForm,
   SupportedLocaleEntryRolloutForm,
+  SwitchedOffFeatureContentForm,
+  SyncPointEntryContentForm,
   SystemArchitectureSpecDecisionsForm,
   SystemBusinessCriticalityContentForm,
   SystemBusinessCriticalityGovernanceForm,
@@ -202847,6 +204273,7 @@ module.exports = {
   TabBarDefinitionEntryContentForm,
   TabBarDefinitionEntryLoadingForm,
   TabItemEntryContentForm,
+  TakenInReleaseContentForm,
   TargetPlatformEntryArchitectureForm,
   TargetPlatformEntryContentForm,
   TargetPlatformEntryLifecycleForm,

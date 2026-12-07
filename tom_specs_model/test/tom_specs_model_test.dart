@@ -48,11 +48,11 @@ void main() {
   });
 
   group('DocSpecsProject (canonical container root, V2/N9)', () {
-    test('default-constructs the full tree with all 14 document roots', () {
+    test('default-constructs the full tree with all 15 document roots', () {
       final spec = DocSpecsProject();
 
       // Solution Blueprint master + the 12 Phase 3 projection roots + the
-      // D13 CodeSpecs generation projection.
+      // D13 CodeSpecs generation projection + the D14 release document.
       expect(spec.solutionBlueprint, isA<D00SolutionBlueprint>());
       expect(
         spec.securityAccessSpecification,
@@ -85,6 +85,7 @@ void main() {
         isA<D09ExperienceDesignSpecification>(),
       );
       expect(spec.codeSpecsProjection, isA<D13CodeSpecsProjection>());
+      expect(spec.productReleaseManagement, isA<D14ProductReleaseManagement>());
     });
 
     test('is not a document node — carries no @Document / @SectionId (N9)', () {

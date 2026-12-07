@@ -2028,6 +2028,16 @@ fn meta_children_change_impact_criterion_entry(_s: &mut HashSet<String>) -> Vec<
     ]
 }
 
+fn meta_children_change_item_entry(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "ChangeItemEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "category".to_string(), type_name: "ChangeCategory".to_string(), description: "Category".to_string(), required: true, hint: "A request, B internal, C feature, D fix, E core idea, F defect.".to_string(), order: 0, enum_values: vec!["aRequest".to_string(), "bInternal".to_string(), "cFeature".to_string(), "dFix".to_string(), "eCoreIdea".to_string(), "fDefect".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "todo".to_string(), type_name: "String".to_string(), description: "Todo".to_string(), required: false, hint: "The todo the item is planned as: <quest>/<id>.".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "source".to_string(), type_name: "ChangeSource".to_string(), description: "Source".to_string(), required: false, hint: "request, issue, feature, stage or team.".to_string(), order: 2, enum_values: vec!["request".to_string(), "issue".to_string(), "feature".to_string(), "stage".to_string(), "team".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "features".to_string(), type_name: "String".to_string(), description: "Features".to_string(), required: false, hint: "The Blueprint features it concerns (FPE-…), comma-separated.".to_string(), order: 3, enum_values: vec![], refers_to: vec!["FPE.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "requirements".to_string(), type_name: "String".to_string(), description: "Requirements".to_string(), required: false, hint: "The Blueprint requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated.".to_string(), order: 4, enum_values: vec![], refers_to: vec!["FRE.@sectionId".to_string(), "TERQ.@sectionId".to_string(), "SECRQ.@sectionId".to_string(), "ORRQ.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "stages".to_string(), type_name: "String".to_string(), description: "Stages".to_string(), required: false, hint: "The Blueprint stages it concerns (STAGE-…), comma-separated.".to_string(), order: 5, enum_values: vec![], refers_to: vec!["STAGE.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "status".to_string(), type_name: "ChangeItemStatus".to_string(), description: "Status".to_string(), required: true, hint: "proposed, taken, specified, realized, delivered, dropped or moved.".to_string(), order: 6, enum_values: vec!["proposed".to_string(), "taken".to_string(), "specified".to_string(), "realized".to_string(), "delivered".to_string(), "dropped".to_string(), "moved".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "statusReason".to_string(), type_name: "String".to_string(), description: "Reason".to_string(), required: false, hint: "Why the item was dropped or moved.".to_string(), order: 7, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "replaces".to_string(), type_name: "String".to_string(), description: "Replaces".to_string(), required: false, hint: "For a replay: the replayed release's item, <version>:CHI-ITEM-<n>.".to_string(), order: 8, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "intendedEffect".to_string(), type_name: "String".to_string(), description: "Intended Effect".to_string(), required: false, hint: "What the item changes in the system.".to_string(), order: 9, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: true }, som::SomFormFieldMeta { name: "exclusions".to_string(), type_name: "String".to_string(), description: "Exclusions".to_string(), required: false, hint: "What it deliberately leaves as it is.".to_string(), order: 10, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: true }, som::SomFormFieldMeta { name: "userVisibleOutcome".to_string(), type_name: "String".to_string(), description: "User-Visible Outcome".to_string(), required: false, hint: "What its users notice.".to_string(), order: 11, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: true }] }), ..som::SomMetaNode::default() }),
+        meta_cx("DefectDetail", s, meta_children_defect_detail, |r, c| som::SomMetaNode {
+            class_name: "DefectDetail".to_string(), member_name: "defectDetail".to_string(), class_section_id: "DEFDET".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "DefectDetail".to_string(), serialization_order: Some(1), doc_comment: "On a category F item: why the defect escaped and how it is closed.".to_string(), class_doc_comment: "DEFDET The defect detail of a category F change item (form).".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
+    ]
+}
+
 fn meta_children_change_notification_rules(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "ChangeNotificationRules".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "submissionNotification".to_string(), type_name: "String".to_string(), description: "Submission Notification".to_string(), required: false, hint: "Who is notified when a change is submitted".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "assessmentNotification".to_string(), type_name: "String".to_string(), description: "Assessment Notification".to_string(), required: false, hint: "Who is notified during assessment".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "approvalNotification".to_string(), type_name: "String".to_string(), description: "Approval Notification".to_string(), required: false, hint: "Who is notified of approval/rejection".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "implementationNotification".to_string(), type_name: "String".to_string(), description: "Implementation Notification".to_string(), required: false, hint: "Who is notified when change is implemented".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "closureNotification".to_string(), type_name: "String".to_string(), description: "Closure Notification".to_string(), required: false, hint: "Who is notified when change is closed".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "escalationNotification".to_string(), type_name: "String".to_string(), description: "Escalation Notification".to_string(), required: false, hint: "Who is notified on escalation".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
@@ -4555,6 +4565,64 @@ fn meta_children_d13_code_specs_projection(s: &mut HashSet<String>) -> Vec<Rc<so
     ]
 }
 
+fn meta_children_d14_product_release_management(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "D14ProductReleaseManagement".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_CONTENT.to_string(), type_name: "String".to_string(), serialization_order: Some(0), content_type: Some(som::SomContentTypeMeta { type_: "text".to_string(), description: "".to_string() }), content_help: "What this release is for, in a few sentences: its kind, its main change items and what it means for its users.".to_string(), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), ..som::SomMetaNode::default() }),
+        meta_cx("DocumentHeader", s, meta_children_document_header, |r, c| som::SomMetaNode {
+            class_name: "DocumentHeader".to_string(), member_name: "header".to_string(), class_section_id: "DOCHD".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "DocumentHeader".to_string(), serialization_order: Some(1), doc_comment: "Standard TomSpecs document header.".to_string(), class_doc_comment: "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
+        meta_cx("ReviewTeam", s, meta_children_review_team, |r, c| som::SomMetaNode {
+            class_name: "ReviewTeam".to_string(), member_name: "reviewTeam".to_string(), class_section_id: "RVTEAM".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ReviewTeam".to_string(), serialization_order: Some(2), doc_comment: "This document's own review team; when it has members it replaces the\nSolution Blueprint's team for this document type and its default team.".to_string(), class_doc_comment: "A review team: the members who review a document.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
+        {
+            let mut n = som::SomMetaNode { class_name: "D14ProductReleaseManagement".to_string(), member_name: "revisionHistory".to_string(), section_id: "RVENT-REVS-LST".to_string(), section_id_pattern: "RVENT-REVS-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "RevisionEntry".to_string(), serialization_order: Some(3), content_help: "Add one entry per revision, newest last: version, date, author, a short summary, the change it records, the review team the round started with and the reviewers who returned a copy.".to_string(), doc_comment: "Chronological revision history of this document, with the reviewers of\neach revision. At a major it carries the baseline entry.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("RevisionEntry", s, meta_children_revision_entry, |r, c| som::SomMetaNode {
+                class_name: "RevisionEntry".to_string(), class_section_id: "RVENT".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "RevisionEntry".to_string(), doc_comment: "A single document revision entry (form).".to_string(), class_doc_comment: "A single document revision entry (form).".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
+        meta_cx("ReleaseDefinition", s, meta_children_release_definition, |r, c| som::SomMetaNode {
+            class_name: "ReleaseDefinition".to_string(), member_name: "release".to_string(), class_section_id: "REL".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ReleaseDefinition".to_string(), serialization_order: Some(4), doc_comment: "The release this document records.".to_string(), class_doc_comment: "REL The release (form).".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
+        {
+            let mut n = som::SomMetaNode { class_name: "D14ProductReleaseManagement".to_string(), member_name: "changeSet".to_string(), section_id: "CHI-ITEM-LST".to_string(), section_id_pattern: "CHI-ITEM-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "ChangeItemEntry".to_string(), serialization_order: Some(5), content_help: "Add one entry per change item the release takes; its headline is the item's title. A dropped item keeps its entry and its id.".to_string(), doc_comment: "The change set: the change items this release takes, one entry each.\nAn item's id is never reused, even when it is dropped.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("ChangeItemEntry", s, meta_children_change_item_entry, |r, c| som::SomMetaNode {
+                class_name: "ChangeItemEntry".to_string(), class_section_id: "CHI".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ChangeItemEntry".to_string(), doc_comment: "One change item of the release (form); its headline is the item's title.".to_string(), class_doc_comment: "One change item of the release (form); its headline is the item's title.".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
+        {
+            let mut n = som::SomMetaNode { class_name: "D14ProductReleaseManagement".to_string(), member_name: "providers".to_string(), section_id: "PRV-PROV-LST".to_string(), section_id_pattern: "PRV-PROV-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "ProviderEntry".to_string(), serialization_order: Some(6), content_help: "Add one entry per product this release depends on; its headline is the provider's name.".to_string(), doc_comment: "The products this release depends on.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("ProviderEntry", s, meta_children_provider_entry, |r, c| som::SomMetaNode {
+                class_name: "ProviderEntry".to_string(), class_section_id: "PRV".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ProviderEntry".to_string(), doc_comment: "One product this release depends on (form); its headline is its name.".to_string(), class_doc_comment: "One product this release depends on (form); its headline is its name.".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
+        {
+            let mut n = som::SomMetaNode { class_name: "D14ProductReleaseManagement".to_string(), member_name: "synchronizationPoints".to_string(), section_id: "SYNPOI-SYNC-LST".to_string(), section_id_pattern: "SYNPOI-SYNC-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "SyncPointEntry".to_string(), serialization_order: Some(7), content_help: "Add one entry per synchronization point: the partner, its release and the position, before Phase 4 or before the release.".to_string(), doc_comment: "The positions at which this release and a partner product must agree on\nthe sections they share.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("SyncPointEntry", s, meta_children_sync_point_entry, |r, c| som::SomMetaNode {
+                class_name: "SyncPointEntry".to_string(), class_section_id: "SYNPOI".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "SyncPointEntry".to_string(), doc_comment: "One synchronization point with a partner product (form).".to_string(), class_doc_comment: "One synchronization point with a partner product (form).".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
+        meta_cx("ImpactSetReference", s, meta_children_impact_set_reference, |r, c| som::SomMetaNode {
+            class_name: "ImpactSetReference".to_string(), member_name: "impactSet".to_string(), class_section_id: "IMPSET".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ImpactSetReference".to_string(), serialization_order: Some(8), doc_comment: "The impact set of the change set.".to_string(), class_doc_comment: "IMPSET The impact set of the change set (form).".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
+        meta_cx("DeliveryRecord", s, meta_children_delivery_record, |r, c| som::SomMetaNode {
+            class_name: "DeliveryRecord".to_string(), member_name: "deliveryRecord".to_string(), class_section_id: "DLR".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "DeliveryRecord".to_string(), serialization_order: Some(9), doc_comment: "What the release delivered, written at the release.".to_string(), class_doc_comment: "DLR The delivery record, written at the release (form).".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
+    ]
+}
+
 fn meta_children_dashboard_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "DashboardEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "dashboardCategory".to_string(), type_name: "String".to_string(), description: "Dashboard Category".to_string(), required: false, hint: "Executive, operational, service, infrastructure".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "targetAudience".to_string(), type_name: "String".to_string(), description: "Target Audience".to_string(), required: false, hint: "Who uses this dashboard".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
@@ -5352,6 +5420,28 @@ fn meta_children_deep_linking(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNod
     ]
 }
 
+fn meta_children_defect_detail(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "DefectDetail".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "rootCause".to_string(), type_name: "DefectRootCause".to_string(), description: "Root Cause".to_string(), required: false, hint: "F1 test not derived … F5 provider behaves otherwise.".to_string(), order: 0, enum_values: vec!["f1TestNotDerived".to_string(), "f2TestWrong".to_string(), "f3SpecificationImplicit".to_string(), "f4TestTypeMissing".to_string(), "f5ProviderBehavesOtherwise".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "clarifications".to_string(), type_name: "String".to_string(), description: "Clarifications".to_string(), required: false, hint: "The criteria or examples added or made precise, by section id, comma-separated.".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "regressionTests".to_string(), type_name: "String".to_string(), description: "Regression Tests".to_string(), required: false, hint: "The tests derived from the clarifications, by id, comma-separated.".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "escapeNote".to_string(), type_name: "String".to_string(), description: "Escape Note".to_string(), required: false, hint: "Why the derivation missed the defect.".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: true }] }), ..som::SomMetaNode::default() }),
+        {
+            let mut n = som::SomMetaNode { class_name: "DefectDetail".to_string(), member_name: "evidence".to_string(), section_id: "EVIRUN-RUNS-LST".to_string(), section_id_pattern: "EVIRUN-RUNS-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "EvidenceRun".to_string(), serialization_order: Some(1), content_help: "Add the run on the base (it must fail) and the run on the release (it must pass).".to_string(), doc_comment: "The red-green evidence: the run on the base and the run on the release.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("EvidenceRun", s, meta_children_evidence_run, |r, c| som::SomMetaNode {
+                class_name: "EvidenceRun".to_string(), class_section_id: "EVIRUN".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "EvidenceRun".to_string(), doc_comment: "One red-green run of a defect's regression tests (form).".to_string(), class_doc_comment: "One red-green run of a defect's regression tests (form).".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
+        {
+            let mut n = som::SomMetaNode { class_name: "DefectDetail".to_string(), member_name: "sameGapElsewhere".to_string(), section_id: "GAPCLO-GAPS-LST".to_string(), section_id_pattern: "GAPCLO-GAPS-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "GapClosure".to_string(), serialization_order: Some(2), content_help: "Add one entry per place with the same gap: its section path and the change item that closes it.".to_string(), doc_comment: "Every other place with the same gap, each closed by a change item of\nthis release.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("GapClosure", s, meta_children_gap_closure, |r, c| som::SomMetaNode {
+                class_name: "GapClosure".to_string(), class_section_id: "GAPCLO".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "GapClosure".to_string(), doc_comment: "Another place with the same gap, and the change item that closes it (form).".to_string(), class_doc_comment: "Another place with the same gap, and the change item that closes it (form).".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
+    ]
+}
+
 fn meta_children_defect_resolution(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "DefectResolution".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "severityScheme".to_string(), type_name: "String".to_string(), description: "Severity Scheme".to_string(), required: false, hint: "Severity levels defined — e.g. Sev-1 Critical, Sev-2 Major, Sev-3 Minor, Sev-4 Trivial".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "priorityScheme".to_string(), type_name: "String".to_string(), description: "Priority Scheme".to_string(), required: false, hint: "Priority levels — Urgent / High / Medium / Low — determines fix sequencing".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "classificationAuthority".to_string(), type_name: "String".to_string(), description: "Classification Authority".to_string(), required: false, hint: "Who decides severity/priority — UAT lead, business owner, or joint".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
@@ -5396,6 +5486,12 @@ fn meta_children_deliverable_entry(s: &mut HashSet<String>) -> Vec<Rc<som::SomMe
     ]
 }
 
+fn meta_children_delivered_item(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "DeliveredItem".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "changeItem".to_string(), type_name: "String".to_string(), description: "Change Item".to_string(), required: true, hint: "The change item (CHI-ITEM-…).".to_string(), order: 0, enum_values: vec![], refers_to: vec!["CHI.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "delivered".to_string(), type_name: "bool".to_string(), description: "Delivered".to_string(), required: true, hint: "true only when every condition below holds.".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "released".to_string(), type_name: "bool".to_string(), description: "Released".to_string(), required: false, hint: "Part of the released version.".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "acceptancePassed".to_string(), type_name: "bool".to_string(), description: "Acceptance Passed".to_string(), required: false, hint: "Its acceptance passed in this release.".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "dependenciesInProduction".to_string(), type_name: "bool".to_string(), description: "Dependencies in Production".to_string(), required: false, hint: "Every change it needs is in production at its provider.".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "enabledForUsers".to_string(), type_name: "bool".to_string(), description: "Enabled for Users".to_string(), required: false, hint: "Not behind a switch that is off.".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "documentationUpdated".to_string(), type_name: "bool".to_string(), description: "Documentation Updated".to_string(), required: false, hint: "Its documentation is updated.".to_string(), order: 6, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+    ]
+}
+
 fn meta_children_delivery_acceptance_criterion_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "DeliveryAcceptanceCriterionEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "criterion".to_string(), type_name: "String".to_string(), description: "Criterion Statement".to_string(), required: true, hint: "Clear, measurable statement of what must be true".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "category".to_string(), type_name: "String".to_string(), description: "Category".to_string(), required: false, hint: "Functional / Performance / Security / Usability / Documentation / Training / Operational / Compliance".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
@@ -5404,6 +5500,28 @@ fn meta_children_delivery_acceptance_criterion_entry(_s: &mut HashSet<String>) -
         Rc::new(som::SomMetaNode { class_name: "DeliveryAcceptanceCriterionEntry".to_string(), member_name: "traceability".to_string(), section_id: "DACET".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(3), doc_comment: "Traceability links.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "requirementRef".to_string(), type_name: "String".to_string(), description: "Requirement Reference".to_string(), required: false, hint: "Requirement ids, comma-separated — each is a requirement section id (FRE-REQU-… / TERQ-REQU-… / SECRQ-REQU-… / ORRQ-REQU-…)".to_string(), order: 0, enum_values: vec![], refers_to: vec!["FRE.@sectionId".to_string(), "TERQ.@sectionId".to_string(), "SECRQ.@sectionId".to_string(), "ORRQ.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "deliverableRef".to_string(), type_name: "String".to_string(), description: "Deliverable Reference".to_string(), required: false, hint: "The linked deliverables — deliverable section ids (DLVEN-ITEM-…), comma-separated".to_string(), order: 1, enum_values: vec![], refers_to: vec!["DLVEN.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "testScenarioRef".to_string(), type_name: "String".to_string(), description: "Test Scenario Reference".to_string(), required: false, hint: "The UAT scenarios that validate this criterion — test scenario section ids (TSSC-TEST-…), comma-separated; each scenario names this criterion back in its acceptanceCriterionRef".to_string(), order: 2, enum_values: vec![], refers_to: vec!["TSSC.@sectionId".to_string()], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("ISO/IEC/IEEE 29119 2022 — the software testing standard defines traceability between test items, requirements, and acceptance criteria".to_string()), som::Json::Str("IEEE 829-2008 — the standard for software and system test documentation defines traceability references in acceptance-test documents".to_string())])), ("connotation".to_string(), som::Json::Str("Captures the requirement, deliverable, and test-scenario references that trace an acceptance criterion.".to_string()))] }], ..som::SomMetaNode::default() }),
         Rc::new(som::SomMetaNode { class_name: "DeliveryAcceptanceCriterionEntry".to_string(), member_name: "ownership".to_string(), section_id: "DACEOW".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(4), doc_comment: "Responsibility assignments.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "verifier".to_string(), type_name: "String".to_string(), description: "Verifier".to_string(), required: false, hint: "Role or person who performs verification".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "approver".to_string(), type_name: "String".to_string(), description: "Approver".to_string(), required: false, hint: "Role or person who confirms acceptance".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("ISO/IEC/IEEE 29119 2022 — the software testing standard defines the roles that verify and confirm acceptance criteria".to_string()), som::Json::Str("PMBOK Guide 7th edition 2021 — the PMI project management guidance frames responsibility assignments for deliverable acceptance".to_string())])), ("connotation".to_string(), som::Json::Str("Captures the verifier and approver responsible for confirming an acceptance criterion.".to_string()))] }], ..som::SomMetaNode::default() }),
         Rc::new(som::SomMetaNode { class_name: "DeliveryAcceptanceCriterionEntry".to_string(), member_name: "status".to_string(), section_id: "DACES".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(5), doc_comment: "Current status and notes.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "currentStatus".to_string(), type_name: "String".to_string(), description: "Current Status".to_string(), required: false, hint: "NotTested / Passed / Failed / Conditional / Deferred".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "notes".to_string(), type_name: "String".to_string(), description: "Notes".to_string(), required: false, hint: "Clarifications, exceptions, or conditions".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("ISO/IEC/IEEE 29119 2022 — the software testing standard defines test-item status and result reporting for acceptance criteria".to_string()), som::Json::Str("IEEE 829-2008 — the standard for software and system test documentation defines the test-log and status records for acceptance items".to_string())])), ("connotation".to_string(), som::Json::Str("Captures the current pass or fail status and notes for an acceptance criterion.".to_string()))] }], ..som::SomMetaNode::default() }),
+    ]
+}
+
+fn meta_children_delivery_record(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "DeliveryRecord".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "stagesDelivered".to_string(), type_name: "String".to_string(), description: "Stages Delivered".to_string(), required: false, hint: "The Blueprint stages delivered (STAGE-…), comma-separated.".to_string(), order: 0, enum_values: vec![], refers_to: vec!["STAGE.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "changeReport".to_string(), type_name: "String".to_string(), description: "Change Report".to_string(), required: false, hint: "The exported release change report: change_report/…".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+        {
+            let mut n = som::SomMetaNode { class_name: "DeliveryRecord".to_string(), member_name: "items".to_string(), section_id: "DELITE-ITEM-LST".to_string(), section_id_pattern: "DELITE-ITEM-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "DeliveredItem".to_string(), serialization_order: Some(1), content_help: "Add one entry per change item of the change set.".to_string(), doc_comment: "Per change item: delivered or not, and the delivery conditions.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("DeliveredItem", s, meta_children_delivered_item, |r, c| som::SomMetaNode {
+                class_name: "DeliveredItem".to_string(), class_section_id: "DELITE".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "DeliveredItem".to_string(), doc_comment: "One change item's delivery: delivered or not, and its conditions (form).".to_string(), class_doc_comment: "One change item's delivery: delivered or not, and its conditions (form).".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
+        {
+            let mut n = som::SomMetaNode { class_name: "DeliveryRecord".to_string(), member_name: "switchedOff".to_string(), section_id: "SWOFEA-SWIT-LST".to_string(), section_id_pattern: "SWOFEA-SWIT-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "SwitchedOffFeature".to_string(), serialization_order: Some(2), content_help: "Add one entry per feature switched off for this release because a dependency missed its deadline.".to_string(), doc_comment: "The features switched off after a late slip.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("SwitchedOffFeature", s, meta_children_switched_off_feature, |r, c| som::SomMetaNode {
+                class_name: "SwitchedOffFeature".to_string(), class_section_id: "SWOFEA".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "SwitchedOffFeature".to_string(), doc_comment: "A feature switched off for this release after a late slip (form).".to_string(), class_doc_comment: "A feature switched off for this release after a late slip (form).".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
     ]
 }
 
@@ -6079,6 +6197,10 @@ fn meta_children_doc_specs_project(s: &mut HashSet<String>) -> Vec<Rc<som::SomMe
         }),
         meta_cx("D13CodeSpecsProjection", s, meta_children_d13_code_specs_projection, |r, c| som::SomMetaNode {
             class_name: "D13CodeSpecsProjection".to_string(), member_name: "codeSpecsProjection".to_string(), class_section_id: "CGP".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "D13CodeSpecsProjection".to_string(), serialization_order: Some(13), doc_comment: "D13 — CodeSpecs Generation Projection (Phase 4 generation input).\n\nA `@Document(basedOn: [D00SolutionBlueprint])` projection like the twelve\nPhase-3 roots, but `@CodeSpecKind`-driven: it reaches only the isolated\nCodeSpecs subtrees the Phase-4 generator consumes, grouped by\nshared/client/server locus. Marked `@CodeSpecsProjection()`.".to_string(), class_doc_comment: "CGP00 CodeSpecs Generation Projection.\n\nThe residual `@CodeSpecKind`-tagged content after the Band-F follow-up\nsplits: the shared registries, the server-side data / framework / access\nmodels, the process-step interactions, and the client-side experience seed.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
+        meta_cx("D14ProductReleaseManagement", s, meta_children_d14_product_release_management, |r, c| som::SomMetaNode {
+            class_name: "D14ProductReleaseManagement".to_string(), member_name: "productReleaseManagement".to_string(), class_section_id: "PRM".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "D14ProductReleaseManagement".to_string(), serialization_order: Some(14), doc_comment: "D14 — Product and Release Management, the release document.\n\nA `@Document` of its own, not based on the Solution Blueprint: one per\nrelease, beside the release's copy of the specification. It owns its\ncontent, so it has no connect binding and is written as itself.".to_string(), class_doc_comment: "PRM Product and Release Management.\n\nThe record of one release of a product: the release, its change set, the\nproviders it depends on, its synchronization points, its impact set and its\ndelivery record.".to_string(),
             recursive: r, children: c, ..som::SomMetaNode::default()
         }),
     ]
@@ -6827,6 +6949,12 @@ fn meta_children_event_attribute_policy(_s: &mut HashSet<String>) -> Vec<Rc<som:
     vec![
         Rc::new(som::SomMetaNode { class_name: "EventAttributePolicy".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "timestampFormat".to_string(), type_name: "String".to_string(), description: "Timestamp Format".to_string(), required: false, hint: "Date/time format (e.g., ISO 8601, UTC, with timezone)".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "applicationIdentifier".to_string(), type_name: "String".to_string(), description: "Application Identifier".to_string(), required: false, hint: "How application is identified (e.g., name, version, instance)".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "sourceAddress".to_string(), type_name: "String".to_string(), description: "Source Address".to_string(), required: false, hint: "User source info captured (e.g., IP, device ID, geolocation)".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "userIdentity".to_string(), type_name: "String".to_string(), description: "User Identity".to_string(), required: false, hint: "User identity fields (e.g., user ID, username, session ID)".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "eventType".to_string(), type_name: "String".to_string(), description: "Event Type".to_string(), required: false, hint: "Event type classification captured".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "eventSeverity".to_string(), type_name: "String".to_string(), description: "Event Severity".to_string(), required: false, hint: "How severity is recorded (e.g., numeric 0-7, named levels)".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "actionAndObject".to_string(), type_name: "String".to_string(), description: "Action and Object".to_string(), required: false, hint: "Action performed and target object (e.g., URL, resource ID)".to_string(), order: 6, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "resultStatus".to_string(), type_name: "String".to_string(), description: "Result Status".to_string(), required: false, hint: "Outcome recorded (e.g., Success, Fail, Defer, HTTP status)".to_string(), order: 7, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "extendedDetails".to_string(), type_name: "String".to_string(), description: "Extended Details".to_string(), required: false, hint: "Additional context captured (e.g., stack trace, request body)".to_string(), order: 8, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
         Rc::new(som::SomMetaNode { class_name: "EventAttributePolicy".to_string(), member_name: "notes".to_string(), kind: som::SOM_META_KIND_SECTION.to_string(), type_name: "String".to_string(), serialization_order: Some(1), content_type: Some(som::SomContentTypeMeta { type_: "text".to_string(), description: "".to_string() }), doc_comment: "Additional Notes (text).".to_string(), ..som::SomMetaNode::default() }),
+    ]
+}
+
+fn meta_children_evidence_run(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "EvidenceRun".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "side".to_string(), type_name: "EvidenceSide".to_string(), description: "Side".to_string(), required: true, hint: "base or release.".to_string(), order: 0, enum_values: vec!["base".to_string(), "release".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "commit".to_string(), type_name: "String".to_string(), description: "Commit".to_string(), required: true, hint: "The commit run.".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "date".to_string(), type_name: "String".to_string(), description: "Date".to_string(), required: false, hint: "ISO 8601 date of the run.".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "result".to_string(), type_name: "EvidenceResult".to_string(), description: "Result".to_string(), required: true, hint: "fail or pass.".to_string(), order: 3, enum_values: vec!["fail".to_string(), "pass".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "path".to_string(), type_name: "String".to_string(), description: "Path".to_string(), required: false, hint: "The run's record in the release folder: evidence/<change item>/…".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
     ]
 }
 
@@ -7733,6 +7861,12 @@ fn meta_children_functional_suitability_characteristic(s: &mut HashSet<String>) 
     ]
 }
 
+fn meta_children_gap_closure(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "GapClosure".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "place".to_string(), type_name: "String".to_string(), description: "Place".to_string(), required: true, hint: "The section path with the same gap.".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "closedBy".to_string(), type_name: "String".to_string(), description: "Closed By".to_string(), required: false, hint: "The change item of this release that closes it (CHI-ITEM-…).".to_string(), order: 1, enum_values: vec![], refers_to: vec!["CHI.@sectionId".to_string()], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+    ]
+}
+
 fn meta_children_gap_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "GapEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "gapCategory".to_string(), type_name: "String".to_string(), description: "Gap Category".to_string(), required: false, hint: "Functional / Process / Data / Integration / Compliance / Security / Performance / Usability".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "severity".to_string(), type_name: "ImportanceBand".to_string(), description: "Severity".to_string(), required: false, hint: "Qualitative severity band.".to_string(), order: 1, enum_values: vec!["critical".to_string(), "high".to_string(), "medium".to_string(), "low".to_string()], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
@@ -8175,6 +8309,12 @@ fn meta_children_identity_verification_policy(_s: &mut HashSet<String>) -> Vec<R
 fn meta_children_impact_level_definitions(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "ImpactLevelDefinitions".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "minorDefinition".to_string(), type_name: "String".to_string(), description: "Minor Impact Definition".to_string(), required: false, hint: "What constitutes a minor change".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "minorApproval".to_string(), type_name: "String".to_string(), description: "Minor Approval".to_string(), required: false, hint: "Who approves minor changes".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "moderateDefinition".to_string(), type_name: "String".to_string(), description: "Moderate Impact Definition".to_string(), required: false, hint: "What constitutes a moderate change".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "moderateApproval".to_string(), type_name: "String".to_string(), description: "Moderate Approval".to_string(), required: false, hint: "Who approves moderate changes".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "majorDefinition".to_string(), type_name: "String".to_string(), description: "Major Impact Definition".to_string(), required: false, hint: "What constitutes a major change".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "majorApproval".to_string(), type_name: "String".to_string(), description: "Major Approval".to_string(), required: false, hint: "Who approves major changes".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "criticalDefinition".to_string(), type_name: "String".to_string(), description: "Critical Impact Definition".to_string(), required: false, hint: "What constitutes a critical change".to_string(), order: 6, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "criticalApproval".to_string(), type_name: "String".to_string(), description: "Critical Approval".to_string(), required: false, hint: "Who approves critical changes".to_string(), order: 7, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+    ]
+}
+
+fn meta_children_impact_set_reference(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "ImpactSetReference".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "path".to_string(), type_name: "String".to_string(), description: "Path".to_string(), required: false, hint: "The impact set file in the release folder: impact/impact_set.yaml.".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
     ]
 }
 
@@ -12233,6 +12373,12 @@ fn meta_children_prototype_type(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaN
     ]
 }
 
+fn meta_children_provider_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "ProviderEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "kind".to_string(), type_name: "ProviderKind".to_string(), description: "Kind".to_string(), required: true, hint: "internalTomSpecs, internalOther, openSource, externalInfluenceable or externalProduct.".to_string(), order: 0, enum_values: vec!["internalTomSpecs".to_string(), "internalOther".to_string(), "openSource".to_string(), "externalInfluenceable".to_string(), "externalProduct".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "quest".to_string(), type_name: "String".to_string(), description: "Quest".to_string(), required: false, hint: "Its quest, for an internal provider.".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "repository".to_string(), type_name: "String".to_string(), description: "Repository".to_string(), required: false, hint: "Its repository URL.".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "forkOrOrganisation".to_string(), type_name: "String".to_string(), description: "Fork or Organisation".to_string(), required: false, hint: "Our fork (open source) or its organisation (external).".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "specRoot".to_string(), type_name: "String".to_string(), description: "Product Folder".to_string(), required: false, hint: "Its product folder, for an internal TomSpecs provider.".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "flow".to_string(), type_name: "String".to_string(), description: "Flow".to_string(), required: false, hint: "The process its dependency todos run through, by process id (a process with a flow facet).".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+    ]
+}
+
 fn meta_children_pwa_requirements(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "PwaRequirements".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "pwaEnabled".to_string(), type_name: "bool".to_string(), description: "PWA Enabled".to_string(), required: false, hint: "PWA functionality enabled".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "appName".to_string(), type_name: "String".to_string(), description: "App Name".to_string(), required: false, hint: "PWA display name".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "shortName".to_string(), type_name: "String".to_string(), description: "Short Name".to_string(), required: false, hint: "PWA short name".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "themeColor".to_string(), type_name: "String".to_string(), description: "Theme Color".to_string(), required: false, hint: "Theme color hex".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "backgroundColor".to_string(), type_name: "String".to_string(), description: "Background Color".to_string(), required: false, hint: "Splash background color".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
@@ -12569,6 +12715,28 @@ fn meta_children_relationship_attribute_entry(_s: &mut HashSet<String>) -> Vec<R
     ]
 }
 
+fn meta_children_release_definition(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "ReleaseDefinition".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "product".to_string(), type_name: "String".to_string(), description: "Product".to_string(), required: true, hint: "The product id, as its quest record names it, e.g. \"tom_uam\".".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "version".to_string(), type_name: "String".to_string(), description: "Version".to_string(), required: true, hint: "Semantic version, unique in the product, e.g. \"1.4.1\".".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "kind".to_string(), type_name: "ReleaseKind".to_string(), description: "Kind".to_string(), required: true, hint: "initial, emergency, patch, minor or major.".to_string(), order: 2, enum_values: vec!["initial".to_string(), "emergency".to_string(), "patch".to_string(), "minor".to_string(), "major".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "line".to_string(), type_name: "String".to_string(), description: "Line".to_string(), required: false, hint: "The major the release belongs to, e.g. \"1.x\".".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "path".to_string(), type_name: "ReleasePath".to_string(), description: "Path".to_string(), required: false, hint: "The path Phase 0 decided: initial, full, short or emergency.".to_string(), order: 4, enum_values: vec!["initial".to_string(), "full".to_string(), "short".to_string(), "emergency".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "status".to_string(), type_name: "ReleaseStatus".to_string(), description: "Status".to_string(), required: true, hint: "planned, inWork, released or withdrawn.".to_string(), order: 5, enum_values: vec!["planned".to_string(), "inWork".to_string(), "released".to_string(), "withdrawn".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "base".to_string(), type_name: "String".to_string(), description: "Base Release".to_string(), required: false, hint: "The released version this release starts from; empty for the initial development.".to_string(), order: 6, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "plannedStart".to_string(), type_name: "String".to_string(), description: "Planned Start".to_string(), required: false, hint: "ISO 8601 date.".to_string(), order: 7, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "actualStart".to_string(), type_name: "String".to_string(), description: "Actual Start".to_string(), required: false, hint: "ISO 8601 date the release run started.".to_string(), order: 8, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "plannedRelease".to_string(), type_name: "String".to_string(), description: "Planned Release".to_string(), required: false, hint: "ISO 8601 date.".to_string(), order: 9, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "actualRelease".to_string(), type_name: "String".to_string(), description: "Actual Release".to_string(), required: false, hint: "ISO 8601 date the release was tagged.".to_string(), order: 10, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "tag".to_string(), type_name: "String".to_string(), description: "Tag".to_string(), required: false, hint: "The git tag, once released.".to_string(), order: 11, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+        {
+            let mut n = som::SomMetaNode { class_name: "ReleaseDefinition".to_string(), member_name: "takenIn".to_string(), section_id: "TAKREL-TAKE-LST".to_string(), section_id_pattern: "TAKREL-TAKE-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "TakenInRelease".to_string(), serialization_order: Some(1), content_help: "Add one entry per release of another line taken in.".to_string(), doc_comment: "The releases of other lines taken into this one.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("TakenInRelease", s, meta_children_taken_in_release, |r, c| som::SomMetaNode {
+                class_name: "TakenInRelease".to_string(), class_section_id: "TAKREL".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "TakenInRelease".to_string(), doc_comment: "A release of another line taken into this one (form).".to_string(), class_doc_comment: "A release of another line taken into this one (form).".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
+        {
+            let mut n = som::SomMetaNode { class_name: "ReleaseDefinition".to_string(), member_name: "replays".to_string(), section_id: "REPREL-REPL-LST".to_string(), section_id_pattern: "REPREL-REPL-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "ReplayedRelease".to_string(), serialization_order: Some(2), content_help: "Add one entry per release this release replays.".to_string(), doc_comment: "The releases whose change items this release replays.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("ReplayedRelease", s, meta_children_replayed_release, |r, c| som::SomMetaNode {
+                class_name: "ReplayedRelease".to_string(), class_section_id: "REPREL".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ReplayedRelease".to_string(), doc_comment: "A release whose change items this release replays (form).".to_string(), class_doc_comment: "A release whose change items this release replays (form).".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
+    ]
+}
+
 fn meta_children_release_strategy(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "ReleaseStrategy".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "releaseMethodology".to_string(), type_name: "String".to_string(), description: "Release Methodology".to_string(), required: false, hint: "Blue-green, Canary, Rolling, A/B".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "releaseFrequency".to_string(), type_name: "String".to_string(), description: "Release Frequency".to_string(), required: false, hint: "Daily, Weekly, Bi-weekly".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "releaseSchedule".to_string(), type_name: "String".to_string(), description: "Release Schedule".to_string(), required: false, hint: "When releases occur".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
@@ -12661,6 +12829,12 @@ fn meta_children_replacement_phase_entry(_s: &mut HashSet<String>) -> Vec<Rc<som
 fn meta_children_replacement_system_dependency_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "ReplacementSystemDependencyEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "integrationId".to_string(), type_name: "String".to_string(), description: "Integration ID".to_string(), required: false, hint: "Identifier for the integration".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "connectedSystem".to_string(), type_name: "String".to_string(), description: "Connected System".to_string(), required: true, hint: "The other system this one integrates with".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "systemStatus".to_string(), type_name: "String".to_string(), description: "Status (Also being replaced, Remaining, External)".to_string(), required: false, hint: "Disposition of the connected system".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "direction".to_string(), type_name: "String".to_string(), description: "Direction (Inbound, Outbound, Bidirectional)".to_string(), required: false, hint: "Flow direction of the integration".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "integrationType".to_string(), type_name: "String".to_string(), description: "Type (API, File, Database, Message)".to_string(), required: false, hint: "Mechanism used for the integration".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "protocol".to_string(), type_name: "String".to_string(), description: "Protocol".to_string(), required: false, hint: "Protocol or standard used".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "dataExchanged".to_string(), type_name: "String".to_string(), description: "Data Exchanged".to_string(), required: false, hint: "What data flows across the integration".to_string(), order: 6, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "frequency".to_string(), type_name: "String".to_string(), description: "Frequency".to_string(), required: false, hint: "How often data is exchanged".to_string(), order: 7, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "volume".to_string(), type_name: "String".to_string(), description: "Volume".to_string(), required: false, hint: "Volume of data exchanged".to_string(), order: 8, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "criticality".to_string(), type_name: "String".to_string(), description: "Criticality (Critical, Important)".to_string(), required: false, hint: "How critical the integration is".to_string(), order: 9, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "impactIfBroken".to_string(), type_name: "String".to_string(), description: "Impact if Broken".to_string(), required: false, hint: "Consequence if the integration fails".to_string(), order: 10, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "owningSystem".to_string(), type_name: "String".to_string(), description: "Integration Owner".to_string(), required: false, hint: "Who owns or maintains the integration".to_string(), order: 11, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "replacementMapping".to_string(), type_name: "String".to_string(), description: "Replacement Mapping".to_string(), required: false, hint: "How the integration maps in the target state".to_string(), order: 12, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "migrationApproach".to_string(), type_name: "String".to_string(), description: "Migration Approach (Rebuild, Adapt, Bridge, Eliminate)".to_string(), required: false, hint: "How the integration will be migrated".to_string(), order: 13, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+    ]
+}
+
+fn meta_children_replayed_release(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "ReplayedRelease".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "version".to_string(), type_name: "String".to_string(), description: "Version".to_string(), required: true, hint: "The version replayed, e.g. \"1.4.1\".".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
     ]
 }
 
@@ -15696,6 +15870,18 @@ fn meta_children_supported_locale_entry(_s: &mut HashSet<String>) -> Vec<Rc<som:
     ]
 }
 
+fn meta_children_switched_off_feature(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "SwitchedOffFeature".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "feature".to_string(), type_name: "String".to_string(), description: "Feature".to_string(), required: true, hint: "The Blueprint feature (FPE-…).".to_string(), order: 0, enum_values: vec![], refers_to: vec!["FPE.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "dependency".to_string(), type_name: "String".to_string(), description: "Dependency".to_string(), required: false, hint: "The dependency that missed its deadline.".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+    ]
+}
+
+fn meta_children_sync_point_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "SyncPointEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "partnerProduct".to_string(), type_name: "String".to_string(), description: "Partner Product".to_string(), required: true, hint: "The partner, as a provider of this document names it (PRV-…).".to_string(), order: 0, enum_values: vec![], refers_to: vec!["PRV.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "partnerRelease".to_string(), type_name: "String".to_string(), description: "Partner Release".to_string(), required: false, hint: "The partner's release the point syncs with, e.g. \"2.3.0\".".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "position".to_string(), type_name: "SyncPosition".to_string(), description: "Position".to_string(), required: true, hint: "beforePhase4 or beforeRelease.".to_string(), order: 2, enum_values: vec!["beforePhase4".to_string(), "beforeRelease".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "state".to_string(), type_name: "SyncPointState".to_string(), description: "State".to_string(), required: true, hint: "open, differences, agreed or decided.".to_string(), order: 3, enum_values: vec!["open".to_string(), "differences".to_string(), "agreed".to_string(), "decided".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "agreedDate".to_string(), type_name: "String".to_string(), description: "Agreed".to_string(), required: false, hint: "ISO 8601 date it passed.".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "decision".to_string(), type_name: "String".to_string(), description: "Decision".to_string(), required: false, hint: "The decision taken on a difference, and by whom.".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: true }] }), ..som::SomMetaNode::default() }),
+    ]
+}
+
 fn meta_children_system_architecture_spec(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "SystemArchitectureSpec".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_CONTENT.to_string(), type_name: "String".to_string(), serialization_order: Some(0), content_type: Some(som::SomContentTypeMeta { type_: "text".to_string(), description: "".to_string() }), content_help: "System-level architecture description: layering, package structure,\nsignificant design patterns, boundary definitions, and architectural\ndrivers / trade-offs.\n\n**What to capture:**\n- Layering strategy (presentation / application / domain / infrastructure)\n- Package / module structure and dependency direction rules\n- Design patterns adopted (CQRS, event sourcing, hexagonal, etc.)\n- Architectural drivers (performance, security, maintainability)\n- Trade-offs explicitly accepted\n- Reference architecture diagrams (high-level + key views)\n- Technology-radar alignment (Adopt / Trial / Assess / Hold)\n".to_string(), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), ..som::SomMetaNode::default() }),
@@ -16410,6 +16596,12 @@ fn meta_children_tab_item_entry(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaN
             class_name: "AuthorizationRequirementSpec".to_string(), member_name: "access".to_string(), class_section_id: "AZREQ".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "AuthorizationRequirementSpec".to_string(), serialization_order: Some(1), doc_comment: "Access control — what a caller must satisfy to reach this tab.\n\nThe shared CE-AZ requirement section (`AZREQ`). A tab that should be shown\ndisabled rather than hidden authors the Graded kind.".to_string(), class_doc_comment: "What a caller must satisfy to reach the thing this section modifies\n(`codespecs_mapping.md` §5.15).\n\nEmbed this section wherever a guarded thing is authored — do not restate its\nfields inline. The kind selects at most one payload subsection; the four\npresets select none, which is why four of the ten arms bind no case.".to_string(),
             recursive: r, children: c, ..som::SomMetaNode::default()
         }),
+    ]
+}
+
+fn meta_children_taken_in_release(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "TakenInRelease".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "version".to_string(), type_name: "String".to_string(), description: "Version".to_string(), required: true, hint: "The version taken in, e.g. \"1.4.1\".".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "date".to_string(), type_name: "String".to_string(), description: "Date".to_string(), required: false, hint: "ISO 8601 date of the take-in.".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
     ]
 }
 
@@ -24549,6 +24741,41 @@ impl<'a> ChangeImpactCriterionEntryNav<'a> {
     }
 }
 
+/// ChangeItemEntryNav holds the dot-notation accessors of `ChangeItemEntry` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct ChangeItemEntryNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> ChangeItemEntryNav<'a> {
+    /// Binds a ChangeItemEntryNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> ChangeItemEntryNav<'a> {
+        ChangeItemEntryNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+
+    pub fn defect_detail(&self) -> DefectDetailNav<'a> {
+        DefectDetailNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "defectDetail"))
+    }
+}
+
 /// ChangeNotificationRulesNav holds the dot-notation accessors of `ChangeNotificationRules` (SOM §8).
 /// Every method is one navigable position: `.path()` is the absolute document
 /// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
@@ -30439,6 +30666,73 @@ impl<'a> D13CodeSpecsProjectionNav<'a> {
     }
 }
 
+/// D14ProductReleaseManagementNav holds the dot-notation accessors of `D14ProductReleaseManagement` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct D14ProductReleaseManagementNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> D14ProductReleaseManagementNav<'a> {
+    /// Binds a D14ProductReleaseManagementNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> D14ProductReleaseManagementNav<'a> {
+        D14ProductReleaseManagementNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+
+    pub fn header(&self) -> DocumentHeaderNav<'a> {
+        DocumentHeaderNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "header"))
+    }
+
+    pub fn review_team(&self) -> ReviewTeamNav<'a> {
+        ReviewTeamNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "reviewTeam"))
+    }
+
+    pub fn revision_history(&self) -> som::SomListMetaRef<'a, RevisionEntryNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "RVENT-REVS-LST"), RevisionEntryNav::new)
+    }
+
+    pub fn release(&self) -> ReleaseDefinitionNav<'a> {
+        ReleaseDefinitionNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "release"))
+    }
+
+    pub fn change_set(&self) -> som::SomListMetaRef<'a, ChangeItemEntryNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "CHI-ITEM-LST"), ChangeItemEntryNav::new)
+    }
+
+    pub fn providers(&self) -> som::SomListMetaRef<'a, ProviderEntryNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "PRV-PROV-LST"), ProviderEntryNav::new)
+    }
+
+    pub fn synchronization_points(&self) -> som::SomListMetaRef<'a, SyncPointEntryNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SYNPOI-SYNC-LST"), SyncPointEntryNav::new)
+    }
+
+    pub fn impact_set(&self) -> ImpactSetReferenceNav<'a> {
+        ImpactSetReferenceNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "impactSet"))
+    }
+
+    pub fn delivery_record(&self) -> DeliveryRecordNav<'a> {
+        DeliveryRecordNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "deliveryRecord"))
+    }
+}
+
 /// DashboardEntryNav holds the dot-notation accessors of `DashboardEntry` (SOM §8).
 /// Every method is one navigable position: `.path()` is the absolute document
 /// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
@@ -32973,6 +33267,45 @@ impl<'a> DeepLinkingNav<'a> {
     }
 }
 
+/// DefectDetailNav holds the dot-notation accessors of `DefectDetail` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct DefectDetailNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> DefectDetailNav<'a> {
+    /// Binds a DefectDetailNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> DefectDetailNav<'a> {
+        DefectDetailNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+
+    pub fn evidence(&self) -> som::SomListMetaRef<'a, EvidenceRunNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "EVIRUN-RUNS-LST"), EvidenceRunNav::new)
+    }
+
+    pub fn same_gap_elsewhere(&self) -> som::SomListMetaRef<'a, GapClosureNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "GAPCLO-GAPS-LST"), GapClosureNav::new)
+    }
+}
+
 /// DefectResolutionNav holds the dot-notation accessors of `DefectResolution` (SOM §8).
 /// Every method is one navigable position: `.path()` is the absolute document
 /// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
@@ -33149,6 +33482,37 @@ impl<'a> DeliverableEntryNav<'a> {
     }
 }
 
+/// DeliveredItemNav holds the dot-notation accessors of `DeliveredItem` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct DeliveredItemNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> DeliveredItemNav<'a> {
+    /// Binds a DeliveredItemNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> DeliveredItemNav<'a> {
+        DeliveredItemNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+}
+
 /// DeliveryAcceptanceCriterionEntryNav holds the dot-notation accessors of `DeliveryAcceptanceCriterionEntry` (SOM §8).
 /// Every method is one navigable position: `.path()` is the absolute document
 /// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
@@ -33197,6 +33561,45 @@ impl<'a> DeliveryAcceptanceCriterionEntryNav<'a> {
 
     pub fn status(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "DACES"))
+    }
+}
+
+/// DeliveryRecordNav holds the dot-notation accessors of `DeliveryRecord` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct DeliveryRecordNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> DeliveryRecordNav<'a> {
+    /// Binds a DeliveryRecordNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> DeliveryRecordNav<'a> {
+        DeliveryRecordNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+
+    pub fn items(&self) -> som::SomListMetaRef<'a, DeliveredItemNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "DELITE-ITEM-LST"), DeliveredItemNav::new)
+    }
+
+    pub fn switched_off(&self) -> som::SomListMetaRef<'a, SwitchedOffFeatureNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SWOFEA-SWIT-LST"), SwitchedOffFeatureNav::new)
     }
 }
 
@@ -35275,6 +35678,10 @@ impl<'a> DocSpecsProjectNav<'a> {
 
     pub fn code_specs_projection(&self) -> D13CodeSpecsProjectionNav<'a> {
         D13CodeSpecsProjectionNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "codeSpecsProjection"))
+    }
+
+    pub fn product_release_management(&self) -> D14ProductReleaseManagementNav<'a> {
+        D14ProductReleaseManagementNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "productReleaseManagement"))
     }
 }
 
@@ -37509,6 +37916,37 @@ impl<'a> EventAttributePolicyNav<'a> {
 
     pub fn notes(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "notes"))
+    }
+}
+
+/// EvidenceRunNav holds the dot-notation accessors of `EvidenceRun` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct EvidenceRunNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> EvidenceRunNav<'a> {
+    /// Binds a EvidenceRunNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> EvidenceRunNav<'a> {
+        EvidenceRunNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
     }
 }
 
@@ -40141,6 +40579,37 @@ impl<'a> FunctionalSuitabilityCharacteristicNav<'a> {
     }
 }
 
+/// GapClosureNav holds the dot-notation accessors of `GapClosure` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct GapClosureNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> GapClosureNav<'a> {
+    /// Binds a GapClosureNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> GapClosureNav<'a> {
+        GapClosureNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+}
+
 /// GapEntryNav holds the dot-notation accessors of `GapEntry` (SOM §8).
 /// Every method is one navigable position: `.path()` is the absolute document
 /// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
@@ -41544,6 +42013,37 @@ impl<'a> ImpactLevelDefinitionsNav<'a> {
     /// Binds a ImpactLevelDefinitionsNav accessor to a tree and a path.
     pub fn new(tree: &'a som::SomMetaTree, path: String) -> ImpactLevelDefinitionsNav<'a> {
         ImpactLevelDefinitionsNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+}
+
+/// ImpactSetReferenceNav holds the dot-notation accessors of `ImpactSetReference` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct ImpactSetReferenceNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> ImpactSetReferenceNav<'a> {
+    /// Binds a ImpactSetReferenceNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> ImpactSetReferenceNav<'a> {
+        ImpactSetReferenceNav { meta_ref: som::SomMetaRef::new(tree, path) }
     }
 
     /// The absolute document path of this position (SOM §8 path grammar).
@@ -54350,6 +54850,37 @@ impl<'a> PrototypeTypeNav<'a> {
     }
 }
 
+/// ProviderEntryNav holds the dot-notation accessors of `ProviderEntry` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct ProviderEntryNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> ProviderEntryNav<'a> {
+    /// Binds a ProviderEntryNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> ProviderEntryNav<'a> {
+        ProviderEntryNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+}
+
 /// PwaRequirementsNav holds the dot-notation accessors of `PwaRequirements` (SOM §8).
 /// Every method is one navigable position: `.path()` is the absolute document
 /// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
@@ -55568,6 +56099,45 @@ impl<'a> RelationshipAttributeEntryNav<'a> {
     }
 }
 
+/// ReleaseDefinitionNav holds the dot-notation accessors of `ReleaseDefinition` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct ReleaseDefinitionNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> ReleaseDefinitionNav<'a> {
+    /// Binds a ReleaseDefinitionNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> ReleaseDefinitionNav<'a> {
+        ReleaseDefinitionNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+
+    pub fn taken_in(&self) -> som::SomListMetaRef<'a, TakenInReleaseNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "TAKREL-TAKE-LST"), TakenInReleaseNav::new)
+    }
+
+    pub fn replays(&self) -> som::SomListMetaRef<'a, ReplayedReleaseNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "REPREL-REPL-LST"), ReplayedReleaseNav::new)
+    }
+}
+
 /// ReleaseStrategyNav holds the dot-notation accessors of `ReleaseStrategy` (SOM §8).
 /// Every method is one navigable position: `.path()` is the absolute document
 /// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
@@ -55918,6 +56488,37 @@ impl<'a> ReplacementSystemDependencyEntryNav<'a> {
     /// Binds a ReplacementSystemDependencyEntryNav accessor to a tree and a path.
     pub fn new(tree: &'a som::SomMetaTree, path: String) -> ReplacementSystemDependencyEntryNav<'a> {
         ReplacementSystemDependencyEntryNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+}
+
+/// ReplayedReleaseNav holds the dot-notation accessors of `ReplayedRelease` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct ReplayedReleaseNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> ReplayedReleaseNav<'a> {
+    /// Binds a ReplayedReleaseNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> ReplayedReleaseNav<'a> {
+        ReplayedReleaseNav { meta_ref: som::SomMetaRef::new(tree, path) }
     }
 
     /// The absolute document path of this position (SOM §8 path grammar).
@@ -65429,6 +66030,68 @@ impl<'a> SupportedLocaleEntryNav<'a> {
     }
 }
 
+/// SwitchedOffFeatureNav holds the dot-notation accessors of `SwitchedOffFeature` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct SwitchedOffFeatureNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> SwitchedOffFeatureNav<'a> {
+    /// Binds a SwitchedOffFeatureNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> SwitchedOffFeatureNav<'a> {
+        SwitchedOffFeatureNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+}
+
+/// SyncPointEntryNav holds the dot-notation accessors of `SyncPointEntry` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct SyncPointEntryNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> SyncPointEntryNav<'a> {
+    /// Binds a SyncPointEntryNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> SyncPointEntryNav<'a> {
+        SyncPointEntryNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+}
+
 /// SystemArchitectureSpecNav holds the dot-notation accessors of `SystemArchitectureSpec` (SOM §8).
 /// Every method is one navigable position: `.path()` is the absolute document
 /// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
@@ -67254,6 +67917,37 @@ impl<'a> TabItemEntryNav<'a> {
 
     pub fn access(&self) -> AuthorizationRequirementSpecNav<'a> {
         AuthorizationRequirementSpecNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "access"))
+    }
+}
+
+/// TakenInReleaseNav holds the dot-notation accessors of `TakenInRelease` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct TakenInReleaseNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> TakenInReleaseNav<'a> {
+    /// Binds a TakenInReleaseNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> TakenInReleaseNav<'a> {
+        TakenInReleaseNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
     }
 }
 
@@ -75824,6 +76518,40 @@ impl<'a> ChangeImpactCriterionEntryId<'a> {
 
     pub fn CICEG(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "CICEG"))
+    }
+}
+
+/// ChangeItemEntryId holds the ID-tree accessors of `ChangeItemEntry` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct ChangeItemEntryId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> ChangeItemEntryId<'a> {
+    /// Binds a ChangeItemEntryId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> ChangeItemEntryId<'a> {
+        ChangeItemEntryId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn EVIRUN_RUNS_LST(&self) -> som::SomListMetaRef<'a, EvidenceRunId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "defectDetail/EVIRUN-RUNS-LST"), EvidenceRunId::new)
+    }
+
+    pub fn GAPCLO_GAPS_LST(&self) -> som::SomListMetaRef<'a, GapClosureId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "defectDetail/GAPCLO-GAPS-LST"), GapClosureId::new)
     }
 }
 
@@ -90787,6 +91515,68 @@ impl<'a> D13CodeSpecsProjectionId<'a> {
     }
 }
 
+/// D14ProductReleaseManagementId holds the ID-tree accessors of `D14ProductReleaseManagement` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct D14ProductReleaseManagementId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> D14ProductReleaseManagementId<'a> {
+    /// Binds a D14ProductReleaseManagementId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> D14ProductReleaseManagementId<'a> {
+        D14ProductReleaseManagementId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn RVMEM_MEMB_LST(&self) -> som::SomListMetaRef<'a, ReviewTeamMemberId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "reviewTeam/RVMEM-MEMB-LST"), ReviewTeamMemberId::new)
+    }
+
+    pub fn RVENT_REVS_LST(&self) -> som::SomListMetaRef<'a, RevisionEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "RVENT-REVS-LST"), RevisionEntryId::new)
+    }
+
+    pub fn TAKREL_TAKE_LST(&self) -> som::SomListMetaRef<'a, TakenInReleaseId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "release/TAKREL-TAKE-LST"), TakenInReleaseId::new)
+    }
+
+    pub fn REPREL_REPL_LST(&self) -> som::SomListMetaRef<'a, ReplayedReleaseId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "release/REPREL-REPL-LST"), ReplayedReleaseId::new)
+    }
+
+    pub fn CHI_ITEM_LST(&self) -> som::SomListMetaRef<'a, ChangeItemEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "CHI-ITEM-LST"), ChangeItemEntryId::new)
+    }
+
+    pub fn PRV_PROV_LST(&self) -> som::SomListMetaRef<'a, ProviderEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "PRV-PROV-LST"), ProviderEntryId::new)
+    }
+
+    pub fn SYNPOI_SYNC_LST(&self) -> som::SomListMetaRef<'a, SyncPointEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SYNPOI-SYNC-LST"), SyncPointEntryId::new)
+    }
+
+    pub fn DELITE_ITEM_LST(&self) -> som::SomListMetaRef<'a, DeliveredItemId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "deliveryRecord/DELITE-ITEM-LST"), DeliveredItemId::new)
+    }
+
+    pub fn SWOFEA_SWIT_LST(&self) -> som::SomListMetaRef<'a, SwitchedOffFeatureId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "deliveryRecord/SWOFEA-SWIT-LST"), SwitchedOffFeatureId::new)
+    }
+}
+
 /// DashboardEntryId holds the ID-tree accessors of `DashboardEntry` (SOM §8):
 /// methods named by section id (`-` → `_`), hoisted through id-less members
 /// so every reachable id is one step. `.path` and `.meta()` agree with the
@@ -91832,6 +92622,32 @@ impl<'a> DeliverableEntryId<'a> {
 
     pub fn DLVDC(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "DLVDC"))
+    }
+}
+
+/// DeliveredItemId holds the ID-tree accessors of `DeliveredItem` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct DeliveredItemId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> DeliveredItemId<'a> {
+    /// Binds a DeliveredItemId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> DeliveredItemId<'a> {
+        DeliveredItemId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
     }
 }
 
@@ -93120,6 +93936,32 @@ impl<'a> EvaluationCriterionEntryId<'a> {
 
     pub fn EVCEG(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "EVCEG"))
+    }
+}
+
+/// EvidenceRunId holds the ID-tree accessors of `EvidenceRun` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct EvidenceRunId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> EvidenceRunId<'a> {
+    /// Binds a EvidenceRunId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> EvidenceRunId<'a> {
+        EvidenceRunId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
     }
 }
 
@@ -94422,6 +95264,32 @@ impl<'a> FunctionalRequirementEntryId<'a> {
 
     pub fn RQTSC_TEST_LST(&self) -> som::SomListMetaRef<'a, RequirementTestCaseEntryId<'a>> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "testCases/RQTSC-TEST-LST"), RequirementTestCaseEntryId::new)
+    }
+}
+
+/// GapClosureId holds the ID-tree accessors of `GapClosure` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct GapClosureId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> GapClosureId<'a> {
+    /// Binds a GapClosureId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> GapClosureId<'a> {
+        GapClosureId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
     }
 }
 
@@ -98985,6 +99853,32 @@ impl<'a> PrototypeGoalEntryId<'a> {
     }
 }
 
+/// ProviderEntryId holds the ID-tree accessors of `ProviderEntry` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct ProviderEntryId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> ProviderEntryId<'a> {
+    /// Binds a ProviderEntryId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> ProviderEntryId<'a> {
+        ProviderEntryId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+}
+
 /// QualityCategoryEntryId holds the ID-tree accessors of `QualityCategoryEntry` (SOM §8):
 /// methods named by section id (`-` → `_`), hoisted through id-less members
 /// so every reachable id is one step. `.path` and `.meta()` agree with the
@@ -99582,6 +100476,32 @@ impl<'a> ReplacementSystemDependencyEntryId<'a> {
     /// Binds a ReplacementSystemDependencyEntryId accessor to a tree and a path.
     pub fn new(tree: &'a som::SomMetaTree, path: String) -> ReplacementSystemDependencyEntryId<'a> {
         ReplacementSystemDependencyEntryId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+}
+
+/// ReplayedReleaseId holds the ID-tree accessors of `ReplayedRelease` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct ReplayedReleaseId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> ReplayedReleaseId<'a> {
+    /// Binds a ReplayedReleaseId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> ReplayedReleaseId<'a> {
+        ReplayedReleaseId { meta_ref: som::SomMetaRef::new(tree, path) }
     }
 
     /// The absolute document path of this position (SOM §8 path grammar).
@@ -103495,6 +104415,58 @@ impl<'a> SupportedLocaleEntryId<'a> {
     }
 }
 
+/// SwitchedOffFeatureId holds the ID-tree accessors of `SwitchedOffFeature` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct SwitchedOffFeatureId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> SwitchedOffFeatureId<'a> {
+    /// Binds a SwitchedOffFeatureId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> SwitchedOffFeatureId<'a> {
+        SwitchedOffFeatureId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+}
+
+/// SyncPointEntryId holds the ID-tree accessors of `SyncPointEntry` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct SyncPointEntryId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> SyncPointEntryId<'a> {
+    /// Binds a SyncPointEntryId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> SyncPointEntryId<'a> {
+        SyncPointEntryId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+}
+
 /// SystemBusinessProcessEntryId holds the ID-tree accessors of `SystemBusinessProcessEntry` (SOM §8):
 /// methods named by section id (`-` → `_`), hoisted through id-less members
 /// so every reachable id is one step. `.path` and `.meta()` agree with the
@@ -104046,6 +105018,32 @@ impl<'a> TabItemEntryId<'a> {
 
     pub fn AZLVL_LEVE_LST(&self) -> som::SomListMetaRef<'a, GradedAccessLevelEntryId<'a>> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "access/gradedRequirement/AZLVL-LEVE-LST"), GradedAccessLevelEntryId::new)
+    }
+}
+
+/// TakenInReleaseId holds the ID-tree accessors of `TakenInRelease` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct TakenInReleaseId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> TakenInReleaseId<'a> {
+    /// Binds a TakenInReleaseId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> TakenInReleaseId<'a> {
+        TakenInReleaseId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
     }
 }
 
@@ -106833,6 +107831,33 @@ pub fn CGP(tree: &som::SomMetaTree) -> D13CodeSpecsProjectionId<'_> {
     D13CodeSpecsProjectionId::new(tree, "CGP".to_string())
 }
 
+/// The populated metadata tree of the `D14ProductReleaseManagement` document root (SOM §7.2),
+/// built per call — `SomMetaTree` is `Rc`-based and not `Sync`, so it cannot be
+/// a `static`: construct once, keep the instance, and bind the access surfaces
+/// below to it. The generated data is correct by construction, so a wiring
+/// failure marks an emitter bug and panics instead of surfacing as a runtime
+/// condition.
+pub fn d14_product_release_management_meta_tree() -> som::SomMetaTree {
+    let mut stack: HashSet<String> = HashSet::new();
+    stack.insert("D14ProductReleaseManagement".to_string());
+    let children = meta_children_d14_product_release_management(&mut stack);
+    let root = som::SomMetaNode { class_name: "D14ProductReleaseManagement".to_string(), section_id: "PRM".to_string(), class_section_id: "PRM".to_string(), kind: som::SOM_META_KIND_SECTION.to_string(), type_name: "D14ProductReleaseManagement".to_string(), doc_comment: "PRM Product and Release Management.\n\nThe record of one release of a product: the release, its change set, the\nproviders it depends on, its synchronization points, its impact set and its\ndelivery record.".to_string(), class_doc_comment: "PRM Product and Release Management.\n\nThe record of one release of a product: the release, its change set, the\nproviders it depends on, its synchronization points, its impact set and its\ndelivery record.".to_string(), document: Some(som::SomDocMeta { name: "Product and Release Management".to_string(), description: "The release document: one per release of a product — the release, its change set, the providers it depends on, its synchronization points, its impact set and its delivery record.".to_string(), based_on: vec![] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("ISO/IEC/IEEE 12207:2017 §6.4.13 — release management".to_string()), som::Json::Str("ISO/IEC/IEEE 15288:2023 §6.4.13 — maintenance".to_string())])), ("connotation".to_string(), som::Json::Str("The plan and record of one release of a product: what it changes, what it needs from other products, and what it delivered.".to_string()))] }], children, ..som::SomMetaNode::default() };
+    som::SomMetaTree::new(Rc::new(root))
+        .expect("generated metadata tree failed to wire (emitter bug)")
+}
+
+/// The dot-notation access root of `D14ProductReleaseManagement` (SOM §8):
+/// `d14_product_release_management_meta(&tree).<member>()….path` / `.meta()`.
+pub fn d14_product_release_management_meta(tree: &som::SomMetaTree) -> D14ProductReleaseManagementNav<'_> {
+    D14ProductReleaseManagementNav::new(tree, "PRM".to_string())
+}
+
+/// The ID-tree access root of `D14ProductReleaseManagement` (SOM §8):
+/// `PRM(&tree).<SECTION_ID>()….path` / `.meta()`.
+pub fn PRM(tree: &som::SomMetaTree) -> D14ProductReleaseManagementId<'_> {
+    D14ProductReleaseManagementId::new(tree, "PRM".to_string())
+}
+
 // ── document-root registry (SOM §8) ───────────────────────────────────────
 
 /// Erases `d00_solution_blueprint_meta`'s accessor type to the common `SomMetaRef`.
@@ -106975,6 +108000,16 @@ fn d13_code_specs_projection_id_ref(tree: &som::SomMetaTree) -> som::SomMetaRef<
     CGP(tree).meta_ref
 }
 
+/// Erases `d14_product_release_management_meta`'s accessor type to the common `SomMetaRef`.
+fn d14_product_release_management_nav_ref(tree: &som::SomMetaTree) -> som::SomMetaRef<'_> {
+    d14_product_release_management_meta(tree).meta_ref
+}
+
+/// Erases `PRM`'s accessor type to the common `SomMetaRef`.
+fn d14_product_release_management_id_ref(tree: &som::SomMetaTree) -> som::SomMetaRef<'_> {
+    PRM(tree).meta_ref
+}
+
 /// One document root: its class name, the path segment its access roots are
 /// bound at, the constructor of its populated metadata tree (SOM §7.2), and
 /// the two access roots (SOM §8) as constructors over that tree.
@@ -107094,6 +108129,13 @@ pub fn som_meta_roots() -> Vec<SomMetaRootEntry> {
             tree: d13_code_specs_projection_meta_tree,
             nav_ref: d13_code_specs_projection_nav_ref,
             id_ref: d13_code_specs_projection_id_ref,
+        },
+        SomMetaRootEntry {
+            type_name: "D14ProductReleaseManagement",
+            segment: "PRM",
+            tree: d14_product_release_management_meta_tree,
+            nav_ref: d14_product_release_management_nav_ref,
+            id_ref: d14_product_release_management_id_ref,
         },
     ]
 }

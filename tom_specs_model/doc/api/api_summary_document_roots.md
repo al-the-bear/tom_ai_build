@@ -1,6 +1,7 @@
 # TomSpecs Model API Reference: Document Roots
 
-The container root and the fourteen `@Document` entry points it holds. Each
+The container root and the fifteen `@Document` roots it holds: the fourteen
+entry points of the specification and the release document beside them. Each
 root is the typed head of one TomSpecs document; the sections beneath it are
 catalogued by the generated outlines rather than repeated here (see below).
 
@@ -26,6 +27,7 @@ For task-oriented guidance see [document_roots.md](../package/document_roots.md)
   - [D11DeliveryRoadmap](#d11deliveryroadmap)
   - [D12TransitionRolloutPlan](#d12transitionrolloutplan)
   - [D13CodeSpecsProjection](#d13codespecsprojection)
+  - [D14ProductReleaseManagement](#d14productreleasemanagement)
 - [Global Functions and Constants](#global-functions-and-constants)
 
 ## Overview
@@ -50,6 +52,7 @@ the whole specification by operating on one object.
 | D11 | `DRM` | `deliveryRoadmap` | `D11DeliveryRoadmap` | 13 |
 | D12 | `TRP` | `transitionRolloutPlan` | `D12TransitionRolloutPlan` | 16 |
 | D13 | `CGP` | `codeSpecsProjection` | `D13CodeSpecsProjection` | 18 |
+| D14 | `PRM` | `productReleaseManagement` | `D14ProductReleaseManagement` | 10 |
 
 **The per-section classes are not listed here.** There are roughly three thousand
 of them, and they are catalogued by the generated outlines under
@@ -76,7 +79,8 @@ DocSpecsSection                          (tom_specs_core)
 ├── D10QualityAcceptancePlan             @Document(basedOn: [D00SolutionBlueprint])
 ├── D11DeliveryRoadmap                   @Document(basedOn: [D00SolutionBlueprint])
 ├── D12TransitionRolloutPlan             @Document(basedOn: [D00SolutionBlueprint])
-└── D13CodeSpecsProjection               @Document(basedOn: [D00SolutionBlueprint])
+├── D13CodeSpecsProjection               @Document(basedOn: [D00SolutionBlueprint])
+└── D14ProductReleaseManagement          @Document(checkedWith: [D00SolutionBlueprint])
 ```
 
 ## Classes
@@ -117,6 +121,7 @@ so the save paths and the snapshot engine work without `dart:mirrors`.
 | `deliveryRoadmap` | `D11DeliveryRoadmap` | Delivery Roadmap. |
 | `transitionRolloutPlan` | `D12TransitionRolloutPlan` | Transition & Rollout Plan. |
 | `codeSpecsProjection` | `D13CodeSpecsProjection` | CodeSpecs Generation Projection. |
+| `productReleaseManagement` | `D14ProductReleaseManagement` | Product and Release Management, the release document. |
 
 #### Methods
 
@@ -264,6 +269,19 @@ CodeSpecs Generation Projection.
 **Section id:** `CGP`  |  **Container member:** `DocSpecsProject.codeSpecsProjection`  |  **Top-level members:** 18
 
 Its sections are catalogued by [`CodeSpecsProjection_outline.md`](../../generated-doc/outlines/CodeSpecsProjection_outline.md).
+
+### D14ProductReleaseManagement
+
+Product and Release Management, the release document: one per release of a
+product, a document of its own rather than a projection of the Solution
+Blueprint, checked with the release's copy of it (`tom_specs_model_rules.md`
+§2.7).
+
+**Extends:** `DocSpecsSection`
+
+**Section id:** `PRM`  |  **Container member:** `DocSpecsProject.productReleaseManagement`  |  **Top-level members:** 10
+
+Its sections are catalogued by [`ProductReleaseManagement_outline.md`](../../generated-doc/outlines/ProductReleaseManagement_outline.md).
 
 ## Global Functions and Constants
 

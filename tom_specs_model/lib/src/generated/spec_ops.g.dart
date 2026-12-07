@@ -5346,6 +5346,29 @@ void registerSpecOps() {
     ),
   );
   SpecRegistry.register(
+    ChangeItemEntry,
+    SpecClassOps(
+      slots: (o) {
+        final n = o as ChangeItemEntry;
+        return [
+          SpecSlot.node(
+            () => n.defectDetail,
+            (v) => n.defectDetail = v as DefectDetail,
+            label: 'defectDetail',
+            sectionId: 'DEFDET',
+          ),
+        ];
+      },
+      cloneShallow: (o) {
+        final n = o as ChangeItemEntry;
+        return ChangeItemEntry()
+          ..content = n.content
+          ..defectDetail = n.defectDetail;
+      },
+      yamlScalar: (o) => (o as ChangeItemEntry).content,
+    ),
+  );
+  SpecRegistry.register(
     ChangeNotificationRules,
     SpecClassOps(
       slots: (o) => const [],
@@ -11287,6 +11310,85 @@ void registerSpecOps() {
     ),
   );
   SpecRegistry.register(
+    D14ProductReleaseManagement,
+    SpecClassOps(
+      slots: (o) {
+        final n = o as D14ProductReleaseManagement;
+        return [
+          SpecSlot.node(
+            () => n.header,
+            (v) => n.header = v as DocumentHeader,
+            label: 'header',
+            sectionId: 'DOCHD',
+          ),
+          SpecSlot.node(
+            () => n.reviewTeam,
+            (v) => n.reviewTeam = v as ReviewTeam,
+            label: 'reviewTeam',
+            sectionId: 'RVTEAM',
+          ),
+          SpecSlot.list(
+            () => n.revisionHistory,
+            (v) => n.revisionHistory = v.cast<RevisionEntry>(),
+            label: 'revisionHistory',
+            sectionId: 'RVENT-REVS-LST',
+          ),
+          SpecSlot.node(
+            () => n.release,
+            (v) => n.release = v as ReleaseDefinition,
+            label: 'release',
+            sectionId: 'REL',
+          ),
+          SpecSlot.list(
+            () => n.changeSet,
+            (v) => n.changeSet = v.cast<ChangeItemEntry>(),
+            label: 'changeSet',
+            sectionId: 'CHI-ITEM-LST',
+          ),
+          SpecSlot.list(
+            () => n.providers,
+            (v) => n.providers = v.cast<ProviderEntry>(),
+            label: 'providers',
+            sectionId: 'PRV-PROV-LST',
+          ),
+          SpecSlot.list(
+            () => n.synchronizationPoints,
+            (v) => n.synchronizationPoints = v.cast<SyncPointEntry>(),
+            label: 'synchronizationPoints',
+            sectionId: 'SYNPOI-SYNC-LST',
+          ),
+          SpecSlot.node(
+            () => n.impactSet,
+            (v) => n.impactSet = v as ImpactSetReference,
+            label: 'impactSet',
+            sectionId: 'IMPSET',
+          ),
+          SpecSlot.node(
+            () => n.deliveryRecord,
+            (v) => n.deliveryRecord = v as DeliveryRecord,
+            label: 'deliveryRecord',
+            sectionId: 'DLR',
+          ),
+        ];
+      },
+      cloneShallow: (o) {
+        final n = o as D14ProductReleaseManagement;
+        return D14ProductReleaseManagement()
+          ..content = n.content
+          ..header = n.header
+          ..reviewTeam = n.reviewTeam
+          ..revisionHistory = n.revisionHistory
+          ..release = n.release
+          ..changeSet = n.changeSet
+          ..providers = n.providers
+          ..synchronizationPoints = n.synchronizationPoints
+          ..impactSet = n.impactSet
+          ..deliveryRecord = n.deliveryRecord;
+      },
+      yamlScalar: (o) => (o as D14ProductReleaseManagement).content,
+    ),
+  );
+  SpecRegistry.register(
     DashboardEntry,
     SpecClassOps(
       slots: (o) {
@@ -13439,6 +13541,36 @@ void registerSpecOps() {
     ),
   );
   SpecRegistry.register(
+    DefectDetail,
+    SpecClassOps(
+      slots: (o) {
+        final n = o as DefectDetail;
+        return [
+          SpecSlot.list(
+            () => n.evidence,
+            (v) => n.evidence = v.cast<EvidenceRun>(),
+            label: 'evidence',
+            sectionId: 'EVIRUN-RUNS-LST',
+          ),
+          SpecSlot.list(
+            () => n.sameGapElsewhere,
+            (v) => n.sameGapElsewhere = v.cast<GapClosure>(),
+            label: 'sameGapElsewhere',
+            sectionId: 'GAPCLO-GAPS-LST',
+          ),
+        ];
+      },
+      cloneShallow: (o) {
+        final n = o as DefectDetail;
+        return DefectDetail()
+          ..content = n.content
+          ..evidence = n.evidence
+          ..sameGapElsewhere = n.sameGapElsewhere;
+      },
+      yamlScalar: (o) => (o as DefectDetail).content,
+    ),
+  );
+  SpecRegistry.register(
     DefectResolution,
     SpecClassOps(
       slots: (o) {
@@ -13583,6 +13715,17 @@ void registerSpecOps() {
     ),
   );
   SpecRegistry.register(
+    DeliveredItem,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as DeliveredItem;
+        return DeliveredItem()..content = n.content;
+      },
+      yamlScalar: (o) => (o as DeliveredItem).content,
+    ),
+  );
+  SpecRegistry.register(
     DeliveryAcceptanceCriterionEntry,
     SpecClassOps(
       slots: (o) {
@@ -13631,6 +13774,36 @@ void registerSpecOps() {
           ..status = n.status;
       },
       yamlScalar: (o) => (o as DeliveryAcceptanceCriterionEntry).content,
+    ),
+  );
+  SpecRegistry.register(
+    DeliveryRecord,
+    SpecClassOps(
+      slots: (o) {
+        final n = o as DeliveryRecord;
+        return [
+          SpecSlot.list(
+            () => n.items,
+            (v) => n.items = v.cast<DeliveredItem>(),
+            label: 'items',
+            sectionId: 'DELITE-ITEM-LST',
+          ),
+          SpecSlot.list(
+            () => n.switchedOff,
+            (v) => n.switchedOff = v.cast<SwitchedOffFeature>(),
+            label: 'switchedOff',
+            sectionId: 'SWOFEA-SWIT-LST',
+          ),
+        ];
+      },
+      cloneShallow: (o) {
+        final n = o as DeliveryRecord;
+        return DeliveryRecord()
+          ..content = n.content
+          ..items = n.items
+          ..switchedOff = n.switchedOff;
+      },
+      yamlScalar: (o) => (o as DeliveryRecord).content,
     ),
   );
   SpecRegistry.register(
@@ -15450,6 +15623,13 @@ void registerSpecOps() {
             label: 'codeSpecsProjection',
             sectionId: 'CGP',
           ),
+          SpecSlot.node(
+            () => n.productReleaseManagement,
+            (v) =>
+                n.productReleaseManagement = v as D14ProductReleaseManagement,
+            label: 'productReleaseManagement',
+            sectionId: 'PRM',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -15470,7 +15650,8 @@ void registerSpecOps() {
               n.architectureTechnologySpecification
           ..interactionScenarios = n.interactionScenarios
           ..experienceDesignSpecification = n.experienceDesignSpecification
-          ..codeSpecsProjection = n.codeSpecsProjection;
+          ..codeSpecsProjection = n.codeSpecsProjection
+          ..productReleaseManagement = n.productReleaseManagement;
       },
     ),
   );
@@ -17234,6 +17415,17 @@ void registerSpecOps() {
           ..notes = n.notes;
       },
       yamlScalar: (o) => (o as EventAttributePolicy).content,
+    ),
+  );
+  SpecRegistry.register(
+    EvidenceRun,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as EvidenceRun;
+        return EvidenceRun()..content = n.content;
+      },
+      yamlScalar: (o) => (o as EvidenceRun).content,
     ),
   );
   SpecRegistry.register(
@@ -19518,6 +19710,17 @@ void registerSpecOps() {
     ),
   );
   SpecRegistry.register(
+    GapClosure,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as GapClosure;
+        return GapClosure()..content = n.content;
+      },
+      yamlScalar: (o) => (o as GapClosure).content,
+    ),
+  );
+  SpecRegistry.register(
     GapEntry,
     SpecClassOps(
       slots: (o) {
@@ -20572,6 +20775,17 @@ void registerSpecOps() {
         return ImpactLevelDefinitions()..content = n.content;
       },
       yamlScalar: (o) => (o as ImpactLevelDefinitions).content,
+    ),
+  );
+  SpecRegistry.register(
+    ImpactSetReference,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as ImpactSetReference;
+        return ImpactSetReference()..content = n.content;
+      },
+      yamlScalar: (o) => (o as ImpactSetReference).content,
     ),
   );
   SpecRegistry.register(
@@ -30928,6 +31142,17 @@ void registerSpecOps() {
     ),
   );
   SpecRegistry.register(
+    ProviderEntry,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as ProviderEntry;
+        return ProviderEntry()..content = n.content;
+      },
+      yamlScalar: (o) => (o as ProviderEntry).content,
+    ),
+  );
+  SpecRegistry.register(
     PwaRequirements,
     SpecClassOps(
       slots: (o) {
@@ -31863,6 +32088,36 @@ void registerSpecOps() {
     ),
   );
   SpecRegistry.register(
+    ReleaseDefinition,
+    SpecClassOps(
+      slots: (o) {
+        final n = o as ReleaseDefinition;
+        return [
+          SpecSlot.list(
+            () => n.takenIn,
+            (v) => n.takenIn = v.cast<TakenInRelease>(),
+            label: 'takenIn',
+            sectionId: 'TAKREL-TAKE-LST',
+          ),
+          SpecSlot.list(
+            () => n.replays,
+            (v) => n.replays = v.cast<ReplayedRelease>(),
+            label: 'replays',
+            sectionId: 'REPREL-REPL-LST',
+          ),
+        ];
+      },
+      cloneShallow: (o) {
+        final n = o as ReleaseDefinition;
+        return ReleaseDefinition()
+          ..content = n.content
+          ..takenIn = n.takenIn
+          ..replays = n.replays;
+      },
+      yamlScalar: (o) => (o as ReleaseDefinition).content,
+    ),
+  );
+  SpecRegistry.register(
     ReleaseStrategy,
     SpecClassOps(
       slots: (o) {
@@ -32138,6 +32393,17 @@ void registerSpecOps() {
         return ReplacementSystemDependencyEntry()..content = n.content;
       },
       yamlScalar: (o) => (o as ReplacementSystemDependencyEntry).content,
+    ),
+  );
+  SpecRegistry.register(
+    ReplayedRelease,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as ReplayedRelease;
+        return ReplayedRelease()..content = n.content;
+      },
+      yamlScalar: (o) => (o as ReplayedRelease).content,
     ),
   );
   SpecRegistry.register(
@@ -39941,6 +40207,28 @@ void registerSpecOps() {
     ),
   );
   SpecRegistry.register(
+    SwitchedOffFeature,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as SwitchedOffFeature;
+        return SwitchedOffFeature()..content = n.content;
+      },
+      yamlScalar: (o) => (o as SwitchedOffFeature).content,
+    ),
+  );
+  SpecRegistry.register(
+    SyncPointEntry,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as SyncPointEntry;
+        return SyncPointEntry()..content = n.content;
+      },
+      yamlScalar: (o) => (o as SyncPointEntry).content,
+    ),
+  );
+  SpecRegistry.register(
     SystemArchitectureSpec,
     SpecClassOps(
       slots: (o) {
@@ -41738,6 +42026,17 @@ void registerSpecOps() {
           ..access = n.access;
       },
       yamlScalar: (o) => (o as TabItemEntry).content,
+    ),
+  );
+  SpecRegistry.register(
+    TakenInRelease,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as TakenInRelease;
+        return TakenInRelease()..content = n.content;
+      },
+      yamlScalar: (o) => (o as TakenInRelease).content,
     ),
   );
   SpecRegistry.register(

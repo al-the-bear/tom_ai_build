@@ -63,7 +63,7 @@ void main() {
       final json =
           jsonDecode(File(out).readAsStringSync()) as Map<String, dynamic>;
       final walk = (json['walk'] as List).cast<Map<String, dynamic>>();
-      expect(walk, hasLength(14), reason: 'every root of the model');
+      expect(walk, hasLength(15), reason: 'every root of the model');
       final sbp = walk.firstWhere((r) => r['sectionId'] == 'SBP');
       expect(sbp['present'], isTrue);
       expect(

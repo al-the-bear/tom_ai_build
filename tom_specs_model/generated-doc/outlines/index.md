@@ -57,6 +57,7 @@ dart run bin/tomspecs.dart :model-outline --package ../tom_specs_model --root-ty
 | DRM | Delivery Roadmap | `D11DeliveryRoadmap` | Comprehensive project phase plan — staging strategy, stages, feature prioritization, migration, gates, decisions, initial development flow, and upgrade cycle framework. | [outline](DeliveryRoadmap_outline.md) |
 | TRP | Transition & Rollout Plan | `D12TransitionRolloutPlan` | End-to-end rollout specification — localization, translation, documentation and training, rollout plan, migration plan, user manuals, training materials, pilot, cutover, knowledge transfer, and warranty/support. | [outline](TransitionRolloutPlan_outline.md) |
 | CGP | CodeSpecs Projection | `D13CodeSpecsProjection` | The Phase-4 CodeSpecs generation input — a flat projection referencing the CodeSpecs subtree roots directly, grouped by `@Comment('locus: …')` into the shared / client-only / server-only project split. | [outline](CodeSpecsProjection_outline.md) |
+| PRM | Product and Release Management | `D14ProductReleaseManagement` | The release document — one per release of a product, a document of its own rather than a projection: the release, its change set, providers, synchronization points, impact set and delivery record. | [outline](ProductReleaseManagement_outline.md) |
 
 ---
 

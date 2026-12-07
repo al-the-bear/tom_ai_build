@@ -1,3 +1,26 @@
+## 1.14.0
+
+- A fifteenth document root, `D14ProductReleaseManagement` (`PRM`,
+  `lib/src/product_release_management/`): the release document, one per
+  release of a product, beside the release's copy of the specification. A
+  `@Document` of its own, not based on the Solution Blueprint, and checked with
+  it (`@Document(checkedWith: [D00SolutionBlueprint])`). It holds the release
+  (`REL`: product, version, kind, line, path, status, base, dates, tag, the
+  releases taken in and replayed), the change set (`CHI-ITEM-LST`, one
+  `ChangeItemEntry` per change item, with its category, todo, source,
+  references to the Blueprint's features, requirements and stages, status,
+  intent and a `DefectDetail` for a defect), the providers (`PRV-PROV-LST`),
+  the synchronization points (`SYNPOI-SYNC-LST`), the impact set (`IMPSET`)
+  and the delivery record (`DLR`). Every section routes
+  `@NoArtifact(NoArtifactReason.release)` (tom_specs_core 0.5.5). The container
+  `DocSpecsProject` holds it as `productReleaseManagement` and writes it as
+  itself. Rules: `tom_specs_model_rules.md` §2.5 and §10.2 (`DETAIL-PRESENT`
+  and `PURE-PROJECTION` concern projections only; `REFERS-TO` counts the
+  documents a root is checked with).
+- Documentation: `doc/tom_specs_release_cycles.md`, the authority for the
+  release model, with its diagrams in `doc/images/`, and its row in
+  `doc/index.md`.
+
 ## 1.13.9
 
 - No model change. Documentation: `tom_specs_project_flow.md` describes the

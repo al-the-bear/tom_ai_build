@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Helvetica, Arial, sans-serif">
-  <desc>Every product has one candidates group, kept in the quest's file candidates.&lt;quest&gt;.todo.yaml. Four sources feed it: the quest's own todos; requests from other quests, which start as proposed and are accepted or refused; the specification's open scope, synced as one group per stage and one group of deferred features; and accepted issues. Planning takes candidates into a change-set group per planned release, inside the candidates group. Every taken candidate is a change item: CI-n in the release's PRM with its todo, and change_item on the todo, written together and kept level by the double check. Only a person finalises a change set. A candidate is a change item not yet released: at the release, the change-set group and its members are completed and archived.</desc>
+  <desc>Every product has one candidates group, kept in the quest's file candidates.&lt;quest&gt;.todo.yaml. Four sources feed it: the quest's own todos; requests from other quests, which start as proposed and are accepted or refused; the specification's open scope, synced as one group per stage and one group of deferred features; and accepted issues. Planning takes candidates into a change-set group per planned release, inside the candidates group. Every taken candidate is a change item: CHI-ITEM-n in the release's PRM with its todo, and change_item on the todo, written together and kept level by the double check. Only a person finalises a change set. A candidate is a change item not yet released: at the release, the change-set group and its members are completed and archived.</desc>
   <metadata>
     <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
 flowchart LR
@@ -12,7 +12,7 @@ flowchart LR
     CS["change-set group tom_uam@1.5.0"]
   end
   WAIT -- "planning takes it; a person finalises" --> CS
-  CS <-- "kept level: change_item on the todo, todo on the item" --> PRM["PRM 1.5.0 change set<br/>CI-1, CI-2, CI-3"]
+  CS <-- "kept level: change_item on the todo, todo on the item" --> PRM["PRM 1.5.0 change set<br/>CHI-ITEM-1, CHI-ITEM-2, CHI-ITEM-3"]
   CS -- "at the release: completed and archived" --> ARCH["archive"]
 ]]></tom:source>
   </metadata>
@@ -52,8 +52,8 @@ flowchart LR
   <text x="530" y="248" font-size="11" fill="#2f6db5">planning takes them</text>
   <rect x="350" y="266" width="340" height="82" rx="8" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
   <text x="362" y="286" font-size="13" fill="#1d4f8f" font-weight="bold">Change-set group  tom_uam@1.5.0</text>
-  <text x="362" y="304" font-size="12" fill="#222">CI-1 FEAT-EXPORT · CI-2 issue #42</text>
-  <text x="362" y="320" font-size="12" fill="#222">CI-3 the tom_core request</text>
+  <text x="362" y="304" font-size="12" fill="#222">CHI-ITEM-1 FEAT-EXPORT · CHI-ITEM-2 issue #42</text>
+  <text x="362" y="320" font-size="12" fill="#222">CHI-ITEM-3 the tom_core request</text>
   <rect x="350" y="360" width="340" height="82" rx="8" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2" stroke-dasharray="6 4"/>
   <text x="362" y="380" font-size="13" fill="#1d4f8f" font-weight="bold">Change-set group  tom_uam@1.6.0</text>
   <text x="362" y="398" font-size="12" fill="#222">planned: FEAT-AUDIT</text>
@@ -61,9 +61,9 @@ flowchart LR
   <rect x="760" y="230" width="220" height="140" rx="8" fill="#efe7f7" stroke="#7a4fb0" stroke-width="2"/>
   <text x="772" y="250" font-size="13" fill="#5a3590" font-weight="bold">PRM 1.5.0</text>
   <text x="772" y="268" font-size="12" fill="#222">change set:</text>
-  <text x="772" y="284" font-size="12" fill="#222">CI-1  C  FEAT-EXPORT</text>
-  <text x="772" y="300" font-size="12" fill="#222">CI-2  F  issue #42</text>
-  <text x="772" y="316" font-size="12" fill="#222">CI-3  A  tom_core request</text>
+  <text x="772" y="284" font-size="12" fill="#222">CHI-ITEM-1  C  FEAT-EXPORT</text>
+  <text x="772" y="300" font-size="12" fill="#222">CHI-ITEM-2  F  issue #42</text>
+  <text x="772" y="316" font-size="12" fill="#222">CHI-ITEM-3  A  tom_core request</text>
   <text x="772" y="332" font-size="12" fill="#666">each with its todo</text>
   <line x1="692" y1="300" x2="756" y2="300" stroke="#7a4fb0" stroke-width="2" marker-end="url(#a7a4fb0)"/>
   <line x1="756" y1="320" x2="692" y2="320" stroke="#7a4fb0" stroke-width="2" marker-end="url(#a7a4fb0)"/>
@@ -82,5 +82,5 @@ flowchart LR
   <text x="772" y="428" font-size="12" fill="#222">the change-set group and its</text>
   <text x="772" y="444" font-size="12" fill="#222">members: completed, archived</text>
   <text x="500" y="500" font-size="12" fill="#333" text-anchor="middle">A candidate is a change item not yet released: it stays one while it is planned and in work, and may drop out of a release.</text>
-  <text x="500" y="520" font-size="12" fill="#333" text-anchor="middle">Taking it into a change set writes the CI in the PRM and change_item on the todo in one operation; taking it out reverses both.</text>
+  <text x="500" y="520" font-size="12" fill="#333" text-anchor="middle">Taking it into a change set writes the change item in the PRM and change_item on the todo in one operation; taking it out reverses both.</text>
 </svg>

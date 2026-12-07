@@ -106,15 +106,30 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
+  tom_specs_core: >-
+    0.5.5: NoArtifactReason.release and Document.checkedWith, for the release
+    document PRM of tom_specs_model 1.14.0. Published with the model release.
+  tom_som_dart_runtime: >-
+    1.14.0: the manifest version kept in step with the model by
+    :som-generate's packaging hook; no runtime code moved. Published with the
+    model release.
+  tom_som_dart_v0: >-
+    1.14.0: regenerated for the fifteenth document root, the release document
+    PRM (D14ProductReleaseManagement), with its schema
+    product-and-release-management; the sample tools decode and validate each
+    sample against its own root. Published with the model release.
   tom_specs_model: >-
-    Documentation only since 1.13.9: doc/tom_specs_release_cycles.md (the
-    release cycles authority) and its images and index entry; nothing in lib/
-    moved. Published with the next model release.
+    1.14.0: the release document PRM (D14ProductReleaseManagement) and its
+    classes, the container's fifteenth root, its sample and tests; the release
+    cycles authority doc/tom_specs_release_cycles.md with its images and index
+    entry. Published with the next model release.
   tom_specs_clitool: >-
     Since 0.20.5: README (the release procedure publishes the release set's
     schemas), a --stage-folder message in lib/src/spec_sync_cli.dart, its
     tom_doc_specs constraint raised to ^0.5.0 (embedded YAML sections) and its
-    lock refreshed. Released with the model release.
+    lock refreshed; the validator's projection invariants concern projections
+    only and REFERS-TO counts a root's checkedWith documents; the outline
+    script knows D14. Released with the model release.
 
 published_from:
   tom_specs_core: {version: '0.5.4', commit: '5fae638f'}

@@ -170,7 +170,7 @@ post-release upgrade cycle are specified in `tom_specs_project_flow.md`
 §PF-ROL, §PF-GAT, §PF-ITR, §PF-ISS and §PF-UPG; the tooling that carries the
 process is `tom_specs_tooling.md`.
 
-### 2.5 The 12 Phase 3 document roots, plus the CodeSpecs projection
+### 2.5 The document roots: the 12 Phase 3 roots, the CodeSpecs projection and the release document
 
 Phase 3 expands the D00 Solution Blueprint into 12 typed document roots, each a
 class annotated with `@Document(..., basedOn: [D00SolutionBlueprint])` and a
@@ -185,8 +185,19 @@ is the flat **CodeSpecs generation projection** — it references the
 `@Comment('locus: …')` into the shared / client-only / server-only project split.
 Being a projection rather than an authored document, it carries
 `@CodeSpecsProjection()`, which exempts it from the validator's per-`@Document`
-detail-count check **only** (all other invariants still apply). So the outliner
-and the validator work over **14 roots**: `SBP` + the 12 Phase 3 codes + `CGP`.
+detail-count check **only** (all other invariants still apply).
+
+A **15th root** stands beside them rather than among them:
+`D14ProductReleaseManagement` (`@SectionId('PRM')`), the **release document**
+(§2.7). It is a `@Document` of its own — no `basedOn` — because it is not a view
+over the Solution Blueprint: there is one per release of a product, in the
+release's folder beside the release's copy of the specification, and it owns its
+content. It declares `checkedWith: [D00SolutionBlueprint]`, since it is loaded
+into one model with that copy of the Blueprint and its references name the
+Blueprint's features, requirements and stages. So the outliner and the validator
+work over **15 roots**: `SBP` + the 12 Phase 3 codes + `CGP` + `PRM`. The
+projection invariants (§10.2 `DETAIL-PRESENT`, `PURE-PROJECTION`) concern the
+thirteen projections only.
 
 ### 2.6 Tom document standards (DocSpecs)
 
@@ -195,6 +206,58 @@ model (`{id}-{version}.docspecs-schema.yaml`). DocSpecs give validation (require
 sections present), programmatic extraction, and traceability. The SOM is the
 generator of these schemas, not a consumer of a hand-written one. See the
 `doc_specs` quest and workspace DocSpecs documentation for the schema format.
+
+### 2.7 The release document `PRM`
+
+`D14ProductReleaseManagement` (`lib/src/product_release_management/`) is the
+**product and release management** document: what one release of a product does
+and when. The specification says what the system is; the `PRM` records the
+release. The method it serves is `tom_specs_release_cycles.md §RCY-PRM`; this
+section states its classes and the rules its instance checks enforce.
+
+**Its classes.** Every class below the root routes
+`@NoArtifact(NoArtifactReason.release)`: it describes a release, not the system,
+so no artifact is generated from it (§10.2 `ROUTE-TOTAL`).
+
+| Member of the root | Class (`@SectionId`) | Holds |
+| --- | --- | --- |
+| `header`, `reviewTeam`, `revisionHistory` | `DocumentHeader`, `ReviewTeam`, `RevisionEntry` | The front matter every root has; at a major the revision history carries the baseline entry. |
+| `release` | `ReleaseDefinition` (`REL`) | A form: product, version, kind (`initial`, `emergency`, `patch`, `minor`, `major`), line, path (`initial`, `full`, `short`, `emergency`), status (`planned`, `inWork`, `released`, `withdrawn`), base, the planned and actual start and release dates, tag; the lists `takenIn` (`TakenInRelease`, `TAKREL`: version, date) and `replays` (`ReplayedRelease`, `REPREL`: version). |
+| `changeSet` (`CHI-ITEM-LST`) | `ChangeItemEntry` (`CHI`) | One entry per change item, `CHI-ITEM-<n>`, its headline the item's title: category (`aRequest` … `fDefect`, the categories A–F), todo (`<quest>/<id>`), source (`request`, `issue`, `feature`, `stage`, `team`), the Blueprint features (`FPE`), requirements (`FRE`, `TERQ`, `SECRQ`, `ORRQ`) and stages (`STAGE`) it concerns, status (`proposed`, `taken`, `specified`, `realized`, `delivered`, `dropped`, `moved`) with the reason when dropped or moved, `replaces` (`<version>:CHI-ITEM-<n>`), and its intent (intended effect, exclusions, user-visible outcome). An item's id is never reused, even when it is dropped. |
+| `ChangeItemEntry.defectDetail` | `DefectDetail` (`DEFDET`) | On a category F item: the root cause (`f1TestNotDerived` … `f5ProviderBehavesOtherwise`), the clarifications, the regression tests and the escape note; the red-green evidence (`EvidenceRun`, `EVIRUN`: side, commit, date, result, its path under `evidence/<change item>/`) and every other place with the same gap (`GapClosure`, `GAPCLO`: the place and the change item that closes it). |
+| `providers` (`PRV-PROV-LST`) | `ProviderEntry` (`PRV`) | One entry per provider, its headline the provider's name: kind (`internalTomSpecs`, `internalOther`, `openSource`, `externalInfluenceable`, `externalProduct`), quest, repository, fork or organisation, product folder, and the process its dependency todos run through. |
+| `synchronizationPoints` (`SYNPOI-SYNC-LST`) | `SyncPointEntry` (`SYNPOI`) | Partner (a provider of this document) and partner release, position (`beforePhase4`, `beforeRelease`), state (`open`, `differences`, `agreed`, `decided`), the agreed date and the decision. |
+| `impactSet` | `ImpactSetReference` (`IMPSET`) | The path of the impact set file in the release folder, `impact/impact_set.yaml`. |
+| `deliveryRecord` | `DeliveryRecord` (`DLR`) | Written at the release: the stages delivered and the path of the exported release change report; per change item (`DeliveredItem`, `DELITE`) delivered or not with its five conditions; the features switched off after a late slip (`SwitchedOffFeature`, `SWOFEA`). |
+
+The references into the Blueprint are `refersTo` fields (§6.2). They are decided
+when the `PRM` is checked with its release's copy of the Blueprint; checked
+alone, the instance tier skips them, as it skips every reference whose target
+the document does not reach.
+
+**The seven checks.** A `PRM` is checked together with its release's copy of the
+Solution Blueprint. These are rules of the instance tier, built into the
+runtimes; a `PRM` that breaks one is invalid:
+
+1. **References resolve.** Every reference from the `PRM` resolves: features,
+   requirements, stages, providers, the replayed items, the base release.
+2. **Categories fit the kind.** A change item's category is one the release's
+   kind accepts (`tom_specs_release_cycles.md` §RCY-MOD-KND), and an emergency
+   holds only D and F items.
+3. **Category C features are not blocked.** A category C item names a feature
+   none of whose dependency changes is still unavailable for this release.
+4. **Change ids name items.** Every heading change id names an item of this
+   release's change set, or a qualified item of a release taken in
+   (`<version>:CHI-ITEM-<n>`); every item that is `specified` or later has
+   changed at least one section, except an item that changes only code.
+5. **Defects are complete at a gate.** A category F item at a gate has its root
+   cause, clarification, regression test, red-green evidence and escape note.
+6. **Version and base.** The version is unique in the product, the base exists
+   and is released, and at most one release that is not an emergency is in work
+   per line.
+7. **Delivery conditions.** An item is `delivered` only when all five conditions
+   of its delivery record hold, and a `released` release has its delivery
+   record and its release change report.
 
 ---
 
@@ -2151,7 +2214,9 @@ enforceable rather than aspirational.
 6. **`DETAIL-PRESENT`** — **Per-`@Document` detail presence** — a target document reached by no
    `@DetailedIn` at all has nothing to project, so its root is an empty
    document. Reported as a **warning**: an in-progress root with its entries
-   not yet wired up still generates. There is deliberately **no upper or lower
+   not yet wired up still generates. A root without `basedOn` is a document of
+   its own (the release document `PRM`, §2.7), projects nothing and is not
+   counted. There is deliberately **no upper or lower
    bound on the count** beyond zero — the twelve Phase 3 roots range from 5 to
    19 entries, because how many top-level sections a document wants is a
    property of its subject matter, not of the model's structure.
@@ -2173,7 +2238,9 @@ enforceable rather than aspirational.
    unambiguity of the named section id, the required/enumerated form-field slot
    or the patterned-list element requirement for `@sectionId`, and
    **co-reachability**: every target must be reachable together with its
-   referring class from at least one `@Document` root (§6.2.1). A non-`String`
+   referring class from at least one `@Document` root (§6.2.1), or from a root
+   that root declares in `checkedWith` — the documents it is loaded and checked
+   with (the release document `PRM` with the Solution Blueprint, §2.7). A non-`String`
    reference field is a warning; the rest are errors. For `countOf`, the target
    must also name a list-element class, and a filter a form field of that class
    (an enum's value one of its constants). A `productOf` operand or `rankOf`
@@ -2224,7 +2291,10 @@ enforceable rather than aspirational.
     (`tom_specs_editor_specification.md` §15.1) re-points a projection onto the
     live SBP instance — content with no SBP counterpart would have to be
     invented or dropped. The projection root class itself is excluded (it is the
-    view, not content in it), as is the unannotated container root.
+    view, not content in it), as is the unannotated container root. A
+    projection is a root whose `@Document` is `basedOn` the Blueprint; a root
+    without `basedOn` is a document of its own (the release document `PRM`,
+    §2.7), owns its content and is outside this invariant.
 15. **`NO-WRAPPER`** — **No collapsible wrapper** (§5.8 / TSMA4–TSMA5) — the dual of the TSMA1 /
     TSMA2 leaf collapse. A class that is referenced by exactly one complex field
     (never as a list element), has exactly one subsection field, whose every
@@ -2279,7 +2349,7 @@ enforceable rather than aspirational.
     parent in the SBP's authorization subtree, so the type-level reading
     exempted a class that feeds authorization code. Every Phase-3 detail
     document (D01–D12) re-uses SBP classes by its own paths, so the walk must
-    start at all fourteen roots, not at `D00SolutionBlueprint` alone. Both tiers
+    start at every root, not at `D00SolutionBlueprint` alone. Both tiers
     implement this walk — `validator.dart`'s `_routingWalk` statically and
     `CodeSpecsExtractor._walk` at runtime — and where they could differ the
     runtime is the authority, because it is the walk the extraction run performs
@@ -2437,7 +2507,7 @@ is easy to scan and validate.
 - **Root type:** the root class name is the key parameter of the generator
   besides the Dart project it is in (`--root-type`). All classes in the
   dependency tree of the root class are included; for large projects these may
-  live in other Dart projects. The committed set covers the 14 document roots
+  live in other Dart projects. The committed set covers the 15 document roots
   (§2.5) plus the whole-model `DocSpecsProject` root.
 - **Analyzer:** `package:analyzer` resolves types, enumerates fields, and
   inspects annotations.

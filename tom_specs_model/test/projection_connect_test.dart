@@ -18,11 +18,14 @@ import 'support/real_model_tree.dart';
 void main() {
   group('projection connect bindings (N11)', () {
     /// The thirteen projection roots: every entry point of the container
-    /// except the [D00SolutionBlueprint] master it projects from.
+    /// except the [D00SolutionBlueprint] master it projects from and the
+    /// [D14ProductReleaseManagement] release document, which is a document of
+    /// its own rather than a projection and has nothing to connect.
     List<Object> projectionRootsOf(DocSpecsProject project) => [
       for (final slot in specSlotsOf(project))
         if (slot.node case final node?
-            when !identical(node, project.solutionBlueprint))
+            when !identical(node, project.solutionBlueprint) &&
+                !identical(node, project.productReleaseManagement))
           node,
     ];
 

@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" font-family="Helvetica, Arial, sans-serif">
-  <desc>Within one release every change to its documents is marked. An inline change mark records the old and the new text of a passage, or the old and new value of a form field, and names its change items; the heading of the changed section accumulates the change ids in changes="CI-3,CI-7". At the end of every review round the round change report is written into the step folder, holding every changed section as original and with all its markers, plus the round's start and end commits; a change found without a mark is recorded as unattributed; then every inline change mark is removed, so the next round starts on clean text. The heading change ids stay for the whole release. At the release, the release change report is exported: the round reports in order, the base-to-release report with its completeness check, and a part for the generated artefacts. A section history is generated from the round reports on demand. When the folder becomes the next release's base, the heading change ids are stripped. The initial development carries no change marks.</desc>
+  <desc>Within one release every change to its documents is marked. An inline change mark records the old and the new text of a passage, or the old and new value of a form field, and names its change items; the heading of the changed section accumulates the change ids in changes="CHI-ITEM-3,CHI-ITEM-7". At the end of every review round the round change report is written into the step folder, holding every changed section as original and with all its markers, plus the round's start and end commits; a change found without a mark is recorded as unattributed; then every inline change mark is removed, so the next round starts on clean text. The heading change ids stay for the whole release. At the release, the release change report is exported: the round reports in order, the base-to-release report with its completeness check, and a part for the generated artefacts. A section history is generated from the round reports on demand. When the folder becomes the next release's base, the heading change ids are stripped. The initial development carries no change marks.</desc>
   <metadata>
     <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
 flowchart LR
-  R1["Round 1<br/>inline marks naming CI-3, CI-7<br/>heading: changes=CI-3,CI-7"] --> E1["Round end<br/>round report 1 written<br/>every inline mark removed"]
+  R1["Round 1<br/>inline marks naming CHI-ITEM-3, CHI-ITEM-7<br/>heading: changes=CHI-ITEM-3,CHI-ITEM-7"] --> E1["Round end<br/>round report 1 written<br/>every inline mark removed"]
   E1 --> R2["Round 2<br/>clean text, new marks<br/>heading ids kept"] --> E2["Round end<br/>round report 2"]
   E2 --> REL["Release<br/>release change report:<br/>round reports, base-to-release report,<br/>generated artefacts"]
   REL --> NEXT["Next base<br/>heading change ids stripped"]
@@ -16,10 +16,12 @@ flowchart LR
   <rect x="20" y="60" width="180" height="160" rx="8" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
   <text x="32" y="80" font-size="13" fill="#1d4f8f" font-weight="bold">Round 1</text>
   <text x="32" y="98" font-size="12" fill="#222">text with marks:</text>
-  <text x="32" y="114" font-size="12" fill="#222">{~~30~&gt;15~~}{#CI-3}</text>
-  <text x="32" y="130" font-size="12" fill="#222">{++ and audit ++}{#CI-7}</text>
-  <text x="32" y="146" font-size="12" fill="#222">heading:</text>
-  <text x="32" y="162" font-size="12" fill="#222">changes="CI-3,CI-7"</text>
+  <text x="32" y="114" font-size="12" fill="#222">{~~30~&gt;15~~}</text>
+  <text x="32" y="130" font-size="12" fill="#222">{#CHI-ITEM-3}</text>
+  <text x="32" y="146" font-size="12" fill="#222">{++ and audit ++}</text>
+  <text x="32" y="162" font-size="12" fill="#222">{#CHI-ITEM-7}</text>
+  <text x="32" y="178" font-size="12" fill="#222">heading: changes=</text>
+  <text x="32" y="194" font-size="12" fill="#222">"CHI-ITEM-3,CHI-ITEM-7"</text>
   <rect x="215" y="60" width="180" height="160" rx="8" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
   <text x="227" y="80" font-size="13" fill="#7a5c00" font-weight="bold">Round end</text>
   <text x="227" y="98" font-size="12" fill="#222">round report 1:</text>
@@ -54,7 +56,7 @@ flowchart LR
   <line x1="786" y1="140" x2="798" y2="140" stroke="#555" stroke-width="2" marker-end="url(#a555)"/>
   <rect x="20" y="250" width="470" height="130" rx="8" fill="#ffffff" stroke="#999999" stroke-width="2"/>
   <text x="32" y="270" font-size="13" fill="#333333" font-weight="bold">What a change mark is</text>
-  <text x="32" y="288" font-size="12" fill="#222">an insert, delete or substitute mark followed by {#CI-n,…}</text>
+  <text x="32" y="288" font-size="12" fill="#222">an insert, delete or substitute mark followed by {#CHI-ITEM-n,…}</text>
   <text x="32" y="304" font-size="12" fill="#222">naming the change items it serves, with its author and time;</text>
   <text x="32" y="320" font-size="12" fill="#222">not decided in a review: removed at the round end</text>
   <text x="32" y="336" font-size="12" fill="#222">a change found without a mark: recorded as unattributed in</text>

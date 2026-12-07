@@ -7,7 +7,7 @@
 #
 # Keeping this as a single script means the committed outlines cannot silently
 # drift from the model (YRE1): re-run it after any model-shape change and commit
-# the diff. The roots are the DocSpecsProject tree root plus the D00..D13
+# the diff. The roots are the DocSpecsProject tree root plus the D00..D14
 # @Document classes; the output file name drops the D<nn> code.
 set -euo pipefail
 
@@ -31,6 +31,7 @@ ROOTS=(
   "D11DeliveryRoadmap:DeliveryRoadmap"
   "D12TransitionRolloutPlan:TransitionRolloutPlan"
   "D13CodeSpecsProjection:CodeSpecsProjection"
+  "D14ProductReleaseManagement:ProductReleaseManagement"
 )
 
 for entry in "${ROOTS[@]}"; do
