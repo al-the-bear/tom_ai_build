@@ -20,6 +20,11 @@ final _schemaFile = p.join(
   'embedded.1.0.docspecs-schema.yaml',
 );
 
+/// The fixture schema [name] under `schemas/`, as a path relative to the
+/// DocSpecs schema file (how a `schema:` value names it).
+String _fromSchemaFile(String name) =>
+    p.relative(p.join(_root, 'schemas', name), from: p.dirname(_schemaFile));
+
 /// The embedded YAML findings of fixture [name] (under `docs/` unless
 /// [folder] says otherwise), as ValidationError objects.
 List<ValidationError> _findings(String name, {String folder = 'docs'}) {
@@ -385,7 +390,7 @@ void main() {
   group('JsonSchemaRegistry', () {
     test(r'a path is read relative to the DocSpecs schema file', () {
       final registry = JsonSchemaRegistry(schemaFilePath: _schemaFile);
-      final found = registry.resolve('../../../schemas/count.schema.json');
+      final found = registry.resolve(_fromSchemaFile('count.schema.json'));
       expect(found, isNotNull);
       expect(found!.source, p.join(_root, 'schemas', 'count.schema.json'));
     });
@@ -464,7 +469,7 @@ void main() {
         schemaFilePath: _schemaFile,
       );
       final root = registry.resolve(
-        '../../../schemas/dependency-change.schema.json',
+        _fromSchemaFile('dependency-change.schema.json'),
       )!;
       final resources = registry.resourcesFor(root.schema, root.uri);
       expect(resources.keys.map((u) => '$u'), [

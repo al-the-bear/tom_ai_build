@@ -136,9 +136,8 @@ void main() {
     void writeSchema(String folder) {
       final dir = Directory(p.join(schemaFolderOf(folder), 'probe'))
         ..createSync(recursive: true);
-      File(
-        p.join(dir.path, 'probe.1.0.docspecs-schema.yaml'),
-      ).writeAsStringSync(_schemaYaml);
+      File(p.join(dir.path, 'probe.1.0.docspecs-schema.yaml'))
+          .writeAsStringSync(_schemaYaml);
     }
 
     setUp(() {

@@ -401,9 +401,8 @@ void main() {
           makeSection(id: 'intro-1', type: 'intro', index: 2, lineNumber: 9),
         ],
       );
-      final errors = DocSpecsValidator(
-        schema: schemaWith(notesPosition: 'any'),
-      ).validate(swapped);
+      final errors = DocSpecsValidator(schema: schemaWith(notesPosition: 'any'))
+          .validate(swapped);
       expect(
         [
           for (final e in errors)

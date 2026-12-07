@@ -1,4 +1,5 @@
 import 'package:tom_doc_scanner/tom_doc_scanner.dart';
+
 import 'models/spec_doc.dart';
 import 'models/spec_section.dart';
 import 'models/schema/doc_spec_schema.dart';

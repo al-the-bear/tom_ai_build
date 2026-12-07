@@ -1144,8 +1144,7 @@ void main() {
               id: 'overview-001',
               type: 'overview',
               name: 'Overview',
-              text:
-                  'This is a comprehensive overview of the project that meets the minimum length.',
+              text: 'This is a comprehensive overview of the project that meets the minimum length.',
             ),
             sec(
               id: 'REQ-001',
@@ -1200,8 +1199,7 @@ void main() {
               id: 'overview-001',
               type: 'overview',
               name: 'Overview',
-              text:
-                  'This is a comprehensive overview of the project that meets the minimum length.',
+              text: 'This is a comprehensive overview of the project that meets the minimum length.',
             ),
             sec(
               id: 'REQ-001',
@@ -1228,8 +1226,7 @@ void main() {
               id: 'overview-001',
               type: 'overview',
               name: 'Overview',
-              text:
-                  'This is a comprehensive overview of the project that meets the minimum length.',
+              text: 'This is a comprehensive overview of the project that meets the minimum length.',
             ),
             sec(
               id: 'req-bad-id',
@@ -1269,8 +1266,7 @@ void main() {
               id: 'body-001',
               type: 'body',
               name: 'Body',
-              text:
-                  'This is the body section with more than fifty characters. It Contains uppercase letters.',
+              text: 'This is the body section with more than fifty characters. It Contains uppercase letters.',
             ),
             sec(
               id: 'code-001',
@@ -1297,8 +1293,7 @@ void main() {
               id: 'body-001',
               type: 'body',
               name: 'Body',
-              text:
-                  'This is a valid body section with enough text and Uppercase letters present.',
+              text: 'This is a valid body section with enough text and Uppercase letters present.',
             ),
             sec(
               id: 'code-001',

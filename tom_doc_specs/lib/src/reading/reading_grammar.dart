@@ -104,9 +104,8 @@ abstract final class ReadingGrammar {
       i = skipBlank(end);
     }
     final open = i < lines.length
-        ? RegExp(
-            r'^ {0,3}(:{3,})[ \t]*\{\.derived(?=[\s}])',
-          ).firstMatch(lines[i])
+        ? RegExp(r'^ {0,3}(:{3,})[ \t]*\{\.derived(?=[\s}])')
+              .firstMatch(lines[i])
         : null;
     if (open != null) {
       final n = open.group(1)!.length;
@@ -152,9 +151,8 @@ abstract final class ReadingGrammar {
   static String cellValue(String cell) {
     final text = cell.replaceAll(r'\|', '|');
     if (_linkCell.hasMatch(text)) {
-      return [
-        for (final m in linkText.allMatches(text)) m.group(1)!,
-      ].join(', ');
+      return [for (final m in linkText.allMatches(text)) m.group(1)!]
+          .join(', ');
     }
     return text;
   }

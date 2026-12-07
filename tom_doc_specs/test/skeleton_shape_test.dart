@@ -38,9 +38,8 @@ SpecDoc _roundTrip(DocSpecSchema schema, String schemaYaml) {
   final dir = Directory.systemTemp.createTempSync('skel_shape_');
   addTearDown(() => dir.deleteSync(recursive: true));
   final schemas = Directory('${dir.path}/schemas')..createSync();
-  File(
-    '${schemas.path}/${schema.id}.${schema.version}.docspecs-schema.yaml',
-  ).writeAsStringSync(schemaYaml);
+  File('${schemas.path}/${schema.id}.${schema.version}.docspecs-schema.yaml')
+      .writeAsStringSync(schemaYaml);
   final md = File('${dir.path}/skeleton.md')
     ..writeAsStringSync(DocSpecsSkeletonGenerator.generate(schema));
   return DocSpecs.scanDocumentSync(

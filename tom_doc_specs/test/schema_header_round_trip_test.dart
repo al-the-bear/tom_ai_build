@@ -49,9 +49,8 @@ void main() {
     // `.tom/docspecs-schema/` is the folder `SchemaResolver` walks up to find
     // (schema_loader.dart, search order step 2).
     Directory('${dir.path}/.tom/docspecs-schema').createSync(recursive: true);
-    File(
-      '${dir.path}/.tom/docspecs-schema/round-trip-1.0.docspecs-schema.yaml',
-    ).writeAsStringSync(_schemaYaml);
+    File('${dir.path}/.tom/docspecs-schema/round-trip-1.0.docspecs-schema.yaml')
+        .writeAsStringSync(_schemaYaml);
   });
 
   tearDown(() => dir.deleteSync(recursive: true));

@@ -62,9 +62,8 @@ void main() {
     test('both use the following-line id form, which is the point', () {
       // If the scanner ever stops reading that placement these go red here
       // rather than in a downstream document nobody is watching.
-      final md = File(
-        p.join(fixtures, 'documents', 'valid-minimal.md'),
-      ).readAsStringSync();
+      final md = File(p.join(fixtures, 'documents', 'valid-minimal.md'))
+          .readAsStringSync();
       expect(md, contains('## Overview\n<!--[note-001] -->'));
     });
   });

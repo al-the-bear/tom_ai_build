@@ -272,40 +272,49 @@ void main() {
       expect(mockAi.calls, isEmpty);
     });
 
-    test('SectionDef.validationPrompt overrides type validationPrompt', () async {
-      // The type has a default prompt, but the document section def overrides it
-      schema = DocSpecSchema(
-        id: 'test',
-        version: '1.0',
-        sectionTypes: {
-          'requirement': SectionTypeDef(
-            name: 'requirement',
-            prefix: 'req',
-            validationPrompt: r'Type prompt for ${id}.',
-          ),
-        },
-        document: DocumentStructure(
-          sections: {
-            'req-010': SectionDef(
-              sectionType: 'requirement',
-              validationPrompt: r'Override prompt for ${id}.',
+    test(
+      'SectionDef.validationPrompt overrides type validationPrompt',
+      () async {
+        // The type has a default prompt, but the document section def overrides it
+        schema = DocSpecSchema(
+          id: 'test',
+          version: '1.0',
+          sectionTypes: {
+            'requirement': SectionTypeDef(
+              name: 'requirement',
+              prefix: 'req',
+              validationPrompt: r'Type prompt for ${id}.',
             ),
           },
-        ),
-      );
+          document: DocumentStructure(
+            sections: {
+              'req-010': SectionDef(
+                sectionType: 'requirement',
+                validationPrompt: r'Override prompt for ${id}.',
+              ),
+            },
+          ),
+        );
 
-      final section = makeSection(id: 'req-010', type: 'requirement');
-      final doc = makeDocument(sections: [section]);
+        final section = makeSection(id: 'req-010', type: 'requirement');
+        final doc = makeDocument(sections: [section]);
 
-      final mockAi = MockAiValidator(results: {'req-010': null});
-      final validator = DocSpecsValidator(schema: schema, aiValidator: mockAi);
+        final mockAi = MockAiValidator(results: {'req-010': null});
+        final validator = DocSpecsValidator(
+          schema: schema,
+          aiValidator: mockAi,
+        );
 
-      await validator.validateAsync(doc);
+        await validator.validateAsync(doc);
 
-      expect(mockAi.calls, hasLength(1));
-      // Should use the SectionDef override, not the type's prompt
-      expect(mockAi.calls.first.expandedPrompt, 'Override prompt for req-010.');
-    });
+        expect(mockAi.calls, hasLength(1));
+        // Should use the SectionDef override, not the type's prompt
+        expect(
+          mockAi.calls.first.expandedPrompt,
+          'Override prompt for req-010.',
+        );
+      },
+    );
 
     test('subsectionValidationPrompt validates all children', () async {
       schema = DocSpecSchema(

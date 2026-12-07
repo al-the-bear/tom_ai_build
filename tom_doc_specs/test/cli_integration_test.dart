@@ -27,9 +27,8 @@ void main() {
     final schemaDir = Directory(p.join(fixtureDir.path, '.docspecs-schemas'));
     schemaDir.createSync(recursive: true);
 
-    File(
-      p.join(schemaDir.path, 'test-1.0.docspecs-schema.yaml'),
-    ).writeAsStringSync('''
+    File(p.join(schemaDir.path, 'test-1.0.docspecs-schema.yaml'))
+        .writeAsStringSync('''
 section-types:
   requirement:
     prefix: req
@@ -47,23 +46,21 @@ document:
 ''');
 
     // Create a valid document
-    File(p.join(fixtureDir.path, 'valid.md')).writeAsStringSync(
-      '''# <!--[doc] schema=test/1.0--> Test Document
+    File(p.join(fixtureDir.path, 'valid.md'))
+        .writeAsStringSync('''# <!--[doc] schema=test/1.0--> Test Document
 
 ## <!--[note-001]--> Overview
 
 This is a valid document.
-''',
-    );
+''');
 
     // Create an invalid document (missing required text)
-    File(p.join(fixtureDir.path, 'invalid.md')).writeAsStringSync(
-      '''# <!--[doc] schema=test/1.0--> Test Document
+    File(p.join(fixtureDir.path, 'invalid.md'))
+        .writeAsStringSync('''# <!--[doc] schema=test/1.0--> Test Document
 
 ## <!--[REQ-001]--> Requirement
 
-''',
-    );
+''');
   });
 
   tearDownAll(() {

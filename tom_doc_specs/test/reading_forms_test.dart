@@ -44,11 +44,10 @@ SpecDoc scan(String md) {
   addTearDown(() => dir.deleteSync(recursive: true));
   final file = File(p.join(dir.path, 'doc.md'))..writeAsStringSync(md);
   return DocScanner.scanDocumentSync(
-        filepath: file.path,
-        workspaceRoot: dir.path,
-        factory: DocSpecsFactory(schema: schema),
-      )
-      as SpecDoc;
+    filepath: file.path,
+    workspaceRoot: dir.path,
+    factory: DocSpecsFactory(schema: schema),
+  ) as SpecDoc;
 }
 
 /// The findings of [md], each `<code or category>|<section>|<line>`.
