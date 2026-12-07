@@ -606,7 +606,15 @@ question the next one depends on:
 5. **Record.** Remove the published members from `unpublished_drift:`, and
    record a `published_from:` commit when the publish was made from a later
    commit than the bump, so the drift gate is green again.
-6. **Verify.** Once pub.dev serves the new versions,
+6. **Publish the schemas.** Every JSON schema of the release set that changed
+   is published into `tom_binaries` (`schemas/README.md` there holds the rules):
+   `dependency-change`, owned by `tom_specs_model`, and `change-report`, owned
+   by this package. The schema's `$id` is the raw URL of its new version (a new
+   minor for an additive change, a new major for a breaking one); then, in a
+   clone of `tom_binaries`, `python3 schemas/publish_schema.py --id <id>
+   --version <major>.<minor> --source <the schema file>`, pushed with
+   `tom_push_binaries`. The bundled copies in the binary and the runtimes stay.
+7. **Verify.** Once pub.dev serves the new versions,
    `tool/verify_published_tests.sh --strict` runs each archive's shipped tests
    against hosted dependencies.
 
