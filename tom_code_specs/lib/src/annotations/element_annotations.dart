@@ -552,7 +552,7 @@ class CsViewModel {
   /// view model's lifetime is a deliberate authored act.
   ///
   /// The fields, their types and their binding are the declaration; binding to a
-  /// widget is `TomObservingWidget`'s own surface.
+  /// widget is the surface of `tom_flutter_ui`'s `TomObservingWidget`.
   final CsLifecycleScope scope;
 
   /// Optional part-specific note.
@@ -570,8 +570,8 @@ class CsViewModel {
   /// state discarded between two screens that were meant to share it.
   ///
   /// The fields, their types and their binding are the declaration itself;
-  /// binding a widget to them is `TomObservingWidget`'s own surface, not an
-  /// argument here.
+  /// binding a widget to them is the surface of `tom_flutter_ui`'s
+  /// `TomObservingWidget`, not an argument here.
   const CsViewModel({this.scope = CsLifecycleScope.screen, this.note});
 }
 
