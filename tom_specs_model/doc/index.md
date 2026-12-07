@@ -16,7 +16,7 @@ is the authority for that tier, and it owns the membership test that assigns a
 fact to one tier or the other. The two never restate each other: a package
 document cites a document in this folder, it does not paraphrase one.
 
-**Sixteen documents plus this index.** Thirteen are in this folder; the two
+**Seventeen documents plus this index.** Fourteen are in this folder; the two
 CodeSpecs documents and the IR Specs document ship with `tom_core_codespecs`,
 the package they specify, and are linked there. Each holds exactly one authority and is listed exactly
 once below — if two documents could answer the same question, one
@@ -151,7 +151,7 @@ The chain runs: Dart classes in `tom_specs_model` → the SOM generator → nine
 generated language runtimes and two file formats.
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [tom_specs_model_rules.md](tom_specs_model_rules.md) | **Authoring a class in `tom_specs_model`.** Object-model layout and member shapes, field classification (§6.1), form decomposition (§6.2), section identity, headlines, the annotation vocabulary, traceability and the structural invariants the validator enforces (§10.2) — and the outliner that renders the result (§11). |
 | [som_multiplatform_spec_model.md](som_multiplatform_spec_model.md) | **What the authored model becomes.** The nine-language generation and the `v0` facade / runtime split, the metadata tree, normative md (§11: both form layouts, the reading view's tables, reference lines and record tables, rejected blocks kept, stripped renditions and their merge back) and yaml (§12) serialization of every construct, schema generation (§13), the embedded validator, the scripting surface (§15) and per-language packaging (§17). |
 | [tom_specs_model_meta_schema.md](tom_specs_model_meta_schema.md) | **The on-disk shape of `spec_model.meta.json`** — the lossless resolved class graph the reflection path loads, its two independent version stamps, and the contract `validateSpecModelMeta` enforces. |
@@ -161,7 +161,7 @@ generated language runtimes and two file formats.
 ## CodeSpecs
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [codespecs_mapping.md](../../tom_core_codespecs/doc/codespecs_mapping.md) | **Everything CodeSpecs *except* what code comes out.** The four pillars and the `tom_core`-family basis (§1.1), the neutral vocabulary (§1.2), the parts catalogue and the three generated projects (§4), the per-part gap analysis and spec-authorable attribute surfaces (§5), the server contract (§7), the SOM→CodeSpecs derivation *map* — the four walk questions, the document map, the CodeSpecs/follow-up split, and (§8.5) the per-part walk index naming where each part's walk enters and where it is stated (§8) — the bidirectional DocSpecs↔CodeSpecs link (§9), the config/settings scope split and the `code_spec` architecture principles (§11–§12). |
 | [codespecs_derivation_contract.md](../../tom_core_codespecs/doc/codespecs_derivation_contract.md) | **What code comes out.** The per-`Cs*`-annotation derivation contract: for every active marker, which SOM class and fields feed it, the exact Dart emitted and its `tom_core`-family superclass, how each annotation argument is derived, the deterministic naming rules (N1–N10), the universal comment-derivation rule (§2.8), the locus project, the typed cross-references and the `@CodeSpec`/`@DocSpec` back-links — plus the constructor shape of every marker and the validator checks that enforce them. |
 | [irspecs_ir.md](../../tom_core_codespecs/doc/irspecs_ir.md) | **What the IR holds.** IR Specs' intermediate representation (format `irspecs-ir`): a specification's CodeSpecs as language-neutral data and Phase 4's product, written by the authoring agent, one `<CE-CODE>_<canonical id>.ir.yaml` per area; the rules that assign a file to its area, the record of every declaration, marker value, back-link, doc comment, body and statement, the one CsModel field left out and why, and what the IR adds to the reading. Code is mapped from it, the Dart trio by the default mapper `dart-tom`, and a trio written before the IR is brought over by `tomspecs :ir-from-codespecs`; constrained by `tool/irspecs_ir.schema.json`. |
@@ -170,15 +170,16 @@ generated language runtimes and two file formats.
 ## The creation process
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [tom_specs_project_flow.md](tom_specs_project_flow.md) | **How a system is created with TomSpecs.** The eight phases from project idea to production with their inputs and outputs, the quality-gate framework, the iteration and phase-re-entry rules, the role and decision-authority model, the issue workflow and upgrade cycles. The tooling that carries it is `tom_specs_tooling.md`. |
+| [tom_specs_release_cycles.md](tom_specs_release_cycles.md) | **How a specified application lives in releases.** The release model: the release kinds and the change-item categories each accepts, the paths a release takes through `tom_specs` (Phase 0, the full, short and emergency paths, the release phase), release folders and the release document `PRM`, candidates and change sets, change marks and change reports, defects closed through the specification, releases in parallel with take-in and replay, the changes needed from other products with their timing and the dependency gate, synchronized sections between products, ownership and issues, and what runs without a person. The phases and gates themselves stay in `tom_specs_project_flow.md`. |
 | [tom_specs_gate_checklists.md](tom_specs_gate_checklists.md) | **How a gate is executed against a checklist.** Where the generic gate checklists live ([`gate_checklists/`](gate_checklists/), one `G<N>.checklist.yaml` per gate) and how they are versioned, the checklist item format, the project checklist a project derives from one, and the format and location of the gate report. The gate criteria themselves stay in `tom_specs_project_flow.md`. |
 | [tom_specs_tooling.md](tom_specs_tooling.md) | **The tools TomSpecs is worked with, today and as planned, and their architecture.** Today's setup (the VS Code extension: MD Browser, process engine, queue and runs, agents, the spec and CodeSpecs tools, the bundled binaries), the code stack every tool reaches, the four processes and what a host must provide to run them, the target setup (the shared AI runtime, Webforge with its quest applications, Webwork's Review area, `tom_specs_editor`'s place, the runtime remote control), which tool serves each phase and activity, the shared files, the move from the extension and the open questions. |
 
 ## The applications and their agent
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [tom_specs_editor_specification.md](tom_specs_editor_specification.md) | **The spec-authoring app** (`tom_ai/forge_modules/tom_specs_editor`) — the three Forge applications, the four-region layout, the document/structure/agent/config modules, the two access layers, canonical paths, schema generation and the undo model. Carries the two referent registers the editor's code and body cite — decisions (§2) and open ends (§22). |
 | [tom_specs_reviewer_specification.md](tom_specs_reviewer_specification.md) | **The object-model review app** (`tom_ai/ai_build/tom_specs_reviewer`) — browsing the exported class graph and recording structural observations keyed by structural path. Explicitly not an editor; the two apps share the readers *and* the annotation display semantics, and diverge only in the paint. |
 | [llm_and_d4rt_tools.md](llm_and_d4rt_tools.md) | **The `tom_spec_engine` scripting plane** — the D4rt host and its `spec` / `files` / `memory` scopes, the controller-bound editing facade, grep-like search, the audited file facade, the tool surface and the two-tier memory. |
@@ -187,7 +188,7 @@ generated language runtimes and two file formats.
 ## The packages' own documentation
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [tom_specs_documentation_standard.md](tom_specs_documentation_standard.md) | **What documentation a TomSpecs package carries and when it is finished.** The two-tier split and the membership test that assigns a fact to a tier, the README template — cross-references blockquote, "Where this fits", the cross-link block — the `doc/` folder standard and its reachability and resolution rules, the nine language planes and hand-written files inside a generated package, the generated API reference and its per-package-kind coverage bars, the treatment of the two Flutter applications, the samples folder, and the acceptance checklist a documentation task is measured against. |
 
 The documents *produced* under that standard are the packages' own
@@ -200,7 +201,7 @@ its package, which is where its reader already is.
 Two subjects this folder uses but does not own:
 
 | Where | Authority for |
-|-------|---------------|
+| --- | --- |
 | [`_ai/quests/doc_specs/doc_specs_specification.md`](../../../../_ai/quests/doc_specs/doc_specs_specification.md) | The DocSpecs format itself — schemas, section types, validation. |
 | Per-package `README.md` files and `doc/` folders | Per-package usage — how to use *that package's code*. Their shape is decided by [tom_specs_documentation_standard.md](tom_specs_documentation_standard.md); their content is decided by each package. **Every one is linked below**, so a reader reaches any package's documentation from here in one hop. |
 | [`package/index.md`](package/index.md) | **This package's own package-tier documentation** — authoring a model class in Dart, the container root and its fourteen entry points, and the snapshot/serialization engine. It lives in a subfolder of this one because `tom_specs_model` is the only package whose `doc/` hosts both tiers ([tom_specs_documentation_standard.md](tom_specs_documentation_standard.md) §3.1); its API summaries are in [`api/`](api/api_summary_index.md). |
@@ -213,7 +214,7 @@ half of it. A reader who lands on this page looking for "how do I use X" is one
 click away from it.
 
 | Package | Its `doc/` | Covers |
-|---------|-----------|--------|
+| --- | --- | --- |
 | [`tom_specs_core`](../../tom_specs_core/README.md) | [`doc/`](../../tom_specs_core/doc/index.md) | The annotation vocabulary and the section base types |
 | [`tom_specs_model`](../../tom_specs_model/README.md) | [`doc/package/`](package/index.md) | Authoring a model class, the container root and its fourteen entry points, snapshot and serialization |
 | [`tom_code_specs`](../../tom_code_specs/README.md) | [`doc/`](../../tom_code_specs/doc/index.md) | The `Cs*` marker family, the typed cross-part references, the closed catalogues |
@@ -270,7 +271,7 @@ Generated documents live **outside this folder**, under
 leave a stale copy sitting among the hand-written docs.
 
 | Folder | Contents | Regenerate with |
-|--------|----------|-----------------|
+| --- | --- | --- |
 | [../generated-doc/outlines/](../generated-doc/outlines/index.md) | One outline per document root (D00–D13) plus the whole-model `DocSpecsProject` outline and a compact `SolutionBlueprint` outline, rendered from the live Dart model | `tom_specs_clitool/tool/regenerate_outlines.sh` |
 | `../generated-doc/codespecs/` | `codespecs_areas.json` — the 27-area CodeSpecs catalogue (26 active parts + the CE-EN `domainEnum` extract home) transcribed from `codespecs_mapping.md` §4.1 + §4.4.3 + §4.4.6, plus the Stage-A gate tables of `codespecs_prompt.md` §4.4.2/§4.5; the input all nine runtimes' `spec_codespecs_extract` and `CodeSpecsGate` read | `tomspecs :codespecs-areas` |
 

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="360" viewBox="0 0 980 360" font-family="Helvetica, Arial, sans-serif">
+  <desc>Five kinds of provider, ordered by how much we can influence them and assume about them: internal TomSpecs, internal other process, open source, external influenceable, external product. An internal TomSpecs provider shares the interface section, meets us at synchronization points and receives change items as candidates in its candidates group, which its own planning takes into a release. An internal provider with another process runs the owner's change todos, written in detail with the interface in their body, in its own lane by reference, and the back-sync reads its states, edits and added todos. An open-source project is forked: the change goes into our fork, a todo asks the user to file the pull request upstream, and a dated todo re-checks it. An external influenceable provider gets negotiation todos run by a person. An external product is a constraint: a request may be recorded without expectation, and a watch todo checks its releases.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart LR
+  %% left to right: from full influence to none
+  A["Internal, TomSpecs<br/>shared interface section, sync points,<br/>candidates in its candidates group"]
+  B["Internal, other process<br/>change todos with the interface in the body,<br/>queued in its lane by reference, back-sync"]
+  C["Open source<br/>our fork, a PR todo for the user,<br/>a dated re-check todo"]
+  D["External, influenceable<br/>negotiation todos, agreement first,<br/>negotiation process run by a person"]
+  E["External product<br/>released behaviour as a constraint,<br/>request without expectation, watch todo"]
+  A -- less influence --> B -- less influence --> C -- less influence --> D -- less influence --> E
+]]></tom:source>
+  </metadata>
+  <defs>
+    <linearGradient id="scale" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#2e8b57"/>
+      <stop offset="0.5" stop-color="#d9a400"/>
+      <stop offset="1" stop-color="#b03a2e"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="980" height="360" fill="#ffffff"/>
+  <text x="490" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">Five kinds of provider: from full control to none</text>
+
+  <!-- box template: x, width 180 -->
+  <g font-size="12" fill="#222">
+    <!-- 1 -->
+    <rect x="15" y="50" width="180" height="230" rx="10" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+    <text x="105" y="74" text-anchor="middle" font-weight="bold" font-size="14">Internal, TomSpecs</text>
+    <text x="105" y="92" text-anchor="middle" fill="#555">same process, same checks</text>
+    <line x1="30" x2="180" y1="102" y2="102" stroke="#2e8b57" stroke-opacity="0.4"/>
+    <text x="28" y="122" font-weight="bold">Change</text>
+    <text x="28" y="138">shared interface section,</text>
+    <text x="28" y="154">a change item on both sides</text>
+    <text x="28" y="178" font-weight="bold">Sync</text>
+    <text x="28" y="194">synchronization points:</text>
+    <text x="28" y="210">before Phase 4, before release</text>
+    <text x="28" y="234" font-weight="bold">Todos</text>
+    <text x="28" y="250">candidates in its candidates</text>
+    <text x="28" y="266">group, taken by its planning</text>
+
+    <!-- 2 -->
+    <rect x="207" y="50" width="180" height="230" rx="10" fill="#eef6e4" stroke="#6b9e2f" stroke-width="2"/>
+    <text x="297" y="74" text-anchor="middle" font-weight="bold" font-size="14">Internal, other process</text>
+    <text x="297" y="92" text-anchor="middle" fill="#555">idea to todos, one by one</text>
+    <line x1="222" x2="372" y1="102" y2="102" stroke="#6b9e2f" stroke-opacity="0.4"/>
+    <text x="220" y="122" font-weight="bold">Change</text>
+    <text x="220" y="138">change todos, written in</text>
+    <text x="220" y="154">detail, interface in the body</text>
+    <text x="220" y="178" font-weight="bold">Sync</text>
+    <text x="220" y="194">back-sync: states, edits,</text>
+    <text x="220" y="210">added todos</text>
+    <text x="220" y="234" font-weight="bold">Todos</text>
+    <text x="220" y="250">the owner's todos, queued</text>
+    <text x="220" y="266">in its lane by reference</text>
+
+    <!-- 3 -->
+    <rect x="399" y="50" width="180" height="230" rx="10" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
+    <text x="489" y="74" text-anchor="middle" font-weight="bold" font-size="14">Open source</text>
+    <text x="489" y="92" text-anchor="middle" fill="#555">we fork it</text>
+    <line x1="414" x2="564" y1="102" y2="102" stroke="#d9a400" stroke-opacity="0.5"/>
+    <text x="412" y="122" font-weight="bold">Change</text>
+    <text x="412" y="138">in our fork; the spec is</text>
+    <text x="412" y="154">pinned to the fork</text>
+    <text x="412" y="178" font-weight="bold">Upstream</text>
+    <text x="412" y="194">a todo per pull request,</text>
+    <text x="412" y="210">filed by the user</text>
+    <text x="412" y="234" font-weight="bold">Later</text>
+    <text x="412" y="250">a dated re-check todo:</text>
+    <text x="412" y="266">back to upstream or stay</text>
+
+    <!-- 4 -->
+    <rect x="591" y="50" width="180" height="230" rx="10" fill="#fdf0e1" stroke="#c06a12" stroke-width="2"/>
+    <text x="681" y="74" text-anchor="middle" font-weight="bold" font-size="14">External, influenceable</text>
+    <text x="681" y="92" text-anchor="middle" fill="#555">other division, partner</text>
+    <line x1="606" x2="756" y1="102" y2="102" stroke="#c06a12" stroke-opacity="0.4"/>
+    <text x="604" y="122" font-weight="bold">Change</text>
+    <text x="604" y="138">negotiation todos,</text>
+    <text x="604" y="154">outcome open</text>
+    <text x="604" y="178" font-weight="bold">Agreement</text>
+    <text x="604" y="194">before any work; their</text>
+    <text x="604" y="210">process, their dates</text>
+    <text x="604" y="234" font-weight="bold">Todos</text>
+    <text x="604" y="250">the negotiation process,</text>
+    <text x="604" y="266">run by a person</text>
+
+    <!-- 5 -->
+    <rect x="783" y="50" width="180" height="230" rx="10" fill="#fbe9e7" stroke="#b03a2e" stroke-width="2"/>
+    <text x="873" y="74" text-anchor="middle" font-weight="bold" font-size="14">External product</text>
+    <text x="873" y="92" text-anchor="middle" fill="#555">its maker's roadmap</text>
+    <line x1="798" x2="948" y1="102" y2="102" stroke="#b03a2e" stroke-opacity="0.4"/>
+    <text x="796" y="122" font-weight="bold">Change</text>
+    <text x="796" y="138">none: its released</text>
+    <text x="796" y="154">behaviour is a constraint</text>
+    <text x="796" y="178" font-weight="bold">Request</text>
+    <text x="796" y="194">possible, recorded with</text>
+    <text x="796" y="210">no expectation</text>
+    <text x="796" y="234" font-weight="bold">Todos</text>
+    <text x="796" y="250">a watch todo for its</text>
+    <text x="796" y="266">releases</text>
+  </g>
+
+  <rect x="15" y="300" width="948" height="10" rx="5" fill="url(#scale)"/>
+  <text x="15" y="334" font-size="13" fill="#2e8b57" font-weight="bold">full influence: we may assume everything</text>
+  <text x="963" y="334" font-size="13" fill="#b03a2e" font-weight="bold" text-anchor="end">no influence: we assume only released behaviour</text>
+  <text x="490" y="352" font-size="12" fill="#555" text-anchor="middle">For both external kinds we assume nothing about how they specify or work.</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" font-family="Helvetica, Arial, sans-serif">
+  <desc>Within one release every change to its documents is marked. An inline change mark records the old and the new text of a passage, or the old and new value of a form field, and names its change items; the heading of the changed section accumulates the change ids in changes="CI-3,CI-7". At the end of every review round the round change report is written into the step folder, holding every changed section as original and with all its markers, plus the round's start and end commits; a change found without a mark is recorded as unattributed; then every inline change mark is removed, so the next round starts on clean text. The heading change ids stay for the whole release. At the release, the release change report is exported: the round reports in order, the base-to-release report with its completeness check, and a part for the generated artefacts. A section history is generated from the round reports on demand. When the folder becomes the next release's base, the heading change ids are stripped. The initial development carries no change marks.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart LR
+  R1["Round 1<br/>inline marks naming CI-3, CI-7<br/>heading: changes=CI-3,CI-7"] --> E1["Round end<br/>round report 1 written<br/>every inline mark removed"]
+  E1 --> R2["Round 2<br/>clean text, new marks<br/>heading ids kept"] --> E2["Round end<br/>round report 2"]
+  E2 --> REL["Release<br/>release change report:<br/>round reports, base-to-release report,<br/>generated artefacts"]
+  REL --> NEXT["Next base<br/>heading change ids stripped"]
+  E1 & E2 -. "read by" .-> HIST["section history, generated on demand"]
+]]></tom:source>
+  </metadata>
+  <defs><marker id="a555" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker><marker id="a7a4fb0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a4fb0"/></marker></defs>
+  <rect width="1000" height="520" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">Change marks within a release, and the change reports</text>
+  <rect x="20" y="60" width="180" height="160" rx="8" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="32" y="80" font-size="13" fill="#1d4f8f" font-weight="bold">Round 1</text>
+  <text x="32" y="98" font-size="12" fill="#222">text with marks:</text>
+  <text x="32" y="114" font-size="12" fill="#222">{~~30~&gt;15~~}{#CI-3}</text>
+  <text x="32" y="130" font-size="12" fill="#222">{++ and audit ++}{#CI-7}</text>
+  <text x="32" y="146" font-size="12" fill="#222">heading:</text>
+  <text x="32" y="162" font-size="12" fill="#222">changes="CI-3,CI-7"</text>
+  <rect x="215" y="60" width="180" height="160" rx="8" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
+  <text x="227" y="80" font-size="13" fill="#7a5c00" font-weight="bold">Round end</text>
+  <text x="227" y="98" font-size="12" fill="#222">round report 1:</text>
+  <text x="227" y="114" font-size="12" fill="#222">each changed section</text>
+  <text x="227" y="130" font-size="12" fill="#222">original and marked,</text>
+  <text x="227" y="146" font-size="12" fill="#222">start and end commit;</text>
+  <text x="227" y="162" font-size="12" fill="#222">marks removed</text>
+  <rect x="410" y="60" width="180" height="160" rx="8" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="422" y="80" font-size="13" fill="#1d4f8f" font-weight="bold">Round 2</text>
+  <text x="422" y="98" font-size="12" fill="#222">clean text;</text>
+  <text x="422" y="114" font-size="12" fill="#222">a change to a change</text>
+  <text x="422" y="130" font-size="12" fill="#222">is a new mark;</text>
+  <text x="422" y="146" font-size="12" fill="#222">heading ids kept</text>
+  <text x="422" y="162" font-size="12" fill="#222">and accumulated</text>
+  <rect x="605" y="60" width="180" height="160" rx="8" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+  <text x="617" y="80" font-size="13" fill="#1e6b40" font-weight="bold">Release</text>
+  <text x="617" y="98" font-size="12" fill="#222">release change report:</text>
+  <text x="617" y="114" font-size="12" fill="#222">the round reports,</text>
+  <text x="617" y="130" font-size="12" fill="#222">base-to-release report,</text>
+  <text x="617" y="146" font-size="12" fill="#222">generated artefacts;</text>
+  <text x="617" y="162" font-size="12" fill="#222">completeness check</text>
+  <rect x="800" y="60" width="180" height="160" rx="8" fill="#f4f4f4" stroke="#777777" stroke-width="2"/>
+  <text x="812" y="80" font-size="13" fill="#333333" font-weight="bold">Next base</text>
+  <text x="812" y="98" font-size="12" fill="#222">the folder copied;</text>
+  <text x="812" y="114" font-size="12" fill="#222">heading change ids</text>
+  <text x="812" y="130" font-size="12" fill="#222">stripped; the reports</text>
+  <text x="812" y="146" font-size="12" fill="#222">stay in the released</text>
+  <text x="812" y="162" font-size="12" fill="#222">folder as its record</text>
+  <line x1="201" y1="140" x2="213" y2="140" stroke="#555" stroke-width="2" marker-end="url(#a555)"/>
+  <line x1="396" y1="140" x2="408" y2="140" stroke="#555" stroke-width="2" marker-end="url(#a555)"/>
+  <line x1="591" y1="140" x2="603" y2="140" stroke="#555" stroke-width="2" marker-end="url(#a555)"/>
+  <line x1="786" y1="140" x2="798" y2="140" stroke="#555" stroke-width="2" marker-end="url(#a555)"/>
+  <rect x="20" y="250" width="470" height="130" rx="8" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="32" y="270" font-size="13" fill="#333333" font-weight="bold">What a change mark is</text>
+  <text x="32" y="288" font-size="12" fill="#222">an insert, delete or substitute mark followed by {#CI-n,…}</text>
+  <text x="32" y="304" font-size="12" fill="#222">naming the change items it serves, with its author and time;</text>
+  <text x="32" y="320" font-size="12" fill="#222">not decided in a review: removed at the round end</text>
+  <text x="32" y="336" font-size="12" fill="#222">a change found without a mark: recorded as unattributed in</text>
+  <text x="32" y="352" font-size="12" fill="#222">the round report; the round goes on, the gate lists it</text>
+  <rect x="510" y="250" width="470" height="130" rx="8" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="522" y="270" font-size="13" fill="#333333" font-weight="bold">What the heading change ids give</text>
+  <text x="522" y="288" font-size="12" fill="#222">navigation to every section the release changed;</text>
+  <text x="522" y="304" font-size="12" fill="#222">the section history: generated from the round reports,</text>
+  <text x="522" y="320" font-size="12" fill="#222">the section as it stood at the base with every change marked,</text>
+  <text x="522" y="336" font-size="12" fill="#222">conflicts included, then round by round</text>
+  <text x="522" y="352" font-size="12" fill="#666">generated on demand, not kept in the documents</text>
+  <path d="M 305 222 C 305 236, 700 236, 700 246" fill="none" stroke="#7a4fb0" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a7a4fb0)"/>
+  <text x="520" y="228" font-size="10" fill="#5a3590" font-weight="bold" text-anchor="middle">read by the section history</text>
+  <rect x="20" y="402" width="960" height="96" rx="8" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
+  <text x="32" y="422" font-size="13" fill="#7a5c00" font-weight="bold">Bounds</text>
+  <text x="32" y="440" font-size="12" fill="#222">Change marks live within one release. A history across releases is the release change reports, one per released folder;</text>
+  <text x="32" y="456" font-size="12" fill="#222">the documents never accumulate it. The initial development carries no change marks: its review rounds keep the review marks.</text>
+  <text x="32" y="472" font-size="12" fill="#222">Planning status written into the PRM by the dependency update is not a change of the specification and is never marked.</text>
+</svg>

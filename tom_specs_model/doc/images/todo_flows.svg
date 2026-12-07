@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" font-family="Helvetica, Arial, sans-serif">
+  <desc>A todo keeps its core status and carries the processes started on it in its processes list, one entry per process and owner. A process with prompts, such as tom_specs on a release todo, keeps its position, its variables and the lane it runs in. A state-only process, such as the negotiation of a dependency change with an external provider, keeps its status and history only; its states and transitions are the flow facet of the process definition. While a process runs, the core status is in-progress; when it ends, its end mapping sets the core status: agreed sets completed, modified sets decision-needed for a review, refused sets failed. A todo blocked by a failed todo stays blocked and the release is told. The owner of a todo in another quest follows it through a reference todo and blocked_by; no duplicate is kept.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+stateDiagram-v2
+  state "core status" as core {
+    [*] --> not_started
+    not_started --> in_progress
+    in_progress --> completed
+    in_progress --> cancelled
+    in_progress --> failed
+    in_progress --> decision_needed
+  }
+  state "process negotiation (state-only)" as negotiation {
+    [*] --> drafted
+    drafted --> sent
+    sent --> in_negotiation
+    in_negotiation --> agreed
+    in_negotiation --> modified
+    in_negotiation --> refused
+  }
+  %% while a process runs the core status is in_progress;
+  %% agreed sets completed, modified sets decision_needed (a review), refused sets failed
+]]></tom:source>
+  </metadata>
+  <defs><marker id="a7a5c00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a5c00"/></marker></defs>
+  <rect width="1000" height="500" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">One todo, its core status, and the processes on it</text>
+  <rect x="20" y="52" width="330" height="300" rx="8" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="32" y="72" font-size="13" fill="#333333" font-weight="bold">todo DC-2 (in the owner's quest)</text>
+  <text x="32" y="90" font-size="12" fill="#222">id: tom_uam_dep2_…-tenant-invoices</text>
+  <text x="32" y="106" font-size="12" fill="#222">body_type: …tomspecs.fragment+yaml</text>
+  <text x="32" y="122" font-size="12" fill="#222">body: { interface I-9 … }</text>
+  <text x="32" y="138" font-size="12" fill="#222">spec: the PRM entry it came from</text>
+  <text x="32" y="154" font-size="12" fill="#222">processes:</text>
+  <text x="32" y="170" font-size="12" fill="#222">    - process: negotiation</text>
+  <text x="32" y="186" font-size="12" fill="#222">        status: in-negotiation</text>
+  <text x="32" y="202" font-size="12" fill="#222">        history: drafted, sent, …</text>
+  <text x="32" y="218" font-size="12" fill="#666">a release todo carries instead:</text>
+  <text x="32" y="234" font-size="12" fill="#666">    - process: tom_specs</text>
+  <text x="32" y="250" font-size="12" fill="#666">        position, variables, run (lane)</text>
+  <rect x="380" y="52" width="600" height="110" rx="8" fill="#f4f4f4" stroke="#777777" stroke-width="2"/>
+  <text x="392" y="72" font-size="13" fill="#333333" font-weight="bold">Core status (every todo)</text>
+  <rect x="392" y="92" width="93" height="30" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="438.5" y="112" font-size="10" fill="#333333" font-weight="bold" text-anchor="middle">not-started</text>
+  <rect x="489" y="92" width="93" height="30" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="535.5" y="112" font-size="10" fill="#333333" font-weight="bold" text-anchor="middle">in-progress</text>
+  <rect x="586" y="92" width="93" height="30" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="632.5" y="112" font-size="10" fill="#333333" font-weight="bold" text-anchor="middle">completed</text>
+  <rect x="683" y="92" width="93" height="30" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="729.5" y="112" font-size="10" fill="#333333" font-weight="bold" text-anchor="middle">cancelled</text>
+  <rect x="780" y="92" width="93" height="30" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="826.5" y="112" font-size="10" fill="#333333" font-weight="bold" text-anchor="middle">decision-needed</text>
+  <rect x="877" y="92" width="93" height="30" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="923.5" y="112" font-size="10" fill="#333333" font-weight="bold" text-anchor="middle">failed</text>
+  <text x="396" y="146" font-size="11" fill="#555">blocked and the others stay as they are; a walk stops at failed as at decision-needed</text>
+  <rect x="380" y="180" width="600" height="172" rx="8" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
+  <text x="392" y="200" font-size="13" fill="#7a5c00" font-weight="bold">Process "negotiation" (state-only: a flow facet, no prompts)</text>
+  <rect x="396" y="222" width="116" height="30" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="454" y="242" font-size="12" fill="#333333" font-weight="bold" text-anchor="middle">drafted</text>
+  <rect x="526" y="222" width="116" height="30" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="584" y="242" font-size="12" fill="#333333" font-weight="bold" text-anchor="middle">sent</text>
+  <line x1="513" y1="237" x2="524" y2="237" stroke="#7a5c00" stroke-width="1.5" marker-end="url(#a7a5c00)"/>
+  <rect x="656" y="222" width="116" height="30" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="714" y="242" font-size="12" fill="#333333" font-weight="bold" text-anchor="middle">in negotiation</text>
+  <line x1="643" y1="237" x2="654" y2="237" stroke="#7a5c00" stroke-width="1.5" marker-end="url(#a7a5c00)"/>
+  <rect x="790" y="214" width="78" height="30" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="829" y="234" font-size="12" fill="#333333" font-weight="bold" text-anchor="middle">agreed</text>
+  <text x="872" y="234" font-size="10" fill="#7a3d00" font-weight="bold">→ completed</text>
+  <line x1="774" y1="237" x2="788" y2="229" stroke="#7a5c00" stroke-width="1.5" marker-end="url(#a7a5c00)"/>
+  <rect x="790" y="256" width="78" height="30" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="829" y="276" font-size="12" fill="#333333" font-weight="bold" text-anchor="middle">modified</text>
+  <text x="872" y="276" font-size="10" fill="#7a3d00" font-weight="bold">→ decision-needed</text>
+  <line x1="774" y1="237" x2="788" y2="271" stroke="#7a5c00" stroke-width="1.5" marker-end="url(#a7a5c00)"/>
+  <rect x="790" y="298" width="78" height="30" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="829" y="318" font-size="12" fill="#333333" font-weight="bold" text-anchor="middle">refused</text>
+  <text x="872" y="318" font-size="10" fill="#7a3d00" font-weight="bold">→ failed</text>
+  <line x1="774" y1="237" x2="788" y2="313" stroke="#7a5c00" stroke-width="1.5" marker-end="url(#a7a5c00)"/>
+  <text x="396" y="290" font-size="11" fill="#333">while it runs, the core status is in-progress;</text>
+  <text x="396" y="306" font-size="11" fill="#333">its end mapping sets the core status</text>
+  <text x="396" y="330" font-size="11" fill="#333">a person moves it: sent, and the outcome</text>
+  <rect x="20" y="378" width="960" height="100" rx="8" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+  <text x="32" y="398" font-size="13" fill="#1e6b40" font-weight="bold">Following work in another quest</text>
+  <text x="32" y="416" font-size="12" fill="#222">The owner holds a reference todo, a pointer with the same id, and the todos that wait for it name it in blocked_by.</text>
+  <text x="32" y="432" font-size="12" fill="#222">When it completes, it removes itself from every todo it blocks, and a todo whose last blocker is gone returns to not-started.</text>
+  <text x="32" y="448" font-size="12" fill="#222">A todo blocked by a failed todo stays blocked, and the release that waits for it is told.</text>
+</svg>

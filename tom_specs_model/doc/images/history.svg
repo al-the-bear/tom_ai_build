@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" font-family="Helvetica, Arial, sans-serif">
+  <desc>Within one release, change marks come and go: each review round ends with its round report, and the release ends with its release change report in its released folder. No section traces accumulate in the documents: heading change ids are stripped whenever a folder becomes the next release's base. Within a major, the revision entries grow release by release. When the next major starts, its documents keep the current state of every section and one baseline entry: the release it starts from, that release's tag and the delivery record of the previous major. The previous major's revision entries are dropped once each is reachable at its tag; the clarifications defects added are merged into the main text, keeping their origin and tests. The open state is carried over: open dependency changes, synchronization points not yet reached, deferred features, stages not delivered, the section ids. The history of the previous major stays in git at every tag and in its released folders with their PRMs and change reports.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart LR
+  subgraph M2["Major 2: 2.0.0 … 2.4.3"]
+    R20["2.0.0"] --> R21["2.1.0"] --> R243["2.4.3"]
+    NOTE2["revision entries grow per release;<br/>change marks live within one release;<br/>heading change ids stripped at every new base"]
+  end
+  R243 -- "3.0.0 starts" --> M3
+  subgraph M3["Major 3: starts clean"]
+    BASE["one baseline entry: from 2.4.3, its tag,<br/>the delivery record of major 2"]
+    MERGE["clarification merge"]
+    CARRY["carried over: open dependency changes, sync points,<br/>deferred features, stages not delivered, ids"]
+  end
+  M2 -. "stays in git and in the released folders" .-> KEEP["history of major 2"]
+]]></tom:source>
+  </metadata>
+  <defs><marker id="a2e8b57" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e8b57"/></marker><marker id="a555" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+  <rect width="1000" height="470" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">A major release starts clean</text>
+  <rect x="20" y="52" width="450" height="250" rx="10" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="32" y="72" font-size="13" fill="#333333" font-weight="bold">Major 2: 2.0.0 … 2.4.3</text>
+  <rect x="40" y="90" width="92" height="46" rx="6" fill="#f4f4f4" stroke="#777777" stroke-width="2"/>
+  <text x="86" y="110" font-size="12" fill="#333333" font-weight="bold" text-anchor="middle">2.0.0</text>
+  <text x="86" y="127" font-size="10" fill="#666" text-anchor="middle">folder + PRM</text>
+  <rect x="146" y="90" width="92" height="46" rx="6" fill="#f4f4f4" stroke="#777777" stroke-width="2"/>
+  <text x="192" y="110" font-size="12" fill="#333333" font-weight="bold" text-anchor="middle">2.1.0</text>
+  <text x="192" y="127" font-size="10" fill="#666" text-anchor="middle">folder + PRM</text>
+  <line x1="133" y1="113" x2="144" y2="113" stroke="#555" stroke-width="1.5" marker-end="url(#a555)"/>
+  <rect x="252" y="90" width="92" height="46" rx="6" fill="#f4f4f4" stroke="#777777" stroke-width="2"/>
+  <text x="298" y="110" font-size="12" fill="#333333" font-weight="bold" text-anchor="middle">2.2.0</text>
+  <text x="298" y="127" font-size="10" fill="#666" text-anchor="middle">folder + PRM</text>
+  <line x1="239" y1="113" x2="250" y2="113" stroke="#555" stroke-width="1.5" marker-end="url(#a555)"/>
+  <rect x="358" y="90" width="92" height="46" rx="6" fill="#f4f4f4" stroke="#777777" stroke-width="2"/>
+  <text x="404" y="110" font-size="12" fill="#333333" font-weight="bold" text-anchor="middle">2.4.3</text>
+  <text x="404" y="127" font-size="10" fill="#666" text-anchor="middle">folder + PRM</text>
+  <line x1="345" y1="113" x2="356" y2="113" stroke="#555" stroke-width="1.5" marker-end="url(#a555)"/>
+  <text x="40" y="166" font-size="12" fill="#333">within a release: change marks come and go;</text>
+  <text x="40" y="182" font-size="12" fill="#333">each round leaves its report, the release its</text>
+  <text x="40" y="198" font-size="12" fill="#333">change report in its released folder</text>
+  <text x="40" y="226" font-size="12" fill="#333">at every new base: heading change ids stripped,</text>
+  <text x="40" y="242" font-size="12" fill="#333">so no section traces accumulate</text>
+  <text x="40" y="270" font-size="12" fill="#333" font-weight="bold">revision entries: one per release, growing</text>
+  <text x="40" y="286" font-size="12" fill="#555">within the major, bounded by its lifetime</text>
+  <line x1="472" y1="176" x2="526" y2="176" stroke="#2e8b57" stroke-width="3" marker-end="url(#a2e8b57)"/>
+  <text x="499" y="164" font-size="11" fill="#2e8b57" font-weight="bold" text-anchor="middle">3.0.0 starts</text>
+  <rect x="530" y="52" width="450" height="250" rx="10" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+  <text x="542" y="72" font-size="13" fill="#1e6b40" font-weight="bold">Major 3: starts clean</text>
+  <rect x="546" y="90" width="418" height="58" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="558" y="110" font-size="13" fill="#333333" font-weight="bold">one baseline entry</text>
+  <text x="558" y="128" font-size="12" fill="#222">from 2.4.3, its tag, the delivery record of major 2</text>
+  <rect x="546" y="156" width="418" height="58" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="558" y="176" font-size="13" fill="#333333" font-weight="bold">dropped</text>
+  <text x="558" y="194" font-size="12" fill="#222">major 2's revision entries, each reachable at its tag</text>
+  <rect x="546" y="222" width="418" height="70" rx="6" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="558" y="242" font-size="13" fill="#333333" font-weight="bold">clarification merge, then carried over</text>
+  <text x="558" y="260" font-size="12" fill="#222">clarifications folded into the main text, origin and tests kept;</text>
+  <text x="558" y="276" font-size="12" fill="#222">open dependency changes, sync points, deferred features, ids</text>
+  <rect x="20" y="330" width="960" height="112" rx="8" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
+  <text x="32" y="350" font-size="13" fill="#7a5c00" font-weight="bold">Where the history of major 2 stays</text>
+  <text x="32" y="368" font-size="12" fill="#222">git: every release tag of the specification, readable with the semantic diff between any two</text>
+  <text x="32" y="384" font-size="12" fill="#222">the released folders of major 2: their PRMs, round reports and release change reports, read by the consolidation</text>
+  <text x="32" y="400" font-size="12" fill="#222">the delivery record of major 2 as the summary the baseline entry points to</text>
+  <text x="32" y="416" font-size="12" fill="#222">the clarifications defects added stay in the requirements: they are specification, not history</text>
+</svg>

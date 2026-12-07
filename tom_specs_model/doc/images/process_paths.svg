@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" font-family="Helvetica, Arial, sans-serif">
+  <desc>Every run of tom_specs starts in Phase 0. Its start step asks what the run is. Initial development goes straight to Phases 1 to 8 in releases/1.0.0/. A release creates its folder from its base; a major writes its baseline and plans the stage plan across lines; then planning finalises the change set, intent rounds run per change item, the impact walk writes the impact set, and the path is proposed and confirmed; gate G0 closes Phase 0. An emergency goes from the start to its own Phase E. The full path runs the Phases 1 to 7 the change set touches. The short path runs Phase S (update, an escalation decision to the full path, delta and implementation, gate GS). The emergency path runs E1 Contain, E2 Fix, the order decision, E3 Specify, gate GE, E4 Release and E5 Propagate. Every path ends in the release phase R: regression, final documents and release report, delivery record, gate GR, and the tag, the merge, the binaries, the documentation and the hand-over to deployment. Steps with nothing to do pass quickly.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart LR
+  START["00 Start: what is the run?"] -->|initial development| INIT["Phases 1-8<br/>releases/1.0.0/"]
+  START -->|emergency| EMG["Phase E: E1 Contain, E2 Fix, order,<br/>E3 Specify, GE, E4 Release, E5 Propagate"]
+  START -->|patch, minor, major| MAJ["01 Baseline, 02 Stage plan<br/>(major only)"]
+  MAJ --> PLAN["03 Planning, 04 Intent rounds,<br/>05 Impact walk, 06 Path proposal"] --> G0{"G0 Release planned"}
+  G0 -->|full| FULL["Phases 1-7, the ones the change set touches"]
+  G0 -->|short| SHORT["Phase S: S1 update, escalation,<br/>S2 delta and implementation, GS"]
+  SHORT -. "escalation" .-> FULL
+  INIT & FULL & SHORT --> R["Release phase R: R1 Regression, R2 Release report,<br/>R3 Delivery record, GR, R4 Tag, merge, binaries, hand-over"]
+  EMG -. "E4 runs the release phase's steps" .-> R
+]]></tom:source>
+  </metadata>
+  <defs><marker id="a2e8b57" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e8b57"/></marker><marker id="a555" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker><marker id="ab03a2e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b03a2e"/></marker></defs>
+  <rect width="1000" height="600" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">One process, tom_specs: Phase 0, four paths, one release phase</text>
+  <rect x="20" y="52" width="170" height="72" rx="8" fill="#f4f4f4" stroke="#777777" stroke-width="2"/>
+  <text x="32" y="72" font-size="13" fill="#333333" font-weight="bold">00 Start</text>
+  <text x="32" y="90" font-size="12" fill="#222">initial development, or</text>
+  <text x="32" y="106" font-size="12" fill="#222">a release of a kind?</text>
+  <rect x="230" y="52" width="750" height="200" rx="10" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="242" y="72" font-size="13" fill="#333333" font-weight="bold">Phase 0 — Release Start, Planning and Impact</text>
+  <rect x="246" y="92" width="110" height="56" rx="6" fill="#efe7f7" stroke="#7a4fb0" stroke-width="2"/>
+  <text x="258" y="112" font-size="12" fill="#5a3590" font-weight="bold">01 Baseline</text>
+  <text x="258" y="129" font-size="11" fill="#222">major only</text>
+  <rect x="366" y="92" width="110" height="56" rx="6" fill="#efe7f7" stroke="#7a4fb0" stroke-width="2"/>
+  <text x="378" y="112" font-size="12" fill="#5a3590" font-weight="bold">02 Stage plan</text>
+  <text x="378" y="129" font-size="11" fill="#222">major only</text>
+  <line x1="357" y1="120" x2="365" y2="120" stroke="#555" stroke-width="1.5" marker-end="url(#a555)"/>
+  <rect x="486" y="92" width="110" height="56" rx="6" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="498" y="112" font-size="12" fill="#1d4f8f" font-weight="bold">03 Planning</text>
+  <text x="498" y="129" font-size="11" fill="#222">finalise change set</text>
+  <line x1="477" y1="120" x2="485" y2="120" stroke="#555" stroke-width="1.5" marker-end="url(#a555)"/>
+  <rect x="606" y="92" width="110" height="56" rx="6" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="618" y="112" font-size="12" fill="#1d4f8f" font-weight="bold">04 Intent</text>
+  <text x="618" y="129" font-size="11" fill="#222">per change item</text>
+  <line x1="597" y1="120" x2="605" y2="120" stroke="#555" stroke-width="1.5" marker-end="url(#a555)"/>
+  <rect x="726" y="92" width="110" height="56" rx="6" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="738" y="112" font-size="12" fill="#1d4f8f" font-weight="bold">05 Impact walk</text>
+  <text x="738" y="129" font-size="11" fill="#222">impact set</text>
+  <line x1="717" y1="120" x2="725" y2="120" stroke="#555" stroke-width="1.5" marker-end="url(#a555)"/>
+  <rect x="846" y="92" width="110" height="56" rx="6" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="858" y="112" font-size="12" fill="#1d4f8f" font-weight="bold">06 Path</text>
+  <text x="858" y="129" font-size="11" fill="#222">proposed, confirmed</text>
+  <line x1="837" y1="120" x2="845" y2="120" stroke="#555" stroke-width="1.5" marker-end="url(#a555)"/>
+  <polygon points="605,170 655,190 605,210 555,190" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
+  <text x="605" y="194" font-size="12" fill="#7a5c00" font-weight="bold" text-anchor="middle">G0</text>
+  <line x1="605" y1="150" x2="605" y2="168" stroke="#555" stroke-width="1.5" marker-end="url(#a555)"/>
+  <text x="964" y="72" font-size="11" fill="#666" font-style="italic" text-anchor="end">release folder created from the base at the start</text>
+  <line x1="192" y1="88" x2="226" y2="88" stroke="#555" stroke-width="2" marker-end="url(#a555)"/>
+  <text x="209" y="80" font-size="10" fill="#555" text-anchor="middle">release</text>
+  <line x1="120" y1="126" x2="120" y2="286" stroke="#555" stroke-width="2" marker-end="url(#a555)"/>
+  <text x="127" y="210" font-size="10" fill="#555">initial</text>
+  <path d="M 34 126 V 438 H 76" fill="none" stroke="#b03a2e" stroke-width="2" marker-end="url(#ab03a2e)"/>
+  <text x="42" y="392" font-size="10" fill="#b03a2e" font-weight="bold">emergency</text>
+  <rect x="50" y="290" width="270" height="60" rx="8" fill="#f4f4f4" stroke="#777777" stroke-width="2"/>
+  <text x="62" y="310" font-size="13" fill="#333333" font-weight="bold">Initial development</text>
+  <text x="62" y="328" font-size="12" fill="#222">Phases 1–8 in releases/1.0.0/;</text>
+  <text x="62" y="344" font-size="12" fill="#222">no change marks</text>
+  <rect x="350" y="290" width="300" height="60" rx="8" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="362" y="310" font-size="13" fill="#1d4f8f" font-weight="bold">Full path</text>
+  <text x="362" y="328" font-size="12" fill="#222">the Phases 1–7 the change set touches</text>
+  <rect x="680" y="290" width="300" height="60" rx="8" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+  <text x="692" y="310" font-size="13" fill="#1e6b40" font-weight="bold">Short path · Phase S</text>
+  <text x="692" y="328" font-size="12" fill="#222">S1 update · escalation · S2 · gate GS</text>
+  <line x1="590" y1="212" x2="500" y2="286" stroke="#555" stroke-width="2" marker-end="url(#a555)"/>
+  <text x="532" y="254" font-size="10" fill="#555" text-anchor="middle">full</text>
+  <line x1="620" y1="212" x2="800" y2="286" stroke="#555" stroke-width="2" marker-end="url(#a555)"/>
+  <text x="724" y="254" font-size="10" fill="#555" text-anchor="middle">short</text>
+  <line x1="678" y1="330" x2="654" y2="330" stroke="#2e8b57" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a2e8b57)"/>
+  <text x="666" y="366" font-size="10" fill="#1e6b40" font-weight="bold" text-anchor="middle">escalation to the full path</text>
+  <rect x="80" y="400" width="560" height="76" rx="8" fill="#fbe9e7" stroke="#b03a2e" stroke-width="2"/>
+  <text x="92" y="420" font-size="13" fill="#8a2a20" font-weight="bold">Emergency path · Phase E</text>
+  <text x="92" y="438" font-size="12" fill="#222">E1 Contain · E2 Fix · order decision · E3 Specify · gate GE</text>
+  <text x="92" y="454" font-size="12" fill="#222">E4 Release (the release phase's steps) · E5 Propagate</text>
+  <rect x="20" y="500" width="960" height="84" rx="8" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
+  <text x="32" y="520" font-size="13" fill="#7a5c00" font-weight="bold">Release phase R — every path</text>
+  <text x="32" y="538" font-size="12" fill="#222">R1 Regression and suite check · R2 Final documents and release report · R3 Delivery record and your review · gate GR</text>
+  <text x="32" y="554" font-size="12" fill="#222">R4 Tag, the code's merge, the binaries and the updated documentation, the hand-over to deployment; take-in and replay offered</text>
+  <line x1="170" y1="352" x2="170" y2="496" stroke="#555" stroke-width="1.5" marker-end="url(#a555)"/>
+  <line x1="500" y1="352" x2="500" y2="496" stroke="#555" stroke-width="1.5" marker-end="url(#a555)"/>
+  <line x1="830" y1="352" x2="830" y2="496" stroke="#555" stroke-width="1.5" marker-end="url(#a555)"/>
+  <line x1="640" y1="438" x2="700" y2="496" stroke="#b03a2e" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ab03a2e)"/>
+  <text x="700" y="432" font-size="11" fill="#666" font-style="italic">steps with nothing to do pass quickly</text>
+</svg>

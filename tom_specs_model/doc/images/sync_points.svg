@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Helvetica, Arial, sans-serif">
+  <desc>Two TomSpecs products sharing an interface, Tom UAM as consumer and tom_secrets_manager as provider, each hold it in their own specification and declare it in the Shared sections register of their integration specification: the local path, the partner product, the partner's path, the relation (equal or subset) and the role. When a synchronization point passes, the agreed version of each shared section is stored in the release folder under sync/&lt;partner&gt;/. The cross-product check compares both copies with the agreed version and gives a verdict: equal, changedHere, changedThere, conflict, oneSided, notComparable or partnerUnavailable. A synchronization point before Phase 4 is a criterion of the gate before Phase 4; one before the release is a criterion of the release gate. A difference becomes a candidate in the candidates group of the product that has to follow; a conflict is decided by a person at the point where it shows.</desc>
+  <metadata>
+    <tom:source xmlns:tom="urn:tom:diagram" format="mermaid"><![CDATA[
+flowchart LR
+  subgraph U["Tom UAM (consumer)"]
+    UI["IIS: Shared sections register"] --> US["tenant key service section"]
+    UA["sync/tom_secrets_manager/: agreed version"]
+  end
+  subgraph P["tom_secrets_manager (provider)"]
+    PI["IIS: Shared sections register"] --> PS["tenant key service section"]
+    PA["sync/tom_uam/: agreed version"]
+  end
+  US & PS & UA --> CHK{"cross-product check"}
+  CHK -- "equal: the point passes, agreed versions written" --> UA
+  CHK -- "changedHere / changedThere: a candidate where it must follow" --> CAND["candidates group of the follower"]
+  CHK -- "conflict: a person decides" --> YOU["the user"]
+  SP1["sync point before Phase 4<br/>gate before Phase 4"] --- CHK
+  SP2["sync point before the release<br/>release gate"] --- CHK
+]]></tom:source>
+  </metadata>
+  <defs><marker id="a555" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker><marker id="a777" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#777"/></marker><marker id="ac06a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c06a12"/></marker></defs>
+  <rect width="1000" height="560" fill="#ffffff"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">Synchronized sections between two TomSpecs products</text>
+  <rect x="20" y="56" width="340" height="260" rx="10" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="32" y="76" font-size="13" fill="#333333" font-weight="bold">Tom UAM  (consumer)</text>
+  <rect x="36" y="94" width="308" height="90" rx="8" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="48" y="114" font-size="13" fill="#1d4f8f" font-weight="bold">IIS · Shared sections register</text>
+  <text x="48" y="132" font-size="12" fill="#222">local path · partner · partner's path</text>
+  <text x="48" y="148" font-size="12" fill="#222">relation: equal or subset · role</text>
+  <text x="48" y="164" font-size="12" fill="#666">copied into every release folder</text>
+  <rect x="36" y="194" width="308" height="50" rx="8" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+  <text x="48" y="214" font-size="12" fill="#1d4f8f" font-weight="bold">tenant key service: wrap, unwrap, rotate, revoke</text>
+  <rect x="36" y="254" width="308" height="50" rx="8" fill="#f4f4f4" stroke="#777777" stroke-width="2"/>
+  <text x="48" y="274" font-size="12" fill="#333333" font-weight="bold">sync/tom_secrets_manager/ · agreed version</text>
+  <rect x="640" y="56" width="340" height="260" rx="10" fill="#ffffff" stroke="#999999" stroke-width="2"/>
+  <text x="652" y="76" font-size="13" fill="#333333" font-weight="bold">tom_secrets_manager  (provider)</text>
+  <rect x="656" y="94" width="308" height="90" rx="8" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+  <text x="668" y="114" font-size="13" fill="#1e6b40" font-weight="bold">IIS · Shared sections register</text>
+  <text x="668" y="132" font-size="12" fill="#222">local path · partner · partner's path</text>
+  <text x="668" y="148" font-size="12" fill="#222">relation: equal or subset · role</text>
+  <text x="668" y="164" font-size="12" fill="#666">copied into every release folder</text>
+  <rect x="656" y="194" width="308" height="50" rx="8" fill="#e7f5ec" stroke="#2e8b57" stroke-width="2"/>
+  <text x="668" y="214" font-size="12" fill="#1e6b40" font-weight="bold">tenant key service: wrap, unwrap, rotate, revoke</text>
+  <rect x="656" y="254" width="308" height="50" rx="8" fill="#f4f4f4" stroke="#777777" stroke-width="2"/>
+  <text x="668" y="274" font-size="12" fill="#333333" font-weight="bold">sync/tom_uam/ · agreed version</text>
+  <rect x="400" y="120" width="200" height="150" rx="8" fill="#fdf6dc" stroke="#d9a400" stroke-width="2"/>
+  <text x="500" y="140" font-size="13" fill="#7a5c00" font-weight="bold" text-anchor="middle">Cross-product check</text>
+  <text x="500" y="158" font-size="12" fill="#222" text-anchor="middle">equal</text>
+  <text x="500" y="174" font-size="12" fill="#222" text-anchor="middle">changedHere</text>
+  <text x="500" y="190" font-size="12" fill="#222" text-anchor="middle">changedThere</text>
+  <text x="500" y="206" font-size="12" fill="#222" text-anchor="middle">conflict</text>
+  <text x="500" y="222" font-size="12" fill="#222" text-anchor="middle">oneSided · notComparable</text>
+  <text x="500" y="238" font-size="12" fill="#222" text-anchor="middle">partnerUnavailable</text>
+  <line x1="346" y1="219" x2="396" y2="190" stroke="#555" stroke-width="2" marker-end="url(#a555)"/>
+  <line x1="654" y1="219" x2="604" y2="190" stroke="#555" stroke-width="2" marker-end="url(#a555)"/>
+  <line x1="346" y1="279" x2="396" y2="240" stroke="#777" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a777)"/>
+  <line x1="654" y1="279" x2="604" y2="240" stroke="#777" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a777)"/>
+  <rect x="20" y="340" width="300" height="96" rx="8" fill="#efe7f7" stroke="#7a4fb0" stroke-width="2"/>
+  <text x="32" y="360" font-size="13" fill="#5a3590" font-weight="bold">Synchronization points</text>
+  <text x="32" y="378" font-size="12" fill="#222">before Phase 4: a criterion of the gate</text>
+  <text x="32" y="394" font-size="12" fill="#222">before Phase 4</text>
+  <text x="32" y="410" font-size="12" fill="#222">before the release: a criterion of</text>
+  <text x="32" y="426" font-size="12" fill="#222">the release gate</text>
+  <rect x="350" y="340" width="300" height="90" rx="8" fill="#fdf0e1" stroke="#c06a12" stroke-width="2"/>
+  <text x="362" y="360" font-size="13" fill="#7a3d00" font-weight="bold">A difference</text>
+  <text x="362" y="378" font-size="12" fill="#222">becomes a candidate in the candidates</text>
+  <text x="362" y="394" font-size="12" fill="#222">group of the product that must follow,</text>
+  <text x="362" y="410" font-size="12" fill="#222">with the interface extract as body</text>
+  <rect x="680" y="340" width="300" height="90" rx="8" fill="#fbe9e7" stroke="#b03a2e" stroke-width="2"/>
+  <text x="692" y="360" font-size="13" fill="#8a2a20" font-weight="bold">A conflict</text>
+  <text x="692" y="378" font-size="12" fill="#222">decided by a person at the point where</text>
+  <text x="692" y="394" font-size="12" fill="#222">it shows: ours, theirs or a merged text;</text>
+  <text x="692" y="410" font-size="12" fill="#222">both candidates aim at that version</text>
+  <line x1="500" y1="272" x2="500" y2="336" stroke="#c06a12" stroke-width="2" marker-end="url(#ac06a12)"/>
+  <text x="20" y="466" font-size="12" fill="#333">When the sides disagree, the point asks you with the dependency gate's answers: the partner follows in time, go on against</text>
+  <text x="20" y="484" font-size="12" fill="#333">the agreed version, move the feature, or wait. A dependency change filed to a TomSpecs provider creates the shared section:</text>
+  <text x="20" y="502" font-size="12" fill="#333">the provider takes the extract into its specification and declares the share back.</text>
+  <text x="20" y="530" font-size="12" fill="#666" font-style="italic">Agreed versions are self-contained extracts, so the check never needs the partner's git history and works across repositories.</text>
+</svg>
