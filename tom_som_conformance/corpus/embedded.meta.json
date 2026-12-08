@@ -1,0 +1,388 @@
+{
+  "metaSchemaVersion": 1,
+  "modelVersion": 1,
+  "modelVersionLabel": "embedded-1.0",
+  "generatedAt": "2026-12-08T08:00:00.000000Z",
+  "classCount": 8,
+  "rootCount": 1,
+  "roots": [
+    {
+      "type": "EmbeddedDemo",
+      "title": "Embedded Demo",
+      "sectionId": "EMB",
+      "description": "The embedded-sections conformance fixture: one embedded member per shape and schema lookup."
+    }
+  ],
+  "classes": {
+    "EmbeddedDemo": {
+      "name": "EmbeddedDemo",
+      "sectionId": "EMB",
+      "annotations": [
+        {
+          "name": "Document",
+          "arguments": {
+            "title": "Embedded Demo"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "EMB"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "notes",
+          "kind": "content",
+          "sectionId": "NTS",
+          "contentType": "text",
+          "serializationOrder": 0
+        },
+        {
+          "name": "deps",
+          "kind": "complex",
+          "type": "DependencyChangesDemo",
+          "serializationOrder": 1
+        },
+        {
+          "name": "pairs",
+          "kind": "complex",
+          "type": "PairList",
+          "serializationOrder": 2
+        },
+        {
+          "name": "settings",
+          "kind": "complex",
+          "type": "Settings",
+          "serializationOrder": 3
+        },
+        {
+          "name": "count",
+          "kind": "complex",
+          "type": "Count",
+          "serializationOrder": 4
+        },
+        {
+          "name": "odd",
+          "kind": "complex",
+          "type": "Odd",
+          "serializationOrder": 5
+        },
+        {
+          "name": "unknown",
+          "kind": "complex",
+          "type": "Unknown",
+          "serializationOrder": 6
+        },
+        {
+          "name": "dangling",
+          "kind": "complex",
+          "type": "Dangling",
+          "serializationOrder": 7
+        }
+      ]
+    },
+    "DependencyChangesDemo": {
+      "name": "DependencyChangesDemo",
+      "sectionId": "DEPCH",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DEPCH"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "ContentType",
+              "arguments": {
+                "type": "Embedded",
+                "description": "The DependencyChangesDemo value.",
+                "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+                "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+                "shape": "list",
+                "itemKey": "id"
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "contentType": "Embedded",
+          "embedded": {
+            "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+            "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+            "shape": "list",
+            "itemKey": "id"
+          }
+        }
+      ]
+    },
+    "PairList": {
+      "name": "PairList",
+      "sectionId": "PAIRS",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "PAIRS"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "ContentType",
+              "arguments": {
+                "type": "Embedded",
+                "description": "The PairList value.",
+                "mediaType": "application/vnd.tom.conformance.pairs+yaml",
+                "schema": "https://example.org/tom-som-conformance/pair/1.0/pair.schema.json",
+                "shape": "list",
+                "itemKey": "key"
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "contentType": "Embedded",
+          "embedded": {
+            "mediaType": "application/vnd.tom.conformance.pairs+yaml",
+            "schema": "https://example.org/tom-som-conformance/pair/1.0/pair.schema.json",
+            "shape": "list",
+            "itemKey": "key"
+          }
+        }
+      ]
+    },
+    "Settings": {
+      "name": "Settings",
+      "sectionId": "SET",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SET"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "ContentType",
+              "arguments": {
+                "type": "Embedded",
+                "description": "The Settings value.",
+                "mediaType": "application/vnd.tom.conformance.settings+yaml",
+                "schema": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+                "shape": "map"
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "contentType": "Embedded",
+          "embedded": {
+            "mediaType": "application/vnd.tom.conformance.settings+yaml",
+            "schema": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+            "shape": "map"
+          }
+        }
+      ]
+    },
+    "Count": {
+      "name": "Count",
+      "sectionId": "CNT",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "CNT"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "ContentType",
+              "arguments": {
+                "type": "Embedded",
+                "description": "The Count value.",
+                "mediaType": "application/vnd.tom.conformance.count+yaml",
+                "schema": "embedded_schemas/count.schema.json"
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "contentType": "Embedded",
+          "embedded": {
+            "mediaType": "application/vnd.tom.conformance.count+yaml",
+            "schema": "embedded_schemas/count.schema.json"
+          }
+        }
+      ]
+    },
+    "Odd": {
+      "name": "Odd",
+      "sectionId": "ODD",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "ODD"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "ContentType",
+              "arguments": {
+                "type": "Embedded",
+                "description": "The Odd value.",
+                "mediaType": "application/vnd.tom.conformance.odd+yaml",
+                "schema": "https://example.org/tom-som-conformance/odd/1.0/odd.schema.json",
+                "shape": "map"
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "contentType": "Embedded",
+          "embedded": {
+            "mediaType": "application/vnd.tom.conformance.odd+yaml",
+            "schema": "https://example.org/tom-som-conformance/odd/1.0/odd.schema.json",
+            "shape": "map"
+          }
+        }
+      ]
+    },
+    "Unknown": {
+      "name": "Unknown",
+      "sectionId": "UNK",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "UNK"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "ContentType",
+              "arguments": {
+                "type": "Embedded",
+                "description": "The Unknown value.",
+                "mediaType": "application/vnd.tom.conformance.unknown+yaml",
+                "schema": "https://example.org/tom-som-conformance/missing/1.0/missing.schema.json"
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "contentType": "Embedded",
+          "embedded": {
+            "mediaType": "application/vnd.tom.conformance.unknown+yaml",
+            "schema": "https://example.org/tom-som-conformance/missing/1.0/missing.schema.json"
+          }
+        }
+      ]
+    },
+    "Dangling": {
+      "name": "Dangling",
+      "sectionId": "DNG",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DNG"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "ContentType",
+              "arguments": {
+                "type": "Embedded",
+                "description": "The Dangling value.",
+                "mediaType": "application/vnd.tom.conformance.dangling+yaml",
+                "schema": "https://example.org/tom-som-conformance/dangling/1.0/dangling.schema.json",
+                "shape": "map"
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "contentType": "Embedded",
+          "embedded": {
+            "mediaType": "application/vnd.tom.conformance.dangling+yaml",
+            "schema": "https://example.org/tom-som-conformance/dangling/1.0/dangling.schema.json",
+            "shape": "map"
+          }
+        }
+      ]
+    }
+  }
+}

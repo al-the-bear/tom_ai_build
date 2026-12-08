@@ -45,6 +45,14 @@ import type {
 } from './spec_document_markdown';
 import type { SomMetaTree } from './spec_meta';
 import { assembleSpecDocuments } from './spec_document_assembly';
+import {
+  SpecEmbeddedBinding,
+  embedded as _embedded,
+  embeddedEntry as _embeddedEntry,
+  setEmbedded as _setEmbedded,
+} from './spec_embedded';
+import type { SpecEmbeddedMap } from './spec_embedded';
+import type { SpecSchemaResolver } from './spec_json_schema';
 import type {
   SpecDocumentAssembly,
   SpecDocumentFragments,
@@ -109,12 +117,21 @@ export class SpecDocument {
    *
    * The yaml codec is required lazily to sidestep any load-order/circular
    * require between this module and `spec_document_yaml.ts`.
+   *
+   * When `tree` holds an embedded member (SOM §11.3 rule 7), the document
+   * comes bound ({@link embeddedBinding}, {@link SpecEmbeddedBinding.ofTree}):
+   * every later write of an embedded member — a typed facade setter included
+   * — is written canonically or refused.
    */
   static fromYaml(yaml: string, tree: SomMetaTree): SpecDocument {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { decode } =
       require('./spec_document_yaml') as typeof import('./spec_document_yaml');
-    return decode(yaml, tree).document;
+    const doc = decode(yaml, tree).document;
+    if (SpecEmbeddedBinding.treeHasEmbedded(tree)) {
+      doc.embeddedBinding = SpecEmbeddedBinding.ofTree(tree);
+    }
+    return doc;
   }
 
   /**
@@ -315,14 +332,70 @@ export class SpecDocument {
     return v !== null && v.length > 0;
   }
 
-  /** Sets the content string at `path`. An empty value clears it. */
+  /**
+   * The embedded members of this document (SOM §11.3 rule 7), when a host
+   * bound them: with a binding, every write of a non-empty value at an
+   * embedded member through {@link setContent} — a typed facade setter, the
+   * review operations, any other writer — is read as YAML, checked against
+   * the member's schema and stored canonically
+   * ({@link SpecEmbeddedBinding.canonical}); a value that does not read or
+   * does not pass is refused with a {@link SpecEmbeddedException} and nothing
+   * is written. Unset (the default), {@link setContent} stores text as given.
+   * The codecs' loads ({@link loadJson}, the YAML and Markdown readers into a
+   * fresh document) are not writes in this sense.
+   */
+  embeddedBinding: SpecEmbeddedBinding | null = null;
+
+  /**
+   * Sets the content string at `path`. An empty value clears it. An embedded
+   * member of a bound document ({@link embeddedBinding}) is written
+   * canonically, or refused.
+   */
   setContent(path: string, value: string): void {
+    const binding = this.embeddedBinding;
+    if (binding !== null && value !== '' && binding.contentAt(path) !== null) {
+      value = binding.canonical(this, path, value);
+    }
     this._dropValueIndex();
     if (value === '') {
       this._content.delete(path);
     } else {
       this._content.set(path, value);
     }
+  }
+
+  // --- embedded values (SOM §11.3 rule 7) ----------------------------------
+
+  /**
+   * The parsed embedded value at `path` (arrays, `Map`s, strings, numbers,
+   * booleans, null); `null` when the path holds nothing. See
+   * {@link _embedded | embedded} in `spec_embedded.ts`, which this calls.
+   */
+  embedded(path: string): unknown {
+    return _embedded(this, path);
+  }
+
+  /**
+   * Writes `value` at the embedded member `path` of a document of
+   * `options.model` as canonical YAML, checked against its schema
+   * (`options.schemas`, by default the bundled copies). See
+   * {@link _setEmbedded | setEmbedded} in `spec_embedded.ts`.
+   */
+  setEmbedded(
+    path: string,
+    value: unknown,
+    options: { model: SpecModel; schemas?: SpecSchemaResolver | null },
+  ): void {
+    _setEmbedded(this, path, value, options);
+  }
+
+  /**
+   * The entry of the embedded list at `path` whose item key value is `key`
+   * (the `DEPCH#DEP-3` address); `null` when none has it. See
+   * {@link _embeddedEntry | embeddedEntry} in `spec_embedded.ts`.
+   */
+  embeddedEntry(path: string, key: string, options: { model: SpecModel }): SpecEmbeddedMap | null {
+    return _embeddedEntry(this, path, key, options);
   }
 
   // --- forms --------------------------------------------------------------

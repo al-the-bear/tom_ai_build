@@ -73,6 +73,31 @@ This is exactly how `tom_som_typescript_v0` consumes the runtime — via a
 `file:../tom_som_typescript_runtime` dependency that resolves through
 `node_modules`, keeping the generated facade source path-free and golden-stable.
 
+## Embedded sections
+
+A member annotated `@ContentType('Embedded', …)` (the release document's
+dependency changes, `DEPCH`) holds a YAML value checked against a JSON Schema
+(SOM §11.3 rule 7). Read it with `doc.embedded(path)`, write it with
+`doc.setEmbedded(path, value, { model })` — canonical YAML, refused with a
+`SpecEmbeddedException` when the schema does not accept it — and address one
+entry with `doc.embeddedEntry(path, 'DEP-3', { model })`. A value is JSON with
+every mapping a `Map` (plain objects are accepted). The schemas come from the
+copies bundled with the runtime unless you pass a resolver, which every entry
+point takes as `schemas` (`validateDocument`, `SpecEditor`,
+`DocSpecsValidator`, `validateSpecDocument`, `yamlEncode` / `yamlDecode`,
+`setEmbedded`):
+
+```typescript
+import { SpecEmbeddedBinding, SpecSchemaResolver, validateDocument } from 'tom_som_typescript_runtime';
+
+const schemas = new SpecSchemaResolver({
+  overrideDirs: ['/path/to/tom_binaries/schemas'], // <id>/<version>/<id>.schema.json, before the bundled copies
+  baseDir: '/path/to/schema/folder',               // relative `schema:` paths
+});
+const findings = validateDocument(model, doc, { schemas });
+doc.embeddedBinding = new SpecEmbeddedBinding(model, { schemas }); // every setContent of an embedded member checked
+```
+
 ## Pinning the version
 
 `tom_som_typescript_runtime` and `tom_som_typescript_v0` both carry the TomSpecs

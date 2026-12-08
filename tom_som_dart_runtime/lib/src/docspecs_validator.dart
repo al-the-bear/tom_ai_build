@@ -35,6 +35,8 @@ import 'package:yaml/yaml.dart';
 
 import 'spec_document.dart';
 import 'spec_document_markdown.dart';
+import 'spec_embedded.dart';
+import 'spec_json_schema.dart';
 import 'spec_model.dart';
 import 'spec_notation.dart';
 
@@ -131,6 +133,39 @@ enum DocSpecsViolationRule {
 
   /// A form-table row or a record-table column names no field of its form.
   unknownField,
+
+  // The embedded YAML findings (DocSpecs specification, *Embedded YAML*;
+  // SOM §11.3 rule 7), of a section type with `format: yaml` and a `content:`
+  // block ([DocSpecsSectionType.content]), as `tom_doc_specs` names them.
+
+  /// The section holds no fenced `yaml` block, more than one, or text beside
+  /// it; at the heading.
+  embeddedMissing,
+
+  /// The YAML does not parse, or a map key is not a string; at the line the
+  /// parser names.
+  embeddedParse,
+
+  /// One per schema error, with the instance's JSON path (`$[1].provider`);
+  /// also a top level that does not fit `shape`; at the offending node's
+  /// line.
+  embeddedSchema,
+
+  /// A list entry without its `item-key`, or a key value that repeats; at
+  /// the entry (for a repeat, the second, naming both lines).
+  embeddedDuplicateKey,
+
+  /// `schema` is neither a readable path nor a known `$id`; at the heading.
+  /// The rest of the document is still validated.
+  embeddedSchemaNotFound,
+
+  /// The schema uses a keyword the runtime's checker does not support
+  /// ([SpecJsonSchemaChecker]); at the heading.
+  embeddedSchemaUnsupported,
+
+  /// A warning ([DocSpecsViolation.isWarning]): the block holds YAML
+  /// comments, which a canonical write drops; at the first comment's line.
+  embeddedComments,
 }
 
 /// One structured violation (SOM §14): the [rule], the offending [sectionId]
@@ -192,10 +227,13 @@ class DocSpecsViolation {
   /// pattern-check replaces the generated wording when one exists.
   final String message;
 
-  /// Whether the finding is a warning rather than an error: only
-  /// [DocSpecsViolationRule.unknownKind] is. A warning does not make a
+  /// Whether the finding is a warning rather than an error:
+  /// [DocSpecsViolationRule.unknownKind] and
+  /// [DocSpecsViolationRule.embeddedComments] are. A warning does not make a
   /// document invalid.
-  bool get isWarning => rule == DocSpecsViolationRule.unknownKind;
+  bool get isWarning =>
+      rule == DocSpecsViolationRule.unknownKind ||
+      rule == DocSpecsViolationRule.embeddedComments;
 
   @override
   String toString() =>
@@ -596,7 +634,13 @@ class DocSpecsSectionType {
     this.maxTextLength,
     this.description,
     this.validationPrompt,
+    this.content,
   });
+
+  /// The `content:` block of a `format: yaml` type: what its embedded YAML
+  /// must be (DocSpecs specification, *The `content:` block*); `null` for a
+  /// type without one.
+  final SpecEmbeddedContent? content;
 
   /// The type's key in `section-types:` — its section id lower-cased
   /// (SOM §13).
@@ -839,6 +883,7 @@ class DocSpecsSchema {
     'max-text-length',
     'description',
     'validation-prompt',
+    'content',
   };
 
   /// The generator's `# Schema: <id>/<version>` header line. A comment, so the
@@ -944,10 +989,29 @@ class DocSpecsSchema {
         validationPrompt: st['validation-prompt'] == null
             ? null
             : '${st['validation-prompt']}',
+        content: _content(name, st),
       );
       schema.sectionTypes.add(type);
       schema.sectionTypesByName[name] = type;
     }
+  }
+
+  /// The `content:` block of section type [name] ([st]), checked as the
+  /// DocSpecs specification states: allowed only with `format: yaml`, its
+  /// keys by [SpecEmbeddedContent.fromDocSpecs]. Throws a [FormatException].
+  static SpecEmbeddedContent? _content(String name, Map st) {
+    if (!st.containsKey('content')) return null;
+    final node = st['content'];
+    if ('${st['format']}' != 'yaml' || st['format'] == null) {
+      throw FormatException(
+        "Section type '$name': a content: block is allowed only with "
+        "'format: yaml'",
+      );
+    }
+    if (node is! Map) {
+      throw FormatException("Section type '$name': content: must be a mapping");
+    }
+    return SpecEmbeddedContent.fromDocSpecs(name, node);
   }
 
   static void _loadFormTypes(DocSpecsSchema schema, Object? node) {
@@ -1078,10 +1142,20 @@ class DocSpecsValidator {
   /// notation is then scanned value by value as SOM §14 states (a form field's value apart from
   /// the next), and a div without a class and an unregistered kind are
   /// reported too (RN-10).
-  DocSpecsValidator(this.schema, {this.tomSpecs = false});
+  ///
+  /// [schemas] finds the JSON Schemas of embedded YAML sections: a relative
+  /// `schema:` path is read from its `baseDir`, which should be the DocSpecs
+  /// schema file's folder. By default the bundled copies only.
+  DocSpecsValidator(this.schema, {this.tomSpecs = false, this.schemas});
 
   /// The schema every check is made against.
   final DocSpecsSchema schema;
+
+  /// Where the JSON Schemas of embedded YAML sections are found; `null` for
+  /// the copies bundled with the runtime.
+  final SpecSchemaResolver? schemas;
+
+  late final SpecSchemaResolver _schemas = schemas ?? SpecSchemaResolver();
 
   /// Whether the documents are TomSpecs renditions.
   final bool tomSpecs;
@@ -1521,6 +1595,11 @@ class DocSpecsValidator {
     // no form for are virtual body lines (`<Label>: <value>`), counted in its
     // text ([_Node.text]) as the `FieldName:` lines of the fields layout are.
     if (format == null) return;
+    final content = type.content;
+    if (content != null) {
+      _validateEmbedded(section, content, v);
+      return;
+    }
     // A non-form format (`code`, `mermaid`, …) demands a fenced block.
     final fence = MarkdownFenceTracker();
     var sawFence = false;
@@ -1543,6 +1622,41 @@ class DocSpecsValidator {
   }
 
   static final RegExp _fieldLabel = RegExp(r'^([A-Za-z][A-Za-z0-9_]*): ?(.*)$');
+
+  /// An embedded YAML section (DocSpecs specification, *Embedded YAML*): its
+  /// one fenced `yaml` block, parsed and checked against [content] by
+  /// [checkEmbeddedYaml], each finding at the document line it concerns (the
+  /// heading when it names none).
+  void _validateEmbedded(
+    _Node section,
+    SpecEmbeddedContent content,
+    List<DocSpecsViolation> v,
+  ) {
+    DocSpecsViolation violation(String code, String message, int? line) =>
+        DocSpecsViolation(
+          rule: DocSpecsViolationRule.values.byName(code),
+          sectionId: section.id,
+          line: line ?? section.line,
+          message: message,
+        );
+    final block = findEmbeddedYamlBlock(
+      section.body,
+      firstLine: section.bodyStartLine,
+    );
+    if (block.problem != null) {
+      v.add(violation('embeddedMissing', block.problem!, null));
+      return;
+    }
+    for (final f in checkEmbeddedYaml(
+      block.content,
+      content,
+      resolver: _schemas,
+      sectionId: section.id ?? '',
+      firstLine: block.contentLine,
+    )) {
+      v.add(violation(f.code.name, f.message, f.line));
+    }
+  }
 
   /// Parses the section body in the DocSpecs plain-text form format
   /// (`FieldName: value`, case-insensitive labels, continuation lines) and

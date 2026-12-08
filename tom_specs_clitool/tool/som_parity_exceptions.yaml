@@ -51,3 +51,231 @@ exceptions:
       *named* `discriminatorField` ("Is-Success Discriminator"), and a sample's
       field names are indistinguishable by shape from contract tokens. It
       matched Dart's same-named member by coincidence, not by meaning.
+
+  - token: byContract
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a field name of the todo schema's `dependency-change`
+      entries (`spec.neededBy`, its `changeItems`, `byContract`,
+      `byImplementation`; an interface path `IIS/externalInterfaces/…`), which
+      reached the vocabulary as DOCUMENT CONTENT through the embedded-sections
+      corpus (`corpus/embedded_cases.json`). It matched a Dart or TypeScript
+      identifier of the same name by shape, not by meaning.
+
+  - token: byImplementation
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a field name of the todo schema's `dependency-change`
+      entries (`spec.neededBy`, its `changeItems`, `byContract`,
+      `byImplementation`; an interface path `IIS/externalInterfaces/…`), which
+      reached the vocabulary as DOCUMENT CONTENT through the embedded-sections
+      corpus (`corpus/embedded_cases.json`). It matched a Dart or TypeScript
+      identifier of the same name by shape, not by meaning.
+
+  - token: changeItem
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a field name of the todo schema's `dependency-change`
+      entries (`spec.neededBy`, its `changeItems`, `byContract`,
+      `byImplementation`; an interface path `IIS/externalInterfaces/…`), which
+      reached the vocabulary as DOCUMENT CONTENT through the embedded-sections
+      corpus (`corpus/embedded_cases.json`). It matched a Dart or TypeScript
+      identifier of the same name by shape, not by meaning.
+
+  - token: changeItems
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a field name of the todo schema's `dependency-change`
+      entries (`spec.neededBy`, its `changeItems`, `byContract`,
+      `byImplementation`; an interface path `IIS/externalInterfaces/…`), which
+      reached the vocabulary as DOCUMENT CONTENT through the embedded-sections
+      corpus (`corpus/embedded_cases.json`). It matched a Dart or TypeScript
+      identifier of the same name by shape, not by meaning.
+
+  - token: externalInterfaces
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a field name of the todo schema's `dependency-change`
+      entries (`spec.neededBy`, its `changeItems`, `byContract`,
+      `byImplementation`; an interface path `IIS/externalInterfaces/…`), which
+      reached the vocabulary as DOCUMENT CONTENT through the embedded-sections
+      corpus (`corpus/embedded_cases.json`). It matched a Dart or TypeScript
+      identifier of the same name by shape, not by meaning.
+
+  - token: neededBy
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a field name of the todo schema's `dependency-change`
+      entries (`spec.neededBy`, its `changeItems`, `byContract`,
+      `byImplementation`; an interface path `IIS/externalInterfaces/…`), which
+      reached the vocabulary as DOCUMENT CONTENT through the embedded-sections
+      corpus (`corpus/embedded_cases.json`). It matched a Dart or TypeScript
+      identifier of the same name by shape, not by meaning.
+
+  - token: additionalProperties
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: allOf
+    planes: [python, javascript, java, go, c]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: anyOf
+    planes: [python, javascript, java, go, rust, c]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: baseDir
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: commentLine
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: embeddedBinding
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: embeddedComments
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: embeddedDuplicateKey
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: embeddedMissing
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: embeddedParse
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: embeddedSchema
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: embeddedSchemaNotFound
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: embeddedSchemaUnsupported
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: maxLength
+    planes: [python, javascript, typescript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: minProperties
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: overrideDirs
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: patternProperties
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: propertyNames
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: rootCause
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a field name of the release document's defect detail
+      (`DEFDET.rootCause`), which reached the vocabulary as DOCUMENT CONTENT
+      through the embedded-sections corpus. It matched a Dart or TypeScript
+      identifier of the same name by shape, not by meaning.
+
+  - token: setEmbedded
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: uniqueItems
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8) — the
+      API, the schema resolver and checker, and the instance-tier findings —
+      exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
+      port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.

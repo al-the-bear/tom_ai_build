@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+  "title": "Settings (conformance, draft-07)",
+  "type": "object",
+  "required": [
+    "mode"
+  ],
+  "properties": {
+    "mode": {
+      "enum": [
+        "fast",
+        "safe"
+      ]
+    },
+    "retries": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "note": {
+      "type": "string"
+    },
+    "since": {
+      "type": "string",
+      "format": "date"
+    },
+    "home": {
+      "type": "string",
+      "format": "uri"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false
+}

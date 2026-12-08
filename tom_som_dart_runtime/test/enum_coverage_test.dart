@@ -181,6 +181,19 @@ class ExemptEnum {
   final List<String>? mirrorNames;
 }
 
+/// The `SpecValidationCode`s `embedded_cases.json` exercises: the findings of
+/// its `check` and `setEmbedded` cases and the errors of its `validate` cases.
+Set<String> _embeddedCodes(dynamic corpus) => {
+  for (final k
+      in ((corpus as Map<String, dynamic>)['cases'] as List)
+          .cast<Map<String, dynamic>>())
+    for (final f in [
+      ...((k['expect'] as Map)['findings'] as List? ?? const []),
+      ...((k['expect'] as Map)['errors'] as List? ?? const []).whereType<Map>(),
+    ])
+      (f as Map)['code'] as String,
+};
+
 /// Builds a `constant name → corpus token` map from an enum's values, applying
 /// [aliases] where the wire spelling differs from the Dart constant.
 Map<String, String> _wire(
@@ -328,6 +341,7 @@ final List<CorpusGuardedEnum> _guarded = [
               in (((k['expect'] as Map)['first'] as Map)['unresolved'] as List))
             (u as Map)['code'] as String,
       },
+      'embedded_cases.json': _embeddedCodes,
       'link_validation_cases.json': (c) => {
         for (final k
             in ((c as Map<String, dynamic>)['cases'] as List)
@@ -351,6 +365,18 @@ final List<CorpusGuardedEnum> _guarded = [
       for (final k in (c as List).cast<Map<String, dynamic>>())
         for (final v in (k['violations'] as List).cast<Map<String, dynamic>>())
           v['rule'] as String,
+    },
+    // The embedded YAML rules (SOM §11.3 rule 7) are exercised by
+    // `embedded_cases.json`, which the Dart and TypeScript runtimes replay.
+    moreCorpora: {
+      'embedded_cases.json': (c) => {
+        for (final k
+            in ((c as Map<String, dynamic>)['cases'] as List)
+                .cast<Map<String, dynamic>>())
+          if (k['kind'] == 'docspecs')
+            for (final v in ((k['expect'] as Map)['violations'] as List))
+              (v as Map)['rule'] as String,
+      },
     },
     // The reading notation's nine rules have a case each
     // (`notation_docspecs_cases.dart`), the reading view's rules theirs

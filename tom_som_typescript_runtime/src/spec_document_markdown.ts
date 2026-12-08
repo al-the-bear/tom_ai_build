@@ -53,6 +53,11 @@ import {
 import { buildSomMetaTree } from './spec_meta_bridge';
 import { effectiveListItemSectionId } from './spec_section_id';
 import {
+  embeddedTextOfRendition,
+  embeddedYamlFence,
+  specEmbeddedContentAt,
+} from './spec_embedded';
+import {
   SpecDocumentSet,
   SpecDocumentSetError,
   type SpecSyncPair,
@@ -460,6 +465,18 @@ export class SpecDocumentMarkdown {
 
   // Shared with the parser and the DocSpecs validator.
   static headingLine = /^(#+)\s+(.*)$/;
+
+  /** Whether the value at `path` is an embedded member (SOM §11.3 rule 7). */
+  private _isEmbedded(path: string): boolean {
+    let known = this._embedded.get(path);
+    if (known === undefined) {
+      known = specEmbeddedContentAt(this.model, path) !== null;
+      this._embedded.set(path, known);
+    }
+    return known;
+  }
+
+  private readonly _embedded = new Map<string, boolean>();
   /**
    * The heading HTML comment: `<!--[ID]--> Title` with an optional key=value
    * region between the id bracket and the closing `-->` (codespecs_mapping.md
@@ -1973,6 +1990,9 @@ export class SpecDocumentMarkdown {
    * {@link Error} for an unterminated fence.
    */
   private _prepareValue(value: string, path: string): string {
+    // An embedded member's YAML is the one fenced `yaml` block of its section
+    // (SOM §11.3 rule 7), passed through verbatim.
+    if (this._isEmbedded(path)) value = embeddedYamlFence(value);
     let collapsed = value.replace(/^\n+/, '');
     collapsed = collapsed.replace(/\n+$/, '');
     const fence = new MarkdownFenceTracker();
@@ -2032,6 +2052,14 @@ export class SpecDocumentMarkdown {
   parse(text: string): SpecMarkdownResult {
     const p = new _Parser(this);
     p.run(text.split('\n'));
+    // An embedded member stores the inner text of its one fenced `yaml`
+    // block; text that is not one such block is kept as written (SOM §11.3
+    // rule 7), for the validators to report.
+    for (const path of Object.keys(p.content)) {
+      if (this._isEmbedded(path)) {
+        p.content[path] = embeddedTextOfRendition(p.content[path]);
+      }
+    }
     const result = new SpecMarkdownResult();
     result.content = p.content;
     result.forms = p.forms;

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/tom-som-conformance/base/1.0/base.schema.json",
+  "title": "The base of a pair entry (conformance)",
+  "$defs": {
+    "item": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "when"
+            ]
+          },
+          "then": {
+            "required": [
+              "title"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

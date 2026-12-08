@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+  "title": "Dependency changes (conformance override-marker)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "override-marker"
+    ]
+  }
+}

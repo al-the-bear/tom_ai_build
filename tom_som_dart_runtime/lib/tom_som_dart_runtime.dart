@@ -48,6 +48,11 @@
 ///     comments, open questions and inline marks as a step folder's
 ///     `answers.md` (SOM §11.9.7);
 ///   * [validateDocument] — checks a document's values against the model;
+///   * [SpecDocumentEmbedded] / [SpecSchemaResolver] / [SpecJsonSchemaChecker]
+///     — embedded sections (SOM §11.3 rule 7): a YAML value read
+///     ([SpecDocumentEmbedded.embedded]), written canonically
+///     ([SpecDocumentEmbedded.setEmbedded]) and checked against its JSON
+///     Schema, found in override folders or the bundled copies;
 ///   * [DocSpecsDocument] / [DocSpecsSchema] / [DocSpecsValidator] — the
 ///     consolidated SOM §14 DocSpecs module: schema-free markdown parse,
 ///     validation against a generated `*.docspecs-schema.yaml` with a
@@ -101,6 +106,9 @@ export 'src/spec_document_set.dart';
 export 'src/spec_document_strip.dart';
 export 'src/spec_document_yaml.dart';
 export 'src/spec_editor.dart';
+export 'src/spec_bundled_schemas.g.dart';
+export 'src/spec_embedded.dart';
+export 'src/spec_json_schema.dart';
 export 'src/spec_meta.dart';
 export 'src/spec_meta_bridge.dart';
 export 'src/spec_meta_diff.dart';

@@ -30,6 +30,15 @@ import { SpecNodeKind, SpecReflection, SpecResolution } from './spec_reflection'
 import type { SpecNodeKindValue } from './spec_reflection';
 import { generateListItemSectionId } from './spec_section_id';
 import {
+  SpecEmbeddedContent,
+  SpecEmbeddedException,
+  SpecEmbeddedFinding,
+  parseEmbeddedYaml,
+  setEmbedded,
+} from './spec_embedded';
+import type { SpecSchemaResolver } from './spec_json_schema';
+import { SpecValidationCode } from './spec_validator';
+import {
   somFormatBool,
   somFormatDouble,
   somFormatEnumName,
@@ -111,14 +120,29 @@ export class SpecEditor {
   /** The value-free meta-model queries the editor validates against. */
   reflection: SpecReflection;
 
-  constructor(document: SpecDocument, reflection: SpecReflection) {
+  /**
+   * Where the JSON Schemas of embedded members are found (SOM §11.3 rule 7);
+   * `null` for the copies bundled with the runtime.
+   */
+  schemas: SpecSchemaResolver | null;
+
+  constructor(
+    document: SpecDocument,
+    reflection: SpecReflection,
+    options: { schemas?: SpecSchemaResolver | null } = {},
+  ) {
     this.document = document;
     this.reflection = reflection;
+    this.schemas = options.schemas ?? null;
   }
 
   /** Convenience: builds the editor for `document` over `model`. */
-  static forModel(document: SpecDocument, model: SpecModel): SpecEditor {
-    return new SpecEditor(document, new SpecReflection(model));
+  static forModel(
+    document: SpecDocument,
+    model: SpecModel,
+    options: { schemas?: SpecSchemaResolver | null } = {},
+  ): SpecEditor {
+    return new SpecEditor(document, new SpecReflection(model), options);
   }
 
   // --- resolution -----------------------------------------------------------
@@ -165,9 +189,47 @@ export class SpecEditor {
    * taken verbatim); for enum leaves `v` must be one of the field's constant
    * names. Throws for a non-leaf path, a wrong value type, or an out-of-domain
    * enum name.
+   *
+   * An embedded member (SOM §11.3 rule 7) is written through
+   * {@link setEmbedded}: `v` is its value (the embedded data model: arrays,
+   * `Map`s or plain objects, scalars), or a `string` holding its YAML text,
+   * which is read first (a text that does not parse throws a
+   * {@link SpecEmbeddedException} with `embeddedParse`). Either way the value
+   * is checked against its schema ({@link schemas}) and written canonically.
    */
-  setValue(path: string, v: SomValue): void {
+  setValue(path: string, v: SomValue | object): void {
     const r = this._valueLeaf(path);
+    if (
+      r.kind === SpecNodeKind.CONTENT &&
+      SpecEmbeddedContent.ofField(r.field) !== null &&
+      v !== null &&
+      v !== undefined &&
+      v !== ''
+    ) {
+      let value: unknown = v;
+      if (typeof v === 'string') {
+        const parsed = parseEmbeddedYaml(v);
+        if (!parsed.ok) {
+          throw new SpecEmbeddedException(
+            SpecValidationCode.EMBEDDED_PARSE,
+            path,
+            parsed.errors[0][0],
+            parsed.errors.map(
+              ([m, l]) => new SpecEmbeddedFinding(SpecValidationCode.EMBEDDED_PARSE, m, l),
+            ),
+          );
+        }
+        value = parsed.value;
+      }
+      setEmbedded(this.document, path, value, {
+        model: this.reflection.model,
+        schemas: this.schemas,
+      });
+      return;
+    }
+    if (typeof v === 'object' && v !== null) {
+      throw new Error(`path '${path}': a ${r.kind} leaf takes a scalar value`);
+    }
     this.document.setContent(path, this._format(v, r.kind, r.field, path));
   }
 

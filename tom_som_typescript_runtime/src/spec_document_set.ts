@@ -17,6 +17,7 @@ import { readFileSync } from 'fs';
 
 import { deriveFields } from './spec_derive_fields';
 import { SpecDocument } from './spec_document';
+import { embeddedCanonicalText } from './spec_embedded';
 import { buildSomMetaTree } from './spec_meta_bridge';
 import { SomMetaTree } from './spec_meta';
 import {
@@ -2988,7 +2989,9 @@ export function renameId(set: SpecDocumentSet, from: string, to: string): SpecRe
       if (!test.test(v)) {
         continue;
       }
-      const n = v.replace(token, () => to);
+      const replaced = v.replace(token, () => to);
+      // An embedded member's YAML is kept canonical (SOM §11.3 rule 7).
+      const n = embeddedCanonicalText(set.model, p, replaced) ?? replaced;
       doc.setContent(p, n);
       changes.push(new SpecRenameChange({ document: name, path: p, kind: 'value', oldValue: v, newValue: n }));
     }

@@ -137,6 +137,11 @@ class SomTypeScriptEmitter {
       ..writeln('  SomNode,')
       ..writeln('  SomScalar,')
       ..writeln('  SpecDocument,')
+      ..write(
+        _selectedRoots.any((r) => _rootReachesEmbedded(r.type))
+            ? '  SpecEmbeddedBinding,\n'
+            : '',
+      )
       ..writeln('  checkSomModelVersion,')
       ..writeln('  somEditabilityFor,')
       ..writeln("} from 'tom_som_typescript_runtime';")
@@ -250,6 +255,15 @@ class SomTypeScriptEmitter {
     return b.toString();
   }
 
+  /// Whether the root [rootType] reaches an embedded member
+  /// (`@ContentType('Embedded', …)`): its facade constructor then binds the
+  /// document, so every write of the member goes through the canonical
+  /// writing (SOM §11.3 rule 7), a document built blank included.
+  bool _rootReachesEmbedded(String rootType) =>
+      SpecEmbeddedBinding.treeHasEmbedded(
+        buildSomMetaTree(model, rootType: rootType),
+      );
+
   String _emitClass(
     SpecClass cls, {
     required bool isRoot,
@@ -288,6 +302,16 @@ class SomTypeScriptEmitter {
         ..writeln(
           '    checkSomModelVersion(${cls.name}.MODEL_VERSION, '
           'documentVersion);',
+        )
+        ..write(
+          _rootReachesEmbedded(cls.name)
+              ? '    // An embedded member is written only canonically '
+                    '(SOM §11.3 rule 7).\n'
+                    '    if (doc.embeddedBinding === null) {\n'
+                    '      doc.embeddedBinding = SpecEmbeddedBinding.ofTree('
+                    '_meta.${_camelType(cls.name)}MetaTree);\n'
+                    '    }\n'
+              : '',
         )
         ..writeln('  }')
         ..writeln()

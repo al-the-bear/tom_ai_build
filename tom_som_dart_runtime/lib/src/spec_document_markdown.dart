@@ -42,6 +42,7 @@
 library;
 
 import 'spec_document.dart';
+import 'spec_embedded.dart';
 import 'spec_document_set.dart'
     show SpecDocumentSet, SpecDocumentSetError, SpecSyncPair;
 import 'spec_links_validator.dart'
@@ -1574,6 +1575,9 @@ class SpecDocumentMarkdown {
   /// shaped like a layout table header (SOM §11.4) outside fences. Throws
   /// [ArgumentError] for an unterminated fence.
   String _prepareValue(String value, String path) {
+    // An embedded member's YAML is the one fenced `yaml` block of its section
+    // (SOM §11.3 rule 7), passed through verbatim.
+    if (_isEmbedded(path)) value = embeddedYamlFence(value);
     final collapsed = value
         .replaceAll(RegExp(r'^\n+'), '')
         .replaceAll(RegExp(r'\n+$'), '');
@@ -1669,6 +1673,14 @@ class SpecDocumentMarkdown {
   SpecMarkdownResult parse(String text) {
     final p = _Parser(this);
     p.run(text.split('\n'));
+    // An embedded member stores the inner text of its one fenced `yaml`
+    // block; text that is not one such block is kept as written (SOM §11.3
+    // rule 7), for the validators to report.
+    for (final path in p.content.keys.toList()) {
+      if (_isEmbedded(path)) {
+        p.content[path] = embeddedTextOfRendition(p.content[path]!);
+      }
+    }
     return SpecMarkdownResult(
       content: p.content,
       forms: p.forms,
@@ -1691,6 +1703,14 @@ class SpecDocumentMarkdown {
   /// generic parser has to split headings exactly as this codec does — two
   /// heading regexes that disagree would disagree about what a section *is*.
   static final RegExp headingLine = RegExp(r'^(#+)\s+(.*)$');
+
+  /// Whether the value at [path] is an embedded member (SOM §11.3 rule 7).
+  bool _isEmbedded(String path) => _embedded.putIfAbsent(
+    path,
+    () => specEmbeddedContentAt(model, path) != null,
+  );
+
+  final Map<String, bool> _embedded = {};
 
   /// The heading HTML comment: `<!--[ID]--> Title` with an optional key=value
   /// region between the id bracket and the closing `-->` (codespecs_mapping.md

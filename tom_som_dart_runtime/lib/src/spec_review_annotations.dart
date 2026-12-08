@@ -17,6 +17,7 @@ import 'dart:convert';
 
 import 'spec_document.dart';
 import 'spec_document_strip.dart';
+import 'spec_embedded.dart';
 import 'spec_validator.dart';
 
 /// The kinds of annotation (SOM §11.9): the three of SOM §11.9.1–11.9.3 and the
@@ -752,20 +753,55 @@ class SpecMarkReport {
   /// for the mark operations, which do not touch conflicts.
   final List<SpecConflictOutcome>? conflicts;
 
+  /// The values the decisions were refused for, in document order: an
+  /// embedded member of a bound document (SOM §11.3 rule 7) whose decided
+  /// text would not read as YAML or not pass its schema keeps its text, and
+  /// its decisions are not in [applied].
+  final List<SpecMarkRefusal> refused;
+
   /// Creates a report.
   const SpecMarkReport({
     this.applied = const [],
     this.malformed = const [],
     this.conflicts,
+    this.refused = const [],
   });
 
   /// The canonical JSON form; [team] adds the applied `conflicts` of a
-  /// removal (SOM §11.9.8).
+  /// removal (SOM §11.9.8); `refused` is written only when not empty.
   Map<String, Object?> toJson({bool team = false}) => {
     'applied': [for (final a in applied) a.toJson()],
     'malformed': [for (final m in malformed) m.toJson()],
     if (team && conflicts != null)
       'conflicts': [for (final c in conflicts!) c.toJson()],
+    if (refused.isNotEmpty) 'refused': [for (final r in refused) r.toJson()],
+  };
+}
+
+/// The decisions on one value refused: an embedded member whose decided text
+/// does not read or does not pass its schema ([SpecEmbeddedBinding]).
+class SpecMarkRefusal {
+  /// The value's path.
+  final String path;
+
+  /// The embedded finding's code, e.g. `embeddedSchema`.
+  final String code;
+
+  /// Why.
+  final String message;
+
+  /// Creates a refusal.
+  const SpecMarkRefusal({
+    required this.path,
+    required this.code,
+    required this.message,
+  });
+
+  /// The canonical JSON form.
+  Map<String, Object?> toJson() => {
+    'path': path,
+    'code': code,
+    'message': message,
   };
 }
 
@@ -2875,6 +2911,32 @@ class SpecReviewAnnotations {
     }
   }
 
+  /// [value] as it is written at [path] / [field]: an embedded member of a
+  /// bound document canonically ([SpecEmbeddedBinding.canonical]); `null`,
+  /// with the refusal added to [refused], when it does not read or pass.
+  String? _writable(
+    String path,
+    String? field,
+    String value,
+    List<SpecMarkRefusal> refused,
+  ) {
+    final binding = doc.embeddedBinding;
+    if (field != null ||
+        value.isEmpty ||
+        binding == null ||
+        binding.contentAt(path) == null) {
+      return value;
+    }
+    try {
+      return binding.canonical(doc, path, value);
+    } on SpecEmbeddedException catch (e) {
+      refused.add(
+        SpecMarkRefusal(path: path, code: e.code.name, message: e.message),
+      );
+      return null;
+    }
+  }
+
   /// A headline is one line: it takes inline marks, never a block.
   void _refuseBlockIn(String? field) {
     if (field == kSpecHeadlineField) {
@@ -3237,6 +3299,7 @@ class SpecReviewAnnotations {
   }) {
     final applied = <SpecMarkOutcome>[];
     final issues = <SpecMarkIssue>[];
+    final refused = <SpecMarkRefusal>[];
     var n = 0;
     for (final (path, field, text) in _values()) {
       final p = _parse(text);
@@ -3282,10 +3345,18 @@ class SpecReviewAnnotations {
         );
         v = _replaceMark(v, m, repl, accept: d == SpecMarkDecision.accept);
       }
-      if (v != text) _set(path, field, v);
+      if (v != text) {
+        final written = _writable(path, field, v, refused);
+        if (written == null) continue;
+        _set(path, field, written);
+      }
       applied.addAll(outcomes);
     }
-    return SpecMarkReport(applied: applied, malformed: issues);
+    return SpecMarkReport(
+      applied: applied,
+      malformed: issues,
+      refused: refused,
+    );
   }
 
   /// Applies one decision per named mark in one write. Refused — nothing
@@ -3453,7 +3524,10 @@ class SpecReviewAnnotations {
     final decided = _decidedConflicts();
     final marks = _applyMarks((_, _) => SpecMarkDecision.accept);
     final outcomes = <SpecConflictOutcome>[];
+    final refused = [...marks.refused];
+    final refusedPaths = {for (final r in refused) r.path};
     for (final (path, field, text) in _values()) {
+      if (field == null && refusedPaths.contains(path)) continue;
       var v = text;
       final here = [
         for (final d in decided)
@@ -3466,12 +3540,19 @@ class SpecReviewAnnotations {
         final b = p.blocks.last;
         v = _removeLines(v, b.start, b.end);
       }
-      if (v != text) _set(path, field, v);
+      if (v != text) {
+        final written = _writable(path, field, v, refused);
+        if (written != null) _set(path, field, written);
+      }
     }
+    outcomes.removeWhere(
+      (o) => o.field == null && refused.any((r) => r.path == o.path),
+    );
     return SpecMarkReport(
       applied: marks.applied,
       malformed: marks.malformed,
       conflicts: outcomes,
+      refused: refused,
     );
   }
 

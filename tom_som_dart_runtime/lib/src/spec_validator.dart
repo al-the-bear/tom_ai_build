@@ -10,6 +10,8 @@ library;
 
 import 'spec_review_annotations.dart';
 import 'spec_document.dart';
+import 'spec_embedded.dart';
+import 'spec_json_schema.dart';
 import 'spec_generation_units.dart' show kSpecStandardEmitters;
 import 'spec_links_validator.dart' show validateLinks;
 import 'spec_model.dart';
@@ -200,6 +202,39 @@ enum SpecValidationCode {
   /// cannot be marked exactly (a difference inside fenced code, SOM §11.9.3);
   /// it is left as it was, for the agent.
   unmarkable,
+
+  // Embedded content (SOM §11.3 rule 7, phase 11): an embedded member's YAML
+  // parsed and checked against its schema as DocSpecs checks it
+  // (`checkEmbeddedStored`). The finding's [SpecValidationError.line] is the
+  // line in the stored YAML text.
+
+  /// The member holds no value, or (rendition text kept from a Markdown
+  /// section) text that is not one fenced `yaml` block.
+  embeddedMissing,
+
+  /// The YAML does not parse, or a map key is not a string.
+  embeddedParse,
+
+  /// One schema error, with its JSON path (`$[1].provider: …`); also a top
+  /// level that does not fit the member's `shape`.
+  embeddedSchema,
+
+  /// A `shape: list` value with an `itemKey`: an entry without the key, or a
+  /// key value that repeats (reported at the repeat).
+  embeddedDuplicateKey,
+
+  /// The schema the member names is neither a readable path nor a known
+  /// `$id`, or a schema it `$ref`s is not found. The rest still validates.
+  embeddedSchemaNotFound,
+
+  /// The schema uses a keyword the runtime's checker does not support; the
+  /// rest of the schema is still checked.
+  embeddedSchemaUnsupported,
+
+  /// A warning, the one of [validateDocument]
+  /// ([SpecValidationError.isWarning]): the YAML holds comments, which the
+  /// canonical writing drops.
+  embeddedComments,
 }
 
 /// One problem found while validating a document.
@@ -222,7 +257,19 @@ class SpecValidationError {
     required this.path,
     required this.code,
     required this.message,
+    this.line,
   });
+
+  /// The line the finding concerns inside the value at [path], 1-based, when
+  /// it has one: the line of an embedded member's stored YAML text (phase
+  /// 11). `null` for every other finding.
+  final int? line;
+
+  /// Whether the finding is a warning rather than an error: only
+  /// [SpecValidationCode.embeddedComments] is (the precedent of the DocSpecs
+  /// tier, whose one warning is `unknownKind`). A warning does not make a
+  /// document invalid.
+  bool get isWarning => code == SpecValidationCode.embeddedComments;
 
   @override
   String toString() => '[${code.name}] $path: $message';
@@ -232,9 +279,17 @@ class SpecValidationError {
 /// valid; otherwise one [SpecValidationError] per problem, in a stable order:
 /// the ten phases of SOM §9 (content paths, forms, lists, `@OneOf` cases,
 /// references, stated counts, derived values, generation units, then the link
-/// checks of [validateLinks] as phases 9 and 10), then the review-annotation
-/// findings.
-List<SpecValidationError> validateDocument(SpecModel model, SpecDocument doc) {
+/// checks of [validateLinks] as phases 9 and 10), the embedded members as
+/// phase 11, then the review-annotation findings. A document whose findings
+/// are all warnings ([SpecValidationError.isWarning]) is valid.
+///
+/// [schemas] finds the JSON Schemas of embedded members (SOM §11.3 rule 7);
+/// by default the copies bundled with the runtime.
+List<SpecValidationError> validateDocument(
+  SpecModel model,
+  SpecDocument doc, {
+  SpecSchemaResolver? schemas,
+}) {
   final refl = SpecReflection(model);
   final errors = <SpecValidationError>[];
 
@@ -447,12 +502,51 @@ List<SpecValidationError> validateDocument(SpecModel model, SpecDocument doc) {
   // [validateLinks] returns them: sorted by path, then by code.
   errors.addAll(validateLinks(model, doc));
 
+  // 11. Embedded members (SOM §11.3 rule 7): each filled embedded content
+  // leaf, in path order, parsed and checked against its schema as DocSpecs
+  // checks it.
+  errors.addAll(_validateEmbedded(model, refl, doc, schemas));
+
   // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
   // comment blocks, question blocks and inline marks. Findings, never parse
   // rejections — the rest of the document still validates.
   errors.addAll(SpecReviewAnnotations(doc).validate());
 
   return errors;
+}
+
+/// Phase 11: the findings of every filled embedded content leaf of [doc].
+List<SpecValidationError> _validateEmbedded(
+  SpecModel model,
+  SpecReflection refl,
+  SpecDocument doc,
+  SpecSchemaResolver? schemas,
+) {
+  final out = <SpecValidationError>[];
+  SpecSchemaResolver? resolver = schemas;
+  for (final path in doc.contentPaths.toList()..sort()) {
+    final res = refl.resolve(path);
+    if (res == null || res.kind != SpecNodeKind.content) continue;
+    final def = SpecEmbeddedContent.ofField(res.field);
+    if (def == null) continue;
+    resolver ??= SpecSchemaResolver();
+    for (final f in checkEmbeddedStored(
+      doc.content(path) ?? '',
+      def,
+      resolver: resolver,
+      sectionId: specEmbeddedSectionId(model, doc, path),
+    )) {
+      out.add(
+        SpecValidationError(
+          path: path,
+          code: f.code,
+          message: f.message,
+          line: f.line,
+        ),
+      );
+    }
+  }
+  return out;
 }
 
 /// The constant part of a qualified `EnumType.constant` `@Case` token (or the

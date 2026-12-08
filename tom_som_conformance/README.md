@@ -976,6 +976,85 @@ corpus was restored.
 surrounding whitespace names it with lookarounds, as the backfill and prefill
 runs do.
 
+##### …and the embedded sections (SOM §11.3 rule 7) — Dart and TypeScript
+
+[`corpus/embedded_cases.json`](corpus/embedded_cases.json) pins embedded
+sections: a member annotated `@ContentType('Embedded', …)` holding a YAML
+value checked against a JSON Schema (the release document's `DEPCH`). It is
+replayed by the Dart and TypeScript runtimes only, until
+`14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports it to the other
+seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it as such in one
+place (`partial_suites`), so a gate over it defaults to `dart_runtime
+typescript_runtime`.
+
+The table is self-contained. Its model is
+[`corpus/embedded.meta.json`](corpus/embedded.meta.json) (a root `EMB` with one
+embedded member per shape and lookup); its schemas are
+[`corpus/embedded_schemas/`](corpus/embedded_schemas/) — the override folder
+of every case, in the published layout `<id>/<version>/<id>.schema.json`, plus
+`count.schema.json` named by a relative path — and
+[`corpus/embedded_override/`](corpus/embedded_override/), the override of one
+case; the dependency changes and the todo schemas come from the copies bundled
+in each runtime. Each case has a `name`, a `kind`, its inputs and the
+`expect` the reference replays it to:
+
+<!-- markdownlint-disable MD013 -->
+| Kind | Inputs | `expect` |
+| ---- | ------ | -------- |
+| `parse` | `text`, `lines` | `ok`, `value` or `errors` (the lines), `commentLine`, `lines` (JSON Pointer → line) |
+| `write` | `value`, `content`? | `text`: the canonical YAML |
+| `rewrite` | `text`, `content`? | `text`, `unchanged` |
+| `check` | `text`, `content`, `sectionId`, `firstLine`?, `overrideDirs`? | `findings` |
+| `setEmbedded` | `path`, `stored`, `value` | `text`, or `refused` with `findings` and `stored` (unchanged) |
+| `embedded` | `path`, `stored` | `value`, or `error` |
+| `entry` | `path`, `stored`, `key` | `entry` |
+| `validate` | `content` (path → stored text) | `errors` of `validateDocument` (`path`, `code`, `line`, `message`, `warning`) |
+| `yaml` | `yaml` | `content` (path → stored text), `encoded` |
+| `markdown` | `markdown` | `content`, `exported` |
+| `yamlMarkdown` | `yaml` | `markdown`, `yaml`, `unchanged` (YAML → Markdown → YAML) |
+| `docspecs` | `markdown` (against `docspecsSchema`) | `violations` of the embedded rules (`rule`, `sectionId`, `line`, `message`, `warning`) |
+| `docspecsSchema` | `schema` | `error`: the schema-file error |
+| `resolve` | `schema`, `overrideDirs`? | `found`, `source`, `uri` / `file` |
+| `boundWrite` | `content` (stored before the binding), `writes` (`path`, `text`) | `results`: `text`, or `refused` (the code) and `message` |
+| `review` | `content` (stored before the binding), `op` (`acceptAll`, `rejectAll`, `removeAll`) | `applied` (paths), `refused` (`path`, `code`, `message`), `content` |
+<!-- markdownlint-enable MD013 -->
+
+`boundWrite` and `review` run on a document bound to the model
+(`embeddedBinding`): every write of an embedded member — a typed facade
+setter, a review decision, any writer — is written canonically or refused
+with the embedded finding, nothing written; a review decision is refused for
+the embedded value alone and reported in the report's `refused`.
+
+A finding is `{code, line, message}`; `message` is `null` for an
+`embeddedParse` the YAML parser words, whose text differs between runtimes
+(the line does not). The finding names are DocSpecs's: `embeddedMissing`,
+`embeddedParse`, `embeddedSchema`, `embeddedDuplicateKey`,
+`embeddedSchemaNotFound`, the runtimes' own `embeddedSchemaUnsupported` (a
+schema keyword the hand-written checker does not support), and the warning
+`embeddedComments`. They are both `SpecValidationCode`s (the instance tier,
+phase 11) and `DocSpecsViolationRule`s (the schema tier), and the enum-coverage
+guard reads this table for both.
+
+Besides comparing each outcome with its `expect`, both runners write one log of
+every case — [`golden/embedded/dart.log`](golden/embedded/dart.log) and
+`golden/embedded/typescript.log`, committed — which must be byte-identical: a
+header, `FORMAT 1`, then per case a `CASE <index> <kind> <name>` line and its
+outcome lines (`OK`, `VALUE`, `ERROR`, `COMMENT`, `LINE`, `TEXT`, `UNCHANGED`,
+`F`, `REFUSED`, `STORED`, `ENTRY`, `E`, `C`, `ENCODED`, `EXPORTED`, `MARKDOWN`,
+`YAML`, `V`, `FOUND`, `W`, `APPLIED`), fields separated by a tab, text escaped
+(`\\`, `\n`, `\r`, `\t`), a missing value `-`, a JSON value compact with its
+keys in order. The values hold no floats, so no number formatting can differ.
+`UPDATE_EMBEDDED=1 dart test test/conformance_test.dart` (in
+`tom_som_dart_runtime`) rewrites the table, its model, its schemas and the Dart
+log.
+
+The bundled schemas come from one source:
+[`tool/bundle_embedded_schemas.dart`](tool/bundle_embedded_schemas.dart)
+reads the published files of `tom_binaries/schemas` and writes
+`tom_som_dart_runtime/lib/src/spec_bundled_schemas.g.dart` and
+`tom_som_typescript_runtime/src/spec_bundled_schemas.ts`; a Dart test holds
+each bundled text byte-equal to its published file.
+
 ##### Proving a table is load-bearing: `tool/parity_gate.sh`
 
 Nine green suites do not show that nine runners read a table, and check counts
@@ -1280,6 +1359,7 @@ tom_som_conformance/
 │   └── meridian_codespecs/                       the Phase-4 CodeSpecs trio
 ├── corpus/                  language-agnostic case tables + expected outputs
 ├── golden/                  per-language logs — git-ignored, regenerated on demand
+│   └── embedded/            the embedded-sections logs — committed
 ├── generated-doc/           generator output, never hand-edited
 │   └── codespecs_extracts/  27 area extracts (.yaml of record + .md view)
 └── tool/                    the cross-language drivers and gates
@@ -1290,9 +1370,9 @@ tom_som_conformance/
 | [`samples/`](samples/) | The shared specification samples: the Meridian pair (`meridian_order_management.tomspecs.yaml` + `.md`, authored through the Dart typed facade and loaded by every language's golden generator), the hand-authored UAM access-hub sample, the generated full-model exercise sample, and the deliberately invalid companion fixture. Together the `*.tomspecs.yaml` samples instantiate the **full** SBP-reachable model (the coverage manifest is empty); only the Meridian pair feeds the golden harness. See [`samples/README.md`](samples/README.md). |
 | [`samples/meridian_codespecs/`](samples/meridian_codespecs/) | The Phase-4 CodeSpecs trio authored from the Meridian sample's extracts — `meridian_codespec_shared` / `_client` / `_server`, the three-project split. Skeletal `Cs*`-annotated Dart depending only on [`tom_code_specs`](../tom_code_specs/), kept as a worked reference for what Phase 4 produces; outside the golden harness and outside the coverage gate, which read `*.tomspecs.yaml` only. |
 | [`corpus/`](corpus/) | Language-agnostic case tables plus their expected outputs, consumed by each runtime's conformance runner. **Every tier has a `##### …and so does the <tier>` subsection above, and each one names its own tables** — the tiers are not listed here, because a list in two places is a list that goes stale in one of them (it did: the scripting tier and the version check were both added without this row noticing). What keeps the tables *complete* is the enum-coverage guard — see "Corpus completeness" above before adding a check to any runtime. |
-| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by [`tool/regenerate_golden.sh`](tool/regenerate_golden.sh). |
+| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by [`tool/regenerate_golden.sh`](tool/regenerate_golden.sh). The exception is `golden/embedded/`: the embedded-sections logs of the Dart and TypeScript conformance runners, committed (its own `.gitignore`). |
 | [`generated-doc/`](generated-doc/) | Generator output, kept out of the hand-written tree so a stray ad-hoc run cannot leave a stale copy among authored files. One type so far: `codespecs_extracts/`, the 27 per-area Phase-4 extracts emitted by `spec_codespecs_extract` over the Meridian sample, as `.extract.yaml` (the artifact of record) / `.extract.md` (the rendered view) pairs plus `gate.verdicts.yaml`. |
-| [`tool/`](tool/) | Seven files, four concerns. The golden harness — [`regenerate_golden.sh`](tool/regenerate_golden.sh) + [`compare_golden.dart`](tool/compare_golden.dart). The aggregate driver — [`run_all_suites.sh`](tool/run_all_suites.sh), four sample/corpus gates, eighteen test suites and the editor's Flutter suite. The `sample_coverage` gate — [`check_sample_coverage.dart`](tool/check_sample_coverage.dart) with its committed remaining set [`sample_coverage_manifest.yaml`](tool/sample_coverage_manifest.yaml) (now empty — see "The parity claim's bound") and the exercise-sample generator [`build_exercise_sample.dart`](tool/build_exercise_sample.dart). And the corpus load-bearing gate — [`parity_gate.sh`](tool/parity_gate.sh). The `sample_decode` and `sample_validate` gates' tools live with the Dart facade ([`verify_samples.dart`](../tom_som_dart_v0/tool/verify_samples.dart), [`validate_samples.dart`](../tom_som_dart_v0/tool/validate_samples.dart)). |
+| [`tool/`](tool/) | Nine files, five concerns. The golden harness — [`regenerate_golden.sh`](tool/regenerate_golden.sh) + [`compare_golden.dart`](tool/compare_golden.dart). The aggregate driver — [`run_all_suites.sh`](tool/run_all_suites.sh), four sample/corpus gates, eighteen test suites and the editor's Flutter suite. The `sample_coverage` gate — [`check_sample_coverage.dart`](tool/check_sample_coverage.dart) with its committed remaining set [`sample_coverage_manifest.yaml`](tool/sample_coverage_manifest.yaml) (now empty — see "The parity claim's bound") and the exercise-sample generator [`build_exercise_sample.dart`](tool/build_exercise_sample.dart). And the corpus load-bearing gate — [`parity_gate.sh`](tool/parity_gate.sh). The bundled schemas of the embedded sections — [`bundle_embedded_schemas.dart`](tool/bundle_embedded_schemas.dart). The `sample_decode` and `sample_validate` gates' tools live with the Dart facade ([`verify_samples.dart`](../tom_som_dart_v0/tool/verify_samples.dart), [`validate_samples.dart`](../tom_som_dart_v0/tool/validate_samples.dart)). |
 
 ## Ecosystem
 

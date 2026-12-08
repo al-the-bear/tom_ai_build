@@ -103,8 +103,13 @@ path-link routes, version pinning, and building from source.
 | `spec_section_id.ts` | List-item section ids (AA1): `generateListItemSectionId`, `encodeTwoLetterDate`, `effectiveListItemSectionId`, `K_SECTION_ID_SLOT`, `SpecSectionIdCollision`. |
 | `spec_serialization_order.ts` | `SpecSerializationOrder` — the model's member order (`orderKey`, `orderPaths`), which every codec writes in. |
 | `docspecs_validator.ts` | DocSpecs Markdown documents: the schema-free parse (`DocSpecsDocument`, its sections and `allSections`) and the schema check (`DocSpecsValidator`, `DocSpecsViolation`). |
-| `spec_schema_validation.ts` | `validateSpecDocument` — the DocSpecs schema tier over a document's Markdown rendition. |
-| `yaml.ts` | The YAML reader the codec uses (`parse`, `parseMap`; `parse(text, true)` types the review pass, SOM §12.5) and `YamlFloat` / `formatYamlFloat`, the review pass's float form. |
+| `spec_schema_validation.ts` | `validateSpecDocument` — the DocSpecs schema tier over a document's Markdown rendition (`options.schemas` for embedded sections). |
+| `spec_embedded.ts` | Embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8): a member annotated `@ContentType('Embedded', …)` holds a YAML value checked against a JSON Schema. `embedded` / `setEmbedded` / `embeddedEntry` (also `SpecDocument` methods) read, write canonically (`writeEmbeddedYaml`: keys in the schema's order, block style, quoting only where YAML needs it) and address (`DEPCH#DEP-3`) the value; `checkEmbeddedYaml` / `checkEmbeddedValue` / `checkEmbeddedStored` are the checks DocSpecs makes; `SpecEmbeddedBinding` (`SpecDocument.embeddedBinding`) routes every `setContent` of an embedded member through the canonical writing or refuses it (`SpecEmbeddedException`), and `embeddedCanonicalText` keeps a carried-over value canonical. A value is JSON with every mapping a `Map` (a plain object would move integer-like keys to the front). |
+| `spec_json_schema.ts` | The schemas of embedded sections: `SpecSchemaResolver` (override folders in the published layout `<dir>/<id>/<version>/<id>.schema.json`, then the bundled copies, by `$id`; a path relative to `baseDir`; never the network), `SpecJsonSchemaChecker` (a dependency-free checker of exactly the keywords the bundled schemas use, its error order and English messages part of the cross-runtime contract; any other keyword a `SpecJsonSchemaUnsupported`), `SpecSchemaView` (the key order the canonical writing follows) and `specJsonPath`. |
+| `spec_bundled_schemas.ts` | Generated, not edited: `specBundledJsonSchemas`, the published `dependency-change` 1.0 and `todo` 1.0 / 1.1 schemas byte for byte (`tom_som_conformance/tool/bundle_embedded_schemas.dart`). |
+| `yaml.ts` | The YAML reader the codec uses (`parse`, `parseMap`; `parse(text, true)` types the review pass, SOM §12.5), the full YAML 1.2 reader of embedded values (flow collections, anchors and aliases, quoted, literal and folded scalars, each node with its line; internal) and `YamlFloat` / `formatYamlFloat`, the review pass's float form. |
+
+The embedded findings carry the names DocSpecs gives them, as `SpecValidationCode` (instance tier, phase 11, with the finding's `line` in the stored YAML) and `DocSpecsViolationRule` (DocSpecs tier): `embeddedMissing`, `embeddedParse`, `embeddedSchema`, `embeddedDuplicateKey`, `embeddedSchemaNotFound`, `embeddedSchemaUnsupported`, and `embeddedComments`, the one warning (`isWarning`).
 
 ## Quick start
 
@@ -147,8 +152,10 @@ section path.
 
 The compiled JavaScript depends only on Node built-ins — no npm packages (no
 js-yaml). JSON parsing uses the native `JSON.parse`/`JSON.stringify`; YAML uses a
-**hand-rolled, dependency-free** parser (`yaml.ts`, the constrained docspecs
-subset, ported from the Java runtime's `Yaml.java`). The only dev dependencies
+**hand-rolled, dependency-free** parser (`yaml.ts`: the constrained docspecs
+subset, ported from the Java runtime's `Yaml.java`, and a full YAML 1.2 reader
+for embedded values); the JSON Schemas of embedded sections are checked by a
+hand-written checker (`spec_json_schema.ts`). The only dev dependencies
 are the compiler itself (`typescript`, pinned `6.0.3`) and `@types/node`.
 
 ### Consumed by `tom_som_typescript_v0`
@@ -186,7 +193,12 @@ round-trip, YAML encode/decode, Markdown export/round-trip, the
 YAML route), reflection resolution,
 validation, the imperative operations script, and the **Phase-4 CodeSpecs
 extract** tier (routing verdicts, the per-area extracts with their YAML and
-Markdown goldens, and the `ROUTE-TOTAL` error cases).
+Markdown goldens, and the `ROUTE-TOTAL` error cases), and the **embedded
+sections** tier (`embedded_cases.json`: parsing, canonical writing, the checks,
+the codecs, the DocSpecs tier, schema resolution, a bound document's writers),
+whose log `golden/embedded/typescript.log` must equal the Dart reference's
+`dart.log` byte for byte (`UPDATE_EMBEDDED=1 npm run conformance` rewrites
+`typescript.log`).
 
 It also replays the section-automation tables: the link readers, `validateLinks`,
 the document set (`syncReport`, `renameId`), `deriveFields`, `backfill`,
@@ -196,7 +208,7 @@ the cases naming it, the real model of `tom_som_dart_v0/meta/`.
 
 ## Architecture
 
-```
+```text
         typed path                          generic path
   tom_som_typescript_v0     ─────▶   SomNode / SomScalar / SomList
             │                                   │
@@ -234,7 +246,7 @@ the cases naming it, the real model of `tom_som_dart_v0/meta/`.
 
 ## Ecosystem
 
-```
+```text
   tom_specs_model ──▶ tom_specs_clitool ──tomspecs :som-generate──▶ tom_som_typescript_v0
    (the model)          (the generator)                     (typed facade)
                                                                   │ depends on
@@ -251,7 +263,7 @@ the cases naming it, the real model of `tom_som_dart_v0/meta/`.
 **TomSpecs subject matter** — the authorities this package implements:
 
 | Document | Authority for |
-|----------|---------------|
+| -------- | ------------- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of every TomSpecs subject-matter document, and the `§` citation convention. |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | What a SOM runtime must contain, the two access paths, the `*.tomspecs.md` and `*.tomspecs.yaml` formats, the validator, and the conformance corpus. |
 | [som_toolchains.md](../tom_specs_model/doc/som_toolchains.md) | This language plane's build and verify toolchain, and the pinned project-local compiler. |
@@ -260,13 +272,13 @@ the cases naming it, the real model of `tom_som_dart_v0/meta/`.
 **This package** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| ----- | ------ |
 | [readme_howtointegrate.md](readme_howtointegrate.md) | Every dependency route, version pinning, and building from source. |
 
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| ------- | ---------- |
 | [tom_som_typescript_v0](../tom_som_typescript_v0) | The generated typed facade over this runtime — the normal path. |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The Dart reference this port transcribes. |
 | [tom_som_conformance](../tom_som_conformance) | The shared corpus and the cross-language drivers that run every port against it. |

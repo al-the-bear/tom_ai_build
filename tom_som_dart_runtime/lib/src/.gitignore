@@ -1,0 +1,5 @@
+# The generated bundled JSON Schemas are committed source (the package must
+# compile from a bare checkout and from the pub.dev archive); the root
+# .gitignore ignores *.g.dart. Generator:
+# tom_som_conformance/tool/bundle_embedded_schemas.dart.
+!spec_bundled_schemas.g.dart

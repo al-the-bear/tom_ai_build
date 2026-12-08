@@ -17,11 +17,14 @@ import {
   DocSpecsViolation,
 } from './docspecs_validator';
 import type { SpecDocument } from './spec_document';
+import type { SpecSchemaResolver } from './spec_json_schema';
 import type { SpecModel } from './spec_model';
 
 /**
  * Renders `document` (root `rootType`, else its single populated root),
- * validates the rendition against `schema`, and returns every finding with
+ * validates the rendition against `schema` (embedded YAML sections against
+ * the JSON Schemas `options.schemas` finds, by default the bundled copies),
+ * and returns every finding with
  * {@link DocSpecsViolation.path} set to the document path of the section its
  * line belongs to (an already-set path is kept).
  *
@@ -33,9 +36,10 @@ export function validateSpecDocument(
   document: SpecDocument,
   schema: DocSpecsSchema,
   rootType?: string,
+  options: { schemas?: SpecSchemaResolver | null } = {},
 ): DocSpecsViolation[] {
   const rendition = document.toMarkdownWithMap(model, rootType);
-  return new DocSpecsValidator(schema, { tomSpecs: true })
+  return new DocSpecsValidator(schema, { tomSpecs: true, schemas: options.schemas ?? null })
     .validateMarkdown(rendition.markdown)
     .map(
       (v) =>

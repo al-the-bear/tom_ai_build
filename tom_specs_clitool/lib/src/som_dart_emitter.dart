@@ -201,6 +201,15 @@ class SomDartEmitter {
     return b.toString();
   }
 
+  /// Whether the root [rootType] reaches an embedded member
+  /// (`@ContentType('Embedded', …)`): its facade constructor then binds the
+  /// document, so every write of the member goes through the canonical
+  /// writing (SOM §11.3 rule 7), a document built blank included.
+  bool _rootReachesEmbedded(String rootType) =>
+      SpecEmbeddedBinding.treeHasEmbedded(
+        buildSomMetaTree(model, rootType: rootType),
+      );
+
   String _emitClass(
     SpecClass cls, {
     required bool isRoot,
@@ -234,6 +243,14 @@ class SomDartEmitter {
         ..writeln('  ${cls.name}(SpecDocument doc, {String? documentVersion})')
         ..writeln("      : super(doc, '${_escape(seg)}') {")
         ..writeln('    checkSomModelVersion(modelVersion, documentVersion);')
+        ..write(
+          _rootReachesEmbedded(cls.name)
+              ? '    // An embedded member is written only canonically '
+                    '(SOM §11.3 rule 7).\n'
+                    '    doc.embeddedBinding ??= SpecEmbeddedBinding.ofTree('
+                    '${_camelType(cls.name)}MetaTree);\n'
+              : '',
+        )
         ..writeln('  }')
         ..writeln()
         ..writeln(

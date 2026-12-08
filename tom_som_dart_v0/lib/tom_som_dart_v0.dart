@@ -12307,6 +12307,8 @@ class D14ProductReleaseManagement extends SomNode {
   D14ProductReleaseManagement(SpecDocument doc, {String? documentVersion})
       : super(doc, 'PRM') {
     checkSomModelVersion(modelVersion, documentVersion);
+    // An embedded member is written only canonically (SOM §11.3 rule 7).
+    doc.embeddedBinding ??= SpecEmbeddedBinding.ofTree(d14ProductReleaseManagementMetaTree);
   }
 
   /// Loads a `*.tomspecs.yaml` document and returns the typed root with the

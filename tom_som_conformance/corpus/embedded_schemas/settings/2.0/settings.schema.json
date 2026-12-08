@@ -1,0 +1,5 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/tom-som-conformance/settings/2.1/settings.schema.json",
+  "type": "object"
+}

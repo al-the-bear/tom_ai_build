@@ -20,6 +20,7 @@ import 'package:test/test.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:yaml/yaml.dart';
 
+import 'embedded_case_runner.dart';
 import 'notation_docspecs_cases.dart';
 import 'reading_view_docspecs_cases.dart';
 import 'reading_view_markdown_import_cases.dart';
@@ -2109,6 +2110,111 @@ void main() {
         );
       });
     }
+  });
+
+  // `UPDATE_EMBEDDED=1` rewrites this tier's files alone.
+  _embeddedGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_EMBEDDED'] == '1',
+  );
+}
+
+/// `embedded_cases.json` (SOM §11.3 rule 7): the corpus files the builder
+/// writes (`UPDATE_CORPUS=1`), every case replayed to its `expect`, and the
+/// log equal to `golden/embedded/dart.log` (the TypeScript runtime writes
+/// `typescript.log`, which must equal it).
+void _embeddedGroup(Directory corpusDir, bool update) {
+  group('embedded_cases.json (embedded sections, SOM §11.3 rule 7)', () {
+    final corpus = corpusDir.path;
+    final golden = File('$corpus/../golden/embedded/dart.log');
+    const overrideDirs = ['embedded_schemas'];
+
+    EmbeddedCaseContext context(Map<String, dynamic> meta, String docspecs) =>
+        EmbeddedCaseContext(
+          corpus,
+          SpecModel.fromJson(meta),
+          overrideDirs,
+          docspecs,
+        );
+
+    setUpAll(() {
+      if (!update) return;
+      final meta = embeddedMeta();
+      File(
+        '$corpus/embedded.meta.json',
+      ).writeAsStringSync(embeddedJsonFile(meta));
+      for (final MapEntry(key: path, value: text)
+          in embeddedSchemaFiles().entries) {
+        File('$corpus/$path')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(text);
+      }
+      final cases = buildEmbeddedCases(
+        context(
+          jsonDecode(jsonEncode(meta)) as Map<String, dynamic>,
+          embeddedDocSpecsSchema,
+        ),
+      );
+      File(
+        '$corpus/embedded_cases.json',
+      ).writeAsStringSync(embeddedJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          embeddedLog((cases['cases'] as List).cast<Map<String, dynamic>>()),
+        );
+    });
+
+    Map<String, dynamic> onDisk() =>
+        jsonDecode(File('$corpus/embedded_cases.json').readAsStringSync())
+            as Map<String, dynamic>;
+
+    test('embedded.meta.json and the schemas are the builder\'s', () {
+      expect(
+        File('$corpus/embedded.meta.json').readAsStringSync(),
+        embeddedJsonFile(embeddedMeta()),
+      );
+      for (final MapEntry(key: path, value: text)
+          in embeddedSchemaFiles().entries) {
+        expect(File('$corpus/$path').readAsStringSync(), text, reason: path);
+      }
+    });
+
+    test('the case inputs are the builder\'s', () {
+      final file = onDisk();
+      expect(file['overrideDirs'], overrideDirs);
+      expect(file['docspecsSchema'], embeddedDocSpecsSchema);
+      final inputs = [
+        for (final c in (file['cases'] as List).cast<Map<String, dynamic>>())
+          {...c}..remove('expect'),
+      ];
+      expect(inputs, jsonDecode(jsonEncode(embeddedCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final file = onDisk();
+      final meta =
+          jsonDecode(File('$corpus/${file['model']}').readAsStringSync())
+              as Map<String, dynamic>;
+      final ctx = EmbeddedCaseContext(
+        corpus,
+        SpecModel.fromJson(meta),
+        (file['overrideDirs'] as List).cast<String>(),
+        file['docspecsSchema'] as String,
+      );
+      for (final c in (file['cases'] as List).cast<Map<String, dynamic>>()) {
+        expect(
+          jsonDecode(jsonEncode(runEmbeddedCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('the log equals golden/embedded/dart.log', () {
+      final cases = (onDisk()['cases'] as List).cast<Map<String, dynamic>>();
+      expect(embeddedLog(cases), golden.readAsStringSync());
+    });
   });
 }
 

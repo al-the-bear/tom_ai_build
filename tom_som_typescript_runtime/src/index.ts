@@ -228,6 +228,54 @@ export type {
   SpecDeprecatedField,
 } from './spec_validator';
 
+// embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8): YAML values checked
+// against JSON Schemas, written canonically
+export {
+  SpecEmbeddedContent,
+  specEmbeddedContentAt,
+  SpecEmbeddedBlock,
+  findEmbeddedYamlBlock,
+  isEmbeddedRenditionText,
+  embeddedYamlFence,
+  embeddedTextOfRendition,
+  SpecEmbeddedParse,
+  parseEmbeddedYaml,
+  toEmbeddedJson,
+  embeddedSchemaView,
+  writeEmbeddedYaml,
+  embeddedYamlLines,
+  isEmbeddedBlockString,
+  embeddedDoubleQuoted,
+  SpecEmbeddedFinding,
+  checkEmbeddedYaml,
+  checkEmbeddedValue,
+  checkEmbeddedStored,
+  SpecEmbeddedException,
+  specEmbeddedSectionId,
+  embedded,
+  setEmbedded,
+  embeddedEntry,
+  SpecEmbeddedBinding,
+  embeddedCanonicalText,
+} from './spec_embedded';
+export type {
+  SpecEmbeddedMap,
+  SpecEmbeddedParseError,
+  SpecEmbeddedCheckOptions,
+} from './spec_embedded';
+export {
+  SpecResolvedSchema,
+  SpecSchemaResolver,
+  SpecJsonSchemaError,
+  SpecJsonSchemaUnsupported,
+  SpecJsonSchemaResult,
+  SpecJsonSchemaChecker,
+  SpecSchemaView,
+  specJsonPath,
+} from './spec_json_schema';
+export type { SpecSchemaResolverInit } from './spec_json_schema';
+export { specBundledJsonSchemas } from './spec_bundled_schemas';
+
 // the link checks of one document (tom_specs_model_rules.md §9.7)
 export { validateLinks } from './spec_links_validator';
 
@@ -283,6 +331,7 @@ export {
   SpecMarkOutcome,
   SpecMarkIssue,
   SpecMarkReport,
+  SpecMarkRefusal,
   SpecReviewAnnotation,
   SpecReviewAnnotationCounts,
   SpecQuestionDraft,

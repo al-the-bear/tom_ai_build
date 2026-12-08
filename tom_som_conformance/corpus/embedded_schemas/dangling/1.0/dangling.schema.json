@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/tom-som-conformance/dangling/1.0/dangling.schema.json",
+  "type": "object",
+  "properties": {
+    "part": {
+      "$ref": "https://example.org/tom-som-conformance/gone/1.0/gone.schema.json"
+    }
+  }
+}

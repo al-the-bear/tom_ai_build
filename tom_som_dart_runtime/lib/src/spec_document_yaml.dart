@@ -50,6 +50,8 @@ import 'dart:convert';
 import 'package:yaml/yaml.dart';
 
 import 'spec_document.dart';
+import 'spec_embedded.dart';
+import 'spec_json_schema.dart';
 import 'spec_meta.dart';
 import 'spec_model.dart';
 import 'spec_paths.dart';
@@ -123,15 +125,26 @@ class SpecDocumentYaml {
   /// raw map [decode] returned, so that a load followed by a save keeps a
   /// reviewed document's review state. The runtime does not interpret it
   /// ([writeReviewPass]); without it the file carries no `review:` pass.
+  ///
+  /// An embedded member (SOM §12.3 rule 8) is written as the YAML list or
+  /// mapping itself, canonically ([embeddedYamlLines], keys in the order of
+  /// the schema [schemas] finds — by default the bundled copies); stored
+  /// text that does not parse as YAML cannot be written as structure and
+  /// throws [SpecYamlFormatException].
   static String encode({
     required SpecDocument document,
     required SomMetaTree tree,
     String? modelVersion,
     Map<dynamic, dynamic>? review,
+    SpecSchemaResolver? schemas,
   }) {
     final b = StringBuffer();
     writeHeader(b, modelVersion: modelVersion);
-    _Encoder(document, tree).writeDocumentPass(b);
+    _Encoder(
+      document,
+      tree,
+      schemas ?? SpecSchemaResolver(),
+    ).writeDocumentPass(b);
     if (review != null) writeReviewPass(b, review);
     return b.toString();
   }
@@ -423,7 +436,16 @@ class SpecDocumentYaml {
   /// path), for any key the metadata tree cannot place, and for malformed
   /// value shapes. A missing/empty `document:` pass decodes as an empty
   /// document.
-  static SpecYamlContents decode(String yaml, SomMetaTree tree) {
+  ///
+  /// The node of an embedded member (SOM §12.3 rule 8) is read as the value
+  /// it holds and stored as its canonical YAML text ([writeEmbeddedYaml],
+  /// keys in the order of the schema [schemas] finds — by default the
+  /// bundled copies); a mapping key in it that is not a string throws.
+  static SpecYamlContents decode(
+    String yaml,
+    SomMetaTree tree, {
+    SpecSchemaResolver? schemas,
+  }) {
     final root = yaml.trim().isEmpty ? null : loadYaml(yaml);
     if (root is! Map) {
       throw SpecYamlFormatException(
@@ -472,6 +494,7 @@ class SpecDocumentYaml {
         _Decoder(
           document,
           tree,
+          schemas ?? SpecSchemaResolver(),
         ).loadMapping(tree.root, tree.root.segment, body);
       }
     }
@@ -504,8 +527,9 @@ class _Encoder {
   final Map<String, String> _headlines;
   final Map<String, String> _codeSpecs;
   final Map<String, String> _units;
+  final SpecSchemaResolver _schemas;
 
-  _Encoder(this.doc, this.tree)
+  _Encoder(this.doc, this.tree, this._schemas)
     : _content = {for (final p in doc.contentPaths) p: doc.content(p)!},
       _forms = {
         for (final p in doc.formPaths)
@@ -603,7 +627,20 @@ class _Encoder {
           final h = _headlines.remove(childPath);
           final cs = _codeSpecs.remove(childPath);
           final u = _units.remove(childPath);
-          if (h != null || cs != null || u != null) {
+          final embedded = SpecEmbeddedContent.ofMeta(child.contentType);
+          if (embedded != null) {
+            _writeEmbeddedNode(
+              b,
+              indent,
+              key,
+              h,
+              cs,
+              u,
+              v,
+              embedded,
+              childPath,
+            );
+          } else if (h != null || cs != null || u != null) {
             _writeScalarWithMeta(b, indent, key, h, cs, u, v, text: true);
           } else if (v != null) {
             _writeText(b, indent, key, v);
@@ -659,6 +696,73 @@ class _Encoder {
         _writeText(b, indent + 2, 'content', value);
       } else {
         _writeValue(b, indent + 2, 'content', value);
+      }
+    }
+  }
+
+  /// Emits an embedded member (SOM §12.3 rule 8): its value as YAML
+  /// structure under [key], or — with a stored headline, codeSpec and/or
+  /// units — under the literal `content` key of the extended mapping.
+  void _writeEmbeddedNode(
+    StringBuffer b,
+    int indent,
+    String key,
+    String? headline,
+    String? codeSpec,
+    String? units,
+    String? value,
+    SpecEmbeddedContent content,
+    String path,
+  ) {
+    if (headline == null && codeSpec == null && units == null) {
+      if (value != null) _writeEmbedded(b, indent, key, value, content, path);
+      return;
+    }
+    b.writeln('${' ' * indent}${SpecDocumentYaml.plainKey(key)}:');
+    if (headline != null) _writeText(b, indent + 2, 'headline', headline);
+    if (codeSpec != null) _writeText(b, indent + 2, 'codeSpec', codeSpec);
+    if (units != null) _writeText(b, indent + 2, 'units', units);
+    if (value != null) {
+      _writeEmbedded(b, indent + 2, 'content', value, content, path);
+    }
+  }
+
+  void _writeEmbedded(
+    StringBuffer b,
+    int indent,
+    String key,
+    String text,
+    SpecEmbeddedContent content,
+    String path,
+  ) {
+    final parsed = isEmbeddedRenditionText(text)
+        ? null
+        : parseEmbeddedYaml(text);
+    if (parsed == null || !parsed.ok) {
+      throw SpecYamlFormatException(
+        'the embedded value at `$path` does not parse as YAML'
+        '${parsed == null ? ' (it is a section body, not one fenced yaml block)' : ': ${parsed.errors.first.$1}'}'
+        '; it cannot be written as YAML structure',
+      );
+    }
+    final value = parsed.value;
+    final lines = embeddedYamlLines(
+      value,
+      embeddedSchemaView(content, _schemas),
+    );
+    final pad = ' ' * indent;
+    final rendered = SpecDocumentYaml.plainKey(key);
+    String indented(String line) => line.isEmpty ? '' : '$pad  $line';
+    if ((value is List && value.isNotEmpty) ||
+        (value is Map && value.isNotEmpty)) {
+      b.writeln('$pad$rendered:');
+      for (final line in lines) {
+        b.writeln(indented(line));
+      }
+    } else {
+      b.writeln('$pad$rendered: ${lines.first}');
+      for (final line in lines.skip(1)) {
+        b.writeln(indented(line));
       }
     }
   }
@@ -868,8 +972,9 @@ class _Encoder {
 class _Decoder {
   final SpecDocument doc;
   final SomMetaTree tree;
+  final SpecSchemaResolver _schemas;
 
-  _Decoder(this.doc, this.tree);
+  _Decoder(this.doc, this.tree, this._schemas);
 
   void loadMapping(SomMetaNode node, String path, Map body) {
     body.forEach((rawKey, value) {
@@ -919,6 +1024,9 @@ class _Decoder {
 
   void _loadChild(SomMetaNode child, String path, String key, Object? value) {
     switch (child.kind) {
+      case SomMetaKind.content
+          when SpecEmbeddedContent.ofMeta(child.contentType) != null:
+        _loadEmbedded(child, path, key, value);
       case SomMetaKind.content:
       case SomMetaKind.scalar:
       case SomMetaKind.enumValue:
@@ -980,6 +1088,51 @@ class _Decoder {
         }
         _loadList(child, path, value);
     }
+  }
+
+  /// Loads an embedded member (SOM §12.3 rule 8): the node is the value. A
+  /// mapping holding `content` and at least one of `headline`, `codeSpec`,
+  /// `units`, and no other key, is the extended form of a member that
+  /// carries them; its `content` is the value.
+  void _loadEmbedded(SomMetaNode child, String path, String key, Object? node) {
+    const reserved = {'headline', 'codeSpec', 'units', 'content'};
+    var value = node;
+    if (node is Map &&
+        node.containsKey('content') &&
+        node.keys.every((k) => reserved.contains('$k')) &&
+        node.keys.any((k) => k != 'content')) {
+      node.forEach((k, v) {
+        switch ('$k') {
+          case 'headline':
+            doc.setHeadline(path, _scalarOf(v, '$path (headline)'));
+          case 'codeSpec':
+            doc.setCodeSpec(path, _scalarOf(v, '$path (codeSpec)'));
+          case 'units':
+            doc.setUnits(path, _scalarOf(v, '$path (units)'));
+        }
+      });
+      value = node['content'];
+    }
+    final Object? json;
+    try {
+      json = toEmbeddedJson(_plain(value));
+    } on ArgumentError catch (e) {
+      throw SpecYamlFormatException(
+        'embedded value `$key` at `$path`: ${e.message}',
+      );
+    }
+    final content = SpecEmbeddedContent.ofMeta(child.contentType);
+    doc.setContent(
+      path,
+      writeEmbeddedYaml(json, schema: embeddedSchemaView(content, _schemas)),
+    );
+  }
+
+  /// [v] with every YAML collection as a plain Dart list or map.
+  static Object? _plain(Object? v) {
+    if (v is List) return [for (final x in v) _plain(x)];
+    if (v is Map) return {for (final e in v.entries) e.key: _plain(e.value)};
+    return v;
   }
 
   void _loadList(SomMetaNode node, String path, Map items) {

@@ -69,10 +69,49 @@ test('every name TS index.ts exports exists here (workspace checkout only)', (t)
 });
 
 /**
- * TS names this runtime does not have yet, each with the todo that ports it
- * (none at present).
+ * TS names this runtime does not have yet, each with the todo that ports it.
  */
-const PENDING_PARITY = new Set([]);
+const PENDING_PARITY = new Set([
+  // Embedded sections (SOM §11.3 rule 7): spec_embedded.ts,
+  // spec_json_schema.ts, spec_bundled_schemas.ts and the review refusals —
+  // ported by 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+  'SpecEmbeddedContent',
+  'specEmbeddedContentAt',
+  'SpecEmbeddedBlock',
+  'findEmbeddedYamlBlock',
+  'isEmbeddedRenditionText',
+  'embeddedYamlFence',
+  'embeddedTextOfRendition',
+  'SpecEmbeddedParse',
+  'parseEmbeddedYaml',
+  'toEmbeddedJson',
+  'embeddedSchemaView',
+  'writeEmbeddedYaml',
+  'embeddedYamlLines',
+  'isEmbeddedBlockString',
+  'embeddedDoubleQuoted',
+  'SpecEmbeddedFinding',
+  'checkEmbeddedYaml',
+  'checkEmbeddedValue',
+  'checkEmbeddedStored',
+  'SpecEmbeddedException',
+  'specEmbeddedSectionId',
+  'embedded',
+  'setEmbedded',
+  'embeddedEntry',
+  'SpecEmbeddedBinding',
+  'embeddedCanonicalText',
+  'SpecResolvedSchema',
+  'SpecSchemaResolver',
+  'SpecJsonSchemaError',
+  'SpecJsonSchemaUnsupported',
+  'SpecJsonSchemaResult',
+  'SpecJsonSchemaChecker',
+  'SpecSchemaView',
+  'specJsonPath',
+  'specBundledJsonSchemas',
+  'SpecMarkRefusal',
+]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {
   const present = [...PENDING_PARITY].filter((n) => n in R);

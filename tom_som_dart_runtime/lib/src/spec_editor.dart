@@ -29,10 +29,13 @@
 library;
 
 import 'spec_document.dart';
+import 'spec_embedded.dart';
+import 'spec_json_schema.dart';
 import 'spec_model.dart';
 import 'spec_reflection.dart';
 import 'spec_section_id.dart';
 import 'spec_typed_values.dart';
+import 'spec_validator.dart' show SpecValidationCode;
 
 /// Generic, typed, meta-validated editing over a [SpecDocument].
 class SpecEditor {
@@ -48,11 +51,15 @@ class SpecEditor {
   /// two differ in nothing else. Neither checks that [document] was built
   /// against the same model — a mismatch surfaces as [ArgumentError] on the
   /// first path that fails to resolve.
-  SpecEditor(this.document, this.reflection);
+  SpecEditor(this.document, this.reflection, {this.schemas});
 
   /// Convenience: builds the editor for [document] over [model].
-  SpecEditor.forModel(this.document, SpecModel model)
+  SpecEditor.forModel(this.document, SpecModel model, {this.schemas})
     : reflection = SpecReflection(model);
+
+  /// Where the JSON Schemas of embedded members are found (SOM §11.3 rule
+  /// 7); `null` for the copies bundled with the runtime.
+  final SpecSchemaResolver? schemas;
 
   // --- resolution ----------------------------------------------------------
 
@@ -106,8 +113,43 @@ class SpecEditor {
   /// string, taken verbatim); for enum leaves [v] must be one of the field's
   /// constant names. Throws [ArgumentError] for a non-leaf path, a wrong
   /// value type, or an out-of-domain enum name.
+  ///
+  /// An embedded member (SOM §11.3 rule 7) is written through
+  /// [SpecDocumentEmbedded.setEmbedded]: [v] is its value (the JSON data
+  /// model), or a `String` holding its YAML text, which is read first (a
+  /// text that does not parse throws [SpecEmbeddedException] with
+  /// `embeddedParse`). Either way the value is checked against its schema
+  /// ([schemas]) and written canonically.
   void setValue(String path, Object? v) {
     final r = _valueLeaf(path);
+    if (r.kind == SpecNodeKind.content &&
+        SpecEmbeddedContent.ofField(r.field) != null &&
+        v != null &&
+        v != '') {
+      Object? value = v;
+      if (v is String) {
+        final parsed = parseEmbeddedYaml(v);
+        if (!parsed.ok) {
+          throw SpecEmbeddedException(
+            SpecValidationCode.embeddedParse,
+            path,
+            parsed.errors.first.$1,
+            [
+              for (final (m, l) in parsed.errors)
+                SpecEmbeddedFinding(SpecValidationCode.embeddedParse, m, l),
+            ],
+          );
+        }
+        value = parsed.value;
+      }
+      document.setEmbedded(
+        path,
+        value,
+        model: reflection.model,
+        schemas: schemas,
+      );
+      return;
+    }
     document.setContent(path, _format(v, r.kind, r.field, path));
   }
 

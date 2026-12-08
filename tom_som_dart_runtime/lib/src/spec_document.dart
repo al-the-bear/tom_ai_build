@@ -3,6 +3,7 @@ import 'dart:io';
 import 'spec_document_assembly.dart';
 import 'spec_document_markdown.dart';
 import 'spec_document_yaml.dart';
+import 'spec_embedded.dart';
 import 'spec_meta.dart';
 import 'spec_model.dart';
 import 'spec_reflection.dart';
@@ -155,8 +156,18 @@ class SpecDocument {
   /// populate the sparse stores, and retain the parsed [modelVersion] on the
   /// document. Throws [SpecYamlFormatException] for version-1 files or
   /// structurally invalid keys (see [SpecDocumentYaml.decode]).
-  static SpecDocument fromYaml(String yaml, SomMetaTree tree) =>
-      SpecDocumentYaml.decode(yaml, tree).document;
+  ///
+  /// When [tree] holds an embedded member (SOM §11.3 rule 7), the document
+  /// comes bound ([embeddedBinding], [SpecEmbeddedBinding.ofTree]): every
+  /// later write of an embedded member — a typed facade setter included — is
+  /// written canonically or refused.
+  static SpecDocument fromYaml(String yaml, SomMetaTree tree) {
+    final doc = SpecDocumentYaml.decode(yaml, tree).document;
+    if (SpecEmbeddedBinding.treeHasEmbedded(tree)) {
+      doc.embeddedBinding = SpecEmbeddedBinding.ofTree(tree);
+    }
+    return doc;
+  }
 
   /// Loads a `*.tomspecs.yaml` document from the file at [path] — the file
   /// companion to [fromYaml] the generated `loadFile` static delegates to.
@@ -329,8 +340,28 @@ class SpecDocument {
   /// exactly when [content] would return a non-empty string.
   bool hasContent(String path) => (_content[_key(path)] ?? '').isNotEmpty;
 
-  /// Sets the content string at [path]. An empty value clears it (D4).
+  /// The embedded members of this document (SOM §11.3 rule 7), when a host
+  /// bound them: with a binding, every write of a non-empty value at an
+  /// embedded member through [setContent] — a typed facade setter, the review
+  /// operations, any other writer — is read as YAML, checked against the
+  /// member's schema and stored canonically
+  /// ([SpecEmbeddedBinding.canonical]); a value that does not read or does
+  /// not pass is refused with a [SpecEmbeddedException] and nothing is
+  /// written. Unset (the default), [setContent] stores text as given. The
+  /// codecs' loads ([loadJson], the YAML and Markdown readers into a fresh
+  /// document) are not writes in this sense.
+  SpecEmbeddedBinding? embeddedBinding;
+
+  /// Sets the content string at [path]. An empty value clears it (D4). An
+  /// embedded member of a bound document ([embeddedBinding]) is written
+  /// canonically, or refused.
   void setContent(String path, String value) {
+    final binding = embeddedBinding;
+    if (binding != null &&
+        value.isNotEmpty &&
+        binding.contentAt(path) != null) {
+      value = binding.canonical(this, path, value);
+    }
     _dropValueIndex();
     final key = _key(path);
     if (value.isEmpty) {

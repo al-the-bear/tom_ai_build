@@ -11,6 +11,7 @@ import {
   SomNode,
   SomScalar,
   SpecDocument,
+  SpecEmbeddedBinding,
   checkSomModelVersion,
   somEditabilityFor,
 } from 'tom_som_typescript_runtime';
@@ -13022,6 +13023,10 @@ export class D14ProductReleaseManagement extends SomNode {
   constructor(doc: SpecDocument, documentVersion: string | null = null) {
     super(doc, "PRM");
     checkSomModelVersion(D14ProductReleaseManagement.MODEL_VERSION, documentVersion);
+    // An embedded member is written only canonically (SOM §11.3 rule 7).
+    if (doc.embeddedBinding === null) {
+      doc.embeddedBinding = SpecEmbeddedBinding.ofTree(_meta.d14ProductReleaseManagementMetaTree);
+    }
   }
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the

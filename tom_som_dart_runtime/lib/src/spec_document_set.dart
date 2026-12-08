@@ -11,6 +11,7 @@ library;
 import 'dart:io';
 
 import 'spec_document.dart';
+import 'spec_embedded.dart';
 import 'spec_links_validator.dart';
 import 'spec_list_order.dart';
 import 'spec_meta.dart';
@@ -2474,7 +2475,9 @@ List<SpecRenameChange> renameId(SpecDocumentSet set, String from, String to) {
     for (final p in doc.contentPaths.toList()..sort()) {
       final v = doc.content(p) ?? '';
       if (!token.hasMatch(v)) continue;
-      final n = v.replaceAll(token, to);
+      final replaced = v.replaceAll(token, to);
+      // An embedded member's YAML is kept canonical (SOM §11.3 rule 7).
+      final n = embeddedCanonicalText(set.model, p, replaced) ?? replaced;
       doc.setContent(p, n);
       changes.add(
         SpecRenameChange(

@@ -16,6 +16,7 @@
 import { SpecDocument } from './spec_document';
 import { SpecDocumentStrip, SpecStripOptions } from './spec_document_strip';
 import { SpecValidationCode, SpecValidationError } from './spec_validator';
+import { SpecEmbeddedException } from './spec_embedded';
 
 /**
  * The kinds of annotation (SOM §11.9): the three of §11.9.1–11.9.3 and the
@@ -791,20 +792,32 @@ export class SpecMarkReport {
    * the mark operations, which do not touch conflicts.
    */
   readonly conflicts: SpecConflictOutcome[] | null;
+  /**
+   * The values the decisions were refused for, in document order: an
+   * embedded member of a bound document (SOM §11.3 rule 7) whose decided text
+   * would not read as YAML or not pass its schema keeps its text, and its
+   * decisions are not in {@link applied}.
+   */
+  readonly refused: SpecMarkRefusal[];
 
   constructor(
     init: {
       applied?: SpecMarkOutcome[];
       malformed?: SpecMarkIssue[];
       conflicts?: SpecConflictOutcome[] | null;
+      refused?: SpecMarkRefusal[];
     } = {},
   ) {
     this.applied = init.applied ?? [];
     this.malformed = init.malformed ?? [];
     this.conflicts = init.conflicts ?? null;
+    this.refused = init.refused ?? [];
   }
 
-  /** The canonical JSON form (see {@link SpecReviewJsonOptions}). */
+  /**
+   * The canonical JSON form (see {@link SpecReviewJsonOptions}); `refused` is
+   * written only when not empty.
+   */
   toJson(options: SpecReviewJsonOptions = {}): Record<string, unknown> {
     const out: Record<string, unknown> = {
       applied: this.applied.map((a) => a.toJson()),
@@ -813,7 +826,32 @@ export class SpecMarkReport {
     if ((options.team ?? false) && this.conflicts !== null) {
       out.conflicts = this.conflicts.map((c) => c.toJson());
     }
+    if (this.refused.length > 0) out.refused = this.refused.map((r) => r.toJson());
     return out;
+  }
+}
+
+/**
+ * The decisions on one value refused: an embedded member whose decided text
+ * does not read or does not pass its schema (`SpecEmbeddedBinding`).
+ */
+export class SpecMarkRefusal {
+  /** The value's path. */
+  readonly path: string;
+  /** The embedded finding's code, e.g. `embeddedSchema`. */
+  readonly code: string;
+  /** Why. */
+  readonly message: string;
+
+  constructor(init: { path: string; code: string; message: string }) {
+    this.path = init.path;
+    this.code = init.code;
+    this.message = init.message;
+  }
+
+  /** The canonical JSON form. */
+  toJson(): Record<string, unknown> {
+    return { path: this.path, code: this.code, message: this.message };
   }
 }
 
@@ -2835,6 +2873,30 @@ export class SpecReviewAnnotations {
     }
   }
 
+  /**
+   * `value` as it is written at `path` / `field`: an embedded member of a
+   * bound document canonically (`SpecEmbeddedBinding.canonical`); `null`, with
+   * the refusal added to `refused`, when it does not read or pass.
+   */
+  private _writable(
+    path: string,
+    field: string | null,
+    value: string,
+    refused: SpecMarkRefusal[],
+  ): string | null {
+    const binding = this.doc.embeddedBinding;
+    if (field !== null || value === '' || binding === null || binding.contentAt(path) === null) {
+      return value;
+    }
+    try {
+      return binding.canonical(this.doc, path, value);
+    } catch (e) {
+      if (!(e instanceof SpecEmbeddedException)) throw e;
+      refused.push(new SpecMarkRefusal({ path, code: e.code, message: e.message }));
+      return null;
+    }
+  }
+
   /** A headline is one line: it takes inline marks, never a block. */
   private _refuseBlockIn(field: string | null): void {
     if (field === K_SPEC_HEADLINE_FIELD) {
@@ -3200,6 +3262,7 @@ export class SpecReviewAnnotations {
   ): SpecMarkReport {
     const applied: SpecMarkOutcome[] = [];
     const issues: SpecMarkIssue[] = [];
+    const refused: SpecMarkRefusal[] = [];
     let n = 0;
     for (const [path, field, text] of this._values()) {
       const p = _parse(text);
@@ -3236,10 +3299,14 @@ export class SpecReviewAnnotations {
         );
         v = _replaceMark(v, m, repl, d === SpecMarkDecision.ACCEPT);
       }
-      if (v !== text) this._set(path, field, v);
+      if (v !== text) {
+        const written = this._writable(path, field, v, refused);
+        if (written === null) continue;
+        this._set(path, field, written);
+      }
       applied.push(...outcomes);
     }
-    return new SpecMarkReport({ applied, malformed: issues });
+    return new SpecMarkReport({ applied, malformed: issues, refused });
   }
 
   /**
@@ -3413,7 +3480,10 @@ export class SpecReviewAnnotations {
     const decided = this._decidedConflicts();
     const marks = this._applyMarks(() => SpecMarkDecision.ACCEPT);
     const outcomes: SpecConflictOutcome[] = [];
+    const refused = [...marks.refused];
+    const refusedPaths = new Set(refused.map((r) => r.path));
     for (const [path, field, text] of this._values()) {
+      if (field === null && refusedPaths.has(path)) continue;
       let v = text;
       const here = decided.filter((d) => d.path === path && d.field === field);
       if (here.length > 0) v = this._applyConflicts(path, field, v, here, outcomes);
@@ -3423,12 +3493,19 @@ export class SpecReviewAnnotations {
         const b = p.blocks[p.blocks.length - 1];
         v = _removeLines(v, b.start, b.end);
       }
-      if (v !== text) this._set(path, field, v);
+      if (v !== text) {
+        const written = this._writable(path, field, v, refused);
+        if (written !== null) this._set(path, field, written);
+      }
     }
+    const kept = outcomes.filter(
+      (o) => !(o.field === null && refused.some((r) => r.path === o.path)),
+    );
     return new SpecMarkReport({
       applied: marks.applied,
       malformed: marks.malformed,
-      conflicts: outcomes,
+      conflicts: kept,
+      refused,
     });
   }
 

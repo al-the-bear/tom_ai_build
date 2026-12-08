@@ -24,6 +24,7 @@ import 'dart:typed_data';
 import 'docspecs_validator.dart';
 import 'spec_document.dart';
 import 'spec_document_markdown.dart';
+import 'spec_embedded.dart';
 import 'spec_model.dart';
 import 'spec_notation.dart';
 import 'spec_review_annotations.dart'
@@ -746,7 +747,12 @@ abstract final class SpecDocumentStrip {
     }
     void apply(Map<(SpecStripValueRef, int), int> numbers) {
       for (final e in plans.entries) {
-        e.key.write(copy, e.value.finish((i) => numbers[(e.key, i)] ?? 0).text);
+        _write(
+          model,
+          e.key,
+          copy,
+          e.value.finish((i) => numbers[(e.key, i)] ?? 0).text,
+        );
       }
     }
 
@@ -938,6 +944,20 @@ abstract final class SpecDocumentStrip {
   /// the emptied values it concerns keep their prose, unmarked, and the list
   /// items it concerns are not removed. Returns the list items removed: those
   /// the strip left with nothing in them.
+  /// Writes a stripped [text] at [ref] of [copy]; an embedded member's YAML
+  /// is kept canonical while it reads (SOM §11.3 rule 7, given [model]).
+  static void _write(
+    SpecModel? model,
+    SpecStripValueRef ref,
+    SpecDocument copy,
+    String text,
+  ) {
+    final canonical = model == null || ref.field != null || ref.headline
+        ? null
+        : embeddedCanonicalText(model, ref.path, text);
+    ref.write(copy, canonical ?? text);
+  }
+
   static List<String> _emptyingRule(
     SpecModel model,
     DocSpecsSchema? schema,
@@ -1011,7 +1031,7 @@ abstract final class SpecDocumentStrip {
             ref.write(copy, ref.read(document));
           } else {
             plans[ref] = keeping;
-            ref.write(copy, text);
+            _write(model, ref, copy, text);
           }
           changed = true;
         }

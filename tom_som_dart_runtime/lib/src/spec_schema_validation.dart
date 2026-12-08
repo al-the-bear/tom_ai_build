@@ -13,10 +13,13 @@ library;
 import 'docspecs_validator.dart';
 import 'spec_document.dart';
 import 'spec_document_markdown.dart';
+import 'spec_json_schema.dart';
 import 'spec_model.dart';
 
 /// Renders [document] (root [rootType], else its single populated root),
-/// validates the rendition against [schema], and returns every finding with
+/// validates the rendition against [schema] (embedded YAML sections against
+/// the JSON Schemas [schemas] finds, by default the bundled copies), and
+/// returns every finding with
 /// [DocSpecsViolation.path] set to the document path of the section its line
 /// belongs to.
 ///
@@ -27,12 +30,14 @@ List<DocSpecsViolation> validateSpecDocument(
   SpecDocument document,
   DocSpecsSchema schema, {
   String? rootType,
+  SpecSchemaResolver? schemas,
 }) {
   final rendition = document.toMarkdownWithMap(model, rootType: rootType);
   return [
     for (final v in DocSpecsValidator(
       schema,
       tomSpecs: true,
+      schemas: schemas,
     ).validateMarkdown(rendition.markdown))
       DocSpecsViolation(
         rule: v.rule,

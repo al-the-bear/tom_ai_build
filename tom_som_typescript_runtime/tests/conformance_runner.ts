@@ -34,7 +34,12 @@
  *   * the Phase-4 CodeSpecs extract tier: the routing verdicts, the per-area
  *     extracts (including their YAML and Markdown goldens byte-for-byte), the
  *     verbatim-copy guard, the `@FollowUpKind` exclusion, and the `ROUTE-TOTAL`
- *     error cases.
+ *     error cases;
+ *   * embedded sections (`embedded_cases.json`, SOM §11.3 rule 7): parsing,
+ *     canonical writing, the checks, the codecs, the DocSpecs tier, schema
+ *     resolution and a bound document's writers, with the log
+ *     `golden/embedded/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_EMBEDDED=1` rewrites `typescript.log`).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -162,6 +167,7 @@ import {
   renderSpecDocumentSet,
 } from '../src/index';
 import type { SpecNodeKindValue, SpecStateFilterValue } from '../src/index';
+import { runEmbeddedTier } from './embedded_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -1935,6 +1941,12 @@ function testDocSpecs(): void {
     for (const v of c.violations) {
       covered.add(v.rule);
     }
+  }
+  // The embedded YAML rules (SOM §11.3 rule 7) are exercised by
+  // `embedded_cases.json` (its `docspecs` cases, runEmbeddedTier).
+  for (const c of _readJson('embedded_cases.json').cases) {
+    if (c.kind !== 'docspecs') continue;
+    for (const v of c.expect.violations) covered.add(v.rule);
   }
   const uncovered = Object.values(DocSpecsViolationRule)
     .filter((r) => !covered.has(r))
@@ -4415,6 +4427,9 @@ export function main(): number {
   testLinkRendition();
   testSetRendition();
   testRenditionSchemaTier();
+  // Embedded sections (SOM §11.3 rule 7): embedded_cases.json, and the log
+  // golden/embedded/typescript.log, byte-equal to golden/embedded/dart.log.
+  runEmbeddedTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

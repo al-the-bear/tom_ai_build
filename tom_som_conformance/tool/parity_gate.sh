@@ -20,7 +20,10 @@
 #             once — a mutation that hits two places, or none, is not a
 #             controlled experiment, so the script refuses to run.
 #   --to      Replacement text.
-#   suite...  Suites that must go red. Defaults to the nine *_runtime suites.
+#   suite...  Suites that must go red. Defaults to the nine *_runtime suites,
+#             or, for a corpus file only some runtimes replay yet, to those
+#             (partial_suites below: embedded_cases.json → dart_runtime
+#             typescript_runtime).
 #
 # Example — the editor tier's integral-double rule (`2.0`, never `2`), the one
 # a single-numeric-type port gets wrong by default:
@@ -54,9 +57,26 @@ if [ -z "$CORPUS_ARG" ] || [ -z "$FROM" ] || [ -z "$TO" ]; then
   exit 2
 fi
 
+# The one place listing the corpus files only some runtimes replay yet: the
+# default suites for such a file are the runtimes that read it.
+#   embedded_cases.json — Dart and TypeScript only, until
+#   14_rcy2_alfj-embedded-sections-prm-checks-change-marks ports it to the
+#   other seven.
+partial_suites() {
+  case "$(basename "$1")" in
+    embedded_cases.json) echo "dart_runtime typescript_runtime" ;;
+    *) echo "" ;;
+  esac
+}
+
 if [ ${#SUITES[@]} -eq 0 ]; then
-  SUITES=(dart_runtime python_runtime javascript_runtime typescript_runtime
-          java_runtime go_runtime rust_runtime c_runtime cpp_runtime)
+  PARTIAL="$(partial_suites "$CORPUS_ARG")"
+  if [ -n "$PARTIAL" ]; then
+    read -r -a SUITES <<< "$PARTIAL"
+  else
+    SUITES=(dart_runtime python_runtime javascript_runtime typescript_runtime
+            java_runtime go_runtime rust_runtime c_runtime cpp_runtime)
+  fi
 fi
 
 case "$CORPUS_ARG" in

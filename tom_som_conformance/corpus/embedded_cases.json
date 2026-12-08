@@ -1,0 +1,1926 @@
+{
+  "description": "Embedded sections (SOM §11.3 rule 7, §12.3 rule 8; DocSpecs specification, Embedded YAML): parsing, canonical writing, checking, setEmbedded, the instance tier, the codecs, the DocSpecs tier and schema resolution. Model: embedded.meta.json; schema paths and override folders are relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/embedded/<language>.log.",
+  "model": "embedded.meta.json",
+  "overrideDirs": [
+    "embedded_schemas"
+  ],
+  "baseDir": ".",
+  "docspecsSchema": "title-format: \"# <!--[EMB]--> Embedded Demo\"\nsection-types:\n  depch:\n    prefix: DEPCH\n    format: yaml\n    content:\n      media-type: application/vnd.tom.tomspecs.dependency-changes+yaml\n      schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json\n      shape: list\n      item-key: id\n  pairs:\n    prefix: PAIRS\n    format: yaml\n    content:\n      media-type: application/vnd.tom.conformance.pairs+yaml\n      schema: https://example.org/tom-som-conformance/pair/1.0/pair.schema.json\n      shape: list\n      item-key: key\n  set:\n    prefix: SET\n    format: yaml\n    content:\n      media-type: application/vnd.tom.conformance.settings+yaml\n      schema: https://example.org/tom-som-conformance/settings/1.0/settings.schema.json\n      shape: map\n  cnt:\n    prefix: CNT\n    format: yaml\n    content:\n      media-type: application/vnd.tom.conformance.count+yaml\n      schema: embedded_schemas/count.schema.json\n  unk:\n    prefix: UNK\n    format: yaml\n    content:\n      media-type: application/vnd.tom.conformance.unknown+yaml\n      schema: https://example.org/tom-som-conformance/missing/1.0/missing.schema.json\n  odd:\n    prefix: ODD\n    format: yaml\n    content:\n      media-type: application/vnd.tom.conformance.odd+yaml\n      schema: https://example.org/tom-som-conformance/odd/1.0/odd.schema.json\n      shape: map\n  plain:\n    prefix: PLAIN\n    format: yaml\ndocument:\n  sections:\n    depch:\n      section-type: depch\n      optional: true\n    pairs:\n      section-type: pairs\n      optional: true\n    set:\n      section-type: set\n      optional: true\n    cnt:\n      section-type: cnt\n      optional: true\n    unk:\n      section-type: unk\n      optional: true\n    odd:\n      section-type: odd\n      optional: true\n    plain:\n      section-type: plain\n      optional: true\n",
+  "cases": [
+    {
+      "name": "parse-list",
+      "kind": "parse",
+      "text": "- key: P-1\n  title: First pair\n  kind: pair\n  when: 2026-12-08\n  values:\n    - one\n    - 2\n  choice: a\n  either: true\n  meta:\n    owner: alice\n- key: P-2\n  kind: pair",
+      "lines": true,
+      "expect": {
+        "ok": true,
+        "value": [
+          {
+            "key": "P-1",
+            "title": "First pair",
+            "kind": "pair",
+            "when": "2026-12-08",
+            "values": [
+              "one",
+              2
+            ],
+            "choice": "a",
+            "either": true,
+            "meta": {
+              "owner": "alice"
+            }
+          },
+          {
+            "key": "P-2",
+            "kind": "pair"
+          }
+        ],
+        "commentLine": null,
+        "lines": {
+          "": 1,
+          "/0": 1,
+          "/0/key": 1,
+          "/0/title": 2,
+          "/0/kind": 3,
+          "/0/when": 4,
+          "/0/values": 6,
+          "/0/values/0": 6,
+          "/0/values/1": 7,
+          "/0/choice": 8,
+          "/0/either": 9,
+          "/0/meta": 11,
+          "/0/meta/owner": 11,
+          "/1": 12,
+          "/1/key": 12,
+          "/1/kind": 13
+        }
+      }
+    },
+    {
+      "name": "parse-core-schema",
+      "kind": "parse",
+      "text": "when: 2026-12-07\nbase: &b {a: 1}\ncopy: *b\nn: ~\nf: no\nnum: 0x1F\nyes: True\nquoted: \"42\"",
+      "lines": false,
+      "expect": {
+        "ok": true,
+        "value": {
+          "when": "2026-12-07",
+          "base": {
+            "a": 1
+          },
+          "copy": {
+            "a": 1
+          },
+          "n": null,
+          "f": "no",
+          "num": 31,
+          "yes": true,
+          "quoted": "42"
+        },
+        "commentLine": null
+      }
+    },
+    {
+      "name": "parse-comment",
+      "kind": "parse",
+      "text": "mode: safe # the default\nretries: 3",
+      "lines": true,
+      "expect": {
+        "ok": true,
+        "value": {
+          "mode": "safe",
+          "retries": 3
+        },
+        "commentLine": 1,
+        "lines": {
+          "": 1,
+          "/mode": 1,
+          "/retries": 2
+        }
+      }
+    },
+    {
+      "name": "parse-hash-in-scalars",
+      "kind": "parse",
+      "text": "label: \"safe # not a comment\"\nnote: |\n  # a heading-like line\nmode: safe",
+      "lines": true,
+      "expect": {
+        "ok": true,
+        "value": {
+          "label": "safe # not a comment",
+          "note": "# a heading-like line\n",
+          "mode": "safe"
+        },
+        "commentLine": null,
+        "lines": {
+          "": 1,
+          "/label": 1,
+          "/note": 2,
+          "/mode": 4
+        }
+      }
+    },
+    {
+      "name": "parse-error-unclosed",
+      "kind": "parse",
+      "text": "mode: safe\nretries: [1, 2",
+      "lines": false,
+      "expect": {
+        "ok": false,
+        "errors": [
+          2
+        ],
+        "commentLine": null
+      }
+    },
+    {
+      "name": "parse-error-key",
+      "kind": "parse",
+      "text": "mode: safe\n1: one\ntrue: two",
+      "lines": false,
+      "expect": {
+        "ok": false,
+        "errors": [
+          2,
+          3
+        ],
+        "commentLine": null
+      }
+    },
+    {
+      "name": "parse-empty",
+      "kind": "parse",
+      "text": "",
+      "lines": true,
+      "expect": {
+        "ok": true,
+        "value": null,
+        "commentLine": null,
+        "lines": {
+          "": 1
+        }
+      }
+    },
+    {
+      "name": "write-scalars",
+      "kind": "write",
+      "value": {
+        "plain": "Tenant export API",
+        "colon": "a: b",
+        "hash": "a #b",
+        "dash": "- item",
+        "indicator": "*star",
+        "quote": "it's \"quoted\"",
+        "backslash": "C:\\path",
+        "core-true": "true",
+        "core-int": "42",
+        "core-null": "null",
+        "yaml11": "yes",
+        "date": "2026-12-08",
+        "empty": "",
+        "spaces": " padded ",
+        "tab": "a\tb",
+        "unicode": "Größe – ok",
+        "control": "bell\u0007",
+        "number": 42,
+        "negative": -7,
+        "flag": false,
+        "nothing": null,
+        "key with space": "v",
+        "1": "numeric key",
+        "a: b": "colon key"
+      },
+      "expect": {
+        "text": "plain: Tenant export API\ncolon: \"a: b\"\nhash: \"a #b\"\ndash: \"- item\"\nindicator: \"*star\"\nquote: it's \"quoted\"\nbackslash: C:\\path\ncore-true: \"true\"\ncore-int: \"42\"\ncore-null: \"null\"\nyaml11: \"yes\"\ndate: 2026-12-08\nempty: \"\"\nspaces: \" padded \"\ntab: \"a\\tb\"\nunicode: Größe – ok\ncontrol: \"bell\\u0007\"\nnumber: 42\nnegative: -7\nflag: false\nnothing: null\nkey with space: v\n\"1\": numeric key\n\"a: b\": colon key"
+      }
+    },
+    {
+      "name": "write-blocks",
+      "kind": "write",
+      "value": [
+        "line one\nline two",
+        "a\n\nb",
+        "  indented first\nsecond",
+        "first\n  indented second",
+        "ends with newline\n",
+        "a\n  \nb",
+        "#not a comment\nx",
+        "with\ttab\nx"
+      ],
+      "expect": {
+        "text": "- |-\n  line one\n  line two\n- |-\n  a\n\n  b\n- \"  indented first\\nsecond\"\n- |-\n  first\n    indented second\n- \"ends with newline\\n\"\n- \"a\\n  \\nb\"\n- |-\n  #not a comment\n  x\n- |-\n  with\ttab\n  x"
+      }
+    },
+    {
+      "name": "write-nested",
+      "kind": "write",
+      "value": {
+        "empty-list": [],
+        "empty-map": {},
+        "list": [
+          "x",
+          [
+            "y",
+            "z"
+          ],
+          {
+            "k": "v",
+            "l": [
+              1,
+              2
+            ],
+            "m": {
+              "n": "o"
+            }
+          },
+          [],
+          {}
+        ],
+        "map": {
+          "inner": {
+            "deep": "value"
+          }
+        }
+      },
+      "expect": {
+        "text": "empty-list: []\nempty-map: {}\nlist:\n  - x\n  - - \"y\"\n    - z\n  - k: v\n    l:\n      - 1\n      - 2\n    m:\n      \"n\": o\n  - []\n  - {}\nmap:\n  inner:\n    deep: value"
+      }
+    },
+    {
+      "name": "write-top-scalar-string",
+      "kind": "write",
+      "value": "plain text",
+      "expect": {
+        "text": "plain text"
+      }
+    },
+    {
+      "name": "write-top-scalar-block",
+      "kind": "write",
+      "value": "two\nlines",
+      "expect": {
+        "text": "|-\n  two\n  lines"
+      }
+    },
+    {
+      "name": "write-top-number",
+      "kind": "write",
+      "value": 42,
+      "expect": {
+        "text": "42"
+      }
+    },
+    {
+      "name": "write-top-empty-list",
+      "kind": "write",
+      "value": [],
+      "expect": {
+        "text": "[]"
+      }
+    },
+    {
+      "name": "write-order-pairs",
+      "kind": "write",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.pairs+yaml",
+        "schema": "https://example.org/tom-som-conformance/pair/1.0/pair.schema.json",
+        "shape": "list",
+        "itemKey": "key"
+      },
+      "value": [
+        {
+          "meta": {
+            "owner": "alice"
+          },
+          "either": true,
+          "choice": "a",
+          "values": [
+            "one",
+            2
+          ],
+          "when": "2026-12-08",
+          "kind": "pair",
+          "title": "First pair",
+          "key": "P-1",
+          "zz-unknown": "last",
+          "aa-unknown": "after it"
+        }
+      ],
+      "expect": {
+        "text": "- key: P-1\n  title: First pair\n  kind: pair\n  when: 2026-12-08\n  values:\n    - one\n    - 2\n  choice: a\n  either: true\n  meta:\n    owner: alice\n  zz-unknown: last\n  aa-unknown: after it"
+      }
+    },
+    {
+      "name": "write-order-depch",
+      "kind": "write",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "value": [
+        {
+          "spec": {
+            "neededBy": {
+              "byContract": "phase4",
+              "changeItems": [
+                "CHI-ITEM-1"
+              ]
+            },
+            "interface": "IIS/externalInterfaces/INTE-LST-4",
+            "form": "candidate",
+            "provider": "PRV-PROV-1"
+          },
+          "item_types": [
+            "dependency-change"
+          ],
+          "status": "not-started",
+          "description": "The export endpoint our tenant export calls.",
+          "title": "Tenant export API in tom_core_server",
+          "id": "DEP-1"
+        }
+      ],
+      "expect": {
+        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4"
+      }
+    },
+    {
+      "name": "rewrite-canonical",
+      "kind": "rewrite",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+      "expect": {
+        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+        "unchanged": true
+      }
+    },
+    {
+      "name": "rewrite-messy",
+      "kind": "rewrite",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "text": "- spec:\n    neededBy: {byContract: phase4, changeItems: [CHI-ITEM-1]}\n    interface: IIS/externalInterfaces/INTE-LST-4\n    form: candidate\n    provider: PRV-PROV-1\n  item_types: [dependency-change]\n  status: not-started\n  description: The export endpoint our tenant export calls.\n  title: Tenant export API in tom_core_server\n  id: DEP-1\n- {id: DEP-2, title: Session expiry callback, description: \"The session store calls back on expiry: tom_core gains it.\", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/INTE-LST-7, neededBy: {byImplementation: phase6}}}",
+      "expect": {
+        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+        "unchanged": false
+      }
+    },
+    {
+      "name": "rewrite-settings",
+      "kind": "rewrite",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.settings+yaml",
+        "schema": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+        "shape": "map"
+      },
+      "text": "flags: [a, b]\nretries: 3\nmode: 'safe'",
+      "expect": {
+        "text": "mode: safe\nretries: 3\nflags:\n  - a\n  - b",
+        "unchanged": false
+      }
+    },
+    {
+      "name": "check-valid-depch",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "name": "check-valid-pairs",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.pairs+yaml",
+        "schema": "https://example.org/tom-som-conformance/pair/1.0/pair.schema.json",
+        "shape": "list",
+        "itemKey": "key"
+      },
+      "sectionId": "PAIRS",
+      "text": "- key: P-1\n  title: First pair\n  kind: pair\n  when: 2026-12-08\n  values:\n    - one\n    - 2\n  choice: a\n  either: true\n  meta:\n    owner: alice\n- key: P-2\n  kind: pair",
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "name": "check-valid-map",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.settings+yaml",
+        "schema": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+        "shape": "map"
+      },
+      "sectionId": "SET",
+      "text": "mode: safe\nretries: 3\nlabel: Main\nsince: 2024-02-29\nhome: https://example.org/x\nflags:\n  - a\n  - b",
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "name": "check-valid-value",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.count+yaml",
+        "schema": "embedded_schemas/count.schema.json"
+      },
+      "sectionId": "CNT",
+      "text": "42",
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "name": "check-marks-in-text",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.settings+yaml",
+        "schema": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+        "shape": "map"
+      },
+      "sectionId": "SET",
+      "text": "mode: safe\nnote: The store gains an {++expiry++} callback.",
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "name": "check-parse-error",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.settings+yaml",
+        "schema": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+        "shape": "map"
+      },
+      "sectionId": "SET",
+      "text": "mode: safe\nretries: [1, 2",
+      "firstLine": 7,
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedParse",
+            "line": 8,
+            "message": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-parse-key",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.settings+yaml",
+        "schema": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+        "shape": "map"
+      },
+      "sectionId": "SET",
+      "text": "mode: safe\n1: one",
+      "firstLine": 7,
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedParse",
+            "line": 8,
+            "message": "map key 1 is not a string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-shape",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "id: DEP-1\ntitle: x",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$: the value must be a list (shape: list), not a map"
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$: Expected array; received object."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-schema-settings",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.settings+yaml",
+        "schema": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+        "shape": "map"
+      },
+      "sectionId": "SET",
+      "text": "mode: wrong\nretries: 12\nlabel: \"\"\nsince: 2026-02-30\nhome: not a uri\nflags:\n  - a\n  - a\nextra: 1",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$.mode: Value must be one of [\"fast\",\"safe\"]."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 2,
+            "message": "$.retries: Number must be at most 9; received 12."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 3,
+            "message": "$.label: Text must contain at least 1 Unicode character; received 0."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 4,
+            "message": "$.since: Text must be a valid \"date\" value."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 5,
+            "message": "$.home: Text must be a valid \"uri\" value."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 7,
+            "message": "$.flags: Array items must be unique; indexes 0 and 1 contain equal values."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$: Additional property \"extra\" is not allowed."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-schema-settings-missing",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.settings+yaml",
+        "schema": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+        "shape": "map"
+      },
+      "sectionId": "SET",
+      "text": "retries: -1",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$: Property \"mode\" is required."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$.retries: Number must be at least 0; received -1."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-schema-pairs",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.pairs+yaml",
+        "schema": "https://example.org/tom-som-conformance/pair/1.0/pair.schema.json",
+        "shape": "list",
+        "itemKey": "key"
+      },
+      "sectionId": "PAIRS",
+      "text": "- key: Q-1\n  kind: other\n  values: []\n- key: P-2\n  kind: pair\n  when: 2026-13-01\n  values:\n    - 1\n  choice: true\n  either: x\n  meta:\n    Owner: x\n    count: 3\n- key: P-3\n  kind: pair\n  meta: {}",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$[0].key: Text must match the pattern \"^P-[1-9][0-9]*$\"."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 2,
+            "message": "$[0].kind: Value must equal \"pair\"."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 3,
+            "message": "$[0].values: Array must contain at least 1 item; received 0."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 3,
+            "message": "$[0].values: Array must contain at least 1 item matching the \"contains\" schema; 0 matched."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 6,
+            "message": "$[1].when: Text must be a valid \"date\" value."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 4,
+            "message": "$[1]: Property \"title\" is required."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 8,
+            "message": "$[1].values: Array must contain at least 1 item matching the \"contains\" schema; 0 matched."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 9,
+            "message": "$[1].choice: Value must match exactly one of 2 schemas; none matched."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 10,
+            "message": "$[1].either: Value must match at least one of 2 schemas; none matched."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 13,
+            "message": "$[1].meta.count: Expected string; received integer."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 12,
+            "message": "$[1].meta: Property name \"Owner\": Text must match the pattern \"^[a-z]+$\"."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 16,
+            "message": "$[2].meta: Object must contain at least 1 property; received 0."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-schema-pairs-empty",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.pairs+yaml",
+        "schema": "https://example.org/tom-som-conformance/pair/1.0/pair.schema.json",
+        "shape": "list",
+        "itemKey": "key"
+      },
+      "sectionId": "PAIRS",
+      "text": "[]",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$: Array must contain at least 1 item; received 0."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-duplicate-key",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.pairs+yaml",
+        "schema": "https://example.org/tom-som-conformance/pair/1.0/pair.schema.json",
+        "shape": "list",
+        "itemKey": "key"
+      },
+      "sectionId": "PAIRS",
+      "text": "- key: P-1\n  kind: pair\n- key: P-1\n  kind: pair",
+      "firstLine": 7,
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedDuplicateKey",
+            "line": 9,
+            "message": "PAIRS#P-1: key P-1 repeats (lines 7 and 9)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-missing-item-key",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.pairs+yaml",
+        "schema": "https://example.org/tom-som-conformance/pair/1.0/pair.schema.json",
+        "shape": "list",
+        "itemKey": "key"
+      },
+      "sectionId": "PAIRS",
+      "text": "- key: P-1\n  kind: pair\n- kind: pair\n- plain",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedDuplicateKey",
+            "line": 3,
+            "message": "$[1]: the entry has no key"
+          },
+          {
+            "code": "embeddedDuplicateKey",
+            "line": 4,
+            "message": "$[2]: the entry has no key"
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 3,
+            "message": "$[1]: Property \"key\" is required."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 4,
+            "message": "$[2]: Expected object; received string."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-depch-invalid",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-3\n  title: x\n  description: y\n  status: open\n  item_types:\n    - todo\n  extra: 1",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 4,
+            "message": "$[0].status: Value must be one of [\"not-started\",\"in-progress\",\"blocked\",\"completed\",\"cancelled\",\"decision-needed\",\"failed\",\"waiting-for-repeat\",\"group\",\"none\"]."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$[0]: Additional property \"extra\" is not allowed."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$[0].id: Text must match the pattern \"^(?=.*[a-zäñößü])[a-z0-9][a-z0-9_äñößü-]*$\"."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$[0]: Property \"spec\" is required."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 6,
+            "message": "$[0].item_types: Array must contain at least 1 item matching the \"contains\" schema; 0 matched."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-not-found",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.unknown+yaml",
+        "schema": "https://example.org/tom-som-conformance/missing/1.0/missing.schema.json"
+      },
+      "sectionId": "UNK",
+      "text": "anything: goes",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchemaNotFound",
+            "line": null,
+            "message": "the schema https://example.org/tom-som-conformance/missing/1.0/missing.schema.json is neither a readable path nor a known $id"
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-not-found-path",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.missing+yaml",
+        "schema": "embedded_schemas/missing.schema.json"
+      },
+      "sectionId": "MIS",
+      "text": "anything: goes",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchemaNotFound",
+            "line": null,
+            "message": "the schema embedded_schemas/missing.schema.json is neither a readable path nor a known $id"
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-dangling-ref",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.dangling+yaml",
+        "schema": "https://example.org/tom-som-conformance/dangling/1.0/dangling.schema.json",
+        "shape": "map"
+      },
+      "sectionId": "DNG",
+      "text": "part: x",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchemaNotFound",
+            "line": null,
+            "message": "the schema https://example.org/tom-som-conformance/dangling/1.0/dangling.schema.json refers to https://example.org/tom-som-conformance/gone/1.0/gone.schema.json, which is neither a readable path nor a known $id"
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-unsupported",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.odd+yaml",
+        "schema": "https://example.org/tom-som-conformance/odd/1.0/odd.schema.json",
+        "shape": "map"
+      },
+      "sectionId": "ODD",
+      "text": "name: longer\nmail: x\ntags:\n  - a\nx-extra: y",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchemaUnsupported",
+            "line": null,
+            "message": "the schema keyword \"patternProperties\" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#)"
+          },
+          {
+            "code": "embeddedSchemaUnsupported",
+            "line": null,
+            "message": "the schema keyword \"maxLength\" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#/properties/name)"
+          },
+          {
+            "code": "embeddedSchemaUnsupported",
+            "line": null,
+            "message": "the schema keyword \"format: email\" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#/properties/mail)"
+          },
+          {
+            "code": "embeddedSchemaUnsupported",
+            "line": null,
+            "message": "the schema keyword \"items\" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#/properties/tags)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-comments",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.conformance.settings+yaml",
+        "schema": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+        "shape": "map"
+      },
+      "sectionId": "SET",
+      "text": "mode: safe # the default\nretries: 3",
+      "firstLine": 7,
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedComments",
+            "line": 7,
+            "message": "the YAML block holds comments, which a canonical write drops; a remark belongs in a notes field"
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-override",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+      "overrideDirs": [
+        "embedded_override"
+      ],
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$[0]: Property \"override-marker\" is required."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 15,
+            "message": "$[1]: Property \"override-marker\" is required."
+          }
+        ]
+      }
+    },
+    {
+      "name": "set-depch",
+      "kind": "setEmbedded",
+      "path": "EMB/deps/content",
+      "stored": null,
+      "value": [
+        {
+          "spec": {
+            "neededBy": {
+              "byContract": "phase4",
+              "changeItems": [
+                "CHI-ITEM-1"
+              ]
+            },
+            "interface": "IIS/externalInterfaces/INTE-LST-4",
+            "form": "candidate",
+            "provider": "PRV-PROV-1"
+          },
+          "item_types": [
+            "dependency-change"
+          ],
+          "status": "not-started",
+          "description": "The export endpoint our tenant export calls.",
+          "title": "Tenant export API in tom_core_server",
+          "id": "DEP-1"
+        },
+        {
+          "id": "DEP-2",
+          "title": "Session expiry callback",
+          "description": "The session store calls back on expiry: tom_core gains it.",
+          "status": "in-progress",
+          "item_types": [
+            "dependency-change"
+          ],
+          "spec": {
+            "provider": "PRV-PROV-2",
+            "form": "change",
+            "interface": "IIS/externalInterfaces/INTE-LST-7",
+            "neededBy": {
+              "byImplementation": "phase6"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6"
+      }
+    },
+    {
+      "name": "set-unchanged",
+      "kind": "setEmbedded",
+      "path": "EMB/deps/content",
+      "stored": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+      "value": [
+        {
+          "id": "DEP-1",
+          "title": "Tenant export API in tom_core_server",
+          "description": "The export endpoint our tenant export calls.",
+          "status": "not-started",
+          "item_types": [
+            "dependency-change"
+          ],
+          "spec": {
+            "provider": "PRV-PROV-1",
+            "form": "candidate",
+            "interface": "IIS/externalInterfaces/INTE-LST-4",
+            "neededBy": {
+              "changeItems": [
+                "CHI-ITEM-1"
+              ],
+              "byContract": "phase4"
+            }
+          }
+        },
+        {
+          "id": "DEP-2",
+          "title": "Session expiry callback",
+          "description": "The session store calls back on expiry: tom_core gains it.",
+          "status": "in-progress",
+          "item_types": [
+            "dependency-change"
+          ],
+          "spec": {
+            "provider": "PRV-PROV-2",
+            "form": "change",
+            "interface": "IIS/externalInterfaces/INTE-LST-7",
+            "neededBy": {
+              "byImplementation": "phase6"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6"
+      }
+    },
+    {
+      "name": "set-refused-schema",
+      "kind": "setEmbedded",
+      "path": "EMB/settings/content",
+      "stored": "mode: safe",
+      "value": {
+        "mode": "wrong"
+      },
+      "expect": {
+        "refused": "embeddedSchema",
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": null,
+            "message": "$.mode: Value must be one of [\"fast\",\"safe\"]."
+          }
+        ],
+        "stored": "mode: safe"
+      }
+    },
+    {
+      "name": "set-refused-parse",
+      "kind": "setEmbedded",
+      "path": "EMB/settings/content",
+      "stored": "mode: [unclosed",
+      "value": {
+        "mode": "safe"
+      },
+      "expect": {
+        "refused": "embeddedParse",
+        "findings": [
+          {
+            "code": "embeddedParse",
+            "line": 1,
+            "message": null
+          }
+        ],
+        "stored": "mode: [unclosed"
+      }
+    },
+    {
+      "name": "set-refused-duplicate",
+      "kind": "setEmbedded",
+      "path": "EMB/pairs/content",
+      "stored": null,
+      "value": [
+        {
+          "key": "P-1",
+          "kind": "pair"
+        },
+        {
+          "key": "P-1",
+          "kind": "pair"
+        }
+      ],
+      "expect": {
+        "refused": "embeddedDuplicateKey",
+        "findings": [
+          {
+            "code": "embeddedDuplicateKey",
+            "line": null,
+            "message": "PAIRS#P-1: key P-1 repeats"
+          }
+        ],
+        "stored": null
+      }
+    },
+    {
+      "name": "set-refused-not-found",
+      "kind": "setEmbedded",
+      "path": "EMB/unknown/content",
+      "stored": null,
+      "value": {
+        "a": 1
+      },
+      "expect": {
+        "refused": "embeddedSchemaNotFound",
+        "findings": [
+          {
+            "code": "embeddedSchemaNotFound",
+            "line": null,
+            "message": "the schema https://example.org/tom-som-conformance/missing/1.0/missing.schema.json is neither a readable path nor a known $id"
+          }
+        ],
+        "stored": null
+      }
+    },
+    {
+      "name": "set-unsupported-written",
+      "kind": "setEmbedded",
+      "path": "EMB/odd/content",
+      "stored": null,
+      "value": {
+        "name": "ab",
+        "x-extra": "y"
+      },
+      "expect": {
+        "text": "name: ab\nx-extra: \"y\""
+      }
+    },
+    {
+      "name": "set-value-shape",
+      "kind": "setEmbedded",
+      "path": "EMB/count/content",
+      "stored": "7",
+      "value": 8,
+      "expect": {
+        "text": "8"
+      }
+    },
+    {
+      "name": "embedded-read",
+      "kind": "embedded",
+      "path": "EMB/pairs/content",
+      "stored": "- key: P-1\n  title: First pair\n  kind: pair\n  when: 2026-12-08\n  values:\n    - one\n    - 2\n  choice: a\n  either: true\n  meta:\n    owner: alice\n- key: P-2\n  kind: pair",
+      "expect": {
+        "value": [
+          {
+            "key": "P-1",
+            "title": "First pair",
+            "kind": "pair",
+            "when": "2026-12-08",
+            "values": [
+              "one",
+              2
+            ],
+            "choice": "a",
+            "either": true,
+            "meta": {
+              "owner": "alice"
+            }
+          },
+          {
+            "key": "P-2",
+            "kind": "pair"
+          }
+        ]
+      }
+    },
+    {
+      "name": "embedded-parse-error",
+      "kind": "embedded",
+      "path": "EMB/settings/content",
+      "stored": "mode: [unclosed",
+      "expect": {
+        "error": "embeddedParse"
+      }
+    },
+    {
+      "name": "embedded-rendition-text",
+      "kind": "embedded",
+      "path": "EMB/settings/content",
+      "stored": "The settings follow.\n\n```yaml\nmode: safe\n```",
+      "expect": {
+        "error": "embeddedMissing"
+      }
+    },
+    {
+      "name": "entry-found",
+      "kind": "entry",
+      "path": "EMB/deps/content",
+      "stored": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+      "key": "DEP-2",
+      "expect": {
+        "entry": {
+          "id": "DEP-2",
+          "title": "Session expiry callback",
+          "description": "The session store calls back on expiry: tom_core gains it.",
+          "status": "in-progress",
+          "item_types": [
+            "dependency-change"
+          ],
+          "spec": {
+            "provider": "PRV-PROV-2",
+            "form": "change",
+            "interface": "IIS/externalInterfaces/INTE-LST-7",
+            "neededBy": {
+              "byImplementation": "phase6"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "entry-missing",
+      "kind": "entry",
+      "path": "EMB/deps/content",
+      "stored": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+      "key": "DEP-9",
+      "expect": {
+        "entry": null
+      }
+    },
+    {
+      "name": "validate-document",
+      "kind": "validate",
+      "content": {
+        "EMB/NTS": "Free text, no YAML.",
+        "EMB/deps/content": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+        "EMB/pairs/content": "- key: P-1\n  kind: pair\n- key: P-1\n  kind: pair",
+        "EMB/settings/content": "mode: wrong # was safe\nretries: 3",
+        "EMB/count/content": "The count.\n\n```yaml\n1\n```\n\n```yaml\n2\n```",
+        "EMB/odd/content": "name: ab",
+        "EMB/unknown/content": "a: [1",
+        "EMB/dangling/content": "part: x"
+      },
+      "expect": {
+        "errors": [
+          {
+            "path": "EMB/count/content",
+            "code": "embeddedMissing",
+            "line": null,
+            "message": "the section holds 2 fenced yaml blocks; it must hold exactly one",
+            "warning": false
+          },
+          {
+            "path": "EMB/dangling/content",
+            "code": "embeddedSchemaNotFound",
+            "line": null,
+            "message": "the schema https://example.org/tom-som-conformance/dangling/1.0/dangling.schema.json refers to https://example.org/tom-som-conformance/gone/1.0/gone.schema.json, which is neither a readable path nor a known $id",
+            "warning": false
+          },
+          {
+            "path": "EMB/odd/content",
+            "code": "embeddedSchemaUnsupported",
+            "line": null,
+            "message": "the schema keyword \"patternProperties\" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#)",
+            "warning": false
+          },
+          {
+            "path": "EMB/odd/content",
+            "code": "embeddedSchemaUnsupported",
+            "line": null,
+            "message": "the schema keyword \"maxLength\" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#/properties/name)",
+            "warning": false
+          },
+          {
+            "path": "EMB/pairs/content",
+            "code": "embeddedDuplicateKey",
+            "line": 3,
+            "message": "PAIRS#P-1: key P-1 repeats (lines 1 and 3)",
+            "warning": false
+          },
+          {
+            "path": "EMB/settings/content",
+            "code": "embeddedComments",
+            "line": 1,
+            "message": "the YAML block holds comments, which a canonical write drops; a remark belongs in a notes field",
+            "warning": true
+          },
+          {
+            "path": "EMB/settings/content",
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$.mode: Value must be one of [\"fast\",\"safe\"].",
+            "warning": false
+          },
+          {
+            "path": "EMB/unknown/content",
+            "code": "embeddedParse",
+            "line": 1,
+            "message": null,
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "validate-rendition-block",
+      "kind": "validate",
+      "content": {
+        "EMB/count/content": "```yaml\n-1\n```"
+      },
+      "expect": {
+        "errors": [
+          {
+            "path": "EMB/count/content",
+            "code": "embeddedSchema",
+            "line": 2,
+            "message": "$: Number must be at least 0; received -1.",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "yaml-structure",
+      "kind": "yaml",
+      "yaml": "version: 2\ndocument:\n  EMB EmbeddedDemo:\n    NTS notes: |-\n      Some notes.\n    DEPCH deps:\n      content:\n        - {id: DEP-2, title: Session expiry callback, description: \"The session store calls back on expiry: tom_core gains it.\", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/INTE-LST-7, neededBy: {byImplementation: phase6}}}\n    SET settings:\n      content:\n        retries: 3\n        mode: safe\n    CNT count:\n      content: 42\n    PAIRS pairs:\n      headline: The pairs\n      content:\n        - kind: pair\n          key: P-1\n",
+      "expect": {
+        "content": {
+          "EMB/NTS": "Some notes.",
+          "EMB/count/content": "42",
+          "EMB/deps/content": "- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+          "EMB/pairs/content": "- key: P-1\n  kind: pair",
+          "EMB/settings/content": "mode: safe\nretries: 3"
+        },
+        "encoded": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  EMB EmbeddedDemo:\n    NTS notes: |2-\n      Some notes.\n    DEPCH deps:\n      content:\n        - id: DEP-2\n          title: Session expiry callback\n          description: \"The session store calls back on expiry: tom_core gains it.\"\n          status: in-progress\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-2\n            form: change\n            interface: IIS/externalInterfaces/INTE-LST-7\n            neededBy:\n              byImplementation: phase6\n    PAIRS pairs:\n      headline: |2-\n        The pairs\n      content:\n        - key: P-1\n          kind: pair\n    SET settings:\n      content:\n        mode: safe\n        retries: 3\n    CNT count:\n      content: 42\n"
+      }
+    },
+    {
+      "name": "markdown-read",
+      "kind": "markdown",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[DEPCH]--> Dependency Changes Demo\n\n```yaml\n- id: DEP-1   # kept as written\n  title: x\n```\n\n## <!--[SET]--> Settings\n\nThe settings follow.\n\n```yaml\nmode: safe\n```\n\n## <!--[CNT]--> Count\n\n````yaml\n7\n````\n",
+      "expect": {
+        "content": {
+          "EMB/count/content": "7",
+          "EMB/deps/content": "- id: DEP-1   # kept as written\n  title: x",
+          "EMB/settings/content": "The settings follow.\n\n```yaml\nmode: safe\n```"
+        },
+        "exported": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> <a id=\"EMB\"></a> Embedded Demo\n\n## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Dependency Changes Demo\n\n```yaml\n- id: DEP-1   # kept as written\n  title: x\n```\n\n## <!--[SET]--> <a id=\"SET\"></a> Settings\n\nThe settings follow.\n\n```yaml\nmode: safe\n```\n\n## <!--[CNT]--> <a id=\"CNT\"></a> Count\n\n```yaml\n7\n```\n\n"
+      }
+    },
+    {
+      "name": "yaml-markdown-yaml",
+      "kind": "yamlMarkdown",
+      "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  EMB EmbeddedDemo:\n    DEPCH deps:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core_server\n          description: The export endpoint our tenant export calls.\n          status: not-started\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: IIS/externalInterfaces/INTE-LST-4\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              byContract: phase4\n        - id: DEP-2\n          title: Session expiry callback\n          description: \"The session store calls back on expiry: tom_core gains it.\"\n          status: in-progress\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-2\n            form: change\n            interface: IIS/externalInterfaces/INTE-LST-7\n            neededBy:\n              byImplementation: phase6\n    SET settings:\n      content:\n        mode: safe\n        note: |-\n          ```dart\n          code in a string\n          ```\n",
+      "expect": {
+        "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> <a id=\"EMB\"></a> Embedded Demo\n\n## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Deps\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6\n```\n\n## <!--[SET]--> <a id=\"SET\"></a> Settings\n\n````yaml\nmode: safe\nnote: |-\n  ```dart\n  code in a string\n  ```\n````\n\n",
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  EMB EmbeddedDemo:\n    DEPCH deps:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core_server\n          description: The export endpoint our tenant export calls.\n          status: not-started\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: IIS/externalInterfaces/INTE-LST-4\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              byContract: phase4\n        - id: DEP-2\n          title: Session expiry callback\n          description: \"The session store calls back on expiry: tom_core gains it.\"\n          status: in-progress\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-2\n            form: change\n            interface: IIS/externalInterfaces/INTE-LST-7\n            neededBy:\n              byImplementation: phase6\n    SET settings:\n      content:\n        mode: safe\n        note: |-\n          ```dart\n          code in a string\n          ```\n",
+        "unchanged": true
+      }
+    },
+    {
+      "name": "docspecs-valid",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[DEPCH]--> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6\n```\n\n## <!--[SET]--> Settings\n\n```yaml\nmode: safe\nretries: 3\n```\n\n## <!--[CNT]--> Count\n\n```yaml\n42\n```\n\n## <!--[PLAIN]--> Plain\n\n```yaml\nany: [unchecked\n```\n",
+      "expect": {
+        "violations": []
+      }
+    },
+    {
+      "name": "docspecs-missing-none",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[SET]--> Settings\n\nmode: safe\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedMissing",
+            "sectionId": "SET",
+            "line": 4,
+            "message": "the section holds no fenced yaml block",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-missing-two",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[SET]--> Settings\n\n```yaml\nmode: safe\n```\n\n```yaml\nmode: fast\n```\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedMissing",
+            "sectionId": "SET",
+            "line": 4,
+            "message": "the section holds 2 fenced yaml blocks; it must hold exactly one",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-missing-beside",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[SET]--> Settings\n\nThe settings follow.\n\n```yaml\nmode: safe\n```\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedMissing",
+            "sectionId": "SET",
+            "line": 4,
+            "message": "the section holds text beside its fenced yaml block; it must hold the block alone",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-never-closed",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[SET]--> Settings\n\n```yaml\nmode: safe\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedMissing",
+            "sectionId": "SET",
+            "line": 4,
+            "message": "the fenced block opened on line 6 is never closed",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-parse-error",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[SET]--> Settings\n\n```yaml\nmode: safe\nretries: [1, 2\n```\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedParse",
+            "sectionId": "SET",
+            "line": 8,
+            "message": null,
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-parse-key",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[SET]--> Settings\n\n```yaml\nmode: safe\n1: one\n```\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedParse",
+            "sectionId": "SET",
+            "line": 8,
+            "message": "map key 1 is not a string",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-schema-error",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[PAIRS]--> Pairs\n\n```yaml\n- key: P-1\n  kind: pair\n- key: P-2\n  values: [\"a\", true]\n```\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedSchema",
+            "sectionId": "PAIRS",
+            "line": 9,
+            "message": "$[1]: Property \"kind\" is required.",
+            "warning": false
+          },
+          {
+            "rule": "embeddedSchema",
+            "sectionId": "PAIRS",
+            "line": 10,
+            "message": "$[1].values[1]: Expected string or integer; received boolean.",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-shape",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[DEPCH]--> Dependency Changes\n\n```yaml\nid: DEP-1\n```\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedSchema",
+            "sectionId": "DEPCH",
+            "line": 7,
+            "message": "$: the value must be a list (shape: list), not a map",
+            "warning": false
+          },
+          {
+            "rule": "embeddedSchema",
+            "sectionId": "DEPCH",
+            "line": 7,
+            "message": "$: Expected array; received object.",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-duplicate-key",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[PAIRS]--> Pairs\n\n```yaml\n- key: P-1\n  kind: pair\n- key: P-1\n  kind: pair\n```\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedDuplicateKey",
+            "sectionId": "PAIRS",
+            "line": 9,
+            "message": "PAIRS#P-1: key P-1 repeats (lines 7 and 9)",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-missing-item-key",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[PAIRS]--> Pairs\n\n```yaml\n- key: P-1\n  kind: pair\n- kind: pair\n```\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedDuplicateKey",
+            "sectionId": "PAIRS",
+            "line": 9,
+            "message": "$[1]: the entry has no key",
+            "warning": false
+          },
+          {
+            "rule": "embeddedSchema",
+            "sectionId": "PAIRS",
+            "line": 9,
+            "message": "$[1]: Property \"key\" is required.",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-not-found",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[SET]--> Settings\n\n```yaml\nmode: wrong\n```\n\n## <!--[UNK]--> Unknown\n\n```yaml\nanything: goes\n```\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedSchema",
+            "sectionId": "SET",
+            "line": 7,
+            "message": "$.mode: Value must be one of [\"fast\",\"safe\"].",
+            "warning": false
+          },
+          {
+            "rule": "embeddedSchemaNotFound",
+            "sectionId": "UNK",
+            "line": 10,
+            "message": "the schema https://example.org/tom-som-conformance/missing/1.0/missing.schema.json is neither a readable path nor a known $id",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-comments",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[SET]--> Settings\n\n```yaml\nmode: safe # the default\n```\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedComments",
+            "sectionId": "SET",
+            "line": 7,
+            "message": "the YAML block holds comments, which a canonical write drops; a remark belongs in a notes field",
+            "warning": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-path-schema",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[CNT]--> Count\n\n```yaml\n-3\n```\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedSchema",
+            "sectionId": "CNT",
+            "line": 7,
+            "message": "$: Number must be at least 0; received -3.",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-unsupported",
+      "kind": "docspecs",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[ODD]--> Odd\n\n```yaml\nname: long\n```\n",
+      "expect": {
+        "violations": [
+          {
+            "rule": "embeddedSchemaUnsupported",
+            "sectionId": "ODD",
+            "line": 4,
+            "message": "the schema keyword \"patternProperties\" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#)",
+            "warning": false
+          },
+          {
+            "rule": "embeddedSchemaUnsupported",
+            "sectionId": "ODD",
+            "line": 4,
+            "message": "the schema keyword \"maxLength\" is not supported (at https://example.org/tom-som-conformance/odd/1.0/odd.schema.json#/properties/name)",
+            "warning": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "docspecs-schema-content-without-yaml",
+      "kind": "docspecsSchema",
+      "schema": "section-types:\n  x:\n    prefix: X\n    format: sql\n    content:\n      media-type: a/b+yaml\n      schema: x.schema.json\n",
+      "expect": {
+        "error": "Section type 'x': a content: block is allowed only with 'format: yaml'"
+      }
+    },
+    {
+      "name": "docspecs-schema-unknown-key",
+      "kind": "docspecsSchema",
+      "schema": "section-types:\n  x:\n    prefix: X\n    format: yaml\n    content:\n      media-type: a/b+yaml\n      schema: x.schema.json\n      schemas: y\n",
+      "expect": {
+        "error": "Section type 'x': content: unknown key 'schemas' (known: media-type, schema, shape, item-key)"
+      }
+    },
+    {
+      "name": "docspecs-schema-item-key-without-list",
+      "kind": "docspecsSchema",
+      "schema": "section-types:\n  x:\n    prefix: X\n    format: yaml\n    content:\n      media-type: a/b+yaml\n      schema: x.schema.json\n      shape: map\n      item-key: id\n",
+      "expect": {
+        "error": "Section type 'x': content: 'item-key' is allowed only with 'shape: list'"
+      }
+    },
+    {
+      "name": "docspecs-schema-missing-schema",
+      "kind": "docspecsSchema",
+      "schema": "section-types:\n  x:\n    prefix: X\n    format: yaml\n    content:\n      media-type: a/b+yaml\n",
+      "expect": {
+        "error": "Section type 'x': content: 'schema' is required and must be a string"
+      }
+    },
+    {
+      "name": "docspecs-schema-bad-shape",
+      "kind": "docspecsSchema",
+      "schema": "section-types:\n  x:\n    prefix: X\n    format: yaml\n    content:\n      media-type: a/b+yaml\n      schema: x.schema.json\n      shape: table\n",
+      "expect": {
+        "error": "Section type 'x': content: shape 'table' is not one of list, map, value"
+      }
+    },
+    {
+      "name": "bound-writes",
+      "kind": "boundWrite",
+      "content": {},
+      "writes": [
+        {
+          "path": "EMB/deps/content",
+          "text": "- spec:\n    neededBy: {byContract: phase4, changeItems: [CHI-ITEM-1]}\n    interface: IIS/externalInterfaces/INTE-LST-4\n    form: candidate\n    provider: PRV-PROV-1\n  item_types: [dependency-change]\n  status: not-started\n  description: The export endpoint our tenant export calls.\n  title: Tenant export API in tom_core_server\n  id: DEP-1\n- {id: DEP-2, title: Session expiry callback, description: \"The session store calls back on expiry: tom_core gains it.\", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/INTE-LST-7, neededBy: {byImplementation: phase6}}}"
+        },
+        {
+          "path": "EMB/deps/content",
+          "text": "- id: DEP-1"
+        },
+        {
+          "path": "EMB/deps/content",
+          "text": "- [unclosed"
+        },
+        {
+          "path": "EMB/settings/content",
+          "text": "{retries: 3, mode: fast}"
+        },
+        {
+          "path": "EMB/settings/content",
+          "text": "mode: safe\n{++note: x++}"
+        },
+        {
+          "path": "EMB/settings/content",
+          "text": "mode: safe\nnote: an {++expiry++} hook"
+        },
+        {
+          "path": "EMB/settings/content",
+          "text": "The settings.\n\n```yaml\nmode: safe\n```"
+        },
+        {
+          "path": "EMB/odd/content",
+          "text": "extra: {++x++}"
+        },
+        {
+          "path": "EMB/NTS",
+          "text": "free: text ["
+        },
+        {
+          "path": "EMB/settings/content",
+          "text": ""
+        }
+      ],
+      "expect": {
+        "results": [
+          {
+            "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6"
+          },
+          {
+            "refused": "embeddedSchema",
+            "message": "$[0]: Property \"description\" is required."
+          },
+          {
+            "refused": "embeddedParse",
+            "message": null
+          },
+          {
+            "text": "mode: fast\nretries: 3"
+          },
+          {
+            "refused": "embeddedParse",
+            "message": null
+          },
+          {
+            "text": "mode: safe\nnote: an {++expiry++} hook"
+          },
+          {
+            "refused": "embeddedParse",
+            "message": "the value is a section body, not YAML"
+          },
+          {
+            "refused": "embeddedParse",
+            "message": "a review mark stands outside a text value of the YAML; the value cannot be written canonically"
+          },
+          {
+            "text": "free: text ["
+          },
+          {
+            "text": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "review-acceptAll",
+      "kind": "review",
+      "content": {
+        "EMB/settings/content": "mode: {~~safe~>slow~~}\nretries: 3",
+        "EMB/pairs/content": "- key: P-1\n  kind: pair\n  title: An {++added++} word",
+        "EMB/NTS": "An {++added++} word."
+      },
+      "op": "acceptAll",
+      "expect": {
+        "applied": [
+          "EMB/NTS",
+          "EMB/pairs/content"
+        ],
+        "refused": [
+          {
+            "path": "EMB/settings/content",
+            "code": "embeddedSchema",
+            "message": "$.mode: Value must be one of [\"fast\",\"safe\"]."
+          }
+        ],
+        "content": {
+          "EMB/NTS": "An added word.",
+          "EMB/pairs/content": "- key: P-1\n  title: An added word\n  kind: pair",
+          "EMB/settings/content": "mode: {~~safe~>slow~~}\nretries: 3"
+        }
+      }
+    },
+    {
+      "name": "review-rejectAll",
+      "kind": "review",
+      "content": {
+        "EMB/settings/content": "mode: {~~safe~>slow~~}\nretries: 3",
+        "EMB/pairs/content": "- key: P-1\n  kind: pair\n  title: An {++added++} word",
+        "EMB/NTS": "An {++added++} word."
+      },
+      "op": "rejectAll",
+      "expect": {
+        "applied": [
+          "EMB/NTS",
+          "EMB/pairs/content",
+          "EMB/settings/content"
+        ],
+        "refused": [],
+        "content": {
+          "EMB/NTS": "An word.",
+          "EMB/pairs/content": "- key: P-1\n  title: An word\n  kind: pair",
+          "EMB/settings/content": "mode: safe\nretries: 3"
+        }
+      }
+    },
+    {
+      "name": "review-removeAll",
+      "kind": "review",
+      "content": {
+        "EMB/settings/content": "mode: {~~safe~>slow~~}\nretries: 3",
+        "EMB/pairs/content": "- key: P-1\n  kind: pair\n  title: An {++added++} word",
+        "EMB/NTS": "An {++added++} word."
+      },
+      "op": "removeAll",
+      "expect": {
+        "applied": [
+          "EMB/NTS",
+          "EMB/pairs/content"
+        ],
+        "refused": [
+          {
+            "path": "EMB/settings/content",
+            "code": "embeddedSchema",
+            "message": "$.mode: Value must be one of [\"fast\",\"safe\"]."
+          }
+        ],
+        "content": {
+          "EMB/NTS": "An added word.",
+          "EMB/pairs/content": "- key: P-1\n  title: An added word\n  kind: pair",
+          "EMB/settings/content": "mode: {~~safe~>slow~~}\nretries: 3"
+        }
+      }
+    },
+    {
+      "name": "resolve-bundled-depch",
+      "kind": "resolve",
+      "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+      "expect": {
+        "found": true,
+        "source": "bundled",
+        "uri": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json"
+      }
+    },
+    {
+      "name": "resolve-bundled-todo-1.0",
+      "kind": "resolve",
+      "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.0/todo.schema.json",
+      "expect": {
+        "found": true,
+        "source": "bundled",
+        "uri": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.0/todo.schema.json"
+      }
+    },
+    {
+      "name": "resolve-bundled-todo-1.1",
+      "kind": "resolve",
+      "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.1/todo.schema.json",
+      "expect": {
+        "found": true,
+        "source": "bundled",
+        "uri": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.1/todo.schema.json"
+      }
+    },
+    {
+      "name": "resolve-todo-2.0-not-found",
+      "kind": "resolve",
+      "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/2.0/todo.schema.json",
+      "expect": {
+        "found": false
+      }
+    },
+    {
+      "name": "resolve-override",
+      "kind": "resolve",
+      "schema": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+      "expect": {
+        "found": true,
+        "source": "override",
+        "uri": "https://example.org/tom-som-conformance/settings/1.0/settings.schema.json",
+        "file": "embedded_schemas/settings/1.0/settings.schema.json"
+      }
+    },
+    {
+      "name": "resolve-override-wins",
+      "kind": "resolve",
+      "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+      "overrideDirs": [
+        "embedded_override"
+      ],
+      "expect": {
+        "found": true,
+        "source": "override",
+        "uri": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+        "file": "embedded_override/dependency-change/1.0/dependency-change.schema.json"
+      }
+    },
+    {
+      "name": "resolve-override-id-mismatch",
+      "kind": "resolve",
+      "schema": "https://example.org/tom-som-conformance/settings/2.0/settings.schema.json",
+      "expect": {
+        "found": false
+      }
+    },
+    {
+      "name": "resolve-path",
+      "kind": "resolve",
+      "schema": "embedded_schemas/count.schema.json",
+      "expect": {
+        "found": true,
+        "source": "path",
+        "file": "embedded_schemas/count.schema.json"
+      }
+    },
+    {
+      "name": "resolve-path-missing",
+      "kind": "resolve",
+      "schema": "embedded_schemas/missing.schema.json",
+      "expect": {
+        "found": false
+      }
+    }
+  ]
+}

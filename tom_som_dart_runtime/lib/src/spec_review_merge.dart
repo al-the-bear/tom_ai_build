@@ -20,6 +20,7 @@ import 'dart:math' as math;
 
 import 'spec_document.dart';
 import 'spec_document_markdown.dart';
+import 'spec_embedded.dart';
 import 'spec_model.dart';
 import 'spec_paths.dart';
 import 'spec_reflection.dart';
@@ -1639,9 +1640,14 @@ void _copyItem(
       if (_under(x, from)) x,
   ]) {
     final value = src.content(p)!;
+    final written = _isText(refl, p, null)
+        ? _asInsertion(value, members)
+        : value;
+    // An embedded member's YAML is kept canonical when it still reads
+    // (SOM §11.3 rule 7); merged review text that does not is kept as written.
     dst.setContent(
       remap(p),
-      _isText(refl, p, null) ? _asInsertion(value, members) : value,
+      embeddedCanonicalText(refl.model, p, written) ?? written,
     );
   }
   for (final p in [
@@ -1885,7 +1891,11 @@ String _fieldKey(String path, String field) => 'f\u0000$path\u0000$field';
 /// then forms and fields sorted).
 class _SomTexts implements _Texts {
   final SpecDocument doc;
-  _SomTexts(this.doc);
+  _SomTexts(this.doc, [this.model]);
+
+  /// The model, when the merged values are written: an embedded member's
+  /// YAML is then kept canonical while it still reads (SOM §11.3 rule 7).
+  final SpecModel? model;
 
   @override
   List<String> keys() => [
@@ -1904,7 +1914,11 @@ class _SomTexts implements _Texts {
   void set(String key, String value) {
     final k = key.split('\u0000');
     if (k[0] == 'c') {
-      doc.setContent(k[1], value);
+      final m = model;
+      doc.setContent(
+        k[1],
+        m == null ? value : embeddedCanonicalText(m, k[1], value) ?? value,
+      );
     } else {
       doc.setFormField(k[1], k[2], value);
     }
@@ -2173,7 +2187,7 @@ SpecReviewMergeResult<SpecDocument> _mergeSom(
   _mergeTexts(
     values,
     (v) => v.field == null ? _contentKey(v.path) : _fieldKey(v.path, v.field!),
-    _SomTexts(merged),
+    _SomTexts(merged, model),
     baseValues,
     copyValues,
     copies,

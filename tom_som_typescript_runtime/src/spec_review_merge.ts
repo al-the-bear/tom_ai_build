@@ -15,6 +15,7 @@
  */
 
 import { SpecDocument } from './spec_document';
+import { embeddedCanonicalText } from './spec_embedded';
 import { FormFieldSpec, SpecClass, SpecField, SpecFieldKind, SpecModel } from './spec_model';
 import { SpecNodeKind, SpecReflection } from './spec_reflection';
 import { specParentPath } from './spec_paths';
@@ -1243,7 +1244,10 @@ function _copyItem(
   }
   for (const p of Array.from(src.contentPaths).filter((x) => _under(x, from))) {
     const value = src.content(p) as string;
-    dst.setContent(remap(p), _isText(refl, p, null) ? _asInsertion(value, members) : value);
+    const written = _isText(refl, p, null) ? _asInsertion(value, members) : value;
+    // An embedded member's YAML is kept canonical when it still reads
+    // (SOM §11.3 rule 7); merged review text that does not is kept as written.
+    dst.setContent(remap(p), embeddedCanonicalText(refl.model, p, written) ?? written);
   }
   for (const p of Array.from(src.formPaths).filter((x) => _under(x, from))) {
     for (const f of src.formFieldNames(p)) {
@@ -1413,7 +1417,12 @@ function _fieldKey(path: string, field: string): string {
 }
 
 /** The SOM document's values as {@link _Texts}, in document order (content sorted, then forms and fields sorted). */
-function _somTexts(doc: SpecDocument): _Texts {
+/**
+ * The texts of `doc`; with `model` (the merged values are written), an
+ * embedded member's YAML is kept canonical while it still reads (SOM §11.3
+ * rule 7).
+ */
+function _somTexts(doc: SpecDocument, model: SpecModel | null = null): _Texts {
   return {
     keys: () => [
       ...Array.from(doc.contentPaths).sort().map(_contentKey),
@@ -1427,8 +1436,14 @@ function _somTexts(doc: SpecDocument): _Texts {
     },
     set: (key, value) => {
       const [kind, path, field] = key.split('\u0000');
-      if (kind === 'c') doc.setContent(path, value);
-      else doc.setFormField(path, field, value);
+      if (kind === 'c') {
+        doc.setContent(
+          path,
+          model === null ? value : (embeddedCanonicalText(model, path, value) ?? value),
+        );
+      } else {
+        doc.setFormField(path, field, value);
+      }
     },
   };
 }
@@ -1643,7 +1658,7 @@ function _mergeSom(
   _mergeTexts(
     values,
     (v) => (v.field === null ? _contentKey(v.path) : _fieldKey(v.path, v.field)),
-    _somTexts(merged),
+    _somTexts(merged, model),
     baseValues,
     copyValues,
     copies,

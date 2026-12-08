@@ -22,6 +22,7 @@ import {
   stripOwnAnchor,
 } from './docspecs_validator';
 import { SpecDocument } from './spec_document';
+import { embeddedCanonicalText } from './spec_embedded';
 import {
   MarkdownFenceTracker,
   SpecDocumentMarkdown,
@@ -616,7 +617,12 @@ export class SpecDocumentStrip {
     }
     const apply = (numbers: Map<string, number>): void => {
       for (const [index, plan] of plans) {
-        refs[index].write(copy, plan.finish((i) => numbers.get(`${index}:${i}`) ?? 0).text);
+        SpecDocumentStrip._write(
+          model,
+          refs[index],
+          copy,
+          plan.finish((i) => numbers.get(`${index}:${i}`) ?? 0).text,
+        );
       }
     };
     apply(provisional);
@@ -777,6 +783,23 @@ export class SpecDocumentStrip {
     return out;
   }
 
+  /**
+   * Writes a stripped `text` at `ref` of `copy`; an embedded member's YAML is
+   * kept canonical while it reads (SOM §11.3 rule 7, given `model`).
+   */
+  private static _write(
+    model: SpecModel | null,
+    ref: SpecStripValueRef,
+    copy: SpecDocument,
+    text: string,
+  ): void {
+    const canonical =
+      model === null || ref.field !== null || ref.headline
+        ? null
+        : embeddedCanonicalText(model, ref.path, text);
+    ref.write(copy, canonical ?? text);
+  }
+
   private static _emptyingRule(
     model: SpecModel,
     schema: DocSpecsSchema | null,
@@ -844,7 +867,7 @@ export class SpecDocumentStrip {
             ref.write(copy, ref.read(document));
           } else {
             plans.set(index, keeping);
-            ref.write(copy, text);
+            SpecDocumentStrip._write(model, ref, copy, text);
           }
           changed = true;
         }

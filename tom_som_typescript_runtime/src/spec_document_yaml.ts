@@ -50,6 +50,16 @@ import { SomFormMeta, SomMetaKind, SomMetaNode, SomMetaTree } from './spec_meta'
 import { specPathJoin } from './spec_paths';
 import { SpecModel } from './spec_model';
 import { SpecNodeKind, SpecReflection } from './spec_reflection';
+import {
+  SpecEmbeddedContent,
+  embeddedSchemaView,
+  embeddedValueOfYamlNode,
+  embeddedYamlLines,
+  isEmbeddedRenditionText,
+  parseEmbeddedYaml,
+  writeEmbeddedYaml,
+} from './spec_embedded';
+import { SpecSchemaResolver } from './spec_json_schema';
 
 /**
  * The on-disk format version (independent of the model-version stamp).
@@ -467,16 +477,23 @@ function _isNumericOrBool(typeName: string): boolean {
  * raw map {@link decode} returned, so that a load followed by a save keeps a
  * reviewed document's review state. The runtime does not interpret it
  * ({@link writeReviewPass}); without it the file carries no `review:` pass.
+ *
+ * An embedded member (SOM §12.3 rule 8) is written as the YAML list or
+ * mapping itself, canonically ({@link embeddedYamlLines}, keys in the order of
+ * the schema `options.schemas` finds — by default the bundled copies); stored
+ * text that does not parse as YAML cannot be written as structure and throws
+ * {@link SpecYamlFormatException}.
  */
 export function encode(
   document: SpecDocument,
   tree: SomMetaTree,
   modelVersion: string | null = null,
   review: any = null,
+  options: { schemas?: SpecSchemaResolver | null } = {},
 ): string {
   const b = new _Buffer();
   writeHeader(b, modelVersion);
-  new _Encoder(document, tree).writeDocumentPass(b);
+  new _Encoder(document, tree, options.schemas ?? null).writeDocumentPass(b);
   if (review !== null && review !== undefined) writeReviewPass(b, review);
   return b.toString();
 }
@@ -697,10 +714,13 @@ class _Encoder {
   private _headlines: Map<string, string> = new Map();
   private _codeSpecs: Map<string, string> = new Map();
   private _units: Map<string, string> = new Map();
+  private readonly _schemasGiven: SpecSchemaResolver | null;
+  private _schemasMade: SpecSchemaResolver | null = null;
 
-  constructor(doc: SpecDocument, tree: SomMetaTree) {
+  constructor(doc: SpecDocument, tree: SomMetaTree, schemas: SpecSchemaResolver | null = null) {
     this.doc = doc;
     this.tree = tree;
+    this._schemasGiven = schemas;
     for (const p of doc.contentPaths) {
       const v = doc.content(p);
       this._content.set(p, v !== null ? v : '');
@@ -822,7 +842,10 @@ class _Encoder {
         const hasU = this._units.has(childPath);
         const u = hasU ? (this._units.get(childPath) as string) : null;
         this._units.delete(childPath);
-        if (hasH || hasCs || hasU) {
+        const embedded = SpecEmbeddedContent.ofMeta(child.contentType);
+        if (embedded !== null) {
+          this._writeEmbeddedNode(b, indent, key, h, cs, u, v, embedded, childPath);
+        } else if (hasH || hasCs || hasU) {
           this._writeScalarWithMeta(b, indent, key, h, cs, u, v, true);
         } else if (hasV) {
           this._writeText(b, indent, key, v as string);
@@ -864,6 +887,72 @@ class _Encoder {
       }
     }
     return b.toString();
+  }
+
+  private get _schemas(): SpecSchemaResolver {
+    this._schemasMade ??= this._schemasGiven ?? new SpecSchemaResolver();
+    return this._schemasMade;
+  }
+
+  /**
+   * Emits an embedded member (SOM §12.3 rule 8): its value as YAML structure
+   * under `key`, or — with a stored headline, codeSpec and/or units — under
+   * the literal `content` key of the extended mapping.
+   */
+  private _writeEmbeddedNode(
+    b: _Buffer,
+    indent: number,
+    key: string,
+    headline: string | null,
+    codeSpec: string | null,
+    units: string | null,
+    value: string | null,
+    content: SpecEmbeddedContent,
+    path: string,
+  ): void {
+    if (headline === null && codeSpec === null && units === null) {
+      if (value !== null) this._writeEmbedded(b, indent, key, value, content, path);
+      return;
+    }
+    b.writeln(`${' '.repeat(indent)}${plainKey(key)}:`);
+    if (headline !== null) this._writeText(b, indent + 2, 'headline', headline);
+    if (codeSpec !== null) this._writeText(b, indent + 2, 'codeSpec', codeSpec);
+    if (units !== null) this._writeText(b, indent + 2, 'units', units);
+    if (value !== null) this._writeEmbedded(b, indent + 2, 'content', value, content, path);
+  }
+
+  private _writeEmbedded(
+    b: _Buffer,
+    indent: number,
+    key: string,
+    text: string,
+    content: SpecEmbeddedContent,
+    path: string,
+  ): void {
+    const parsed = isEmbeddedRenditionText(text) ? null : parseEmbeddedYaml(text);
+    if (parsed === null || !parsed.ok) {
+      throw new SpecYamlFormatException(
+        `the embedded value at \`${path}\` does not parse as YAML` +
+          (parsed === null
+            ? ' (it is a section body, not one fenced yaml block)'
+            : `: ${parsed.errors[0][0]}`) +
+          '; it cannot be written as YAML structure',
+      );
+    }
+    const value = parsed.value;
+    const lines = embeddedYamlLines(value, embeddedSchemaView(content, this._schemas));
+    const pad = ' '.repeat(indent);
+    const rendered = plainKey(key);
+    const indented = (line: string): string => (line === '' ? '' : `${pad}  ${line}`);
+    const nonEmpty =
+      (Array.isArray(value) && value.length > 0) || (value instanceof Map && value.size > 0);
+    if (nonEmpty) {
+      b.writeln(`${pad}${rendered}:`);
+      for (const line of lines) b.writeln(indented(line));
+    } else {
+      b.writeln(`${pad}${rendered}: ${lines[0]}`);
+      for (const line of lines.slice(1)) b.writeln(indented(line));
+    }
   }
 
   /**
@@ -1132,7 +1221,11 @@ class _Encoder {
  * path), for any key the metadata tree cannot place, and for malformed value
  * shapes. A missing/empty `document:` pass decodes as an empty document.
  */
-export function decode(yamlText: string, tree: SomMetaTree): SpecYamlContents {
+export function decode(
+  yamlText: string,
+  tree: SomMetaTree,
+  options: { schemas?: SpecSchemaResolver | null } = {},
+): SpecYamlContents {
   const root = yamlText.trim() === '' ? null : yaml.parse(yamlText);
   if (!_isMapping(root)) {
     throw new SpecYamlFormatException(
@@ -1195,7 +1288,21 @@ export function decode(yamlText: string, tree: SomMetaTree): SpecYamlContents {
           `root \`${rootKey}\` must hold a mapping, not a scalar`,
         );
       }
-      new _Decoder(document, tree).loadMapping(tree.root, tree.root.segment, body);
+      // An embedded member's node is any YAML (flow collections, anchors,
+      // quoted and folded scalars), which the codec's own reader does not
+      // cover: a document whose tree has one is also read by the full reader,
+      // walked beside the first.
+      const decoder = new _Decoder(document, tree, options.schemas ?? null);
+      let full: yaml.YamlNode | null = null;
+      if (_hasEmbedded(tree.root, new Set())) {
+        try {
+          const whole = yaml.parseYamlNode(yamlText);
+          full = _Decoder._fullChild(_Decoder._fullChild(whole, 'document'), keys[0]);
+        } catch (e) {
+          decoder.fullError = e instanceof Error ? e.message : String(e);
+        }
+      }
+      decoder.loadMapping(tree.root, tree.root.segment, body, full);
     }
   }
 
@@ -1208,6 +1315,18 @@ export function decode(yamlText: string, tree: SomMetaTree): SpecYamlContents {
   );
 }
 
+/** Whether the metadata tree under `node` holds an embedded member. */
+function _hasEmbedded(node: SomMetaNode, seen: Set<SomMetaNode>): boolean {
+  if (seen.has(node)) return false;
+  seen.add(node);
+  if (node.contentType !== null && node.contentType !== undefined && node.contentType.isEmbedded) {
+    return true;
+  }
+  for (const c of node.children) if (_hasEmbedded(c, seen)) return true;
+  const element = node.elementNode;
+  return element !== null && element !== undefined && _hasEmbedded(element, seen);
+}
+
 /**
  * One decode run: walks a parsed YAML mapping alongside the metadata tree and
  * populates `doc`. Any key that matches nothing at its position throws.
@@ -1215,18 +1334,43 @@ export function decode(yamlText: string, tree: SomMetaTree): SpecYamlContents {
 class _Decoder {
   doc: SpecDocument;
   tree: SomMetaTree;
+  /** Why the full reader did not read the document, when it did not. */
+  fullError: string | null = null;
+  private readonly _schemasGiven: SpecSchemaResolver | null;
+  private _schemasMade: SpecSchemaResolver | null = null;
 
-  constructor(doc: SpecDocument, tree: SomMetaTree) {
+  constructor(doc: SpecDocument, tree: SomMetaTree, schemas: SpecSchemaResolver | null = null) {
     this.doc = doc;
     this.tree = tree;
+    this._schemasGiven = schemas;
   }
 
-  loadMapping(node: SomMetaNode, path: string, body: any): void {
+  private get _schemas(): SpecSchemaResolver {
+    this._schemasMade ??= this._schemasGiven ?? new SpecSchemaResolver();
+    return this._schemasMade;
+  }
+
+  /** The full reader's node under `key` of the mapping node `full`. */
+  static _fullChild(full: yaml.YamlNode | null, key: string): yaml.YamlNode | null {
+    if (full === null || full.kind !== 'map') return null;
+    for (const e of full.entries) {
+      if (e.key.kind === 'scalar' && _parsedScalarStr(e.key.value) === key) return e.value;
+    }
+    return null;
+  }
+
+  loadMapping(node: SomMetaNode, path: string, body: any, full: yaml.YamlNode | null = null): void {
     for (const [rawKey, value] of Object.entries(body)) {
       const key = String(rawKey);
       const child = _Decoder._childByKey(node, key);
       if (child !== null) {
-        this._loadChild(child, specPathJoin(path, child.segment), key, value);
+        this._loadChild(
+          child,
+          specPathJoin(path, child.segment),
+          key,
+          value,
+          _Decoder._fullChild(full, key),
+        );
         continue;
       }
       if (key === 'content') {
@@ -1274,8 +1418,13 @@ class _Decoder {
     path: string,
     key: string,
     value: any,
+    full: yaml.YamlNode | null = null,
   ): void {
-    if (
+    const embedded =
+      child.kind === SomMetaKind.CONTENT ? SpecEmbeddedContent.ofMeta(child.contentType) : null;
+    if (embedded !== null) {
+      this._loadEmbedded(embedded, path, key, value, full);
+    } else if (
       child.kind === SomMetaKind.CONTENT ||
       child.kind === SomMetaKind.SCALAR ||
       child.kind === SomMetaKind.ENUM_VALUE
@@ -1343,7 +1492,7 @@ class _Decoder {
           `section \`${key}\` at \`${path}\` must hold a mapping, not a scalar`,
         );
       }
-      this.loadMapping(child, path, value);
+      this.loadMapping(child, path, value, full);
     } else if (child.kind === SomMetaKind.LIST) {
       if (value === null || value === undefined) {
         return;
@@ -1353,11 +1502,68 @@ class _Decoder {
           `list \`${key}\` at \`${path}\` must hold an item mapping`,
         );
       }
-      this._loadList(child, path, value);
+      this._loadList(child, path, value, full);
     }
   }
 
-  private _loadList(node: SomMetaNode, path: string, items: any): void {
+  /**
+   * Loads an embedded member (SOM §12.3 rule 8): the node is the value. A
+   * mapping holding `content` and at least one of `headline`, `codeSpec`,
+   * `units`, and no other key, is the extended form of a member that carries
+   * them; its `content` is the value. The value is stored as its canonical
+   * YAML text ({@link writeEmbeddedYaml}, keys in its schema's order).
+   */
+  private _loadEmbedded(
+    content: SpecEmbeddedContent,
+    path: string,
+    key: string,
+    value: any,
+    full: yaml.YamlNode | null,
+  ): void {
+    if (this.fullError !== null) {
+      throw new SpecYamlFormatException(
+        `embedded value \`${key}\` at \`${path}\`: the document does not read as YAML: ${this.fullError}`,
+      );
+    }
+    if (full === null) {
+      throw new SpecYamlFormatException(
+        `embedded value \`${key}\` at \`${path}\`: its node was not found`,
+      );
+    }
+    const reserved = new Set(['headline', 'codeSpec', 'units', 'content']);
+    let node: yaml.YamlNode = full;
+    if (
+      full.kind === 'map' &&
+      full.entries.every((e) => e.key.kind === 'scalar' && reserved.has(String(e.key.value))) &&
+      full.entries.some((e) => e.key.kind === 'scalar' && e.key.value === 'content') &&
+      full.entries.some((e) => e.key.kind === 'scalar' && e.key.value !== 'content')
+    ) {
+      for (const e of full.entries) {
+        const k = String((e.key as yaml.YamlScalarNode).value);
+        const v = _isMapping(value) ? value[k] : undefined;
+        if (k === 'headline') {
+          this.doc.setHeadline(path, _Decoder._scalarOf(v, `${path} (headline)`));
+        } else if (k === 'codeSpec') {
+          this.doc.setCodeSpec(path, _Decoder._scalarOf(v, `${path} (codeSpec)`));
+        } else if (k === 'units') {
+          this.doc.setUnits(path, _Decoder._scalarOf(v, `${path} (units)`));
+        } else {
+          node = e.value;
+        }
+      }
+    }
+    let json: unknown;
+    try {
+      json = embeddedValueOfYamlNode(node);
+    } catch (e) {
+      throw new SpecYamlFormatException(
+        `embedded value \`${key}\` at \`${path}\`: ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
+    this.doc.setContent(path, writeEmbeddedYaml(json, embeddedSchemaView(content, this._schemas)));
+  }
+
+  private _loadList(node: SomMetaNode, path: string, items: any, full: yaml.YamlNode | null = null): void {
     const member = node.memberName !== null && node.memberName !== undefined
       ? node.memberName
       : '';
@@ -1423,7 +1629,7 @@ class _Decoder {
             '(use `{}` for an empty item)',
         );
       }
-      this.loadMapping(element, itemPath, value);
+      this.loadMapping(element, itemPath, value, _Decoder._fullChild(full, key));
     }
   }
 
