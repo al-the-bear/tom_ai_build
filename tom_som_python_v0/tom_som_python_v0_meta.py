@@ -146,7 +146,7 @@ def _mc_AcceptanceCriterionEntry(s):
             type_name="String",
             serialization_order=0,
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
-            form=SomFormMeta(fields=[SomFormFieldMeta(name="given", type_name="String", description="Given (precondition/context)", hint="Precondition or context that holds before the action", order=0), SomFormFieldMeta(name="when", type_name="String", description="When (action/trigger)", hint="Action or trigger that occurs", order=1), SomFormFieldMeta(name="then", type_name="String", description="Then (expected outcome)", required=True, hint="Expected outcome after the action", order=2), SomFormFieldMeta(name="and", type_name="String", description="And (additional outcomes)", hint="Any additional expected outcomes", order=3), SomFormFieldMeta(name="verificationMethod", type_name="String", description="Verification Method (Manual, Automated, Inspection, Demo)", hint="Manual, Automated, Inspection, or Demo", order=4), SomFormFieldMeta(name="testType", type_name="String", description="Test Type (Unit, Integration, System, Acceptance, UAT)", hint="Unit, Integration, System, Acceptance, or UAT", order=5), SomFormFieldMeta(name="priority", type_name="ImportanceBand", description="Priority", hint="Qualitative priority band.", order=6, enum_values=["critical", "high", "medium", "low"]), SomFormFieldMeta(name="status", type_name="String", description="Status (Draft, Ready, Passed, Failed, Blocked)", hint="Draft, Ready, Passed, Failed, or Blocked", order=7)])),
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="given", type_name="String", description="Given (precondition/context)", hint="Precondition or context that holds before the action", order=0), SomFormFieldMeta(name="when", type_name="String", description="When (action/trigger)", hint="Action or trigger that occurs", order=1), SomFormFieldMeta(name="then", type_name="String", description="Then (expected outcome)", required=True, hint="Expected outcome after the action", order=2), SomFormFieldMeta(name="and", type_name="String", description="And (additional outcomes)", hint="Any additional expected outcomes", order=3), SomFormFieldMeta(name="verificationMethod", type_name="String", description="Verification Method (Manual, Automated, Inspection, Demo)", hint="Manual, Automated, Inspection, or Demo", order=4), SomFormFieldMeta(name="testType", type_name="String", description="Test Type (Unit, Integration, System, Acceptance, UAT)", hint="Unit, Integration, System, Acceptance, or UAT", order=5), SomFormFieldMeta(name="priority", type_name="ImportanceBand", description="Priority", hint="Qualitative priority band.", order=6, enum_values=["critical", "high", "medium", "low"]), SomFormFieldMeta(name="status", type_name="String", description="Status (Draft, Ready, Passed, Failed, Blocked)", hint="Draft, Ready, Passed, Failed, or Blocked", order=7), SomFormFieldMeta(name="origin", type_name="String", description="Origin", hint="Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", order=8)])),
     ]
 
 
@@ -501,6 +501,18 @@ def _mc_AccessControlModel(s):
                 doc_comment="9.1.5. Role Matrix.",
                 class_doc_comment="9.7. Role Matrix.\n\nRole-to-permission assignment matrix covering\nAuthorization Model.",
                 detailed_in="D08SecurityAccessSpecification",
+                recursive=r,
+                children=c)),
+         _cx("ExamplesAndCriteria", s, _mc_ExamplesAndCriteria,
+            lambda r, c: SomMetaNode(
+                class_name="ExamplesAndCriteria",
+                member_name="examplesAndCriteria",
+                class_section_id="EXACR",
+                kind=SomMetaKind.COMPLEX,
+                type_name="ExamplesAndCriteria",
+                serialization_order=6,
+                doc_comment="The criteria and examples of what the call matrix cannot express.",
+                class_doc_comment="EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.",
                 recursive=r,
                 children=c)),
     ]
@@ -21476,6 +21488,28 @@ def _mc_ErrorCodeEntry(s):
             serialization_order=0,
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
             form=SomFormMeta(fields=[SomFormFieldMeta(name="code", type_name="String", description="Code", required=True, hint="Stable machine error code (e.g. USER_NOT_FOUND, VALIDATION_FAILED) — the join key for CE-VA rules, CE-ER and CE-TX copy", order=0), SomFormFieldMeta(name="category", type_name="String", description="Category", hint="Grouping: Validation | Authorization | NotFound | Conflict | BusinessRule | System", order=1), SomFormFieldMeta(name="severity", type_name="String", description="Default Severity", hint="Default severity: Info | Warning | Error | Fatal", order=2), SomFormFieldMeta(name="retryable", type_name="bool", description="Retryable", hint="Whether retrying the same operation may reasonably succeed", order=3), SomFormFieldMeta(name="httpStatusHint", type_name="int", description="HTTP Status Hint", hint="Optional transport-status hint (application errors ride in a 2xx body; 5xx are transport failures)", order=4), SomFormFieldMeta(name="copyKey", type_name="String", description="Copy Key", hint="MessageKeyEntry.key into the CE-TX Message Key Registry (MSGKR) for the default user-facing message (author copy once, reference here)", order=5, refers_to=["MSGKE.key"])])),
+         SomMetaNode(
+            class_name="ErrorCodeEntry",
+            member_name="raisedBy",
+            section_id="ERRAIS-RAIS-LST",
+            section_id_pattern="ERRAIS-RAIS-xxx",
+            kind=SomMetaKind.LIST,
+            type_name="ErrorRaisedByEntry",
+            serialization_order=1,
+            content_help="Add one entry per operation that raises the code, with the condition.",
+            doc_comment="The operations that raise this code, each with the condition under\nwhich it does.",
+            element_node=_cx("ErrorRaisedByEntry", s, _mc_ErrorRaisedByEntry, lambda r, c: SomMetaNode(class_name="ErrorRaisedByEntry", class_section_id="ERRAIS", kind=SomMetaKind.COMPLEX, type_name="ErrorRaisedByEntry", doc_comment="ERRAIS An operation that raises an error code, and when (form).", class_doc_comment="ERRAIS An operation that raises an error code, and when (form).", recursive=r, children=c))),
+         SomMetaNode(
+            class_name="ErrorCodeEntry",
+            member_name="codeExamples",
+            section_id="FAEXM-CODE-LST",
+            section_id_pattern="FAEXM-CODE-xxx",
+            kind=SomMetaKind.LIST,
+            type_name="FacetExampleEntry",
+            serialization_order=2,
+            content_help="Add one example per situation that produces the code.",
+            doc_comment="Worked examples of the code: the input and situation that produce it.",
+            element_node=_cx("FacetExampleEntry", s, _mc_FacetExampleEntry, lambda r, c: SomMetaNode(class_name="FacetExampleEntry", class_section_id="FAEXM", kind=SomMetaKind.COMPLEX, type_name="FacetExampleEntry", doc_comment="FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.", class_doc_comment="FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.", recursive=r, children=c))),
     ]
 
 
@@ -21684,6 +21718,19 @@ def _mc_ErrorHandlingStandards(s):
     ]
 
 
+def _mc_ErrorRaisedByEntry(s):
+    return [
+         SomMetaNode(
+            class_name="ErrorRaisedByEntry",
+            member_name="content",
+            kind=SomMetaKind.FORM,
+            type_name="String",
+            serialization_order=0,
+            doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="operation", type_name="String", description="Operation", required=True, hint="Section id of the server operation (`SVOPE`) that raises the code", order=0, refers_to=["SVOPE.@sectionId"]), SomFormFieldMeta(name="condition", type_name="String", description="Condition", required=True, hint="When the operation raises the code", order=1)])),
+    ]
+
+
 def _mc_ErrorRecovery(s):
     return [
          SomMetaNode(
@@ -21889,6 +21936,43 @@ def _mc_EvidenceRun(s):
             serialization_order=0,
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
             form=SomFormMeta(fields=[SomFormFieldMeta(name="side", type_name="EvidenceSide", description="Side", required=True, hint="base or release.", order=0, enum_values=["base", "release"]), SomFormFieldMeta(name="commit", type_name="String", description="Commit", required=True, hint="The commit run.", order=1), SomFormFieldMeta(name="date", type_name="String", description="Date", hint="ISO 8601 date of the run.", order=2), SomFormFieldMeta(name="result", type_name="EvidenceResult", description="Result", required=True, hint="fail or pass.", order=3, enum_values=["fail", "pass"]), SomFormFieldMeta(name="path", type_name="String", description="Path", hint="The run's record in the release folder: evidence/<change item>/…", order=4)])),
+    ]
+
+
+def _mc_ExamplesAndCriteria(s):
+    return [
+         SomMetaNode(
+            class_name="ExamplesAndCriteria",
+            member_name="content",
+            kind=SomMetaKind.CONTENT,
+            type_name="String",
+            serialization_order=0,
+            content_type=SomContentTypeMeta(type="description", description="What the criteria and examples cover, and what they leave to other items."),
+            doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`."),
+         SomMetaNode(
+            class_name="ExamplesAndCriteria",
+            member_name="criteria",
+            section_id="FACRIT-CRIT-LST",
+            section_id_pattern="FACRIT-CRIT-xxx",
+            kind=SomMetaKind.LIST,
+            type_name="FacetCriterionEntry",
+            serialization_order=1,
+            content_help="Add one criterion per testable condition.",
+            doc_comment="The criteria, one per testable condition.",
+            extra=[SomMetaExtra(annotation="StandardReferences", args={"standards": ["ISO/IEC/IEEE 29148 §9 — acceptance criteria"], "connotation": "The list of acceptance criteria of one item."})],
+            element_node=_cx("FacetCriterionEntry", s, _mc_FacetCriterionEntry, lambda r, c: SomMetaNode(class_name="FacetCriterionEntry", class_section_id="FACRIT", kind=SomMetaKind.COMPLEX, type_name="FacetCriterionEntry", doc_comment="FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.", class_doc_comment="FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.", recursive=r, children=c))),
+         SomMetaNode(
+            class_name="ExamplesAndCriteria",
+            member_name="examples",
+            section_id="FAEXM-EXAM-LST",
+            section_id_pattern="FAEXM-EXAM-xxx",
+            kind=SomMetaKind.LIST,
+            type_name="FacetExampleEntry",
+            serialization_order=2,
+            content_help="Add one example per case worth a test: positive, negative, edge case, boundary, error.",
+            doc_comment="The examples, one per case worth a test.",
+            extra=[SomMetaExtra(annotation="StandardReferences", args={"standards": ["Specification by Example — key examples"], "connotation": "The list of worked examples of one item."})],
+            element_node=_cx("FacetExampleEntry", s, _mc_FacetExampleEntry, lambda r, c: SomMetaNode(class_name="FacetExampleEntry", class_section_id="FAEXM", kind=SomMetaKind.COMPLEX, type_name="FacetExampleEntry", doc_comment="FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.", class_doc_comment="FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.", recursive=r, children=c))),
     ]
 
 
@@ -23372,6 +23456,32 @@ def _mc_ExternalSystemsContext(s):
             doc_comment="External system entries — contains 0+× ExternalSystemContextEntry.",
             extra=[SomMetaExtra(annotation="StandardReferences", args={"standards": ["ISO/IEC/IEEE 29148 §6 — external system interfaces"], "connotation": "The set of individual external-system integration entries."})],
             element_node=_cx("ExternalSystemContextEntry", s, _mc_ExternalSystemContextEntry, lambda r, c: SomMetaNode(class_name="ExternalSystemContextEntry", class_section_id="EXSYCO", kind=SomMetaKind.COMPLEX, type_name="ExternalSystemContextEntry", doc_comment="An external system context entry (form).", class_doc_comment="An external system context entry (form).", recursive=r, children=c))),
+    ]
+
+
+def _mc_FacetCriterionEntry(s):
+    return [
+         SomMetaNode(
+            class_name="FacetCriterionEntry",
+            member_name="content",
+            kind=SomMetaKind.FORM,
+            type_name="String",
+            serialization_order=0,
+            doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="given", type_name="String", description="Given (precondition/context)", hint="Precondition or context that holds before the action", order=0), SomFormFieldMeta(name="when", type_name="String", description="When (action/trigger)", hint="Action or trigger that occurs", order=1), SomFormFieldMeta(name="then", type_name="String", description="Then (expected outcome)", required=True, hint="Expected outcome after the action", order=2), SomFormFieldMeta(name="and", type_name="String", description="And (additional outcomes)", hint="Any additional expected outcomes", order=3), SomFormFieldMeta(name="verificationMethod", type_name="String", description="Verification Method (Manual, Automated, Inspection, Demo)", hint="Manual, Automated, Inspection, or Demo", order=4), SomFormFieldMeta(name="testType", type_name="String", description="Test Type (Unit, Integration, System, Acceptance, UAT)", hint="Unit, Integration, System, Acceptance, or UAT", order=5), SomFormFieldMeta(name="priority", type_name="ImportanceBand", description="Priority", hint="Qualitative priority band.", order=6, enum_values=["critical", "high", "medium", "low"]), SomFormFieldMeta(name="status", type_name="String", description="Status (Draft, Ready, Passed, Failed, Blocked)", hint="Draft, Ready, Passed, Failed, or Blocked", order=7), SomFormFieldMeta(name="concerns", type_name="String", description="Concerns", hint="On a screen: the section id of the screen state (`SCRST`) or action (`SCRAC`) the criterion is about; empty elsewhere.", order=8), SomFormFieldMeta(name="origin", type_name="String", description="Origin", hint="Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", order=9)])),
+    ]
+
+
+def _mc_FacetExampleEntry(s):
+    return [
+         SomMetaNode(
+            class_name="FacetExampleEntry",
+            member_name="content",
+            kind=SomMetaKind.FORM,
+            type_name="String",
+            serialization_order=0,
+            doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="scenario", type_name="String", description="Scenario", hint="Description of the example scenario", order=0), SomFormFieldMeta(name="input", type_name="String", description="Input", hint="Example input values", order=1), SomFormFieldMeta(name="expectedOutcome", type_name="String", description="Expected Outcome", required=True, hint="Expected result", order=2), SomFormFieldMeta(name="kind", type_name="ExampleKind", description="Kind", hint="positive, negative, edgeCase, boundary or error", order=3, enum_values=["positive", "negative", "edgeCase", "boundary", "error"]), SomFormFieldMeta(name="origin", type_name="String", description="Origin", hint="Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", order=4)])),
     ]
 
 
@@ -27505,6 +27615,18 @@ def _mc_InteractionEntry(s):
             doc_comment="Related elements and traceability.",
             form=SomFormMeta(fields=[SomFormFieldMeta(name="relatedProcess", type_name="String", description="Related Process", hint="The business process this interaction realizes — a section id (BPREN-PROC-…)", order=0, refers_to=["BPREN.@sectionId"]), SomFormFieldMeta(name="relatedRequirements", type_name="String", description="Related Requirements", hint="Requirement ids satisfied here, comma-separated — each is a requirement section id (FRE-REQU-… / TERQ-REQU-… / SECRQ-REQU-… / ORRQ-REQU-…); a functional, technical or security requirement names this interaction back in its RT-TRAC.relatedUseCases", order=1, refers_to=["FRE.@sectionId", "TERQ.@sectionId", "SECRQ.@sectionId", "ORRQ.@sectionId"]), SomFormFieldMeta(name="relatedUseCase", type_name="String", description="Related Use Case", hint="Use cases of the Interaction Scenarios document, as text (e.g. UC-23) — another document's ids, not resolved in the Blueprint", order=2, refers_to=["INEN.@sectionId"]), SomFormFieldMeta(name="relatedDataEntities", type_name="String", description="Related Data Entities — entity names", hint="Data entities read or written, comma-separated — each an entity name declared in the entity registry (DAENT)", order=3, refers_to=["DAENT.entityName"]), SomFormFieldMeta(name="relatedBusinessObjects", type_name="String", description="Related Business Objects", hint="Business objects involved, comma-separated — business object section ids (BJOEN-OBJE-…)", order=4, refers_to=["BJOEN.@sectionId"]), SomFormFieldMeta(name="relatedBusinessRules", type_name="String", description="Related Business Rules", hint="Business rules referenced, comma-separated — business rule section ids (BIRU-BUSI-…)", order=5, refers_to=["BIRU.@sectionId"]), SomFormFieldMeta(name="relatedIntegrations", type_name="String", description="Related Integrations", hint="Integrations touched, comma-separated — external interface section ids (EIE-INTE-…)", order=6, refers_to=["EIE.@sectionId"]), SomFormFieldMeta(name="relatedTestCases", type_name="String", description="Related Test Cases — TC-xxx", hint="Test cases covering this interaction — test scenario or requirement test case section ids (TSSC-TEST-… / RQTSC-TEST-…), comma-separated", order=7, refers_to=["TSSC.@sectionId", "RQTSC.@sectionId"])]),
             extra=[SomMetaExtra(annotation="StandardReferences", args={"standards": ["ISO/IEC/IEEE 29148 §6 — operational scenarios & interface requirements", "BABOK v3 — use cases & scenarios"], "connotation": "Traces the interaction to related processes, requirements, data, business objects, rules, integrations and test cases."})]),
+         _cx("ExamplesAndCriteria", s, _mc_ExamplesAndCriteria,
+            lambda r, c: SomMetaNode(
+                class_name="ExamplesAndCriteria",
+                member_name="examplesAndCriteria",
+                class_section_id="EXACR",
+                kind=SomMetaKind.COMPLEX,
+                type_name="ExamplesAndCriteria",
+                serialization_order=14,
+                doc_comment="The criteria of the main, alternative and exception flows, and their\nexamples.",
+                class_doc_comment="EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.",
+                recursive=r,
+                children=c)),
     ]
 
 
@@ -28029,7 +28151,7 @@ def _mc_InterfaceTestScenarioEntry(s):
             type_name="String",
             serialization_order=0,
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
-            form=SomFormMeta(fields=[SomFormFieldMeta(name="scenarioType", type_name="String", description="Type (Happy Path, Error, Edge Case)", hint="Category of the test scenario", order=0), SomFormFieldMeta(name="preconditions", type_name="String", description="Preconditions", hint="State required before running the scenario", order=1), SomFormFieldMeta(name="testSteps", type_name="String", description="Test Steps", hint="Steps to execute the scenario", order=2), SomFormFieldMeta(name="expectedResult", type_name="String", description="Expected Result", hint="Result expected on success", order=3), SomFormFieldMeta(name="automated", type_name="bool", description="Automated", hint="Whether the scenario is automated", order=4)])),
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="scenarioType", type_name="String", description="Type (Happy Path, Error, Edge Case)", hint="Category of the test scenario", order=0), SomFormFieldMeta(name="preconditions", type_name="String", description="Preconditions", hint="State required before running the scenario", order=1), SomFormFieldMeta(name="testSteps", type_name="String", description="Test Steps", hint="Steps to execute the scenario", order=2), SomFormFieldMeta(name="expectedResult", type_name="String", description="Expected Result", hint="Result expected on success", order=3), SomFormFieldMeta(name="automated", type_name="bool", description="Automated", hint="Whether the scenario is automated", order=4), SomFormFieldMeta(name="origin", type_name="String", description="Origin", hint="Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", order=5)])),
     ]
 
 
@@ -34906,6 +35028,18 @@ def _mc_OrganizationalRequirementEntry(s):
                 class_doc_comment="4.3.1.n.5. Dependencies.\n\nDependencies this requirement has on other requirements. Each dependency\nis one row, stored once, on the requirement it applies to: a directional\ndependency (prerequisite, parent-child, refinement, constrained by) is not\nwritten again as its converse on the other requirement, which reaches it\nthrough navigation. A conflict and a bidirectional dependency stand at both\nends. The rows are the holder of every dependency; the requirement's\n`constrainedBy`, `conflictsWith` and `OREP.dependencies` are derived from\nthem.",
                 recursive=r,
                 children=c)),
+         _cx("RequirementTestCases", s, _mc_RequirementTestCases,
+            lambda r, c: SomMetaNode(
+                class_name="RequirementTestCases",
+                member_name="testCases",
+                class_section_id="RETECA",
+                kind=SomMetaKind.COMPLEX,
+                type_name="RequirementTestCases",
+                serialization_order=7,
+                doc_comment="The test cases that verify this requirement.",
+                class_doc_comment="4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.",
+                recursive=r,
+                children=c)),
     ]
 
 
@@ -41618,7 +41752,7 @@ def _mc_RequirementTestCaseEntry(s):
             type_name="String",
             serialization_order=0,
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
-            form=SomFormMeta(fields=[SomFormFieldMeta(name="testType", type_name="String", description="Test Type (Unit, Integration, System, Acceptance, UAT, Regression)", hint="Unit, Integration, System, Acceptance, UAT, or Regression", order=0), SomFormFieldMeta(name="testCategory", type_name="String", description="Test Category (Positive, Negative, Boundary, Error, Performance)", hint="Positive, Negative, Boundary, Error, or Performance", order=1), SomFormFieldMeta(name="preconditions", type_name="String", description="Preconditions", hint="Conditions that must hold before the test runs", order=2)])),
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="testType", type_name="String", description="Test Type (Unit, Integration, System, Acceptance, UAT, Regression)", hint="Unit, Integration, System, Acceptance, UAT, or Regression", order=0), SomFormFieldMeta(name="testCategory", type_name="String", description="Test Category (Positive, Negative, Boundary, Error, Performance)", hint="Positive, Negative, Boundary, Error, or Performance", order=1), SomFormFieldMeta(name="preconditions", type_name="String", description="Preconditions", hint="Conditions that must hold before the test runs", order=2), SomFormFieldMeta(name="origin", type_name="String", description="Origin", hint="Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", order=3)])),
          SomMetaNode(
             class_name="RequirementTestCaseEntry",
             member_name="execution",
@@ -43390,6 +43524,18 @@ def _mc_RoleCombinationConstraintEntry(s):
             serialization_order=0,
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
             form=SomFormMeta(fields=[SomFormFieldMeta(name="constraintType", type_name="String", description="Constraint Type", required=True, hint="MutualExclusion | Prerequisite | Corequisite | MaxCombination — type of combination constraint", order=0), SomFormFieldMeta(name="roleA", type_name="String", description="Role A", required=True, hint="First role in the constraint", order=1), SomFormFieldMeta(name="roleB", type_name="String", description="Role B", required=True, hint="Second role in the constraint", order=2), SomFormFieldMeta(name="enforcement", type_name="String", description="Enforcement", hint="Static | Dynamic | Both — static = enforced at assignment, dynamic = enforced at activation/runtime", order=3), SomFormFieldMeta(name="severity", type_name="ImportanceBand", description="Severity", hint="How serious a violation of the rule is.", order=4, enum_values=["critical", "high", "medium", "low"]), SomFormFieldMeta(name="enforcementMode", type_name="ConstraintEnforcement", description="Enforcement Mode", hint="hard = the system blocks the combination; soft = a warning with an override (an approval, a recorded reason).", order=5, enum_values=["hard", "soft"]), SomFormFieldMeta(name="businessReason", type_name="String", description="Business Reason", hint="Business justification for the constraint (e.g. separation of duties, four-eyes principle)", order=6), SomFormFieldMeta(name="exemptionProcess", type_name="String", description="Exemption Process", hint="None | ManagerApproval | SecurityOfficerApproval | CommitteeApproval — process for granting exemptions", order=7)])),
+         _cx("ExamplesAndCriteria", s, _mc_ExamplesAndCriteria,
+            lambda r, c: SomMetaNode(
+                class_name="ExamplesAndCriteria",
+                member_name="examplesAndCriteria",
+                class_section_id="EXACR",
+                kind=SomMetaKind.COMPLEX,
+                type_name="ExamplesAndCriteria",
+                serialization_order=1,
+                doc_comment="The criteria and examples of what the call matrix cannot express.",
+                class_doc_comment="EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.",
+                recursive=r,
+                children=c)),
     ]
 
 
@@ -43416,6 +43562,18 @@ def _mc_RoleDataScopeEntry(s):
             serialization_order=0,
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
             form=SomFormMeta(fields=[SomFormFieldMeta(name="dataCategory", type_name="String", description="Data Category", required=True, hint="Business data category (e.g. CustomerRecords, FinancialData, HRData, AuditLogs, SystemConfiguration)", order=0), SomFormFieldMeta(name="accessLevel", type_name="String", description="Access Level", hint="Full | Filtered | Aggregated | Masked | ReadOnly | None — level of access to this data category", order=1), SomFormFieldMeta(name="filterCriteria", type_name="String", description="Filter Criteria", hint="How data is filtered for this role (e.g. own-department, own-records, assigned-projects, tenant-boundary)", order=2), SomFormFieldMeta(name="maskingRules", type_name="String", description="Masking Rules", hint="Fields masked or redacted for this role (e.g. SSN-last4, email-domain-only, salary-hidden)", order=3)])),
+         _cx("ExamplesAndCriteria", s, _mc_ExamplesAndCriteria,
+            lambda r, c: SomMetaNode(
+                class_name="ExamplesAndCriteria",
+                member_name="examplesAndCriteria",
+                class_section_id="EXACR",
+                kind=SomMetaKind.COMPLEX,
+                type_name="ExamplesAndCriteria",
+                serialization_order=1,
+                doc_comment="The criteria and examples of what the call matrix cannot express.",
+                class_doc_comment="EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.",
+                recursive=r,
+                children=c)),
     ]
 
 
@@ -43559,6 +43717,18 @@ def _mc_RoleInheritanceRuleEntry(s):
             serialization_order=0,
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
             form=SomFormMeta(fields=[SomFormFieldMeta(name="parentRole", type_name="String", description="Parent Role", required=True, hint="Name of the parent role whose permissions are inherited — a roleName of the role registry (AZRO)", order=0, refers_to=["AZRO.roleName"]), SomFormFieldMeta(name="childRole", type_name="String", description="Child Role", required=True, hint="Name of the child role that inherits permissions — a roleName of the role registry (AZRO)", order=1, refers_to=["AZRO.roleName"]), SomFormFieldMeta(name="inheritanceType", type_name="String", description="Inheritance Type", hint="Full | PermissionsOnly | ResponsibilitiesOnly | Selective — what aspects of the parent role are inherited", order=2), SomFormFieldMeta(name="excludedPermissions", type_name="String", description="Excluded Permissions", hint="Comma-separated permission keys explicitly excluded from inheritance (e.g. user.delete, config.manage)", order=3), SomFormFieldMeta(name="additionalConditions", type_name="String", description="Additional Conditions", hint="Conditions under which this inheritance is active (e.g. same-department, same-tenant, business-hours)", order=4), SomFormFieldMeta(name="overridable", type_name="bool", description="Overridable", hint="Yes | No — whether the child role can override inherited permissions from this parent", order=5)])),
+         _cx("ExamplesAndCriteria", s, _mc_ExamplesAndCriteria,
+            lambda r, c: SomMetaNode(
+                class_name="ExamplesAndCriteria",
+                member_name="examplesAndCriteria",
+                class_section_id="EXACR",
+                kind=SomMetaKind.COMPLEX,
+                type_name="ExamplesAndCriteria",
+                serialization_order=1,
+                doc_comment="The criteria and examples of what the call matrix cannot express.",
+                class_doc_comment="EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.",
+                recursive=r,
+                children=c)),
     ]
 
 
@@ -43767,7 +43937,7 @@ def _mc_RuleExampleEntry(s):
             type_name="String",
             serialization_order=0,
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
-            form=SomFormMeta(fields=[SomFormFieldMeta(name="scenario", type_name="String", description="Scenario", hint="Description of the example scenario", order=0), SomFormFieldMeta(name="inputData", type_name="String", description="Input Data", hint="Example input values", order=1), SomFormFieldMeta(name="expectedOutcome", type_name="String", description="Expected Outcome", hint="Expected result of rule evaluation", order=2), SomFormFieldMeta(name="exampleType", type_name="String", description="Example Type", hint="Positive | Negative | EdgeCase | BoundaryCondition", order=3)])),
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="scenario", type_name="String", description="Scenario", hint="Description of the example scenario", order=0), SomFormFieldMeta(name="inputData", type_name="String", description="Input Data", hint="Example input values", order=1), SomFormFieldMeta(name="expectedOutcome", type_name="String", description="Expected Outcome", hint="Expected result of rule evaluation", order=2), SomFormFieldMeta(name="exampleType", type_name="String", description="Example Type", hint="Positive | Negative | EdgeCase | BoundaryCondition", order=3), SomFormFieldMeta(name="origin", type_name="String", description="Origin", hint="Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", order=4)])),
     ]
 
 
@@ -44208,6 +44378,18 @@ def _mc_ScenarioEntry(s):
             doc_comment="Scenario validation.",
             form=SomFormMeta(fields=[SomFormFieldMeta(name="acceptanceCriteria", type_name="String", description="Acceptance Criteria — how success is verified", hint="Criteria that confirm the scenario succeeded", order=0), SomFormFieldMeta(name="testScenarios", type_name="String", description="Test Scenarios — TC-xxx references", hint="TC-xxx test cases covering this scenario", order=1), SomFormFieldMeta(name="verificationMethod", type_name="String", description="Verification Method — manual, automated", hint="How the scenario is verified: manual or automated", order=2), SomFormFieldMeta(name="validationData", type_name="String", description="Validation Data — data to check", hint="Data checked to validate the outcome", order=3), SomFormFieldMeta(name="expectedMetrics", type_name="String", description="Expected Metrics — performance targets", hint="Performance or quality targets to meet", order=4), SomFormFieldMeta(name="knownIssues", type_name="String", description="Known Issues — documented problems", hint="Documented problems or limitations", order=5)]),
             extra=[SomMetaExtra(annotation="StandardReferences", args={"standards": ["ISO/IEC/IEEE 29119 — software testing (scenario validation)", "Cockburn — Writing Effective Use Cases: success guarantees"], "connotation": "Defines how the scenario is validated: acceptance criteria, test references, verification method, and expected metrics."})]),
+         _cx("ExamplesAndCriteria", s, _mc_ExamplesAndCriteria,
+            lambda r, c: SomMetaNode(
+                class_name="ExamplesAndCriteria",
+                member_name="examplesAndCriteria",
+                class_section_id="EXACR",
+                kind=SomMetaKind.COMPLEX,
+                type_name="ExamplesAndCriteria",
+                serialization_order=8,
+                doc_comment="The criteria and examples of the scenario as structured lists; the\nvalidation section (`SCVA`) keeps the narrative.",
+                class_doc_comment="EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.",
+                recursive=r,
+                children=c)),
     ]
 
 
@@ -45084,6 +45266,18 @@ def _mc_ScreenEntry(s):
             doc_comment="Contains 0+× ScreenResponsiveRule.",
             extra=[SomMetaExtra(annotation="StandardReferences", args={"standards": ["ISO 9241-125:2017 — adaptation of visual presentation to different display conditions", "ISO 9241-112:2017 — presentation of information across varying contexts of use"], "connotation": "The collection of responsive rules that adapt a screen layout to different device sizes."})],
             element_node=_cx("ScreenResponsiveRuleEntry", s, _mc_ScreenResponsiveRuleEntry, lambda r, c: SomMetaNode(class_name="ScreenResponsiveRuleEntry", class_section_id="SCRERU", kind=SomMetaKind.COMPLEX, type_name="ScreenResponsiveRuleEntry", doc_comment="A responsive rule entry (form).\n\nHow the screen adapts at different breakpoints.", class_doc_comment="A responsive rule entry (form).\n\nHow the screen adapts at different breakpoints.", recursive=r, children=c))),
+         _cx("ExamplesAndCriteria", s, _mc_ExamplesAndCriteria,
+            lambda r, c: SomMetaNode(
+                class_name="ExamplesAndCriteria",
+                member_name="examplesAndCriteria",
+                class_section_id="EXACR",
+                kind=SomMetaKind.COMPLEX,
+                type_name="ExamplesAndCriteria",
+                serialization_order=12,
+                doc_comment="The criteria and examples of the screen; a criterion may name one of\nthe screen's states or actions (`concerns`).",
+                class_doc_comment="EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.",
+                recursive=r,
+                children=c)),
     ]
 
 
@@ -46346,6 +46540,18 @@ def _mc_SecurityRequirementEntry(s):
                 class_doc_comment="4.3.1.n.6. Traceability.\n\nTraceability links to goals, use cases, processes, and other artifacts.\n\nLinks: `RETRAR.relatedDocuments` names `RFDOC`, one-way.",
                 recursive=r,
                 children=c)),
+         _cx("RequirementTestCases", s, _mc_RequirementTestCases,
+            lambda r, c: SomMetaNode(
+                class_name="RequirementTestCases",
+                member_name="testCases",
+                class_section_id="RETECA",
+                kind=SomMetaKind.COMPLEX,
+                type_name="RequirementTestCases",
+                serialization_order=9,
+                doc_comment="The test cases that verify this requirement.",
+                class_doc_comment="4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.",
+                recursive=r,
+                children=c)),
     ]
 
 
@@ -46833,6 +47039,38 @@ def _mc_ServerOperationEntry(s):
             serialization_order=5,
             doc_comment="Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.",
             form=SomFormMeta(fields=[SomFormFieldMeta(name="idempotency", type_name="OperationIdempotency", description="Idempotency", hint="Whether repeating the call repeats its effect", order=0, enum_values=["idempotent", "idempotentWithKey", "notIdempotent"]), SomFormFieldMeta(name="auditEvent", type_name="String", description="Audit Event", hint="The audit event the operation records, if any", order=1), SomFormFieldMeta(name="rateLimitClass", type_name="String", description="Rate-Limit Class", hint="The rate-limit class that throttles it", order=2), SomFormFieldMeta(name="callers", type_name="String", description="Callers", hint="Who calls it — client applications, services, roles", order=3), SomFormFieldMeta(name="callerScreens", type_name="String", description="Caller Screens", hint="The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.", order=4, refers_to=["SCREN.@sectionId"]), SomFormFieldMeta(name="stepUp", type_name="StepUpRequirement", description="Step-Up", hint="Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)", order=5, enum_values=["none", "always", "conditional", "tenantListed"]), SomFormFieldMeta(name="stepUpCondition", type_name="String", description="Step-Up Condition", hint="With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)", order=6)])),
+         SomMetaNode(
+            class_name="ServerOperationEntry",
+            member_name="preconditions",
+            section_id="SVOPRE",
+            kind=SomMetaKind.CONTENT,
+            type_name="String",
+            serialization_order=6,
+            content_type=SomContentTypeMeta(type="text", description=""),
+            content_help="State what must hold before the operation is called: the caller's state, the data that must exist, the conditions on the request.",
+            doc_comment="What must hold before the operation is called: the caller's state, the\ndata that must exist, the conditions on the request."),
+         SomMetaNode(
+            class_name="ServerOperationEntry",
+            member_name="postconditions",
+            section_id="SVOPOS",
+            kind=SomMetaKind.CONTENT,
+            type_name="String",
+            serialization_order=7,
+            content_type=SomContentTypeMeta(type="text", description=""),
+            content_help="State what holds after the operation succeeded: the data changed, the state reached, what the caller may rely on.",
+            doc_comment="What holds after the operation succeeded: the data changed, the state\nreached, what the caller may rely on."),
+         _cx("ExamplesAndCriteria", s, _mc_ExamplesAndCriteria,
+            lambda r, c: SomMetaNode(
+                class_name="ExamplesAndCriteria",
+                member_name="examplesAndCriteria",
+                class_section_id="EXACR",
+                kind=SomMetaKind.COMPLEX,
+                type_name="ExamplesAndCriteria",
+                serialization_order=8,
+                doc_comment="The examples and criteria that state this item's behaviour precisely\nenough to derive its tests.",
+                class_doc_comment="EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.",
+                recursive=r,
+                children=c)),
     ]
 
 
@@ -53965,6 +54203,18 @@ def _mc_TechnicalRequirementEntry(s):
                 class_doc_comment="4.3.1.n.6. Traceability.\n\nTraceability links to goals, use cases, processes, and other artifacts.\n\nLinks: `RETRAR.relatedDocuments` names `RFDOC`, one-way.",
                 recursive=r,
                 children=c)),
+         _cx("RequirementTestCases", s, _mc_RequirementTestCases,
+            lambda r, c: SomMetaNode(
+                class_name="RequirementTestCases",
+                member_name="testCases",
+                class_section_id="RETECA",
+                kind=SomMetaKind.COMPLEX,
+                type_name="RequirementTestCases",
+                serialization_order=9,
+                doc_comment="The test cases that verify this requirement.",
+                class_doc_comment="4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.",
+                recursive=r,
+                children=c)),
     ]
 
 
@@ -59814,6 +60064,10 @@ class AccessControlModelNav(SomMetaRef):
     @property
     def roleMatrix(self):
         return RoleMatrixNav(self.tree, f"{self.path}/roleMatrix")
+
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteriaNav(self.tree, f"{self.path}/examplesAndCriteria")
 
 
 class AccessControlModelSelectionNav(SomMetaRef):
@@ -70057,6 +70311,14 @@ class ErrorCodeEntryNav(SomMetaRef):
     def content(self):
         return SomMetaRef(self.tree, f"{self.path}/content")
 
+    @property
+    def raisedBy(self):
+        return SomListMetaRef(self.tree, f"{self.path}/ERRAIS-RAIS-LST", ErrorRaisedByEntryNav)
+
+    @property
+    def codeExamples(self):
+        return SomListMetaRef(self.tree, f"{self.path}/FAEXM-CODE-LST", FacetExampleEntryNav)
+
 
 class ErrorCodeRegistryNav(SomMetaRef):
     """Dot-notation accessors of ``ErrorCodeRegistry`` (SOM §8). Every getter is
@@ -70153,6 +70415,17 @@ class ErrorHandlingStandardsNav(SomMetaRef):
     @property
     def recovery(self):
         return SomMetaRef(self.tree, f"{self.path}/ERHASTRE")
+
+
+class ErrorRaisedByEntryNav(SomMetaRef):
+    """Dot-notation accessors of ``ErrorRaisedByEntry`` (SOM §8). Every getter is
+    one navigable position: ``.path`` is the absolute document path, ``.meta``
+    the metadata node. Past a recursive re-entry ``.path`` chains remain valid
+    document positions while ``.meta`` raises (the metadata tree ends there)."""
+
+    @property
+    def content(self):
+        return SomMetaRef(self.tree, f"{self.path}/content")
 
 
 class ErrorRecoveryNav(SomMetaRef):
@@ -70264,6 +70537,25 @@ class EvidenceRunNav(SomMetaRef):
     @property
     def content(self):
         return SomMetaRef(self.tree, f"{self.path}/content")
+
+
+class ExamplesAndCriteriaNav(SomMetaRef):
+    """Dot-notation accessors of ``ExamplesAndCriteria`` (SOM §8). Every getter is
+    one navigable position: ``.path`` is the absolute document path, ``.meta``
+    the metadata node. Past a recursive re-entry ``.path`` chains remain valid
+    document positions while ``.meta`` raises (the metadata tree ends there)."""
+
+    @property
+    def content(self):
+        return SomMetaRef(self.tree, f"{self.path}/content")
+
+    @property
+    def criteria(self):
+        return SomListMetaRef(self.tree, f"{self.path}/FACRIT-CRIT-LST", FacetCriterionEntryNav)
+
+    @property
+    def examples(self):
+        return SomListMetaRef(self.tree, f"{self.path}/FAEXM-EXAM-LST", FacetExampleEntryNav)
 
 
 class ExecutiveSummaryDistributionNav(SomMetaRef):
@@ -70958,6 +71250,28 @@ class ExternalSystemsContextNav(SomMetaRef):
     @property
     def systems(self):
         return SomListMetaRef(self.tree, f"{self.path}/EXSYCO-SYST-LST", ExternalSystemContextEntryNav)
+
+
+class FacetCriterionEntryNav(SomMetaRef):
+    """Dot-notation accessors of ``FacetCriterionEntry`` (SOM §8). Every getter is
+    one navigable position: ``.path`` is the absolute document path, ``.meta``
+    the metadata node. Past a recursive re-entry ``.path`` chains remain valid
+    document positions while ``.meta`` raises (the metadata tree ends there)."""
+
+    @property
+    def content(self):
+        return SomMetaRef(self.tree, f"{self.path}/content")
+
+
+class FacetExampleEntryNav(SomMetaRef):
+    """Dot-notation accessors of ``FacetExampleEntry`` (SOM §8). Every getter is
+    one navigable position: ``.path`` is the absolute document path, ``.meta``
+    the metadata node. Past a recursive re-entry ``.path`` chains remain valid
+    document positions while ``.meta`` raises (the metadata tree ends there)."""
+
+    @property
+    def content(self):
+        return SomMetaRef(self.tree, f"{self.path}/content")
 
 
 class FamilyComponentRefNav(SomMetaRef):
@@ -73118,6 +73432,10 @@ class InteractionEntryNav(SomMetaRef):
     @property
     def traceability(self):
         return SomMetaRef(self.tree, f"{self.path}/INTR")
+
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteriaNav(self.tree, f"{self.path}/examplesAndCriteria")
 
 
 class InteractionPatternEntryNav(SomMetaRef):
@@ -76921,6 +77239,10 @@ class OrganizationalRequirementEntryNav(SomMetaRef):
     @property
     def dependencies(self):
         return RequirementDependenciesNav(self.tree, f"{self.path}/dependencies")
+
+    @property
+    def testCases(self):
+        return RequirementTestCasesNav(self.tree, f"{self.path}/testCases")
 
 
 class OrganizationalRequirementsNav(SomMetaRef):
@@ -81429,6 +81751,10 @@ class RoleCombinationConstraintEntryNav(SomMetaRef):
     def content(self):
         return SomMetaRef(self.tree, f"{self.path}/content")
 
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteriaNav(self.tree, f"{self.path}/examplesAndCriteria")
+
 
 class RoleCompetencyEntryNav(SomMetaRef):
     """Dot-notation accessors of ``RoleCompetencyEntry`` (SOM §8). Every getter is
@@ -81450,6 +81776,10 @@ class RoleDataScopeEntryNav(SomMetaRef):
     @property
     def content(self):
         return SomMetaRef(self.tree, f"{self.path}/content")
+
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteriaNav(self.tree, f"{self.path}/examplesAndCriteria")
 
 
 class RoleExclusionEntryNav(SomMetaRef):
@@ -81533,6 +81863,10 @@ class RoleInheritanceRuleEntryNav(SomMetaRef):
     @property
     def content(self):
         return SomMetaRef(self.tree, f"{self.path}/content")
+
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteriaNav(self.tree, f"{self.path}/examplesAndCriteria")
 
 
 class RoleMatrixNav(SomMetaRef):
@@ -81881,6 +82215,10 @@ class ScenarioEntryNav(SomMetaRef):
     @property
     def validation(self):
         return SomMetaRef(self.tree, f"{self.path}/SCVA")
+
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteriaNav(self.tree, f"{self.path}/examplesAndCriteria")
 
 
 class ScenarioStepEntryNav(SomMetaRef):
@@ -82308,6 +82646,10 @@ class ScreenEntryNav(SomMetaRef):
     @property
     def responsiveRules(self):
         return SomListMetaRef(self.tree, f"{self.path}/SCRERU-RESP-LST", ScreenResponsiveRuleEntryNav)
+
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteriaNav(self.tree, f"{self.path}/examplesAndCriteria")
 
 
 class ScreenFieldEntryNav(SomMetaRef):
@@ -82952,6 +83294,10 @@ class SecurityRequirementEntryNav(SomMetaRef):
     def traceability(self):
         return RequirementTraceabilityNav(self.tree, f"{self.path}/traceability")
 
+    @property
+    def testCases(self):
+        return RequirementTestCasesNav(self.tree, f"{self.path}/testCases")
+
 
 class SecurityRequirementsNav(SomMetaRef):
     """Dot-notation accessors of ``SecurityRequirements`` (SOM §8). Every getter is
@@ -83204,6 +83550,18 @@ class ServerOperationEntryNav(SomMetaRef):
     @property
     def controls(self):
         return SomMetaRef(self.tree, f"{self.path}/SVOCT")
+
+    @property
+    def preconditions(self):
+        return SomMetaRef(self.tree, f"{self.path}/SVOPRE")
+
+    @property
+    def postconditions(self):
+        return SomMetaRef(self.tree, f"{self.path}/SVOPOS")
+
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteriaNav(self.tree, f"{self.path}/examplesAndCriteria")
 
 
 class ServerOperationMemberEntryNav(SomMetaRef):
@@ -86699,6 +87057,10 @@ class TechnicalRequirementEntryNav(SomMetaRef):
     @property
     def traceability(self):
         return RequirementTraceabilityNav(self.tree, f"{self.path}/traceability")
+
+    @property
+    def testCases(self):
+        return RequirementTestCasesNav(self.tree, f"{self.path}/testCases")
 
 
 class TechnicalRequirementsNav(SomMetaRef):
@@ -95359,6 +95721,14 @@ class D00SolutionBlueprintId(SomMetaRef):
     @property
     def AZHAN_HAND_LST(self):
         return SomListMetaRef(self.tree, f"{self.path}/securityAndAccessModel/accessControl/authorization/AZHAN-HAND-LST", AccessHandlerEntryId)
+
+    @property
+    def FACRIT_CRIT_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/securityAndAccessModel/accessControl/examplesAndCriteria/FACRIT-CRIT-LST", FacetCriterionEntryId)
+
+    @property
+    def FAEXM_EXAM_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/securityAndAccessModel/accessControl/examplesAndCriteria/FAEXM-EXAM-LST", FacetExampleEntryId)
 
     @property
     def SEVT_CUST_LST(self):
@@ -104228,6 +104598,14 @@ class D13CodeSpecsProjectionId(SomMetaRef):
         return SomListMetaRef(self.tree, f"{self.path}/accessControl/authorization/AZHAN-HAND-LST", AccessHandlerEntryId)
 
     @property
+    def FACRIT_CRIT_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/accessControl/examplesAndCriteria/FACRIT-CRIT-LST", FacetCriterionEntryId)
+
+    @property
+    def FAEXM_EXAM_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/accessControl/examplesAndCriteria/FAEXM-EXAM-LST", FacetExampleEntryId)
+
+    @property
     def SEVT_CUST_LST(self):
         return SomListMetaRef(self.tree, f"{self.path}/auditAndLogging/securityEvents/SEVT-CUST-LST", SecurityEventEntryId)
 
@@ -105692,6 +106070,21 @@ class ErrorCodeEntryId(SomMetaRef):
     reachable id is one step. ``.path`` and ``.meta`` agree with the
     dot-notation surface."""
 
+    @property
+    def ERRAIS_RAIS_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/ERRAIS-RAIS-LST", ErrorRaisedByEntryId)
+
+    @property
+    def FAEXM_CODE_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/FAEXM-CODE-LST", FacetExampleEntryId)
+
+
+class ErrorRaisedByEntryId(SomMetaRef):
+    """ID-tree accessors of ``ErrorRaisedByEntry`` (SOM §8): getters named by
+    section id (``-`` → ``_``), hoisted through id-less members so every
+    reachable id is one step. ``.path`` and ``.meta`` agree with the
+    dot-notation surface."""
+
 
 class EvaluationCriterionEntryId(SomMetaRef):
     """ID-tree accessors of ``EvaluationCriterionEntry`` (SOM §8): getters named by
@@ -106163,6 +106556,20 @@ class ExternalSystemContextEntryId(SomMetaRef):
     @property
     def EXSYCO_DATA(self):
         return SomMetaRef(self.tree, f"{self.path}/EXSYCO-DATA")
+
+
+class FacetCriterionEntryId(SomMetaRef):
+    """ID-tree accessors of ``FacetCriterionEntry`` (SOM §8): getters named by
+    section id (``-`` → ``_``), hoisted through id-less members so every
+    reachable id is one step. ``.path`` and ``.meta`` agree with the
+    dot-notation surface."""
+
+
+class FacetExampleEntryId(SomMetaRef):
+    """ID-tree accessors of ``FacetExampleEntry`` (SOM §8): getters named by
+    section id (``-`` → ``_``), hoisted through id-less members so every
+    reachable id is one step. ``.path`` and ``.meta`` agree with the
+    dot-notation surface."""
 
 
 class FamilyComponentRefId(SomMetaRef):
@@ -106965,6 +107372,14 @@ class InteractionEntryId(SomMetaRef):
     @property
     def INTR(self):
         return SomMetaRef(self.tree, f"{self.path}/INTR")
+
+    @property
+    def FACRIT_CRIT_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FACRIT-CRIT-LST", FacetCriterionEntryId)
+
+    @property
+    def FAEXM_EXAM_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FAEXM-EXAM-LST", FacetExampleEntryId)
 
 
 class InteractionPatternEntryId(SomMetaRef):
@@ -107941,6 +108356,10 @@ class OrganizationalRequirementEntryId(SomMetaRef):
     @property
     def RQDEP_ITEM_LST(self):
         return SomListMetaRef(self.tree, f"{self.path}/dependencies/RQDEP-ITEM-LST", RequirementDependencyEntryId)
+
+    @property
+    def RQTSC_TEST_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/testCases/RQTSC-TEST-LST", RequirementTestCaseEntryId)
 
 
 class OrganizationalUnitContextEntryId(SomMetaRef):
@@ -109431,6 +109850,14 @@ class RoleCombinationConstraintEntryId(SomMetaRef):
     reachable id is one step. ``.path`` and ``.meta`` agree with the
     dot-notation surface."""
 
+    @property
+    def FACRIT_CRIT_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FACRIT-CRIT-LST", FacetCriterionEntryId)
+
+    @property
+    def FAEXM_EXAM_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FAEXM-EXAM-LST", FacetExampleEntryId)
+
 
 class RoleCompetencyEntryId(SomMetaRef):
     """ID-tree accessors of ``RoleCompetencyEntry`` (SOM §8): getters named by
@@ -109444,6 +109871,14 @@ class RoleDataScopeEntryId(SomMetaRef):
     section id (``-`` → ``_``), hoisted through id-less members so every
     reachable id is one step. ``.path`` and ``.meta`` agree with the
     dot-notation surface."""
+
+    @property
+    def FACRIT_CRIT_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FACRIT-CRIT-LST", FacetCriterionEntryId)
+
+    @property
+    def FAEXM_EXAM_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FAEXM-EXAM-LST", FacetExampleEntryId)
 
 
 class RoleExclusionEntryId(SomMetaRef):
@@ -109465,6 +109900,14 @@ class RoleInheritanceRuleEntryId(SomMetaRef):
     section id (``-`` → ``_``), hoisted through id-less members so every
     reachable id is one step. ``.path`` and ``.meta`` agree with the
     dot-notation surface."""
+
+    @property
+    def FACRIT_CRIT_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FACRIT-CRIT-LST", FacetCriterionEntryId)
+
+    @property
+    def FAEXM_EXAM_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FAEXM-EXAM-LST", FacetExampleEntryId)
 
 
 class RolePermissionEntryId(SomMetaRef):
@@ -109548,6 +109991,14 @@ class ScenarioEntryId(SomMetaRef):
     @property
     def SCVA(self):
         return SomMetaRef(self.tree, f"{self.path}/SCVA")
+
+    @property
+    def FACRIT_CRIT_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FACRIT-CRIT-LST", FacetCriterionEntryId)
+
+    @property
+    def FAEXM_EXAM_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FAEXM-EXAM-LST", FacetExampleEntryId)
 
 
 class ScenarioStepEntryId(SomMetaRef):
@@ -109824,6 +110275,14 @@ class ScreenEntryId(SomMetaRef):
     def SCRERU_RESP_LST(self):
         return SomListMetaRef(self.tree, f"{self.path}/SCRERU-RESP-LST", ScreenResponsiveRuleEntryId)
 
+    @property
+    def FACRIT_CRIT_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FACRIT-CRIT-LST", FacetCriterionEntryId)
+
+    @property
+    def FAEXM_EXAM_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FAEXM-EXAM-LST", FacetExampleEntryId)
+
 
 class ScreenFieldEntryId(SomMetaRef):
     """ID-tree accessors of ``ScreenFieldEntry`` (SOM §8): getters named by
@@ -110013,6 +110472,10 @@ class SecurityRequirementEntryId(SomMetaRef):
     def RETRIM(self):
         return SomMetaRef(self.tree, f"{self.path}/traceability/RETRIM")
 
+    @property
+    def RQTSC_TEST_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/testCases/RQTSC-TEST-LST", RequirementTestCaseEntryId)
+
 
 class SecurityStandardComplianceEntryId(SomMetaRef):
     """ID-tree accessors of ``SecurityStandardComplianceEntry`` (SOM §8): getters named by
@@ -110138,6 +110601,22 @@ class ServerOperationEntryId(SomMetaRef):
     @property
     def SVOCT(self):
         return SomMetaRef(self.tree, f"{self.path}/SVOCT")
+
+    @property
+    def SVOPRE(self):
+        return SomMetaRef(self.tree, f"{self.path}/SVOPRE")
+
+    @property
+    def SVOPOS(self):
+        return SomMetaRef(self.tree, f"{self.path}/SVOPOS")
+
+    @property
+    def FACRIT_CRIT_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FACRIT-CRIT-LST", FacetCriterionEntryId)
+
+    @property
+    def FAEXM_EXAM_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/examplesAndCriteria/FAEXM-EXAM-LST", FacetExampleEntryId)
 
 
 class ServerOperationMemberEntryId(SomMetaRef):
@@ -111182,6 +111661,10 @@ class TechnicalRequirementEntryId(SomMetaRef):
     @property
     def RETRIM(self):
         return SomMetaRef(self.tree, f"{self.path}/traceability/RETRIM")
+
+    @property
+    def RQTSC_TEST_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/testCases/RQTSC-TEST-LST", RequirementTestCaseEntryId)
 
 
 class TechnologyDataVariationsId(SomMetaRef):

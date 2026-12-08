@@ -117,6 +117,8 @@ const Set<String> kRenderedAnnotations = {
   'FollowUpKind', // process chips
   'NoArtifact', // the "feeds nothing" verdict chip
   'CodeSpecsProjection', // projection chip
+  'TestBasis', // `test basis` chip on the class row, see [linkChips]
+  'TestFacet', // `test facet` chip on the class row, see [linkChips]
   // Closed choices.
   'OneOf', // the choice group node
   'Case', // `case:` chips on the alternatives
@@ -430,6 +432,26 @@ SpecChip? _linkChip(SpecAnnotation a) {
 
   final note = text('note');
   switch (a.name) {
+    // The two markers of the examples-and-criteria facet
+    // (`tom_specs_model_rules.md` §5.10): not links, but class-row statements
+    // that every app renders where it renders a class's link chips.
+    case 'TestBasis':
+      return const SpecChip(
+        'test basis',
+        SpecChipRole.structural,
+        tooltip:
+            'Tests are derived from this item kind: it carries the '
+            'examples-and-criteria facet or a place that counts as it '
+            '(§10.2 TEST-FACET)',
+      );
+    case 'TestFacet':
+      return const SpecChip(
+        'test facet',
+        SpecChipRole.structural,
+        tooltip:
+            'States behaviour precisely enough to derive a test: criteria, '
+            'examples, test cases or test scenarios',
+      );
     case 'SyncedWith':
       final doc = text('document') ?? '?';
       final relations = [

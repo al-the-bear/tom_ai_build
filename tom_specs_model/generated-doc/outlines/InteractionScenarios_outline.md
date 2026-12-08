@@ -58,6 +58,12 @@
           screenMockup @mermaid-flow
       - businessRules: `InteractionBusinessRules`[]
         - content @Form(validationRules, calculationRules, authorizationRules, workflowRules, notificationRules, integrationRules)
+      - `ExamplesAndCriteria`
+        - content @description
+        - criteria: `FacetCriterionEntry`[]
+          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+        - examples: `FacetExampleEntry`[]
+          - content @Form(scenario, input, expectedOutcome, kind, origin)
   - `KeyScenarios`
     - content, overview
     - [1,] scenarios: `ScenarioEntry`[]
@@ -73,6 +79,12 @@
           - content @Form(stepNumber, action, response, expectedResult, serverOperation)
           - serverCallSteps: `ServerCallStepEntry`[]
             - content @Form(role, systemAction, condition)
+      - `ExamplesAndCriteria`
+        - content @description
+        - criteria: `FacetCriterionEntry`[]
+          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+        - examples: `FacetExampleEntry`[]
+          - content @Form(scenario, input, expectedOutcome, kind, origin)
   - `ActorRelationshipDiagram`
     - content, overview, actorHierarchy @mermaid-flow, actorSystemDiagram @mermaid-flow
   - endToEndTestScenarios: `EndToEndTestScenario`[]

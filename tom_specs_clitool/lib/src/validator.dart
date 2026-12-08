@@ -1221,6 +1221,31 @@ void _validateStructuralInvariants(
 
   // --- Step 23 — `tom_specs_model_rules.md` §10.2 invariant SAME-AS: a section reached twice, one holder
   links.checkSameAs(errors);
+
+  // --- Step 24 — `tom_specs_model_rules.md` §10.2 invariant TEST-FACET: every test basis has a facet
+  errors.addAll(testFacetViolations(classes));
+}
+
+/// `tom_specs_model_rules.md` §10.2 invariant `TEST-FACET`: every class marked
+/// `@TestBasis` (an item kind tests are derived from) carries a member whose
+/// class, or whose list's element class, is marked `@TestFacet` — the
+/// examples-and-criteria facet or one of the existing places that count as it.
+List<String> testFacetViolations(Map<String, ModelClass> classes) {
+  bool isFacet(String typeName) =>
+      classes[typeName.replaceAll('?', '')]?.getAnnotation('TestFacet') != null;
+  return [
+    for (final MapEntry(key: name, value: cls) in classes.entries)
+      if (cls.getAnnotation('TestBasis') != null &&
+          !cls.fields.any(
+            (f) => f.isList
+                ? isFacet(f.listElementTypeName ?? '')
+                : isFacet(f.typeName),
+          ))
+        'TEST-FACET: $name is a @TestBasis but carries no member whose class '
+            '(or list element class) is a @TestFacet — give it the '
+            'examples-and-criteria facet or one of the places that count as it '
+            '(`tom_specs_model_rules.md` §5.10)',
+  ];
 }
 
 /// The `CodeSpecPart` values with no generated surface — reserved so a section

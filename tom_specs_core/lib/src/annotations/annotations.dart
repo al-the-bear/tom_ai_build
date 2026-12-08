@@ -39,6 +39,8 @@ export 'standard_references.dart';
 export 'same_as.dart';
 export 'summary_of.dart';
 export 'synced_with.dart';
+export 'test_basis.dart';
+export 'test_facet.dart';
 export 'text_required.dart';
 export 'unused.dart';
 export 'validation_prompt.dart';

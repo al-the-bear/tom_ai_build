@@ -39,20 +39,20 @@ or pin both in your `package.json`:
 
 ```json
 "dependencies": {
-  "tom_som_typescript_runtime": "^1.15.0",
-  "tom_som_typescript_v0": "^1.15.0"
+  "tom_som_typescript_runtime": "^1.16.0",
+  "tom_som_typescript_v0": "^1.16.0"
 }
 ```
 
 The published package ships compiled `dist/` (`.js` + `.d.ts`), so no build step is required to consume it.
 
-`tom_som_typescript_v0` and `tom_som_typescript_runtime` both carry version `1.15.0`, taken from the TomSpecs model version — pin them together. Every other dependency route (git, path, vendored, build-from-source) is in [readme_howtointegrate.md](readme_howtointegrate.md).
+`tom_som_typescript_v0` and `tom_som_typescript_runtime` both carry version `1.16.0`, taken from the TomSpecs model version — pin them together. Every other dependency route (git, path, vendored, build-from-source) is in [readme_howtointegrate.md](readme_howtointegrate.md).
 
 ## Features
 
 ### Document roots
 
-Each root is a whole TomSpecs document, and the first segment of every path beneath it is its section id. Construct the root you need over a `SpecDocument`; the 1290 model classes are reached through it.
+Each root is a whole TomSpecs document, and the first segment of every path beneath it is its section id. Construct the root you need over a `SpecDocument`; the 1294 model classes are reached through it.
 
 | Section id | Document | Generated root type |
 | ---------- | -------- | ------------------- |
@@ -233,7 +233,7 @@ The same shape repeats for all nine languages; the corpus at the bottom is share
 
 ## Status
 
-Version **1.15.0**, tracking the TomSpecs model version and matching `tom_som_typescript_runtime`. Generated surface: 15 document roots, 1290 model classes. Verify the package with:
+Version **1.16.0**, tracking the TomSpecs model version and matching `tom_som_typescript_runtime`. Generated surface: 15 document roots, 1294 model classes. Verify the package with:
 
 ```bash
 npm install

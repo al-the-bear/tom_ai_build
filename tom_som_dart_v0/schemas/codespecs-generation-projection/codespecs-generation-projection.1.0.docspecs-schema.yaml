@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: codespecs-generation-projection/1.15
+# Schema: codespecs-generation-projection/1.16
 
 title-format: "# <!--[CGP]--> CodeSpecs Generation Projection"
 section-types:
@@ -163,6 +163,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per enterprise system.
+  errais-rais-lst:
+    prefix: ERRAIS_RAIS_LST
+    subsection-types:
+      errais-rais:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one entry per operation that raises the code, with the condition."
   exfima-fiel-lst:
     prefix: EXFIMA_FIEL_LST
     subsection-types:
@@ -195,6 +203,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per size-and-splitting setting.
+  facrit-crit-lst:
+    prefix: FACRIT_CRIT_LST
+    subsection-types:
+      facrit-crit:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one criterion per testable condition.
   famref-comp-lst:
     prefix: FAMREF_COMP_LST
     subsection-types:
@@ -778,6 +794,22 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per extension step.
+  faexm-code-lst:
+    prefix: FAEXM_CODE_LST
+    subsection-types:
+      faexm-code:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one example per situation that produces the code.
+  faexm-exam-lst:
+    prefix: FAEXM_EXAM_LST
+    subsection-types:
+      faexm-exam:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one example per case worth a test: positive, negative, edge case, boundary, error."
   fehok-hook-lst:
     prefix: FEHOK_HOOK_LST
     subsection-types:
@@ -1728,6 +1760,12 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per entitlement.
+  errais-rais:
+    prefix: ERRAIS_RAIS_
+    pattern-check-id:
+      pattern: ^ERRAIS-RAIS-.+$
+      error-message: IDs of this section must match ERRAIS-RAIS-xxx
+    description: "Add one entry per operation that raises the code, with the condition."
   ete-expo-lst:
     prefix: ETE_EXPO_LST
     subsection-types:
@@ -1792,6 +1830,12 @@ section-types:
       pattern: ^EXSISE-SIZE-.+$
       error-message: IDs of this section must match EXSISE-SIZE-xxx
     description: Add one entry per size-and-splitting setting.
+  facrit-crit:
+    prefix: FACRIT_CRIT_
+    pattern-check-id:
+      pattern: ^FACRIT-CRIT-.+$
+      error-message: IDs of this section must match FACRIT-CRIT-xxx
+    description: Add one criterion per testable condition.
   famref-comp:
     prefix: FAMREF_COMP_
     pattern-check-id:
@@ -2251,6 +2295,9 @@ section-types:
     description: Add one entry per report data filter.
   rodasc-data:
     prefix: RODASC_DATA_
+    subsection-types:
+      exacr:
+        max-count: 1
     pattern-check-id:
       pattern: ^RODASC-DATA-.+$
       error-message: IDs of this section must match RODASC-DATA-xxx
@@ -2749,6 +2796,11 @@ section-types:
     description: Add one entry per entity relationship.
   ercen-code:
     prefix: ERCEN_CODE_
+    subsection-types:
+      errais-rais-lst:
+        max-count: 1
+      faexm-code-lst:
+        max-count: 1
     pattern-check-id:
       pattern: ^ERCEN-CODE-.+$
       error-message: IDs of this section must match ERCEN-CODE-xxx
@@ -2783,6 +2835,18 @@ section-types:
       pattern: ^EXTST-STEP-.+$
       error-message: IDs of this section must match EXTST-STEP-xxx
     description: Add one entry per extension step.
+  faexm-code:
+    prefix: FAEXM_CODE_
+    pattern-check-id:
+      pattern: ^FAEXM-CODE-.+$
+      error-message: IDs of this section must match FAEXM-CODE-xxx
+    description: Add one example per situation that produces the code.
+  faexm-exam:
+    prefix: FAEXM_EXAM_
+    pattern-check-id:
+      pattern: ^FAEXM-EXAM-.+$
+      error-message: IDs of this section must match FAEXM-EXAM-xxx
+    description: "Add one example per case worth a test: positive, negative, edge case, boundary, error."
   fehok-hook:
     prefix: FEHOK_HOOK_
     subsection-types:
@@ -3041,12 +3105,18 @@ section-types:
     description: Add one entry per relationship attribute.
   rlcmb-comb:
     prefix: RLCMB_COMB_
+    subsection-types:
+      exacr:
+        max-count: 1
     pattern-check-id:
       pattern: ^RLCMB-COMB-.+$
       error-message: IDs of this section must match RLCMB-COMB-xxx
     description: Add one entry per role combination rule.
   rlinh-inhe:
     prefix: RLINH_INHE_
+    subsection-types:
+      exacr:
+        max-count: 1
     pattern-check-id:
       pattern: ^RLINH-INHE-.+$
       error-message: IDs of this section must match RLINH-INHE-xxx
@@ -3094,6 +3164,8 @@ section-types:
       scti:
         max-count: 1
       scva:
+        max-count: 1
+      exacr:
         max-count: 1
     pattern-check-id:
       pattern: ^SCNRY-SCEN-.+$
@@ -3172,6 +3244,8 @@ section-types:
       epnt-entr-lst:
         max-count: 1
       screru-resp-lst:
+        max-count: 1
+      exacr:
         max-count: 1
     pattern-check-id:
       pattern: ^SCREN-ITEM-.+$
@@ -3264,6 +3338,12 @@ section-types:
       svobi-bind-lst:
         max-count: 1
       svoct:
+        max-count: 1
+      svopre:
+        max-count: 1
+      svopos:
+        max-count: 1
+      exacr:
         max-count: 1
     pattern-check-id:
       pattern: ^SVOPE-OPER-.+$
@@ -3804,6 +3884,8 @@ section-types:
       inburu-busi-lst:
         max-count: 1
       intr:
+        max-count: 1
+      exacr:
         max-count: 1
     pattern-check-id:
       pattern: ^INEN-INTE-.+$
@@ -7149,6 +7231,12 @@ section-types:
     prefix: STLIPO
     format: stlipo-form
     description: Storage Lifecycle Policy.
+  svopos:
+    prefix: SVOPOS
+    description: "State what holds after the operation succeeded: the data changed, the state reached, what the caller may rely on."
+  svopre:
+    prefix: SVOPRE
+    description: "State what must hold before the operation is called: the caller's state, the data that must exist, the conditions on the request."
   syarsp:
     prefix: SYARSP
     subsection-types:
@@ -7668,6 +7756,14 @@ section-types:
     prefix: ESCET
     format: escet-form
     description: Testing and notes.
+  exacr:
+    prefix: EXACR
+    subsection-types:
+      facrit-crit-lst:
+        max-count: 1
+      faexm-exam-lst:
+        max-count: 1
+    description: "State the behaviour as criteria (given, when, then) and examples (input, expected outcome). Write one criterion per testable condition and one example per case worth a test: the normal case, the refusals, the edge cases, the limits and the failures."
   fwrcp:
     prefix: FWRCP
     format: fwrcp-form
@@ -8434,6 +8530,8 @@ section-types:
       usau:
         max-count: 1
       roma:
+        max-count: 1
+      exacr:
         max-count: 1
     description: Access control model — CE-AZ authorization/identity seed.
   aceb:

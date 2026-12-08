@@ -1626,6 +1626,73 @@ pub fn parse_evidence_side(token: &str) -> String {
     }
 }
 
+/// Generated enum constants for `ExampleKind` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// The intended behaviour for a valid input.
+pub const EXAMPLE_KIND_POSITIVE: &str = "positive";
+/// The behaviour for an input the item refuses.
+pub const EXAMPLE_KIND_NEGATIVE: &str = "negative";
+/// A rare but valid situation.
+pub const EXAMPLE_KIND_EDGE_CASE: &str = "edgeCase";
+/// A value at a limit, on either side.
+pub const EXAMPLE_KIND_BOUNDARY: &str = "boundary";
+/// The behaviour when something fails.
+pub const EXAMPLE_KIND_ERROR: &str = "error";
+
+/// ExampleKind is the generated enum for `ExampleKind` values.
+///
+/// The stored token is what [ExampleKind::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ExampleKind {
+    /// The intended behaviour for a valid input.
+    Positive,
+    /// The behaviour for an input the item refuses.
+    Negative,
+    /// A rare but valid situation.
+    EdgeCase,
+    /// A value at a limit, on either side.
+    Boundary,
+    /// The behaviour when something fails.
+    Error,
+}
+
+impl ExampleKind {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ExampleKind::Positive => "positive",
+            ExampleKind::Negative => "negative",
+            ExampleKind::EdgeCase => "edgeCase",
+            ExampleKind::Boundary => "boundary",
+            ExampleKind::Error => "error",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "positive" => Some(ExampleKind::Positive),
+            "negative" => Some(ExampleKind::Negative),
+            "edgeCase" => Some(ExampleKind::EdgeCase),
+            "boundary" => Some(ExampleKind::Boundary),
+            "error" => Some(ExampleKind::Error),
+            _ => None,
+        }
+    }
+}
+
+/// parse_example_kind returns token when it is a known ExampleKind value, else "".
+pub fn parse_example_kind(token: &str) -> String {
+    match token {
+        EXAMPLE_KIND_POSITIVE | EXAMPLE_KIND_NEGATIVE | EXAMPLE_KIND_EDGE_CASE | EXAMPLE_KIND_BOUNDARY | EXAMPLE_KIND_ERROR => token.to_string(),
+        _ => String::new(),
+    }
+}
+
 /// Generated enum constants for `ExportFieldKind` values. The stored token is byte-
 /// identical across every language port, so documents stay cross-compatible.
 /// A textual export field.
@@ -5639,6 +5706,11 @@ impl AccessControlModel {
     /// 9.1.5. Role Matrix.
     pub fn role_matrix(&self) -> RoleMatrix {
         RoleMatrix::new(self.node.doc(), format!("{}/{}", self.node.path(), "roleMatrix"))
+    }
+
+    /// The criteria and examples of what the call matrix cannot express.
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteria {
+        ExamplesAndCriteria::new(self.node.doc(), format!("{}/{}", self.node.path(), "examplesAndCriteria"))
     }
 }
 
@@ -17046,7 +17118,7 @@ pub struct D00SolutionBlueprint {
 }
 
 /// D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D00_SOLUTION_BLUEPRINT_MODEL_VERSION: &str = "1.15";
+pub const D00_SOLUTION_BLUEPRINT_MODEL_VERSION: &str = "1.16";
 
 impl D00SolutionBlueprint {
     /// Creates the typed facade at the document root and verifies the
@@ -17191,7 +17263,7 @@ pub struct D01CurrentLandscapeAssessment {
 }
 
 /// D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION: &str = "1.15";
+pub const D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION: &str = "1.16";
 
 impl D01CurrentLandscapeAssessment {
     /// Creates the typed facade at the document root and verifies the
@@ -17333,7 +17405,7 @@ pub struct D02TargetOperatingModel {
 }
 
 /// D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D02_TARGET_OPERATING_MODEL_MODEL_VERSION: &str = "1.15";
+pub const D02_TARGET_OPERATING_MODEL_MODEL_VERSION: &str = "1.16";
 
 impl D02TargetOperatingModel {
     /// Creates the typed facade at the document root and verifies the
@@ -17491,7 +17563,7 @@ pub struct D03InformationModel {
 }
 
 /// D03_INFORMATION_MODEL_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D03_INFORMATION_MODEL_MODEL_VERSION: &str = "1.15";
+pub const D03_INFORMATION_MODEL_MODEL_VERSION: &str = "1.16";
 
 impl D03InformationModel {
     /// Creates the typed facade at the document root and verifies the
@@ -17724,7 +17796,7 @@ pub struct D04RequirementsSpecification {
 }
 
 /// D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION: &str = "1.15";
+pub const D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION: &str = "1.16";
 
 impl D04RequirementsSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -17870,7 +17942,7 @@ pub struct D05InteractionScenarios {
 }
 
 /// D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D05_INTERACTION_SCENARIOS_MODEL_VERSION: &str = "1.15";
+pub const D05_INTERACTION_SCENARIOS_MODEL_VERSION: &str = "1.16";
 
 impl D05InteractionScenarios {
     /// Creates the typed facade at the document root and verifies the
@@ -18008,7 +18080,7 @@ pub struct D06ArchitectureTechnologySpecification {
 }
 
 /// D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION: &str = "1.15";
+pub const D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION: &str = "1.16";
 
 impl D06ArchitectureTechnologySpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18165,7 +18237,7 @@ pub struct D07IntegrationInterfaceSpecification {
 }
 
 /// D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION: &str = "1.15";
+pub const D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION: &str = "1.16";
 
 impl D07IntegrationInterfaceSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18328,7 +18400,7 @@ pub struct D08SecurityAccessSpecification {
 }
 
 /// D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION: &str = "1.15";
+pub const D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION: &str = "1.16";
 
 impl D08SecurityAccessSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18478,7 +18550,7 @@ pub struct D09ExperienceDesignSpecification {
 }
 
 /// D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION: &str = "1.15";
+pub const D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION: &str = "1.16";
 
 impl D09ExperienceDesignSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18641,7 +18713,7 @@ pub struct D10QualityAcceptancePlan {
 }
 
 /// D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION: &str = "1.15";
+pub const D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION: &str = "1.16";
 
 impl D10QualityAcceptancePlan {
     /// Creates the typed facade at the document root and verifies the
@@ -18834,7 +18906,7 @@ pub struct D11DeliveryRoadmap {
 }
 
 /// D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D11_DELIVERY_ROADMAP_MODEL_VERSION: &str = "1.15";
+pub const D11_DELIVERY_ROADMAP_MODEL_VERSION: &str = "1.16";
 
 impl D11DeliveryRoadmap {
     /// Creates the typed facade at the document root and verifies the
@@ -18982,7 +19054,7 @@ pub struct D12TransitionRolloutPlan {
 }
 
 /// D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION: &str = "1.15";
+pub const D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION: &str = "1.16";
 
 impl D12TransitionRolloutPlan {
     /// Creates the typed facade at the document root and verifies the
@@ -19155,7 +19227,7 @@ pub struct D13CodeSpecsProjection {
 }
 
 /// D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D13_CODE_SPECS_PROJECTION_MODEL_VERSION: &str = "1.15";
+pub const D13_CODE_SPECS_PROJECTION_MODEL_VERSION: &str = "1.16";
 
 impl D13CodeSpecsProjection {
     /// Creates the typed facade at the document root and verifies the
@@ -19417,7 +19489,7 @@ pub struct D14ProductReleaseManagement {
 }
 
 /// D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION: &str = "1.15";
+pub const D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION: &str = "1.16";
 
 impl D14ProductReleaseManagement {
     /// Creates the typed facade at the document root and verifies the
@@ -27350,6 +27422,27 @@ impl ErrorCodeEntry {
     pub fn content(&self) -> ErrorCodeEntryContentForm {
         ErrorCodeEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
     }
+
+    /// The operations that raise this code, each with the condition under
+    /// which it does.
+    pub fn raised_by(&self) -> som::SomList<ErrorRaisedByEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "ERRAIS-RAIS-LST"),
+            Box::new(ErrorRaisedByEntry::new),
+            "ERRAIS-RAIS-xxx".to_string(),
+        )
+    }
+
+    /// Worked examples of the code: the input and situation that produce it.
+    pub fn code_examples(&self) -> som::SomList<FacetExampleEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "FAEXM-CODE-LST"),
+            Box::new(FacetExampleEntry::new),
+            "FAEXM-CODE-xxx".to_string(),
+        )
+    }
 }
 
 /// 7.6. Error Code Registry.
@@ -27540,6 +27633,32 @@ impl ErrorHandlingStandards {
     /// Recovery guidance.
     pub fn recovery(&self) -> ErrorHandlingStandardsRecoveryForm {
         ErrorHandlingStandardsRecoveryForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "ERHASTRE"))
+    }
+}
+
+/// ERRAIS An operation that raises an error code, and when (form).
+pub struct ErrorRaisedByEntry {
+    pub node: som::SomNode,
+}
+
+impl ErrorRaisedByEntry {
+    /// Binds a ErrorRaisedByEntry facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ErrorRaisedByEntry {
+        ErrorRaisedByEntry { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> ErrorRaisedByEntryContentForm {
+        ErrorRaisedByEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
     }
 }
 
@@ -27776,6 +27895,61 @@ impl EvidenceRun {
     /// §11.4 rule 7); the field values themselves live in the section's `form`.
     pub fn content(&self) -> EvidenceRunContentForm {
         EvidenceRunContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
+/// EXACR The examples and criteria of an item.
+///
+/// Two lists: the **criteria** (given, when, then) and the **examples**
+/// (scenario, input, expected outcome, kind). Together they state the item's
+/// behaviour so a test can be derived from it without asking.
+pub struct ExamplesAndCriteria {
+    pub node: som::SomNode,
+}
+
+impl ExamplesAndCriteria {
+    /// Binds a ExamplesAndCriteria facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ExamplesAndCriteria {
+        ExamplesAndCriteria { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(&format!("{}/{}", self.node.path(), "content"))
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = format!("{}/{}", self.node.path(), "content");
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    /// The criteria, one per testable condition.
+    pub fn criteria(&self) -> som::SomList<FacetCriterionEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "FACRIT-CRIT-LST"),
+            Box::new(FacetCriterionEntry::new),
+            "FACRIT-CRIT-xxx".to_string(),
+        )
+    }
+
+    /// The examples, one per case worth a test.
+    pub fn examples(&self) -> som::SomList<FacetExampleEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "FAEXM-EXAM-LST"),
+            Box::new(FacetExampleEntry::new),
+            "FAEXM-EXAM-xxx".to_string(),
+        )
     }
 }
 
@@ -29221,6 +29395,66 @@ impl ExternalSystemsContext {
             Box::new(ExternalSystemContextEntry::new),
             "EXSYCO-SYST-xxx".to_string(),
         )
+    }
+}
+
+/// FACRIT An acceptance criterion of the facet (form).
+///
+/// Shaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):
+/// given, when, then, with its verification method, test type, priority and
+/// status.
+pub struct FacetCriterionEntry {
+    pub node: som::SomNode,
+}
+
+impl FacetCriterionEntry {
+    /// Binds a FacetCriterionEntry facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> FacetCriterionEntry {
+        FacetCriterionEntry { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> FacetCriterionEntryContentForm {
+        FacetCriterionEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
+/// FAEXM A worked example of the facet (form).
+///
+/// Shaped like a business rule's example (`RuleExampleEntry`), generalised to
+/// every item kind: the scenario, the input, the expected outcome and what the
+/// example shows.
+pub struct FacetExampleEntry {
+    pub node: som::SomNode,
+}
+
+impl FacetExampleEntry {
+    /// Binds a FacetExampleEntry facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> FacetExampleEntry {
+        FacetExampleEntry { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> FacetExampleEntryContentForm {
+        FacetExampleEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
     }
 }
 
@@ -33782,6 +34016,12 @@ impl InteractionEntry {
     /// Related elements and traceability.
     pub fn traceability(&self) -> InteractionEntryTraceabilityForm {
         InteractionEntryTraceabilityForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "INTR"))
+    }
+
+    /// The criteria of the main, alternative and exception flows, and their
+    /// examples.
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteria {
+        ExamplesAndCriteria::new(self.node.doc(), format!("{}/{}", self.node.path(), "examplesAndCriteria"))
     }
 }
 
@@ -41616,6 +41856,11 @@ impl OrganizationalRequirementEntry {
     /// 4.3.4.n.3. Dependencies.
     pub fn dependencies(&self) -> RequirementDependencies {
         RequirementDependencies::new(self.node.doc(), format!("{}/{}", self.node.path(), "dependencies"))
+    }
+
+    /// The test cases that verify this requirement.
+    pub fn test_cases(&self) -> RequirementTestCases {
+        RequirementTestCases::new(self.node.doc(), format!("{}/{}", self.node.path(), "testCases"))
     }
 }
 
@@ -51283,6 +51528,11 @@ impl RoleCombinationConstraintEntry {
     pub fn content(&self) -> RoleCombinationConstraintEntryContentForm {
         RoleCombinationConstraintEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
     }
+
+    /// The criteria and examples of what the call matrix cannot express.
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteria {
+        ExamplesAndCriteria::new(self.node.doc(), format!("{}/{}", self.node.path(), "examplesAndCriteria"))
+    }
 }
 
 /// Role competency entry (form).
@@ -51337,6 +51587,11 @@ impl RoleDataScopeEntry {
     /// §11.4 rule 7); the field values themselves live in the section's `form`.
     pub fn content(&self) -> RoleDataScopeEntryContentForm {
         RoleDataScopeEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+
+    /// The criteria and examples of what the call matrix cannot express.
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteria {
+        ExamplesAndCriteria::new(self.node.doc(), format!("{}/{}", self.node.path(), "examplesAndCriteria"))
     }
 }
 
@@ -51531,6 +51786,11 @@ impl RoleInheritanceRuleEntry {
     /// §11.4 rule 7); the field values themselves live in the section's `form`.
     pub fn content(&self) -> RoleInheritanceRuleEntryContentForm {
         RoleInheritanceRuleEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+
+    /// The criteria and examples of what the call matrix cannot express.
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteria {
+        ExamplesAndCriteria::new(self.node.doc(), format!("{}/{}", self.node.path(), "examplesAndCriteria"))
     }
 }
 
@@ -52233,6 +52493,12 @@ impl ScenarioEntry {
     /// Scenario validation.
     pub fn validation(&self) -> ScenarioEntryValidationForm {
         ScenarioEntryValidationForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SCVA"))
+    }
+
+    /// The criteria and examples of the scenario as structured lists; the
+    /// validation section (`SCVA`) keeps the narrative.
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteria {
+        ExamplesAndCriteria::new(self.node.doc(), format!("{}/{}", self.node.path(), "examplesAndCriteria"))
     }
 }
 
@@ -53247,6 +53513,12 @@ impl ScreenEntry {
             Box::new(ScreenResponsiveRuleEntry::new),
             "SCRERU-RESP-xxx".to_string(),
         )
+    }
+
+    /// The criteria and examples of the screen; a criterion may name one of
+    /// the screen's states or actions (`concerns`).
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteria {
+        ExamplesAndCriteria::new(self.node.doc(), format!("{}/{}", self.node.path(), "examplesAndCriteria"))
     }
 }
 
@@ -54619,6 +54891,11 @@ impl SecurityRequirementEntry {
     pub fn traceability(&self) -> RequirementTraceability {
         RequirementTraceability::new(self.node.doc(), format!("{}/{}", self.node.path(), "traceability"))
     }
+
+    /// The test cases that verify this requirement.
+    pub fn test_cases(&self) -> RequirementTestCases {
+        RequirementTestCases::new(self.node.doc(), format!("{}/{}", self.node.path(), "testCases"))
+    }
 }
 
 /// 4.3.3. Security Requirements.
@@ -55176,6 +55453,34 @@ impl ServerOperationEntry {
     /// Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.
     pub fn controls(&self) -> ServerOperationEntryControlsForm {
         ServerOperationEntryControlsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SVOCT"))
+    }
+
+    /// What must hold before the operation is called: the caller's state, the
+    /// data that must exist, the conditions on the request.
+    pub fn preconditions(&self) -> String {
+        self.node.doc().borrow().content_or(&format!("{}/{}", self.node.path(), "SVOPRE"))
+    }
+
+    pub fn set_preconditions(&self, value: &str) {
+        let path = format!("{}/{}", self.node.path(), "SVOPRE");
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    /// What holds after the operation succeeded: the data changed, the state
+    /// reached, what the caller may rely on.
+    pub fn postconditions(&self) -> String {
+        self.node.doc().borrow().content_or(&format!("{}/{}", self.node.path(), "SVOPOS"))
+    }
+
+    pub fn set_postconditions(&self, value: &str) {
+        let path = format!("{}/{}", self.node.path(), "SVOPOS");
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    /// The examples and criteria that state this item's behaviour precisely
+    /// enough to derive its tests.
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteria {
+        ExamplesAndCriteria::new(self.node.doc(), format!("{}/{}", self.node.path(), "examplesAndCriteria"))
     }
 }
 
@@ -62192,6 +62497,11 @@ impl TechnicalRequirementEntry {
     pub fn traceability(&self) -> RequirementTraceability {
         RequirementTraceability::new(self.node.doc(), format!("{}/{}", self.node.path(), "traceability"))
     }
+
+    /// The test cases that verify this requirement.
+    pub fn test_cases(&self) -> RequirementTestCases {
+        RequirementTestCases::new(self.node.doc(), format!("{}/{}", self.node.path(), "testCases"))
+    }
 }
 
 /// 4.3.2. Technical Requirements.
@@ -68585,6 +68895,15 @@ impl AcceptanceCriterionEntryContentForm {
     pub fn set_status(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "status", value);
+    }
+
+    pub fn origin(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "origin")
+    }
+
+    pub fn set_origin(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "origin", value);
     }
 }
 
@@ -133164,6 +133483,54 @@ impl ErrorHandlingStandardsUserCommunicationForm {
     }
 }
 
+/// ErrorRaisedByEntryContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct ErrorRaisedByEntryContentForm {
+    pub node: som::SomNode,
+}
+
+impl ErrorRaisedByEntryContentForm {
+    /// Binds a ErrorRaisedByEntryContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> ErrorRaisedByEntryContentForm {
+        ErrorRaisedByEntryContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn operation(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "operation")
+    }
+
+    pub fn set_operation(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "operation", value);
+    }
+
+    pub fn condition(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "condition")
+    }
+
+    pub fn set_condition(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "condition", value);
+    }
+}
+
 /// ErrorRecoveryDataPreservationForm is the generated section facade for the `dataPreservation` @Form section: its own
 /// content text followed by one typed member per form field.
 pub struct ErrorRecoveryDataPreservationForm {
@@ -138027,6 +138394,203 @@ impl ExternalSystemContextEntryOperationsForm {
     pub fn set_error_handling(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "errorHandling", value);
+    }
+}
+
+/// FacetCriterionEntryContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct FacetCriterionEntryContentForm {
+    pub node: som::SomNode,
+}
+
+impl FacetCriterionEntryContentForm {
+    /// Binds a FacetCriterionEntryContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> FacetCriterionEntryContentForm {
+        FacetCriterionEntryContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn given(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "given")
+    }
+
+    pub fn set_given(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "given", value);
+    }
+
+    pub fn when(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "when")
+    }
+
+    pub fn set_when(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "when", value);
+    }
+
+    pub fn then(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "then")
+    }
+
+    pub fn set_then(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "then", value);
+    }
+
+    pub fn and(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "and")
+    }
+
+    pub fn set_and(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "and", value);
+    }
+
+    pub fn verification_method(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "verificationMethod")
+    }
+
+    pub fn set_verification_method(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "verificationMethod", value);
+    }
+
+    pub fn test_type(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "testType")
+    }
+
+    pub fn set_test_type(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "testType", value);
+    }
+
+    pub fn priority(&self) -> Option<ImportanceBand> {
+        ImportanceBand::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "priority"))
+    }
+
+    pub fn set_priority(&self, value: Option<ImportanceBand>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "priority", text);
+    }
+
+    pub fn status(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "status")
+    }
+
+    pub fn set_status(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "status", value);
+    }
+
+    pub fn concerns(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "concerns")
+    }
+
+    pub fn set_concerns(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "concerns", value);
+    }
+
+    pub fn origin(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "origin")
+    }
+
+    pub fn set_origin(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "origin", value);
+    }
+}
+
+/// FacetExampleEntryContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct FacetExampleEntryContentForm {
+    pub node: som::SomNode,
+}
+
+impl FacetExampleEntryContentForm {
+    /// Binds a FacetExampleEntryContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> FacetExampleEntryContentForm {
+        FacetExampleEntryContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn scenario(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "scenario")
+    }
+
+    pub fn set_scenario(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "scenario", value);
+    }
+
+    pub fn input(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "input")
+    }
+
+    pub fn set_input(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "input", value);
+    }
+
+    pub fn expected_outcome(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "expectedOutcome")
+    }
+
+    pub fn set_expected_outcome(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "expectedOutcome", value);
+    }
+
+    pub fn kind(&self) -> Option<ExampleKind> {
+        ExampleKind::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "kind"))
+    }
+
+    pub fn set_kind(&self, value: Option<ExampleKind>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "kind", text);
+    }
+
+    pub fn origin(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "origin")
+    }
+
+    pub fn set_origin(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "origin", value);
     }
 }
 
@@ -155322,6 +155886,15 @@ impl InterfaceTestScenarioEntryContentForm {
         let path = self.node.path().to_string();
         let text = match value { Some(true) => "true".to_string(), Some(false) => "false".to_string(), None => String::new() };
         self.node.doc().borrow_mut().set_form_field(&path, "automated", &text);
+    }
+
+    pub fn origin(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "origin")
+    }
+
+    pub fn set_origin(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "origin", value);
     }
 }
 
@@ -202664,6 +203237,15 @@ impl RequirementTestCaseEntryContentForm {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "preconditions", value);
     }
+
+    pub fn origin(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "origin")
+    }
+
+    pub fn set_origin(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "origin", value);
+    }
 }
 
 /// RequirementTestCaseEntryExecutionForm is the generated section facade for the `execution` @Form section: its own
@@ -210099,6 +210681,15 @@ impl RuleExampleEntryContentForm {
     pub fn set_example_type(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "exampleType", value);
+    }
+
+    pub fn origin(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "origin")
+    }
+
+    pub fn set_origin(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "origin", value);
     }
 }
 

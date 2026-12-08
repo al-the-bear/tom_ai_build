@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-08T09:24:57.611406 by tom_d4rt_generator 1.72.0
+// Generated: 2026-12-08T10:40:38.554782 by tom_d4rt_generator 1.72.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -451,11 +451,13 @@ class SomV0Bridge {
       _createErrorCodeRegistryBridge(),
       _createErrorHandlingBridge(),
       _createErrorHandlingStandardsBridge(),
+      _createErrorRaisedByEntryBridge(),
       _createErrorRecoveryBridge(),
       _createEvaluationCriteriaBridge(),
       _createEvaluationCriterionEntryBridge(),
       _createEventAttributePolicyBridge(),
       _createEvidenceRunBridge(),
+      _createExamplesAndCriteriaBridge(),
       _createExecutiveSummaryDistributionBridge(),
       _createExistingSystemEntryBridge(),
       _createExistingSystemsLandscapeBridge(),
@@ -482,6 +484,8 @@ class SomV0Bridge {
       _createExternalServiceDependencyEntryBridge(),
       _createExternalSystemContextEntryBridge(),
       _createExternalSystemsContextBridge(),
+      _createFacetCriterionEntryBridge(),
+      _createFacetExampleEntryBridge(),
       _createFamilyComponentRefBridge(),
       _createFeatureDependenciesBridge(),
       _createFeatureDependencyEntryBridge(),
@@ -2274,6 +2278,7 @@ class SomV0Bridge {
       _createErrorHandlingStandardsRecoveryFormBridge(),
       _createErrorHandlingStandardsReportingFormBridge(),
       _createErrorHandlingStandardsUserCommunicationFormBridge(),
+      _createErrorRaisedByEntryContentFormBridge(),
       _createErrorRecoveryDataPreservationFormBridge(),
       _createErrorRecoveryGuidedRecoveryFormBridge(),
       _createErrorRecoveryRecoveryMechanismsContentFormBridge(),
@@ -2347,6 +2352,8 @@ class SomV0Bridge {
       _createExternalSystemContextEntryGovernanceFormBridge(),
       _createExternalSystemContextEntryIntegrationFormBridge(),
       _createExternalSystemContextEntryOperationsFormBridge(),
+      _createFacetCriterionEntryContentFormBridge(),
+      _createFacetExampleEntryContentFormBridge(),
       _createFamilyComponentRefContentFormBridge(),
       _createFeatureDependenciesContentFormBridge(),
       _createFeatureDependencyEntryContentFormBridge(),
@@ -4606,11 +4613,13 @@ class SomV0Bridge {
       _createErrorCodeRegistry$NavBridge(),
       _createErrorHandling$NavBridge(),
       _createErrorHandlingStandards$NavBridge(),
+      _createErrorRaisedByEntry$NavBridge(),
       _createErrorRecovery$NavBridge(),
       _createEvaluationCriteria$NavBridge(),
       _createEvaluationCriterionEntry$NavBridge(),
       _createEventAttributePolicy$NavBridge(),
       _createEvidenceRun$NavBridge(),
+      _createExamplesAndCriteria$NavBridge(),
       _createExecutiveSummaryDistribution$NavBridge(),
       _createExistingSystemEntry$NavBridge(),
       _createExistingSystemsLandscape$NavBridge(),
@@ -4637,6 +4646,8 @@ class SomV0Bridge {
       _createExternalServiceDependencyEntry$NavBridge(),
       _createExternalSystemContextEntry$NavBridge(),
       _createExternalSystemsContext$NavBridge(),
+      _createFacetCriterionEntry$NavBridge(),
+      _createFacetExampleEntry$NavBridge(),
       _createFamilyComponentRef$NavBridge(),
       _createFeatureDependencies$NavBridge(),
       _createFeatureDependencyEntry$NavBridge(),
@@ -5646,6 +5657,7 @@ class SomV0Bridge {
       _createEntryPointEntry$IdBridge(),
       _createEnvironmentEntry$IdBridge(),
       _createErrorCodeEntry$IdBridge(),
+      _createErrorRaisedByEntry$IdBridge(),
       _createEvaluationCriterionEntry$IdBridge(),
       _createEvidenceRun$IdBridge(),
       _createExistingSystemEntry$IdBridge(),
@@ -5662,6 +5674,8 @@ class SomV0Bridge {
       _createExternalPartnerOperations$IdBridge(),
       _createExternalServiceDependencyEntry$IdBridge(),
       _createExternalSystemContextEntry$IdBridge(),
+      _createFacetCriterionEntry$IdBridge(),
+      _createFacetExampleEntry$IdBridge(),
       _createFamilyComponentRef$IdBridge(),
       _createFeatureDependencyEntry$IdBridge(),
       _createFeatureHookEntry$IdBridge(),
@@ -6488,11 +6502,13 @@ class SomV0Bridge {
       'ErrorCodeRegistry': _createErrorCodeRegistryBridge,
       'ErrorHandling': _createErrorHandlingBridge,
       'ErrorHandlingStandards': _createErrorHandlingStandardsBridge,
+      'ErrorRaisedByEntry': _createErrorRaisedByEntryBridge,
       'ErrorRecovery': _createErrorRecoveryBridge,
       'EvaluationCriteria': _createEvaluationCriteriaBridge,
       'EvaluationCriterionEntry': _createEvaluationCriterionEntryBridge,
       'EventAttributePolicy': _createEventAttributePolicyBridge,
       'EvidenceRun': _createEvidenceRunBridge,
+      'ExamplesAndCriteria': _createExamplesAndCriteriaBridge,
       'ExecutiveSummaryDistribution': _createExecutiveSummaryDistributionBridge,
       'ExistingSystemEntry': _createExistingSystemEntryBridge,
       'ExistingSystemsLandscape': _createExistingSystemsLandscapeBridge,
@@ -6522,6 +6538,8 @@ class SomV0Bridge {
           _createExternalServiceDependencyEntryBridge,
       'ExternalSystemContextEntry': _createExternalSystemContextEntryBridge,
       'ExternalSystemsContext': _createExternalSystemsContextBridge,
+      'FacetCriterionEntry': _createFacetCriterionEntryBridge,
+      'FacetExampleEntry': _createFacetExampleEntryBridge,
       'FamilyComponentRef': _createFamilyComponentRefBridge,
       'FeatureDependencies': _createFeatureDependenciesBridge,
       'FeatureDependencyEntry': _createFeatureDependencyEntryBridge,
@@ -9197,6 +9215,8 @@ class SomV0Bridge {
           _createErrorHandlingStandardsReportingFormBridge,
       'ErrorHandlingStandardsUserCommunicationForm':
           _createErrorHandlingStandardsUserCommunicationFormBridge,
+      'ErrorRaisedByEntryContentForm':
+          _createErrorRaisedByEntryContentFormBridge,
       'ErrorRecoveryDataPreservationForm':
           _createErrorRecoveryDataPreservationFormBridge,
       'ErrorRecoveryGuidedRecoveryForm':
@@ -9337,6 +9357,9 @@ class SomV0Bridge {
           _createExternalSystemContextEntryIntegrationFormBridge,
       'ExternalSystemContextEntryOperationsForm':
           _createExternalSystemContextEntryOperationsFormBridge,
+      'FacetCriterionEntryContentForm':
+          _createFacetCriterionEntryContentFormBridge,
+      'FacetExampleEntryContentForm': _createFacetExampleEntryContentFormBridge,
       'FamilyComponentRefContentForm':
           _createFamilyComponentRefContentFormBridge,
       'FeatureDependenciesContentForm':
@@ -13172,12 +13195,14 @@ class SomV0Bridge {
       'ErrorCodeRegistry\$Nav': _createErrorCodeRegistry$NavBridge,
       'ErrorHandling\$Nav': _createErrorHandling$NavBridge,
       'ErrorHandlingStandards\$Nav': _createErrorHandlingStandards$NavBridge,
+      'ErrorRaisedByEntry\$Nav': _createErrorRaisedByEntry$NavBridge,
       'ErrorRecovery\$Nav': _createErrorRecovery$NavBridge,
       'EvaluationCriteria\$Nav': _createEvaluationCriteria$NavBridge,
       'EvaluationCriterionEntry\$Nav':
           _createEvaluationCriterionEntry$NavBridge,
       'EventAttributePolicy\$Nav': _createEventAttributePolicy$NavBridge,
       'EvidenceRun\$Nav': _createEvidenceRun$NavBridge,
+      'ExamplesAndCriteria\$Nav': _createExamplesAndCriteria$NavBridge,
       'ExecutiveSummaryDistribution\$Nav':
           _createExecutiveSummaryDistribution$NavBridge,
       'ExistingSystemEntry\$Nav': _createExistingSystemEntry$NavBridge,
@@ -13216,6 +13241,8 @@ class SomV0Bridge {
       'ExternalSystemContextEntry\$Nav':
           _createExternalSystemContextEntry$NavBridge,
       'ExternalSystemsContext\$Nav': _createExternalSystemsContext$NavBridge,
+      'FacetCriterionEntry\$Nav': _createFacetCriterionEntry$NavBridge,
+      'FacetExampleEntry\$Nav': _createFacetExampleEntry$NavBridge,
       'FamilyComponentRef\$Nav': _createFamilyComponentRef$NavBridge,
       'FeatureDependencies\$Nav': _createFeatureDependencies$NavBridge,
       'FeatureDependencyEntry\$Nav': _createFeatureDependencyEntry$NavBridge,
@@ -14513,6 +14540,7 @@ class SomV0Bridge {
       'EntryPointEntry\$Id': _createEntryPointEntry$IdBridge,
       'EnvironmentEntry\$Id': _createEnvironmentEntry$IdBridge,
       'ErrorCodeEntry\$Id': _createErrorCodeEntry$IdBridge,
+      'ErrorRaisedByEntry\$Id': _createErrorRaisedByEntry$IdBridge,
       'EvaluationCriterionEntry\$Id': _createEvaluationCriterionEntry$IdBridge,
       'EvidenceRun\$Id': _createEvidenceRun$IdBridge,
       'ExistingSystemEntry\$Id': _createExistingSystemEntry$IdBridge,
@@ -14533,6 +14561,8 @@ class SomV0Bridge {
           _createExternalServiceDependencyEntry$IdBridge,
       'ExternalSystemContextEntry\$Id':
           _createExternalSystemContextEntry$IdBridge,
+      'FacetCriterionEntry\$Id': _createFacetCriterionEntry$IdBridge,
+      'FacetExampleEntry\$Id': _createFacetExampleEntry$IdBridge,
       'FamilyComponentRef\$Id': _createFamilyComponentRef$IdBridge,
       'FeatureDependencyEntry\$Id': _createFeatureDependencyEntry$IdBridge,
       'FeatureHookEntry\$Id': _createFeatureHookEntry$IdBridge,
@@ -15478,11 +15508,13 @@ class SomV0Bridge {
       'ErrorCodeRegistry': $tom_som_dart_v0_1.ErrorCodeRegistry,
       'ErrorHandling': $tom_som_dart_v0_1.ErrorHandling,
       'ErrorHandlingStandards': $tom_som_dart_v0_1.ErrorHandlingStandards,
+      'ErrorRaisedByEntry': $tom_som_dart_v0_1.ErrorRaisedByEntry,
       'ErrorRecovery': $tom_som_dart_v0_1.ErrorRecovery,
       'EvaluationCriteria': $tom_som_dart_v0_1.EvaluationCriteria,
       'EvaluationCriterionEntry': $tom_som_dart_v0_1.EvaluationCriterionEntry,
       'EventAttributePolicy': $tom_som_dart_v0_1.EventAttributePolicy,
       'EvidenceRun': $tom_som_dart_v0_1.EvidenceRun,
+      'ExamplesAndCriteria': $tom_som_dart_v0_1.ExamplesAndCriteria,
       'ExecutiveSummaryDistribution':
           $tom_som_dart_v0_1.ExecutiveSummaryDistribution,
       'ExistingSystemEntry': $tom_som_dart_v0_1.ExistingSystemEntry,
@@ -15518,6 +15550,8 @@ class SomV0Bridge {
       'ExternalSystemContextEntry':
           $tom_som_dart_v0_1.ExternalSystemContextEntry,
       'ExternalSystemsContext': $tom_som_dart_v0_1.ExternalSystemsContext,
+      'FacetCriterionEntry': $tom_som_dart_v0_1.FacetCriterionEntry,
+      'FacetExampleEntry': $tom_som_dart_v0_1.FacetExampleEntry,
       'FamilyComponentRef': $tom_som_dart_v0_1.FamilyComponentRef,
       'FeatureDependencies': $tom_som_dart_v0_1.FeatureDependencies,
       'FeatureDependencyEntry': $tom_som_dart_v0_1.FeatureDependencyEntry,
@@ -18376,6 +18410,8 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.ErrorHandlingStandardsReportingForm,
       'ErrorHandlingStandardsUserCommunicationForm':
           $tom_som_dart_v0_1.ErrorHandlingStandardsUserCommunicationForm,
+      'ErrorRaisedByEntryContentForm':
+          $tom_som_dart_v0_1.ErrorRaisedByEntryContentForm,
       'ErrorRecoveryDataPreservationForm':
           $tom_som_dart_v0_1.ErrorRecoveryDataPreservationForm,
       'ErrorRecoveryGuidedRecoveryForm':
@@ -18521,6 +18557,10 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.ExternalSystemContextEntryIntegrationForm,
       'ExternalSystemContextEntryOperationsForm':
           $tom_som_dart_v0_1.ExternalSystemContextEntryOperationsForm,
+      'FacetCriterionEntryContentForm':
+          $tom_som_dart_v0_1.FacetCriterionEntryContentForm,
+      'FacetExampleEntryContentForm':
+          $tom_som_dart_v0_1.FacetExampleEntryContentForm,
       'FamilyComponentRefContentForm':
           $tom_som_dart_v0_1.FamilyComponentRefContentForm,
       'FeatureDependenciesContentForm':
@@ -22688,12 +22728,14 @@ class SomV0Bridge {
       'ErrorHandling\$Nav': $tom_som_dart_v0_2.ErrorHandling$Nav,
       'ErrorHandlingStandards\$Nav':
           $tom_som_dart_v0_2.ErrorHandlingStandards$Nav,
+      'ErrorRaisedByEntry\$Nav': $tom_som_dart_v0_2.ErrorRaisedByEntry$Nav,
       'ErrorRecovery\$Nav': $tom_som_dart_v0_2.ErrorRecovery$Nav,
       'EvaluationCriteria\$Nav': $tom_som_dart_v0_2.EvaluationCriteria$Nav,
       'EvaluationCriterionEntry\$Nav':
           $tom_som_dart_v0_2.EvaluationCriterionEntry$Nav,
       'EventAttributePolicy\$Nav': $tom_som_dart_v0_2.EventAttributePolicy$Nav,
       'EvidenceRun\$Nav': $tom_som_dart_v0_2.EvidenceRun$Nav,
+      'ExamplesAndCriteria\$Nav': $tom_som_dart_v0_2.ExamplesAndCriteria$Nav,
       'ExecutiveSummaryDistribution\$Nav':
           $tom_som_dart_v0_2.ExecutiveSummaryDistribution$Nav,
       'ExistingSystemEntry\$Nav': $tom_som_dart_v0_2.ExistingSystemEntry$Nav,
@@ -22735,6 +22777,8 @@ class SomV0Bridge {
           $tom_som_dart_v0_2.ExternalSystemContextEntry$Nav,
       'ExternalSystemsContext\$Nav':
           $tom_som_dart_v0_2.ExternalSystemsContext$Nav,
+      'FacetCriterionEntry\$Nav': $tom_som_dart_v0_2.FacetCriterionEntry$Nav,
+      'FacetExampleEntry\$Nav': $tom_som_dart_v0_2.FacetExampleEntry$Nav,
       'FamilyComponentRef\$Nav': $tom_som_dart_v0_2.FamilyComponentRef$Nav,
       'FeatureDependencies\$Nav': $tom_som_dart_v0_2.FeatureDependencies$Nav,
       'FeatureDependencyEntry\$Nav':
@@ -24228,6 +24272,7 @@ class SomV0Bridge {
       'EntryPointEntry\$Id': $tom_som_dart_v0_2.EntryPointEntry$Id,
       'EnvironmentEntry\$Id': $tom_som_dart_v0_2.EnvironmentEntry$Id,
       'ErrorCodeEntry\$Id': $tom_som_dart_v0_2.ErrorCodeEntry$Id,
+      'ErrorRaisedByEntry\$Id': $tom_som_dart_v0_2.ErrorRaisedByEntry$Id,
       'EvaluationCriterionEntry\$Id':
           $tom_som_dart_v0_2.EvaluationCriterionEntry$Id,
       'EvidenceRun\$Id': $tom_som_dart_v0_2.EvidenceRun$Id,
@@ -24251,6 +24296,8 @@ class SomV0Bridge {
           $tom_som_dart_v0_2.ExternalServiceDependencyEntry$Id,
       'ExternalSystemContextEntry\$Id':
           $tom_som_dart_v0_2.ExternalSystemContextEntry$Id,
+      'FacetCriterionEntry\$Id': $tom_som_dart_v0_2.FacetCriterionEntry$Id,
+      'FacetExampleEntry\$Id': $tom_som_dart_v0_2.FacetExampleEntry$Id,
       'FamilyComponentRef\$Id': $tom_som_dart_v0_2.FamilyComponentRef$Id,
       'FeatureDependencyEntry\$Id':
           $tom_som_dart_v0_2.FeatureDependencyEntry$Id,
@@ -25308,12 +25355,14 @@ class SomV0Bridge {
       'ErrorCodeRegistry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ErrorHandling': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ErrorHandlingStandards': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ErrorRaisedByEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ErrorRecovery': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'EvaluationCriteria': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'EvaluationCriterionEntry':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'EventAttributePolicy': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'EvidenceRun': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ExamplesAndCriteria': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ExecutiveSummaryDistribution':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ExistingSystemEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -25352,6 +25401,8 @@ class SomV0Bridge {
       'ExternalSystemContextEntry':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ExternalSystemsContext': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'FacetCriterionEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'FacetExampleEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FamilyComponentRef': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FeatureDependencies': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FeatureDependencyEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -28334,6 +28385,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ErrorHandlingStandardsUserCommunicationForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ErrorRaisedByEntryContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ErrorRecoveryDataPreservationForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ErrorRecoveryGuidedRecoveryForm':
@@ -28478,6 +28531,10 @@ class SomV0Bridge {
       'ExternalSystemContextEntryIntegrationForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ExternalSystemContextEntryOperationsForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'FacetCriterionEntryContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'FacetExampleEntryContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FamilyComponentRefContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -32894,6 +32951,8 @@ class SomV0Bridge {
       'ErrorHandling\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ErrorHandlingStandards\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'ErrorRaisedByEntry\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ErrorRecovery\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'EvaluationCriteria\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -32902,6 +32961,8 @@ class SomV0Bridge {
       'EventAttributePolicy\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'EvidenceRun\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'ExamplesAndCriteria\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ExecutiveSummaryDistribution\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ExistingSystemEntry\$Nav':
@@ -32953,6 +33014,10 @@ class SomV0Bridge {
       'ExternalSystemContextEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ExternalSystemsContext\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'FacetCriterionEntry\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'FacetExampleEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'FamilyComponentRef\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -34886,6 +34951,8 @@ class SomV0Bridge {
       'EnvironmentEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ErrorCodeEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'ErrorRaisedByEntry\$Id':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'EvaluationCriterionEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'EvidenceRun\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -34915,6 +34982,10 @@ class SomV0Bridge {
       'ExternalServiceDependencyEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ExternalSystemContextEntry\$Id':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'FacetCriterionEntry\$Id':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'FacetExampleEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'FamilyComponentRef\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -36026,11 +36097,13 @@ class SomV0Bridge {
       'ErrorCodeRegistry': ['SomNode'],
       'ErrorHandling': ['SomNode'],
       'ErrorHandlingStandards': ['SomNode'],
+      'ErrorRaisedByEntry': ['SomNode'],
       'ErrorRecovery': ['SomNode'],
       'EvaluationCriteria': ['SomNode'],
       'EvaluationCriterionEntry': ['SomNode'],
       'EventAttributePolicy': ['SomNode'],
       'EvidenceRun': ['SomNode'],
+      'ExamplesAndCriteria': ['SomNode'],
       'ExecutiveSummaryDistribution': ['SomNode'],
       'ExistingSystemEntry': ['SomNode'],
       'ExistingSystemsLandscape': ['SomNode'],
@@ -36057,6 +36130,8 @@ class SomV0Bridge {
       'ExternalServiceDependencyEntry': ['SomNode'],
       'ExternalSystemContextEntry': ['SomNode'],
       'ExternalSystemsContext': ['SomNode'],
+      'FacetCriterionEntry': ['SomNode'],
+      'FacetExampleEntry': ['SomNode'],
       'FamilyComponentRef': ['SomNode'],
       'FeatureDependencies': ['SomNode'],
       'FeatureDependencyEntry': ['SomNode'],
@@ -37851,6 +37926,7 @@ class SomV0Bridge {
       'ErrorHandlingStandardsRecoveryForm': ['SomNode'],
       'ErrorHandlingStandardsReportingForm': ['SomNode'],
       'ErrorHandlingStandardsUserCommunicationForm': ['SomNode'],
+      'ErrorRaisedByEntryContentForm': ['SomNode'],
       'ErrorRecoveryDataPreservationForm': ['SomNode'],
       'ErrorRecoveryGuidedRecoveryForm': ['SomNode'],
       'ErrorRecoveryRecoveryMechanismsContentForm': ['SomNode'],
@@ -37924,6 +38000,8 @@ class SomV0Bridge {
       'ExternalSystemContextEntryGovernanceForm': ['SomNode'],
       'ExternalSystemContextEntryIntegrationForm': ['SomNode'],
       'ExternalSystemContextEntryOperationsForm': ['SomNode'],
+      'FacetCriterionEntryContentForm': ['SomNode'],
+      'FacetExampleEntryContentForm': ['SomNode'],
       'FamilyComponentRefContentForm': ['SomNode'],
       'FeatureDependenciesContentForm': ['SomNode'],
       'FeatureDependencyEntryContentForm': ['SomNode'],
@@ -40188,11 +40266,13 @@ class SomV0Bridge {
       'ErrorCodeRegistry\$Nav': ['SomMetaRef'],
       'ErrorHandling\$Nav': ['SomMetaRef'],
       'ErrorHandlingStandards\$Nav': ['SomMetaRef'],
+      'ErrorRaisedByEntry\$Nav': ['SomMetaRef'],
       'ErrorRecovery\$Nav': ['SomMetaRef'],
       'EvaluationCriteria\$Nav': ['SomMetaRef'],
       'EvaluationCriterionEntry\$Nav': ['SomMetaRef'],
       'EventAttributePolicy\$Nav': ['SomMetaRef'],
       'EvidenceRun\$Nav': ['SomMetaRef'],
+      'ExamplesAndCriteria\$Nav': ['SomMetaRef'],
       'ExecutiveSummaryDistribution\$Nav': ['SomMetaRef'],
       'ExistingSystemEntry\$Nav': ['SomMetaRef'],
       'ExistingSystemsLandscape\$Nav': ['SomMetaRef'],
@@ -40219,6 +40299,8 @@ class SomV0Bridge {
       'ExternalServiceDependencyEntry\$Nav': ['SomMetaRef'],
       'ExternalSystemContextEntry\$Nav': ['SomMetaRef'],
       'ExternalSystemsContext\$Nav': ['SomMetaRef'],
+      'FacetCriterionEntry\$Nav': ['SomMetaRef'],
+      'FacetExampleEntry\$Nav': ['SomMetaRef'],
       'FamilyComponentRef\$Nav': ['SomMetaRef'],
       'FeatureDependencies\$Nav': ['SomMetaRef'],
       'FeatureDependencyEntry\$Nav': ['SomMetaRef'],
@@ -41228,6 +41310,7 @@ class SomV0Bridge {
       'EntryPointEntry\$Id': ['SomMetaRef'],
       'EnvironmentEntry\$Id': ['SomMetaRef'],
       'ErrorCodeEntry\$Id': ['SomMetaRef'],
+      'ErrorRaisedByEntry\$Id': ['SomMetaRef'],
       'EvaluationCriterionEntry\$Id': ['SomMetaRef'],
       'EvidenceRun\$Id': ['SomMetaRef'],
       'ExistingSystemEntry\$Id': ['SomMetaRef'],
@@ -41244,6 +41327,8 @@ class SomV0Bridge {
       'ExternalPartnerOperations\$Id': ['SomMetaRef'],
       'ExternalServiceDependencyEntry\$Id': ['SomMetaRef'],
       'ExternalSystemContextEntry\$Id': ['SomMetaRef'],
+      'FacetCriterionEntry\$Id': ['SomMetaRef'],
+      'FacetExampleEntry\$Id': ['SomMetaRef'],
       'FamilyComponentRef\$Id': ['SomMetaRef'],
       'FeatureDependencyEntry\$Id': ['SomMetaRef'],
       'FeatureHookEntry\$Id': ['SomMetaRef'],
@@ -41713,6 +41798,10 @@ class SomV0Bridge {
         name: 'EvidenceSide',
         values: $tom_som_dart_v0_1.EvidenceSide.values,
       ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.ExampleKind>(
+        name: 'ExampleKind',
+        values: $tom_som_dart_v0_1.ExampleKind.values,
+      ),
       BridgedEnumDefinition<$tom_som_dart_v0_1.ExportFieldKind>(
         name: 'ExportFieldKind',
         values: $tom_som_dart_v0_1.ExportFieldKind.values,
@@ -41889,6 +41978,7 @@ class SomV0Bridge {
       'EntityTenancy': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'EvidenceResult': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'EvidenceSide': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ExampleKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ExportFieldKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FlowReturnPoint': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'GenerationUnitKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -42767,6 +42857,7 @@ class SomV0Bridge {
     'EntityTenancy',
     'EvidenceResult',
     'EvidenceSide',
+    'ExampleKind',
     'ExportFieldKind',
     'FlowReturnPoint',
     'GenerationUnitKind',
@@ -44280,6 +44371,12 @@ BridgedClass _createAccessControlModelBridge() {
             'AccessControlModel',
           )
           .roleMatrix,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.AccessControlModel>(
+            target,
+            'AccessControlModel',
+          )
+          .examplesAndCriteria,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.AccessControlModel>(
             target,
@@ -44386,6 +44483,7 @@ BridgedClass _createAccessControlModelBridge() {
       'resourceProtection': 'ResourceProtection get resourceProtection',
       'authorization': 'UserAuthorization get authorization',
       'roleMatrix': 'RoleMatrix get roleMatrix',
+      'examplesAndCriteria': 'ExamplesAndCriteria get examplesAndCriteria',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -117273,6 +117371,18 @@ BridgedClass _createErrorCodeEntryBridge() {
             'ErrorCodeEntry',
           )
           .content,
+      'raisedBy': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorCodeEntry>(
+            target,
+            'ErrorCodeEntry',
+          )
+          .raisedBy,
+      'codeExamples': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorCodeEntry>(
+            target,
+            'ErrorCodeEntry',
+          )
+          .codeExamples,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.ErrorCodeEntry>(
             target,
@@ -117369,6 +117479,8 @@ BridgedClass _createErrorCodeEntryBridge() {
     },
     getterSignatures: {
       'content': 'ErrorCodeEntryContentForm get content',
+      'raisedBy': 'SomList<ErrorRaisedByEntry> get raisedBy',
+      'codeExamples': 'SomList<FacetExampleEntry> get codeExamples',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -117929,6 +118041,155 @@ BridgedClass _createErrorHandlingStandardsBridge() {
       'userCommunication':
           'ErrorHandlingStandardsUserCommunicationForm get userCommunication',
       'recovery': 'ErrorHandlingStandardsRecoveryForm get recovery',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// ErrorRaisedByEntry Bridge
+// =============================================================================
+
+BridgedClass _createErrorRaisedByEntryBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ErrorRaisedByEntry,
+    name: 'ErrorRaisedByEntry',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ErrorRaisedByEntry,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ErrorRaisedByEntry');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ErrorRaisedByEntry',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ErrorRaisedByEntry',
+        );
+        return $tom_som_dart_v0_1.ErrorRaisedByEntry(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+            target,
+            'ErrorRaisedByEntry',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+            target,
+            'ErrorRaisedByEntry',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+            target,
+            'ErrorRaisedByEntry',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+            target,
+            'ErrorRaisedByEntry',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+            target,
+            'ErrorRaisedByEntry',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+            target,
+            'ErrorRaisedByEntry',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+            target,
+            'ErrorRaisedByEntry',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+            target,
+            'ErrorRaisedByEntry',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+            target,
+            'ErrorRaisedByEntry',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+                target,
+                'ErrorRaisedByEntry',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+                target,
+                'ErrorRaisedByEntry',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+                target,
+                'ErrorRaisedByEntry',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntry>(
+                target,
+                'ErrorRaisedByEntry',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'ErrorRaisedByEntry(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'ErrorRaisedByEntryContentForm get content',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -118762,6 +119023,180 @@ BridgedClass _createEvidenceRunBridge() {
       '\$units': 'String? get \$units',
     },
     setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// ExamplesAndCriteria Bridge
+// =============================================================================
+
+BridgedClass _createExamplesAndCriteriaBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ExamplesAndCriteria,
+    name: 'ExamplesAndCriteria',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ExamplesAndCriteria,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ExamplesAndCriteria');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ExamplesAndCriteria',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ExamplesAndCriteria',
+        );
+        return $tom_som_dart_v0_1.ExamplesAndCriteria(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+            target,
+            'ExamplesAndCriteria',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+            target,
+            'ExamplesAndCriteria',
+          )
+          .content,
+      'criteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+            target,
+            'ExamplesAndCriteria',
+          )
+          .criteria,
+      'examples': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+            target,
+            'ExamplesAndCriteria',
+          )
+          .examples,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+            target,
+            'ExamplesAndCriteria',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+            target,
+            'ExamplesAndCriteria',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+            target,
+            'ExamplesAndCriteria',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+            target,
+            'ExamplesAndCriteria',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+            target,
+            'ExamplesAndCriteria',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+            target,
+            'ExamplesAndCriteria',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+            target,
+            'ExamplesAndCriteria',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+                target,
+                'ExamplesAndCriteria',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+                target,
+                'ExamplesAndCriteria',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+                target,
+                'ExamplesAndCriteria',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+                target,
+                'ExamplesAndCriteria',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ExamplesAndCriteria>(
+                target,
+                'ExamplesAndCriteria',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'ExamplesAndCriteria(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'criteria': 'SomList<FacetCriterionEntry> get criteria',
+      'examples': 'SomList<FacetExampleEntry> get examples',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -123467,6 +123902,304 @@ BridgedClass _createExternalSystemsContextBridge() {
     },
     setterSignatures: {
       'content': 'set content(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// FacetCriterionEntry Bridge
+// =============================================================================
+
+BridgedClass _createFacetCriterionEntryBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.FacetCriterionEntry,
+    name: 'FacetCriterionEntry',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.FacetCriterionEntry,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'FacetCriterionEntry');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'FacetCriterionEntry',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'FacetCriterionEntry',
+        );
+        return $tom_som_dart_v0_1.FacetCriterionEntry(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+            target,
+            'FacetCriterionEntry',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+            target,
+            'FacetCriterionEntry',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+            target,
+            'FacetCriterionEntry',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+            target,
+            'FacetCriterionEntry',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+            target,
+            'FacetCriterionEntry',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+            target,
+            'FacetCriterionEntry',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+            target,
+            'FacetCriterionEntry',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+            target,
+            'FacetCriterionEntry',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+            target,
+            'FacetCriterionEntry',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+                target,
+                'FacetCriterionEntry',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+                target,
+                'FacetCriterionEntry',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+                target,
+                'FacetCriterionEntry',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntry>(
+                target,
+                'FacetCriterionEntry',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'FacetCriterionEntry(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'FacetCriterionEntryContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// FacetExampleEntry Bridge
+// =============================================================================
+
+BridgedClass _createFacetExampleEntryBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.FacetExampleEntry,
+    name: 'FacetExampleEntry',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.FacetExampleEntry,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'FacetExampleEntry');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'FacetExampleEntry',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'FacetExampleEntry',
+        );
+        return $tom_som_dart_v0_1.FacetExampleEntry(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+            target,
+            'FacetExampleEntry',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+            target,
+            'FacetExampleEntry',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+            target,
+            'FacetExampleEntry',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+            target,
+            'FacetExampleEntry',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+            target,
+            'FacetExampleEntry',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+            target,
+            'FacetExampleEntry',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+            target,
+            'FacetExampleEntry',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+            target,
+            'FacetExampleEntry',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+            target,
+            'FacetExampleEntry',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+                target,
+                'FacetExampleEntry',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+                target,
+                'FacetExampleEntry',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+                target,
+                'FacetExampleEntry',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntry>(
+                target,
+                'FacetExampleEntry',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'FacetExampleEntry(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'FacetExampleEntryContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -139996,6 +140729,12 @@ BridgedClass _createInteractionEntryBridge() {
             'InteractionEntry',
           )
           .traceability,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.InteractionEntry>(
+            target,
+            'InteractionEntry',
+          )
+          .examplesAndCriteria,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.InteractionEntry>(
             target,
@@ -140111,6 +140850,7 @@ BridgedClass _createInteractionEntryBridge() {
       'security': 'InteractionEntrySecurityForm get security',
       'businessRules': 'SomList<InteractionBusinessRules> get businessRules',
       'traceability': 'InteractionEntryTraceabilityForm get traceability',
+      'examplesAndCriteria': 'ExamplesAndCriteria get examplesAndCriteria',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -168171,6 +168911,12 @@ BridgedClass _createOrganizationalRequirementEntryBridge() {
             'OrganizationalRequirementEntry',
           )
           .dependencies,
+      'testCases': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OrganizationalRequirementEntry>(
+            target,
+            'OrganizationalRequirementEntry',
+          )
+          .testCases,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.OrganizationalRequirementEntry>(
             target,
@@ -168272,6 +169018,7 @@ BridgedClass _createOrganizationalRequirementEntryBridge() {
       'implementationPlan':
           'OrgRequirementImplementationPlan get implementationPlan',
       'dependencies': 'RequirementDependencies get dependencies',
+      'testCases': 'RequirementTestCases get testCases',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -204399,6 +205146,12 @@ BridgedClass _createRoleCombinationConstraintEntryBridge() {
             'RoleCombinationConstraintEntry',
           )
           .content,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.RoleCombinationConstraintEntry>(
+            target,
+            'RoleCombinationConstraintEntry',
+          )
+          .examplesAndCriteria,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.RoleCombinationConstraintEntry>(
             target,
@@ -204491,6 +205244,7 @@ BridgedClass _createRoleCombinationConstraintEntryBridge() {
     },
     getterSignatures: {
       'content': 'RoleCombinationConstraintEntryContentForm get content',
+      'examplesAndCriteria': 'ExamplesAndCriteria get examplesAndCriteria',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -204693,6 +205447,12 @@ BridgedClass _createRoleDataScopeEntryBridge() {
             'RoleDataScopeEntry',
           )
           .content,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.RoleDataScopeEntry>(
+            target,
+            'RoleDataScopeEntry',
+          )
+          .examplesAndCriteria,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.RoleDataScopeEntry>(
             target,
@@ -204789,6 +205549,7 @@ BridgedClass _createRoleDataScopeEntryBridge() {
     },
     getterSignatures: {
       'content': 'RoleDataScopeEntryContentForm get content',
+      'examplesAndCriteria': 'ExamplesAndCriteria get examplesAndCriteria',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -205485,6 +206246,12 @@ BridgedClass _createRoleInheritanceRuleEntryBridge() {
             'RoleInheritanceRuleEntry',
           )
           .content,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.RoleInheritanceRuleEntry>(
+            target,
+            'RoleInheritanceRuleEntry',
+          )
+          .examplesAndCriteria,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.RoleInheritanceRuleEntry>(
             target,
@@ -205581,6 +206348,7 @@ BridgedClass _createRoleInheritanceRuleEntryBridge() {
     },
     getterSignatures: {
       'content': 'RoleInheritanceRuleEntryContentForm get content',
+      'examplesAndCriteria': 'ExamplesAndCriteria get examplesAndCriteria',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -208150,6 +208918,12 @@ BridgedClass _createScenarioEntryBridge() {
             'ScenarioEntry',
           )
           .validation,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ScenarioEntry>(
+            target,
+            'ScenarioEntry',
+          )
+          .examplesAndCriteria,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.ScenarioEntry>(
             target,
@@ -208256,6 +209030,7 @@ BridgedClass _createScenarioEntryBridge() {
       'scenarioData': 'ScenarioEntryScenarioDataForm get scenarioData',
       'timing': 'ScenarioEntryTimingForm get timing',
       'validation': 'ScenarioEntryValidationForm get validation',
+      'examplesAndCriteria': 'ExamplesAndCriteria get examplesAndCriteria',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -211104,6 +211879,9 @@ BridgedClass _createScreenEntryBridge() {
       'responsiveRules': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.ScreenEntry>(target, 'ScreenEntry')
           .responsiveRules,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ScreenEntry>(target, 'ScreenEntry')
+          .examplesAndCriteria,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.ScreenEntry>(target, 'ScreenEntry')
           .doc,
@@ -211185,6 +211963,7 @@ BridgedClass _createScreenEntryBridge() {
       'entryPoints': 'SomList<EntryPointEntry> get entryPoints',
       'responsiveRules':
           'SomList<ScreenResponsiveRuleEntry> get responsiveRules',
+      'examplesAndCriteria': 'ExamplesAndCriteria get examplesAndCriteria',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -216009,6 +216788,12 @@ BridgedClass _createSecurityRequirementEntryBridge() {
             'SecurityRequirementEntry',
           )
           .traceability,
+      'testCases': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SecurityRequirementEntry>(
+            target,
+            'SecurityRequirementEntry',
+          )
+          .testCases,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.SecurityRequirementEntry>(
             target,
@@ -216116,6 +216901,7 @@ BridgedClass _createSecurityRequirementEntryBridge() {
       'controls': 'SecurityControls get controls',
       'dependencies': 'RequirementDependencies get dependencies',
       'traceability': 'RequirementTraceability get traceability',
+      'testCases': 'RequirementTestCases get testCases',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -217890,6 +218676,24 @@ BridgedClass _createServerOperationEntryBridge() {
             'ServerOperationEntry',
           )
           .controls,
+      'preconditions': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(
+            target,
+            'ServerOperationEntry',
+          )
+          .preconditions,
+      'postconditions': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(
+            target,
+            'ServerOperationEntry',
+          )
+          .postconditions,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(
+            target,
+            'ServerOperationEntry',
+          )
+          .examplesAndCriteria,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(
             target,
@@ -217940,6 +218744,26 @@ BridgedClass _createServerOperationEntryBridge() {
           .$units,
     },
     setters: {
+      'preconditions': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(
+                target,
+                'ServerOperationEntry',
+              )
+              .preconditions = D4.extractBridgedArg<String>(
+            value,
+            'preconditions',
+          ),
+      'postconditions': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(
+                target,
+                'ServerOperationEntry',
+              )
+              .postconditions = D4.extractBridgedArg<String>(
+            value,
+            'postconditions',
+          ),
       '\$sectionId': (visitor, target, value) =>
           D4
               .validateTarget<$tom_som_dart_v0_1.ServerOperationEntry>(
@@ -217993,6 +218817,9 @@ BridgedClass _createServerOperationEntryBridge() {
           'SomList<ServerOperationMemberEntry> get responseMembers',
       'bindings': 'SomList<OperationBindingEntry> get bindings',
       'controls': 'ServerOperationEntryControlsForm get controls',
+      'preconditions': 'String get preconditions',
+      'postconditions': 'String get postconditions',
+      'examplesAndCriteria': 'ExamplesAndCriteria get examplesAndCriteria',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -218003,6 +218830,8 @@ BridgedClass _createServerOperationEntryBridge() {
       '\$units': 'String? get \$units',
     },
     setterSignatures: {
+      'preconditions': 'set preconditions(String value)',
+      'postconditions': 'set postconditions(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -241909,6 +242738,12 @@ BridgedClass _createTechnicalRequirementEntryBridge() {
             'TechnicalRequirementEntry',
           )
           .traceability,
+      'testCases': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.TechnicalRequirementEntry>(
+            target,
+            'TechnicalRequirementEntry',
+          )
+          .testCases,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.TechnicalRequirementEntry>(
             target,
@@ -242015,6 +242850,7 @@ BridgedClass _createTechnicalRequirementEntryBridge() {
           'RequirementAcceptanceCriteria get acceptanceCriteria',
       'dependencies': 'RequirementDependencies get dependencies',
       'traceability': 'RequirementTraceability get traceability',
+      'testCases': 'RequirementTestCases get testCases',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -265083,6 +265919,11 @@ BridgedClass _createAcceptanceCriterionEntryContentFormBridge() {
             $tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm
           >(target, 'AcceptanceCriterionEntryContentForm')
           .status,
+      'origin': (visitor, target) => D4
+          .validateTarget<
+            $tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm
+          >(target, 'AcceptanceCriterionEntryContentForm')
+          .origin,
       'doc': (visitor, target) => D4
           .validateTarget<
             $tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm
@@ -265202,6 +266043,15 @@ BridgedClass _createAcceptanceCriterionEntryContentFormBridge() {
             value,
             'status',
           ),
+      'origin': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm
+              >(target, 'AcceptanceCriterionEntryContentForm')
+              .origin = D4.extractBridgedArg<String>(
+            value,
+            'origin',
+          ),
       '\$sectionId': (visitor, target, value) =>
           D4
               .validateTarget<
@@ -265253,6 +266103,7 @@ BridgedClass _createAcceptanceCriterionEntryContentFormBridge() {
       'testType': 'String get testType',
       'priority': 'ImportanceBand? get priority',
       'status': 'String get status',
+      'origin': 'String get origin',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -265271,6 +266122,7 @@ BridgedClass _createAcceptanceCriterionEntryContentFormBridge() {
       'testType': 'set testType(String value)',
       'priority': 'set priority(ImportanceBand? value)',
       'status': 'set status(String value)',
+      'origin': 'set origin(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -479224,6 +480076,202 @@ BridgedClass _createErrorHandlingStandardsUserCommunicationFormBridge() {
 }
 
 // =============================================================================
+// ErrorRaisedByEntryContentForm Bridge
+// =============================================================================
+
+BridgedClass _createErrorRaisedByEntryContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.ErrorRaisedByEntryContentForm,
+    name: 'ErrorRaisedByEntryContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.ErrorRaisedByEntryContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ErrorRaisedByEntryContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'ErrorRaisedByEntryContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ErrorRaisedByEntryContentForm',
+        );
+        return $tom_som_dart_v0_1.ErrorRaisedByEntryContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+            target,
+            'ErrorRaisedByEntryContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+            target,
+            'ErrorRaisedByEntryContentForm',
+          )
+          .content,
+      'operation': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+            target,
+            'ErrorRaisedByEntryContentForm',
+          )
+          .operation,
+      'condition': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+            target,
+            'ErrorRaisedByEntryContentForm',
+          )
+          .condition,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+            target,
+            'ErrorRaisedByEntryContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+            target,
+            'ErrorRaisedByEntryContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+            target,
+            'ErrorRaisedByEntryContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+            target,
+            'ErrorRaisedByEntryContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+            target,
+            'ErrorRaisedByEntryContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+            target,
+            'ErrorRaisedByEntryContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+            target,
+            'ErrorRaisedByEntryContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+                target,
+                'ErrorRaisedByEntryContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'operation': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+                target,
+                'ErrorRaisedByEntryContentForm',
+              )
+              .operation = D4.extractBridgedArg<String>(
+            value,
+            'operation',
+          ),
+      'condition': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+                target,
+                'ErrorRaisedByEntryContentForm',
+              )
+              .condition = D4.extractBridgedArg<String>(
+            value,
+            'condition',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+                target,
+                'ErrorRaisedByEntryContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+                target,
+                'ErrorRaisedByEntryContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+                target,
+                'ErrorRaisedByEntryContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ErrorRaisedByEntryContentForm>(
+                target,
+                'ErrorRaisedByEntryContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'ErrorRaisedByEntryContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'operation': 'String get operation',
+      'condition': 'String get condition',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'operation': 'set operation(String value)',
+      'condition': 'set condition(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // ErrorRecoveryDataPreservationForm Bridge
 // =============================================================================
 
@@ -495475,6 +496523,583 @@ BridgedClass _createExternalSystemContextEntryOperationsFormBridge() {
       'dataVolume': 'set dataVolume(String value)',
       'sla': 'set sla(String value)',
       'errorHandling': 'set errorHandling(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// FacetCriterionEntryContentForm Bridge
+// =============================================================================
+
+BridgedClass _createFacetCriterionEntryContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.FacetCriterionEntryContentForm,
+    name: 'FacetCriterionEntryContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.FacetCriterionEntryContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'FacetCriterionEntryContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'FacetCriterionEntryContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'FacetCriterionEntryContentForm',
+        );
+        return $tom_som_dart_v0_1.FacetCriterionEntryContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .content,
+      'given': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .given,
+      'when': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .when,
+      'then': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .then,
+      'and': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .and,
+      'verificationMethod': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .verificationMethod,
+      'testType': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .testType,
+      'priority': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .priority,
+      'status': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .status,
+      'concerns': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .concerns,
+      'origin': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .origin,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetCriterionEntryContentForm>(
+            target,
+            'FacetCriterionEntryContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'given': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .given = D4.extractBridgedArg<String>(
+            value,
+            'given',
+          ),
+      'when': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .when = D4.extractBridgedArg<String>(
+            value,
+            'when',
+          ),
+      'then': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .then = D4.extractBridgedArg<String>(
+            value,
+            'then',
+          ),
+      'and': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .and = D4.extractBridgedArg<String>(
+            value,
+            'and',
+          ),
+      'verificationMethod': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .verificationMethod = D4.extractBridgedArg<String>(
+            value,
+            'verificationMethod',
+          ),
+      'testType': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .testType = D4.extractBridgedArg<String>(
+            value,
+            'testType',
+          ),
+      'priority': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .priority = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.ImportanceBand>(
+                value,
+                'priority',
+              ),
+      'status': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .status = D4.extractBridgedArg<String>(
+            value,
+            'status',
+          ),
+      'concerns': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .concerns = D4.extractBridgedArg<String>(
+            value,
+            'concerns',
+          ),
+      'origin': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .origin = D4.extractBridgedArg<String>(
+            value,
+            'origin',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FacetCriterionEntryContentForm
+              >(target, 'FacetCriterionEntryContentForm')
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'FacetCriterionEntryContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'given': 'String get given',
+      'when': 'String get when',
+      'then': 'String get then',
+      'and': 'String get and',
+      'verificationMethod': 'String get verificationMethod',
+      'testType': 'String get testType',
+      'priority': 'ImportanceBand? get priority',
+      'status': 'String get status',
+      'concerns': 'String get concerns',
+      'origin': 'String get origin',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'given': 'set given(String value)',
+      'when': 'set when(String value)',
+      'then': 'set then(String value)',
+      'and': 'set and(String value)',
+      'verificationMethod': 'set verificationMethod(String value)',
+      'testType': 'set testType(String value)',
+      'priority': 'set priority(ImportanceBand? value)',
+      'status': 'set status(String value)',
+      'concerns': 'set concerns(String value)',
+      'origin': 'set origin(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// FacetExampleEntryContentForm Bridge
+// =============================================================================
+
+BridgedClass _createFacetExampleEntryContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.FacetExampleEntryContentForm,
+    name: 'FacetExampleEntryContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.FacetExampleEntryContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'FacetExampleEntryContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'FacetExampleEntryContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'FacetExampleEntryContentForm',
+        );
+        return $tom_som_dart_v0_1.FacetExampleEntryContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .content,
+      'scenario': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .scenario,
+      'input': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .input,
+      'expectedOutcome': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .expectedOutcome,
+      'kind': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .kind,
+      'origin': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .origin,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+            target,
+            'FacetExampleEntryContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+                target,
+                'FacetExampleEntryContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'scenario': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+                target,
+                'FacetExampleEntryContentForm',
+              )
+              .scenario = D4.extractBridgedArg<String>(
+            value,
+            'scenario',
+          ),
+      'input': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+                target,
+                'FacetExampleEntryContentForm',
+              )
+              .input = D4.extractBridgedArg<String>(
+            value,
+            'input',
+          ),
+      'expectedOutcome': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+                target,
+                'FacetExampleEntryContentForm',
+              )
+              .expectedOutcome = D4.extractBridgedArg<String>(
+            value,
+            'expectedOutcome',
+          ),
+      'kind': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+                target,
+                'FacetExampleEntryContentForm',
+              )
+              .kind = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.ExampleKind>(
+                value,
+                'kind',
+              ),
+      'origin': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+                target,
+                'FacetExampleEntryContentForm',
+              )
+              .origin = D4.extractBridgedArg<String>(
+            value,
+            'origin',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+                target,
+                'FacetExampleEntryContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+                target,
+                'FacetExampleEntryContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+                target,
+                'FacetExampleEntryContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FacetExampleEntryContentForm>(
+                target,
+                'FacetExampleEntryContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'FacetExampleEntryContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'scenario': 'String get scenario',
+      'input': 'String get input',
+      'expectedOutcome': 'String get expectedOutcome',
+      'kind': 'ExampleKind? get kind',
+      'origin': 'String get origin',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'scenario': 'set scenario(String value)',
+      'input': 'set input(String value)',
+      'expectedOutcome': 'set expectedOutcome(String value)',
+      'kind': 'set kind(ExampleKind? value)',
+      'origin': 'set origin(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -552636,6 +554261,11 @@ BridgedClass _createInterfaceTestScenarioEntryContentFormBridge() {
             $tom_som_dart_v0_1.InterfaceTestScenarioEntryContentForm
           >(target, 'InterfaceTestScenarioEntryContentForm')
           .automated,
+      'origin': (visitor, target) => D4
+          .validateTarget<
+            $tom_som_dart_v0_1.InterfaceTestScenarioEntryContentForm
+          >(target, 'InterfaceTestScenarioEntryContentForm')
+          .origin,
       'doc': (visitor, target) => D4
           .validateTarget<
             $tom_som_dart_v0_1.InterfaceTestScenarioEntryContentForm
@@ -552727,6 +554357,15 @@ BridgedClass _createInterfaceTestScenarioEntryContentFormBridge() {
             value,
             'automated',
           ),
+      'origin': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.InterfaceTestScenarioEntryContentForm
+              >(target, 'InterfaceTestScenarioEntryContentForm')
+              .origin = D4.extractBridgedArg<String>(
+            value,
+            'origin',
+          ),
       '\$sectionId': (visitor, target, value) =>
           D4
               .validateTarget<
@@ -552775,6 +554414,7 @@ BridgedClass _createInterfaceTestScenarioEntryContentFormBridge() {
       'testSteps': 'String get testSteps',
       'expectedResult': 'String get expectedResult',
       'automated': 'bool? get automated',
+      'origin': 'String get origin',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -552790,6 +554430,7 @@ BridgedClass _createInterfaceTestScenarioEntryContentFormBridge() {
       'testSteps': 'set testSteps(String value)',
       'expectedResult': 'set expectedResult(String value)',
       'automated': 'set automated(bool? value)',
+      'origin': 'set origin(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -707818,6 +709459,11 @@ BridgedClass _createRequirementTestCaseEntryContentFormBridge() {
             $tom_som_dart_v0_1.RequirementTestCaseEntryContentForm
           >(target, 'RequirementTestCaseEntryContentForm')
           .preconditions,
+      'origin': (visitor, target) => D4
+          .validateTarget<
+            $tom_som_dart_v0_1.RequirementTestCaseEntryContentForm
+          >(target, 'RequirementTestCaseEntryContentForm')
+          .origin,
       'doc': (visitor, target) => D4
           .validateTarget<
             $tom_som_dart_v0_1.RequirementTestCaseEntryContentForm
@@ -707891,6 +709537,15 @@ BridgedClass _createRequirementTestCaseEntryContentFormBridge() {
             value,
             'preconditions',
           ),
+      'origin': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.RequirementTestCaseEntryContentForm
+              >(target, 'RequirementTestCaseEntryContentForm')
+              .origin = D4.extractBridgedArg<String>(
+            value,
+            'origin',
+          ),
       '\$sectionId': (visitor, target, value) =>
           D4
               .validateTarget<
@@ -707937,6 +709592,7 @@ BridgedClass _createRequirementTestCaseEntryContentFormBridge() {
       'testType': 'String get testType',
       'testCategory': 'String get testCategory',
       'preconditions': 'String get preconditions',
+      'origin': 'String get origin',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -707950,6 +709606,7 @@ BridgedClass _createRequirementTestCaseEntryContentFormBridge() {
       'testType': 'set testType(String value)',
       'testCategory': 'set testCategory(String value)',
       'preconditions': 'set preconditions(String value)',
+      'origin': 'set origin(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -732375,6 +734032,12 @@ BridgedClass _createRuleExampleEntryContentFormBridge() {
             'RuleExampleEntryContentForm',
           )
           .exampleType,
+      'origin': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.RuleExampleEntryContentForm>(
+            target,
+            'RuleExampleEntryContentForm',
+          )
+          .origin,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.RuleExampleEntryContentForm>(
             target,
@@ -732469,6 +734132,16 @@ BridgedClass _createRuleExampleEntryContentFormBridge() {
             value,
             'exampleType',
           ),
+      'origin': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.RuleExampleEntryContentForm>(
+                target,
+                'RuleExampleEntryContentForm',
+              )
+              .origin = D4.extractBridgedArg<String>(
+            value,
+            'origin',
+          ),
       '\$sectionId': (visitor, target, value) =>
           D4
               .validateTarget<$tom_som_dart_v0_1.RuleExampleEntryContentForm>(
@@ -732520,6 +734193,7 @@ BridgedClass _createRuleExampleEntryContentFormBridge() {
       'inputData': 'String get inputData',
       'expectedOutcome': 'String get expectedOutcome',
       'exampleType': 'String get exampleType',
+      'origin': 'String get origin',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -732534,6 +734208,7 @@ BridgedClass _createRuleExampleEntryContentFormBridge() {
       'inputData': 'set inputData(String value)',
       'expectedOutcome': 'set expectedOutcome(String value)',
       'exampleType': 'set exampleType(String value)',
+      'origin': 'set origin(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -913909,6 +915584,12 @@ BridgedClass _createAccessControlModel$NavBridge() {
             'AccessControlModel\$Nav',
           )
           .roleMatrix,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.AccessControlModel$Nav>(
+            target,
+            'AccessControlModel\$Nav',
+          )
+          .examplesAndCriteria,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.AccessControlModel$Nav>(
             target,
@@ -913939,6 +915620,7 @@ BridgedClass _createAccessControlModel$NavBridge() {
       'resourceProtection': 'ResourceProtection\$Nav get resourceProtection',
       'authorization': 'UserAuthorization\$Nav get authorization',
       'roleMatrix': 'RoleMatrix\$Nav get roleMatrix',
+      'examplesAndCriteria': 'ExamplesAndCriteria\$Nav get examplesAndCriteria',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -951508,6 +953190,18 @@ BridgedClass _createErrorCodeEntry$NavBridge() {
             'ErrorCodeEntry\$Nav',
           )
           .content,
+      'raisedBy': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ErrorCodeEntry$Nav>(
+            target,
+            'ErrorCodeEntry\$Nav',
+          )
+          .raisedBy,
+      'codeExamples': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ErrorCodeEntry$Nav>(
+            target,
+            'ErrorCodeEntry\$Nav',
+          )
+          .codeExamples,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.ErrorCodeEntry$Nav>(
             target,
@@ -951532,6 +953226,8 @@ BridgedClass _createErrorCodeEntry$NavBridge() {
     },
     getterSignatures: {
       'content': 'SomMetaRef get content',
+      'raisedBy': 'SomListMetaRef<ErrorRaisedByEntry\$Nav> get raisedBy',
+      'codeExamples': 'SomListMetaRef<FacetExampleEntry\$Nav> get codeExamples',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -951842,6 +953538,72 @@ BridgedClass _createErrorHandlingStandards$NavBridge() {
       'reporting': 'SomMetaRef get reporting',
       'userCommunication': 'SomMetaRef get userCommunication',
       'recovery': 'SomMetaRef get recovery',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// ErrorRaisedByEntry$Nav Bridge
+// =============================================================================
+
+BridgedClass _createErrorRaisedByEntry$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.ErrorRaisedByEntry$Nav,
+    name: 'ErrorRaisedByEntry\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.ErrorRaisedByEntry$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ErrorRaisedByEntry\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'ErrorRaisedByEntry\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ErrorRaisedByEntry\$Nav',
+        );
+        return $tom_som_dart_v0_2.ErrorRaisedByEntry$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ErrorRaisedByEntry$Nav>(
+            target,
+            'ErrorRaisedByEntry\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ErrorRaisedByEntry$Nav>(
+            target,
+            'ErrorRaisedByEntry\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ErrorRaisedByEntry$Nav>(
+            target,
+            'ErrorRaisedByEntry\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ErrorRaisedByEntry$Nav>(
+            target,
+            'ErrorRaisedByEntry\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'ErrorRaisedByEntry\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -952271,6 +954033,86 @@ BridgedClass _createEvidenceRun$NavBridge() {
     },
     getterSignatures: {
       'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// ExamplesAndCriteria$Nav Bridge
+// =============================================================================
+
+BridgedClass _createExamplesAndCriteria$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.ExamplesAndCriteria$Nav,
+    name: 'ExamplesAndCriteria\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.ExamplesAndCriteria$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ExamplesAndCriteria\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'ExamplesAndCriteria\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ExamplesAndCriteria\$Nav',
+        );
+        return $tom_som_dart_v0_2.ExamplesAndCriteria$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ExamplesAndCriteria$Nav>(
+            target,
+            'ExamplesAndCriteria\$Nav',
+          )
+          .content,
+      'criteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ExamplesAndCriteria$Nav>(
+            target,
+            'ExamplesAndCriteria\$Nav',
+          )
+          .criteria,
+      'examples': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ExamplesAndCriteria$Nav>(
+            target,
+            'ExamplesAndCriteria\$Nav',
+          )
+          .examples,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ExamplesAndCriteria$Nav>(
+            target,
+            'ExamplesAndCriteria\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ExamplesAndCriteria$Nav>(
+            target,
+            'ExamplesAndCriteria\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ExamplesAndCriteria$Nav>(
+            target,
+            'ExamplesAndCriteria\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'ExamplesAndCriteria\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'criteria': 'SomListMetaRef<FacetCriterionEntry\$Nav> get criteria',
+      'examples': 'SomListMetaRef<FacetExampleEntry\$Nav> get examples',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -954709,6 +956551,138 @@ BridgedClass _createExternalSystemsContext$NavBridge() {
     getterSignatures: {
       'content': 'SomMetaRef get content',
       'systems': 'SomListMetaRef<ExternalSystemContextEntry\$Nav> get systems',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// FacetCriterionEntry$Nav Bridge
+// =============================================================================
+
+BridgedClass _createFacetCriterionEntry$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.FacetCriterionEntry$Nav,
+    name: 'FacetCriterionEntry\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.FacetCriterionEntry$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'FacetCriterionEntry\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'FacetCriterionEntry\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'FacetCriterionEntry\$Nav',
+        );
+        return $tom_som_dart_v0_2.FacetCriterionEntry$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetCriterionEntry$Nav>(
+            target,
+            'FacetCriterionEntry\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetCriterionEntry$Nav>(
+            target,
+            'FacetCriterionEntry\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetCriterionEntry$Nav>(
+            target,
+            'FacetCriterionEntry\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetCriterionEntry$Nav>(
+            target,
+            'FacetCriterionEntry\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'FacetCriterionEntry\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// FacetExampleEntry$Nav Bridge
+// =============================================================================
+
+BridgedClass _createFacetExampleEntry$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.FacetExampleEntry$Nav,
+    name: 'FacetExampleEntry\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.FacetExampleEntry$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'FacetExampleEntry\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'FacetExampleEntry\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'FacetExampleEntry\$Nav',
+        );
+        return $tom_som_dart_v0_2.FacetExampleEntry$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetExampleEntry$Nav>(
+            target,
+            'FacetExampleEntry\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetExampleEntry$Nav>(
+            target,
+            'FacetExampleEntry\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetExampleEntry$Nav>(
+            target,
+            'FacetExampleEntry\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetExampleEntry$Nav>(
+            target,
+            'FacetExampleEntry\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'FacetExampleEntry\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -963141,6 +965115,12 @@ BridgedClass _createInteractionEntry$NavBridge() {
             'InteractionEntry\$Nav',
           )
           .traceability,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.InteractionEntry$Nav>(
+            target,
+            'InteractionEntry\$Nav',
+          )
+          .examplesAndCriteria,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.InteractionEntry$Nav>(
             target,
@@ -963183,6 +965163,7 @@ BridgedClass _createInteractionEntry$NavBridge() {
       'businessRules':
           'SomListMetaRef<InteractionBusinessRules\$Nav> get businessRules',
       'traceability': 'SomMetaRef get traceability',
+      'examplesAndCriteria': 'ExamplesAndCriteria\$Nav get examplesAndCriteria',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -977614,6 +979595,11 @@ BridgedClass _createOrganizationalRequirementEntry$NavBridge() {
             $tom_som_dart_v0_2.OrganizationalRequirementEntry$Nav
           >(target, 'OrganizationalRequirementEntry\$Nav')
           .dependencies,
+      'testCases': (visitor, target) => D4
+          .validateTarget<
+            $tom_som_dart_v0_2.OrganizationalRequirementEntry$Nav
+          >(target, 'OrganizationalRequirementEntry\$Nav')
+          .testCases,
       'tree': (visitor, target) => D4
           .validateTarget<
             $tom_som_dart_v0_2.OrganizationalRequirementEntry$Nav
@@ -977643,6 +979629,7 @@ BridgedClass _createOrganizationalRequirementEntry$NavBridge() {
       'implementationPlan':
           'OrgRequirementImplementationPlan\$Nav get implementationPlan',
       'dependencies': 'RequirementDependencies\$Nav get dependencies',
+      'testCases': 'RequirementTestCases\$Nav get testCases',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -995746,6 +997733,11 @@ BridgedClass _createRoleCombinationConstraintEntry$NavBridge() {
             $tom_som_dart_v0_2.RoleCombinationConstraintEntry$Nav
           >(target, 'RoleCombinationConstraintEntry\$Nav')
           .content,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<
+            $tom_som_dart_v0_2.RoleCombinationConstraintEntry$Nav
+          >(target, 'RoleCombinationConstraintEntry\$Nav')
+          .examplesAndCriteria,
       'tree': (visitor, target) => D4
           .validateTarget<
             $tom_som_dart_v0_2.RoleCombinationConstraintEntry$Nav
@@ -995767,6 +997759,7 @@ BridgedClass _createRoleCombinationConstraintEntry$NavBridge() {
     },
     getterSignatures: {
       'content': 'SomMetaRef get content',
+      'examplesAndCriteria': 'ExamplesAndCriteria\$Nav get examplesAndCriteria',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -995875,6 +997868,12 @@ BridgedClass _createRoleDataScopeEntry$NavBridge() {
             'RoleDataScopeEntry\$Nav',
           )
           .content,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.RoleDataScopeEntry$Nav>(
+            target,
+            'RoleDataScopeEntry\$Nav',
+          )
+          .examplesAndCriteria,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.RoleDataScopeEntry$Nav>(
             target,
@@ -995899,6 +997898,7 @@ BridgedClass _createRoleDataScopeEntry$NavBridge() {
     },
     getterSignatures: {
       'content': 'SomMetaRef get content',
+      'examplesAndCriteria': 'ExamplesAndCriteria\$Nav get examplesAndCriteria',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -996257,6 +998257,12 @@ BridgedClass _createRoleInheritanceRuleEntry$NavBridge() {
             'RoleInheritanceRuleEntry\$Nav',
           )
           .content,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.RoleInheritanceRuleEntry$Nav>(
+            target,
+            'RoleInheritanceRuleEntry\$Nav',
+          )
+          .examplesAndCriteria,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.RoleInheritanceRuleEntry$Nav>(
             target,
@@ -996281,6 +998287,7 @@ BridgedClass _createRoleInheritanceRuleEntry$NavBridge() {
     },
     getterSignatures: {
       'content': 'SomMetaRef get content',
+      'examplesAndCriteria': 'ExamplesAndCriteria\$Nav get examplesAndCriteria',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -997608,6 +999615,12 @@ BridgedClass _createScenarioEntry$NavBridge() {
             'ScenarioEntry\$Nav',
           )
           .validation,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ScenarioEntry$Nav>(
+            target,
+            'ScenarioEntry\$Nav',
+          )
+          .examplesAndCriteria,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.ScenarioEntry$Nav>(
             target,
@@ -997640,6 +999653,7 @@ BridgedClass _createScenarioEntry$NavBridge() {
       'scenarioData': 'SomMetaRef get scenarioData',
       'timing': 'SomMetaRef get timing',
       'validation': 'SomMetaRef get validation',
+      'examplesAndCriteria': 'ExamplesAndCriteria\$Nav get examplesAndCriteria',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -999155,6 +1001169,12 @@ BridgedClass _createScreenEntry$NavBridge() {
             'ScreenEntry\$Nav',
           )
           .responsiveRules,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ScreenEntry$Nav>(
+            target,
+            'ScreenEntry\$Nav',
+          )
+          .examplesAndCriteria,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.ScreenEntry$Nav>(
             target,
@@ -999192,6 +1001212,7 @@ BridgedClass _createScreenEntry$NavBridge() {
       'entryPoints': 'SomListMetaRef<EntryPointEntry\$Nav> get entryPoints',
       'responsiveRules':
           'SomListMetaRef<ScreenResponsiveRuleEntry\$Nav> get responsiveRules',
+      'examplesAndCriteria': 'ExamplesAndCriteria\$Nav get examplesAndCriteria',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1001652,6 +1003673,12 @@ BridgedClass _createSecurityRequirementEntry$NavBridge() {
             'SecurityRequirementEntry\$Nav',
           )
           .traceability,
+      'testCases': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SecurityRequirementEntry$Nav>(
+            target,
+            'SecurityRequirementEntry\$Nav',
+          )
+          .testCases,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.SecurityRequirementEntry$Nav>(
             target,
@@ -1001685,6 +1003712,7 @@ BridgedClass _createSecurityRequirementEntry$NavBridge() {
       'controls': 'SecurityControls\$Nav get controls',
       'dependencies': 'RequirementDependencies\$Nav get dependencies',
       'traceability': 'RequirementTraceability\$Nav get traceability',
+      'testCases': 'RequirementTestCases\$Nav get testCases',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1002619,6 +1004647,24 @@ BridgedClass _createServerOperationEntry$NavBridge() {
             'ServerOperationEntry\$Nav',
           )
           .controls,
+      'preconditions': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Nav>(
+            target,
+            'ServerOperationEntry\$Nav',
+          )
+          .preconditions,
+      'postconditions': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Nav>(
+            target,
+            'ServerOperationEntry\$Nav',
+          )
+          .postconditions,
+      'examplesAndCriteria': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Nav>(
+            target,
+            'ServerOperationEntry\$Nav',
+          )
+          .examplesAndCriteria,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Nav>(
             target,
@@ -1002650,6 +1004696,9 @@ BridgedClass _createServerOperationEntry$NavBridge() {
           'SomListMetaRef<ServerOperationMemberEntry\$Nav> get responseMembers',
       'bindings': 'SomListMetaRef<OperationBindingEntry\$Nav> get bindings',
       'controls': 'SomMetaRef get controls',
+      'preconditions': 'SomMetaRef get preconditions',
+      'postconditions': 'SomMetaRef get postconditions',
+      'examplesAndCriteria': 'ExamplesAndCriteria\$Nav get examplesAndCriteria',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1015241,6 +1017290,12 @@ BridgedClass _createTechnicalRequirementEntry$NavBridge() {
             'TechnicalRequirementEntry\$Nav',
           )
           .traceability,
+      'testCases': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.TechnicalRequirementEntry$Nav>(
+            target,
+            'TechnicalRequirementEntry\$Nav',
+          )
+          .testCases,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.TechnicalRequirementEntry$Nav>(
             target,
@@ -1015274,6 +1017329,7 @@ BridgedClass _createTechnicalRequirementEntry$NavBridge() {
           'RequirementAcceptanceCriteria\$Nav get acceptanceCriteria',
       'dependencies': 'RequirementDependencies\$Nav get dependencies',
       'traceability': 'RequirementTraceability\$Nav get traceability',
+      'testCases': 'RequirementTestCases\$Nav get testCases',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1040296,6 +1042352,18 @@ BridgedClass _createD00SolutionBlueprint$IdBridge() {
             'D00SolutionBlueprint\$Id',
           )
           .AZHAN_HAND_LST,
+      'FACRIT_CRIT_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(
+            target,
+            'D00SolutionBlueprint\$Id',
+          )
+          .FACRIT_CRIT_LST,
+      'FAEXM_EXAM_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(
+            target,
+            'D00SolutionBlueprint\$Id',
+          )
+          .FAEXM_EXAM_LST,
       'SEVT_CUST_LST': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(
             target,
@@ -1043593,6 +1045661,10 @@ BridgedClass _createD00SolutionBlueprint$IdBridge() {
           'SomListMetaRef<TenantCustomizationEntry\$Id> get TNCS_TENA_LST',
       'AZHAN_HAND_LST':
           'SomListMetaRef<AccessHandlerEntry\$Id> get AZHAN_HAND_LST',
+      'FACRIT_CRIT_LST':
+          'SomListMetaRef<FacetCriterionEntry\$Id> get FACRIT_CRIT_LST',
+      'FAEXM_EXAM_LST':
+          'SomListMetaRef<FacetExampleEntry\$Id> get FAEXM_EXAM_LST',
       'SEVT_CUST_LST':
           'SomListMetaRef<SecurityEventEntry\$Id> get SEVT_CUST_LST',
       'ENDACA_ENCR_LST':
@@ -1056438,6 +1058510,18 @@ BridgedClass _createD13CodeSpecsProjection$IdBridge() {
             'D13CodeSpecsProjection\$Id',
           )
           .AZHAN_HAND_LST,
+      'FACRIT_CRIT_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D13CodeSpecsProjection$Id>(
+            target,
+            'D13CodeSpecsProjection\$Id',
+          )
+          .FACRIT_CRIT_LST,
+      'FAEXM_EXAM_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D13CodeSpecsProjection$Id>(
+            target,
+            'D13CodeSpecsProjection\$Id',
+          )
+          .FAEXM_EXAM_LST,
       'SEVT_CUST_LST': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.D13CodeSpecsProjection$Id>(
             target,
@@ -1057751,6 +1059835,10 @@ BridgedClass _createD13CodeSpecsProjection$IdBridge() {
           'SomListMetaRef<TenantCustomizationEntry\$Id> get TNCS_TENA_LST',
       'AZHAN_HAND_LST':
           'SomListMetaRef<AccessHandlerEntry\$Id> get AZHAN_HAND_LST',
+      'FACRIT_CRIT_LST':
+          'SomListMetaRef<FacetCriterionEntry\$Id> get FACRIT_CRIT_LST',
+      'FAEXM_EXAM_LST':
+          'SomListMetaRef<FacetExampleEntry\$Id> get FAEXM_EXAM_LST',
       'SEVT_CUST_LST':
           'SomListMetaRef<SecurityEventEntry\$Id> get SEVT_CUST_LST',
       'ENDACA_ENCR_LST':
@@ -1062959,6 +1065047,18 @@ BridgedClass _createErrorCodeEntry$IdBridge() {
       },
     },
     getters: {
+      'ERRAIS_RAIS_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ErrorCodeEntry$Id>(
+            target,
+            'ErrorCodeEntry\$Id',
+          )
+          .ERRAIS_RAIS_LST,
+      'FAEXM_CODE_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ErrorCodeEntry$Id>(
+            target,
+            'ErrorCodeEntry\$Id',
+          )
+          .FAEXM_CODE_LST,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.ErrorCodeEntry$Id>(
             target,
@@ -1062980,6 +1065080,69 @@ BridgedClass _createErrorCodeEntry$IdBridge() {
     },
     constructorSignatures: {
       '': 'ErrorCodeEntry\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'ERRAIS_RAIS_LST':
+          'SomListMetaRef<ErrorRaisedByEntry\$Id> get ERRAIS_RAIS_LST',
+      'FAEXM_CODE_LST':
+          'SomListMetaRef<FacetExampleEntry\$Id> get FAEXM_CODE_LST',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// ErrorRaisedByEntry$Id Bridge
+// =============================================================================
+
+BridgedClass _createErrorRaisedByEntry$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.ErrorRaisedByEntry$Id,
+    name: 'ErrorRaisedByEntry\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.ErrorRaisedByEntry$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'ErrorRaisedByEntry\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'ErrorRaisedByEntry\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'ErrorRaisedByEntry\$Id',
+        );
+        return $tom_som_dart_v0_2.ErrorRaisedByEntry$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ErrorRaisedByEntry$Id>(
+            target,
+            'ErrorRaisedByEntry\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ErrorRaisedByEntry$Id>(
+            target,
+            'ErrorRaisedByEntry\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ErrorRaisedByEntry$Id>(
+            target,
+            'ErrorRaisedByEntry\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'ErrorRaisedByEntry\$Id(SomMetaTree tree, String path)',
     },
     getterSignatures: {
       'tree': 'SomMetaTree get tree',
@@ -1064570,6 +1066733,124 @@ BridgedClass _createExternalSystemContextEntry$IdBridge() {
       'ESCEO': 'SomMetaRef get ESCEO',
       'ESCEG': 'SomMetaRef get ESCEG',
       'EXSYCO_DATA': 'SomMetaRef get EXSYCO_DATA',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// FacetCriterionEntry$Id Bridge
+// =============================================================================
+
+BridgedClass _createFacetCriterionEntry$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.FacetCriterionEntry$Id,
+    name: 'FacetCriterionEntry\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.FacetCriterionEntry$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'FacetCriterionEntry\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'FacetCriterionEntry\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'FacetCriterionEntry\$Id',
+        );
+        return $tom_som_dart_v0_2.FacetCriterionEntry$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetCriterionEntry$Id>(
+            target,
+            'FacetCriterionEntry\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetCriterionEntry$Id>(
+            target,
+            'FacetCriterionEntry\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetCriterionEntry$Id>(
+            target,
+            'FacetCriterionEntry\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'FacetCriterionEntry\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// FacetExampleEntry$Id Bridge
+// =============================================================================
+
+BridgedClass _createFacetExampleEntry$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.FacetExampleEntry$Id,
+    name: 'FacetExampleEntry\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.FacetExampleEntry$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'FacetExampleEntry\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'FacetExampleEntry\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'FacetExampleEntry\$Id',
+        );
+        return $tom_som_dart_v0_2.FacetExampleEntry$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetExampleEntry$Id>(
+            target,
+            'FacetExampleEntry\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetExampleEntry$Id>(
+            target,
+            'FacetExampleEntry\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FacetExampleEntry$Id>(
+            target,
+            'FacetExampleEntry\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'FacetExampleEntry\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1068099,6 +1070380,18 @@ BridgedClass _createInteractionEntry$IdBridge() {
             'InteractionEntry\$Id',
           )
           .INTR,
+      'FACRIT_CRIT_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.InteractionEntry$Id>(
+            target,
+            'InteractionEntry\$Id',
+          )
+          .FACRIT_CRIT_LST,
+      'FAEXM_EXAM_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.InteractionEntry$Id>(
+            target,
+            'InteractionEntry\$Id',
+          )
+          .FAEXM_EXAM_LST,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.InteractionEntry$Id>(
             target,
@@ -1068140,6 +1070433,10 @@ BridgedClass _createInteractionEntry$IdBridge() {
       'INBURU_BUSI_LST':
           'SomListMetaRef<InteractionBusinessRules\$Id> get INBURU_BUSI_LST',
       'INTR': 'SomMetaRef get INTR',
+      'FACRIT_CRIT_LST':
+          'SomListMetaRef<FacetCriterionEntry\$Id> get FACRIT_CRIT_LST',
+      'FAEXM_EXAM_LST':
+          'SomListMetaRef<FacetExampleEntry\$Id> get FAEXM_EXAM_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1072638,6 +1074935,12 @@ BridgedClass _createOrganizationalRequirementEntry$IdBridge() {
             'OrganizationalRequirementEntry\$Id',
           )
           .RQDEP_ITEM_LST,
+      'RQTSC_TEST_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.OrganizationalRequirementEntry$Id>(
+            target,
+            'OrganizationalRequirementEntry\$Id',
+          )
+          .RQTSC_TEST_LST,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.OrganizationalRequirementEntry$Id>(
             target,
@@ -1072671,6 +1074974,8 @@ BridgedClass _createOrganizationalRequirementEntry$IdBridge() {
           'SomListMetaRef<OrgImplementationActivity\$Id> get ORGIM_ACTI_LST',
       'RQDEP_ITEM_LST':
           'SomListMetaRef<RequirementDependencyEntry\$Id> get RQDEP_ITEM_LST',
+      'RQTSC_TEST_LST':
+          'SomListMetaRef<RequirementTestCaseEntry\$Id> get RQTSC_TEST_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1080099,6 +1082404,18 @@ BridgedClass _createRoleCombinationConstraintEntry$IdBridge() {
       },
     },
     getters: {
+      'FACRIT_CRIT_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.RoleCombinationConstraintEntry$Id>(
+            target,
+            'RoleCombinationConstraintEntry\$Id',
+          )
+          .FACRIT_CRIT_LST,
+      'FAEXM_EXAM_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.RoleCombinationConstraintEntry$Id>(
+            target,
+            'RoleCombinationConstraintEntry\$Id',
+          )
+          .FAEXM_EXAM_LST,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.RoleCombinationConstraintEntry$Id>(
             target,
@@ -1080122,6 +1082439,10 @@ BridgedClass _createRoleCombinationConstraintEntry$IdBridge() {
       '': 'RoleCombinationConstraintEntry\$Id(SomMetaTree tree, String path)',
     },
     getterSignatures: {
+      'FACRIT_CRIT_LST':
+          'SomListMetaRef<FacetCriterionEntry\$Id> get FACRIT_CRIT_LST',
+      'FAEXM_EXAM_LST':
+          'SomListMetaRef<FacetExampleEntry\$Id> get FAEXM_EXAM_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1080217,6 +1082538,18 @@ BridgedClass _createRoleDataScopeEntry$IdBridge() {
       },
     },
     getters: {
+      'FACRIT_CRIT_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.RoleDataScopeEntry$Id>(
+            target,
+            'RoleDataScopeEntry\$Id',
+          )
+          .FACRIT_CRIT_LST,
+      'FAEXM_EXAM_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.RoleDataScopeEntry$Id>(
+            target,
+            'RoleDataScopeEntry\$Id',
+          )
+          .FAEXM_EXAM_LST,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.RoleDataScopeEntry$Id>(
             target,
@@ -1080240,6 +1082573,10 @@ BridgedClass _createRoleDataScopeEntry$IdBridge() {
       '': 'RoleDataScopeEntry\$Id(SomMetaTree tree, String path)',
     },
     getterSignatures: {
+      'FACRIT_CRIT_LST':
+          'SomListMetaRef<FacetCriterionEntry\$Id> get FACRIT_CRIT_LST',
+      'FAEXM_EXAM_LST':
+          'SomListMetaRef<FacetExampleEntry\$Id> get FAEXM_EXAM_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1080394,6 +1082731,18 @@ BridgedClass _createRoleInheritanceRuleEntry$IdBridge() {
       },
     },
     getters: {
+      'FACRIT_CRIT_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.RoleInheritanceRuleEntry$Id>(
+            target,
+            'RoleInheritanceRuleEntry\$Id',
+          )
+          .FACRIT_CRIT_LST,
+      'FAEXM_EXAM_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.RoleInheritanceRuleEntry$Id>(
+            target,
+            'RoleInheritanceRuleEntry\$Id',
+          )
+          .FAEXM_EXAM_LST,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.RoleInheritanceRuleEntry$Id>(
             target,
@@ -1080417,6 +1082766,10 @@ BridgedClass _createRoleInheritanceRuleEntry$IdBridge() {
       '': 'RoleInheritanceRuleEntry\$Id(SomMetaTree tree, String path)',
     },
     getterSignatures: {
+      'FACRIT_CRIT_LST':
+          'SomListMetaRef<FacetCriterionEntry\$Id> get FACRIT_CRIT_LST',
+      'FAEXM_EXAM_LST':
+          'SomListMetaRef<FacetExampleEntry\$Id> get FAEXM_EXAM_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1080766,6 +1083119,18 @@ BridgedClass _createScenarioEntry$IdBridge() {
             'ScenarioEntry\$Id',
           )
           .SCVA,
+      'FACRIT_CRIT_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ScenarioEntry$Id>(
+            target,
+            'ScenarioEntry\$Id',
+          )
+          .FACRIT_CRIT_LST,
+      'FAEXM_EXAM_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ScenarioEntry$Id>(
+            target,
+            'ScenarioEntry\$Id',
+          )
+          .FAEXM_EXAM_LST,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.ScenarioEntry$Id>(
             target,
@@ -1080798,6 +1083163,10 @@ BridgedClass _createScenarioEntry$IdBridge() {
       'SCDA': 'SomMetaRef get SCDA',
       'SCTI': 'SomMetaRef get SCTI',
       'SCVA': 'SomMetaRef get SCVA',
+      'FACRIT_CRIT_LST':
+          'SomListMetaRef<FacetCriterionEntry\$Id> get FACRIT_CRIT_LST',
+      'FAEXM_EXAM_LST':
+          'SomListMetaRef<FacetExampleEntry\$Id> get FAEXM_EXAM_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1081666,6 +1084035,18 @@ BridgedClass _createScreenEntry$IdBridge() {
             'ScreenEntry\$Id',
           )
           .SCRERU_RESP_LST,
+      'FACRIT_CRIT_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ScreenEntry$Id>(
+            target,
+            'ScreenEntry\$Id',
+          )
+          .FACRIT_CRIT_LST,
+      'FAEXM_EXAM_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ScreenEntry$Id>(
+            target,
+            'ScreenEntry\$Id',
+          )
+          .FAEXM_EXAM_LST,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.ScreenEntry$Id>(
             target,
@@ -1081710,6 +1084091,10 @@ BridgedClass _createScreenEntry$IdBridge() {
       'EPNT_ENTR_LST': 'SomListMetaRef<EntryPointEntry\$Id> get EPNT_ENTR_LST',
       'SCRERU_RESP_LST':
           'SomListMetaRef<ScreenResponsiveRuleEntry\$Id> get SCRERU_RESP_LST',
+      'FACRIT_CRIT_LST':
+          'SomListMetaRef<FacetCriterionEntry\$Id> get FACRIT_CRIT_LST',
+      'FAEXM_EXAM_LST':
+          'SomListMetaRef<FacetExampleEntry\$Id> get FAEXM_EXAM_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1082524,6 +1084909,12 @@ BridgedClass _createSecurityRequirementEntry$IdBridge() {
             'SecurityRequirementEntry\$Id',
           )
           .RETRIM,
+      'RQTSC_TEST_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SecurityRequirementEntry$Id>(
+            target,
+            'SecurityRequirementEntry\$Id',
+          )
+          .RQTSC_TEST_LST,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.SecurityRequirementEntry$Id>(
             target,
@@ -1082560,6 +1084951,8 @@ BridgedClass _createSecurityRequirementEntry$IdBridge() {
       'RT_TRAC': 'SomMetaRef get RT_TRAC',
       'RETRAR': 'SomMetaRef get RETRAR',
       'RETRIM': 'SomMetaRef get RETRIM',
+      'RQTSC_TEST_LST':
+          'SomListMetaRef<RequirementTestCaseEntry\$Id> get RQTSC_TEST_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1083026,6 +1085419,30 @@ BridgedClass _createServerOperationEntry$IdBridge() {
             'ServerOperationEntry\$Id',
           )
           .SVOCT,
+      'SVOPRE': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Id>(
+            target,
+            'ServerOperationEntry\$Id',
+          )
+          .SVOPRE,
+      'SVOPOS': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Id>(
+            target,
+            'ServerOperationEntry\$Id',
+          )
+          .SVOPOS,
+      'FACRIT_CRIT_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Id>(
+            target,
+            'ServerOperationEntry\$Id',
+          )
+          .FACRIT_CRIT_LST,
+      'FAEXM_EXAM_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Id>(
+            target,
+            'ServerOperationEntry\$Id',
+          )
+          .FAEXM_EXAM_LST,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.ServerOperationEntry$Id>(
             target,
@@ -1083063,6 +1085480,12 @@ BridgedClass _createServerOperationEntry$IdBridge() {
       'SVOBI_BIND_LST':
           'SomListMetaRef<OperationBindingEntry\$Id> get SVOBI_BIND_LST',
       'SVOCT': 'SomMetaRef get SVOCT',
+      'SVOPRE': 'SomMetaRef get SVOPRE',
+      'SVOPOS': 'SomMetaRef get SVOPOS',
+      'FACRIT_CRIT_LST':
+          'SomListMetaRef<FacetCriterionEntry\$Id> get FACRIT_CRIT_LST',
+      'FAEXM_EXAM_LST':
+          'SomListMetaRef<FacetExampleEntry\$Id> get FAEXM_EXAM_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1087496,6 +1089919,12 @@ BridgedClass _createTechnicalRequirementEntry$IdBridge() {
             'TechnicalRequirementEntry\$Id',
           )
           .RETRIM,
+      'RQTSC_TEST_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.TechnicalRequirementEntry$Id>(
+            target,
+            'TechnicalRequirementEntry\$Id',
+          )
+          .RQTSC_TEST_LST,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.TechnicalRequirementEntry$Id>(
             target,
@@ -1087531,6 +1089960,8 @@ BridgedClass _createTechnicalRequirementEntry$IdBridge() {
       'RT_TRAC': 'SomMetaRef get RT_TRAC',
       'RETRAR': 'SomMetaRef get RETRAR',
       'RETRIM': 'SomMetaRef get RETRIM',
+      'RQTSC_TEST_LST':
+          'SomListMetaRef<RequirementTestCaseEntry\$Id> get RQTSC_TEST_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',

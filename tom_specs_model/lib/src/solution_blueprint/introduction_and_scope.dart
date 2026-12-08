@@ -8530,6 +8530,7 @@ class FunctionalRequirements extends DocSpecsSection {
       'grouping node over the facets of one functional requirement; the '
       'entries below carry the routing',
 )
+@TestBasis()
 class FunctionalRequirementEntry extends DocSpecsSection {
   // Why: there is a single authoritative storage slot for each of the
   // requirement's title and id — the id lives solely in the item's stored
@@ -8837,6 +8838,7 @@ class FunctionalRequirementEntry extends DocSpecsSection {
       'grouping node over the acceptance criteria of one requirement; the '
       'entries below carry the routing',
 )
+@TestFacet()
 class RequirementAcceptanceCriteria extends DocSpecsSection {
   @ContentType(
     'description',
@@ -8880,6 +8882,7 @@ class RequirementAcceptanceCriteria extends DocSpecsSection {
   note:
       'CE-VA — given/when/then acceptance criteria realised as verification rules',
 )
+@TestFacet()
 class AcceptanceCriterionEntry extends DocSpecsSection {
   @Form([
     Field(
@@ -8930,6 +8933,15 @@ class AcceptanceCriterionEntry extends DocSpecsSection {
       String,
       'Status (Draft, Ready, Passed, Failed, Blocked)',
       hint: 'Draft, Ready, Passed, Failed, or Blocked',
+    ),
+    Field(
+      'origin',
+      String,
+      'Origin',
+      hint:
+          'Only on a clarification: the release and the defect change item '
+          'that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). '
+          'Kept across releases and the history reset.',
     ),
   ])
   @override
@@ -10428,6 +10440,7 @@ class RequirementTraceability extends DocSpecsSection {
       'grouping node over the test cases of one requirement; the entries '
       'below carry the routing',
 )
+@TestFacet()
 class RequirementTestCases extends DocSpecsSection {
   @ContentType('description', 'Overview of test coverage for this requirement.')
   @override
@@ -10462,6 +10475,7 @@ class RequirementTestCases extends DocSpecsSection {
       'follow-up material under QualityAndAcceptanceModel in the SBP; '
       'reached here directly by a detail-document path',
 )
+@TestFacet()
 class RequirementTestCaseEntry extends DocSpecsSection {
   @Form([
     Field(
@@ -10481,6 +10495,15 @@ class RequirementTestCaseEntry extends DocSpecsSection {
       String,
       'Preconditions',
       hint: 'Conditions that must hold before the test runs',
+    ),
+    Field(
+      'origin',
+      String,
+      'Origin',
+      hint:
+          'Only on a clarification: the release and the defect change item '
+          'that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). '
+          'Kept across releases and the history reset.',
     ),
   ])
   @override
@@ -10716,6 +10739,7 @@ class TechnicalRequirements extends DocSpecsSection {
       'grouping node over the facets of one technical requirement; the '
       'entries below carry the routing',
 )
+@TestBasis()
 class TechnicalRequirementEntry extends DocSpecsSection {
   // Why: there is a single authoritative storage slot for each of the
   // requirement's title and id — the id lives solely in the item's stored
@@ -10971,6 +10995,10 @@ class TechnicalRequirementEntry extends DocSpecsSection {
   /// 4.3.2.n.3. Traceability.
   @SerializationOrder(8)
   RequirementTraceability traceability = RequirementTraceability();
+
+  /// The test cases that verify this requirement.
+  @SerializationOrder(9)
+  RequirementTestCases testCases = RequirementTestCases();
 }
 
 // ---------------------------------------------------------------------------
@@ -11110,6 +11138,7 @@ class SecurityRequirements extends DocSpecsSection {
       'grouping node over the facets of one security requirement; the '
       'entries below carry the routing',
 )
+@TestBasis()
 class SecurityRequirementEntry extends DocSpecsSection {
   // Why: there is a single authoritative storage slot for each of the
   // requirement's title and id — the id lives solely in the item's stored
@@ -11327,6 +11356,10 @@ class SecurityRequirementEntry extends DocSpecsSection {
   /// 4.3.3.n.4. Traceability.
   @SerializationOrder(8)
   RequirementTraceability traceability = RequirementTraceability();
+
+  /// The test cases that verify this requirement.
+  @SerializationOrder(9)
+  RequirementTestCases testCases = RequirementTestCases();
 }
 
 /// 4.3.3.n.2. Security Controls.
@@ -11618,6 +11651,7 @@ class OrganizationalRequirements extends DocSpecsSection {
       'grouping node over the facets of one organizational requirement; '
       'the entries below carry the routing',
 )
+@TestBasis()
 class OrganizationalRequirementEntry extends DocSpecsSection {
   // Why: there is a single authoritative storage slot for each of the
   // requirement's title and id — the id lives solely in the item's stored
@@ -11827,6 +11861,10 @@ class OrganizationalRequirementEntry extends DocSpecsSection {
   /// 4.3.4.n.3. Dependencies.
   @SerializationOrder(6)
   RequirementDependencies dependencies = RequirementDependencies();
+
+  /// The test cases that verify this requirement.
+  @SerializationOrder(7)
+  RequirementTestCases testCases = RequirementTestCases();
 }
 
 /// 4.3.4.n.2. Implementation Plan.
@@ -15335,6 +15373,7 @@ class ExternalInterfaces extends DocSpecsSection {
       'operations carry serverApi/serverCall; the interface itself is the '
       'service-unit grouping.',
 )
+@TestBasis()
 class ExternalInterfaceEntry extends DocSpecsSection {
   @ContentHelp(
     'Narrative for this interface — the business need it serves and the '
@@ -16648,6 +16687,7 @@ class InterfaceGovernance extends DocSpecsSection {
       'follow-up material under IntroductionAndScope in the SBP; reached '
       'here directly by a detail-document path',
 )
+@TestFacet()
 class InterfaceTesting extends DocSpecsSection {
   @Form([
     Field(
@@ -16770,6 +16810,7 @@ class InterfaceTesting extends DocSpecsSection {
   'Documents a single interface test scenario with its preconditions, steps, and expected result.',
 )
 @SectionId('INTESC')
+@TestFacet()
 class InterfaceTestScenarioEntry extends DocSpecsSection {
   @Form([
     Field(
@@ -16801,6 +16842,15 @@ class InterfaceTestScenarioEntry extends DocSpecsSection {
       bool,
       'Automated',
       hint: 'Whether the scenario is automated',
+    ),
+    Field(
+      'origin',
+      String,
+      'Origin',
+      hint:
+          'Only on a clarification: the release and the defect change item '
+          'that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). '
+          'Kept across releases and the history reset.',
     ),
   ])
   @override

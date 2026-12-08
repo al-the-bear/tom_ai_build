@@ -20,7 +20,7 @@ import (
 // Version is the semantic version of this generated facade module, matching the
 // object-model version it was generated against (vMAJOR.MINOR.PATCH). It is the
 // in-source counterpart of the VCS tag used to pin the module (SOM §4.2).
-const Version = "v1.15.0"
+const Version = "v1.16.0"
 
 // ActionTriggerKind is the generated named type for `ActionTriggerKind` values. Its underlying type is
 // `string` and its value IS the stored token, byte-identical across every
@@ -739,6 +739,36 @@ func parseEvidenceSide(token string) EvidenceSide {
 	switch EvidenceSide(token) {
 	case EvidenceSideBase, EvidenceSideRelease:
 		return EvidenceSide(token)
+	}
+	return ""
+}
+
+// ExampleKind is the generated named type for `ExampleKind` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type ExampleKind string
+
+const (
+	// The intended behaviour for a valid input.
+	ExampleKindPositive ExampleKind = "positive"
+	// The behaviour for an input the item refuses.
+	ExampleKindNegative ExampleKind = "negative"
+	// A rare but valid situation.
+	ExampleKindEdgeCase ExampleKind = "edgeCase"
+	// A value at a limit, on either side.
+	ExampleKindBoundary ExampleKind = "boundary"
+	// The behaviour when something fails.
+	ExampleKindError ExampleKind = "error"
+)
+
+// parseExampleKind returns the ExampleKind whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseExampleKind(token string) ExampleKind {
+	switch ExampleKind(token) {
+	case ExampleKindPositive, ExampleKindNegative, ExampleKindEdgeCase, ExampleKindBoundary, ExampleKindError:
+		return ExampleKind(token)
 	}
 	return ""
 }
@@ -2773,6 +2803,11 @@ func (x *AccessControlModel) Authorization() *UserAuthorization {
 // 9.1.5. Role Matrix.
 func (x *AccessControlModel) RoleMatrix() *RoleMatrix {
 	return NewRoleMatrix(x.Doc(), x.Path()+"/roleMatrix")
+}
+
+// The criteria and examples of what the call matrix cannot express.
+func (x *AccessControlModel) ExamplesAndCriteria() *ExamplesAndCriteria {
+	return NewExamplesAndCriteria(x.Doc(), x.Path()+"/examplesAndCriteria")
 }
 
 // Access Control Model Selection (form).
@@ -12021,7 +12056,7 @@ type D00SolutionBlueprint struct {
 
 // D00SolutionBlueprintModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D00SolutionBlueprintModelVersion = "1.15"
+const D00SolutionBlueprintModelVersion = "1.16"
 
 // NewD00SolutionBlueprint creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12171,7 +12206,7 @@ type D01CurrentLandscapeAssessment struct {
 
 // D01CurrentLandscapeAssessmentModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D01CurrentLandscapeAssessmentModelVersion = "1.15"
+const D01CurrentLandscapeAssessmentModelVersion = "1.16"
 
 // NewD01CurrentLandscapeAssessment creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12312,7 +12347,7 @@ type D02TargetOperatingModel struct {
 
 // D02TargetOperatingModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D02TargetOperatingModelModelVersion = "1.15"
+const D02TargetOperatingModelModelVersion = "1.16"
 
 // NewD02TargetOperatingModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12466,7 +12501,7 @@ type D03InformationModel struct {
 
 // D03InformationModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D03InformationModelModelVersion = "1.15"
+const D03InformationModelModelVersion = "1.16"
 
 // NewD03InformationModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12686,7 +12721,7 @@ type D04RequirementsSpecification struct {
 
 // D04RequirementsSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D04RequirementsSpecificationModelVersion = "1.15"
+const D04RequirementsSpecificationModelVersion = "1.16"
 
 // NewD04RequirementsSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12830,7 +12865,7 @@ type D05InteractionScenarios struct {
 
 // D05InteractionScenariosModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D05InteractionScenariosModelVersion = "1.15"
+const D05InteractionScenariosModelVersion = "1.16"
 
 // NewD05InteractionScenarios creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12967,7 +13002,7 @@ type D06ArchitectureTechnologySpecification struct {
 
 // D06ArchitectureTechnologySpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D06ArchitectureTechnologySpecificationModelVersion = "1.15"
+const D06ArchitectureTechnologySpecificationModelVersion = "1.16"
 
 // NewD06ArchitectureTechnologySpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13126,7 +13161,7 @@ type D07IntegrationInterfaceSpecification struct {
 
 // D07IntegrationInterfaceSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D07IntegrationInterfaceSpecificationModelVersion = "1.15"
+const D07IntegrationInterfaceSpecificationModelVersion = "1.16"
 
 // NewD07IntegrationInterfaceSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13282,7 +13317,7 @@ type D08SecurityAccessSpecification struct {
 
 // D08SecurityAccessSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D08SecurityAccessSpecificationModelVersion = "1.15"
+const D08SecurityAccessSpecificationModelVersion = "1.16"
 
 // NewD08SecurityAccessSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13434,7 +13469,7 @@ type D09ExperienceDesignSpecification struct {
 
 // D09ExperienceDesignSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D09ExperienceDesignSpecificationModelVersion = "1.15"
+const D09ExperienceDesignSpecificationModelVersion = "1.16"
 
 // NewD09ExperienceDesignSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13599,7 +13634,7 @@ type D10QualityAcceptancePlan struct {
 
 // D10QualityAcceptancePlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D10QualityAcceptancePlanModelVersion = "1.15"
+const D10QualityAcceptancePlanModelVersion = "1.16"
 
 // NewD10QualityAcceptancePlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13794,7 +13829,7 @@ type D11DeliveryRoadmap struct {
 
 // D11DeliveryRoadmapModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D11DeliveryRoadmapModelVersion = "1.15"
+const D11DeliveryRoadmapModelVersion = "1.16"
 
 // NewD11DeliveryRoadmap creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13941,7 +13976,7 @@ type D12TransitionRolloutPlan struct {
 
 // D12TransitionRolloutPlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D12TransitionRolloutPlanModelVersion = "1.15"
+const D12TransitionRolloutPlanModelVersion = "1.16"
 
 // NewD12TransitionRolloutPlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14116,7 +14151,7 @@ type D13CodeSpecsProjection struct {
 
 // D13CodeSpecsProjectionModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D13CodeSpecsProjectionModelVersion = "1.15"
+const D13CodeSpecsProjectionModelVersion = "1.16"
 
 // NewD13CodeSpecsProjection creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14383,7 +14418,7 @@ type D14ProductReleaseManagement struct {
 
 // D14ProductReleaseManagementModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D14ProductReleaseManagementModelVersion = "1.15"
+const D14ProductReleaseManagementModelVersion = "1.16"
 
 // NewD14ProductReleaseManagement creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -20903,6 +20938,21 @@ func (x *ErrorCodeEntry) Content() *ErrorCodeEntryContentForm {
 	return NewErrorCodeEntryContentForm(x.Doc(), x.Path()+"/content")
 }
 
+// The operations that raise this code, each with the condition under
+// which it does.
+func (x *ErrorCodeEntry) RaisedBy() *som.SomList[*ErrorRaisedByEntry] {
+	return som.NewSomList(x.Doc(), x.Path()+"/ERRAIS-RAIS-LST", func(d *som.SpecDocument, p string) *ErrorRaisedByEntry {
+		return NewErrorRaisedByEntry(d, p)
+	}, "ERRAIS-RAIS-xxx")
+}
+
+// Worked examples of the code: the input and situation that produce it.
+func (x *ErrorCodeEntry) CodeExamples() *som.SomList[*FacetExampleEntry] {
+	return som.NewSomList(x.Doc(), x.Path()+"/FAEXM-CODE-LST", func(d *som.SpecDocument, p string) *FacetExampleEntry {
+		return NewFacetExampleEntry(d, p)
+	}, "FAEXM-CODE-xxx")
+}
+
 // 7.6. Error Code Registry.
 //
 // The single, shared **application error-code vocabulary** — the spine that
@@ -21072,6 +21122,23 @@ func (x *ErrorHandlingStandards) UserCommunication() *ErrorHandlingStandardsUser
 // Recovery guidance.
 func (x *ErrorHandlingStandards) Recovery() *ErrorHandlingStandardsRecoveryForm {
 	return NewErrorHandlingStandardsRecoveryForm(x.Doc(), x.Path()+"/ERHASTRE")
+}
+
+// ERRAIS An operation that raises an error code, and when (form).
+type ErrorRaisedByEntry struct {
+	som.SomNode
+}
+
+// NewErrorRaisedByEntry binds a ErrorRaisedByEntry facade to a document and a path.
+func NewErrorRaisedByEntry(doc *som.SpecDocument, path string) *ErrorRaisedByEntry {
+	return &ErrorRaisedByEntry{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *ErrorRaisedByEntry) Content() *ErrorRaisedByEntryContentForm {
+	return NewErrorRaisedByEntryContentForm(x.Doc(), x.Path()+"/content")
 }
 
 // 10.7.3. Error Recovery.
@@ -21264,6 +21331,51 @@ func NewEvidenceRun(doc *som.SpecDocument, path string) *EvidenceRun {
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 func (x *EvidenceRun) Content() *EvidenceRunContentForm {
 	return NewEvidenceRunContentForm(x.Doc(), x.Path()+"/content")
+}
+
+// EXACR The examples and criteria of an item.
+//
+// Two lists: the **criteria** (given, when, then) and the **examples**
+// (scenario, input, expected outcome, kind). Together they state the item's
+// behaviour so a test can be derived from it without asking.
+type ExamplesAndCriteria struct {
+	som.SomNode
+}
+
+// NewExamplesAndCriteria binds a ExamplesAndCriteria facade to a document and a path.
+func NewExamplesAndCriteria(doc *som.SpecDocument, path string) *ExamplesAndCriteria {
+	return &ExamplesAndCriteria{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this section type declares the standard `content`
+// text leaf (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *ExamplesAndCriteria) CanHaveContent() bool {
+	return true
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *ExamplesAndCriteria) Content() string {
+	return x.Doc().ContentOr(x.Path() + "/content")
+}
+
+func (x *ExamplesAndCriteria) SetContent(value string) {
+	x.Doc().SetContent(x.Path()+"/content", value)
+}
+
+// The criteria, one per testable condition.
+func (x *ExamplesAndCriteria) Criteria() *som.SomList[*FacetCriterionEntry] {
+	return som.NewSomList(x.Doc(), x.Path()+"/FACRIT-CRIT-LST", func(d *som.SpecDocument, p string) *FacetCriterionEntry {
+		return NewFacetCriterionEntry(d, p)
+	}, "FACRIT-CRIT-xxx")
+}
+
+// The examples, one per case worth a test.
+func (x *ExamplesAndCriteria) Examples() *som.SomList[*FacetExampleEntry] {
+	return som.NewSomList(x.Doc(), x.Path()+"/FAEXM-EXAM-LST", func(d *som.SpecDocument, p string) *FacetExampleEntry {
+		return NewFacetExampleEntry(d, p)
+	}, "FAEXM-EXAM-xxx")
 }
 
 // 3.3.2. Executive Summary Distribution.
@@ -22495,6 +22607,48 @@ func (x *ExternalSystemsContext) Systems() *som.SomList[*ExternalSystemContextEn
 	return som.NewSomList(x.Doc(), x.Path()+"/EXSYCO-SYST-LST", func(d *som.SpecDocument, p string) *ExternalSystemContextEntry {
 		return NewExternalSystemContextEntry(d, p)
 	}, "EXSYCO-SYST-xxx")
+}
+
+// FACRIT An acceptance criterion of the facet (form).
+//
+// Shaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):
+// given, when, then, with its verification method, test type, priority and
+// status.
+type FacetCriterionEntry struct {
+	som.SomNode
+}
+
+// NewFacetCriterionEntry binds a FacetCriterionEntry facade to a document and a path.
+func NewFacetCriterionEntry(doc *som.SpecDocument, path string) *FacetCriterionEntry {
+	return &FacetCriterionEntry{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *FacetCriterionEntry) Content() *FacetCriterionEntryContentForm {
+	return NewFacetCriterionEntryContentForm(x.Doc(), x.Path()+"/content")
+}
+
+// FAEXM A worked example of the facet (form).
+//
+// Shaped like a business rule's example (`RuleExampleEntry`), generalised to
+// every item kind: the scenario, the input, the expected outcome and what the
+// example shows.
+type FacetExampleEntry struct {
+	som.SomNode
+}
+
+// NewFacetExampleEntry binds a FacetExampleEntry facade to a document and a path.
+func NewFacetExampleEntry(doc *som.SpecDocument, path string) *FacetExampleEntry {
+	return &FacetExampleEntry{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *FacetExampleEntry) Content() *FacetExampleEntryContentForm {
+	return NewFacetExampleEntryContentForm(x.Doc(), x.Path()+"/content")
 }
 
 // A component reference within a family.
@@ -26167,6 +26321,12 @@ func (x *InteractionEntry) BusinessRules() *som.SomList[*InteractionBusinessRule
 // Related elements and traceability.
 func (x *InteractionEntry) Traceability() *InteractionEntryTraceabilityForm {
 	return NewInteractionEntryTraceabilityForm(x.Doc(), x.Path()+"/INTR")
+}
+
+// The criteria of the main, alternative and exception flows, and their
+// examples.
+func (x *InteractionEntry) ExamplesAndCriteria() *ExamplesAndCriteria {
+	return NewExamplesAndCriteria(x.Doc(), x.Path()+"/examplesAndCriteria")
 }
 
 // An interaction pattern entry (form).
@@ -32560,6 +32720,11 @@ func (x *OrganizationalRequirementEntry) ImplementationPlan() *OrgRequirementImp
 // 4.3.4.n.3. Dependencies.
 func (x *OrganizationalRequirementEntry) Dependencies() *RequirementDependencies {
 	return NewRequirementDependencies(x.Doc(), x.Path()+"/dependencies")
+}
+
+// The test cases that verify this requirement.
+func (x *OrganizationalRequirementEntry) TestCases() *RequirementTestCases {
+	return NewRequirementTestCases(x.Doc(), x.Path()+"/testCases")
 }
 
 // 4.3.4. Organizational Requirements.
@@ -40319,6 +40484,11 @@ func (x *RoleCombinationConstraintEntry) Content() *RoleCombinationConstraintEnt
 	return NewRoleCombinationConstraintEntryContentForm(x.Doc(), x.Path()+"/content")
 }
 
+// The criteria and examples of what the call matrix cannot express.
+func (x *RoleCombinationConstraintEntry) ExamplesAndCriteria() *ExamplesAndCriteria {
+	return NewExamplesAndCriteria(x.Doc(), x.Path()+"/examplesAndCriteria")
+}
+
 // Role competency entry (form).
 type RoleCompetencyEntry struct {
 	som.SomNode
@@ -40354,6 +40524,11 @@ func NewRoleDataScopeEntry(doc *som.SpecDocument, path string) *RoleDataScopeEnt
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 func (x *RoleDataScopeEntry) Content() *RoleDataScopeEntryContentForm {
 	return NewRoleDataScopeEntryContentForm(x.Doc(), x.Path()+"/content")
+}
+
+// The criteria and examples of what the call matrix cannot express.
+func (x *RoleDataScopeEntry) ExamplesAndCriteria() *ExamplesAndCriteria {
+	return NewExamplesAndCriteria(x.Doc(), x.Path()+"/examplesAndCriteria")
 }
 
 // A role exclusion entry (form).
@@ -40499,6 +40674,11 @@ func NewRoleInheritanceRuleEntry(doc *som.SpecDocument, path string) *RoleInheri
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 func (x *RoleInheritanceRuleEntry) Content() *RoleInheritanceRuleEntryContentForm {
 	return NewRoleInheritanceRuleEntryContentForm(x.Doc(), x.Path()+"/content")
+}
+
+// The criteria and examples of what the call matrix cannot express.
+func (x *RoleInheritanceRuleEntry) ExamplesAndCriteria() *ExamplesAndCriteria {
+	return NewExamplesAndCriteria(x.Doc(), x.Path()+"/examplesAndCriteria")
 }
 
 // 9.7. Role Matrix.
@@ -41073,6 +41253,12 @@ func (x *ScenarioEntry) Timing() *ScenarioEntryTimingForm {
 // Scenario validation.
 func (x *ScenarioEntry) Validation() *ScenarioEntryValidationForm {
 	return NewScenarioEntryValidationForm(x.Doc(), x.Path()+"/SCVA")
+}
+
+// The criteria and examples of the scenario as structured lists; the
+// validation section (`SCVA`) keeps the narrative.
+func (x *ScenarioEntry) ExamplesAndCriteria() *ExamplesAndCriteria {
+	return NewExamplesAndCriteria(x.Doc(), x.Path()+"/examplesAndCriteria")
 }
 
 // A scenario step entry.
@@ -41910,6 +42096,12 @@ func (x *ScreenEntry) ResponsiveRules() *som.SomList[*ScreenResponsiveRuleEntry]
 	return som.NewSomList(x.Doc(), x.Path()+"/SCRERU-RESP-LST", func(d *som.SpecDocument, p string) *ScreenResponsiveRuleEntry {
 		return NewScreenResponsiveRuleEntry(d, p)
 	}, "SCRERU-RESP-xxx")
+}
+
+// The criteria and examples of the screen; a criterion may name one of
+// the screen's states or actions (`concerns`).
+func (x *ScreenEntry) ExamplesAndCriteria() *ExamplesAndCriteria {
+	return NewExamplesAndCriteria(x.Doc(), x.Path()+"/examplesAndCriteria")
 }
 
 // A screen field entry (form).
@@ -43051,6 +43243,11 @@ func (x *SecurityRequirementEntry) Traceability() *RequirementTraceability {
 	return NewRequirementTraceability(x.Doc(), x.Path()+"/traceability")
 }
 
+// The test cases that verify this requirement.
+func (x *SecurityRequirementEntry) TestCases() *RequirementTestCases {
+	return NewRequirementTestCases(x.Doc(), x.Path()+"/testCases")
+}
+
 // 4.3.3. Security Requirements.
 //
 // Container for security requirements. Security requirements describe
@@ -43506,6 +43703,32 @@ func (x *ServerOperationEntry) Bindings() *som.SomList[*OperationBindingEntry] {
 // Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.
 func (x *ServerOperationEntry) Controls() *ServerOperationEntryControlsForm {
 	return NewServerOperationEntryControlsForm(x.Doc(), x.Path()+"/SVOCT")
+}
+
+// What must hold before the operation is called: the caller's state, the
+// data that must exist, the conditions on the request.
+func (x *ServerOperationEntry) Preconditions() string {
+	return x.Doc().ContentOr(x.Path() + "/SVOPRE")
+}
+
+func (x *ServerOperationEntry) SetPreconditions(value string) {
+	x.Doc().SetContent(x.Path()+"/SVOPRE", value)
+}
+
+// What holds after the operation succeeded: the data changed, the state
+// reached, what the caller may rely on.
+func (x *ServerOperationEntry) Postconditions() string {
+	return x.Doc().ContentOr(x.Path() + "/SVOPOS")
+}
+
+func (x *ServerOperationEntry) SetPostconditions(value string) {
+	x.Doc().SetContent(x.Path()+"/SVOPOS", value)
+}
+
+// The examples and criteria that state this item's behaviour precisely
+// enough to derive its tests.
+func (x *ServerOperationEntry) ExamplesAndCriteria() *ExamplesAndCriteria {
+	return NewExamplesAndCriteria(x.Doc(), x.Path()+"/examplesAndCriteria")
 }
 
 // A single member of an operation's request or response shape (form).
@@ -49265,6 +49488,11 @@ func (x *TechnicalRequirementEntry) Traceability() *RequirementTraceability {
 	return NewRequirementTraceability(x.Doc(), x.Path()+"/traceability")
 }
 
+// The test cases that verify this requirement.
+func (x *TechnicalRequirementEntry) TestCases() *RequirementTestCases {
+	return NewRequirementTestCases(x.Doc(), x.Path()+"/testCases")
+}
+
 // 4.3.2. Technical Requirements.
 //
 // Container for technical requirements. Technical requirements describe
@@ -54474,6 +54702,14 @@ func (x *AcceptanceCriterionEntryContentForm) Status() string {
 
 func (x *AcceptanceCriterionEntryContentForm) SetStatus(value string) {
 	x.Doc().SetFormField(x.Path(), "status", value)
+}
+
+func (x *AcceptanceCriterionEntryContentForm) Origin() string {
+	return x.Doc().FormFieldOr(x.Path(), "origin")
+}
+
+func (x *AcceptanceCriterionEntryContentForm) SetOrigin(value string) {
+	x.Doc().SetFormField(x.Path(), "origin", value)
 }
 
 // AcceptanceProcessContentForm is the generated section facade for the `content` @Form section: its own
@@ -114932,6 +115168,48 @@ func (x *ErrorHandlingStandardsUserCommunicationForm) SetLocalization(value stri
 	x.Doc().SetFormField(x.Path(), "localization", value)
 }
 
+// ErrorRaisedByEntryContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type ErrorRaisedByEntryContentForm struct {
+	som.SomNode
+}
+
+// NewErrorRaisedByEntryContentForm binds a ErrorRaisedByEntryContentForm facade to a document and a path.
+func NewErrorRaisedByEntryContentForm(doc *som.SpecDocument, path string) *ErrorRaisedByEntryContentForm {
+	return &ErrorRaisedByEntryContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *ErrorRaisedByEntryContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *ErrorRaisedByEntryContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *ErrorRaisedByEntryContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *ErrorRaisedByEntryContentForm) Operation() string {
+	return x.Doc().FormFieldOr(x.Path(), "operation")
+}
+
+func (x *ErrorRaisedByEntryContentForm) SetOperation(value string) {
+	x.Doc().SetFormField(x.Path(), "operation", value)
+}
+
+func (x *ErrorRaisedByEntryContentForm) Condition() string {
+	return x.Doc().FormFieldOr(x.Path(), "condition")
+}
+
+func (x *ErrorRaisedByEntryContentForm) SetCondition(value string) {
+	x.Doc().SetFormField(x.Path(), "condition", value)
+}
+
 // ErrorRecoveryDataPreservationForm is the generated section facade for the `dataPreservation` @Form section: its own
 // content text followed by one typed member per form field.
 type ErrorRecoveryDataPreservationForm struct {
@@ -119469,6 +119747,178 @@ func (x *ExternalSystemContextEntryOperationsForm) ErrorHandling() string {
 
 func (x *ExternalSystemContextEntryOperationsForm) SetErrorHandling(value string) {
 	x.Doc().SetFormField(x.Path(), "errorHandling", value)
+}
+
+// FacetCriterionEntryContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type FacetCriterionEntryContentForm struct {
+	som.SomNode
+}
+
+// NewFacetCriterionEntryContentForm binds a FacetCriterionEntryContentForm facade to a document and a path.
+func NewFacetCriterionEntryContentForm(doc *som.SpecDocument, path string) *FacetCriterionEntryContentForm {
+	return &FacetCriterionEntryContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *FacetCriterionEntryContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *FacetCriterionEntryContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *FacetCriterionEntryContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *FacetCriterionEntryContentForm) Given() string {
+	return x.Doc().FormFieldOr(x.Path(), "given")
+}
+
+func (x *FacetCriterionEntryContentForm) SetGiven(value string) {
+	x.Doc().SetFormField(x.Path(), "given", value)
+}
+
+func (x *FacetCriterionEntryContentForm) When() string {
+	return x.Doc().FormFieldOr(x.Path(), "when")
+}
+
+func (x *FacetCriterionEntryContentForm) SetWhen(value string) {
+	x.Doc().SetFormField(x.Path(), "when", value)
+}
+
+func (x *FacetCriterionEntryContentForm) Then() string {
+	return x.Doc().FormFieldOr(x.Path(), "then")
+}
+
+func (x *FacetCriterionEntryContentForm) SetThen(value string) {
+	x.Doc().SetFormField(x.Path(), "then", value)
+}
+
+func (x *FacetCriterionEntryContentForm) And() string {
+	return x.Doc().FormFieldOr(x.Path(), "and")
+}
+
+func (x *FacetCriterionEntryContentForm) SetAnd(value string) {
+	x.Doc().SetFormField(x.Path(), "and", value)
+}
+
+func (x *FacetCriterionEntryContentForm) VerificationMethod() string {
+	return x.Doc().FormFieldOr(x.Path(), "verificationMethod")
+}
+
+func (x *FacetCriterionEntryContentForm) SetVerificationMethod(value string) {
+	x.Doc().SetFormField(x.Path(), "verificationMethod", value)
+}
+
+func (x *FacetCriterionEntryContentForm) TestType() string {
+	return x.Doc().FormFieldOr(x.Path(), "testType")
+}
+
+func (x *FacetCriterionEntryContentForm) SetTestType(value string) {
+	x.Doc().SetFormField(x.Path(), "testType", value)
+}
+
+func (x *FacetCriterionEntryContentForm) Priority() ImportanceBand {
+	return parseImportanceBand(x.Doc().FormFieldOr(x.Path(), "priority"))
+}
+
+func (x *FacetCriterionEntryContentForm) SetPriority(value ImportanceBand) {
+	x.Doc().SetFormField(x.Path(), "priority", string(value))
+}
+
+func (x *FacetCriterionEntryContentForm) Status() string {
+	return x.Doc().FormFieldOr(x.Path(), "status")
+}
+
+func (x *FacetCriterionEntryContentForm) SetStatus(value string) {
+	x.Doc().SetFormField(x.Path(), "status", value)
+}
+
+func (x *FacetCriterionEntryContentForm) Concerns() string {
+	return x.Doc().FormFieldOr(x.Path(), "concerns")
+}
+
+func (x *FacetCriterionEntryContentForm) SetConcerns(value string) {
+	x.Doc().SetFormField(x.Path(), "concerns", value)
+}
+
+func (x *FacetCriterionEntryContentForm) Origin() string {
+	return x.Doc().FormFieldOr(x.Path(), "origin")
+}
+
+func (x *FacetCriterionEntryContentForm) SetOrigin(value string) {
+	x.Doc().SetFormField(x.Path(), "origin", value)
+}
+
+// FacetExampleEntryContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type FacetExampleEntryContentForm struct {
+	som.SomNode
+}
+
+// NewFacetExampleEntryContentForm binds a FacetExampleEntryContentForm facade to a document and a path.
+func NewFacetExampleEntryContentForm(doc *som.SpecDocument, path string) *FacetExampleEntryContentForm {
+	return &FacetExampleEntryContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *FacetExampleEntryContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *FacetExampleEntryContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *FacetExampleEntryContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *FacetExampleEntryContentForm) Scenario() string {
+	return x.Doc().FormFieldOr(x.Path(), "scenario")
+}
+
+func (x *FacetExampleEntryContentForm) SetScenario(value string) {
+	x.Doc().SetFormField(x.Path(), "scenario", value)
+}
+
+func (x *FacetExampleEntryContentForm) Input() string {
+	return x.Doc().FormFieldOr(x.Path(), "input")
+}
+
+func (x *FacetExampleEntryContentForm) SetInput(value string) {
+	x.Doc().SetFormField(x.Path(), "input", value)
+}
+
+func (x *FacetExampleEntryContentForm) ExpectedOutcome() string {
+	return x.Doc().FormFieldOr(x.Path(), "expectedOutcome")
+}
+
+func (x *FacetExampleEntryContentForm) SetExpectedOutcome(value string) {
+	x.Doc().SetFormField(x.Path(), "expectedOutcome", value)
+}
+
+func (x *FacetExampleEntryContentForm) Kind() ExampleKind {
+	return parseExampleKind(x.Doc().FormFieldOr(x.Path(), "kind"))
+}
+
+func (x *FacetExampleEntryContentForm) SetKind(value ExampleKind) {
+	x.Doc().SetFormField(x.Path(), "kind", string(value))
+}
+
+func (x *FacetExampleEntryContentForm) Origin() string {
+	return x.Doc().FormFieldOr(x.Path(), "origin")
+}
+
+func (x *FacetExampleEntryContentForm) SetOrigin(value string) {
+	x.Doc().SetFormField(x.Path(), "origin", value)
 }
 
 // FamilyComponentRefContentForm is the generated section facade for the `content` @Form section: its own
@@ -135649,6 +136099,14 @@ func (x *InterfaceTestScenarioEntryContentForm) SetAutomated(value *bool) {
 	} else {
 		x.Doc().SetFormField(x.Path(), "automated", "false")
 	}
+}
+
+func (x *InterfaceTestScenarioEntryContentForm) Origin() string {
+	return x.Doc().FormFieldOr(x.Path(), "origin")
+}
+
+func (x *InterfaceTestScenarioEntryContentForm) SetOrigin(value string) {
+	x.Doc().SetFormField(x.Path(), "origin", value)
 }
 
 // InterfaceTestingContentForm is the generated section facade for the `content` @Form section: its own
@@ -179611,6 +180069,14 @@ func (x *RequirementTestCaseEntryContentForm) SetPreconditions(value string) {
 	x.Doc().SetFormField(x.Path(), "preconditions", value)
 }
 
+func (x *RequirementTestCaseEntryContentForm) Origin() string {
+	return x.Doc().FormFieldOr(x.Path(), "origin")
+}
+
+func (x *RequirementTestCaseEntryContentForm) SetOrigin(value string) {
+	x.Doc().SetFormField(x.Path(), "origin", value)
+}
+
 // RequirementTestCaseEntryExecutionForm is the generated section facade for the `execution` @Form section: its own
 // content text followed by one typed member per form field.
 type RequirementTestCaseEntryExecutionForm struct {
@@ -186486,6 +186952,14 @@ func (x *RuleExampleEntryContentForm) ExampleType() string {
 
 func (x *RuleExampleEntryContentForm) SetExampleType(value string) {
 	x.Doc().SetFormField(x.Path(), "exampleType", value)
+}
+
+func (x *RuleExampleEntryContentForm) Origin() string {
+	return x.Doc().FormFieldOr(x.Path(), "origin")
+}
+
+func (x *RuleExampleEntryContentForm) SetOrigin(value string) {
+	x.Doc().SetFormField(x.Path(), "origin", value)
 }
 
 // RuntimeDependencyEntryClassificationForm is the generated section facade for the `classification` @Form section: its own

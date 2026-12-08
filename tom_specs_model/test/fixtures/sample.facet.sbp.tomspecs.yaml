@@ -1,0 +1,511 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+document:
+  SBP D00SolutionBlueprint:
+    content: |2-
+      A sample Blueprint holding one item of each kind that carries the examples-and-criteria facet.
+    INSC introductionAndScope:
+      RO requirements:
+        TR1 technicalRequirements:
+          TERQ-REQU-LST requirements:
+            TERQ-REQU-1:
+              headline: |2-
+                Exports finish within ten minutes
+              RAC acceptanceCriteria:
+                ACE-CRIT-LST criteria:
+                  ACE-CRIT-1:
+                    headline: |2-
+                      Ten minutes for a large tenant
+                    content:
+                      given: |2-
+                        a tenant of 10,000 users
+                      when: |2-
+                        the export starts
+                      then: |2-
+                        it finishes within ten minutes
+                      origin: |2-
+                        1.1.0:CHI-ITEM-2
+              RETECA testCases:
+                content: |2-
+                  One load test.
+                RQTSC-TEST-LST testCases:
+                  RQTSC-TEST-1:
+                    headline: |2-
+                      Export of a large tenant
+                    content:
+                      testType: |2-
+                        System
+                      testCategory: |2-
+                        Performance
+                      preconditions: |2-
+                        10,000 users in the tenant
+                      origin: |2-
+                        1.1.0:CHI-ITEM-2
+        SR1 securityRequirements:
+          SECRQ-REQU-LST requirements:
+            SECRQ-REQU-1:
+              headline: |2-
+                Exports are signed
+              RETECA testCases:
+                RQTSC-TEST-LST testCases:
+                  RQTSC-TEST-1:
+                    headline: |2-
+                      A tampered archive is refused
+                    content:
+                      testType: |2-
+                        Integration
+                      testCategory: |2-
+                        Negative
+        OR organizationalRequirements:
+          ORRQ-REQU-LST requirements:
+            ORRQ-REQU-1:
+              headline: |2-
+                Support can read an export
+              RETECA testCases:
+                RQTSC-TEST-LST testCases:
+                  RQTSC-TEST-1:
+                    headline: |2-
+                      Support opens an archive
+                    content:
+                      testType: |2-
+                        Acceptance
+      SYBO systemBoundaries:
+        EXIN externalInterfaces:
+          EIE-INTE-LST interfaces:
+            EIE-INTE-1:
+              headline: |2-
+                Mail relay
+              INTE testing:
+                INTESC-TEST-LST testScenarios:
+                  INTESC-TEST-1:
+                    headline: |2-
+                      Relay unavailable
+                    content:
+                      scenarioType: |2-
+                        Error
+                      expectedResult: |2-
+                        the export link is sent again on retry
+                      origin: |2-
+                        1.1.0:CHI-ITEM-2
+    TOMC targetOperatingModelConcept:
+      PSAAI processStepsAndActorInteractions:
+        INCA interactionCatalog:
+          INEN-INTE-LST interactions:
+            INEN-INTE-1:
+              headline: |2-
+                Export the tenant
+              EXACR examplesAndCriteria:
+                content: |2-
+                  The behaviour of export.
+                FACRIT-CRIT-LST criteria:
+                  FACRIT-CRIT-1:
+                    headline: |2-
+                      Recorded on success
+                    content:
+                      given: |2-
+                        a signed-in tenant administrator
+                      when: |2-
+                        the export runs
+                      then: |2-
+                        the result is recorded
+                      verificationMethod: |2-
+                        Automated
+                      testType: |2-
+                        Integration
+                      priority: |2-
+                        high
+                      status: |2-
+                        Ready
+                      origin: |2-
+                        1.1.0:CHI-ITEM-2
+                FAEXM-EXAM-LST examples:
+                  FAEXM-EXAM-1:
+                    headline: |2-
+                      Midnight in the tenant time zone
+                    content:
+                      scenario: |2-
+                        the window ends at midnight local time
+                      input: |2-
+                        tenant time zone Europe/Berlin, end 2027-03-01
+                      expectedOutcome: |2-
+                        access ends at 2027-03-01T00:00+01:00
+                      kind: |2-
+                        boundary
+                      origin: |2-
+                        1.1.0:CHI-ITEM-2
+        KESC keyScenarios:
+          SCNRY-SCEN-LST scenarios:
+            SCNRY-SCEN-1:
+              headline: |2-
+                A monthly export
+              SCNST-STEP-LST steps:
+                SCNST-STEP-1:
+                  headline: |2-
+                    The administrator starts the export
+              EXACR examplesAndCriteria:
+                content: |2-
+                  The behaviour of monthly export.
+                FACRIT-CRIT-LST criteria:
+                  FACRIT-CRIT-1:
+                    headline: |2-
+                      Recorded on success
+                    content:
+                      given: |2-
+                        a signed-in tenant administrator
+                      when: |2-
+                        the monthly export runs
+                      then: |2-
+                        the result is recorded
+                      verificationMethod: |2-
+                        Automated
+                      testType: |2-
+                        Integration
+                      priority: |2-
+                        high
+                      status: |2-
+                        Ready
+                      origin: |2-
+                        1.1.0:CHI-ITEM-2
+                FAEXM-EXAM-LST examples:
+                  FAEXM-EXAM-1:
+                    headline: |2-
+                      Midnight in the tenant time zone
+                    content:
+                      scenario: |2-
+                        the window ends at midnight local time
+                      input: |2-
+                        tenant time zone Europe/Berlin, end 2027-03-01
+                      expectedOutcome: |2-
+                        access ends at 2027-03-01T00:00+01:00
+                      kind: |2-
+                        boundary
+                      origin: |2-
+                        1.1.0:CHI-ITEM-2
+    INDM informationAndDataModel:
+      FUMO functionModel:
+        BIRU-BUSI-LST businessRules:
+          BIRU-BUSI-1:
+            headline: |2-
+              One export at a time
+            RULEXM-EXAM-LST examples:
+              RULEXM-EXAM-1:
+                headline: |2-
+                  Second export refused
+                content:
+                  scenario: |2-
+                    a second export while one runs
+                  inputData: |2-
+                    two requests
+                  expectedOutcome: |2-
+                    the second is refused
+                  exampleType: |2-
+                    Negative
+                  origin: |2-
+                    1.1.0:CHI-ITEM-2
+      ERCRG errorCodeRegistry:
+        ERCEN-CODE-LST errorCodes:
+          ERCEN-CODE-1:
+            headline: |2-
+              An export is running
+            content:
+              code: |2-
+                EXPORT_RUNNING
+            ERRAIS-RAIS-LST raisedBy:
+              ERRAIS-RAIS-1:
+                headline: |2-
+                  exportTenant
+                content:
+                  operation: |2-
+                    SVOPE-OPER-1
+                  condition: |2-
+                    an export of the tenant has not finished
+            FAEXM-CODE-LST codeExamples:
+              FAEXM-CODE-1:
+                headline: |2-
+                  Two exports at once
+                content:
+                  scenario: |2-
+                    a second export while one runs
+                  input: |2-
+                    two calls one second apart
+                  expectedOutcome: |2-
+                    the second call answers EXPORT_RUNNING
+                  kind: |2-
+                    error
+      SVOPR serverOperationRegistry:
+        SVOPE-OPER-LST operations:
+          SVOPE-OPER-1:
+            headline: |2-
+              exportTenant
+            SVOPRE preconditions: |2-
+              The caller administers the tenant.
+            SVOPOS postconditions: |2-
+              An export job exists for the tenant.
+            EXACR examplesAndCriteria:
+              content: |2-
+                The behaviour of operation.
+              FACRIT-CRIT-LST criteria:
+                FACRIT-CRIT-1:
+                  headline: |2-
+                    Recorded on success
+                  content:
+                    given: |2-
+                      a signed-in tenant administrator
+                    when: |2-
+                      the operation runs
+                    then: |2-
+                      the result is recorded
+                    verificationMethod: |2-
+                      Automated
+                    testType: |2-
+                      Integration
+                    priority: |2-
+                      high
+                    status: |2-
+                      Ready
+                    origin: |2-
+                      1.1.0:CHI-ITEM-2
+              FAEXM-EXAM-LST examples:
+                FAEXM-EXAM-1:
+                  headline: |2-
+                    Midnight in the tenant time zone
+                  content:
+                    scenario: |2-
+                      the window ends at midnight local time
+                    input: |2-
+                      tenant time zone Europe/Berlin, end 2027-03-01
+                    expectedOutcome: |2-
+                      access ends at 2027-03-01T00:00+01:00
+                    kind: |2-
+                      boundary
+                    origin: |2-
+                      1.1.0:CHI-ITEM-2
+    SAAM securityAndAccessModel:
+      ACCM accessControl:
+        USAU authorization:
+          AZRO-ROLE-LST roleDefinitions:
+            AZRO-ROLE-1:
+              headline: |2-
+                Tenant administrator
+              RODASC-DATA-LST dataScopes:
+                RODASC-DATA-1:
+                  headline: |2-
+                    Own tenant only
+                  EXACR examplesAndCriteria:
+                    content: |2-
+                      The behaviour of data scope.
+                    FACRIT-CRIT-LST criteria:
+                      FACRIT-CRIT-1:
+                        headline: |2-
+                          Recorded on success
+                        content:
+                          given: |2-
+                            a signed-in tenant administrator
+                          when: |2-
+                            the data scope runs
+                          then: |2-
+                            the result is recorded
+                          verificationMethod: |2-
+                            Automated
+                          testType: |2-
+                            Integration
+                          priority: |2-
+                            high
+                          status: |2-
+                            Ready
+                          origin: |2-
+                            1.1.0:CHI-ITEM-2
+                    FAEXM-EXAM-LST examples:
+                      FAEXM-EXAM-1:
+                        headline: |2-
+                          Midnight in the tenant time zone
+                        content:
+                          scenario: |2-
+                            the window ends at midnight local time
+                          input: |2-
+                            tenant time zone Europe/Berlin, end 2027-03-01
+                          expectedOutcome: |2-
+                            access ends at 2027-03-01T00:00+01:00
+                          kind: |2-
+                            boundary
+                          origin: |2-
+                            1.1.0:CHI-ITEM-2
+          ENT-ENTI-LST entitlements:
+            ENT-ENTI-1:
+              headline: |2-
+                Export the tenant
+          ROHI roleHierarchy:
+            RLINH-INHE-LST inheritanceRules:
+              RLINH-INHE-1:
+                headline: |2-
+                  Administrators inherit auditors
+                EXACR examplesAndCriteria:
+                  content: |2-
+                    The behaviour of inheritance rule.
+                  FACRIT-CRIT-LST criteria:
+                    FACRIT-CRIT-1:
+                      headline: |2-
+                        Recorded on success
+                      content:
+                        given: |2-
+                          a signed-in tenant administrator
+                        when: |2-
+                          the inheritance rule runs
+                        then: |2-
+                          the result is recorded
+                        verificationMethod: |2-
+                          Automated
+                        testType: |2-
+                          Integration
+                        priority: |2-
+                          high
+                        status: |2-
+                          Ready
+                        origin: |2-
+                          1.1.0:CHI-ITEM-2
+                  FAEXM-EXAM-LST examples:
+                    FAEXM-EXAM-1:
+                      headline: |2-
+                        Midnight in the tenant time zone
+                      content:
+                        scenario: |2-
+                          the window ends at midnight local time
+                        input: |2-
+                          tenant time zone Europe/Berlin, end 2027-03-01
+                        expectedOutcome: |2-
+                          access ends at 2027-03-01T00:00+01:00
+                        kind: |2-
+                          boundary
+                        origin: |2-
+                          1.1.0:CHI-ITEM-2
+            RLCMB-COMB-LST combinationConstraints:
+              RLCMB-COMB-1:
+                headline: |2-
+                  No exporter is an approver
+                EXACR examplesAndCriteria:
+                  content: |2-
+                    The behaviour of combination constraint.
+                  FACRIT-CRIT-LST criteria:
+                    FACRIT-CRIT-1:
+                      headline: |2-
+                        Recorded on success
+                      content:
+                        given: |2-
+                          a signed-in tenant administrator
+                        when: |2-
+                          the combination constraint runs
+                        then: |2-
+                          the result is recorded
+                        verificationMethod: |2-
+                          Automated
+                        testType: |2-
+                          Integration
+                        priority: |2-
+                          high
+                        status: |2-
+                          Ready
+                        origin: |2-
+                          1.1.0:CHI-ITEM-2
+                  FAEXM-EXAM-LST examples:
+                    FAEXM-EXAM-1:
+                      headline: |2-
+                        Midnight in the tenant time zone
+                      content:
+                        scenario: |2-
+                          the window ends at midnight local time
+                        input: |2-
+                          tenant time zone Europe/Berlin, end 2027-03-01
+                        expectedOutcome: |2-
+                          access ends at 2027-03-01T00:00+01:00
+                        kind: |2-
+                          boundary
+                        origin: |2-
+                          1.1.0:CHI-ITEM-2
+        EXACR examplesAndCriteria:
+          content: |2-
+            The behaviour of access control.
+          FACRIT-CRIT-LST criteria:
+            FACRIT-CRIT-1:
+              headline: |2-
+                Recorded on success
+              content:
+                given: |2-
+                  a signed-in tenant administrator
+                when: |2-
+                  the access control runs
+                then: |2-
+                  the result is recorded
+                verificationMethod: |2-
+                  Automated
+                testType: |2-
+                  Integration
+                priority: |2-
+                  high
+                status: |2-
+                  Ready
+                origin: |2-
+                  1.1.0:CHI-ITEM-2
+          FAEXM-EXAM-LST examples:
+            FAEXM-EXAM-1:
+              headline: |2-
+                Midnight in the tenant time zone
+              content:
+                scenario: |2-
+                  the window ends at midnight local time
+                input: |2-
+                  tenant time zone Europe/Berlin, end 2027-03-01
+                expectedOutcome: |2-
+                  access ends at 2027-03-01T00:00+01:00
+                kind: |2-
+                  boundary
+                origin: |2-
+                  1.1.0:CHI-ITEM-2
+    XID experienceAndInterfaceDesign:
+      XCS experienceCodeSpecs:
+        SCRDZ screens:
+          SCRINV screenInventory:
+            SCREN-ITEM-LST items:
+              SCREN-ITEM-1:
+                headline: |2-
+                  Tenant export
+                EXACR examplesAndCriteria:
+                  content: |2-
+                    The behaviour of export screen.
+                  FACRIT-CRIT-LST criteria:
+                    FACRIT-CRIT-1:
+                      headline: |2-
+                        Recorded on success
+                      content:
+                        given: |2-
+                          a signed-in tenant administrator
+                        when: |2-
+                          the export screen runs
+                        then: |2-
+                          the result is recorded
+                        verificationMethod: |2-
+                          Automated
+                        testType: |2-
+                          Integration
+                        priority: |2-
+                          high
+                        status: |2-
+                          Ready
+                        concerns: |2-
+                          SCRST-ITEM-1
+                        origin: |2-
+                          1.1.0:CHI-ITEM-2
+                  FAEXM-EXAM-LST examples:
+                    FAEXM-EXAM-1:
+                      headline: |2-
+                        Midnight in the tenant time zone
+                      content:
+                        scenario: |2-
+                          the window ends at midnight local time
+                        input: |2-
+                          tenant time zone Europe/Berlin, end 2027-03-01
+                        expectedOutcome: |2-
+                          access ends at 2027-03-01T00:00+01:00
+                        kind: |2-
+                          boundary
+                        origin: |2-
+                          1.1.0:CHI-ITEM-2

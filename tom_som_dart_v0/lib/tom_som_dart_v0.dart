@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, unused_import, document_ignores
 
 /// The generated typed object model for the TomSpecs specification documents
-/// (`v0`), model version `1.15`.
+/// (`v0`), model version `1.16`.
 ///
 /// **Generated — do not edit.** Regenerate with `tomspecs :som-generate`; a hand
 /// edit is overwritten by the next run. The generator is
@@ -681,6 +681,33 @@ enum EvidenceSide {
 EvidenceSide? _parseEvidenceSide(String? token) {
   if (token == null || token.isEmpty) return null;
   for (final v in EvidenceSide.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `ExampleKind` values.
+enum ExampleKind {
+  /// The intended behaviour for a valid input.
+  positive,
+
+  /// The behaviour for an input the item refuses.
+  negative,
+
+  /// A rare but valid situation.
+  edgeCase,
+
+  /// A value at a limit, on either side.
+  boundary,
+
+  /// The behaviour when something fails.
+  error;
+}
+
+/// Parses a stored token into a [ExampleKind], or `null`.
+ExampleKind? _parseExampleKind(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in ExampleKind.values) {
     if (v.name == token) return v;
   }
   return null;
@@ -2559,6 +2586,9 @@ class AccessControlModel extends SomNode {
 
   /// 9.1.5. Role Matrix.
   RoleMatrix get roleMatrix => RoleMatrix(doc, '$path/roleMatrix');
+
+  /// The criteria and examples of what the call matrix cannot express.
+  ExamplesAndCriteria get examplesAndCriteria => ExamplesAndCriteria(doc, '$path/examplesAndCriteria');
 }
 
 /// Access Control Model Selection (form).
@@ -10679,7 +10709,7 @@ class CutoverProcedure extends SomNode {
 /// per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10772,7 +10802,7 @@ class D00SolutionBlueprint extends SomNode {
 /// and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10862,7 +10892,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 /// cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10959,7 +10989,7 @@ class D02TargetOperatingModel extends SomNode {
 /// integrity constraints.
 class D03InformationModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11104,7 +11134,7 @@ class D03InformationModel extends SomNode {
 /// and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11196,7 +11226,7 @@ class D04RequirementsSpecification extends SomNode {
 /// and traceability.
 class D05InteractionScenarios extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11284,7 +11314,7 @@ class D05InteractionScenarios extends SomNode {
 /// and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11386,7 +11416,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 /// migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11483,7 +11513,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 /// compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11584,7 +11614,7 @@ class D08SecurityAccessSpecification extends SomNode {
 /// mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11690,7 +11720,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 /// Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11814,7 +11844,7 @@ class D10QualityAcceptancePlan extends SomNode {
 /// framework.
 class D11DeliveryRoadmap extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11908,7 +11938,7 @@ class D11DeliveryRoadmap extends SomNode {
 /// transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12024,7 +12054,7 @@ class D12TransitionRolloutPlan extends SomNode {
 /// models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12230,7 +12260,7 @@ class D13CodeSpecsProjection extends SomNode {
 /// delivery record.
 class D14ProductReleaseManagement extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.15';
+  static const String modelVersion = '1.16';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -17759,6 +17789,17 @@ class ErrorCodeEntry extends SomNode {
   /// form's **preamble** — the free text before the first field line (SOM
   /// §11.4 rule 7); the field values themselves live in the section's `form`.
   ErrorCodeEntryContentForm get content => ErrorCodeEntryContentForm(doc, '$path/content');
+
+  /// The operations that raise this code, each with the condition under
+  /// which it does.
+  ///
+  /// **Authoring guidance.** Add one entry per operation that raises the code, with the condition.
+  SomList<ErrorRaisedByEntry> get raisedBy => SomList<ErrorRaisedByEntry>(doc, '$path/ERRAIS-RAIS-LST', (d, p) => ErrorRaisedByEntry(d, p), pattern: 'ERRAIS-RAIS-xxx');
+
+  /// Worked examples of the code: the input and situation that produce it.
+  ///
+  /// **Authoring guidance.** Add one example per situation that produces the code.
+  SomList<FacetExampleEntry> get codeExamples => SomList<FacetExampleEntry>(doc, '$path/FAEXM-CODE-LST', (d, p) => FacetExampleEntry(d, p), pattern: 'FAEXM-CODE-xxx');
 }
 
 /// 7.6. Error Code Registry.
@@ -17904,6 +17945,21 @@ class ErrorHandlingStandards extends SomNode {
 
   /// Recovery guidance.
   ErrorHandlingStandardsRecoveryForm get recovery => ErrorHandlingStandardsRecoveryForm(doc, '$path/ERHASTRE');
+}
+
+/// ERRAIS An operation that raises an error code, and when (form).
+class ErrorRaisedByEntry extends SomNode {
+  /// Names the `ErrorRaisedByEntry` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  ErrorRaisedByEntry(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  ErrorRaisedByEntryContentForm get content => ErrorRaisedByEntryContentForm(doc, '$path/content');
 }
 
 /// 10.7.3. Error Recovery.
@@ -18074,6 +18130,41 @@ class EvidenceRun extends SomNode {
   /// form's **preamble** — the free text before the first field line (SOM
   /// §11.4 rule 7); the field values themselves live in the section's `form`.
   EvidenceRunContentForm get content => EvidenceRunContentForm(doc, '$path/content');
+}
+
+/// EXACR The examples and criteria of an item.
+/// 
+/// Two lists: the **criteria** (given, when, then) and the **examples**
+/// (scenario, input, expected outcome, kind). Together they state the item's
+/// behaviour so a test can be derived from it without asking.
+///
+/// **Authoring guidance.** State the behaviour as criteria (given, when, then) and examples (input, expected outcome). Write one criterion per testable condition and one example per case worth a test: the normal case, the refusals, the edge cases, the limits and the failures.
+class ExamplesAndCriteria extends SomNode {
+  /// Names the `ExamplesAndCriteria` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  ExamplesAndCriteria(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  String get content => doc.content('$path/content') ?? '';
+  set content(String value) => doc.setContent('$path/content', value);
+
+  /// The criteria, one per testable condition.
+  ///
+  /// **Authoring guidance.** Add one criterion per testable condition.
+  SomList<FacetCriterionEntry> get criteria => SomList<FacetCriterionEntry>(doc, '$path/FACRIT-CRIT-LST', (d, p) => FacetCriterionEntry(d, p), pattern: 'FACRIT-CRIT-xxx');
+
+  /// The examples, one per case worth a test.
+  ///
+  /// **Authoring guidance.** Add one example per case worth a test: positive, negative, edge case, boundary, error.
+  SomList<FacetExampleEntry> get examples => SomList<FacetExampleEntry>(doc, '$path/FAEXM-EXAM-LST', (d, p) => FacetExampleEntry(d, p), pattern: 'FAEXM-EXAM-xxx');
 }
 
 /// 3.3.2. Executive Summary Distribution.
@@ -19102,6 +19193,44 @@ class ExternalSystemsContext extends SomNode {
   ///
   /// **Authoring guidance.** Add one entry per external system that this system integrates with.
   SomList<ExternalSystemContextEntry> get systems => SomList<ExternalSystemContextEntry>(doc, '$path/EXSYCO-SYST-LST', (d, p) => ExternalSystemContextEntry(d, p), pattern: 'EXSYCO-SYST-xxx');
+}
+
+/// FACRIT An acceptance criterion of the facet (form).
+/// 
+/// Shaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):
+/// given, when, then, with its verification method, test type, priority and
+/// status.
+class FacetCriterionEntry extends SomNode {
+  /// Names the `FacetCriterionEntry` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  FacetCriterionEntry(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  FacetCriterionEntryContentForm get content => FacetCriterionEntryContentForm(doc, '$path/content');
+}
+
+/// FAEXM A worked example of the facet (form).
+/// 
+/// Shaped like a business rule's example (`RuleExampleEntry`), generalised to
+/// every item kind: the scenario, the input, the expected outcome and what the
+/// example shows.
+class FacetExampleEntry extends SomNode {
+  /// Names the `FacetExampleEntry` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  FacetExampleEntry(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  FacetExampleEntryContentForm get content => FacetExampleEntryContentForm(doc, '$path/content');
 }
 
 /// A component reference within a family.
@@ -22253,6 +22382,10 @@ class InteractionEntry extends SomNode {
 
   /// Related elements and traceability.
   InteractionEntryTraceabilityForm get traceability => InteractionEntryTraceabilityForm(doc, '$path/INTR');
+
+  /// The criteria of the main, alternative and exception flows, and their
+  /// examples.
+  ExamplesAndCriteria get examplesAndCriteria => ExamplesAndCriteria(doc, '$path/examplesAndCriteria');
 }
 
 /// An interaction pattern entry (form).
@@ -27765,6 +27898,9 @@ class OrganizationalRequirementEntry extends SomNode {
 
   /// 4.3.4.n.3. Dependencies.
   RequirementDependencies get dependencies => RequirementDependencies(doc, '$path/dependencies');
+
+  /// The test cases that verify this requirement.
+  RequirementTestCases get testCases => RequirementTestCases(doc, '$path/testCases');
 }
 
 /// 4.3.4. Organizational Requirements.
@@ -34183,6 +34319,9 @@ class RoleCombinationConstraintEntry extends SomNode {
   /// form's **preamble** — the free text before the first field line (SOM
   /// §11.4 rule 7); the field values themselves live in the section's `form`.
   RoleCombinationConstraintEntryContentForm get content => RoleCombinationConstraintEntryContentForm(doc, '$path/content');
+
+  /// The criteria and examples of what the call matrix cannot express.
+  ExamplesAndCriteria get examplesAndCriteria => ExamplesAndCriteria(doc, '$path/examplesAndCriteria');
 }
 
 /// Role competency entry (form).
@@ -34216,6 +34355,9 @@ class RoleDataScopeEntry extends SomNode {
   /// form's **preamble** — the free text before the first field line (SOM
   /// §11.4 rule 7); the field values themselves live in the section's `form`.
   RoleDataScopeEntryContentForm get content => RoleDataScopeEntryContentForm(doc, '$path/content');
+
+  /// The criteria and examples of what the call matrix cannot express.
+  ExamplesAndCriteria get examplesAndCriteria => ExamplesAndCriteria(doc, '$path/examplesAndCriteria');
 }
 
 /// A role exclusion entry (form).
@@ -34369,6 +34511,9 @@ class RoleInheritanceRuleEntry extends SomNode {
   /// form's **preamble** — the free text before the first field line (SOM
   /// §11.4 rule 7); the field values themselves live in the section's `form`.
   RoleInheritanceRuleEntryContentForm get content => RoleInheritanceRuleEntryContentForm(doc, '$path/content');
+
+  /// The criteria and examples of what the call matrix cannot express.
+  ExamplesAndCriteria get examplesAndCriteria => ExamplesAndCriteria(doc, '$path/examplesAndCriteria');
 }
 
 /// 9.7. Role Matrix.
@@ -34857,6 +35002,10 @@ class ScenarioEntry extends SomNode {
 
   /// Scenario validation.
   ScenarioEntryValidationForm get validation => ScenarioEntryValidationForm(doc, '$path/SCVA');
+
+  /// The criteria and examples of the scenario as structured lists; the
+  /// validation section (`SCVA`) keeps the narrative.
+  ExamplesAndCriteria get examplesAndCriteria => ExamplesAndCriteria(doc, '$path/examplesAndCriteria');
 }
 
 /// A scenario step entry.
@@ -35636,6 +35785,10 @@ class ScreenEntry extends SomNode {
   ///
   /// **Authoring guidance.** Add one entry per responsive rule.
   SomList<ScreenResponsiveRuleEntry> get responsiveRules => SomList<ScreenResponsiveRuleEntry>(doc, '$path/SCRERU-RESP-LST', (d, p) => ScreenResponsiveRuleEntry(d, p), pattern: 'SCRERU-RESP-xxx');
+
+  /// The criteria and examples of the screen; a criterion may name one of
+  /// the screen's states or actions (`concerns`).
+  ExamplesAndCriteria get examplesAndCriteria => ExamplesAndCriteria(doc, '$path/examplesAndCriteria');
 }
 
 /// A screen field entry (form).
@@ -36749,6 +36902,9 @@ class SecurityRequirementEntry extends SomNode {
 
   /// 4.3.3.n.4. Traceability.
   RequirementTraceability get traceability => RequirementTraceability(doc, '$path/traceability');
+
+  /// The test cases that verify this requirement.
+  RequirementTestCases get testCases => RequirementTestCases(doc, '$path/testCases');
 }
 
 /// 4.3.3. Security Requirements.
@@ -37151,6 +37307,24 @@ class ServerOperationEntry extends SomNode {
 
   /// Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.
   ServerOperationEntryControlsForm get controls => ServerOperationEntryControlsForm(doc, '$path/SVOCT');
+
+  /// What must hold before the operation is called: the caller's state, the
+  /// data that must exist, the conditions on the request.
+  ///
+  /// **Authoring guidance.** State what must hold before the operation is called: the caller's state, the data that must exist, the conditions on the request.
+  String get preconditions => doc.content('$path/SVOPRE') ?? '';
+  set preconditions(String value) => doc.setContent('$path/SVOPRE', value);
+
+  /// What holds after the operation succeeded: the data changed, the state
+  /// reached, what the caller may rely on.
+  ///
+  /// **Authoring guidance.** State what holds after the operation succeeded: the data changed, the state reached, what the caller may rely on.
+  String get postconditions => doc.content('$path/SVOPOS') ?? '';
+  set postconditions(String value) => doc.setContent('$path/SVOPOS', value);
+
+  /// The examples and criteria that state this item's behaviour precisely
+  /// enough to derive its tests.
+  ExamplesAndCriteria get examplesAndCriteria => ExamplesAndCriteria(doc, '$path/examplesAndCriteria');
 }
 
 /// A single member of an operation's request or response shape (form).
@@ -42008,6 +42182,9 @@ class TechnicalRequirementEntry extends SomNode {
 
   /// 4.3.2.n.3. Traceability.
   RequirementTraceability get traceability => RequirementTraceability(doc, '$path/traceability');
+
+  /// The test cases that verify this requirement.
+  RequirementTestCases get testCases => RequirementTestCases(doc, '$path/testCases');
 }
 
 /// 4.3.2. Technical Requirements.
@@ -46369,6 +46546,12 @@ class AcceptanceCriterionEntryContentForm extends SomNode {
   /// Draft, Ready, Passed, Failed, or Blocked
   String get status => doc.formField(path, 'status') ?? '';
   set status(String value) => doc.setFormField(path, 'status', value);
+
+  /// Origin.
+  ///
+  /// Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.
+  String get origin => doc.formField(path, 'origin') ?? '';
+  set origin(String value) => doc.setFormField(path, 'origin', value);
 }
 
 /// Generated section facade for the `content` `@Form` section:
@@ -83427,6 +83610,36 @@ class ErrorHandlingStandardsUserCommunicationForm extends SomNode {
   set localization(String value) => doc.setFormField(path, 'localization', value);
 }
 
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class ErrorRaisedByEntryContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  ErrorRaisedByEntryContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Operation.
+  ///
+  /// Section id of the server operation (`SVOPE`) that raises the code
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get operation => doc.formField(path, 'operation') ?? '';
+  set operation(String value) => doc.setFormField(path, 'operation', value);
+
+  /// Condition.
+  ///
+  /// When the operation raises the code
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get condition => doc.formField(path, 'condition') ?? '';
+  set condition(String value) => doc.setFormField(path, 'condition', value);
+}
+
 /// Generated section facade for the `dataPreservation` `@Form` section:
 /// its own `content` text followed by one typed member per form field.
 class ErrorRecoveryDataPreservationForm extends SomNode {
@@ -86237,6 +86450,132 @@ class ExternalSystemContextEntryOperationsForm extends SomNode {
   /// How integration errors are handled
   String get errorHandling => doc.formField(path, 'errorHandling') ?? '';
   set errorHandling(String value) => doc.setFormField(path, 'errorHandling', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class FacetCriterionEntryContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  FacetCriterionEntryContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Given (precondition/context).
+  ///
+  /// Precondition or context that holds before the action
+  String get given => doc.formField(path, 'given') ?? '';
+  set given(String value) => doc.setFormField(path, 'given', value);
+
+  /// When (action/trigger).
+  ///
+  /// Action or trigger that occurs
+  String get when => doc.formField(path, 'when') ?? '';
+  set when(String value) => doc.setFormField(path, 'when', value);
+
+  /// Then (expected outcome).
+  ///
+  /// Expected outcome after the action
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get then => doc.formField(path, 'then') ?? '';
+  set then(String value) => doc.setFormField(path, 'then', value);
+
+  /// And (additional outcomes).
+  ///
+  /// Any additional expected outcomes
+  String get and => doc.formField(path, 'and') ?? '';
+  set and(String value) => doc.setFormField(path, 'and', value);
+
+  /// Verification Method (Manual, Automated, Inspection, Demo).
+  ///
+  /// Manual, Automated, Inspection, or Demo
+  String get verificationMethod => doc.formField(path, 'verificationMethod') ?? '';
+  set verificationMethod(String value) => doc.setFormField(path, 'verificationMethod', value);
+
+  /// Test Type (Unit, Integration, System, Acceptance, UAT).
+  ///
+  /// Unit, Integration, System, Acceptance, or UAT
+  String get testType => doc.formField(path, 'testType') ?? '';
+  set testType(String value) => doc.setFormField(path, 'testType', value);
+
+  /// Priority.
+  ///
+  /// Qualitative priority band.
+  ///
+  /// Stored as one of: `critical`, `high`, `medium`, `low`.
+  ImportanceBand? get priority => _parseImportanceBand(doc.formField(path, 'priority'));
+  set priority(ImportanceBand? value) => doc.setFormField(path, 'priority', value?.name ?? '');
+
+  /// Status (Draft, Ready, Passed, Failed, Blocked).
+  ///
+  /// Draft, Ready, Passed, Failed, or Blocked
+  String get status => doc.formField(path, 'status') ?? '';
+  set status(String value) => doc.setFormField(path, 'status', value);
+
+  /// Concerns.
+  ///
+  /// On a screen: the section id of the screen state (`SCRST`) or action (`SCRAC`) the criterion is about; empty elsewhere.
+  String get concerns => doc.formField(path, 'concerns') ?? '';
+  set concerns(String value) => doc.setFormField(path, 'concerns', value);
+
+  /// Origin.
+  ///
+  /// Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.
+  String get origin => doc.formField(path, 'origin') ?? '';
+  set origin(String value) => doc.setFormField(path, 'origin', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class FacetExampleEntryContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  FacetExampleEntryContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Scenario.
+  ///
+  /// Description of the example scenario
+  String get scenario => doc.formField(path, 'scenario') ?? '';
+  set scenario(String value) => doc.setFormField(path, 'scenario', value);
+
+  /// Input.
+  ///
+  /// Example input values
+  String get input => doc.formField(path, 'input') ?? '';
+  set input(String value) => doc.setFormField(path, 'input', value);
+
+  /// Expected Outcome.
+  ///
+  /// Expected result
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get expectedOutcome => doc.formField(path, 'expectedOutcome') ?? '';
+  set expectedOutcome(String value) => doc.setFormField(path, 'expectedOutcome', value);
+
+  /// Kind.
+  ///
+  /// positive, negative, edgeCase, boundary or error
+  ///
+  /// Stored as one of: `positive`, `negative`, `edgeCase`, `boundary`, `error`.
+  ExampleKind? get kind => _parseExampleKind(doc.formField(path, 'kind'));
+  set kind(ExampleKind? value) => doc.setFormField(path, 'kind', value?.name ?? '');
+
+  /// Origin.
+  ///
+  /// Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.
+  String get origin => doc.formField(path, 'origin') ?? '';
+  set origin(String value) => doc.setFormField(path, 'origin', value);
 }
 
 /// Generated section facade for the `content` `@Form` section:
@@ -96195,6 +96534,12 @@ class InterfaceTestScenarioEntryContentForm extends SomNode {
   /// Whether the scenario is automated
   bool? get automated => somParseBool(doc.formField(path, 'automated'));
   set automated(bool? value) => doc.setFormField(path, 'automated', somFormatBool(value));
+
+  /// Origin.
+  ///
+  /// Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.
+  String get origin => doc.formField(path, 'origin') ?? '';
+  set origin(String value) => doc.setFormField(path, 'origin', value);
 }
 
 /// Generated section facade for the `content` `@Form` section:
@@ -123601,6 +123946,12 @@ class RequirementTestCaseEntryContentForm extends SomNode {
   /// Conditions that must hold before the test runs
   String get preconditions => doc.formField(path, 'preconditions') ?? '';
   set preconditions(String value) => doc.setFormField(path, 'preconditions', value);
+
+  /// Origin.
+  ///
+  /// Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.
+  String get origin => doc.formField(path, 'origin') ?? '';
+  set origin(String value) => doc.setFormField(path, 'origin', value);
 }
 
 /// Generated section facade for the `execution` `@Form` section:
@@ -127957,6 +128308,12 @@ class RuleExampleEntryContentForm extends SomNode {
   /// Positive | Negative | EdgeCase | BoundaryCondition
   String get exampleType => doc.formField(path, 'exampleType') ?? '';
   set exampleType(String value) => doc.setFormField(path, 'exampleType', value);
+
+  /// Origin.
+  ///
+  /// Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.
+  String get origin => doc.formField(path, 'origin') ?? '';
+  set origin(String value) => doc.setFormField(path, 'origin', value);
 }
 
 /// Generated section facade for the `classification` `@Form` section:

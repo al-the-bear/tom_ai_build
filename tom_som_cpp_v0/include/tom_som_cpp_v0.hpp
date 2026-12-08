@@ -480,6 +480,24 @@ struct EvidenceSide {
   EvidenceSide() = delete;
 };
 
+// Generated enum tokens for `ExampleKind` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct ExampleKind {
+  // The intended behaviour for a valid input.
+  static constexpr const char* positive = "positive";
+  // The behaviour for an input the item refuses.
+  static constexpr const char* negative = "negative";
+  // A rare but valid situation.
+  static constexpr const char* edgeCase = "edgeCase";
+  // A value at a limit, on either side.
+  static constexpr const char* boundary = "boundary";
+  // The behaviour when something fails.
+  static constexpr const char* error = "error";
+  // Returns the token when it is a known ExampleKind value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  ExampleKind() = delete;
+};
+
 // Generated enum tokens for `ExportFieldKind` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 struct ExportFieldKind {
@@ -2100,11 +2118,13 @@ class ErrorCodeEntry;
 class ErrorCodeRegistry;
 class ErrorHandling;
 class ErrorHandlingStandards;
+class ErrorRaisedByEntry;
 class ErrorRecovery;
 class EvaluationCriteria;
 class EvaluationCriterionEntry;
 class EventAttributePolicy;
 class EvidenceRun;
+class ExamplesAndCriteria;
 class ExecutiveSummaryDistribution;
 class ExistingSystemEntry;
 class ExistingSystemsLandscape;
@@ -2131,6 +2151,8 @@ class ExternalServiceDependencies;
 class ExternalServiceDependencyEntry;
 class ExternalSystemContextEntry;
 class ExternalSystemsContext;
+class FacetCriterionEntry;
+class FacetExampleEntry;
 class FamilyComponentRef;
 class FeatureDependencies;
 class FeatureDependencyEntry;
@@ -3923,6 +3945,7 @@ class ErrorHandlingStandardsPatternsForm;
 class ErrorHandlingStandardsRecoveryForm;
 class ErrorHandlingStandardsReportingForm;
 class ErrorHandlingStandardsUserCommunicationForm;
+class ErrorRaisedByEntryContentForm;
 class ErrorRecoveryDataPreservationForm;
 class ErrorRecoveryGuidedRecoveryForm;
 class ErrorRecoveryRecoveryMechanismsContentForm;
@@ -3996,6 +4019,8 @@ class ExternalSystemContextEntryContentForm;
 class ExternalSystemContextEntryGovernanceForm;
 class ExternalSystemContextEntryIntegrationForm;
 class ExternalSystemContextEntryOperationsForm;
+class FacetCriterionEntryContentForm;
+class FacetExampleEntryContentForm;
 class FamilyComponentRefContentForm;
 class FeatureDependenciesContentForm;
 class FeatureDependencyEntryContentForm;
@@ -6050,6 +6075,8 @@ class AccessControlModel : public som::SomNode {
   UserAuthorization authorization() const;
   // 9.1.5. Role Matrix.
   RoleMatrix roleMatrix() const;
+  // The criteria and examples of what the call matrix cannot express.
+  ExamplesAndCriteria examplesAndCriteria() const;
   // This section type declares the standard `content` text leaf (SOM §21):
   // a structural, document-independent override of the `som::SomNode`
   // `canHaveContent` default (`false`).
@@ -11086,7 +11113,7 @@ class CutoverProcedure : public som::SomNode {
 class D00SolutionBlueprint : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11155,7 +11182,7 @@ class D00SolutionBlueprint : public som::SomNode {
 class D01CurrentLandscapeAssessment : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11222,7 +11249,7 @@ class D01CurrentLandscapeAssessment : public som::SomNode {
 class D02TargetOperatingModel : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11295,7 +11322,7 @@ class D02TargetOperatingModel : public som::SomNode {
 class D03InformationModel : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11411,7 +11438,7 @@ class D03InformationModel : public som::SomNode {
 class D04RequirementsSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11481,7 +11508,7 @@ class D04RequirementsSpecification : public som::SomNode {
 class D05InteractionScenarios : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11547,7 +11574,7 @@ class D05InteractionScenarios : public som::SomNode {
 class D06ArchitectureTechnologySpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11621,7 +11648,7 @@ class D06ArchitectureTechnologySpecification : public som::SomNode {
 class D07IntegrationInterfaceSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11695,7 +11722,7 @@ class D07IntegrationInterfaceSpecification : public som::SomNode {
 class D08SecurityAccessSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11771,7 +11798,7 @@ class D08SecurityAccessSpecification : public som::SomNode {
 class D09ExperienceDesignSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11848,7 +11875,7 @@ class D09ExperienceDesignSpecification : public som::SomNode {
 class D10QualityAcceptancePlan : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11937,7 +11964,7 @@ class D10QualityAcceptancePlan : public som::SomNode {
 class D11DeliveryRoadmap : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12007,7 +12034,7 @@ class D11DeliveryRoadmap : public som::SomNode {
 class D12TransitionRolloutPlan : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12094,7 +12121,7 @@ class D12TransitionRolloutPlan : public som::SomNode {
 class D13CodeSpecsProjection : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12271,7 +12298,7 @@ class D13CodeSpecsProjection : public som::SomNode {
 class D14ProductReleaseManagement : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.15";
+  static constexpr const char* kModelVersion = "1.16";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -15898,6 +15925,13 @@ class ErrorCodeEntry : public som::SomNode {
   // form's **preamble** — the free text before the first field line (SOM
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   ErrorCodeEntryContentForm content() const;
+  // The operations that raise this code, each with the condition under
+  // which it does.
+  // Returns the list view; element type: ErrorRaisedByEntry (construct from item paths).
+  som::SomList raisedBy() const;
+  // Worked examples of the code: the input and situation that produce it.
+  // Returns the list view; element type: FacetExampleEntry (construct from item paths).
+  som::SomList codeExamples() const;
 };
 
 // 7.6. Error Code Registry.
@@ -15995,6 +16029,16 @@ class ErrorHandlingStandards : public som::SomNode {
   ErrorHandlingStandardsUserCommunicationForm userCommunication() const;
   // Recovery guidance.
   ErrorHandlingStandardsRecoveryForm recovery() const;
+};
+
+// ERRAIS An operation that raises an error code, and when (form).
+class ErrorRaisedByEntry : public som::SomNode {
+ public:
+  ErrorRaisedByEntry(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  ErrorRaisedByEntryContentForm content() const;
 };
 
 // 10.7.3. Error Recovery.
@@ -16101,6 +16145,31 @@ class EvidenceRun : public som::SomNode {
   // form's **preamble** — the free text before the first field line (SOM
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   EvidenceRunContentForm content() const;
+};
+
+// EXACR The examples and criteria of an item.
+//
+// Two lists: the **criteria** (given, when, then) and the **examples**
+// (scenario, input, expected outcome, kind). Together they state the item's
+// behaviour so a test can be derived from it without asking.
+class ExamplesAndCriteria : public som::SomNode {
+ public:
+  ExamplesAndCriteria(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  std::string content() const;
+  void setContent(const std::string& value);
+  // The criteria, one per testable condition.
+  // Returns the list view; element type: FacetCriterionEntry (construct from item paths).
+  som::SomList criteria() const;
+  // The examples, one per case worth a test.
+  // Returns the list view; element type: FacetExampleEntry (construct from item paths).
+  som::SomList examples() const;
+  // This section type declares the standard `content` text leaf (SOM §21):
+  // a structural, document-independent override of the `som::SomNode`
+  // `canHaveContent` default (`false`).
+  bool canHaveContent() const override { return true; }
 };
 
 // 3.3.2. Executive Summary Distribution.
@@ -16778,6 +16847,34 @@ class ExternalSystemsContext : public som::SomNode {
   // a structural, document-independent override of the `som::SomNode`
   // `canHaveContent` default (`false`).
   bool canHaveContent() const override { return true; }
+};
+
+// FACRIT An acceptance criterion of the facet (form).
+//
+// Shaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):
+// given, when, then, with its verification method, test type, priority and
+// status.
+class FacetCriterionEntry : public som::SomNode {
+ public:
+  FacetCriterionEntry(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  FacetCriterionEntryContentForm content() const;
+};
+
+// FAEXM A worked example of the facet (form).
+//
+// Shaped like a business rule's example (`RuleExampleEntry`), generalised to
+// every item kind: the scenario, the input, the expected outcome and what the
+// example shows.
+class FacetExampleEntry : public som::SomNode {
+ public:
+  FacetExampleEntry(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  FacetExampleEntryContentForm content() const;
 };
 
 // A component reference within a family.
@@ -18812,6 +18909,9 @@ class InteractionEntry : public som::SomNode {
   som::SomList businessRules() const;
   // Related elements and traceability.
   InteractionEntryTraceabilityForm traceability() const;
+  // The criteria of the main, alternative and exception flows, and their
+  // examples.
+  ExamplesAndCriteria examplesAndCriteria() const;
   // This section type declares the standard `content` text leaf (SOM §21):
   // a structural, document-independent override of the `som::SomNode`
   // `canHaveContent` default (`false`).
@@ -22331,6 +22431,8 @@ class OrganizationalRequirementEntry : public som::SomNode {
   OrgRequirementImplementationPlan implementationPlan() const;
   // 4.3.4.n.3. Dependencies.
   RequirementDependencies dependencies() const;
+  // The test cases that verify this requirement.
+  RequirementTestCases testCases() const;
 };
 
 // 4.3.4. Organizational Requirements.
@@ -26559,6 +26661,8 @@ class RoleCombinationConstraintEntry : public som::SomNode {
   // form's **preamble** — the free text before the first field line (SOM
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   RoleCombinationConstraintEntryContentForm content() const;
+  // The criteria and examples of what the call matrix cannot express.
+  ExamplesAndCriteria examplesAndCriteria() const;
 };
 
 // Role competency entry (form).
@@ -26582,6 +26686,8 @@ class RoleDataScopeEntry : public som::SomNode {
   // form's **preamble** — the free text before the first field line (SOM
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   RoleDataScopeEntryContentForm content() const;
+  // The criteria and examples of what the call matrix cannot express.
+  ExamplesAndCriteria examplesAndCriteria() const;
 };
 
 // A role exclusion entry (form).
@@ -26667,6 +26773,8 @@ class RoleInheritanceRuleEntry : public som::SomNode {
   // form's **preamble** — the free text before the first field line (SOM
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   RoleInheritanceRuleEntryContentForm content() const;
+  // The criteria and examples of what the call matrix cannot express.
+  ExamplesAndCriteria examplesAndCriteria() const;
 };
 
 // 9.7. Role Matrix.
@@ -26970,6 +27078,9 @@ class ScenarioEntry : public som::SomNode {
   ScenarioEntryTimingForm timing() const;
   // Scenario validation.
   ScenarioEntryValidationForm validation() const;
+  // The criteria and examples of the scenario as structured lists; the
+  // validation section (`SCVA`) keeps the narrative.
+  ExamplesAndCriteria examplesAndCriteria() const;
   // This section type declares the standard `content` text leaf (SOM §21):
   // a structural, document-independent override of the `som::SomNode`
   // `canHaveContent` default (`false`).
@@ -27486,6 +27597,9 @@ class ScreenEntry : public som::SomNode {
   // Contains 0+× ScreenResponsiveRule.
   // Returns the list view; element type: ScreenResponsiveRuleEntry (construct from item paths).
   som::SomList responsiveRules() const;
+  // The criteria and examples of the screen; a criterion may name one of
+  // the screen's states or actions (`concerns`).
+  ExamplesAndCriteria examplesAndCriteria() const;
 };
 
 // A screen field entry (form).
@@ -28118,6 +28232,8 @@ class SecurityRequirementEntry : public som::SomNode {
   RequirementDependencies dependencies() const;
   // 4.3.3.n.4. Traceability.
   RequirementTraceability traceability() const;
+  // The test cases that verify this requirement.
+  RequirementTestCases testCases() const;
 };
 
 // 4.3.3. Security Requirements.
@@ -28389,6 +28505,17 @@ class ServerOperationEntry : public som::SomNode {
   som::SomList bindings() const;
   // Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.
   ServerOperationEntryControlsForm controls() const;
+  // What must hold before the operation is called: the caller's state, the
+  // data that must exist, the conditions on the request.
+  std::string preconditions() const;
+  void setPreconditions(const std::string& value);
+  // What holds after the operation succeeded: the data changed, the state
+  // reached, what the caller may rely on.
+  std::string postconditions() const;
+  void setPostconditions(const std::string& value);
+  // The examples and criteria that state this item's behaviour precisely
+  // enough to derive its tests.
+  ExamplesAndCriteria examplesAndCriteria() const;
 };
 
 // A single member of an operation's request or response shape (form).
@@ -31473,6 +31600,8 @@ class TechnicalRequirementEntry : public som::SomNode {
   RequirementDependencies dependencies() const;
   // 4.3.2.n.3. Traceability.
   RequirementTraceability traceability() const;
+  // The test cases that verify this requirement.
+  RequirementTestCases testCases() const;
 };
 
 // 4.3.2. Technical Requirements.
@@ -34257,6 +34386,8 @@ class AcceptanceCriterionEntryContentForm : public som::SomNode {
   void setPriority(const std::string& value);
   std::string status() const;
   void setStatus(const std::string& value);
+  std::string origin() const;
+  void setOrigin(const std::string& value);
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
@@ -51639,6 +51770,20 @@ class ErrorHandlingStandardsUserCommunicationForm : public som::SomNode {
   void setLocalization(const std::string& value);
 };
 
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class ErrorRaisedByEntryContentForm : public som::SomNode {
+ public:
+  ErrorRaisedByEntryContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string operation() const;
+  void setOperation(const std::string& value);
+  std::string condition() const;
+  void setCondition(const std::string& value);
+};
+
 // Generated section facade for the `dataPreservation` @Form section: its own `content` text followed by one typed member per form field.
 class ErrorRecoveryDataPreservationForm : public som::SomNode {
  public:
@@ -52949,6 +53094,56 @@ class ExternalSystemContextEntryOperationsForm : public som::SomNode {
   void setSla(const std::string& value);
   std::string errorHandling() const;
   void setErrorHandling(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class FacetCriterionEntryContentForm : public som::SomNode {
+ public:
+  FacetCriterionEntryContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string given() const;
+  void setGiven(const std::string& value);
+  std::string when() const;
+  void setWhen(const std::string& value);
+  std::string then() const;
+  void setThen(const std::string& value);
+  std::string and_() const;
+  void setAnd(const std::string& value);
+  std::string verificationMethod() const;
+  void setVerificationMethod(const std::string& value);
+  std::string testType() const;
+  void setTestType(const std::string& value);
+  std::string priority() const;
+  void setPriority(const std::string& value);
+  std::string status() const;
+  void setStatus(const std::string& value);
+  std::string concerns() const;
+  void setConcerns(const std::string& value);
+  std::string origin() const;
+  void setOrigin(const std::string& value);
+};
+
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class FacetExampleEntryContentForm : public som::SomNode {
+ public:
+  FacetExampleEntryContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string scenario() const;
+  void setScenario(const std::string& value);
+  std::string input() const;
+  void setInput(const std::string& value);
+  std::string expectedOutcome() const;
+  void setExpectedOutcome(const std::string& value);
+  std::string kind() const;
+  void setKind(const std::string& value);
+  std::string origin() const;
+  void setOrigin(const std::string& value);
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
@@ -57607,6 +57802,8 @@ class InterfaceTestScenarioEntryContentForm : public som::SomNode {
   void setExpectedResult(const std::string& value);
   std::optional<bool> automated() const;
   void setAutomated(std::optional<bool> value);
+  std::string origin() const;
+  void setOrigin(const std::string& value);
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
@@ -70273,6 +70470,8 @@ class RequirementTestCaseEntryContentForm : public som::SomNode {
   void setTestCategory(const std::string& value);
   std::string preconditions() const;
   void setPreconditions(const std::string& value);
+  std::string origin() const;
+  void setOrigin(const std::string& value);
 };
 
 // Generated section facade for the `execution` @Form section: its own `content` text followed by one typed member per form field.
@@ -72267,6 +72466,8 @@ class RuleExampleEntryContentForm : public som::SomNode {
   void setExpectedOutcome(const std::string& value);
   std::string exampleType() const;
   void setExampleType(const std::string& value);
+  std::string origin() const;
+  void setOrigin(const std::string& value);
 };
 
 // Generated section facade for the `classification` @Form section: its own `content` text followed by one typed member per form field.

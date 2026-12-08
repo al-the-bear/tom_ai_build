@@ -414,6 +414,21 @@ char *parse_evidence_result(const char *token);
 // parse_evidence_side returns the token (owned) when it is a known EvidenceSide value, else "".
 char *parse_evidence_side(const char *token);
 
+// Generated enum tokens for `ExampleKind` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// The intended behaviour for a valid input.
+#define EXAMPLE_KIND_POSITIVE "positive"
+// The behaviour for an input the item refuses.
+#define EXAMPLE_KIND_NEGATIVE "negative"
+// A rare but valid situation.
+#define EXAMPLE_KIND_EDGE_CASE "edgeCase"
+// A value at a limit, on either side.
+#define EXAMPLE_KIND_BOUNDARY "boundary"
+// The behaviour when something fails.
+#define EXAMPLE_KIND_ERROR "error"
+// parse_example_kind returns the token (owned) when it is a known ExampleKind value, else "".
+char *parse_example_kind(const char *token);
+
 // Generated enum tokens for `ExportFieldKind` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 // A textual export field.
@@ -1501,35 +1516,35 @@ char *parse_translation_review_status(const char *token);
 char *parse_user_attribute_placement(const char *token);
 
 // D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version the D00SolutionBlueprint object model was generated against (SOM §4.2).
-#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.15"
+#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.16"
 // D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version the D01CurrentLandscapeAssessment object model was generated against (SOM §4.2).
-#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.15"
+#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.16"
 // D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version the D02TargetOperatingModel object model was generated against (SOM §4.2).
-#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.15"
+#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.16"
 // D03_INFORMATION_MODEL_MODEL_VERSION is the model version the D03InformationModel object model was generated against (SOM §4.2).
-#define D03_INFORMATION_MODEL_MODEL_VERSION "1.15"
+#define D03_INFORMATION_MODEL_MODEL_VERSION "1.16"
 // D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version the D04RequirementsSpecification object model was generated against (SOM §4.2).
-#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.15"
+#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.16"
 // D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version the D05InteractionScenarios object model was generated against (SOM §4.2).
-#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.15"
+#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.16"
 // D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version the D06ArchitectureTechnologySpecification object model was generated against (SOM §4.2).
-#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.15"
+#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.16"
 // D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version the D07IntegrationInterfaceSpecification object model was generated against (SOM §4.2).
-#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.15"
+#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.16"
 // D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version the D08SecurityAccessSpecification object model was generated against (SOM §4.2).
-#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.15"
+#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.16"
 // D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version the D09ExperienceDesignSpecification object model was generated against (SOM §4.2).
-#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.15"
+#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.16"
 // D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version the D10QualityAcceptancePlan object model was generated against (SOM §4.2).
-#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.15"
+#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.16"
 // D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version the D11DeliveryRoadmap object model was generated against (SOM §4.2).
-#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.15"
+#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.16"
 // D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version the D12TransitionRolloutPlan object model was generated against (SOM §4.2).
-#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.15"
+#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.16"
 // D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version the D13CodeSpecsProjection object model was generated against (SOM §4.2).
-#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.15"
+#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.16"
 // D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version the D14ProductReleaseManagement object model was generated against (SOM §4.2).
-#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.15"
+#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.16"
 
 // Typed facade structs — each binds a node (document + path).
 typedef struct { SomNode node; } AcceptanceCriteriaList;
@@ -1957,11 +1972,13 @@ typedef struct { SomNode node; } ErrorCodeEntry;
 typedef struct { SomNode node; } ErrorCodeRegistry;
 typedef struct { SomNode node; } ErrorHandling;
 typedef struct { SomNode node; } ErrorHandlingStandards;
+typedef struct { SomNode node; } ErrorRaisedByEntry;
 typedef struct { SomNode node; } ErrorRecovery;
 typedef struct { SomNode node; } EvaluationCriteria;
 typedef struct { SomNode node; } EvaluationCriterionEntry;
 typedef struct { SomNode node; } EventAttributePolicy;
 typedef struct { SomNode node; } EvidenceRun;
+typedef struct { SomNode node; } ExamplesAndCriteria;
 typedef struct { SomNode node; } ExecutiveSummaryDistribution;
 typedef struct { SomNode node; } ExistingSystemEntry;
 typedef struct { SomNode node; } ExistingSystemsLandscape;
@@ -1988,6 +2005,8 @@ typedef struct { SomNode node; } ExternalServiceDependencies;
 typedef struct { SomNode node; } ExternalServiceDependencyEntry;
 typedef struct { SomNode node; } ExternalSystemContextEntry;
 typedef struct { SomNode node; } ExternalSystemsContext;
+typedef struct { SomNode node; } FacetCriterionEntry;
+typedef struct { SomNode node; } FacetExampleEntry;
 typedef struct { SomNode node; } FamilyComponentRef;
 typedef struct { SomNode node; } FeatureDependencies;
 typedef struct { SomNode node; } FeatureDependencyEntry;
@@ -3780,6 +3799,7 @@ typedef struct { SomNode node; } ErrorHandlingStandardsPatternsForm;
 typedef struct { SomNode node; } ErrorHandlingStandardsRecoveryForm;
 typedef struct { SomNode node; } ErrorHandlingStandardsReportingForm;
 typedef struct { SomNode node; } ErrorHandlingStandardsUserCommunicationForm;
+typedef struct { SomNode node; } ErrorRaisedByEntryContentForm;
 typedef struct { SomNode node; } ErrorRecoveryDataPreservationForm;
 typedef struct { SomNode node; } ErrorRecoveryGuidedRecoveryForm;
 typedef struct { SomNode node; } ErrorRecoveryRecoveryMechanismsContentForm;
@@ -3853,6 +3873,8 @@ typedef struct { SomNode node; } ExternalSystemContextEntryContentForm;
 typedef struct { SomNode node; } ExternalSystemContextEntryGovernanceForm;
 typedef struct { SomNode node; } ExternalSystemContextEntryIntegrationForm;
 typedef struct { SomNode node; } ExternalSystemContextEntryOperationsForm;
+typedef struct { SomNode node; } FacetCriterionEntryContentForm;
+typedef struct { SomNode node; } FacetExampleEntryContentForm;
 typedef struct { SomNode node; } FamilyComponentRefContentForm;
 typedef struct { SomNode node; } FeatureDependenciesContentForm;
 typedef struct { SomNode node; } FeatureDependencyEntryContentForm;
@@ -5901,6 +5923,8 @@ ResourceProtection access_control_model_resource_protection(const AccessControlM
 UserAuthorization access_control_model_authorization(const AccessControlModel *self);
 // 9.1.5. Role Matrix.
 RoleMatrix access_control_model_role_matrix(const AccessControlModel *self);
+// The criteria and examples of what the call matrix cannot express.
+ExamplesAndCriteria access_control_model_examples_and_criteria(const AccessControlModel *self);
 
 // Access Control Model Selection (form).
 //
@@ -15622,6 +15646,13 @@ int error_code_entry_can_have_content(const ErrorCodeEntry *self);
 // form's **preamble** — the free text before the first field line (SOM
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 ErrorCodeEntryContentForm error_code_entry_content(const ErrorCodeEntry *self);
+// The operations that raise this code, each with the condition under
+// which it does.
+// Returns the list view; element type: ErrorRaisedByEntry (construct from item paths).
+SomList error_code_entry_raised_by(const ErrorCodeEntry *self);
+// Worked examples of the code: the input and situation that produce it.
+// Returns the list view; element type: FacetExampleEntry (construct from item paths).
+SomList error_code_entry_code_examples(const ErrorCodeEntry *self);
 
 // 7.6. Error Code Registry.
 //
@@ -15714,6 +15745,17 @@ ErrorHandlingStandardsReportingForm error_handling_standards_reporting(const Err
 ErrorHandlingStandardsUserCommunicationForm error_handling_standards_user_communication(const ErrorHandlingStandards *self);
 // Recovery guidance.
 ErrorHandlingStandardsRecoveryForm error_handling_standards_recovery(const ErrorHandlingStandards *self);
+
+// ERRAIS An operation that raises an error code, and when (form).
+// Binds a ErrorRaisedByEntry facade to a document and a path (path copied).
+void error_raised_by_entry_init(ErrorRaisedByEntry *self, SpecDocument *doc, const char *path);
+void error_raised_by_entry_free(ErrorRaisedByEntry *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int error_raised_by_entry_can_have_content(const ErrorRaisedByEntry *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+ErrorRaisedByEntryContentForm error_raised_by_entry_content(const ErrorRaisedByEntry *self);
 
 // 10.7.3. Error Recovery.
 //
@@ -15817,6 +15859,28 @@ int evidence_run_can_have_content(const EvidenceRun *self);
 // form's **preamble** — the free text before the first field line (SOM
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 EvidenceRunContentForm evidence_run_content(const EvidenceRun *self);
+
+// EXACR The examples and criteria of an item.
+//
+// Two lists: the **criteria** (given, when, then) and the **examples**
+// (scenario, input, expected outcome, kind). Together they state the item's
+// behaviour so a test can be derived from it without asking.
+// Binds a ExamplesAndCriteria facade to a document and a path (path copied).
+void examples_and_criteria_init(ExamplesAndCriteria *self, SpecDocument *doc, const char *path);
+void examples_and_criteria_free(ExamplesAndCriteria *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int examples_and_criteria_can_have_content(const ExamplesAndCriteria *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+char *examples_and_criteria_content(const ExamplesAndCriteria *self);
+void examples_and_criteria_set_content(ExamplesAndCriteria *self, const char *value);
+// The criteria, one per testable condition.
+// Returns the list view; element type: FacetCriterionEntry (construct from item paths).
+SomList examples_and_criteria_criteria(const ExamplesAndCriteria *self);
+// The examples, one per case worth a test.
+// Returns the list view; element type: FacetExampleEntry (construct from item paths).
+SomList examples_and_criteria_examples(const ExamplesAndCriteria *self);
 
 // 3.3.2. Executive Summary Distribution.
 //
@@ -16472,6 +16536,36 @@ void external_systems_context_set_content(ExternalSystemsContext *self, const ch
 // External system entries — contains 0+× ExternalSystemContextEntry.
 // Returns the list view; element type: ExternalSystemContextEntry (construct from item paths).
 SomList external_systems_context_systems(const ExternalSystemsContext *self);
+
+// FACRIT An acceptance criterion of the facet (form).
+//
+// Shaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):
+// given, when, then, with its verification method, test type, priority and
+// status.
+// Binds a FacetCriterionEntry facade to a document and a path (path copied).
+void facet_criterion_entry_init(FacetCriterionEntry *self, SpecDocument *doc, const char *path);
+void facet_criterion_entry_free(FacetCriterionEntry *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int facet_criterion_entry_can_have_content(const FacetCriterionEntry *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+FacetCriterionEntryContentForm facet_criterion_entry_content(const FacetCriterionEntry *self);
+
+// FAEXM A worked example of the facet (form).
+//
+// Shaped like a business rule's example (`RuleExampleEntry`), generalised to
+// every item kind: the scenario, the input, the expected outcome and what the
+// example shows.
+// Binds a FacetExampleEntry facade to a document and a path (path copied).
+void facet_example_entry_init(FacetExampleEntry *self, SpecDocument *doc, const char *path);
+void facet_example_entry_free(FacetExampleEntry *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int facet_example_entry_can_have_content(const FacetExampleEntry *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+FacetExampleEntryContentForm facet_example_entry_content(const FacetExampleEntry *self);
 
 // A component reference within a family.
 // Binds a FamilyComponentRef facade to a document and a path (path copied).
@@ -18502,6 +18596,9 @@ InteractionEntrySecurityForm interaction_entry_security(const InteractionEntry *
 SomList interaction_entry_business_rules(const InteractionEntry *self);
 // Related elements and traceability.
 InteractionEntryTraceabilityForm interaction_entry_traceability(const InteractionEntry *self);
+// The criteria of the main, alternative and exception flows, and their
+// examples.
+ExamplesAndCriteria interaction_entry_examples_and_criteria(const InteractionEntry *self);
 
 // An interaction pattern entry (form).
 //
@@ -21966,6 +22063,8 @@ RequirementAcceptanceCriteria organizational_requirement_entry_acceptance_criter
 OrgRequirementImplementationPlan organizational_requirement_entry_implementation_plan(const OrganizationalRequirementEntry *self);
 // 4.3.4.n.3. Dependencies.
 RequirementDependencies organizational_requirement_entry_dependencies(const OrganizationalRequirementEntry *self);
+// The test cases that verify this requirement.
+RequirementTestCases organizational_requirement_entry_test_cases(const OrganizationalRequirementEntry *self);
 
 // 4.3.4. Organizational Requirements.
 //
@@ -26115,6 +26214,8 @@ int role_combination_constraint_entry_can_have_content(const RoleCombinationCons
 // form's **preamble** — the free text before the first field line (SOM
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 RoleCombinationConstraintEntryContentForm role_combination_constraint_entry_content(const RoleCombinationConstraintEntry *self);
+// The criteria and examples of what the call matrix cannot express.
+ExamplesAndCriteria role_combination_constraint_entry_examples_and_criteria(const RoleCombinationConstraintEntry *self);
 
 // Role competency entry (form).
 // Binds a RoleCompetencyEntry facade to a document and a path (path copied).
@@ -26140,6 +26241,8 @@ int role_data_scope_entry_can_have_content(const RoleDataScopeEntry *self);
 // form's **preamble** — the free text before the first field line (SOM
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 RoleDataScopeEntryContentForm role_data_scope_entry_content(const RoleDataScopeEntry *self);
+// The criteria and examples of what the call matrix cannot express.
+ExamplesAndCriteria role_data_scope_entry_examples_and_criteria(const RoleDataScopeEntry *self);
 
 // A role exclusion entry (form).
 // Binds a RoleExclusionEntry facade to a document and a path (path copied).
@@ -26226,6 +26329,8 @@ int role_inheritance_rule_entry_can_have_content(const RoleInheritanceRuleEntry 
 // form's **preamble** — the free text before the first field line (SOM
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 RoleInheritanceRuleEntryContentForm role_inheritance_rule_entry_content(const RoleInheritanceRuleEntry *self);
+// The criteria and examples of what the call matrix cannot express.
+ExamplesAndCriteria role_inheritance_rule_entry_examples_and_criteria(const RoleInheritanceRuleEntry *self);
 
 // 9.7. Role Matrix.
 //
@@ -26529,6 +26634,9 @@ ScenarioEntryScenarioDataForm scenario_entry_scenario_data(const ScenarioEntry *
 ScenarioEntryTimingForm scenario_entry_timing(const ScenarioEntry *self);
 // Scenario validation.
 ScenarioEntryValidationForm scenario_entry_validation(const ScenarioEntry *self);
+// The criteria and examples of the scenario as structured lists; the
+// validation section (`SCVA`) keeps the narrative.
+ExamplesAndCriteria scenario_entry_examples_and_criteria(const ScenarioEntry *self);
 
 // A scenario step entry.
 // Binds a ScenarioStepEntry facade to a document and a path (path copied).
@@ -27046,6 +27154,9 @@ SomList screen_entry_entry_points(const ScreenEntry *self);
 // Contains 0+× ScreenResponsiveRule.
 // Returns the list view; element type: ScreenResponsiveRuleEntry (construct from item paths).
 SomList screen_entry_responsive_rules(const ScreenEntry *self);
+// The criteria and examples of the screen; a criterion may name one of
+// the screen's states or actions (`concerns`).
+ExamplesAndCriteria screen_entry_examples_and_criteria(const ScreenEntry *self);
 
 // A screen field entry (form).
 //
@@ -27655,6 +27766,8 @@ SecurityControls security_requirement_entry_controls(const SecurityRequirementEn
 RequirementDependencies security_requirement_entry_dependencies(const SecurityRequirementEntry *self);
 // 4.3.3.n.4. Traceability.
 RequirementTraceability security_requirement_entry_traceability(const SecurityRequirementEntry *self);
+// The test cases that verify this requirement.
+RequirementTestCases security_requirement_entry_test_cases(const SecurityRequirementEntry *self);
 
 // 4.3.3. Security Requirements.
 //
@@ -27929,6 +28042,17 @@ SomList server_operation_entry_response_members(const ServerOperationEntry *self
 SomList server_operation_entry_bindings(const ServerOperationEntry *self);
 // Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.
 ServerOperationEntryControlsForm server_operation_entry_controls(const ServerOperationEntry *self);
+// What must hold before the operation is called: the caller's state, the
+// data that must exist, the conditions on the request.
+char *server_operation_entry_preconditions(const ServerOperationEntry *self);
+void server_operation_entry_set_preconditions(ServerOperationEntry *self, const char *value);
+// What holds after the operation succeeded: the data changed, the state
+// reached, what the caller may rely on.
+char *server_operation_entry_postconditions(const ServerOperationEntry *self);
+void server_operation_entry_set_postconditions(ServerOperationEntry *self, const char *value);
+// The examples and criteria that state this item's behaviour precisely
+// enough to derive its tests.
+ExamplesAndCriteria server_operation_entry_examples_and_criteria(const ServerOperationEntry *self);
 
 // A single member of an operation's request or response shape (form).
 //
@@ -30974,6 +31098,8 @@ RequirementAcceptanceCriteria technical_requirement_entry_acceptance_criteria(co
 RequirementDependencies technical_requirement_entry_dependencies(const TechnicalRequirementEntry *self);
 // 4.3.2.n.3. Traceability.
 RequirementTraceability technical_requirement_entry_traceability(const TechnicalRequirementEntry *self);
+// The test cases that verify this requirement.
+RequirementTestCases technical_requirement_entry_test_cases(const TechnicalRequirementEntry *self);
 
 // 4.3.2. Technical Requirements.
 //
@@ -33686,6 +33812,8 @@ char *acceptance_criterion_entry_content_form_priority(const AcceptanceCriterion
 void acceptance_criterion_entry_content_form_set_priority(AcceptanceCriterionEntryContentForm *self, const char *value);
 char *acceptance_criterion_entry_content_form_status(const AcceptanceCriterionEntryContentForm *self);
 void acceptance_criterion_entry_content_form_set_status(AcceptanceCriterionEntryContentForm *self, const char *value);
+char *acceptance_criterion_entry_content_form_origin(const AcceptanceCriterionEntryContentForm *self);
+void acceptance_criterion_entry_content_form_set_origin(AcceptanceCriterionEntryContentForm *self, const char *value);
 
 // AcceptanceProcessContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void acceptance_process_content_form_init(AcceptanceProcessContentForm *self, SpecDocument *doc, const char *path);
@@ -48196,6 +48324,17 @@ void error_handling_standards_user_communication_form_set_error_codes(ErrorHandl
 char *error_handling_standards_user_communication_form_localization(const ErrorHandlingStandardsUserCommunicationForm *self);
 void error_handling_standards_user_communication_form_set_localization(ErrorHandlingStandardsUserCommunicationForm *self, const char *value);
 
+// ErrorRaisedByEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void error_raised_by_entry_content_form_init(ErrorRaisedByEntryContentForm *self, SpecDocument *doc, const char *path);
+void error_raised_by_entry_content_form_free(ErrorRaisedByEntryContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *error_raised_by_entry_content_form_content(const ErrorRaisedByEntryContentForm *self);
+void error_raised_by_entry_content_form_set_content(ErrorRaisedByEntryContentForm *self, const char *value);
+char *error_raised_by_entry_content_form_operation(const ErrorRaisedByEntryContentForm *self);
+void error_raised_by_entry_content_form_set_operation(ErrorRaisedByEntryContentForm *self, const char *value);
+char *error_raised_by_entry_content_form_condition(const ErrorRaisedByEntryContentForm *self);
+void error_raised_by_entry_content_form_set_condition(ErrorRaisedByEntryContentForm *self, const char *value);
+
 // ErrorRecoveryDataPreservationForm is the generated section facade for the `dataPreservation` @Form section: its own `content` text followed by one typed member per form field.
 void error_recovery_data_preservation_form_init(ErrorRecoveryDataPreservationForm *self, SpecDocument *doc, const char *path);
 void error_recovery_data_preservation_form_free(ErrorRecoveryDataPreservationForm *self);
@@ -49288,6 +49427,50 @@ char *external_system_context_entry_operations_form_sla(const ExternalSystemCont
 void external_system_context_entry_operations_form_set_sla(ExternalSystemContextEntryOperationsForm *self, const char *value);
 char *external_system_context_entry_operations_form_error_handling(const ExternalSystemContextEntryOperationsForm *self);
 void external_system_context_entry_operations_form_set_error_handling(ExternalSystemContextEntryOperationsForm *self, const char *value);
+
+// FacetCriterionEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void facet_criterion_entry_content_form_init(FacetCriterionEntryContentForm *self, SpecDocument *doc, const char *path);
+void facet_criterion_entry_content_form_free(FacetCriterionEntryContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *facet_criterion_entry_content_form_content(const FacetCriterionEntryContentForm *self);
+void facet_criterion_entry_content_form_set_content(FacetCriterionEntryContentForm *self, const char *value);
+char *facet_criterion_entry_content_form_given(const FacetCriterionEntryContentForm *self);
+void facet_criterion_entry_content_form_set_given(FacetCriterionEntryContentForm *self, const char *value);
+char *facet_criterion_entry_content_form_when(const FacetCriterionEntryContentForm *self);
+void facet_criterion_entry_content_form_set_when(FacetCriterionEntryContentForm *self, const char *value);
+char *facet_criterion_entry_content_form_then(const FacetCriterionEntryContentForm *self);
+void facet_criterion_entry_content_form_set_then(FacetCriterionEntryContentForm *self, const char *value);
+char *facet_criterion_entry_content_form_and(const FacetCriterionEntryContentForm *self);
+void facet_criterion_entry_content_form_set_and(FacetCriterionEntryContentForm *self, const char *value);
+char *facet_criterion_entry_content_form_verification_method(const FacetCriterionEntryContentForm *self);
+void facet_criterion_entry_content_form_set_verification_method(FacetCriterionEntryContentForm *self, const char *value);
+char *facet_criterion_entry_content_form_test_type(const FacetCriterionEntryContentForm *self);
+void facet_criterion_entry_content_form_set_test_type(FacetCriterionEntryContentForm *self, const char *value);
+char *facet_criterion_entry_content_form_priority(const FacetCriterionEntryContentForm *self);
+void facet_criterion_entry_content_form_set_priority(FacetCriterionEntryContentForm *self, const char *value);
+char *facet_criterion_entry_content_form_status(const FacetCriterionEntryContentForm *self);
+void facet_criterion_entry_content_form_set_status(FacetCriterionEntryContentForm *self, const char *value);
+char *facet_criterion_entry_content_form_concerns(const FacetCriterionEntryContentForm *self);
+void facet_criterion_entry_content_form_set_concerns(FacetCriterionEntryContentForm *self, const char *value);
+char *facet_criterion_entry_content_form_origin(const FacetCriterionEntryContentForm *self);
+void facet_criterion_entry_content_form_set_origin(FacetCriterionEntryContentForm *self, const char *value);
+
+// FacetExampleEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void facet_example_entry_content_form_init(FacetExampleEntryContentForm *self, SpecDocument *doc, const char *path);
+void facet_example_entry_content_form_free(FacetExampleEntryContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *facet_example_entry_content_form_content(const FacetExampleEntryContentForm *self);
+void facet_example_entry_content_form_set_content(FacetExampleEntryContentForm *self, const char *value);
+char *facet_example_entry_content_form_scenario(const FacetExampleEntryContentForm *self);
+void facet_example_entry_content_form_set_scenario(FacetExampleEntryContentForm *self, const char *value);
+char *facet_example_entry_content_form_input(const FacetExampleEntryContentForm *self);
+void facet_example_entry_content_form_set_input(FacetExampleEntryContentForm *self, const char *value);
+char *facet_example_entry_content_form_expected_outcome(const FacetExampleEntryContentForm *self);
+void facet_example_entry_content_form_set_expected_outcome(FacetExampleEntryContentForm *self, const char *value);
+char *facet_example_entry_content_form_kind(const FacetExampleEntryContentForm *self);
+void facet_example_entry_content_form_set_kind(FacetExampleEntryContentForm *self, const char *value);
+char *facet_example_entry_content_form_origin(const FacetExampleEntryContentForm *self);
+void facet_example_entry_content_form_set_origin(FacetExampleEntryContentForm *self, const char *value);
 
 // FamilyComponentRefContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void family_component_ref_content_form_init(FamilyComponentRefContentForm *self, SpecDocument *doc, const char *path);
@@ -53172,6 +53355,8 @@ char *interface_test_scenario_entry_content_form_expected_result(const Interface
 void interface_test_scenario_entry_content_form_set_expected_result(InterfaceTestScenarioEntryContentForm *self, const char *value);
 bool interface_test_scenario_entry_content_form_automated(const InterfaceTestScenarioEntryContentForm *self);
 void interface_test_scenario_entry_content_form_set_automated(InterfaceTestScenarioEntryContentForm *self, bool value);
+char *interface_test_scenario_entry_content_form_origin(const InterfaceTestScenarioEntryContentForm *self);
+void interface_test_scenario_entry_content_form_set_origin(InterfaceTestScenarioEntryContentForm *self, const char *value);
 
 // InterfaceTestingContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void interface_testing_content_form_init(InterfaceTestingContentForm *self, SpecDocument *doc, const char *path);
@@ -63810,6 +63995,8 @@ char *requirement_test_case_entry_content_form_test_category(const RequirementTe
 void requirement_test_case_entry_content_form_set_test_category(RequirementTestCaseEntryContentForm *self, const char *value);
 char *requirement_test_case_entry_content_form_preconditions(const RequirementTestCaseEntryContentForm *self);
 void requirement_test_case_entry_content_form_set_preconditions(RequirementTestCaseEntryContentForm *self, const char *value);
+char *requirement_test_case_entry_content_form_origin(const RequirementTestCaseEntryContentForm *self);
+void requirement_test_case_entry_content_form_set_origin(RequirementTestCaseEntryContentForm *self, const char *value);
 
 // RequirementTestCaseEntryExecutionForm is the generated section facade for the `execution` @Form section: its own `content` text followed by one typed member per form field.
 void requirement_test_case_entry_execution_form_init(RequirementTestCaseEntryExecutionForm *self, SpecDocument *doc, const char *path);
@@ -65480,6 +65667,8 @@ char *rule_example_entry_content_form_expected_outcome(const RuleExampleEntryCon
 void rule_example_entry_content_form_set_expected_outcome(RuleExampleEntryContentForm *self, const char *value);
 char *rule_example_entry_content_form_example_type(const RuleExampleEntryContentForm *self);
 void rule_example_entry_content_form_set_example_type(RuleExampleEntryContentForm *self, const char *value);
+char *rule_example_entry_content_form_origin(const RuleExampleEntryContentForm *self);
+void rule_example_entry_content_form_set_origin(RuleExampleEntryContentForm *self, const char *value);
 
 // RuntimeDependencyEntryClassificationForm is the generated section facade for the `classification` @Form section: its own `content` text followed by one typed member per form field.
 void runtime_dependency_entry_classification_form_init(RuntimeDependencyEntryClassificationForm *self, SpecDocument *doc, const char *path);

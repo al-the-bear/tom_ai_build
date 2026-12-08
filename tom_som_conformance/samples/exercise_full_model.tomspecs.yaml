@@ -871,6 +871,7 @@ document:
               RAC acceptanceCriteria:
               REQDEP dependencies:
               RT traceability:
+              RETECA testCases:
         SR1 securityRequirements:
           content: Exercise text.
           SR1-SUMM summaryForm:
@@ -906,6 +907,7 @@ document:
                       content: Exercise form preamble.
               REQDEP dependencies:
               RT traceability:
+              RETECA testCases:
         OR organizationalRequirements:
           content: Exercise text.
           OR-SUMM summaryForm:
@@ -935,6 +937,7 @@ document:
                     content:
                       content: Exercise form preamble.
               REQDEP dependencies:
+              RETECA testCases:
         RERE-REQU-LST requirementRelationships:
           RERE-REQU-1:
             content: Exercise text.
@@ -3436,6 +3439,18 @@ document:
                     content: Exercise form preamble.
               INTR traceability:
                 content: Exercise form preamble.
+              EXACR examplesAndCriteria:
+                content: Exercise text.
+                FACRIT-CRIT-LST criteria:
+                  FACRIT-CRIT-1:
+                    content:
+                      content: Exercise form preamble.
+                      then: "Exercise value."
+                FAEXM-EXAM-LST examples:
+                  FAEXM-EXAM-1:
+                    content:
+                      content: Exercise form preamble.
+                      expectedOutcome: "Exercise value."
           INPR prioritization:
             content: Exercise form preamble.
         KESC keyScenarios:
@@ -3489,6 +3504,7 @@ document:
                 content: Exercise form preamble.
               SCVA validation:
                 content: Exercise form preamble.
+              EXACR examplesAndCriteria:
         ACREDI actorRelationshipDiagram:
           content: Exercise text.
           ACDIOV overview:
@@ -3830,6 +3846,17 @@ document:
             content:
               content: Exercise form preamble.
               code: "exercise-ercen-code"
+            ERRAIS-RAIS-LST raisedBy:
+              ERRAIS-RAIS-1:
+                content:
+                  content: Exercise form preamble.
+                  operation: "SVOPE-OPER-1"
+                  condition: "Exercise value."
+            FAEXM-CODE-LST codeExamples:
+              FAEXM-CODE-1:
+                content:
+                  content: Exercise form preamble.
+                  expectedOutcome: "Exercise value."
       RSLTE resultEnvelope:
         content:
           content: Exercise form preamble.
@@ -3891,6 +3918,9 @@ document:
                       requestMember: "Exercise value."
             SVOCT controls:
               content: Exercise form preamble.
+            SVOPRE preconditions: Exercise text.
+            SVOPOS postconditions: Exercise text.
+            EXACR examplesAndCriteria:
         PROTF-FEAT-LST protocolFeatures:
           PROTF-FEAT-1:
             content:
@@ -7356,6 +7386,7 @@ document:
                   content:
                     content: Exercise form preamble.
                     dataCategory: "Exercise value."
+                  EXACR examplesAndCriteria:
               ROLEXC-MUTU-LST mutualExclusions:
                 ROLEXC-MUTU-1:
                   content:
@@ -7395,6 +7426,7 @@ document:
                   content: Exercise form preamble.
                   parentRole: "exercise-azro-rolename"
                   childRole: "exercise-azro-rolename"
+                EXACR examplesAndCriteria:
             RLCMB-COMB-LST combinationConstraints:
               RLCMB-COMB-1:
                 content:
@@ -7402,6 +7434,7 @@ document:
                   constraintType: "Exercise value."
                   roleA: "Exercise value."
                   roleB: "Exercise value."
+                EXACR examplesAndCriteria:
             GBRLX-GLOB-LST globalExclusions:
               GBRLX-GLOB-1:
                 content:
@@ -7455,6 +7488,7 @@ document:
                 handlerName: "exercise-azhan-handlername"
         ROMA roleMatrix:
           content: Exercise text.
+        EXACR examplesAndCriteria:
       AUANLO auditAndLogging:
         content: Exercise text.
         SEEVDE securityEvents:
@@ -7824,6 +7858,7 @@ document:
                     content:
                       content: Exercise form preamble.
                       breakpoint: "Exercise value."
+                EXACR examplesAndCriteria:
           IA informationArchitecture:
             content: Exercise text.
             siteMap:

@@ -716,6 +716,58 @@ for a missing field.
 
 ---
 
+### 5.10 The examples-and-criteria facet
+
+Every kind of item tests are derived from has a place where its behaviour is
+stated precisely enough to derive a test. That place is the
+**examples-and-criteria facet** or one of the existing places that count as
+it.
+
+**The facet** is `ExamplesAndCriteria` (`EXACR`,
+`lib/src/solution_blueprint/examples_and_criteria.dart`), with two lists:
+
+| List | Entry (`@SectionId`) | Its form |
+| --- | --- | --- |
+| `criteria` (`FACRIT-CRIT-LST`) | `FacetCriterionEntry` (`FACRIT`) | Shaped like `AcceptanceCriterionEntry`: given, when, then (required), and, verification method, test type, priority, status; `concerns` (on a screen, the screen state `SCRST` or action `SCRAC` the criterion is about); `origin` |
+| `examples` (`FAEXM-EXAM-LST`) | `FacetExampleEntry` (`FAEXM`) | Shaped like `RuleExampleEntry`, generalised: scenario, input, expected outcome (required), kind (`ExampleKind`: `positive`, `negative`, `edgeCase`, `boundary`, `error`); `origin` |
+
+The facet is routed as the acceptance criteria are: the container
+`@NoArtifact(container)`, its entries `@CodeSpecKind([validation])`.
+
+**Where it applies.**
+
+| Item | Its place |
+| --- | --- |
+| `FunctionalRequirementEntry` | Its acceptance criteria and test cases (existing) |
+| `TechnicalRequirementEntry`, `SecurityRequirementEntry`, `OrganizationalRequirementEntry` | Their acceptance criteria (existing) and the test cases `RequirementTestCases` (`testCases`), as the functional requirement has them |
+| `BusinessRuleEntry` | Its examples, `RuleExampleEntry` (existing) |
+| `ExternalInterfaceEntry` | Its test scenarios, `InterfaceTesting` (existing) |
+| `ScenarioEntry` | The facet as structured lists; the free-text validation section `SCVA` stays for the narrative |
+| `InteractionEntry` | The facet, for the criteria of the main, alternative and exception flows |
+| `ServerOperationEntry` | The content sections `preconditions` (`SVOPRE`) and `postconditions` (`SVOPOS`), and the facet |
+| `ErrorCodeEntry` | `raisedBy` (`ERRAIS-RAIS-LST`, `ErrorRaisedByEntry`: the operation, a reference to its `ServerOperationEntry`, and the condition under which it raises the code) and the facet's examples (`codeExamples`, `FAEXM-CODE-LST`) |
+| `ScreenEntry` | The facet; a criterion may name one of the screen's states or actions (`concerns`) |
+| `AccessControlModel`, `RoleDataScopeEntry`, `RoleInheritanceRuleEntry`, `RoleCombinationConstraintEntry` | The facet, for what the call matrix cannot express |
+
+**Marked in the model.** Each item kind of the table carries `@TestBasis()`;
+the facet, its two entries and the existing places carry `@TestFacet()`
+(`RequirementAcceptanceCriteria`, `AcceptanceCriterionEntry`,
+`RequirementTestCases`, `RequirementTestCaseEntry`, `RuleExampleEntry`,
+`InterfaceTesting`, `InterfaceTestScenarioEntry`). §10.2 invariant
+`TEST-FACET` holds the rule: a `@TestBasis` class has a member whose class, or
+whose list's element class, is a `@TestFacet`. A new item kind tests are
+derived from is marked `@TestBasis()` and given the facet.
+
+**The lasting origin of a clarification.** The facet's criteria and examples,
+and the entries of the existing places (`AcceptanceCriterionEntry`,
+`RequirementTestCaseEntry`, `RuleExampleEntry`, `InterfaceTestScenarioEntry`),
+carry an optional form field `origin`: `<version>:CHI-ITEM-<n>`, the release and
+the defect's change item that added the clarification (`1.4.1:CHI-ITEM-2`). It
+is set only on a clarification, the step a defect's escape analysis takes
+(`tom_specs_release_cycles.md`), and kept across releases and the history
+reset, so a criterion still says why it exists after the release that added it
+is gone.
+
 ## 6. Field classification and form decomposition
 
 ### 6.1 Field categories
@@ -2466,6 +2518,10 @@ enforceable rather than aspirational.
     itself: the position whose section-id path ends with `holder`, or, with
     no `holder`, the one other position of the class that root reaches. A copy
     and its holder are not nested in each other.
+29. **`TEST-FACET`** — **Every test basis has its facet** — a class marked
+    `@TestBasis` (an item kind tests are derived from) has a member whose
+    class, or whose list's element class, is marked `@TestFacet`: the
+    examples-and-criteria facet or one of the places that count as it (§5.10).
 
 **Deliberately not an invariant:** *"a `@CodeSpecKind`-bearing class must itself
 be reachable from the generation projection."* The model has 64 counterexamples

@@ -13,6 +13,10 @@
     - content
     - errorCodes: `ErrorCodeEntry`[]
       - content @Form(code, category, severity, retryable, httpStatusHint, copyKey)
+      - raisedBy: `ErrorRaisedByEntry`[]
+        - content @Form(operation, condition)
+      - codeExamples: `FacetExampleEntry`[]
+        - content @Form(scenario, input, expectedOutcome, kind, origin)
   - `ResultEnvelope` ← (locus: shared — CE-ER)
     - content @Form(discriminatorField, successArm, errorArm, retryable, severity)
     - fieldDetails: `ResultFieldDetailEntry`[]
@@ -891,6 +895,12 @@
           - content @Form(permissionKey, accessType, resourceScope, conditions)
         - dataScopes: `RoleDataScopeEntry`[]
           - content @Form(dataCategory, accessLevel, filterCriteria, maskingRules)
+          - `ExamplesAndCriteria`
+            - content @description
+            - criteria: `FacetCriterionEntry`[]
+              - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+            - examples: `FacetExampleEntry`[]
+              - content @Form(scenario, input, expectedOutcome, kind, origin)
         - mutualExclusions: `RoleExclusionEntry`[]
           - content @Form(excludedRole, reason, exclusionType, severity, enforcementMode)
         - typicalHolders: `RoleHolderEntry`[]
@@ -907,8 +917,20 @@
           - content, roleHierarchyPolicyDetails @text
         - inheritanceRules: `RoleInheritanceRuleEntry`[]
           - content @Form(parentRole, childRole, inheritanceType, excludedPermissions, additionalConditions, overridable)
+          - `ExamplesAndCriteria`
+            - content @description
+            - criteria: `FacetCriterionEntry`[]
+              - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+            - examples: `FacetExampleEntry`[]
+              - content @Form(scenario, input, expectedOutcome, kind, origin)
         - combinationConstraints: `RoleCombinationConstraintEntry`[]
           - content @Form(constraintType, roleA, roleB, enforcement, severity, enforcementMode, businessReason, exemptionProcess)
+          - `ExamplesAndCriteria`
+            - content @description
+            - criteria: `FacetCriterionEntry`[]
+              - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+            - examples: `FacetExampleEntry`[]
+              - content @Form(scenario, input, expectedOutcome, kind, origin)
         - globalExclusions: `GlobalRoleExclusionEntry`[]
           - content @Form(excludedRoleA, excludedRoleB, reason, enforcementLevel, complianceReference)
         - roleCertification: `RoleCertificationPolicy`
@@ -929,6 +951,12 @@
         - content @Form(handlerName, description, inputs)
     - `RoleMatrix`
       - content
+    - `ExamplesAndCriteria`
+      - content @description
+      - criteria: `FacetCriterionEntry`[]
+        - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+      - examples: `FacetExampleEntry`[]
+        - content @Form(scenario, input, expectedOutcome, kind, origin)
   - `AuditAndLogging` ← (locus: server — CE-LG/CE-CF)
     - content
     - securityEvents: `SecurityEventsDefinition`
@@ -1076,7 +1104,8 @@
   - `ServerOperationRegistry` ← (locus: shared(CE-API contract)+server(CE-API operations))
     - content
     - operations: `ServerOperationEntry`[]
-      - content @Form(operationName, descriptionKey, primaryDataEntity, errorCodes, purpose), controls
+      - content @Form(operationName, descriptionKey, primaryDataEntity, errorCodes, purpose), controls, preconditions,
+        postconditions
       - authorization: `AuthorizationRequirementSpec`
         - content @Form(requirementKind, rationale), roleRequirement, groupRequirement, entitlementRequirement,
           resourceKeyRequirement, customRequirement
@@ -1093,6 +1122,12 @@
         - content @Form(httpMethod, pathTemplate, versionPrefix, successStatus, responseHeaders, consumes, produces, errorFormat, servedInterface)
         - parameters: `BindingParameterEntry`[]
           - content @Form(source, requestMember)
+      - `ExamplesAndCriteria`
+        - content @description
+        - criteria: `FacetCriterionEntry`[]
+          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+        - examples: `FacetExampleEntry`[]
+          - content @Form(scenario, input, expectedOutcome, kind, origin)
     - protocolFeatures: `ProtocolFeatureEntry`[]
       - content @Form(feature, purpose)
       - hooks: `FeatureHookEntry`[]
@@ -1146,6 +1181,12 @@
             screenMockup @mermaid-flow
         - businessRules: `InteractionBusinessRules`[]
           - content @Form(validationRules, calculationRules, authorizationRules, workflowRules, notificationRules, integrationRules)
+        - `ExamplesAndCriteria`
+          - content @description
+          - criteria: `FacetCriterionEntry`[]
+            - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+          - examples: `FacetExampleEntry`[]
+            - content @Form(scenario, input, expectedOutcome, kind, origin)
     - `KeyScenarios`
       - content, overview
       - [1,] scenarios: `ScenarioEntry`[]
@@ -1161,6 +1202,12 @@
             - content @Form(stepNumber, action, response, expectedResult, serverOperation)
             - serverCallSteps: `ServerCallStepEntry`[]
               - content @Form(role, systemAction, condition)
+        - `ExamplesAndCriteria`
+          - content @description
+          - criteria: `FacetCriterionEntry`[]
+            - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+          - examples: `FacetExampleEntry`[]
+            - content @Form(scenario, input, expectedOutcome, kind, origin)
     - `ActorRelationshipDiagram`
       - content, overview, actorHierarchy @mermaid-flow, actorSystemDiagram @mermaid-flow
     - endToEndTestScenarios: `EndToEndTestScenario`[]
@@ -1223,6 +1270,12 @@
             - content @Form(entryPoint, source, contextPassed)
           - responsiveRules: `ScreenResponsiveRuleEntry`[]
             - content @Form(breakpoint, layoutChanges, hiddenElements, collapsedSections, navigationMode)
+          - `ExamplesAndCriteria`
+            - content @description
+            - criteria: `FacetCriterionEntry`[]
+              - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+            - examples: `FacetExampleEntry`[]
+              - content @Form(scenario, input, expectedOutcome, kind, origin)
       - `InformationArchitecture`
         - content, siteMap @text, contentHierarchy @text, navigationStructure @text, architectureDiagram @mermaid-flow
         - globalEntryPoints: `String`[]

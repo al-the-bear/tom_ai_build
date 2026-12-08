@@ -20,7 +20,7 @@
       - acceptanceCriteria: `RequirementAcceptanceCriteria`
         - content @description
         - criteria: `AcceptanceCriterionEntry`[]
-          - content @Form(given, when, then, and, verificationMethod, testType, priority, status)
+          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, origin)
       - businessRules: `RequirementBusinessRules`
         - content @description
         - rules: `RequirementBusinessRuleEntry`[]
@@ -51,7 +51,7 @@
       - testCases: `RequirementTestCases`
         - content @description
         - testCases: `RequirementTestCaseEntry`[]
-          - content @Form(testType, testCategory, preconditions), execution, automation, relatedCriterion
+          - content @Form(testType, testCategory, preconditions, origin), execution, automation, relatedCriterion
   - `TechnicalRequirements`
     - content, summaryForm
     - requirements: `TechnicalRequirementEntry`[]
@@ -59,13 +59,17 @@
       - acceptanceCriteria: `RequirementAcceptanceCriteria`
         - content @description
         - criteria: `AcceptanceCriterionEntry`[]
-          - content @Form(given, when, then, and, verificationMethod, testType, priority, status)
+          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, origin)
       - dependencies: `RequirementDependencies`
         - content @description
         - items: `RequirementDependencyEntry`[]
           - content @Form(dependencyType, description, impact), relatedRequirement
       - traceability: `RequirementTraceability`
         - content, traceabilityForm, artifacts, implementation
+      - testCases: `RequirementTestCases`
+        - content @description
+        - testCases: `RequirementTestCaseEntry`[]
+          - content @Form(testType, testCategory, preconditions, origin), execution, automation, relatedCriterion
   - `SecurityRequirements`
     - content, summaryForm
     - requirements: `SecurityRequirementEntry`[]
@@ -73,7 +77,7 @@
       - acceptanceCriteria: `RequirementAcceptanceCriteria`
         - content @description
         - criteria: `AcceptanceCriterionEntry`[]
-          - content @Form(given, when, then, and, verificationMethod, testType, priority, status)
+          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, origin)
       - controls: `SecurityControls`
         - content @description
         - controls: `SecurityControlEntry`[]
@@ -84,6 +88,10 @@
           - content @Form(dependencyType, description, impact), relatedRequirement
       - traceability: `RequirementTraceability`
         - content, traceabilityForm, artifacts, implementation
+      - testCases: `RequirementTestCases`
+        - content @description
+        - testCases: `RequirementTestCaseEntry`[]
+          - content @Form(testType, testCategory, preconditions, origin), execution, automation, relatedCriterion
   - `OrganizationalRequirements`
     - content, summaryForm
     - requirements: `OrganizationalRequirementEntry`[]
@@ -91,7 +99,7 @@
       - acceptanceCriteria: `RequirementAcceptanceCriteria`
         - content @description
         - criteria: `AcceptanceCriterionEntry`[]
-          - content @Form(given, when, then, and, verificationMethod, testType, priority, status)
+          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, origin)
       - implementationPlan: `OrgRequirementImplementationPlan`
         - content, planForm
         - activities: `OrgImplementationActivity`[]
@@ -100,6 +108,10 @@
         - content @description
         - items: `RequirementDependencyEntry`[]
           - content @Form(dependencyType, description, impact), relatedRequirement
+      - testCases: `RequirementTestCases`
+        - content @description
+        - testCases: `RequirementTestCaseEntry`[]
+          - content @Form(testType, testCategory, preconditions, origin), execution, automation, relatedCriterion
   - requirementRelationships: `RequirementRelationships`[]
     - content
   - `RequirementCoverage`

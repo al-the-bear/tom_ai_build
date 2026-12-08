@@ -75,7 +75,7 @@ fn meta_children_acceptance_criteria_summary(s: &mut HashSet<String>) -> Vec<Rc<
 
 fn meta_children_acceptance_criterion_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
-        Rc::new(som::SomMetaNode { class_name: "AcceptanceCriterionEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "given".to_string(), type_name: "String".to_string(), description: "Given (precondition/context)".to_string(), required: false, hint: "Precondition or context that holds before the action".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "when".to_string(), type_name: "String".to_string(), description: "When (action/trigger)".to_string(), required: false, hint: "Action or trigger that occurs".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "then".to_string(), type_name: "String".to_string(), description: "Then (expected outcome)".to_string(), required: true, hint: "Expected outcome after the action".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "and".to_string(), type_name: "String".to_string(), description: "And (additional outcomes)".to_string(), required: false, hint: "Any additional expected outcomes".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "verificationMethod".to_string(), type_name: "String".to_string(), description: "Verification Method (Manual, Automated, Inspection, Demo)".to_string(), required: false, hint: "Manual, Automated, Inspection, or Demo".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "testType".to_string(), type_name: "String".to_string(), description: "Test Type (Unit, Integration, System, Acceptance, UAT)".to_string(), required: false, hint: "Unit, Integration, System, Acceptance, or UAT".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "priority".to_string(), type_name: "ImportanceBand".to_string(), description: "Priority".to_string(), required: false, hint: "Qualitative priority band.".to_string(), order: 6, enum_values: vec!["critical".to_string(), "high".to_string(), "medium".to_string(), "low".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "status".to_string(), type_name: "String".to_string(), description: "Status (Draft, Ready, Passed, Failed, Blocked)".to_string(), required: false, hint: "Draft, Ready, Passed, Failed, or Blocked".to_string(), order: 7, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+        Rc::new(som::SomMetaNode { class_name: "AcceptanceCriterionEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "given".to_string(), type_name: "String".to_string(), description: "Given (precondition/context)".to_string(), required: false, hint: "Precondition or context that holds before the action".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "when".to_string(), type_name: "String".to_string(), description: "When (action/trigger)".to_string(), required: false, hint: "Action or trigger that occurs".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "then".to_string(), type_name: "String".to_string(), description: "Then (expected outcome)".to_string(), required: true, hint: "Expected outcome after the action".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "and".to_string(), type_name: "String".to_string(), description: "And (additional outcomes)".to_string(), required: false, hint: "Any additional expected outcomes".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "verificationMethod".to_string(), type_name: "String".to_string(), description: "Verification Method (Manual, Automated, Inspection, Demo)".to_string(), required: false, hint: "Manual, Automated, Inspection, or Demo".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "testType".to_string(), type_name: "String".to_string(), description: "Test Type (Unit, Integration, System, Acceptance, UAT)".to_string(), required: false, hint: "Unit, Integration, System, Acceptance, or UAT".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "priority".to_string(), type_name: "ImportanceBand".to_string(), description: "Priority".to_string(), required: false, hint: "Qualitative priority band.".to_string(), order: 6, enum_values: vec!["critical".to_string(), "high".to_string(), "medium".to_string(), "low".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "status".to_string(), type_name: "String".to_string(), description: "Status (Draft, Ready, Passed, Failed, Blocked)".to_string(), required: false, hint: "Draft, Ready, Passed, Failed, or Blocked".to_string(), order: 7, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "origin".to_string(), type_name: "String".to_string(), description: "Origin".to_string(), required: false, hint: "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.".to_string(), order: 8, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
     ]
 }
 
@@ -181,6 +181,10 @@ fn meta_children_access_control_model(s: &mut HashSet<String>) -> Vec<Rc<som::So
         }),
         meta_cx("RoleMatrix", s, meta_children_role_matrix, |r, c| som::SomMetaNode {
             class_name: "RoleMatrix".to_string(), member_name: "roleMatrix".to_string(), class_section_id: "ROMA".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "RoleMatrix".to_string(), serialization_order: Some(5), doc_comment: "9.1.5. Role Matrix.".to_string(), class_doc_comment: "9.7. Role Matrix.\n\nRole-to-permission assignment matrix covering\nAuthorization Model.".to_string(), detailed_in: "D08SecurityAccessSpecification".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
+        meta_cx("ExamplesAndCriteria", s, meta_children_examples_and_criteria, |r, c| som::SomMetaNode {
+            class_name: "ExamplesAndCriteria".to_string(), member_name: "examplesAndCriteria".to_string(), class_section_id: "EXACR".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ExamplesAndCriteria".to_string(), serialization_order: Some(6), doc_comment: "The criteria and examples of what the call matrix cannot express.".to_string(), class_doc_comment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.".to_string(),
             recursive: r, children: c, ..som::SomMetaNode::default()
         }),
     ]
@@ -6854,9 +6858,25 @@ fn meta_children_error_budget_tracking(_s: &mut HashSet<String>) -> Vec<Rc<som::
     ]
 }
 
-fn meta_children_error_code_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+fn meta_children_error_code_entry(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "ErrorCodeEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "code".to_string(), type_name: "String".to_string(), description: "Code".to_string(), required: true, hint: "Stable machine error code (e.g. USER_NOT_FOUND, VALIDATION_FAILED) — the join key for CE-VA rules, CE-ER and CE-TX copy".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "category".to_string(), type_name: "String".to_string(), description: "Category".to_string(), required: false, hint: "Grouping: Validation | Authorization | NotFound | Conflict | BusinessRule | System".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "severity".to_string(), type_name: "String".to_string(), description: "Default Severity".to_string(), required: false, hint: "Default severity: Info | Warning | Error | Fatal".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "retryable".to_string(), type_name: "bool".to_string(), description: "Retryable".to_string(), required: false, hint: "Whether retrying the same operation may reasonably succeed".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "httpStatusHint".to_string(), type_name: "int".to_string(), description: "HTTP Status Hint".to_string(), required: false, hint: "Optional transport-status hint (application errors ride in a 2xx body; 5xx are transport failures)".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "copyKey".to_string(), type_name: "String".to_string(), description: "Copy Key".to_string(), required: false, hint: "MessageKeyEntry.key into the CE-TX Message Key Registry (MSGKR) for the default user-facing message (author copy once, reference here)".to_string(), order: 5, enum_values: vec![], refers_to: vec!["MSGKE.key".to_string()], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+        {
+            let mut n = som::SomMetaNode { class_name: "ErrorCodeEntry".to_string(), member_name: "raisedBy".to_string(), section_id: "ERRAIS-RAIS-LST".to_string(), section_id_pattern: "ERRAIS-RAIS-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "ErrorRaisedByEntry".to_string(), serialization_order: Some(1), content_help: "Add one entry per operation that raises the code, with the condition.".to_string(), doc_comment: "The operations that raise this code, each with the condition under\nwhich it does.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("ErrorRaisedByEntry", s, meta_children_error_raised_by_entry, |r, c| som::SomMetaNode {
+                class_name: "ErrorRaisedByEntry".to_string(), class_section_id: "ERRAIS".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ErrorRaisedByEntry".to_string(), doc_comment: "ERRAIS An operation that raises an error code, and when (form).".to_string(), class_doc_comment: "ERRAIS An operation that raises an error code, and when (form).".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
+        {
+            let mut n = som::SomMetaNode { class_name: "ErrorCodeEntry".to_string(), member_name: "codeExamples".to_string(), section_id: "FAEXM-CODE-LST".to_string(), section_id_pattern: "FAEXM-CODE-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "FacetExampleEntry".to_string(), serialization_order: Some(2), content_help: "Add one example per situation that produces the code.".to_string(), doc_comment: "Worked examples of the code: the input and situation that produce it.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("FacetExampleEntry", s, meta_children_facet_example_entry, |r, c| som::SomMetaNode {
+                class_name: "FacetExampleEntry".to_string(), class_section_id: "FAEXM".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "FacetExampleEntry".to_string(), doc_comment: "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.".to_string(), class_doc_comment: "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
     ]
 }
 
@@ -6907,6 +6927,12 @@ fn meta_children_error_handling_standards(_s: &mut HashSet<String>) -> Vec<Rc<so
         Rc::new(som::SomMetaNode { class_name: "ErrorHandlingStandards".to_string(), member_name: "reporting".to_string(), section_id: "EHSR".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(3), doc_comment: "Reporting standards.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "errorLogging".to_string(), type_name: "String".to_string(), description: "Error Logging".to_string(), required: false, hint: "How errors are logged".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "errorTracking".to_string(), type_name: "String".to_string(), description: "Error Tracking".to_string(), required: false, hint: "Error tracking service/approach".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "sensitiveDataHandling".to_string(), type_name: "String".to_string(), description: "Sensitive Data Handling".to_string(), required: false, hint: "How to handle sensitive data in errors".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("coding standards (e.g. Effective Dart / language style guide)".to_string()), som::Json::Str("ISO/IEC 25010 — maintainability quality attributes".to_string())])), ("connotation".to_string(), som::Json::Str("Defines how errors are logged, tracked, and how sensitive data is handled in reports.".to_string()))] }], ..som::SomMetaNode::default() }),
         Rc::new(som::SomMetaNode { class_name: "ErrorHandlingStandards".to_string(), member_name: "userCommunication".to_string(), section_id: "EHSUC".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(4), doc_comment: "User-facing communication rules.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "userErrorMessages".to_string(), type_name: "String".to_string(), description: "User Error Messages".to_string(), required: false, hint: "User-facing error message standards".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "errorCodes".to_string(), type_name: "String".to_string(), description: "Error Codes".to_string(), required: false, hint: "Error code format and catalog".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "localization".to_string(), type_name: "String".to_string(), description: "Localization".to_string(), required: false, hint: "Error message localization".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("coding standards (e.g. Effective Dart / language style guide)".to_string()), som::Json::Str("ISO/IEC 25010 — maintainability quality attributes".to_string())])), ("connotation".to_string(), som::Json::Str("Defines standards for user-facing error messages, error codes, and localization.".to_string()))] }], ..som::SomMetaNode::default() }),
         Rc::new(som::SomMetaNode { class_name: "ErrorHandlingStandards".to_string(), member_name: "recovery".to_string(), section_id: "ERHASTRE".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(5), doc_comment: "Recovery guidance.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "recoveryStrategies".to_string(), type_name: "String".to_string(), description: "Recovery Strategies".to_string(), required: false, hint: "Standard recovery strategies".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "compensatingActions".to_string(), type_name: "String".to_string(), description: "Compensating Actions".to_string(), required: false, hint: "How to handle partial failures".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "notes".to_string(), type_name: "String".to_string(), description: "Notes".to_string(), required: false, hint: "Additional error handling notes".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("POSA — patterns of software architecture".to_string()), som::Json::Str("GoF design patterns — reusable OO design".to_string())])), ("connotation".to_string(), som::Json::Str("Defines standard recovery strategies and compensating actions for partial failures.".to_string()))] }], ..som::SomMetaNode::default() }),
+    ]
+}
+
+fn meta_children_error_raised_by_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "ErrorRaisedByEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "operation".to_string(), type_name: "String".to_string(), description: "Operation".to_string(), required: true, hint: "Section id of the server operation (`SVOPE`) that raises the code".to_string(), order: 0, enum_values: vec![], refers_to: vec!["SVOPE.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "condition".to_string(), type_name: "String".to_string(), description: "Condition".to_string(), required: true, hint: "When the operation raises the code".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
     ]
 }
 
@@ -6965,6 +6991,28 @@ fn meta_children_event_attribute_policy(_s: &mut HashSet<String>) -> Vec<Rc<som:
 fn meta_children_evidence_run(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "EvidenceRun".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "side".to_string(), type_name: "EvidenceSide".to_string(), description: "Side".to_string(), required: true, hint: "base or release.".to_string(), order: 0, enum_values: vec!["base".to_string(), "release".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "commit".to_string(), type_name: "String".to_string(), description: "Commit".to_string(), required: true, hint: "The commit run.".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "date".to_string(), type_name: "String".to_string(), description: "Date".to_string(), required: false, hint: "ISO 8601 date of the run.".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "result".to_string(), type_name: "EvidenceResult".to_string(), description: "Result".to_string(), required: true, hint: "fail or pass.".to_string(), order: 3, enum_values: vec!["fail".to_string(), "pass".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "path".to_string(), type_name: "String".to_string(), description: "Path".to_string(), required: false, hint: "The run's record in the release folder: evidence/<change item>/…".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+    ]
+}
+
+fn meta_children_examples_and_criteria(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "ExamplesAndCriteria".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_CONTENT.to_string(), type_name: "String".to_string(), serialization_order: Some(0), content_type: Some(som::SomContentTypeMeta { type_: "description".to_string(), description: "What the criteria and examples cover, and what they leave to other items.".to_string(), ..som::SomContentTypeMeta::default() }), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), ..som::SomMetaNode::default() }),
+        {
+            let mut n = som::SomMetaNode { class_name: "ExamplesAndCriteria".to_string(), member_name: "criteria".to_string(), section_id: "FACRIT-CRIT-LST".to_string(), section_id_pattern: "FACRIT-CRIT-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "FacetCriterionEntry".to_string(), serialization_order: Some(1), content_help: "Add one criterion per testable condition.".to_string(), doc_comment: "The criteria, one per testable condition.".to_string(), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("ISO/IEC/IEEE 29148 §9 — acceptance criteria".to_string())])), ("connotation".to_string(), som::Json::Str("The list of acceptance criteria of one item.".to_string()))] }], ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("FacetCriterionEntry", s, meta_children_facet_criterion_entry, |r, c| som::SomMetaNode {
+                class_name: "FacetCriterionEntry".to_string(), class_section_id: "FACRIT".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "FacetCriterionEntry".to_string(), doc_comment: "FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.".to_string(), class_doc_comment: "FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
+        {
+            let mut n = som::SomMetaNode { class_name: "ExamplesAndCriteria".to_string(), member_name: "examples".to_string(), section_id: "FAEXM-EXAM-LST".to_string(), section_id_pattern: "FAEXM-EXAM-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "FacetExampleEntry".to_string(), serialization_order: Some(2), content_help: "Add one example per case worth a test: positive, negative, edge case, boundary, error.".to_string(), doc_comment: "The examples, one per case worth a test.".to_string(), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("Specification by Example — key examples".to_string())])), ("connotation".to_string(), som::Json::Str("The list of worked examples of one item.".to_string()))] }], ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("FacetExampleEntry", s, meta_children_facet_example_entry, |r, c| som::SomMetaNode {
+                class_name: "FacetExampleEntry".to_string(), class_section_id: "FAEXM".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "FacetExampleEntry".to_string(), doc_comment: "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.".to_string(), class_doc_comment: "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
     ]
 }
 
@@ -7415,6 +7463,18 @@ fn meta_children_external_systems_context(s: &mut HashSet<String>) -> Vec<Rc<som
             }));
             Rc::new(n)
         },
+    ]
+}
+
+fn meta_children_facet_criterion_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "FacetCriterionEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "given".to_string(), type_name: "String".to_string(), description: "Given (precondition/context)".to_string(), required: false, hint: "Precondition or context that holds before the action".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "when".to_string(), type_name: "String".to_string(), description: "When (action/trigger)".to_string(), required: false, hint: "Action or trigger that occurs".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "then".to_string(), type_name: "String".to_string(), description: "Then (expected outcome)".to_string(), required: true, hint: "Expected outcome after the action".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "and".to_string(), type_name: "String".to_string(), description: "And (additional outcomes)".to_string(), required: false, hint: "Any additional expected outcomes".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "verificationMethod".to_string(), type_name: "String".to_string(), description: "Verification Method (Manual, Automated, Inspection, Demo)".to_string(), required: false, hint: "Manual, Automated, Inspection, or Demo".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "testType".to_string(), type_name: "String".to_string(), description: "Test Type (Unit, Integration, System, Acceptance, UAT)".to_string(), required: false, hint: "Unit, Integration, System, Acceptance, or UAT".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "priority".to_string(), type_name: "ImportanceBand".to_string(), description: "Priority".to_string(), required: false, hint: "Qualitative priority band.".to_string(), order: 6, enum_values: vec!["critical".to_string(), "high".to_string(), "medium".to_string(), "low".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "status".to_string(), type_name: "String".to_string(), description: "Status (Draft, Ready, Passed, Failed, Blocked)".to_string(), required: false, hint: "Draft, Ready, Passed, Failed, or Blocked".to_string(), order: 7, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "concerns".to_string(), type_name: "String".to_string(), description: "Concerns".to_string(), required: false, hint: "On a screen: the section id of the screen state (`SCRST`) or action (`SCRAC`) the criterion is about; empty elsewhere.".to_string(), order: 8, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "origin".to_string(), type_name: "String".to_string(), description: "Origin".to_string(), required: false, hint: "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.".to_string(), order: 9, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+    ]
+}
+
+fn meta_children_facet_example_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "FacetExampleEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "scenario".to_string(), type_name: "String".to_string(), description: "Scenario".to_string(), required: false, hint: "Description of the example scenario".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "input".to_string(), type_name: "String".to_string(), description: "Input".to_string(), required: false, hint: "Example input values".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "expectedOutcome".to_string(), type_name: "String".to_string(), description: "Expected Outcome".to_string(), required: true, hint: "Expected result".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "kind".to_string(), type_name: "ExampleKind".to_string(), description: "Kind".to_string(), required: false, hint: "positive, negative, edgeCase, boundary or error".to_string(), order: 3, enum_values: vec!["positive".to_string(), "negative".to_string(), "edgeCase".to_string(), "boundary".to_string(), "error".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "origin".to_string(), type_name: "String".to_string(), description: "Origin".to_string(), required: false, hint: "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
     ]
 }
 
@@ -8712,6 +8772,10 @@ fn meta_children_interaction_entry(s: &mut HashSet<String>) -> Vec<Rc<som::SomMe
             Rc::new(n)
         },
         Rc::new(som::SomMetaNode { class_name: "InteractionEntry".to_string(), member_name: "traceability".to_string(), section_id: "INTR".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(13), doc_comment: "Related elements and traceability.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "relatedProcess".to_string(), type_name: "String".to_string(), description: "Related Process".to_string(), required: false, hint: "The business process this interaction realizes — a section id (BPREN-PROC-…)".to_string(), order: 0, enum_values: vec![], refers_to: vec!["BPREN.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "relatedRequirements".to_string(), type_name: "String".to_string(), description: "Related Requirements".to_string(), required: false, hint: "Requirement ids satisfied here, comma-separated — each is a requirement section id (FRE-REQU-… / TERQ-REQU-… / SECRQ-REQU-… / ORRQ-REQU-…); a functional, technical or security requirement names this interaction back in its RT-TRAC.relatedUseCases".to_string(), order: 1, enum_values: vec![], refers_to: vec!["FRE.@sectionId".to_string(), "TERQ.@sectionId".to_string(), "SECRQ.@sectionId".to_string(), "ORRQ.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "relatedUseCase".to_string(), type_name: "String".to_string(), description: "Related Use Case".to_string(), required: false, hint: "Use cases of the Interaction Scenarios document, as text (e.g. UC-23) — another document's ids, not resolved in the Blueprint".to_string(), order: 2, enum_values: vec![], refers_to: vec!["INEN.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "relatedDataEntities".to_string(), type_name: "String".to_string(), description: "Related Data Entities — entity names".to_string(), required: false, hint: "Data entities read or written, comma-separated — each an entity name declared in the entity registry (DAENT)".to_string(), order: 3, enum_values: vec![], refers_to: vec!["DAENT.entityName".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "relatedBusinessObjects".to_string(), type_name: "String".to_string(), description: "Related Business Objects".to_string(), required: false, hint: "Business objects involved, comma-separated — business object section ids (BJOEN-OBJE-…)".to_string(), order: 4, enum_values: vec![], refers_to: vec!["BJOEN.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "relatedBusinessRules".to_string(), type_name: "String".to_string(), description: "Related Business Rules".to_string(), required: false, hint: "Business rules referenced, comma-separated — business rule section ids (BIRU-BUSI-…)".to_string(), order: 5, enum_values: vec![], refers_to: vec!["BIRU.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "relatedIntegrations".to_string(), type_name: "String".to_string(), description: "Related Integrations".to_string(), required: false, hint: "Integrations touched, comma-separated — external interface section ids (EIE-INTE-…)".to_string(), order: 6, enum_values: vec![], refers_to: vec!["EIE.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "relatedTestCases".to_string(), type_name: "String".to_string(), description: "Related Test Cases — TC-xxx".to_string(), required: false, hint: "Test cases covering this interaction — test scenario or requirement test case section ids (TSSC-TEST-… / RQTSC-TEST-…), comma-separated".to_string(), order: 7, enum_values: vec![], refers_to: vec!["TSSC.@sectionId".to_string(), "RQTSC.@sectionId".to_string()], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("ISO/IEC/IEEE 29148 §6 — operational scenarios & interface requirements".to_string()), som::Json::Str("BABOK v3 — use cases & scenarios".to_string())])), ("connotation".to_string(), som::Json::Str("Traces the interaction to related processes, requirements, data, business objects, rules, integrations and test cases.".to_string()))] }], ..som::SomMetaNode::default() }),
+        meta_cx("ExamplesAndCriteria", s, meta_children_examples_and_criteria, |r, c| som::SomMetaNode {
+            class_name: "ExamplesAndCriteria".to_string(), member_name: "examplesAndCriteria".to_string(), class_section_id: "EXACR".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ExamplesAndCriteria".to_string(), serialization_order: Some(14), doc_comment: "The criteria of the main, alternative and exception flows, and their\nexamples.".to_string(), class_doc_comment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
     ]
 }
 
@@ -8861,7 +8925,7 @@ fn meta_children_interface_technical_spec(s: &mut HashSet<String>) -> Vec<Rc<som
 
 fn meta_children_interface_test_scenario_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
-        Rc::new(som::SomMetaNode { class_name: "InterfaceTestScenarioEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "scenarioType".to_string(), type_name: "String".to_string(), description: "Type (Happy Path, Error, Edge Case)".to_string(), required: false, hint: "Category of the test scenario".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "preconditions".to_string(), type_name: "String".to_string(), description: "Preconditions".to_string(), required: false, hint: "State required before running the scenario".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "testSteps".to_string(), type_name: "String".to_string(), description: "Test Steps".to_string(), required: false, hint: "Steps to execute the scenario".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "expectedResult".to_string(), type_name: "String".to_string(), description: "Expected Result".to_string(), required: false, hint: "Result expected on success".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "automated".to_string(), type_name: "bool".to_string(), description: "Automated".to_string(), required: false, hint: "Whether the scenario is automated".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+        Rc::new(som::SomMetaNode { class_name: "InterfaceTestScenarioEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "scenarioType".to_string(), type_name: "String".to_string(), description: "Type (Happy Path, Error, Edge Case)".to_string(), required: false, hint: "Category of the test scenario".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "preconditions".to_string(), type_name: "String".to_string(), description: "Preconditions".to_string(), required: false, hint: "State required before running the scenario".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "testSteps".to_string(), type_name: "String".to_string(), description: "Test Steps".to_string(), required: false, hint: "Steps to execute the scenario".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "expectedResult".to_string(), type_name: "String".to_string(), description: "Expected Result".to_string(), required: false, hint: "Result expected on success".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "automated".to_string(), type_name: "bool".to_string(), description: "Automated".to_string(), required: false, hint: "Whether the scenario is automated".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "origin".to_string(), type_name: "String".to_string(), description: "Origin".to_string(), required: false, hint: "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
     ]
 }
 
@@ -10924,6 +10988,10 @@ fn meta_children_organizational_requirement_entry(s: &mut HashSet<String>) -> Ve
         }),
         meta_cx("RequirementDependencies", s, meta_children_requirement_dependencies, |r, c| som::SomMetaNode {
             class_name: "RequirementDependencies".to_string(), member_name: "dependencies".to_string(), class_section_id: "REQDEP".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "RequirementDependencies".to_string(), serialization_order: Some(6), doc_comment: "4.3.4.n.3. Dependencies.".to_string(), class_doc_comment: "4.3.1.n.5. Dependencies.\n\nDependencies this requirement has on other requirements. Each dependency\nis one row, stored once, on the requirement it applies to: a directional\ndependency (prerequisite, parent-child, refinement, constrained by) is not\nwritten again as its converse on the other requirement, which reaches it\nthrough navigation. A conflict and a bidirectional dependency stand at both\nends. The rows are the holder of every dependency; the requirement's\n`constrainedBy`, `conflictsWith` and `OREP.dependencies` are derived from\nthem.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
+        meta_cx("RequirementTestCases", s, meta_children_requirement_test_cases, |r, c| som::SomMetaNode {
+            class_name: "RequirementTestCases".to_string(), member_name: "testCases".to_string(), class_section_id: "RETECA".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "RequirementTestCases".to_string(), serialization_order: Some(7), doc_comment: "The test cases that verify this requirement.".to_string(), class_doc_comment: "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.".to_string(),
             recursive: r, children: c, ..som::SomMetaNode::default()
         }),
     ]
@@ -13129,7 +13197,7 @@ fn meta_children_requirement_screen_action_entry(s: &mut HashSet<String>) -> Vec
 
 fn meta_children_requirement_test_case_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
-        Rc::new(som::SomMetaNode { class_name: "RequirementTestCaseEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "testType".to_string(), type_name: "String".to_string(), description: "Test Type (Unit, Integration, System, Acceptance, UAT, Regression)".to_string(), required: false, hint: "Unit, Integration, System, Acceptance, UAT, or Regression".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "testCategory".to_string(), type_name: "String".to_string(), description: "Test Category (Positive, Negative, Boundary, Error, Performance)".to_string(), required: false, hint: "Positive, Negative, Boundary, Error, or Performance".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "preconditions".to_string(), type_name: "String".to_string(), description: "Preconditions".to_string(), required: false, hint: "Conditions that must hold before the test runs".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+        Rc::new(som::SomMetaNode { class_name: "RequirementTestCaseEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "testType".to_string(), type_name: "String".to_string(), description: "Test Type (Unit, Integration, System, Acceptance, UAT, Regression)".to_string(), required: false, hint: "Unit, Integration, System, Acceptance, UAT, or Regression".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "testCategory".to_string(), type_name: "String".to_string(), description: "Test Category (Positive, Negative, Boundary, Error, Performance)".to_string(), required: false, hint: "Positive, Negative, Boundary, Error, or Performance".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "preconditions".to_string(), type_name: "String".to_string(), description: "Preconditions".to_string(), required: false, hint: "Conditions that must hold before the test runs".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "origin".to_string(), type_name: "String".to_string(), description: "Origin".to_string(), required: false, hint: "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
         Rc::new(som::SomMetaNode { class_name: "RequirementTestCaseEntry".to_string(), member_name: "execution".to_string(), section_id: "RTCEE".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(1), doc_comment: "Test execution details.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "testSteps".to_string(), type_name: "String".to_string(), description: "Test Steps".to_string(), required: false, hint: "Ordered steps to execute the test".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "testData".to_string(), type_name: "String".to_string(), description: "Test Data".to_string(), required: false, hint: "Data used when running the test".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "expectedResult".to_string(), type_name: "String".to_string(), description: "Expected Result".to_string(), required: true, hint: "Expected outcome of the test".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("ISO/IEC/IEEE 29119 — software testing".to_string()), som::Json::Str("ISO/IEC/IEEE 29148 §6.5 — verification".to_string())])), ("connotation".to_string(), som::Json::Str("The execution detail of a test case — the steps to perform, the test data used, and the expected result.".to_string()))] }], ..som::SomMetaNode::default() }),
         Rc::new(som::SomMetaNode { class_name: "RequirementTestCaseEntry".to_string(), member_name: "automation".to_string(), section_id: "RTCEA".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(2), doc_comment: "Automation and prioritization details.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "automationStatus".to_string(), type_name: "String".to_string(), description: "Automation Status (Automated, Manual, To Be Automated)".to_string(), required: false, hint: "Automated, Manual, or To Be Automated".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "automationScript".to_string(), type_name: "String".to_string(), description: "Automation Script Reference".to_string(), required: false, hint: "Reference to the automation script".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "priority".to_string(), type_name: "ImportanceBand".to_string(), description: "Priority".to_string(), required: false, hint: "Qualitative priority band.".to_string(), order: 2, enum_values: vec!["critical".to_string(), "high".to_string(), "medium".to_string(), "low".to_string()], refers_to: vec![], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("ISO/IEC/IEEE 29119 — software testing".to_string()), som::Json::Str("ISO/IEC/IEEE 29148 §6.5 — verification".to_string())])), ("connotation".to_string(), som::Json::Str("The automation and prioritization of a test case — whether it is automated, the script that runs it, and its priority.".to_string()))] }], ..som::SomMetaNode::default() }),
         Rc::new(som::SomMetaNode { class_name: "RequirementTestCaseEntry".to_string(), member_name: "relatedCriterion".to_string(), section_id: "RQTSC-RELA-REF".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(3), doc_comment: "The acceptance criterion this test case verifies, named by section id.\n\nThis is the link that turns a test case from a suggestion into evidence.\nThe criterion states the condition under which the requirement is agreed\nto be met; the test states how that condition is demonstrated. Expect one\ncriterion at the far end — a test that would have to name several is\nverifying more than one thing and reads better as several tests, each of\nwhich can fail for its own reason.\n\nIt is also the coverage measure in the other direction: a criterion that\nno test case points at is an acceptance condition nobody has undertaken\nto check, and that is only visible when this link is filled in.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "ref".to_string(), type_name: "String".to_string(), description: "Related Acceptance Criterion".to_string(), required: false, hint: "Section id of the acceptance criterion (`ACE`)".to_string(), order: 0, enum_values: vec![], refers_to: vec!["ACE.@sectionId".to_string()], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "Reference".to_string(), args: vec![("description".to_string(), som::Json::Str("Related Acceptance Criterion".to_string()))] }], ..som::SomMetaNode::default() }),
@@ -13722,9 +13790,13 @@ fn meta_children_role_certification_policy(_s: &mut HashSet<String>) -> Vec<Rc<s
     ]
 }
 
-fn meta_children_role_combination_constraint_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+fn meta_children_role_combination_constraint_entry(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "RoleCombinationConstraintEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "constraintType".to_string(), type_name: "String".to_string(), description: "Constraint Type".to_string(), required: true, hint: "MutualExclusion | Prerequisite | Corequisite | MaxCombination — type of combination constraint".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "roleA".to_string(), type_name: "String".to_string(), description: "Role A".to_string(), required: true, hint: "First role in the constraint".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "roleB".to_string(), type_name: "String".to_string(), description: "Role B".to_string(), required: true, hint: "Second role in the constraint".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "enforcement".to_string(), type_name: "String".to_string(), description: "Enforcement".to_string(), required: false, hint: "Static | Dynamic | Both — static = enforced at assignment, dynamic = enforced at activation/runtime".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "severity".to_string(), type_name: "ImportanceBand".to_string(), description: "Severity".to_string(), required: false, hint: "How serious a violation of the rule is.".to_string(), order: 4, enum_values: vec!["critical".to_string(), "high".to_string(), "medium".to_string(), "low".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "enforcementMode".to_string(), type_name: "ConstraintEnforcement".to_string(), description: "Enforcement Mode".to_string(), required: false, hint: "hard = the system blocks the combination; soft = a warning with an override (an approval, a recorded reason).".to_string(), order: 5, enum_values: vec!["hard".to_string(), "soft".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "businessReason".to_string(), type_name: "String".to_string(), description: "Business Reason".to_string(), required: false, hint: "Business justification for the constraint (e.g. separation of duties, four-eyes principle)".to_string(), order: 6, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "exemptionProcess".to_string(), type_name: "String".to_string(), description: "Exemption Process".to_string(), required: false, hint: "None | ManagerApproval | SecurityOfficerApproval | CommitteeApproval — process for granting exemptions".to_string(), order: 7, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+        meta_cx("ExamplesAndCriteria", s, meta_children_examples_and_criteria, |r, c| som::SomMetaNode {
+            class_name: "ExamplesAndCriteria".to_string(), member_name: "examplesAndCriteria".to_string(), class_section_id: "EXACR".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ExamplesAndCriteria".to_string(), serialization_order: Some(1), doc_comment: "The criteria and examples of what the call matrix cannot express.".to_string(), class_doc_comment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
     ]
 }
 
@@ -13734,9 +13806,13 @@ fn meta_children_role_competency_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::
     ]
 }
 
-fn meta_children_role_data_scope_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+fn meta_children_role_data_scope_entry(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "RoleDataScopeEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "dataCategory".to_string(), type_name: "String".to_string(), description: "Data Category".to_string(), required: true, hint: "Business data category (e.g. CustomerRecords, FinancialData, HRData, AuditLogs, SystemConfiguration)".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "accessLevel".to_string(), type_name: "String".to_string(), description: "Access Level".to_string(), required: false, hint: "Full | Filtered | Aggregated | Masked | ReadOnly | None — level of access to this data category".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "filterCriteria".to_string(), type_name: "String".to_string(), description: "Filter Criteria".to_string(), required: false, hint: "How data is filtered for this role (e.g. own-department, own-records, assigned-projects, tenant-boundary)".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "maskingRules".to_string(), type_name: "String".to_string(), description: "Masking Rules".to_string(), required: false, hint: "Fields masked or redacted for this role (e.g. SSN-last4, email-domain-only, salary-hidden)".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+        meta_cx("ExamplesAndCriteria", s, meta_children_examples_and_criteria, |r, c| som::SomMetaNode {
+            class_name: "ExamplesAndCriteria".to_string(), member_name: "examplesAndCriteria".to_string(), class_section_id: "EXACR".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ExamplesAndCriteria".to_string(), serialization_order: Some(1), doc_comment: "The criteria and examples of what the call matrix cannot express.".to_string(), class_doc_comment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
     ]
 }
 
@@ -13798,9 +13874,13 @@ fn meta_children_role_holder_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomM
     ]
 }
 
-fn meta_children_role_inheritance_rule_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+fn meta_children_role_inheritance_rule_entry(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "RoleInheritanceRuleEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "parentRole".to_string(), type_name: "String".to_string(), description: "Parent Role".to_string(), required: true, hint: "Name of the parent role whose permissions are inherited — a roleName of the role registry (AZRO)".to_string(), order: 0, enum_values: vec![], refers_to: vec!["AZRO.roleName".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "childRole".to_string(), type_name: "String".to_string(), description: "Child Role".to_string(), required: true, hint: "Name of the child role that inherits permissions — a roleName of the role registry (AZRO)".to_string(), order: 1, enum_values: vec![], refers_to: vec!["AZRO.roleName".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "inheritanceType".to_string(), type_name: "String".to_string(), description: "Inheritance Type".to_string(), required: false, hint: "Full | PermissionsOnly | ResponsibilitiesOnly | Selective — what aspects of the parent role are inherited".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "excludedPermissions".to_string(), type_name: "String".to_string(), description: "Excluded Permissions".to_string(), required: false, hint: "Comma-separated permission keys explicitly excluded from inheritance (e.g. user.delete, config.manage)".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "additionalConditions".to_string(), type_name: "String".to_string(), description: "Additional Conditions".to_string(), required: false, hint: "Conditions under which this inheritance is active (e.g. same-department, same-tenant, business-hours)".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "overridable".to_string(), type_name: "bool".to_string(), description: "Overridable".to_string(), required: false, hint: "Yes | No — whether the child role can override inherited permissions from this parent".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+        meta_cx("ExamplesAndCriteria", s, meta_children_examples_and_criteria, |r, c| som::SomMetaNode {
+            class_name: "ExamplesAndCriteria".to_string(), member_name: "examplesAndCriteria".to_string(), class_section_id: "EXACR".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ExamplesAndCriteria".to_string(), serialization_order: Some(1), doc_comment: "The criteria and examples of what the call matrix cannot express.".to_string(), class_doc_comment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
     ]
 }
 
@@ -13863,7 +13943,7 @@ fn meta_children_rpo_rto_requirements(_s: &mut HashSet<String>) -> Vec<Rc<som::S
 
 fn meta_children_rule_example_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
-        Rc::new(som::SomMetaNode { class_name: "RuleExampleEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "scenario".to_string(), type_name: "String".to_string(), description: "Scenario".to_string(), required: false, hint: "Description of the example scenario".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "inputData".to_string(), type_name: "String".to_string(), description: "Input Data".to_string(), required: false, hint: "Example input values".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "expectedOutcome".to_string(), type_name: "String".to_string(), description: "Expected Outcome".to_string(), required: false, hint: "Expected result of rule evaluation".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "exampleType".to_string(), type_name: "String".to_string(), description: "Example Type".to_string(), required: false, hint: "Positive | Negative | EdgeCase | BoundaryCondition".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+        Rc::new(som::SomMetaNode { class_name: "RuleExampleEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "scenario".to_string(), type_name: "String".to_string(), description: "Scenario".to_string(), required: false, hint: "Description of the example scenario".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "inputData".to_string(), type_name: "String".to_string(), description: "Input Data".to_string(), required: false, hint: "Example input values".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "expectedOutcome".to_string(), type_name: "String".to_string(), description: "Expected Outcome".to_string(), required: false, hint: "Expected result of rule evaluation".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "exampleType".to_string(), type_name: "String".to_string(), description: "Example Type".to_string(), required: false, hint: "Positive | Negative | EdgeCase | BoundaryCondition".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "origin".to_string(), type_name: "String".to_string(), description: "Origin".to_string(), required: false, hint: "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
     ]
 }
 
@@ -13961,6 +14041,10 @@ fn meta_children_scenario_entry(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaN
         Rc::new(som::SomMetaNode { class_name: "ScenarioEntry".to_string(), member_name: "scenarioData".to_string(), section_id: "SCDA".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(5), doc_comment: "Scenario data.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "inputData".to_string(), type_name: "String".to_string(), description: "Input Data — data needed to start".to_string(), required: false, hint: "Data required before the scenario can run".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "outputData".to_string(), type_name: "String".to_string(), description: "Output Data — data produced".to_string(), required: false, hint: "Data the scenario produces on completion".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "testDataRequirements".to_string(), type_name: "String".to_string(), description: "Test Data Requirements — data for testing".to_string(), required: false, hint: "Data needed to exercise this scenario in tests".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "dataTransformations".to_string(), type_name: "String".to_string(), description: "Data Transformations — how data changes".to_string(), required: false, hint: "How data is transformed through the scenario".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "dataValidations".to_string(), type_name: "String".to_string(), description: "Data Validations — checks performed".to_string(), required: false, hint: "Validation checks applied to the data".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "sampleDataValues".to_string(), type_name: "String".to_string(), description: "Sample Data Values — example input/output".to_string(), required: false, hint: "Concrete example values for input/output".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("ISO/IEC/IEEE 29119 — software testing (scenario validation)".to_string()), som::Json::Str("BABOK v3 — use cases & scenarios".to_string())])), ("connotation".to_string(), som::Json::Str("Specifies the input, output, test, and sample data the scenario consumes, produces, and transforms.".to_string()))] }], ..som::SomMetaNode::default() }),
         Rc::new(som::SomMetaNode { class_name: "ScenarioEntry".to_string(), member_name: "timing".to_string(), section_id: "SCTI".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(6), doc_comment: "Scenario timing.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "totalDuration".to_string(), type_name: "String".to_string(), description: "Total Duration — end-to-end time".to_string(), required: false, hint: "Expected end-to-end elapsed time".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "userActiveTime".to_string(), type_name: "String".to_string(), description: "User Active Time — user effort".to_string(), required: false, hint: "Time the user is actively engaged".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "systemProcessingTime".to_string(), type_name: "String".to_string(), description: "System Processing Time — system work".to_string(), required: false, hint: "Time the system spends processing".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "waitTime".to_string(), type_name: "String".to_string(), description: "Wait Time — delays for external factors".to_string(), required: false, hint: "Delays waiting on external factors".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "timeConstraints".to_string(), type_name: "String".to_string(), description: "Time Constraints — deadlines, SLAs".to_string(), required: false, hint: "Deadlines or SLAs the scenario must meet".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "timeoutHandling".to_string(), type_name: "String".to_string(), description: "Timeout Handling — what if too slow".to_string(), required: false, hint: "What happens if timing limits are exceeded".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("ISO/IEC 25010 — performance efficiency".to_string()), som::Json::Str("ISO/IEC/IEEE 29148 §6 — operational scenarios".to_string())])), ("connotation".to_string(), som::Json::Str("Defines the timing expectations of the scenario: total duration, user/system time, wait time, constraints, and timeout handling.".to_string()))] }], ..som::SomMetaNode::default() }),
         Rc::new(som::SomMetaNode { class_name: "ScenarioEntry".to_string(), member_name: "validation".to_string(), section_id: "SCVA".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(7), doc_comment: "Scenario validation.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "acceptanceCriteria".to_string(), type_name: "String".to_string(), description: "Acceptance Criteria — how success is verified".to_string(), required: false, hint: "Criteria that confirm the scenario succeeded".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "testScenarios".to_string(), type_name: "String".to_string(), description: "Test Scenarios — TC-xxx references".to_string(), required: false, hint: "TC-xxx test cases covering this scenario".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "verificationMethod".to_string(), type_name: "String".to_string(), description: "Verification Method — manual, automated".to_string(), required: false, hint: "How the scenario is verified: manual or automated".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "validationData".to_string(), type_name: "String".to_string(), description: "Validation Data — data to check".to_string(), required: false, hint: "Data checked to validate the outcome".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "expectedMetrics".to_string(), type_name: "String".to_string(), description: "Expected Metrics — performance targets".to_string(), required: false, hint: "Performance or quality targets to meet".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "knownIssues".to_string(), type_name: "String".to_string(), description: "Known Issues — documented problems".to_string(), required: false, hint: "Documented problems or limitations".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "StandardReferences".to_string(), args: vec![("standards".to_string(), som::Json::Array(vec![som::Json::Str("ISO/IEC/IEEE 29119 — software testing (scenario validation)".to_string()), som::Json::Str("Cockburn — Writing Effective Use Cases: success guarantees".to_string())])), ("connotation".to_string(), som::Json::Str("Defines how the scenario is validated: acceptance criteria, test references, verification method, and expected metrics.".to_string()))] }], ..som::SomMetaNode::default() }),
+        meta_cx("ExamplesAndCriteria", s, meta_children_examples_and_criteria, |r, c| som::SomMetaNode {
+            class_name: "ExamplesAndCriteria".to_string(), member_name: "examplesAndCriteria".to_string(), class_section_id: "EXACR".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ExamplesAndCriteria".to_string(), serialization_order: Some(8), doc_comment: "The criteria and examples of the scenario as structured lists; the\nvalidation section (`SCVA`) keeps the narrative.".to_string(), class_doc_comment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
     ]
 }
 
@@ -14237,6 +14321,10 @@ fn meta_children_screen_entry(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNod
             }));
             Rc::new(n)
         },
+        meta_cx("ExamplesAndCriteria", s, meta_children_examples_and_criteria, |r, c| som::SomMetaNode {
+            class_name: "ExamplesAndCriteria".to_string(), member_name: "examplesAndCriteria".to_string(), class_section_id: "EXACR".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ExamplesAndCriteria".to_string(), serialization_order: Some(12), doc_comment: "The criteria and examples of the screen; a criterion may name one of\nthe screen's states or actions (`concerns`).".to_string(), class_doc_comment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
     ]
 }
 
@@ -14654,6 +14742,10 @@ fn meta_children_security_requirement_entry(s: &mut HashSet<String>) -> Vec<Rc<s
             class_name: "RequirementTraceability".to_string(), member_name: "traceability".to_string(), class_section_id: "RT".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "RequirementTraceability".to_string(), serialization_order: Some(8), doc_comment: "4.3.3.n.4. Traceability.".to_string(), class_doc_comment: "4.3.1.n.6. Traceability.\n\nTraceability links to goals, use cases, processes, and other artifacts.\n\nLinks: `RETRAR.relatedDocuments` names `RFDOC`, one-way.".to_string(),
             recursive: r, children: c, ..som::SomMetaNode::default()
         }),
+        meta_cx("RequirementTestCases", s, meta_children_requirement_test_cases, |r, c| som::SomMetaNode {
+            class_name: "RequirementTestCases".to_string(), member_name: "testCases".to_string(), class_section_id: "RETECA".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "RequirementTestCases".to_string(), serialization_order: Some(9), doc_comment: "The test cases that verify this requirement.".to_string(), class_doc_comment: "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
     ]
 }
 
@@ -14793,6 +14885,12 @@ fn meta_children_server_operation_entry(s: &mut HashSet<String>) -> Vec<Rc<som::
             Rc::new(n)
         },
         Rc::new(som::SomMetaNode { class_name: "ServerOperationEntry".to_string(), member_name: "controls".to_string(), section_id: "SVOCT".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(5), doc_comment: "Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "idempotency".to_string(), type_name: "OperationIdempotency".to_string(), description: "Idempotency".to_string(), required: false, hint: "Whether repeating the call repeats its effect".to_string(), order: 0, enum_values: vec!["idempotent".to_string(), "idempotentWithKey".to_string(), "notIdempotent".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "auditEvent".to_string(), type_name: "String".to_string(), description: "Audit Event".to_string(), required: false, hint: "The audit event the operation records, if any".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "rateLimitClass".to_string(), type_name: "String".to_string(), description: "Rate-Limit Class".to_string(), required: false, hint: "The rate-limit class that throttles it".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "callers".to_string(), type_name: "String".to_string(), description: "Callers".to_string(), required: false, hint: "Who calls it — client applications, services, roles".to_string(), order: 3, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "callerScreens".to_string(), type_name: "String".to_string(), description: "Caller Screens".to_string(), required: false, hint: "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.".to_string(), order: 4, enum_values: vec![], refers_to: vec!["SCREN.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "stepUp".to_string(), type_name: "StepUpRequirement".to_string(), description: "Step-Up".to_string(), required: false, hint: "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)".to_string(), order: 5, enum_values: vec!["none".to_string(), "always".to_string(), "conditional".to_string(), "tenantListed".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "stepUpCondition".to_string(), type_name: "String".to_string(), description: "Step-Up Condition".to_string(), required: false, hint: "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)".to_string(), order: 6, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+        Rc::new(som::SomMetaNode { class_name: "ServerOperationEntry".to_string(), member_name: "preconditions".to_string(), section_id: "SVOPRE".to_string(), kind: som::SOM_META_KIND_CONTENT.to_string(), type_name: "String".to_string(), serialization_order: Some(6), content_type: Some(som::SomContentTypeMeta { type_: "text".to_string(), description: "".to_string(), ..som::SomContentTypeMeta::default() }), content_help: "State what must hold before the operation is called: the caller's state, the data that must exist, the conditions on the request.".to_string(), doc_comment: "What must hold before the operation is called: the caller's state, the\ndata that must exist, the conditions on the request.".to_string(), ..som::SomMetaNode::default() }),
+        Rc::new(som::SomMetaNode { class_name: "ServerOperationEntry".to_string(), member_name: "postconditions".to_string(), section_id: "SVOPOS".to_string(), kind: som::SOM_META_KIND_CONTENT.to_string(), type_name: "String".to_string(), serialization_order: Some(7), content_type: Some(som::SomContentTypeMeta { type_: "text".to_string(), description: "".to_string(), ..som::SomContentTypeMeta::default() }), content_help: "State what holds after the operation succeeded: the data changed, the state reached, what the caller may rely on.".to_string(), doc_comment: "What holds after the operation succeeded: the data changed, the state\nreached, what the caller may rely on.".to_string(), ..som::SomMetaNode::default() }),
+        meta_cx("ExamplesAndCriteria", s, meta_children_examples_and_criteria, |r, c| som::SomMetaNode {
+            class_name: "ExamplesAndCriteria".to_string(), member_name: "examplesAndCriteria".to_string(), class_section_id: "EXACR".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ExamplesAndCriteria".to_string(), serialization_order: Some(8), doc_comment: "The examples and criteria that state this item's behaviour precisely\nenough to derive its tests.".to_string(), class_doc_comment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
     ]
 }
 
@@ -16938,6 +17036,10 @@ fn meta_children_technical_requirement_entry(s: &mut HashSet<String>) -> Vec<Rc<
         }),
         meta_cx("RequirementTraceability", s, meta_children_requirement_traceability, |r, c| som::SomMetaNode {
             class_name: "RequirementTraceability".to_string(), member_name: "traceability".to_string(), class_section_id: "RT".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "RequirementTraceability".to_string(), serialization_order: Some(8), doc_comment: "4.3.2.n.3. Traceability.".to_string(), class_doc_comment: "4.3.1.n.6. Traceability.\n\nTraceability links to goals, use cases, processes, and other artifacts.\n\nLinks: `RETRAR.relatedDocuments` names `RFDOC`, one-way.".to_string(),
+            recursive: r, children: c, ..som::SomMetaNode::default()
+        }),
+        meta_cx("RequirementTestCases", s, meta_children_requirement_test_cases, |r, c| som::SomMetaNode {
+            class_name: "RequirementTestCases".to_string(), member_name: "testCases".to_string(), class_section_id: "RETECA".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "RequirementTestCases".to_string(), serialization_order: Some(9), doc_comment: "The test cases that verify this requirement.".to_string(), class_doc_comment: "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.".to_string(),
             recursive: r, children: c, ..som::SomMetaNode::default()
         }),
     ]
@@ -19102,6 +19204,10 @@ impl<'a> AccessControlModelNav<'a> {
 
     pub fn role_matrix(&self) -> RoleMatrixNav<'a> {
         RoleMatrixNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "roleMatrix"))
+    }
+
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteriaNav<'a> {
+        ExamplesAndCriteriaNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria"))
     }
 }
 
@@ -37625,6 +37731,14 @@ impl<'a> ErrorCodeEntryNav<'a> {
     pub fn content(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
     }
+
+    pub fn raised_by(&self) -> som::SomListMetaRef<'a, ErrorRaisedByEntryNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "ERRAIS-RAIS-LST"), ErrorRaisedByEntryNav::new)
+    }
+
+    pub fn code_examples(&self) -> som::SomListMetaRef<'a, FacetExampleEntryNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "FAEXM-CODE-LST"), FacetExampleEntryNav::new)
+    }
 }
 
 /// ErrorCodeRegistryNav holds the dot-notation accessors of `ErrorCodeRegistry` (SOM §8).
@@ -37781,6 +37895,37 @@ impl<'a> ErrorHandlingStandardsNav<'a> {
 
     pub fn recovery(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "ERHASTRE"))
+    }
+}
+
+/// ErrorRaisedByEntryNav holds the dot-notation accessors of `ErrorRaisedByEntry` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct ErrorRaisedByEntryNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> ErrorRaisedByEntryNav<'a> {
+    /// Binds a ErrorRaisedByEntryNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> ErrorRaisedByEntryNav<'a> {
+        ErrorRaisedByEntryNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
     }
 }
 
@@ -37992,6 +38137,45 @@ impl<'a> EvidenceRunNav<'a> {
 
     pub fn content(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+}
+
+/// ExamplesAndCriteriaNav holds the dot-notation accessors of `ExamplesAndCriteria` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct ExamplesAndCriteriaNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> ExamplesAndCriteriaNav<'a> {
+    /// Binds a ExamplesAndCriteriaNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> ExamplesAndCriteriaNav<'a> {
+        ExamplesAndCriteriaNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+
+    pub fn criteria(&self) -> som::SomListMetaRef<'a, FacetCriterionEntryNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "FACRIT-CRIT-LST"), FacetCriterionEntryNav::new)
+    }
+
+    pub fn examples(&self) -> som::SomListMetaRef<'a, FacetExampleEntryNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "FAEXM-EXAM-LST"), FacetExampleEntryNav::new)
     }
 }
 
@@ -39206,6 +39390,68 @@ impl<'a> ExternalSystemsContextNav<'a> {
 
     pub fn systems(&self) -> som::SomListMetaRef<'a, ExternalSystemContextEntryNav<'a>> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "EXSYCO-SYST-LST"), ExternalSystemContextEntryNav::new)
+    }
+}
+
+/// FacetCriterionEntryNav holds the dot-notation accessors of `FacetCriterionEntry` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct FacetCriterionEntryNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> FacetCriterionEntryNav<'a> {
+    /// Binds a FacetCriterionEntryNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> FacetCriterionEntryNav<'a> {
+        FacetCriterionEntryNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+}
+
+/// FacetExampleEntryNav holds the dot-notation accessors of `FacetExampleEntry` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct FacetExampleEntryNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> FacetExampleEntryNav<'a> {
+    /// Binds a FacetExampleEntryNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> FacetExampleEntryNav<'a> {
+        FacetExampleEntryNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
     }
 }
 
@@ -43366,6 +43612,10 @@ impl<'a> InteractionEntryNav<'a> {
 
     pub fn traceability(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "INTR"))
+    }
+
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteriaNav<'a> {
+        ExamplesAndCriteriaNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria"))
     }
 }
 
@@ -50469,6 +50719,10 @@ impl<'a> OrganizationalRequirementEntryNav<'a> {
 
     pub fn dependencies(&self) -> RequirementDependenciesNav<'a> {
         RequirementDependenciesNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "dependencies"))
+    }
+
+    pub fn test_cases(&self) -> RequirementTestCasesNav<'a> {
+        RequirementTestCasesNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "testCases"))
     }
 }
 
@@ -59317,6 +59571,10 @@ impl<'a> RoleCombinationConstraintEntryNav<'a> {
     pub fn content(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
     }
+
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteriaNav<'a> {
+        ExamplesAndCriteriaNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria"))
+    }
 }
 
 /// RoleCompetencyEntryNav holds the dot-notation accessors of `RoleCompetencyEntry` (SOM §8).
@@ -59378,6 +59636,10 @@ impl<'a> RoleDataScopeEntryNav<'a> {
 
     pub fn content(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteriaNav<'a> {
+        ExamplesAndCriteriaNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria"))
     }
 }
 
@@ -59561,6 +59823,10 @@ impl<'a> RoleInheritanceRuleEntryNav<'a> {
 
     pub fn content(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteriaNav<'a> {
+        ExamplesAndCriteriaNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria"))
     }
 }
 
@@ -60229,6 +60495,10 @@ impl<'a> ScenarioEntryNav<'a> {
 
     pub fn validation(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SCVA"))
+    }
+
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteriaNav<'a> {
+        ExamplesAndCriteriaNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria"))
     }
 }
 
@@ -60996,6 +61266,10 @@ impl<'a> ScreenEntryNav<'a> {
 
     pub fn responsive_rules(&self) -> som::SomListMetaRef<'a, ScreenResponsiveRuleEntryNav<'a>> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SCRERU-RESP-LST"), ScreenResponsiveRuleEntryNav::new)
+    }
+
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteriaNav<'a> {
+        ExamplesAndCriteriaNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria"))
     }
 }
 
@@ -62220,6 +62494,10 @@ impl<'a> SecurityRequirementEntryNav<'a> {
     pub fn traceability(&self) -> RequirementTraceabilityNav<'a> {
         RequirementTraceabilityNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "traceability"))
     }
+
+    pub fn test_cases(&self) -> RequirementTestCasesNav<'a> {
+        RequirementTestCasesNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "testCases"))
+    }
 }
 
 /// SecurityRequirementsNav holds the dot-notation accessors of `SecurityRequirements` (SOM §8).
@@ -62692,6 +62970,18 @@ impl<'a> ServerOperationEntryNav<'a> {
 
     pub fn controls(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SVOCT"))
+    }
+
+    pub fn preconditions(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SVOPRE"))
+    }
+
+    pub fn postconditions(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SVOPOS"))
+    }
+
+    pub fn examples_and_criteria(&self) -> ExamplesAndCriteriaNav<'a> {
+        ExamplesAndCriteriaNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria"))
     }
 }
 
@@ -68927,6 +69217,10 @@ impl<'a> TechnicalRequirementEntryNav<'a> {
 
     pub fn traceability(&self) -> RequirementTraceabilityNav<'a> {
         RequirementTraceabilityNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "traceability"))
+    }
+
+    pub fn test_cases(&self) -> RequirementTestCasesNav<'a> {
+        RequirementTestCasesNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "testCases"))
     }
 }
 
@@ -82093,6 +82387,14 @@ impl<'a> D00SolutionBlueprintId<'a> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "securityAndAccessModel/accessControl/authorization/AZHAN-HAND-LST"), AccessHandlerEntryId::new)
     }
 
+    pub fn FACRIT_CRIT_LST(&self) -> som::SomListMetaRef<'a, FacetCriterionEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "securityAndAccessModel/accessControl/examplesAndCriteria/FACRIT-CRIT-LST"), FacetCriterionEntryId::new)
+    }
+
+    pub fn FAEXM_EXAM_LST(&self) -> som::SomListMetaRef<'a, FacetExampleEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "securityAndAccessModel/accessControl/examplesAndCriteria/FAEXM-EXAM-LST"), FacetExampleEntryId::new)
+    }
+
     pub fn SEVT_CUST_LST(&self) -> som::SomListMetaRef<'a, SecurityEventEntryId<'a>> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "securityAndAccessModel/auditAndLogging/securityEvents/SEVT-CUST-LST"), SecurityEventEntryId::new)
     }
@@ -91207,6 +91509,14 @@ impl<'a> D13CodeSpecsProjectionId<'a> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "accessControl/authorization/AZHAN-HAND-LST"), AccessHandlerEntryId::new)
     }
 
+    pub fn FACRIT_CRIT_LST(&self) -> som::SomListMetaRef<'a, FacetCriterionEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "accessControl/examplesAndCriteria/FACRIT-CRIT-LST"), FacetCriterionEntryId::new)
+    }
+
+    pub fn FAEXM_EXAM_LST(&self) -> som::SomListMetaRef<'a, FacetExampleEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "accessControl/examplesAndCriteria/FAEXM-EXAM-LST"), FacetExampleEntryId::new)
+    }
+
     pub fn SEVT_CUST_LST(&self) -> som::SomListMetaRef<'a, SecurityEventEntryId<'a>> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "auditAndLogging/securityEvents/SEVT-CUST-LST"), SecurityEventEntryId::new)
     }
@@ -93944,6 +94254,40 @@ impl<'a> ErrorCodeEntryId<'a> {
     pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
         self.meta_ref.meta()
     }
+
+    pub fn ERRAIS_RAIS_LST(&self) -> som::SomListMetaRef<'a, ErrorRaisedByEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "ERRAIS-RAIS-LST"), ErrorRaisedByEntryId::new)
+    }
+
+    pub fn FAEXM_CODE_LST(&self) -> som::SomListMetaRef<'a, FacetExampleEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "FAEXM-CODE-LST"), FacetExampleEntryId::new)
+    }
+}
+
+/// ErrorRaisedByEntryId holds the ID-tree accessors of `ErrorRaisedByEntry` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct ErrorRaisedByEntryId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> ErrorRaisedByEntryId<'a> {
+    /// Binds a ErrorRaisedByEntryId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> ErrorRaisedByEntryId<'a> {
+        ErrorRaisedByEntryId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
 }
 
 /// EvaluationCriterionEntryId holds the ID-tree accessors of `EvaluationCriterionEntry` (SOM §8):
@@ -94719,6 +95063,58 @@ impl<'a> ExternalSystemContextEntryId<'a> {
 
     pub fn EXSYCO_DATA(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "EXSYCO-DATA"))
+    }
+}
+
+/// FacetCriterionEntryId holds the ID-tree accessors of `FacetCriterionEntry` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct FacetCriterionEntryId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> FacetCriterionEntryId<'a> {
+    /// Binds a FacetCriterionEntryId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> FacetCriterionEntryId<'a> {
+        FacetCriterionEntryId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+}
+
+/// FacetExampleEntryId holds the ID-tree accessors of `FacetExampleEntry` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct FacetExampleEntryId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> FacetExampleEntryId<'a> {
+    /// Binds a FacetExampleEntryId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> FacetExampleEntryId<'a> {
+        FacetExampleEntryId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
     }
 }
 
@@ -96395,6 +96791,14 @@ impl<'a> InteractionEntryId<'a> {
 
     pub fn INTR(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "INTR"))
+    }
+
+    pub fn FACRIT_CRIT_LST(&self) -> som::SomListMetaRef<'a, FacetCriterionEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), FacetCriterionEntryId::new)
+    }
+
+    pub fn FAEXM_EXAM_LST(&self) -> som::SomListMetaRef<'a, FacetExampleEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), FacetExampleEntryId::new)
     }
 }
 
@@ -98511,6 +98915,10 @@ impl<'a> OrganizationalRequirementEntryId<'a> {
 
     pub fn RQDEP_ITEM_LST(&self) -> som::SomListMetaRef<'a, RequirementDependencyEntryId<'a>> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "dependencies/RQDEP-ITEM-LST"), RequirementDependencyEntryId::new)
+    }
+
+    pub fn RQTSC_TEST_LST(&self) -> som::SomListMetaRef<'a, RequirementTestCaseEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "testCases/RQTSC-TEST-LST"), RequirementTestCaseEntryId::new)
     }
 }
 
@@ -101958,6 +102366,14 @@ impl<'a> RoleCombinationConstraintEntryId<'a> {
     pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
         self.meta_ref.meta()
     }
+
+    pub fn FACRIT_CRIT_LST(&self) -> som::SomListMetaRef<'a, FacetCriterionEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), FacetCriterionEntryId::new)
+    }
+
+    pub fn FAEXM_EXAM_LST(&self) -> som::SomListMetaRef<'a, FacetExampleEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), FacetExampleEntryId::new)
+    }
 }
 
 /// RoleCompetencyEntryId holds the ID-tree accessors of `RoleCompetencyEntry` (SOM §8):
@@ -102009,6 +102425,14 @@ impl<'a> RoleDataScopeEntryId<'a> {
     /// The metadata node at this position (an error past a recursive re-entry).
     pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
         self.meta_ref.meta()
+    }
+
+    pub fn FACRIT_CRIT_LST(&self) -> som::SomListMetaRef<'a, FacetCriterionEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), FacetCriterionEntryId::new)
+    }
+
+    pub fn FAEXM_EXAM_LST(&self) -> som::SomListMetaRef<'a, FacetExampleEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), FacetExampleEntryId::new)
     }
 }
 
@@ -102087,6 +102511,14 @@ impl<'a> RoleInheritanceRuleEntryId<'a> {
     /// The metadata node at this position (an error past a recursive re-entry).
     pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
         self.meta_ref.meta()
+    }
+
+    pub fn FACRIT_CRIT_LST(&self) -> som::SomListMetaRef<'a, FacetCriterionEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), FacetCriterionEntryId::new)
+    }
+
+    pub fn FAEXM_EXAM_LST(&self) -> som::SomListMetaRef<'a, FacetExampleEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), FacetExampleEntryId::new)
     }
 }
 
@@ -102265,6 +102697,14 @@ impl<'a> ScenarioEntryId<'a> {
 
     pub fn SCVA(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SCVA"))
+    }
+
+    pub fn FACRIT_CRIT_LST(&self) -> som::SomListMetaRef<'a, FacetCriterionEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), FacetCriterionEntryId::new)
+    }
+
+    pub fn FAEXM_EXAM_LST(&self) -> som::SomListMetaRef<'a, FacetExampleEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), FacetExampleEntryId::new)
     }
 }
 
@@ -102712,6 +103152,14 @@ impl<'a> ScreenEntryId<'a> {
     pub fn SCRERU_RESP_LST(&self) -> som::SomListMetaRef<'a, ScreenResponsiveRuleEntryId<'a>> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SCRERU-RESP-LST"), ScreenResponsiveRuleEntryId::new)
     }
+
+    pub fn FACRIT_CRIT_LST(&self) -> som::SomListMetaRef<'a, FacetCriterionEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), FacetCriterionEntryId::new)
+    }
+
+    pub fn FAEXM_EXAM_LST(&self) -> som::SomListMetaRef<'a, FacetExampleEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), FacetExampleEntryId::new)
+    }
 }
 
 /// ScreenFieldEntryId holds the ID-tree accessors of `ScreenFieldEntry` (SOM §8):
@@ -103110,6 +103558,10 @@ impl<'a> SecurityRequirementEntryId<'a> {
     pub fn RETRIM(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "traceability/RETRIM"))
     }
+
+    pub fn RQTSC_TEST_LST(&self) -> som::SomListMetaRef<'a, RequirementTestCaseEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "testCases/RQTSC-TEST-LST"), RequirementTestCaseEntryId::new)
+    }
 }
 
 /// SecurityStandardComplianceEntryId holds the ID-tree accessors of `SecurityStandardComplianceEntry` (SOM §8):
@@ -103349,6 +103801,22 @@ impl<'a> ServerOperationEntryId<'a> {
 
     pub fn SVOCT(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SVOCT"))
+    }
+
+    pub fn SVOPRE(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SVOPRE"))
+    }
+
+    pub fn SVOPOS(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SVOPOS"))
+    }
+
+    pub fn FACRIT_CRIT_LST(&self) -> som::SomListMetaRef<'a, FacetCriterionEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), FacetCriterionEntryId::new)
+    }
+
+    pub fn FAEXM_EXAM_LST(&self) -> som::SomListMetaRef<'a, FacetExampleEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), FacetExampleEntryId::new)
     }
 }
 
@@ -105457,6 +105925,10 @@ impl<'a> TechnicalRequirementEntryId<'a> {
 
     pub fn RETRIM(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "traceability/RETRIM"))
+    }
+
+    pub fn RQTSC_TEST_LST(&self) -> som::SomListMetaRef<'a, RequirementTestCaseEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "testCases/RQTSC-TEST-LST"), RequirementTestCaseEntryId::new)
     }
 }
 

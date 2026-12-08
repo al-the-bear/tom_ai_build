@@ -46,7 +46,7 @@ void main() {
 
       // Non-triviality: this must be the real document, not an empty shell a
       // trivially-correct encoder would also round-trip.
-      // 638 text sections and 304 forms: every section the default-constructed
+      // 639 text sections and 305 forms: every section the default-constructed
       // tree reaches. (A class-level `@Form` makes its `content` a form, which
       // is why 70 former text sections count as forms.) The remaining model classes are list *element* types,
       // unreachable until a list has items — the third test covers those.
@@ -56,7 +56,7 @@ void main() {
       // is silent in the direction the model actually moves.
       expect(
         filler.contentLeaves,
-        638,
+        639,
         reason: 'the fixture must exercise the whole reachable model',
       );
       expect(filler.formSections, 305);

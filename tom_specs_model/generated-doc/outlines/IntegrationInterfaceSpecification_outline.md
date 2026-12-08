@@ -47,7 +47,7 @@
       - testing: `InterfaceTesting`
         - content @Form(sandboxAvailable, sandboxUrl, testCredentials, mockAvailable), data, strategy
         - testScenarios: `InterfaceTestScenarioEntry`[]
-          - content @Form(scenarioType, preconditions, testSteps, expectedResult, automated)
+          - content @Form(scenarioType, preconditions, testSteps, expectedResult, automated, origin)
   - `OutOfScope`
     - content, scopePhilosophy @text
     - items: `OutOfScopeEntry`[]

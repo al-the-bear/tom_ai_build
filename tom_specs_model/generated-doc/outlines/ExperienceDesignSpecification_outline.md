@@ -93,6 +93,12 @@
           - content @Form(entryPoint, source, contextPassed)
         - responsiveRules: `ScreenResponsiveRuleEntry`[]
           - content @Form(breakpoint, layoutChanges, hiddenElements, collapsedSections, navigationMode)
+        - `ExamplesAndCriteria`
+          - content @description
+          - criteria: `FacetCriterionEntry`[]
+            - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+          - examples: `FacetExampleEntry`[]
+            - content @Form(scenario, input, expectedOutcome, kind, origin)
     - `InformationArchitecture`
       - content, siteMap @text, contentHierarchy @text, navigationStructure @text, architectureDiagram @mermaid-flow
       - globalEntryPoints: `String`[]

@@ -281,6 +281,7 @@ export 'src/validator.dart'
         validateModel,
         checkEmbeddedContentType,
         embeddedContentTypeArguments,
+        testFacetViolations,
         validateStructuralInvariants,
         sectionIdCoverageGaps,
         unreachableClasses;

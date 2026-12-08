@@ -533,6 +533,12 @@ void registerSpecOps() {
             label: 'roleMatrix',
             sectionId: 'ROMA',
           ),
+          SpecSlot.node(
+            () => n.examplesAndCriteria,
+            (v) => n.examplesAndCriteria = v as ExamplesAndCriteria,
+            label: 'examplesAndCriteria',
+            sectionId: 'EXACR',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -543,7 +549,8 @@ void registerSpecOps() {
           ..authentication = n.authentication
           ..resourceProtection = n.resourceProtection
           ..authorization = n.authorization
-          ..roleMatrix = n.roleMatrix;
+          ..roleMatrix = n.roleMatrix
+          ..examplesAndCriteria = n.examplesAndCriteria;
       },
       yamlScalar: (o) => (o as AccessControlModel).content,
     ),
@@ -17110,10 +17117,29 @@ void registerSpecOps() {
   SpecRegistry.register(
     ErrorCodeEntry,
     SpecClassOps(
-      slots: (o) => const [],
+      slots: (o) {
+        final n = o as ErrorCodeEntry;
+        return [
+          SpecSlot.list(
+            () => n.raisedBy,
+            (v) => n.raisedBy = v.cast<ErrorRaisedByEntry>(),
+            label: 'raisedBy',
+            sectionId: 'ERRAIS-RAIS-LST',
+          ),
+          SpecSlot.list(
+            () => n.codeExamples,
+            (v) => n.codeExamples = v.cast<FacetExampleEntry>(),
+            label: 'codeExamples',
+            sectionId: 'FAEXM-CODE-LST',
+          ),
+        ];
+      },
       cloneShallow: (o) {
         final n = o as ErrorCodeEntry;
-        return ErrorCodeEntry()..content = n.content;
+        return ErrorCodeEntry()
+          ..content = n.content
+          ..raisedBy = n.raisedBy
+          ..codeExamples = n.codeExamples;
       },
       yamlScalar: (o) => (o as ErrorCodeEntry).content,
     ),
@@ -17273,6 +17299,17 @@ void registerSpecOps() {
           ..recovery = n.recovery;
       },
       yamlScalar: (o) => (o as ErrorHandlingStandards).content,
+    ),
+  );
+  SpecRegistry.register(
+    ErrorRaisedByEntry,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as ErrorRaisedByEntry;
+        return ErrorRaisedByEntry()..content = n.content;
+      },
+      yamlScalar: (o) => (o as ErrorRaisedByEntry).content,
     ),
   );
   SpecRegistry.register(
@@ -17444,6 +17481,36 @@ void registerSpecOps() {
         return EvidenceRun()..content = n.content;
       },
       yamlScalar: (o) => (o as EvidenceRun).content,
+    ),
+  );
+  SpecRegistry.register(
+    ExamplesAndCriteria,
+    SpecClassOps(
+      slots: (o) {
+        final n = o as ExamplesAndCriteria;
+        return [
+          SpecSlot.list(
+            () => n.criteria,
+            (v) => n.criteria = v.cast<FacetCriterionEntry>(),
+            label: 'criteria',
+            sectionId: 'FACRIT-CRIT-LST',
+          ),
+          SpecSlot.list(
+            () => n.examples,
+            (v) => n.examples = v.cast<FacetExampleEntry>(),
+            label: 'examples',
+            sectionId: 'FAEXM-EXAM-LST',
+          ),
+        ];
+      },
+      cloneShallow: (o) {
+        final n = o as ExamplesAndCriteria;
+        return ExamplesAndCriteria()
+          ..content = n.content
+          ..criteria = n.criteria
+          ..examples = n.examples;
+      },
+      yamlScalar: (o) => (o as ExamplesAndCriteria).content,
     ),
   );
   SpecRegistry.register(
@@ -18557,6 +18624,28 @@ void registerSpecOps() {
           ..systems = n.systems;
       },
       yamlScalar: (o) => (o as ExternalSystemsContext).content,
+    ),
+  );
+  SpecRegistry.register(
+    FacetCriterionEntry,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as FacetCriterionEntry;
+        return FacetCriterionEntry()..content = n.content;
+      },
+      yamlScalar: (o) => (o as FacetCriterionEntry).content,
+    ),
+  );
+  SpecRegistry.register(
+    FacetExampleEntry,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as FacetExampleEntry;
+        return FacetExampleEntry()..content = n.content;
+      },
+      yamlScalar: (o) => (o as FacetExampleEntry).content,
     ),
   );
   SpecRegistry.register(
@@ -21845,6 +21934,12 @@ void registerSpecOps() {
             label: 'traceability',
             sectionId: 'INTR',
           ),
+          SpecSlot.node(
+            () => n.examplesAndCriteria,
+            (v) => n.examplesAndCriteria = v as ExamplesAndCriteria,
+            label: 'examplesAndCriteria',
+            sectionId: 'EXACR',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -21863,7 +21958,8 @@ void registerSpecOps() {
           ..performance = n.performance
           ..security = n.security
           ..businessRules = n.businessRules
-          ..traceability = n.traceability;
+          ..traceability = n.traceability
+          ..examplesAndCriteria = n.examplesAndCriteria;
       },
       yamlScalar: (o) => (o as InteractionEntry).content,
     ),
@@ -27743,6 +27839,12 @@ void registerSpecOps() {
             label: 'dependencies',
             sectionId: 'REQDEP',
           ),
+          SpecSlot.node(
+            () => n.testCases,
+            (v) => n.testCases = v as RequirementTestCases,
+            label: 'testCases',
+            sectionId: 'RETECA',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -27754,7 +27856,8 @@ void registerSpecOps() {
           ..planning = n.planning
           ..acceptanceCriteria = n.acceptanceCriteria
           ..implementationPlan = n.implementationPlan
-          ..dependencies = n.dependencies;
+          ..dependencies = n.dependencies
+          ..testCases = n.testCases;
       },
       yamlScalar: (o) => (o as OrganizationalRequirementEntry).content,
     ),
@@ -34582,10 +34685,22 @@ void registerSpecOps() {
   SpecRegistry.register(
     RoleCombinationConstraintEntry,
     SpecClassOps(
-      slots: (o) => const [],
+      slots: (o) {
+        final n = o as RoleCombinationConstraintEntry;
+        return [
+          SpecSlot.node(
+            () => n.examplesAndCriteria,
+            (v) => n.examplesAndCriteria = v as ExamplesAndCriteria,
+            label: 'examplesAndCriteria',
+            sectionId: 'EXACR',
+          ),
+        ];
+      },
       cloneShallow: (o) {
         final n = o as RoleCombinationConstraintEntry;
-        return RoleCombinationConstraintEntry()..content = n.content;
+        return RoleCombinationConstraintEntry()
+          ..content = n.content
+          ..examplesAndCriteria = n.examplesAndCriteria;
       },
       yamlScalar: (o) => (o as RoleCombinationConstraintEntry).content,
     ),
@@ -34604,10 +34719,22 @@ void registerSpecOps() {
   SpecRegistry.register(
     RoleDataScopeEntry,
     SpecClassOps(
-      slots: (o) => const [],
+      slots: (o) {
+        final n = o as RoleDataScopeEntry;
+        return [
+          SpecSlot.node(
+            () => n.examplesAndCriteria,
+            (v) => n.examplesAndCriteria = v as ExamplesAndCriteria,
+            label: 'examplesAndCriteria',
+            sectionId: 'EXACR',
+          ),
+        ];
+      },
       cloneShallow: (o) {
         final n = o as RoleDataScopeEntry;
-        return RoleDataScopeEntry()..content = n.content;
+        return RoleDataScopeEntry()
+          ..content = n.content
+          ..examplesAndCriteria = n.examplesAndCriteria;
       },
       yamlScalar: (o) => (o as RoleDataScopeEntry).content,
     ),
@@ -34717,10 +34844,22 @@ void registerSpecOps() {
   SpecRegistry.register(
     RoleInheritanceRuleEntry,
     SpecClassOps(
-      slots: (o) => const [],
+      slots: (o) {
+        final n = o as RoleInheritanceRuleEntry;
+        return [
+          SpecSlot.node(
+            () => n.examplesAndCriteria,
+            (v) => n.examplesAndCriteria = v as ExamplesAndCriteria,
+            label: 'examplesAndCriteria',
+            sectionId: 'EXACR',
+          ),
+        ];
+      },
       cloneShallow: (o) {
         final n = o as RoleInheritanceRuleEntry;
-        return RoleInheritanceRuleEntry()..content = n.content;
+        return RoleInheritanceRuleEntry()
+          ..content = n.content
+          ..examplesAndCriteria = n.examplesAndCriteria;
       },
       yamlScalar: (o) => (o as RoleInheritanceRuleEntry).content,
     ),
@@ -35234,6 +35373,12 @@ void registerSpecOps() {
             label: 'validation',
             sectionId: 'SCVA',
           ),
+          SpecSlot.node(
+            () => n.examplesAndCriteria,
+            (v) => n.examplesAndCriteria = v as ExamplesAndCriteria,
+            label: 'examplesAndCriteria',
+            sectionId: 'EXACR',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -35246,7 +35391,8 @@ void registerSpecOps() {
           ..alternativeFlows = n.alternativeFlows
           ..scenarioData = n.scenarioData
           ..timing = n.timing
-          ..validation = n.validation;
+          ..validation = n.validation
+          ..examplesAndCriteria = n.examplesAndCriteria;
       },
       yamlScalar: (o) => (o as ScenarioEntry).content,
     ),
@@ -35906,6 +36052,12 @@ void registerSpecOps() {
             label: 'responsiveRules',
             sectionId: 'SCRERU-RESP-LST',
           ),
+          SpecSlot.node(
+            () => n.examplesAndCriteria,
+            (v) => n.examplesAndCriteria = v as ExamplesAndCriteria,
+            label: 'examplesAndCriteria',
+            sectionId: 'EXACR',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -35922,7 +36074,8 @@ void registerSpecOps() {
           ..states = n.states
           ..userCategories = n.userCategories
           ..entryPoints = n.entryPoints
-          ..responsiveRules = n.responsiveRules;
+          ..responsiveRules = n.responsiveRules
+          ..examplesAndCriteria = n.examplesAndCriteria;
       },
       yamlScalar: (o) => (o as ScreenEntry).content,
     ),
@@ -36903,6 +37056,12 @@ void registerSpecOps() {
             label: 'traceability',
             sectionId: 'RT',
           ),
+          SpecSlot.node(
+            () => n.testCases,
+            (v) => n.testCases = v as RequirementTestCases,
+            label: 'testCases',
+            sectionId: 'RETECA',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -36916,7 +37075,8 @@ void registerSpecOps() {
           ..acceptanceCriteria = n.acceptanceCriteria
           ..controls = n.controls
           ..dependencies = n.dependencies
-          ..traceability = n.traceability;
+          ..traceability = n.traceability
+          ..testCases = n.testCases;
       },
       yamlScalar: (o) => (o as SecurityRequirementEntry).content,
     ),
@@ -37301,6 +37461,24 @@ void registerSpecOps() {
             label: 'controls',
             sectionId: 'SVOCT',
           ),
+          SpecSlot.node(
+            () => n.preconditions,
+            (v) => n.preconditions = v as DocSpecsSection?,
+            label: 'preconditions',
+            sectionId: 'SVOPRE',
+          ),
+          SpecSlot.node(
+            () => n.postconditions,
+            (v) => n.postconditions = v as DocSpecsSection?,
+            label: 'postconditions',
+            sectionId: 'SVOPOS',
+          ),
+          SpecSlot.node(
+            () => n.examplesAndCriteria,
+            (v) => n.examplesAndCriteria = v as ExamplesAndCriteria,
+            label: 'examplesAndCriteria',
+            sectionId: 'EXACR',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -37311,7 +37489,10 @@ void registerSpecOps() {
           ..requestMembers = n.requestMembers
           ..responseMembers = n.responseMembers
           ..bindings = n.bindings
-          ..controls = n.controls;
+          ..controls = n.controls
+          ..preconditions = n.preconditions
+          ..postconditions = n.postconditions
+          ..examplesAndCriteria = n.examplesAndCriteria;
       },
       yamlScalar: (o) => (o as ServerOperationEntry).content,
     ),
@@ -42801,6 +42982,12 @@ void registerSpecOps() {
             label: 'traceability',
             sectionId: 'RT',
           ),
+          SpecSlot.node(
+            () => n.testCases,
+            (v) => n.testCases = v as RequirementTestCases,
+            label: 'testCases',
+            sectionId: 'RETECA',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -42814,7 +43001,8 @@ void registerSpecOps() {
           ..constraints = n.constraints
           ..acceptanceCriteria = n.acceptanceCriteria
           ..dependencies = n.dependencies
-          ..traceability = n.traceability;
+          ..traceability = n.traceability
+          ..testCases = n.testCases;
       },
       yamlScalar: (o) => (o as TechnicalRequirementEntry).content,
     ),

@@ -356,8 +356,15 @@ Map<String, dynamic> kAnnotationShowcaseJson() => {
         },
       ],
     },
+    // A list item of a kind tests are derived from that is its own place for
+    // them: the two markers of the examples-and-criteria facet
+    // (`tom_specs_model_rules.md` §5.10).
     'ShowcaseItem': {
       'name': 'ShowcaseItem',
+      'annotations': [
+        {'name': 'TestBasis'},
+        {'name': 'TestFacet'},
+      ],
       'fields': [
         {'name': 'label', 'kind': 'scalar', 'type': 'String'},
       ],

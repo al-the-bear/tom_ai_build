@@ -242,6 +242,17 @@ char *parse_evidence_side(const char *token) {
   return som_strdup("");
 }
 
+char *parse_example_kind(const char *token) {
+  if (strcmp(token, EXAMPLE_KIND_POSITIVE) == 0 ||
+      strcmp(token, EXAMPLE_KIND_NEGATIVE) == 0 ||
+      strcmp(token, EXAMPLE_KIND_EDGE_CASE) == 0 ||
+      strcmp(token, EXAMPLE_KIND_BOUNDARY) == 0 ||
+      strcmp(token, EXAMPLE_KIND_ERROR) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
 char *parse_export_field_kind(const char *token) {
   if (strcmp(token, EXPORT_FIELD_KIND_STRING) == 0 ||
       strcmp(token, EXPORT_FIELD_KIND_INTEGER) == 0 ||
@@ -1035,6 +1046,13 @@ RoleMatrix access_control_model_role_matrix(const AccessControlModel *self) {
   char *path = spec_path_join(self->node.path, "roleMatrix");
   RoleMatrix out;
   role_matrix_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+ExamplesAndCriteria access_control_model_examples_and_criteria(const AccessControlModel *self) {
+  char *path = spec_path_join(self->node.path, "examplesAndCriteria");
+  ExamplesAndCriteria out;
+  examples_and_criteria_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -18992,6 +19010,20 @@ ErrorCodeEntryContentForm error_code_entry_content(const ErrorCodeEntry *self) {
   free(path);
   return out;
 }
+SomList error_code_entry_raised_by(const ErrorCodeEntry *self) {
+  char *path = spec_path_join(self->node.path, "ERRAIS-RAIS-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "ERRAIS-RAIS-xxx");
+  free(path);
+  return out;
+}
+SomList error_code_entry_code_examples(const ErrorCodeEntry *self) {
+  char *path = spec_path_join(self->node.path, "FAEXM-CODE-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "FAEXM-CODE-xxx");
+  free(path);
+  return out;
+}
 
 void error_code_registry_init(ErrorCodeRegistry *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
@@ -19144,6 +19176,24 @@ ErrorHandlingStandardsRecoveryForm error_handling_standards_recovery(const Error
   char *path = spec_path_join(self->node.path, "ERHASTRE");
   ErrorHandlingStandardsRecoveryForm out;
   error_handling_standards_recovery_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
+void error_raised_by_entry_init(ErrorRaisedByEntry *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void error_raised_by_entry_free(ErrorRaisedByEntry *self) {
+  som_node_free(&self->node);
+}
+int error_raised_by_entry_can_have_content(const ErrorRaisedByEntry *self) {
+  (void)self;
+  return 0;
+}
+ErrorRaisedByEntryContentForm error_raised_by_entry_content(const ErrorRaisedByEntry *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  ErrorRaisedByEntryContentForm out;
+  error_raised_by_entry_content_form_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -19328,6 +19378,43 @@ EvidenceRunContentForm evidence_run_content(const EvidenceRun *self) {
   char *path = spec_path_join(self->node.path, "content");
   EvidenceRunContentForm out;
   evidence_run_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
+void examples_and_criteria_init(ExamplesAndCriteria *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void examples_and_criteria_free(ExamplesAndCriteria *self) {
+  som_node_free(&self->node);
+}
+int examples_and_criteria_can_have_content(const ExamplesAndCriteria *self) {
+  (void)self;
+  return 1;
+}
+char *examples_and_criteria_content(const ExamplesAndCriteria *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  const char *v = spec_document_content(self->node.doc, path);
+  char *out = som_strdup(v != NULL ? v : "");
+  free(path);
+  return out;
+}
+void examples_and_criteria_set_content(ExamplesAndCriteria *self, const char *value) {
+  char *path = spec_path_join(self->node.path, "content");
+  spec_document_set_content(self->node.doc, path, value);
+  free(path);
+}
+SomList examples_and_criteria_criteria(const ExamplesAndCriteria *self) {
+  char *path = spec_path_join(self->node.path, "FACRIT-CRIT-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "FACRIT-CRIT-xxx");
+  free(path);
+  return out;
+}
+SomList examples_and_criteria_examples(const ExamplesAndCriteria *self) {
+  char *path = spec_path_join(self->node.path, "FAEXM-EXAM-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "FAEXM-EXAM-xxx");
   free(path);
   return out;
 }
@@ -20540,6 +20627,42 @@ SomList external_systems_context_systems(const ExternalSystemsContext *self) {
   char *path = spec_path_join(self->node.path, "EXSYCO-SYST-LST");
   SomList out;
   som_list_init_pattern(&out, self->node.doc, path, "EXSYCO-SYST-xxx");
+  free(path);
+  return out;
+}
+
+void facet_criterion_entry_init(FacetCriterionEntry *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void facet_criterion_entry_free(FacetCriterionEntry *self) {
+  som_node_free(&self->node);
+}
+int facet_criterion_entry_can_have_content(const FacetCriterionEntry *self) {
+  (void)self;
+  return 0;
+}
+FacetCriterionEntryContentForm facet_criterion_entry_content(const FacetCriterionEntry *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  FacetCriterionEntryContentForm out;
+  facet_criterion_entry_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
+void facet_example_entry_init(FacetExampleEntry *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void facet_example_entry_free(FacetExampleEntry *self) {
+  som_node_free(&self->node);
+}
+int facet_example_entry_can_have_content(const FacetExampleEntry *self) {
+  (void)self;
+  return 0;
+}
+FacetExampleEntryContentForm facet_example_entry_content(const FacetExampleEntry *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  FacetExampleEntryContentForm out;
+  facet_example_entry_content_form_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -24195,6 +24318,13 @@ InteractionEntryTraceabilityForm interaction_entry_traceability(const Interactio
   char *path = spec_path_join(self->node.path, "INTR");
   InteractionEntryTraceabilityForm out;
   interaction_entry_traceability_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+ExamplesAndCriteria interaction_entry_examples_and_criteria(const InteractionEntry *self) {
+  char *path = spec_path_join(self->node.path, "examplesAndCriteria");
+  ExamplesAndCriteria out;
+  examples_and_criteria_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -30500,6 +30630,13 @@ RequirementDependencies organizational_requirement_entry_dependencies(const Orga
   char *path = spec_path_join(self->node.path, "dependencies");
   RequirementDependencies out;
   requirement_dependencies_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+RequirementTestCases organizational_requirement_entry_test_cases(const OrganizationalRequirementEntry *self) {
+  char *path = spec_path_join(self->node.path, "testCases");
+  RequirementTestCases out;
+  requirement_test_cases_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -38236,6 +38373,13 @@ RoleCombinationConstraintEntryContentForm role_combination_constraint_entry_cont
   free(path);
   return out;
 }
+ExamplesAndCriteria role_combination_constraint_entry_examples_and_criteria(const RoleCombinationConstraintEntry *self) {
+  char *path = spec_path_join(self->node.path, "examplesAndCriteria");
+  ExamplesAndCriteria out;
+  examples_and_criteria_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
 
 void role_competency_entry_init(RoleCompetencyEntry *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
@@ -38269,6 +38413,13 @@ RoleDataScopeEntryContentForm role_data_scope_entry_content(const RoleDataScopeE
   char *path = spec_path_join(self->node.path, "content");
   RoleDataScopeEntryContentForm out;
   role_data_scope_entry_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+ExamplesAndCriteria role_data_scope_entry_examples_and_criteria(const RoleDataScopeEntry *self) {
+  char *path = spec_path_join(self->node.path, "examplesAndCriteria");
+  ExamplesAndCriteria out;
+  examples_and_criteria_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -38399,6 +38550,13 @@ RoleInheritanceRuleEntryContentForm role_inheritance_rule_entry_content(const Ro
   char *path = spec_path_join(self->node.path, "content");
   RoleInheritanceRuleEntryContentForm out;
   role_inheritance_rule_entry_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+ExamplesAndCriteria role_inheritance_rule_entry_examples_and_criteria(const RoleInheritanceRuleEntry *self) {
+  char *path = spec_path_join(self->node.path, "examplesAndCriteria");
+  ExamplesAndCriteria out;
+  examples_and_criteria_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -39006,6 +39164,13 @@ ScenarioEntryValidationForm scenario_entry_validation(const ScenarioEntry *self)
   char *path = spec_path_join(self->node.path, "SCVA");
   ScenarioEntryValidationForm out;
   scenario_entry_validation_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+ExamplesAndCriteria scenario_entry_examples_and_criteria(const ScenarioEntry *self) {
+  char *path = spec_path_join(self->node.path, "examplesAndCriteria");
+  ExamplesAndCriteria out;
+  examples_and_criteria_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -39740,6 +39905,13 @@ SomList screen_entry_responsive_rules(const ScreenEntry *self) {
   char *path = spec_path_join(self->node.path, "SCRERU-RESP-LST");
   SomList out;
   som_list_init_pattern(&out, self->node.doc, path, "SCRERU-RESP-xxx");
+  free(path);
+  return out;
+}
+ExamplesAndCriteria screen_entry_examples_and_criteria(const ScreenEntry *self) {
+  char *path = spec_path_join(self->node.path, "examplesAndCriteria");
+  ExamplesAndCriteria out;
+  examples_and_criteria_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -40841,6 +41013,13 @@ RequirementTraceability security_requirement_entry_traceability(const SecurityRe
   free(path);
   return out;
 }
+RequirementTestCases security_requirement_entry_test_cases(const SecurityRequirementEntry *self) {
+  char *path = spec_path_join(self->node.path, "testCases");
+  RequirementTestCases out;
+  requirement_test_cases_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
 
 void security_requirements_init(SecurityRequirements *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
@@ -41263,6 +41442,37 @@ ServerOperationEntryControlsForm server_operation_entry_controls(const ServerOpe
   char *path = spec_path_join(self->node.path, "SVOCT");
   ServerOperationEntryControlsForm out;
   server_operation_entry_controls_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+char *server_operation_entry_preconditions(const ServerOperationEntry *self) {
+  char *path = spec_path_join(self->node.path, "SVOPRE");
+  const char *v = spec_document_content(self->node.doc, path);
+  char *out = som_strdup(v != NULL ? v : "");
+  free(path);
+  return out;
+}
+void server_operation_entry_set_preconditions(ServerOperationEntry *self, const char *value) {
+  char *path = spec_path_join(self->node.path, "SVOPRE");
+  spec_document_set_content(self->node.doc, path, value);
+  free(path);
+}
+char *server_operation_entry_postconditions(const ServerOperationEntry *self) {
+  char *path = spec_path_join(self->node.path, "SVOPOS");
+  const char *v = spec_document_content(self->node.doc, path);
+  char *out = som_strdup(v != NULL ? v : "");
+  free(path);
+  return out;
+}
+void server_operation_entry_set_postconditions(ServerOperationEntry *self, const char *value) {
+  char *path = spec_path_join(self->node.path, "SVOPOS");
+  spec_document_set_content(self->node.doc, path, value);
+  free(path);
+}
+ExamplesAndCriteria server_operation_entry_examples_and_criteria(const ServerOperationEntry *self) {
+  char *path = spec_path_join(self->node.path, "examplesAndCriteria");
+  ExamplesAndCriteria out;
+  examples_and_criteria_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -47130,6 +47340,13 @@ RequirementTraceability technical_requirement_entry_traceability(const Technical
   free(path);
   return out;
 }
+RequirementTestCases technical_requirement_entry_test_cases(const TechnicalRequirementEntry *self) {
+  char *path = spec_path_join(self->node.path, "testCases");
+  RequirementTestCases out;
+  requirement_test_cases_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
 
 void technical_requirements_init(TechnicalRequirements *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
@@ -52280,6 +52497,13 @@ char *acceptance_criterion_entry_content_form_status(const AcceptanceCriterionEn
 }
 void acceptance_criterion_entry_content_form_set_status(AcceptanceCriterionEntryContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "status", value);
+}
+char *acceptance_criterion_entry_content_form_origin(const AcceptanceCriterionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "origin");
+  return som_strdup(v != NULL ? v : "");
+}
+void acceptance_criterion_entry_content_form_set_origin(AcceptanceCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "origin", value);
 }
 
 void acceptance_process_content_form_init(AcceptanceProcessContentForm *self, SpecDocument *doc, const char *path) {
@@ -93135,6 +93359,34 @@ void error_handling_standards_user_communication_form_set_localization(ErrorHand
   spec_document_set_form_field(self->node.doc, self->node.path, "localization", value);
 }
 
+void error_raised_by_entry_content_form_init(ErrorRaisedByEntryContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void error_raised_by_entry_content_form_free(ErrorRaisedByEntryContentForm *self) {
+  som_node_free(&self->node);
+}
+char *error_raised_by_entry_content_form_content(const ErrorRaisedByEntryContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void error_raised_by_entry_content_form_set_content(ErrorRaisedByEntryContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *error_raised_by_entry_content_form_operation(const ErrorRaisedByEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "operation");
+  return som_strdup(v != NULL ? v : "");
+}
+void error_raised_by_entry_content_form_set_operation(ErrorRaisedByEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "operation", value);
+}
+char *error_raised_by_entry_content_form_condition(const ErrorRaisedByEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "condition");
+  return som_strdup(v != NULL ? v : "");
+}
+void error_raised_by_entry_content_form_set_condition(ErrorRaisedByEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "condition", value);
+}
+
 void error_recovery_data_preservation_form_init(ErrorRecoveryDataPreservationForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -96216,6 +96468,139 @@ char *external_system_context_entry_operations_form_error_handling(const Externa
 }
 void external_system_context_entry_operations_form_set_error_handling(ExternalSystemContextEntryOperationsForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "errorHandling", value);
+}
+
+void facet_criterion_entry_content_form_init(FacetCriterionEntryContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void facet_criterion_entry_content_form_free(FacetCriterionEntryContentForm *self) {
+  som_node_free(&self->node);
+}
+char *facet_criterion_entry_content_form_content(const FacetCriterionEntryContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_criterion_entry_content_form_set_content(FacetCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *facet_criterion_entry_content_form_given(const FacetCriterionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "given");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_criterion_entry_content_form_set_given(FacetCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "given", value);
+}
+char *facet_criterion_entry_content_form_when(const FacetCriterionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "when");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_criterion_entry_content_form_set_when(FacetCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "when", value);
+}
+char *facet_criterion_entry_content_form_then(const FacetCriterionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "then");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_criterion_entry_content_form_set_then(FacetCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "then", value);
+}
+char *facet_criterion_entry_content_form_and(const FacetCriterionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "and");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_criterion_entry_content_form_set_and(FacetCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "and", value);
+}
+char *facet_criterion_entry_content_form_verification_method(const FacetCriterionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "verificationMethod");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_criterion_entry_content_form_set_verification_method(FacetCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "verificationMethod", value);
+}
+char *facet_criterion_entry_content_form_test_type(const FacetCriterionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "testType");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_criterion_entry_content_form_set_test_type(FacetCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "testType", value);
+}
+char *facet_criterion_entry_content_form_priority(const FacetCriterionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "priority");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_criterion_entry_content_form_set_priority(FacetCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "priority", value);
+}
+char *facet_criterion_entry_content_form_status(const FacetCriterionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "status");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_criterion_entry_content_form_set_status(FacetCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "status", value);
+}
+char *facet_criterion_entry_content_form_concerns(const FacetCriterionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "concerns");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_criterion_entry_content_form_set_concerns(FacetCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "concerns", value);
+}
+char *facet_criterion_entry_content_form_origin(const FacetCriterionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "origin");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_criterion_entry_content_form_set_origin(FacetCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "origin", value);
+}
+
+void facet_example_entry_content_form_init(FacetExampleEntryContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void facet_example_entry_content_form_free(FacetExampleEntryContentForm *self) {
+  som_node_free(&self->node);
+}
+char *facet_example_entry_content_form_content(const FacetExampleEntryContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_example_entry_content_form_set_content(FacetExampleEntryContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *facet_example_entry_content_form_scenario(const FacetExampleEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "scenario");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_example_entry_content_form_set_scenario(FacetExampleEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "scenario", value);
+}
+char *facet_example_entry_content_form_input(const FacetExampleEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "input");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_example_entry_content_form_set_input(FacetExampleEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "input", value);
+}
+char *facet_example_entry_content_form_expected_outcome(const FacetExampleEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "expectedOutcome");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_example_entry_content_form_set_expected_outcome(FacetExampleEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "expectedOutcome", value);
+}
+char *facet_example_entry_content_form_kind(const FacetExampleEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "kind");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_example_entry_content_form_set_kind(FacetExampleEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "kind", value);
+}
+char *facet_example_entry_content_form_origin(const FacetExampleEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "origin");
+  return som_strdup(v != NULL ? v : "");
+}
+void facet_example_entry_content_form_set_origin(FacetExampleEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "origin", value);
 }
 
 void family_component_ref_content_form_init(FamilyComponentRefContentForm *self, SpecDocument *doc, const char *path) {
@@ -107147,6 +107532,13 @@ bool interface_test_scenario_entry_content_form_automated(const InterfaceTestSce
 }
 void interface_test_scenario_entry_content_form_set_automated(InterfaceTestScenarioEntryContentForm *self, bool value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "automated", value ? "true" : "false");
+}
+char *interface_test_scenario_entry_content_form_origin(const InterfaceTestScenarioEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "origin");
+  return som_strdup(v != NULL ? v : "");
+}
+void interface_test_scenario_entry_content_form_set_origin(InterfaceTestScenarioEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "origin", value);
 }
 
 void interface_testing_content_form_init(InterfaceTestingContentForm *self, SpecDocument *doc, const char *path) {
@@ -137431,6 +137823,13 @@ char *requirement_test_case_entry_content_form_preconditions(const RequirementTe
 void requirement_test_case_entry_content_form_set_preconditions(RequirementTestCaseEntryContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "preconditions", value);
 }
+char *requirement_test_case_entry_content_form_origin(const RequirementTestCaseEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "origin");
+  return som_strdup(v != NULL ? v : "");
+}
+void requirement_test_case_entry_content_form_set_origin(RequirementTestCaseEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "origin", value);
+}
 
 void requirement_test_case_entry_execution_form_init(RequirementTestCaseEntryExecutionForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
@@ -142173,6 +142572,13 @@ char *rule_example_entry_content_form_example_type(const RuleExampleEntryContent
 }
 void rule_example_entry_content_form_set_example_type(RuleExampleEntryContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "exampleType", value);
+}
+char *rule_example_entry_content_form_origin(const RuleExampleEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "origin");
+  return som_strdup(v != NULL ? v : "");
+}
+void rule_example_entry_content_form_set_origin(RuleExampleEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "origin", value);
 }
 
 void runtime_dependency_entry_classification_form_init(RuntimeDependencyEntryClassificationForm *self, SpecDocument *doc, const char *path) {

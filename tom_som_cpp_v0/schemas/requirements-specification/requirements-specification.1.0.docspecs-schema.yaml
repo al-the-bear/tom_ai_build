@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: requirements-specification/1.15
+# Schema: requirements-specification/1.16
 
 title-format: "# <!--[RSP]--> Requirements Specification"
 section-types:
@@ -307,6 +307,8 @@ section-types:
         max-count: 1
       rt:
         max-count: 1
+      reteca:
+        max-count: 1
     pattern-check-id:
       pattern: ^SECRQ-REQU-.+$
       error-message: IDs of this section must match SECRQ-REQU-xxx
@@ -331,6 +333,8 @@ section-types:
       orip:
         max-count: 1
       reqdep:
+        max-count: 1
+      reteca:
         max-count: 1
     pattern-check-id:
       pattern: ^ORRQ-REQU-.+$
@@ -360,6 +364,8 @@ section-types:
       reqdep:
         max-count: 1
       rt:
+        max-count: 1
+      reteca:
         max-count: 1
     pattern-check-id:
       pattern: ^TERQ-REQU-.+$

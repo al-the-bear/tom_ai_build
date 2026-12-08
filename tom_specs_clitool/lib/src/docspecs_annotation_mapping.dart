@@ -597,6 +597,25 @@ const List<DocSpecsAnnotationBinding> docSpecsAnnotationBindings = [
         'Marks a `@Document` root as the CodeSpecs generation projection, '
         'exempting it from the detail-count invariant.',
   ),
+
+  /// The two markers of `tom_specs_model_rules.md` §5.10 are statements about
+  /// the model — which item kinds tests are derived from, and which places
+  /// state behaviour precisely — held by `tom_specs_model_rules.md` §10.2 invariant `TEST-FACET`; a
+  /// document's schema has nothing to check of them.
+  DocSpecsAnnotationBinding(
+    'TestBasis',
+    modelOnly: ModelOnlyReason.traceability,
+    note:
+        'Marks an item kind tests are derived from; it must carry a '
+        '`@TestFacet` (`tom_specs_model_rules.md` §10.2 TEST-FACET).',
+  ),
+  DocSpecsAnnotationBinding(
+    'TestFacet',
+    modelOnly: ModelOnlyReason.traceability,
+    note:
+        'Marks the examples-and-criteria facet and the existing places that '
+        'count as it.',
+  ),
 ];
 
 /// Bindings keyed by annotation name.

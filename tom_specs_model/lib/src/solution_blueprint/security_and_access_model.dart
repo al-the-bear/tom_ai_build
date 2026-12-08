@@ -5,6 +5,8 @@ library;
 
 import 'package:tom_specs_core/tom_specs_core.dart';
 
+import 'examples_and_criteria.dart';
+
 import '../document_stubs.dart';
 import '../common/enums.dart';
 
@@ -95,6 +97,7 @@ access and authorization concerns.
       'the access-control chapter as a whole: users, identification, resource '
       'protection, authorization and the role matrix',
 )
+@TestBasis()
 class AccessControlModel extends DocSpecsSection {
   @ContentType(
     'description',
@@ -125,6 +128,10 @@ class AccessControlModel extends DocSpecsSection {
   /// 9.1.5. Role Matrix.
   @SerializationOrder(5)
   RoleMatrix roleMatrix = RoleMatrix();
+
+  /// The criteria and examples of what the call matrix cannot express.
+  @SerializationOrder(6)
+  ExamplesAndCriteria examplesAndCriteria = ExamplesAndCriteria();
 }
 
 /// SBP.12 Security & Access — Security Operations (OPS follow-up subtree).
@@ -10712,6 +10719,7 @@ class RoleHierarchyPolicy extends DocSpecsSection {
 ], 'Defines one parent-child inheritance relationship between two roles.')
 @SectionId('RLINH')
 @CodeSpecKind([CodeSpecPart.authorization])
+@TestBasis()
 class RoleInheritanceRuleEntry extends DocSpecsSection {
   @Form([
     Field(
@@ -10770,6 +10778,10 @@ class RoleInheritanceRuleEntry extends DocSpecsSection {
   @override
   @SerializationOrder(0)
   String? content;
+
+  /// The criteria and examples of what the call matrix cannot express.
+  @SerializationOrder(1)
+  ExamplesAndCriteria examplesAndCriteria = ExamplesAndCriteria();
 }
 
 /// A role combination constraint entry (form).
@@ -10785,6 +10797,7 @@ class RoleInheritanceRuleEntry extends DocSpecsSection {
 )
 @SectionId('RLCMB')
 @CodeSpecKind([CodeSpecPart.authorization])
+@TestBasis()
 class RoleCombinationConstraintEntry extends DocSpecsSection {
   @Form([
     Field(
@@ -10851,6 +10864,10 @@ class RoleCombinationConstraintEntry extends DocSpecsSection {
   @override
   @SerializationOrder(0)
   String? content;
+
+  /// The criteria and examples of what the call matrix cannot express.
+  @SerializationOrder(1)
+  ExamplesAndCriteria examplesAndCriteria = ExamplesAndCriteria();
 }
 
 /// A global role exclusion entry (form).
@@ -12072,6 +12089,7 @@ class RolePermissionEntry extends DocSpecsSection {
 ], 'Specifies which data categories a role may access and at what level.')
 @SectionId('RODASC')
 @CodeSpecKind([CodeSpecPart.authorization])
+@TestBasis()
 class RoleDataScopeEntry extends DocSpecsSection {
   @Form([
     Field(
@@ -12111,6 +12129,10 @@ class RoleDataScopeEntry extends DocSpecsSection {
   @override
   @SerializationOrder(0)
   String? content;
+
+  /// The criteria and examples of what the call matrix cannot express.
+  @SerializationOrder(1)
+  ExamplesAndCriteria examplesAndCriteria = ExamplesAndCriteria();
 }
 
 /// A role exclusion entry (form).

@@ -208,6 +208,12 @@
         - content @Form(permissionKey, accessType, resourceScope, conditions)
       - dataScopes: `RoleDataScopeEntry`[]
         - content @Form(dataCategory, accessLevel, filterCriteria, maskingRules)
+        - `ExamplesAndCriteria`
+          - content @description
+          - criteria: `FacetCriterionEntry`[]
+            - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+          - examples: `FacetExampleEntry`[]
+            - content @Form(scenario, input, expectedOutcome, kind, origin)
       - mutualExclusions: `RoleExclusionEntry`[]
         - content @Form(excludedRole, reason, exclusionType, severity, enforcementMode)
       - typicalHolders: `RoleHolderEntry`[]
@@ -224,8 +230,20 @@
         - content, roleHierarchyPolicyDetails @text
       - inheritanceRules: `RoleInheritanceRuleEntry`[]
         - content @Form(parentRole, childRole, inheritanceType, excludedPermissions, additionalConditions, overridable)
+        - `ExamplesAndCriteria`
+          - content @description
+          - criteria: `FacetCriterionEntry`[]
+            - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+          - examples: `FacetExampleEntry`[]
+            - content @Form(scenario, input, expectedOutcome, kind, origin)
       - combinationConstraints: `RoleCombinationConstraintEntry`[]
         - content @Form(constraintType, roleA, roleB, enforcement, severity, enforcementMode, businessReason, exemptionProcess)
+        - `ExamplesAndCriteria`
+          - content @description
+          - criteria: `FacetCriterionEntry`[]
+            - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+          - examples: `FacetExampleEntry`[]
+            - content @Form(scenario, input, expectedOutcome, kind, origin)
       - globalExclusions: `GlobalRoleExclusionEntry`[]
         - content @Form(excludedRoleA, excludedRoleB, reason, enforcementLevel, complianceReference)
       - roleCertification: `RoleCertificationPolicy`

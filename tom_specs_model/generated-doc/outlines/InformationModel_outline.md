@@ -76,7 +76,7 @@
     - affectedFunctions: `AffectedFunctionEntry`[]
       - content @Form(triggerPoint, impact, isMandatory), functionRef
     - examples: `RuleExampleEntry`[]
-      - content @Form(scenario, inputData, expectedOutcome, exampleType)
+      - content @Form(scenario, inputData, expectedOutcome, exampleType, origin)
   - `DataDictionary`
     - content
   - `ValidationConstraints`
@@ -93,6 +93,10 @@
     - content
     - errorCodes: `ErrorCodeEntry`[]
       - content @Form(code, category, severity, retryable, httpStatusHint, copyKey)
+      - raisedBy: `ErrorRaisedByEntry`[]
+        - content @Form(operation, condition)
+      - codeExamples: `FacetExampleEntry`[]
+        - content @Form(scenario, input, expectedOutcome, kind, origin)
   - `ResultEnvelope`
     - content @Form(discriminatorField, successArm, errorArm, retryable, severity)
     - fieldDetails: `ResultFieldDetailEntry`[]
@@ -106,7 +110,8 @@
   - `ServerOperationRegistry`
     - content
     - operations: `ServerOperationEntry`[]
-      - content @Form(operationName, descriptionKey, primaryDataEntity, errorCodes, purpose), controls
+      - content @Form(operationName, descriptionKey, primaryDataEntity, errorCodes, purpose), controls, preconditions,
+        postconditions
       - authorization: `AuthorizationRequirementSpec`
         - content @Form(requirementKind, rationale), roleRequirement, groupRequirement, entitlementRequirement,
           resourceKeyRequirement, customRequirement
@@ -123,6 +128,12 @@
         - content @Form(httpMethod, pathTemplate, versionPrefix, successStatus, responseHeaders, consumes, produces, errorFormat, servedInterface)
         - parameters: `BindingParameterEntry`[]
           - content @Form(source, requestMember)
+      - `ExamplesAndCriteria`
+        - content @description
+        - criteria: `FacetCriterionEntry`[]
+          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+        - examples: `FacetExampleEntry`[]
+          - content @Form(scenario, input, expectedOutcome, kind, origin)
     - protocolFeatures: `ProtocolFeatureEntry`[]
       - content @Form(feature, purpose)
       - hooks: `FeatureHookEntry`[]

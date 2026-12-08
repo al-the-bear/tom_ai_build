@@ -461,11 +461,13 @@ void buildErrorCodeEntryChildren(som::SomMetaNode& parent, std::vector<std::stri
 void buildErrorCodeRegistryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildErrorHandlingChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildErrorHandlingStandardsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildErrorRaisedByEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildErrorRecoveryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildEvaluationCriteriaChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildEvaluationCriterionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildEventAttributePolicyChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildEvidenceRunChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildExamplesAndCriteriaChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildExecutiveSummaryDistributionChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildExistingSystemEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildExistingSystemsLandscapeChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -492,6 +494,8 @@ void buildExternalServiceDependenciesChildren(som::SomMetaNode& parent, std::vec
 void buildExternalServiceDependencyEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildExternalSystemContextEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildExternalSystemsContextChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildFacetCriterionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildFacetExampleEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildFamilyComponentRefChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildFeatureDependenciesChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildFeatureDependencyEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -1500,6 +1504,7 @@ void buildAcceptanceCriterionEntryChildren(som::SomMetaNode& parent, std::vector
     (*n).form->fields.push_back(som::SomFormFieldMeta{"testType", "String", "Test Type (Unit, Integration, System, Acceptance, UAT)", false, "Unit, Integration, System, Acceptance, or UAT", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"priority", "ImportanceBand", "Priority", false, "Qualitative priority band.", 6, std::vector<std::string>{"critical", "high", "medium", "low"}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"status", "String", "Status (Draft, Ready, Passed, Failed, Blocked)", false, "Draft, Ready, Passed, Failed, or Blocked", 7, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 8, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
   }
 }
@@ -2029,6 +2034,22 @@ void buildAccessControlModelChildren(som::SomMetaNode& parent, std::vector<std::
         n.detailedIn = "D08SecurityAccessSpecification";
       },
       buildRoleMatrixChildren);
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = metaCx("ExamplesAndCriteria", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ExamplesAndCriteria";
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ExamplesAndCriteria";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 6;
+        n.docComment = "The criteria and examples of what the call matrix cannot express.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+      },
+      buildExamplesAndCriteriaChildren);
     parent.addChild(std::move(n));
   }
 }
@@ -35311,7 +35332,6 @@ void buildErrorBudgetTrackingChildren(som::SomMetaNode& parent, std::vector<std:
 }
 
 void buildErrorCodeEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
-  (void)stack;
   {
     auto n = std::make_unique<som::SomMetaNode>();
     (*n).className = "ErrorCodeEntry";
@@ -35329,6 +35349,54 @@ void buildErrorCodeEntryChildren(som::SomMetaNode& parent, std::vector<std::stri
     (*n).form->fields.push_back(som::SomFormFieldMeta{"httpStatusHint", "int", "HTTP Status Hint", false, "Optional transport-status hint (application errors ride in a 2xx body; 5xx are transport failures)", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"copyKey", "String", "Copy Key", false, "MessageKeyEntry.key into the CE-TX Message Key Registry (MSGKR) for the default user-facing message (author copy once, reference here)", 5, std::vector<std::string>{}, std::vector<std::string>{"MSGKE.key"}, false, false});
     parent.addChild(std::move(n));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "ErrorCodeEntry";
+    (*ln).memberName = "raisedBy";
+    (*ln).sectionId = "ERRAIS-RAIS-LST";
+    (*ln).sectionIdPattern = "ERRAIS-RAIS-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "ErrorRaisedByEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 1;
+    (*ln).contentHelp = "Add one entry per operation that raises the code, with the condition.";
+    (*ln).docComment = "The operations that raise this code, each with the condition under\nwhich it does.";
+    ln->elementNode = metaCx("ErrorRaisedByEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ErrorRaisedByEntry";
+        n.classSectionId = "ERRAIS";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ErrorRaisedByEntry";
+        n.docComment = "ERRAIS An operation that raises an error code, and when (form).";
+        n.classDocComment = "ERRAIS An operation that raises an error code, and when (form).";
+      },
+      buildErrorRaisedByEntryChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "ErrorCodeEntry";
+    (*ln).memberName = "codeExamples";
+    (*ln).sectionId = "FAEXM-CODE-LST";
+    (*ln).sectionIdPattern = "FAEXM-CODE-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "FacetExampleEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 2;
+    (*ln).contentHelp = "Add one example per situation that produces the code.";
+    (*ln).docComment = "Worked examples of the code: the input and situation that produce it.";
+    ln->elementNode = metaCx("FacetExampleEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "FacetExampleEntry";
+        n.classSectionId = "FAEXM";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "FacetExampleEntry";
+        n.docComment = "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.";
+        n.classDocComment = "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.";
+      },
+      buildFacetExampleEntryChildren);
+    parent.addChild(std::move(ln));
   }
 }
 
@@ -35645,6 +35713,24 @@ void buildErrorHandlingStandardsChildren(som::SomMetaNode& parent, std::vector<s
     (*n).form->fields.push_back(som::SomFormFieldMeta{"compensatingActions", "String", "Compensating Actions", false, "How to handle partial failures", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"notes", "String", "Notes", false, "Additional error handling notes", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"POSA — patterns of software architecture\",\"GoF design patterns — reusable OO design\"],\"connotation\":\"Defines standard recovery strategies and compensating actions for partial failures.\"}", nullptr)});
+    parent.addChild(std::move(n));
+  }
+}
+
+void buildErrorRaisedByEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "ErrorRaisedByEntry";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"operation", "String", "Operation", true, "Section id of the server operation (`SVOPE`) that raises the code", 0, std::vector<std::string>{}, std::vector<std::string>{"SVOPE.@sectionId"}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"condition", "String", "Condition", true, "When the operation raises the code", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
   }
 }
@@ -35993,6 +36079,71 @@ void buildEvidenceRunChildren(som::SomMetaNode& parent, std::vector<std::string>
     (*n).form->fields.push_back(som::SomFormFieldMeta{"result", "EvidenceResult", "Result", true, "fail or pass.", 3, std::vector<std::string>{"fail", "pass"}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"path", "String", "Path", false, "The run's record in the release folder: evidence/<change item>/…", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
+  }
+}
+
+void buildExamplesAndCriteriaChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "ExamplesAndCriteria";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindContent;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).contentType = som::SomContentTypeMeta{"description", "What the criteria and examples cover, and what they leave to other items."};
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    parent.addChild(std::move(n));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "ExamplesAndCriteria";
+    (*ln).memberName = "criteria";
+    (*ln).sectionId = "FACRIT-CRIT-LST";
+    (*ln).sectionIdPattern = "FACRIT-CRIT-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "FacetCriterionEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 1;
+    (*ln).contentHelp = "Add one criterion per testable condition.";
+    (*ln).docComment = "The criteria, one per testable condition.";
+    (*ln).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO/IEC/IEEE 29148 §9 — acceptance criteria\"],\"connotation\":\"The list of acceptance criteria of one item.\"}", nullptr)});
+    ln->elementNode = metaCx("FacetCriterionEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "FacetCriterionEntry";
+        n.classSectionId = "FACRIT";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "FacetCriterionEntry";
+        n.docComment = "FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.";
+        n.classDocComment = "FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.";
+      },
+      buildFacetCriterionEntryChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "ExamplesAndCriteria";
+    (*ln).memberName = "examples";
+    (*ln).sectionId = "FAEXM-EXAM-LST";
+    (*ln).sectionIdPattern = "FAEXM-EXAM-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "FacetExampleEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 2;
+    (*ln).contentHelp = "Add one example per case worth a test: positive, negative, edge case, boundary, error.";
+    (*ln).docComment = "The examples, one per case worth a test.";
+    (*ln).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"Specification by Example — key examples\"],\"connotation\":\"The list of worked examples of one item.\"}", nullptr)});
+    ln->elementNode = metaCx("FacetExampleEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "FacetExampleEntry";
+        n.classSectionId = "FAEXM";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "FacetExampleEntry";
+        n.docComment = "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.";
+        n.classDocComment = "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.";
+      },
+      buildFacetExampleEntryChildren);
+    parent.addChild(std::move(ln));
   }
 }
 
@@ -38301,6 +38452,53 @@ void buildExternalSystemsContextChildren(som::SomMetaNode& parent, std::vector<s
       },
       buildExternalSystemContextEntryChildren);
     parent.addChild(std::move(ln));
+  }
+}
+
+void buildFacetCriterionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "FacetCriterionEntry";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"given", "String", "Given (precondition/context)", false, "Precondition or context that holds before the action", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"when", "String", "When (action/trigger)", false, "Action or trigger that occurs", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"then", "String", "Then (expected outcome)", true, "Expected outcome after the action", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"and", "String", "And (additional outcomes)", false, "Any additional expected outcomes", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"verificationMethod", "String", "Verification Method (Manual, Automated, Inspection, Demo)", false, "Manual, Automated, Inspection, or Demo", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"testType", "String", "Test Type (Unit, Integration, System, Acceptance, UAT)", false, "Unit, Integration, System, Acceptance, or UAT", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"priority", "ImportanceBand", "Priority", false, "Qualitative priority band.", 6, std::vector<std::string>{"critical", "high", "medium", "low"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"status", "String", "Status (Draft, Ready, Passed, Failed, Blocked)", false, "Draft, Ready, Passed, Failed, or Blocked", 7, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"concerns", "String", "Concerns", false, "On a screen: the section id of the screen state (`SCRST`) or action (`SCRAC`) the criterion is about; empty elsewhere.", 8, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 9, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+}
+
+void buildFacetExampleEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "FacetExampleEntry";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"scenario", "String", "Scenario", false, "Description of the example scenario", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"input", "String", "Input", false, "Example input values", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"expectedOutcome", "String", "Expected Outcome", true, "Expected result", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"kind", "ExampleKind", "Kind", false, "positive, negative, edgeCase, boundary or error", 3, std::vector<std::string>{"positive", "negative", "edgeCase", "boundary", "error"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
   }
 }
 
@@ -45011,6 +45209,22 @@ void buildInteractionEntryChildren(som::SomMetaNode& parent, std::vector<std::st
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO/IEC/IEEE 29148 §6 — operational scenarios & interface requirements\",\"BABOK v3 — use cases & scenarios\"],\"connotation\":\"Traces the interaction to related processes, requirements, data, business objects, rules, integrations and test cases.\"}", nullptr)});
     parent.addChild(std::move(n));
   }
+  {
+    auto n = metaCx("ExamplesAndCriteria", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ExamplesAndCriteria";
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ExamplesAndCriteria";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 14;
+        n.docComment = "The criteria of the main, alternative and exception flows, and their\nexamples.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+      },
+      buildExamplesAndCriteriaChildren);
+    parent.addChild(std::move(n));
+  }
 }
 
 void buildInteractionPatternEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
@@ -45883,6 +46097,7 @@ void buildInterfaceTestScenarioEntryChildren(som::SomMetaNode& parent, std::vect
     (*n).form->fields.push_back(som::SomFormFieldMeta{"testSteps", "String", "Test Steps", false, "Steps to execute the scenario", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"expectedResult", "String", "Expected Result", false, "Result expected on success", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"automated", "bool", "Automated", false, "Whether the scenario is automated", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
   }
 }
@@ -56951,6 +57166,22 @@ void buildOrganizationalRequirementEntryChildren(som::SomMetaNode& parent, std::
         n.classDocComment = "4.3.1.n.5. Dependencies.\n\nDependencies this requirement has on other requirements. Each dependency\nis one row, stored once, on the requirement it applies to: a directional\ndependency (prerequisite, parent-child, refinement, constrained by) is not\nwritten again as its converse on the other requirement, which reaches it\nthrough navigation. A conflict and a bidirectional dependency stand at both\nends. The rows are the holder of every dependency; the requirement's\n`constrainedBy`, `conflictsWith` and `OREP.dependencies` are derived from\nthem.";
       },
       buildRequirementDependenciesChildren);
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = metaCx("RequirementTestCases", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "RequirementTestCases";
+        n.memberName = "testCases";
+        n.classSectionId = "RETECA";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "RequirementTestCases";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 7;
+        n.docComment = "The test cases that verify this requirement.";
+        n.classDocComment = "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.";
+      },
+      buildRequirementTestCasesChildren);
     parent.addChild(std::move(n));
   }
 }
@@ -68083,6 +68314,7 @@ void buildRequirementTestCaseEntryChildren(som::SomMetaNode& parent, std::vector
     (*n).form->fields.push_back(som::SomFormFieldMeta{"testType", "String", "Test Type (Unit, Integration, System, Acceptance, UAT, Regression)", false, "Unit, Integration, System, Acceptance, UAT, or Regression", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"testCategory", "String", "Test Category (Positive, Negative, Boundary, Error, Performance)", false, "Positive, Negative, Boundary, Error, or Performance", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"preconditions", "String", "Preconditions", false, "Conditions that must hold before the test runs", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
   }
   {
@@ -70953,7 +71185,6 @@ void buildRoleCertificationPolicyChildren(som::SomMetaNode& parent, std::vector<
 }
 
 void buildRoleCombinationConstraintEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
-  (void)stack;
   {
     auto n = std::make_unique<som::SomMetaNode>();
     (*n).className = "RoleCombinationConstraintEntry";
@@ -70972,6 +71203,22 @@ void buildRoleCombinationConstraintEntryChildren(som::SomMetaNode& parent, std::
     (*n).form->fields.push_back(som::SomFormFieldMeta{"enforcementMode", "ConstraintEnforcement", "Enforcement Mode", false, "hard = the system blocks the combination; soft = a warning with an override (an approval, a recorded reason).", 5, std::vector<std::string>{"hard", "soft"}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"businessReason", "String", "Business Reason", false, "Business justification for the constraint (e.g. separation of duties, four-eyes principle)", 6, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"exemptionProcess", "String", "Exemption Process", false, "None | ManagerApproval | SecurityOfficerApproval | CommitteeApproval — process for granting exemptions", 7, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = metaCx("ExamplesAndCriteria", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ExamplesAndCriteria";
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ExamplesAndCriteria";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 1;
+        n.docComment = "The criteria and examples of what the call matrix cannot express.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+      },
+      buildExamplesAndCriteriaChildren);
     parent.addChild(std::move(n));
   }
 }
@@ -70998,7 +71245,6 @@ void buildRoleCompetencyEntryChildren(som::SomMetaNode& parent, std::vector<std:
 }
 
 void buildRoleDataScopeEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
-  (void)stack;
   {
     auto n = std::make_unique<som::SomMetaNode>();
     (*n).className = "RoleDataScopeEntry";
@@ -71013,6 +71259,22 @@ void buildRoleDataScopeEntryChildren(som::SomMetaNode& parent, std::vector<std::
     (*n).form->fields.push_back(som::SomFormFieldMeta{"accessLevel", "String", "Access Level", false, "Full | Filtered | Aggregated | Masked | ReadOnly | None — level of access to this data category", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"filterCriteria", "String", "Filter Criteria", false, "How data is filtered for this role (e.g. own-department, own-records, assigned-projects, tenant-boundary)", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"maskingRules", "String", "Masking Rules", false, "Fields masked or redacted for this role (e.g. SSN-last4, email-domain-only, salary-hidden)", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = metaCx("ExamplesAndCriteria", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ExamplesAndCriteria";
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ExamplesAndCriteria";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 1;
+        n.docComment = "The criteria and examples of what the call matrix cannot express.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+      },
+      buildExamplesAndCriteriaChildren);
     parent.addChild(std::move(n));
   }
 }
@@ -71234,7 +71496,6 @@ void buildRoleHolderEntryChildren(som::SomMetaNode& parent, std::vector<std::str
 }
 
 void buildRoleInheritanceRuleEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
-  (void)stack;
   {
     auto n = std::make_unique<som::SomMetaNode>();
     (*n).className = "RoleInheritanceRuleEntry";
@@ -71251,6 +71512,22 @@ void buildRoleInheritanceRuleEntryChildren(som::SomMetaNode& parent, std::vector
     (*n).form->fields.push_back(som::SomFormFieldMeta{"excludedPermissions", "String", "Excluded Permissions", false, "Comma-separated permission keys explicitly excluded from inheritance (e.g. user.delete, config.manage)", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"additionalConditions", "String", "Additional Conditions", false, "Conditions under which this inheritance is active (e.g. same-department, same-tenant, business-hours)", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"overridable", "bool", "Overridable", false, "Yes | No — whether the child role can override inherited permissions from this parent", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = metaCx("ExamplesAndCriteria", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ExamplesAndCriteria";
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ExamplesAndCriteria";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 1;
+        n.docComment = "The criteria and examples of what the call matrix cannot express.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+      },
+      buildExamplesAndCriteriaChildren);
     parent.addChild(std::move(n));
   }
 }
@@ -71578,6 +71855,7 @@ void buildRuleExampleEntryChildren(som::SomMetaNode& parent, std::vector<std::st
     (*n).form->fields.push_back(som::SomFormFieldMeta{"inputData", "String", "Input Data", false, "Example input values", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"expectedOutcome", "String", "Expected Outcome", false, "Expected result of rule evaluation", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"exampleType", "String", "Example Type", false, "Positive | Negative | EdgeCase | BoundaryCondition", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
   }
 }
@@ -72322,6 +72600,22 @@ void buildScenarioEntryChildren(som::SomMetaNode& parent, std::vector<std::strin
     (*n).form->fields.push_back(som::SomFormFieldMeta{"expectedMetrics", "String", "Expected Metrics — performance targets", false, "Performance or quality targets to meet", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"knownIssues", "String", "Known Issues — documented problems", false, "Documented problems or limitations", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO/IEC/IEEE 29119 — software testing (scenario validation)\",\"Cockburn — Writing Effective Use Cases: success guarantees\"],\"connotation\":\"Defines how the scenario is validated: acceptance criteria, test references, verification method, and expected metrics.\"}", nullptr)});
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = metaCx("ExamplesAndCriteria", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ExamplesAndCriteria";
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ExamplesAndCriteria";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 8;
+        n.docComment = "The criteria and examples of the scenario as structured lists; the\nvalidation section (`SCVA`) keeps the narrative.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+      },
+      buildExamplesAndCriteriaChildren);
     parent.addChild(std::move(n));
   }
 }
@@ -73812,6 +74106,22 @@ void buildScreenEntryChildren(som::SomMetaNode& parent, std::vector<std::string>
       },
       buildScreenResponsiveRuleEntryChildren);
     parent.addChild(std::move(ln));
+  }
+  {
+    auto n = metaCx("ExamplesAndCriteria", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ExamplesAndCriteria";
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ExamplesAndCriteria";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 12;
+        n.docComment = "The criteria and examples of the screen; a criterion may name one of\nthe screen's states or actions (`concerns`).";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+      },
+      buildExamplesAndCriteriaChildren);
+    parent.addChild(std::move(n));
   }
 }
 
@@ -75775,6 +76085,22 @@ void buildSecurityRequirementEntryChildren(som::SomMetaNode& parent, std::vector
       buildRequirementTraceabilityChildren);
     parent.addChild(std::move(n));
   }
+  {
+    auto n = metaCx("RequirementTestCases", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "RequirementTestCases";
+        n.memberName = "testCases";
+        n.classSectionId = "RETECA";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "RequirementTestCases";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 9;
+        n.docComment = "The test cases that verify this requirement.";
+        n.classDocComment = "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.";
+      },
+      buildRequirementTestCasesChildren);
+    parent.addChild(std::move(n));
+  }
 }
 
 void buildSecurityRequirementsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
@@ -76591,6 +76917,50 @@ void buildServerOperationEntryChildren(som::SomMetaNode& parent, std::vector<std
     (*n).form->fields.push_back(som::SomFormFieldMeta{"callerScreens", "String", "Caller Screens", false, "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.", 4, std::vector<std::string>{}, std::vector<std::string>{"SCREN.@sectionId"}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"stepUp", "StepUpRequirement", "Step-Up", false, "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)", 5, std::vector<std::string>{"none", "always", "conditional", "tenantListed"}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"stepUpCondition", "String", "Step-Up Condition", false, "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)", 6, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "ServerOperationEntry";
+    (*n).memberName = "preconditions";
+    (*n).sectionId = "SVOPRE";
+    (*n).kind = som::kSomMetaKindContent;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 6;
+    (*n).contentType = som::SomContentTypeMeta{"text", ""};
+    (*n).contentHelp = "State what must hold before the operation is called: the caller's state, the data that must exist, the conditions on the request.";
+    (*n).docComment = "What must hold before the operation is called: the caller's state, the\ndata that must exist, the conditions on the request.";
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "ServerOperationEntry";
+    (*n).memberName = "postconditions";
+    (*n).sectionId = "SVOPOS";
+    (*n).kind = som::kSomMetaKindContent;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 7;
+    (*n).contentType = som::SomContentTypeMeta{"text", ""};
+    (*n).contentHelp = "State what holds after the operation succeeded: the data changed, the state reached, what the caller may rely on.";
+    (*n).docComment = "What holds after the operation succeeded: the data changed, the state\nreached, what the caller may rely on.";
+    parent.addChild(std::move(n));
+  }
+  {
+    auto n = metaCx("ExamplesAndCriteria", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "ExamplesAndCriteria";
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "ExamplesAndCriteria";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 8;
+        n.docComment = "The examples and criteria that state this item's behaviour precisely\nenough to derive its tests.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+      },
+      buildExamplesAndCriteriaChildren);
     parent.addChild(std::move(n));
   }
 }
@@ -88095,6 +88465,22 @@ void buildTechnicalRequirementEntryChildren(som::SomMetaNode& parent, std::vecto
       buildRequirementTraceabilityChildren);
     parent.addChild(std::move(n));
   }
+  {
+    auto n = metaCx("RequirementTestCases", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "RequirementTestCases";
+        n.memberName = "testCases";
+        n.classSectionId = "RETECA";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "RequirementTestCases";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 9;
+        n.docComment = "The test cases that verify this requirement.";
+        n.classDocComment = "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.";
+      },
+      buildRequirementTestCasesChildren);
+    parent.addChild(std::move(n));
+  }
 }
 
 void buildTechnicalRequirementsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
@@ -97928,6 +98314,9 @@ void* metaNavFactoryEnvironmentEntry(const som::SomMetaTree* tree, const std::st
 void* metaNavFactoryErrorCodeEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavErrorCodeEntry{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactoryErrorRaisedByEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavErrorRaisedByEntry{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactoryEvaluationCriterionEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavEvaluationCriterionEntry{som::SomMetaRef(tree, path)};
 }
@@ -97975,6 +98364,12 @@ void* metaNavFactoryExternalServiceDependencyEntry(const som::SomMetaTree* tree,
 }
 void* metaNavFactoryExternalSystemContextEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavExternalSystemContextEntry{som::SomMetaRef(tree, path)};
+}
+void* metaNavFactoryFacetCriterionEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavFacetCriterionEntry{som::SomMetaRef(tree, path)};
+}
+void* metaNavFactoryFacetExampleEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavFacetExampleEntry{som::SomMetaRef(tree, path)};
 }
 void* metaNavFactoryFamilyComponentRef(const som::SomMetaTree* tree, const std::string& path) {
   return new NavFamilyComponentRef{som::SomMetaRef(tree, path)};
@@ -99524,6 +99919,9 @@ void* metaIdFactoryEnvironmentEntry(const som::SomMetaTree* tree, const std::str
 void* metaIdFactoryErrorCodeEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdErrorCodeEntry{som::SomMetaRef(tree, path)};
 }
+void* metaIdFactoryErrorRaisedByEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdErrorRaisedByEntry{som::SomMetaRef(tree, path)};
+}
 void* metaIdFactoryEvaluationCriterionEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdEvaluationCriterionEntry{som::SomMetaRef(tree, path)};
 }
@@ -99571,6 +99969,12 @@ void* metaIdFactoryExternalServiceDependencyEntry(const som::SomMetaTree* tree, 
 }
 void* metaIdFactoryExternalSystemContextEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdExternalSystemContextEntry{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactoryFacetCriterionEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdFacetCriterionEntry{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactoryFacetExampleEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdFacetExampleEntry{som::SomMetaRef(tree, path)};
 }
 void* metaIdFactoryFamilyComponentRef(const som::SomMetaTree* tree, const std::string& path) {
   return new IdFamilyComponentRef{som::SomMetaRef(tree, path)};
@@ -101195,6 +101599,9 @@ NavUserAuthorization navAccessControlModel_authorization(NavAccessControlModel x
 }
 NavRoleMatrix navAccessControlModel_roleMatrix(NavAccessControlModel x) {
   return NavRoleMatrix{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "roleMatrix"))};
+}
+NavExamplesAndCriteria navAccessControlModel_examplesAndCriteria(NavAccessControlModel x) {
+  return NavExamplesAndCriteria{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria"))};
 }
 som::SomMetaRef navAccessControlModelSelection_content(NavAccessControlModelSelection x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -106659,6 +107066,12 @@ som::SomMetaRef navErrorBudgetTracking_governance(NavErrorBudgetTracking x) {
 som::SomMetaRef navErrorCodeEntry_content(NavErrorCodeEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
+som::SomListMetaRef navErrorCodeEntry_raisedBy(NavErrorCodeEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "ERRAIS-RAIS-LST"), metaNavFactoryErrorRaisedByEntry);
+}
+som::SomListMetaRef navErrorCodeEntry_codeExamples(NavErrorCodeEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "FAEXM-CODE-LST"), metaNavFactoryFacetExampleEntry);
+}
 som::SomMetaRef navErrorCodeRegistry_content(NavErrorCodeRegistry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -106716,6 +107129,9 @@ som::SomMetaRef navErrorHandlingStandards_userCommunication(NavErrorHandlingStan
 som::SomMetaRef navErrorHandlingStandards_recovery(NavErrorHandlingStandards x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "ERHASTRE"));
 }
+som::SomMetaRef navErrorRaisedByEntry_content(NavErrorRaisedByEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
 som::SomMetaRef navErrorRecovery_content(NavErrorRecovery x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -106772,6 +107188,15 @@ som::SomMetaRef navEventAttributePolicy_notes(NavEventAttributePolicy x) {
 }
 som::SomMetaRef navEvidenceRun_content(NavEvidenceRun x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+som::SomMetaRef navExamplesAndCriteria_content(NavExamplesAndCriteria x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+som::SomListMetaRef navExamplesAndCriteria_criteria(NavExamplesAndCriteria x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "FACRIT-CRIT-LST"), metaNavFactoryFacetCriterionEntry);
+}
+som::SomListMetaRef navExamplesAndCriteria_examples(NavExamplesAndCriteria x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "FAEXM-EXAM-LST"), metaNavFactoryFacetExampleEntry);
 }
 som::SomMetaRef navExecutiveSummaryDistribution_content(NavExecutiveSummaryDistribution x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -107156,6 +107581,12 @@ som::SomMetaRef navExternalSystemsContext_content(NavExternalSystemsContext x) {
 }
 som::SomListMetaRef navExternalSystemsContext_systems(NavExternalSystemsContext x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "EXSYCO-SYST-LST"), metaNavFactoryExternalSystemContextEntry);
+}
+som::SomMetaRef navFacetCriterionEntry_content(NavFacetCriterionEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+som::SomMetaRef navFacetExampleEntry_content(NavFacetExampleEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
 som::SomMetaRef navFamilyComponentRef_content(NavFamilyComponentRef x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -108251,6 +108682,9 @@ som::SomListMetaRef navInteractionEntry_businessRules(NavInteractionEntry x) {
 }
 som::SomMetaRef navInteractionEntry_traceability(NavInteractionEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "INTR"));
+}
+NavExamplesAndCriteria navInteractionEntry_examplesAndCriteria(NavInteractionEntry x) {
+  return NavExamplesAndCriteria{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria"))};
 }
 som::SomMetaRef navInteractionPatternEntry_content(NavInteractionPatternEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -110237,6 +110671,9 @@ NavOrgRequirementImplementationPlan navOrganizationalRequirementEntry_implementa
 }
 NavRequirementDependencies navOrganizationalRequirementEntry_dependencies(NavOrganizationalRequirementEntry x) {
   return NavRequirementDependencies{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "dependencies"))};
+}
+NavRequirementTestCases navOrganizationalRequirementEntry_testCases(NavOrganizationalRequirementEntry x) {
+  return NavRequirementTestCases{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "testCases"))};
 }
 som::SomMetaRef navOrganizationalRequirements_content(NavOrganizationalRequirements x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -112479,11 +112916,17 @@ som::SomMetaRef navRoleCertificationPolicy_roleCertificationDetails(NavRoleCerti
 som::SomMetaRef navRoleCombinationConstraintEntry_content(NavRoleCombinationConstraintEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
+NavExamplesAndCriteria navRoleCombinationConstraintEntry_examplesAndCriteria(NavRoleCombinationConstraintEntry x) {
+  return NavExamplesAndCriteria{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria"))};
+}
 som::SomMetaRef navRoleCompetencyEntry_content(NavRoleCompetencyEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
 som::SomMetaRef navRoleDataScopeEntry_content(NavRoleDataScopeEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+NavExamplesAndCriteria navRoleDataScopeEntry_examplesAndCriteria(NavRoleDataScopeEntry x) {
+  return NavExamplesAndCriteria{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria"))};
 }
 som::SomMetaRef navRoleExclusionEntry_content(NavRoleExclusionEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -112520,6 +112963,9 @@ som::SomMetaRef navRoleHolderEntry_content(NavRoleHolderEntry x) {
 }
 som::SomMetaRef navRoleInheritanceRuleEntry_content(NavRoleInheritanceRuleEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+NavExamplesAndCriteria navRoleInheritanceRuleEntry_examplesAndCriteria(NavRoleInheritanceRuleEntry x) {
+  return NavExamplesAndCriteria{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria"))};
 }
 som::SomMetaRef navRoleMatrix_content(NavRoleMatrix x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -112697,6 +113143,9 @@ som::SomMetaRef navScenarioEntry_timing(NavScenarioEntry x) {
 }
 som::SomMetaRef navScenarioEntry_validation(NavScenarioEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SCVA"));
+}
+NavExamplesAndCriteria navScenarioEntry_examplesAndCriteria(NavScenarioEntry x) {
+  return NavExamplesAndCriteria{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria"))};
 }
 som::SomMetaRef navScenarioStepEntry_content(NavScenarioStepEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -112928,6 +113377,9 @@ som::SomListMetaRef navScreenEntry_entryPoints(NavScreenEntry x) {
 }
 som::SomListMetaRef navScreenEntry_responsiveRules(NavScreenEntry x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SCRERU-RESP-LST"), metaNavFactoryScreenResponsiveRuleEntry);
+}
+NavExamplesAndCriteria navScreenEntry_examplesAndCriteria(NavScreenEntry x) {
+  return NavExamplesAndCriteria{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria"))};
 }
 som::SomMetaRef navScreenFieldEntry_content(NavScreenFieldEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -113259,6 +113711,9 @@ NavRequirementDependencies navSecurityRequirementEntry_dependencies(NavSecurityR
 NavRequirementTraceability navSecurityRequirementEntry_traceability(NavSecurityRequirementEntry x) {
   return NavRequirementTraceability{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "traceability"))};
 }
+NavRequirementTestCases navSecurityRequirementEntry_testCases(NavSecurityRequirementEntry x) {
+  return NavRequirementTestCases{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "testCases"))};
+}
 som::SomMetaRef navSecurityRequirements_content(NavSecurityRequirements x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -113390,6 +113845,15 @@ som::SomListMetaRef navServerOperationEntry_bindings(NavServerOperationEntry x) 
 }
 som::SomMetaRef navServerOperationEntry_controls(NavServerOperationEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOCT"));
+}
+som::SomMetaRef navServerOperationEntry_preconditions(NavServerOperationEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOPRE"));
+}
+som::SomMetaRef navServerOperationEntry_postconditions(NavServerOperationEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOPOS"));
+}
+NavExamplesAndCriteria navServerOperationEntry_examplesAndCriteria(NavServerOperationEntry x) {
+  return NavExamplesAndCriteria{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria"))};
 }
 som::SomMetaRef navServerOperationMemberEntry_content(NavServerOperationMemberEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -115292,6 +115756,9 @@ NavRequirementDependencies navTechnicalRequirementEntry_dependencies(NavTechnica
 }
 NavRequirementTraceability navTechnicalRequirementEntry_traceability(NavTechnicalRequirementEntry x) {
   return NavRequirementTraceability{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "traceability"))};
+}
+NavRequirementTestCases navTechnicalRequirementEntry_testCases(NavTechnicalRequirementEntry x) {
+  return NavRequirementTestCases{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "testCases"))};
 }
 som::SomMetaRef navTechnicalRequirements_content(NavTechnicalRequirements x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -120579,6 +121046,12 @@ som::SomListMetaRef idD00SolutionBlueprint_TNCS_TENA_LST(IdD00SolutionBlueprint 
 }
 som::SomListMetaRef idD00SolutionBlueprint_AZHAN_HAND_LST(IdD00SolutionBlueprint x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "securityAndAccessModel/accessControl/authorization/AZHAN-HAND-LST"), metaIdFactoryAccessHandlerEntry);
+}
+som::SomListMetaRef idD00SolutionBlueprint_FACRIT_CRIT_LST(IdD00SolutionBlueprint x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "securityAndAccessModel/accessControl/examplesAndCriteria/FACRIT-CRIT-LST"), metaIdFactoryFacetCriterionEntry);
+}
+som::SomListMetaRef idD00SolutionBlueprint_FAEXM_EXAM_LST(IdD00SolutionBlueprint x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "securityAndAccessModel/accessControl/examplesAndCriteria/FAEXM-EXAM-LST"), metaIdFactoryFacetExampleEntry);
 }
 som::SomListMetaRef idD00SolutionBlueprint_SEVT_CUST_LST(IdD00SolutionBlueprint x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "securityAndAccessModel/auditAndLogging/securityEvents/SEVT-CUST-LST"), metaIdFactorySecurityEventEntry);
@@ -127162,6 +127635,12 @@ som::SomListMetaRef idD13CodeSpecsProjection_TNCS_TENA_LST(IdD13CodeSpecsProject
 som::SomListMetaRef idD13CodeSpecsProjection_AZHAN_HAND_LST(IdD13CodeSpecsProjection x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "accessControl/authorization/AZHAN-HAND-LST"), metaIdFactoryAccessHandlerEntry);
 }
+som::SomListMetaRef idD13CodeSpecsProjection_FACRIT_CRIT_LST(IdD13CodeSpecsProjection x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "accessControl/examplesAndCriteria/FACRIT-CRIT-LST"), metaIdFactoryFacetCriterionEntry);
+}
+som::SomListMetaRef idD13CodeSpecsProjection_FAEXM_EXAM_LST(IdD13CodeSpecsProjection x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "accessControl/examplesAndCriteria/FAEXM-EXAM-LST"), metaIdFactoryFacetExampleEntry);
+}
 som::SomListMetaRef idD13CodeSpecsProjection_SEVT_CUST_LST(IdD13CodeSpecsProjection x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "auditAndLogging/securityEvents/SEVT-CUST-LST"), metaIdFactorySecurityEventEntry);
 }
@@ -127909,6 +128388,12 @@ som::SomMetaRef idEnvironmentEntry_ENVCS(IdEnvironmentEntry x) {
 som::SomMetaRef idEnvironmentEntry_ENVCP(IdEnvironmentEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "ENVCP"));
 }
+som::SomListMetaRef idErrorCodeEntry_ERRAIS_RAIS_LST(IdErrorCodeEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "ERRAIS-RAIS-LST"), metaIdFactoryErrorRaisedByEntry);
+}
+som::SomListMetaRef idErrorCodeEntry_FAEXM_CODE_LST(IdErrorCodeEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "FAEXM-CODE-LST"), metaIdFactoryFacetExampleEntry);
+}
 som::SomMetaRef idEvaluationCriterionEntry_EVCES(IdEvaluationCriterionEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "EVCES"));
 }
@@ -128539,6 +129024,12 @@ som::SomListMetaRef idInteractionEntry_INBURU_BUSI_LST(IdInteractionEntry x) {
 som::SomMetaRef idInteractionEntry_INTR(IdInteractionEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "INTR"));
 }
+som::SomListMetaRef idInteractionEntry_FACRIT_CRIT_LST(IdInteractionEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), metaIdFactoryFacetCriterionEntry);
+}
+som::SomListMetaRef idInteractionEntry_FAEXM_EXAM_LST(IdInteractionEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), metaIdFactoryFacetExampleEntry);
+}
 som::SomMetaRef idInteractionPatternEntry_IPED(IdInteractionPatternEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "IPED"));
 }
@@ -128955,6 +129446,9 @@ som::SomListMetaRef idOrganizationalRequirementEntry_ORGIM_ACTI_LST(IdOrganizati
 }
 som::SomListMetaRef idOrganizationalRequirementEntry_RQDEP_ITEM_LST(IdOrganizationalRequirementEntry x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "dependencies/RQDEP-ITEM-LST"), metaIdFactoryRequirementDependencyEntry);
+}
+som::SomListMetaRef idOrganizationalRequirementEntry_RQTSC_TEST_LST(IdOrganizationalRequirementEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "testCases/RQTSC-TEST-LST"), metaIdFactoryRequirementTestCaseEntry);
 }
 som::SomMetaRef idOsCompatibilityEntry_OCES(IdOsCompatibilityEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "OCES"));
@@ -129532,6 +130026,24 @@ som::SomMetaRef idRoleAdjustmentEntry_RLAEK(IdRoleAdjustmentEntry x) {
 som::SomMetaRef idRoleAdjustmentEntry_RLAEG(IdRoleAdjustmentEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "RLAEG"));
 }
+som::SomListMetaRef idRoleCombinationConstraintEntry_FACRIT_CRIT_LST(IdRoleCombinationConstraintEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), metaIdFactoryFacetCriterionEntry);
+}
+som::SomListMetaRef idRoleCombinationConstraintEntry_FAEXM_EXAM_LST(IdRoleCombinationConstraintEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), metaIdFactoryFacetExampleEntry);
+}
+som::SomListMetaRef idRoleDataScopeEntry_FACRIT_CRIT_LST(IdRoleDataScopeEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), metaIdFactoryFacetCriterionEntry);
+}
+som::SomListMetaRef idRoleDataScopeEntry_FAEXM_EXAM_LST(IdRoleDataScopeEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), metaIdFactoryFacetExampleEntry);
+}
+som::SomListMetaRef idRoleInheritanceRuleEntry_FACRIT_CRIT_LST(IdRoleInheritanceRuleEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), metaIdFactoryFacetCriterionEntry);
+}
+som::SomListMetaRef idRoleInheritanceRuleEntry_FAEXM_EXAM_LST(IdRoleInheritanceRuleEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), metaIdFactoryFacetExampleEntry);
+}
 som::SomMetaRef idRuntimeDependencyEntry_RDEC(IdRuntimeDependencyEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "RDEC"));
 }
@@ -129567,6 +130079,12 @@ som::SomMetaRef idScenarioEntry_SCTI(IdScenarioEntry x) {
 }
 som::SomMetaRef idScenarioEntry_SCVA(IdScenarioEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SCVA"));
+}
+som::SomListMetaRef idScenarioEntry_FACRIT_CRIT_LST(IdScenarioEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), metaIdFactoryFacetCriterionEntry);
+}
+som::SomListMetaRef idScenarioEntry_FAEXM_EXAM_LST(IdScenarioEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), metaIdFactoryFacetExampleEntry);
 }
 som::SomMetaRef idScenarioStepEntry_SSEC(IdScenarioStepEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SSEC"));
@@ -129727,6 +130245,12 @@ som::SomListMetaRef idScreenEntry_EPNT_ENTR_LST(IdScreenEntry x) {
 som::SomListMetaRef idScreenEntry_SCRERU_RESP_LST(IdScreenEntry x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SCRERU-RESP-LST"), metaIdFactoryScreenResponsiveRuleEntry);
 }
+som::SomListMetaRef idScreenEntry_FACRIT_CRIT_LST(IdScreenEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), metaIdFactoryFacetCriterionEntry);
+}
+som::SomListMetaRef idScreenEntry_FAEXM_EXAM_LST(IdScreenEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), metaIdFactoryFacetExampleEntry);
+}
 som::SomMetaRef idScreenFieldEntry_SFDB(IdScreenFieldEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SFDB"));
 }
@@ -129811,6 +130335,9 @@ som::SomMetaRef idSecurityRequirementEntry_RETRAR(IdSecurityRequirementEntry x) 
 som::SomMetaRef idSecurityRequirementEntry_RETRIM(IdSecurityRequirementEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "traceability/RETRIM"));
 }
+som::SomListMetaRef idSecurityRequirementEntry_RQTSC_TEST_LST(IdSecurityRequirementEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "testCases/RQTSC-TEST-LST"), metaIdFactoryRequirementTestCaseEntry);
+}
 som::SomMetaRef idSecurityStandardComplianceEntry_SESTCOENSC(IdSecurityStandardComplianceEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SESTCOENSC"));
 }
@@ -129873,6 +130400,18 @@ som::SomListMetaRef idServerOperationEntry_SVOBI_BIND_LST(IdServerOperationEntry
 }
 som::SomMetaRef idServerOperationEntry_SVOCT(IdServerOperationEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOCT"));
+}
+som::SomMetaRef idServerOperationEntry_SVOPRE(IdServerOperationEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOPRE"));
+}
+som::SomMetaRef idServerOperationEntry_SVOPOS(IdServerOperationEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SVOPOS"));
+}
+som::SomListMetaRef idServerOperationEntry_FACRIT_CRIT_LST(IdServerOperationEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST"), metaIdFactoryFacetCriterionEntry);
+}
+som::SomListMetaRef idServerOperationEntry_FAEXM_EXAM_LST(IdServerOperationEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST"), metaIdFactoryFacetExampleEntry);
 }
 som::SomMetaRef idServerRoleEntry_SRES(IdServerRoleEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SRES"));
@@ -130362,6 +130901,9 @@ som::SomMetaRef idTechnicalRequirementEntry_RETRAR(IdTechnicalRequirementEntry x
 }
 som::SomMetaRef idTechnicalRequirementEntry_RETRIM(IdTechnicalRequirementEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "traceability/RETRIM"));
+}
+som::SomListMetaRef idTechnicalRequirementEntry_RQTSC_TEST_LST(IdTechnicalRequirementEntry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "testCases/RQTSC-TEST-LST"), metaIdFactoryRequirementTestCaseEntry);
 }
 som::SomMetaRef idTechnologyStandardEntry_TSED(IdTechnologyStandardEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "TSED"));

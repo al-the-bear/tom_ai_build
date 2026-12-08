@@ -55,6 +55,8 @@ member *must* carry which annotation, see
     - [FollowUpKind](#followupkind)
     - [NoArtifact](#noartifact)
     - [CodeSpecsProjection](#codespecsprojection)
+    - [TestBasis](#testbasis)
+    - [TestFacet](#testfacet)
   - [Links between places](#links-between-places)
     - [SyncedWith](#syncedwith)
     - [ListRelation](#listrelation)
@@ -86,7 +88,7 @@ nothing: two identical annotations are the same object.
 | Content & authoring | `@ContentType`, `@Form` (+ its `Field` element), `@ContentHelp`, `@Headline`, `@TextRequired`, `@Unused`, `@Comment` |
 | Constraints & validation | `@Min`, `@Max`, `@MinLength`, `@MaxLength`, `@MaxDepth`, `@AllowedTags`, `@PatternCheck`, `@PatternCheckId`, `@ValidationPrompt`, `@OneOf`, `@Case` |
 | Cross-reference & traceability | `@Reference`, `@AccessKey`, `@ForEach`, `@MapsTo`, `@DetailedIn`, `@StandardReferences` |
-| Artifact routing | `@CodeSpecKind`, `@FollowUpKind`, `@NoArtifact`, `@CodeSpecsProjection` |
+| Artifact routing | `@CodeSpecKind`, `@FollowUpKind`, `@NoArtifact`, `@CodeSpecsProjection`, `@TestBasis`, `@TestFacet` |
 | Links between places | `@SyncedWith` (+ its `ListRelation`), `@SummaryOf`, `@SameAs`, `@DerivedFrom`, `@ExtractsLinks`, and `InverseOf`; `SummaryOf`, `DerivedFrom` and `InverseOf` are also the values of the `Field` qualifiers `summaryOf:`, `derivedFrom:` and `inverseOf:` |
 
 ## Class Hierarchy
@@ -133,7 +135,9 @@ Object
 │   │   ├── CodeSpecKind
 │   │   ├── FollowUpKind
 │   │   ├── NoArtifact
-│   │   └── CodeSpecsProjection
+│   │   ├── CodeSpecsProjection
+│   │   ├── TestBasis
+│   │   └── TestFacet
 │   └── Links between places
 │       ├── SyncedWith
 │       ├── ListRelation  (value of SyncedWith.relations, not an annotation)
@@ -850,6 +854,33 @@ Marks a `@Document` root as the **CodeSpecs generation projection**.
 
 ```dart
 const CodeSpecsProjection();
+```
+
+#### TestBasis
+
+Marks a class as an **item kind tests are derived from**. It must carry a
+member whose class, or whose list's element class, is a `@TestFacet`
+(`tom_specs_model_rules.md` §10.2 invariant `TEST-FACET`).
+
+**Target:** Class
+
+##### Constructors
+
+```dart
+const TestBasis();
+```
+
+#### TestFacet
+
+Marks a class as a **place that states behaviour precisely enough to derive a
+test**: the examples-and-criteria facet and the places that count as it.
+
+**Target:** Class
+
+##### Constructors
+
+```dart
+const TestFacet();
 ```
 
 ### Links between places

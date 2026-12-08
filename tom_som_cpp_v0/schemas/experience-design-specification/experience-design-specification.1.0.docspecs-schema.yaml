@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: experience-design-specification/1.15
+# Schema: experience-design-specification/1.16
 
 title-format: "# <!--[XDS]--> Experience Design Specification"
 section-types:
@@ -43,6 +43,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per size-and-splitting setting.
+  facrit-crit-lst:
+    prefix: FACRIT_CRIT_LST
+    subsection-types:
+      facrit-crit:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one criterion per testable condition.
   famref-comp-lst:
     prefix: FAMREF_COMP_LST
     subsection-types:
@@ -244,6 +252,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per design goal.
+  faexm-exam-lst:
+    prefix: FAEXM_EXAM_LST
+    subsection-types:
+      faexm-exam:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one example per case worth a test: positive, negative, edge case, boundary, error."
   fldhp-fiel-lst:
     prefix: FLDHP_FIEL_LST
     subsection-types:
@@ -553,6 +569,12 @@ section-types:
       pattern: ^EXSISE-SIZE-.+$
       error-message: IDs of this section must match EXSISE-SIZE-xxx
     description: Add one entry per size-and-splitting setting.
+  facrit-crit:
+    prefix: FACRIT_CRIT_
+    pattern-check-id:
+      pattern: ^FACRIT-CRIT-.+$
+      error-message: IDs of this section must match FACRIT-CRIT-xxx
+    description: Add one criterion per testable condition.
   famref-comp:
     prefix: FAMREF_COMP_
     pattern-check-id:
@@ -934,6 +956,12 @@ section-types:
     prefix: ERHACO_ERRO
     format: erhaco-erro-form
     description: "The stance errors are written from, before the concrete categories below."
+  faexm-exam:
+    prefix: FAEXM_EXAM_
+    pattern-check-id:
+      pattern: ^FAEXM-EXAM-.+$
+      error-message: IDs of this section must match FAEXM-EXAM-xxx
+    description: "Add one example per case worth a test: positive, negative, edge case, boundary, error."
   fldhp-fiel:
     prefix: FLDHP_FIEL_
     pattern-check-id:
@@ -1094,6 +1122,8 @@ section-types:
       epnt-entr-lst:
         max-count: 1
       screru-resp-lst:
+        max-count: 1
+      exacr:
         max-count: 1
     pattern-check-id:
       pattern: ^SCREN-ITEM-.+$
@@ -2123,6 +2153,14 @@ section-types:
     prefix: EFMET
     format: efmet-form
     description: Transformation rules.
+  exacr:
+    prefix: EXACR
+    subsection-types:
+      facrit-crit-lst:
+        max-count: 1
+      faexm-exam-lst:
+        max-count: 1
+    description: "State the behaviour as criteria (given, when, then) and examples (input, expected outcome). Write one criterion per testable condition and one example per case worth a test: the normal case, the refusals, the edge cases, the limits and the failures."
   pectx:
     prefix: PECTX
     format: pectx-form

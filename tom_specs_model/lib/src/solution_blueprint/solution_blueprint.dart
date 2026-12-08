@@ -13,6 +13,7 @@ export 'current_landscape.dart';
 export 'delivery_roadmap.dart';
 export 'delivery_scope_and_acceptance.dart';
 export 'delivery_transition_and_rollout.dart';
+export 'examples_and_criteria.dart';
 export 'document_control.dart';
 export 'experience_and_interface_design.dart';
 export 'glossary_and_abbreviations.dart';

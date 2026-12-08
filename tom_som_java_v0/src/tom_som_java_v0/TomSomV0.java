@@ -1010,6 +1010,49 @@ public final class TomSomV0 {
     }
   }
 
+  // Generated enum for `ExampleKind` values.
+  public enum ExampleKind {
+    /**
+     * The intended behaviour for a valid input.
+     */
+    positive("positive"),
+    /**
+     * The behaviour for an input the item refuses.
+     */
+    negative("negative"),
+    /**
+     * A rare but valid situation.
+     */
+    edgeCase("edgeCase"),
+    /**
+     * A value at a limit, on either side.
+     */
+    boundary("boundary"),
+    /**
+     * The behaviour when something fails.
+     */
+    error("error");
+
+    public final String token;
+
+    ExampleKind(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a ExampleKind, or null.
+    public static ExampleKind parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (ExampleKind v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
   // Generated enum for `ExportFieldKind` values.
   public enum ExportFieldKind {
     /**
@@ -3515,6 +3558,11 @@ public final class TomSomV0 {
     // 9.1.5. Role Matrix.
     public RoleMatrix roleMatrix() {
       return new RoleMatrix(doc, path + "/roleMatrix");
+    }
+
+    // The criteria and examples of what the call matrix cannot express.
+    public ExamplesAndCriteria examplesAndCriteria() {
+      return new ExamplesAndCriteria(doc, path + "/examplesAndCriteria");
     }
   }
 
@@ -11831,7 +11879,7 @@ public final class TomSomV0 {
   // per the public-standards order of the `@StandardReferences` below.
   public static final class D00SolutionBlueprint extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -11969,7 +12017,7 @@ public final class TomSomV0 {
   // and the inventory / migration plan for the systems being replaced.
   public static final class D01CurrentLandscapeAssessment extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12094,7 +12142,7 @@ public final class TomSomV0 {
   // cross-process analysis, exception handling, and KPIs.
   public static final class D02TargetOperatingModel extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12230,7 +12278,7 @@ public final class TomSomV0 {
   // integrity constraints.
   public static final class D03InformationModel extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12426,7 +12474,7 @@ public final class TomSomV0 {
   // and coverage analysis.
   public static final class D04RequirementsSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12555,7 +12603,7 @@ public final class TomSomV0 {
   // and traceability.
   public static final class D05InteractionScenarios extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12676,7 +12724,7 @@ public final class TomSomV0 {
   // and translation handling.
   public static final class D06ArchitectureTechnologySpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12821,7 +12869,7 @@ public final class TomSomV0 {
   // migration, operational concerns, and cross-boundary error handling.
   public static final class D07IntegrationInterfaceSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12957,7 +13005,7 @@ public final class TomSomV0 {
   // compliance framework.
   public static final class D08SecurityAccessSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13095,7 +13143,7 @@ public final class TomSomV0 {
   // mockups.
   public static final class D09ExperienceDesignSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13246,7 +13294,7 @@ public final class TomSomV0 {
   // Full quality plan combining quality goals and the acceptance plan.
   public static final class D10QualityAcceptancePlan extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13427,7 +13475,7 @@ public final class TomSomV0 {
   // framework.
   public static final class D11DeliveryRoadmap extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13558,7 +13606,7 @@ public final class TomSomV0 {
   // transfer, and warranty/support.
   public static final class D12TransitionRolloutPlan extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13719,7 +13767,7 @@ public final class TomSomV0 {
   // models, the process-step interactions, and the client-side experience seed.
   public static final class D13CodeSpecsProjection extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13974,7 +14022,7 @@ public final class TomSomV0 {
   // delivery record.
   public static final class D14ProductReleaseManagement extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.15";
+    public static final String MODEL_VERSION = "1.16";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -19865,6 +19913,17 @@ public final class TomSomV0 {
     public ErrorCodeEntryContentForm content() {
       return new ErrorCodeEntryContentForm(doc, path + "/content");
     }
+
+    // The operations that raise this code, each with the condition under
+    // which it does.
+    public SomList<ErrorRaisedByEntry> raisedBy() {
+      return new SomList<>(doc, path + "/ERRAIS-RAIS-LST", (d, p) -> new ErrorRaisedByEntry(d, p), "ERRAIS-RAIS-xxx");
+    }
+
+    // Worked examples of the code: the input and situation that produce it.
+    public SomList<FacetExampleEntry> codeExamples() {
+      return new SomList<>(doc, path + "/FAEXM-CODE-LST", (d, p) -> new FacetExampleEntry(d, p), "FAEXM-CODE-xxx");
+    }
   }
 
   // 7.6. Error Code Registry.
@@ -20024,6 +20083,20 @@ public final class TomSomV0 {
     // Recovery guidance.
     public ErrorHandlingStandardsRecoveryForm recovery() {
       return new ErrorHandlingStandardsRecoveryForm(doc, path + "/ERHASTRE");
+    }
+  }
+
+  // ERRAIS An operation that raises an error code, and when (form).
+  public static final class ErrorRaisedByEntry extends SomNode {
+    public ErrorRaisedByEntry(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public ErrorRaisedByEntryContentForm content() {
+      return new ErrorRaisedByEntryContentForm(doc, path + "/content");
     }
   }
 
@@ -20195,6 +20268,44 @@ public final class TomSomV0 {
     // §11.4 rule 7); the field values themselves live in the section's `form`.
     public EvidenceRunContentForm content() {
       return new EvidenceRunContentForm(doc, path + "/content");
+    }
+  }
+
+  // EXACR The examples and criteria of an item.
+  //
+  // Two lists: the **criteria** (given, when, then) and the **examples**
+  // (scenario, input, expected outcome, kind). Together they state the item's
+  // behaviour so a test can be derived from it without asking.
+  public static final class ExamplesAndCriteria extends SomNode {
+    public ExamplesAndCriteria(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public String content() {
+      String v = doc.content(path + "/content");
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path + "/content", value);
+    }
+
+    // The criteria, one per testable condition.
+    public SomList<FacetCriterionEntry> criteria() {
+      return new SomList<>(doc, path + "/FACRIT-CRIT-LST", (d, p) -> new FacetCriterionEntry(d, p), "FACRIT-CRIT-xxx");
+    }
+
+    // The examples, one per case worth a test.
+    public SomList<FacetExampleEntry> examples() {
+      return new SomList<>(doc, path + "/FAEXM-EXAM-LST", (d, p) -> new FacetExampleEntry(d, p), "FAEXM-EXAM-xxx");
     }
   }
 
@@ -21323,6 +21434,42 @@ public final class TomSomV0 {
     // External system entries — contains 0+× ExternalSystemContextEntry.
     public SomList<ExternalSystemContextEntry> systems() {
       return new SomList<>(doc, path + "/EXSYCO-SYST-LST", (d, p) -> new ExternalSystemContextEntry(d, p), "EXSYCO-SYST-xxx");
+    }
+  }
+
+  // FACRIT An acceptance criterion of the facet (form).
+  //
+  // Shaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):
+  // given, when, then, with its verification method, test type, priority and
+  // status.
+  public static final class FacetCriterionEntry extends SomNode {
+    public FacetCriterionEntry(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public FacetCriterionEntryContentForm content() {
+      return new FacetCriterionEntryContentForm(doc, path + "/content");
+    }
+  }
+
+  // FAEXM A worked example of the facet (form).
+  //
+  // Shaped like a business rule's example (`RuleExampleEntry`), generalised to
+  // every item kind: the scenario, the input, the expected outcome and what the
+  // example shows.
+  public static final class FacetExampleEntry extends SomNode {
+    public FacetExampleEntry(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public FacetExampleEntryContentForm content() {
+      return new FacetExampleEntryContentForm(doc, path + "/content");
     }
   }
 
@@ -24614,6 +24761,12 @@ public final class TomSomV0 {
     // Related elements and traceability.
     public InteractionEntryTraceabilityForm traceability() {
       return new InteractionEntryTraceabilityForm(doc, path + "/INTR");
+    }
+
+    // The criteria of the main, alternative and exception flows, and their
+    // examples.
+    public ExamplesAndCriteria examplesAndCriteria() {
+      return new ExamplesAndCriteria(doc, path + "/examplesAndCriteria");
     }
   }
 
@@ -30368,6 +30521,11 @@ public final class TomSomV0 {
     // 4.3.4.n.3. Dependencies.
     public RequirementDependencies dependencies() {
       return new RequirementDependencies(doc, path + "/dependencies");
+    }
+
+    // The test cases that verify this requirement.
+    public RequirementTestCases testCases() {
+      return new RequirementTestCases(doc, path + "/testCases");
     }
   }
 
@@ -37276,6 +37434,11 @@ public final class TomSomV0 {
     public RoleCombinationConstraintEntryContentForm content() {
       return new RoleCombinationConstraintEntryContentForm(doc, path + "/content");
     }
+
+    // The criteria and examples of what the call matrix cannot express.
+    public ExamplesAndCriteria examplesAndCriteria() {
+      return new ExamplesAndCriteria(doc, path + "/examplesAndCriteria");
+    }
   }
 
   // Role competency entry (form).
@@ -37306,6 +37469,11 @@ public final class TomSomV0 {
     // §11.4 rule 7); the field values themselves live in the section's `form`.
     public RoleDataScopeEntryContentForm content() {
       return new RoleDataScopeEntryContentForm(doc, path + "/content");
+    }
+
+    // The criteria and examples of what the call matrix cannot express.
+    public ExamplesAndCriteria examplesAndCriteria() {
+      return new ExamplesAndCriteria(doc, path + "/examplesAndCriteria");
     }
   }
 
@@ -37430,6 +37598,11 @@ public final class TomSomV0 {
     // §11.4 rule 7); the field values themselves live in the section's `form`.
     public RoleInheritanceRuleEntryContentForm content() {
       return new RoleInheritanceRuleEntryContentForm(doc, path + "/content");
+    }
+
+    // The criteria and examples of what the call matrix cannot express.
+    public ExamplesAndCriteria examplesAndCriteria() {
+      return new ExamplesAndCriteria(doc, path + "/examplesAndCriteria");
     }
   }
 
@@ -37950,6 +38123,12 @@ public final class TomSomV0 {
     // Scenario validation.
     public ScenarioEntryValidationForm validation() {
       return new ScenarioEntryValidationForm(doc, path + "/SCVA");
+    }
+
+    // The criteria and examples of the scenario as structured lists; the
+    // validation section (`SCVA`) keeps the narrative.
+    public ExamplesAndCriteria examplesAndCriteria() {
+      return new ExamplesAndCriteria(doc, path + "/examplesAndCriteria");
     }
   }
 
@@ -38710,6 +38889,12 @@ public final class TomSomV0 {
     // Contains 0+× ScreenResponsiveRule.
     public SomList<ScreenResponsiveRuleEntry> responsiveRules() {
       return new SomList<>(doc, path + "/SCRERU-RESP-LST", (d, p) -> new ScreenResponsiveRuleEntry(d, p), "SCRERU-RESP-xxx");
+    }
+
+    // The criteria and examples of the screen; a criterion may name one of
+    // the screen's states or actions (`concerns`).
+    public ExamplesAndCriteria examplesAndCriteria() {
+      return new ExamplesAndCriteria(doc, path + "/examplesAndCriteria");
     }
   }
 
@@ -39739,6 +39924,11 @@ public final class TomSomV0 {
     public RequirementTraceability traceability() {
       return new RequirementTraceability(doc, path + "/traceability");
     }
+
+    // The test cases that verify this requirement.
+    public RequirementTestCases testCases() {
+      return new RequirementTestCases(doc, path + "/testCases");
+    }
   }
 
   // 4.3.3. Security Requirements.
@@ -40154,6 +40344,34 @@ public final class TomSomV0 {
     // Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.
     public ServerOperationEntryControlsForm controls() {
       return new ServerOperationEntryControlsForm(doc, path + "/SVOCT");
+    }
+
+    // What must hold before the operation is called: the caller's state, the
+    // data that must exist, the conditions on the request.
+    public String preconditions() {
+      String v = doc.content(path + "/SVOPRE");
+      return v == null ? "" : v;
+    }
+
+    public void preconditions(String value) {
+      doc.setContent(path + "/SVOPRE", value);
+    }
+
+    // What holds after the operation succeeded: the data changed, the state
+    // reached, what the caller may rely on.
+    public String postconditions() {
+      String v = doc.content(path + "/SVOPOS");
+      return v == null ? "" : v;
+    }
+
+    public void postconditions(String value) {
+      doc.setContent(path + "/SVOPOS", value);
+    }
+
+    // The examples and criteria that state this item's behaviour precisely
+    // enough to derive its tests.
+    public ExamplesAndCriteria examplesAndCriteria() {
+      return new ExamplesAndCriteria(doc, path + "/examplesAndCriteria");
     }
   }
 
@@ -45351,6 +45569,11 @@ public final class TomSomV0 {
     public RequirementTraceability traceability() {
       return new RequirementTraceability(doc, path + "/traceability");
     }
+
+    // The test cases that verify this requirement.
+    public RequirementTestCases testCases() {
+      return new RequirementTestCases(doc, path + "/testCases");
+    }
   }
 
   // 4.3.2. Technical Requirements.
@@ -50038,6 +50261,15 @@ public final class TomSomV0 {
 
     public void status(String value) {
       doc.setFormField(path, "status", value);
+    }
+
+    public String origin() {
+      String v = doc.formField(path, "origin");
+      return v == null ? "" : v;
+    }
+
+    public void origin(String value) {
+      doc.setFormField(path, "origin", value);
     }
   }
 
@@ -106533,6 +106765,46 @@ public final class TomSomV0 {
     }
   }
 
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class ErrorRaisedByEntryContentForm extends SomNode {
+    public ErrorRaisedByEntryContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String operation() {
+      String v = doc.formField(path, "operation");
+      return v == null ? "" : v;
+    }
+
+    public void operation(String value) {
+      doc.setFormField(path, "operation", value);
+    }
+
+    public String condition() {
+      String v = doc.formField(path, "condition");
+      return v == null ? "" : v;
+    }
+
+    public void condition(String value) {
+      doc.setFormField(path, "condition", value);
+    }
+  }
+
   // Generated section facade for the `dataPreservation` @Form section: its own content
   // text followed by one typed member per form field.
   public static final class ErrorRecoveryDataPreservationForm extends SomNode {
@@ -110773,6 +111045,183 @@ public final class TomSomV0 {
 
     public void errorHandling(String value) {
       doc.setFormField(path, "errorHandling", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class FacetCriterionEntryContentForm extends SomNode {
+    public FacetCriterionEntryContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String given() {
+      String v = doc.formField(path, "given");
+      return v == null ? "" : v;
+    }
+
+    public void given(String value) {
+      doc.setFormField(path, "given", value);
+    }
+
+    public String when() {
+      String v = doc.formField(path, "when");
+      return v == null ? "" : v;
+    }
+
+    public void when(String value) {
+      doc.setFormField(path, "when", value);
+    }
+
+    public String then() {
+      String v = doc.formField(path, "then");
+      return v == null ? "" : v;
+    }
+
+    public void then(String value) {
+      doc.setFormField(path, "then", value);
+    }
+
+    public String and() {
+      String v = doc.formField(path, "and");
+      return v == null ? "" : v;
+    }
+
+    public void and(String value) {
+      doc.setFormField(path, "and", value);
+    }
+
+    public String verificationMethod() {
+      String v = doc.formField(path, "verificationMethod");
+      return v == null ? "" : v;
+    }
+
+    public void verificationMethod(String value) {
+      doc.setFormField(path, "verificationMethod", value);
+    }
+
+    public String testType() {
+      String v = doc.formField(path, "testType");
+      return v == null ? "" : v;
+    }
+
+    public void testType(String value) {
+      doc.setFormField(path, "testType", value);
+    }
+
+    public ImportanceBand priority() {
+      return ImportanceBand.parse(doc.formField(path, "priority"));
+    }
+
+    public void setPriority(ImportanceBand value) {
+      doc.setFormField(path, "priority", value == null ? "" : value.token);
+    }
+
+    public String status() {
+      String v = doc.formField(path, "status");
+      return v == null ? "" : v;
+    }
+
+    public void status(String value) {
+      doc.setFormField(path, "status", value);
+    }
+
+    public String concerns() {
+      String v = doc.formField(path, "concerns");
+      return v == null ? "" : v;
+    }
+
+    public void concerns(String value) {
+      doc.setFormField(path, "concerns", value);
+    }
+
+    public String origin() {
+      String v = doc.formField(path, "origin");
+      return v == null ? "" : v;
+    }
+
+    public void origin(String value) {
+      doc.setFormField(path, "origin", value);
+    }
+  }
+
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class FacetExampleEntryContentForm extends SomNode {
+    public FacetExampleEntryContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String scenario() {
+      String v = doc.formField(path, "scenario");
+      return v == null ? "" : v;
+    }
+
+    public void scenario(String value) {
+      doc.setFormField(path, "scenario", value);
+    }
+
+    public String input() {
+      String v = doc.formField(path, "input");
+      return v == null ? "" : v;
+    }
+
+    public void input(String value) {
+      doc.setFormField(path, "input", value);
+    }
+
+    public String expectedOutcome() {
+      String v = doc.formField(path, "expectedOutcome");
+      return v == null ? "" : v;
+    }
+
+    public void expectedOutcome(String value) {
+      doc.setFormField(path, "expectedOutcome", value);
+    }
+
+    public ExampleKind kind() {
+      return ExampleKind.parse(doc.formField(path, "kind"));
+    }
+
+    public void setKind(ExampleKind value) {
+      doc.setFormField(path, "kind", value == null ? "" : value.token);
+    }
+
+    public String origin() {
+      String v = doc.formField(path, "origin");
+      return v == null ? "" : v;
+    }
+
+    public void origin(String value) {
+      doc.setFormField(path, "origin", value);
     }
   }
 
@@ -125869,6 +126318,15 @@ public final class TomSomV0 {
 
     public void automated(Boolean value) {
       doc.setFormField(path, "automated", value == null ? "" : (value ? "true" : "false"));
+    }
+
+    public String origin() {
+      String v = doc.formField(path, "origin");
+      return v == null ? "" : v;
+    }
+
+    public void origin(String value) {
+      doc.setFormField(path, "origin", value);
     }
   }
 
@@ -167489,6 +167947,15 @@ public final class TomSomV0 {
     public void preconditions(String value) {
       doc.setFormField(path, "preconditions", value);
     }
+
+    public String origin() {
+      String v = doc.formField(path, "origin");
+      return v == null ? "" : v;
+    }
+
+    public void origin(String value) {
+      doc.setFormField(path, "origin", value);
+    }
   }
 
   // Generated section facade for the `execution` @Form section: its own content
@@ -173993,6 +174460,15 @@ public final class TomSomV0 {
 
     public void exampleType(String value) {
       doc.setFormField(path, "exampleType", value);
+    }
+
+    public String origin() {
+      String v = doc.formField(path, "origin");
+      return v == null ? "" : v;
+    }
+
+    public void origin(String value) {
+      doc.setFormField(path, "origin", value);
     }
   }
 

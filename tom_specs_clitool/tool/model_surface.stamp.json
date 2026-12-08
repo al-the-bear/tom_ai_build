@@ -1,7 +1,7 @@
 {
-  "fingerprint": "405fdc02770339d8f8045ad5f8b1eb04a2c44d716faa164b1cc2695e4f099248",
-  "fileCount": 46,
-  "declarationCount": 1348,
+  "fingerprint": "75da45ad9fece5fface9a64222bb3a8a35e2166f21a15eb6e57b9e9a17c5d616",
+  "fileCount": 47,
+  "declarationCount": 1354,
   "packages": [
     "tom_som_c_v0",
     "tom_som_cpp_v0",
@@ -13,6 +13,6 @@
     "tom_som_rust_v0",
     "tom_som_typescript_v0"
   ],
-  "modelHash": "6736d2014eb39a54e44727c0518f787900df8d96305c8da5ea4f3c183da47c2c",
-  "modelVersion": "1.15.0"
+  "modelHash": "648090d2d031ff7a009739eb4305bd460d43fe062a1fe210a0526e9cfdba7549",
+  "modelVersion": "1.16.0"
 }

@@ -265,7 +265,8 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("verificationMethod", "String", "Verification Method (Manual, Automated, Inspection, Demo)", false, "Manual, Automated, Inspection, or Demo", 4),
             new SomFormFieldMeta("testType", "String", "Test Type (Unit, Integration, System, Acceptance, UAT)", false, "Unit, Integration, System, Acceptance, or UAT", 5),
             new SomFormFieldMeta("priority", "ImportanceBand", "Priority", false, "Qualitative priority band.", 6, java.util.List.of("critical", "high", "medium", "low")),
-            new SomFormFieldMeta("status", "String", "Status (Draft, Ready, Passed, Failed, Blocked)", false, "Draft, Ready, Passed, Failed, or Blocked", 7)));
+            new SomFormFieldMeta("status", "String", "Status (Draft, Ready, Passed, Failed, Blocked)", false, "Draft, Ready, Passed, Failed, or Blocked", 7),
+            new SomFormFieldMeta("origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 8)));
         out.add(n);
       }
       return out;
@@ -845,6 +846,17 @@ public final class TomSomV0Meta {
         n.children = c;
         return n;
       }));
+      out.add(metaCx("ExamplesAndCriteria", s, ExamplesAndCriteriaNav::metaChildren, (r, c) -> {
+        SomMetaNode n = new SomMetaNode("ExamplesAndCriteria", SomMetaKind.COMPLEX, "ExamplesAndCriteria");
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.serializationOrder = 6;
+        n.docComment = "The criteria and examples of what the call matrix cannot express.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+        n.recursive = r;
+        n.children = c;
+        return n;
+      }));
       return out;
     }
 
@@ -870,6 +882,10 @@ public final class TomSomV0Meta {
 
     public RoleMatrixNav roleMatrix() {
       return new RoleMatrixNav(tree, path + "/roleMatrix");
+    }
+
+    public ExamplesAndCriteriaNav examplesAndCriteria() {
+      return new ExamplesAndCriteriaNav(tree, path + "/examplesAndCriteria");
     }
   }
 
@@ -39266,11 +39282,57 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("copyKey", "String", "Copy Key", false, "MessageKeyEntry.key into the CE-TX Message Key Registry (MSGKR) for the default user-facing message (author copy once, reference here)", 5, java.util.List.of(), java.util.List.of("MSGKE.key"))));
         out.add(n);
       }
+      {
+        SomMetaNode n = new SomMetaNode("ErrorCodeEntry", SomMetaKind.LIST, "ErrorRaisedByEntry");
+        n.memberName = "raisedBy";
+        n.sectionId = "ERRAIS-RAIS-LST";
+        n.sectionIdPattern = "ERRAIS-RAIS-xxx";
+        n.serializationOrder = 1;
+        n.contentHelp = "Add one entry per operation that raises the code, with the condition.";
+        n.docComment = "The operations that raise this code, each with the condition under\nwhich it does.";
+        n.elementNode = metaCx("ErrorRaisedByEntry", s, ErrorRaisedByEntryNav::metaChildren, (r, c) -> {
+          SomMetaNode e = new SomMetaNode("ErrorRaisedByEntry", SomMetaKind.COMPLEX, "ErrorRaisedByEntry");
+          e.classSectionId = "ERRAIS";
+          e.docComment = "ERRAIS An operation that raises an error code, and when (form).";
+          e.classDocComment = "ERRAIS An operation that raises an error code, and when (form).";
+          e.recursive = r;
+          e.children = c;
+          return e;
+        });
+        out.add(n);
+      }
+      {
+        SomMetaNode n = new SomMetaNode("ErrorCodeEntry", SomMetaKind.LIST, "FacetExampleEntry");
+        n.memberName = "codeExamples";
+        n.sectionId = "FAEXM-CODE-LST";
+        n.sectionIdPattern = "FAEXM-CODE-xxx";
+        n.serializationOrder = 2;
+        n.contentHelp = "Add one example per situation that produces the code.";
+        n.docComment = "Worked examples of the code: the input and situation that produce it.";
+        n.elementNode = metaCx("FacetExampleEntry", s, FacetExampleEntryNav::metaChildren, (r, c) -> {
+          SomMetaNode e = new SomMetaNode("FacetExampleEntry", SomMetaKind.COMPLEX, "FacetExampleEntry");
+          e.classSectionId = "FAEXM";
+          e.docComment = "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.";
+          e.classDocComment = "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.";
+          e.recursive = r;
+          e.children = c;
+          return e;
+        });
+        out.add(n);
+      }
       return out;
     }
 
     public SomMetaRef content() {
       return new SomMetaRef(tree, path + "/content");
+    }
+
+    public SomListMetaRef<ErrorRaisedByEntryNav> raisedBy() {
+      return new SomListMetaRef<>(tree, path + "/ERRAIS-RAIS-LST", (t, p) -> new ErrorRaisedByEntryNav(t, p));
+    }
+
+    public SomListMetaRef<FacetExampleEntryNav> codeExamples() {
+      return new SomListMetaRef<>(tree, path + "/FAEXM-CODE-LST", (t, p) -> new FacetExampleEntryNav(t, p));
     }
   }
 
@@ -39625,6 +39687,37 @@ public final class TomSomV0Meta {
 
     public SomMetaRef recovery() {
       return new SomMetaRef(tree, path + "/ERHASTRE");
+    }
+  }
+
+  // ErrorRaisedByEntryNav holds the dot-notation accessors of `ErrorRaisedByEntry` (SOM §8).
+  // Every method is one navigable position: `.path` is the absolute document
+  // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
+  // remain valid document positions while `.meta()` throws (the metadata tree
+  // ends there).
+  public static final class ErrorRaisedByEntryNav extends SomMetaRef {
+    public ErrorRaisedByEntryNav(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+
+    // The metadata children of `ErrorRaisedByEntry` (SOM §7.2), bridge-identical.
+    static List<SomMetaNode> metaChildren(Set<String> s) {
+      List<SomMetaNode> out = new ArrayList<>();
+      {
+        SomMetaNode n = new SomMetaNode("ErrorRaisedByEntry", SomMetaKind.FORM, "String");
+        n.memberName = "content";
+        n.serializationOrder = 0;
+        n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+        n.form = new SomFormMeta(Arrays.asList(
+            new SomFormFieldMeta("operation", "String", "Operation", true, "Section id of the server operation (`SVOPE`) that raises the code", 0, java.util.List.of(), java.util.List.of("SVOPE.@sectionId")),
+            new SomFormFieldMeta("condition", "String", "Condition", true, "When the operation raises the code", 1)));
+        out.add(n);
+      }
+      return out;
+    }
+
+    public SomMetaRef content() {
+      return new SomMetaRef(tree, path + "/content");
     }
   }
 
@@ -40037,6 +40130,83 @@ public final class TomSomV0Meta {
 
     public SomMetaRef content() {
       return new SomMetaRef(tree, path + "/content");
+    }
+  }
+
+  // ExamplesAndCriteriaNav holds the dot-notation accessors of `ExamplesAndCriteria` (SOM §8).
+  // Every method is one navigable position: `.path` is the absolute document
+  // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
+  // remain valid document positions while `.meta()` throws (the metadata tree
+  // ends there).
+  public static final class ExamplesAndCriteriaNav extends SomMetaRef {
+    public ExamplesAndCriteriaNav(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+
+    // The metadata children of `ExamplesAndCriteria` (SOM §7.2), bridge-identical.
+    static List<SomMetaNode> metaChildren(Set<String> s) {
+      List<SomMetaNode> out = new ArrayList<>();
+      {
+        SomMetaNode n = new SomMetaNode("ExamplesAndCriteria", SomMetaKind.CONTENT, "String");
+        n.memberName = "content";
+        n.serializationOrder = 0;
+        n.contentType = new SomContentTypeMeta("description", "What the criteria and examples cover, and what they leave to other items.");
+        n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+        out.add(n);
+      }
+      {
+        SomMetaNode n = new SomMetaNode("ExamplesAndCriteria", SomMetaKind.LIST, "FacetCriterionEntry");
+        n.memberName = "criteria";
+        n.sectionId = "FACRIT-CRIT-LST";
+        n.sectionIdPattern = "FACRIT-CRIT-xxx";
+        n.serializationOrder = 1;
+        n.contentHelp = "Add one criterion per testable condition.";
+        n.docComment = "The criteria, one per testable condition.";
+        n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("ISO/IEC/IEEE 29148 §9 — acceptance criteria"), "connotation", "The list of acceptance criteria of one item.")));
+        n.elementNode = metaCx("FacetCriterionEntry", s, FacetCriterionEntryNav::metaChildren, (r, c) -> {
+          SomMetaNode e = new SomMetaNode("FacetCriterionEntry", SomMetaKind.COMPLEX, "FacetCriterionEntry");
+          e.classSectionId = "FACRIT";
+          e.docComment = "FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.";
+          e.classDocComment = "FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.";
+          e.recursive = r;
+          e.children = c;
+          return e;
+        });
+        out.add(n);
+      }
+      {
+        SomMetaNode n = new SomMetaNode("ExamplesAndCriteria", SomMetaKind.LIST, "FacetExampleEntry");
+        n.memberName = "examples";
+        n.sectionId = "FAEXM-EXAM-LST";
+        n.sectionIdPattern = "FAEXM-EXAM-xxx";
+        n.serializationOrder = 2;
+        n.contentHelp = "Add one example per case worth a test: positive, negative, edge case, boundary, error.";
+        n.docComment = "The examples, one per case worth a test.";
+        n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("Specification by Example — key examples"), "connotation", "The list of worked examples of one item.")));
+        n.elementNode = metaCx("FacetExampleEntry", s, FacetExampleEntryNav::metaChildren, (r, c) -> {
+          SomMetaNode e = new SomMetaNode("FacetExampleEntry", SomMetaKind.COMPLEX, "FacetExampleEntry");
+          e.classSectionId = "FAEXM";
+          e.docComment = "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.";
+          e.classDocComment = "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.";
+          e.recursive = r;
+          e.children = c;
+          return e;
+        });
+        out.add(n);
+      }
+      return out;
+    }
+
+    public SomMetaRef content() {
+      return new SomMetaRef(tree, path + "/content");
+    }
+
+    public SomListMetaRef<FacetCriterionEntryNav> criteria() {
+      return new SomListMetaRef<>(tree, path + "/FACRIT-CRIT-LST", (t, p) -> new FacetCriterionEntryNav(t, p));
+    }
+
+    public SomListMetaRef<FacetExampleEntryNav> examples() {
+      return new SomListMetaRef<>(tree, path + "/FAEXM-EXAM-LST", (t, p) -> new FacetExampleEntryNav(t, p));
     }
   }
 
@@ -42643,6 +42813,79 @@ public final class TomSomV0Meta {
 
     public SomListMetaRef<ExternalSystemContextEntryNav> systems() {
       return new SomListMetaRef<>(tree, path + "/EXSYCO-SYST-LST", (t, p) -> new ExternalSystemContextEntryNav(t, p));
+    }
+  }
+
+  // FacetCriterionEntryNav holds the dot-notation accessors of `FacetCriterionEntry` (SOM §8).
+  // Every method is one navigable position: `.path` is the absolute document
+  // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
+  // remain valid document positions while `.meta()` throws (the metadata tree
+  // ends there).
+  public static final class FacetCriterionEntryNav extends SomMetaRef {
+    public FacetCriterionEntryNav(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+
+    // The metadata children of `FacetCriterionEntry` (SOM §7.2), bridge-identical.
+    static List<SomMetaNode> metaChildren(Set<String> s) {
+      List<SomMetaNode> out = new ArrayList<>();
+      {
+        SomMetaNode n = new SomMetaNode("FacetCriterionEntry", SomMetaKind.FORM, "String");
+        n.memberName = "content";
+        n.serializationOrder = 0;
+        n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+        n.form = new SomFormMeta(Arrays.asList(
+            new SomFormFieldMeta("given", "String", "Given (precondition/context)", false, "Precondition or context that holds before the action", 0),
+            new SomFormFieldMeta("when", "String", "When (action/trigger)", false, "Action or trigger that occurs", 1),
+            new SomFormFieldMeta("then", "String", "Then (expected outcome)", true, "Expected outcome after the action", 2),
+            new SomFormFieldMeta("and", "String", "And (additional outcomes)", false, "Any additional expected outcomes", 3),
+            new SomFormFieldMeta("verificationMethod", "String", "Verification Method (Manual, Automated, Inspection, Demo)", false, "Manual, Automated, Inspection, or Demo", 4),
+            new SomFormFieldMeta("testType", "String", "Test Type (Unit, Integration, System, Acceptance, UAT)", false, "Unit, Integration, System, Acceptance, or UAT", 5),
+            new SomFormFieldMeta("priority", "ImportanceBand", "Priority", false, "Qualitative priority band.", 6, java.util.List.of("critical", "high", "medium", "low")),
+            new SomFormFieldMeta("status", "String", "Status (Draft, Ready, Passed, Failed, Blocked)", false, "Draft, Ready, Passed, Failed, or Blocked", 7),
+            new SomFormFieldMeta("concerns", "String", "Concerns", false, "On a screen: the section id of the screen state (`SCRST`) or action (`SCRAC`) the criterion is about; empty elsewhere.", 8),
+            new SomFormFieldMeta("origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 9)));
+        out.add(n);
+      }
+      return out;
+    }
+
+    public SomMetaRef content() {
+      return new SomMetaRef(tree, path + "/content");
+    }
+  }
+
+  // FacetExampleEntryNav holds the dot-notation accessors of `FacetExampleEntry` (SOM §8).
+  // Every method is one navigable position: `.path` is the absolute document
+  // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
+  // remain valid document positions while `.meta()` throws (the metadata tree
+  // ends there).
+  public static final class FacetExampleEntryNav extends SomMetaRef {
+    public FacetExampleEntryNav(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+
+    // The metadata children of `FacetExampleEntry` (SOM §7.2), bridge-identical.
+    static List<SomMetaNode> metaChildren(Set<String> s) {
+      List<SomMetaNode> out = new ArrayList<>();
+      {
+        SomMetaNode n = new SomMetaNode("FacetExampleEntry", SomMetaKind.FORM, "String");
+        n.memberName = "content";
+        n.serializationOrder = 0;
+        n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+        n.form = new SomFormMeta(Arrays.asList(
+            new SomFormFieldMeta("scenario", "String", "Scenario", false, "Description of the example scenario", 0),
+            new SomFormFieldMeta("input", "String", "Input", false, "Example input values", 1),
+            new SomFormFieldMeta("expectedOutcome", "String", "Expected Outcome", true, "Expected result", 2),
+            new SomFormFieldMeta("kind", "ExampleKind", "Kind", false, "positive, negative, edgeCase, boundary or error", 3, java.util.List.of("positive", "negative", "edgeCase", "boundary", "error")),
+            new SomFormFieldMeta("origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 4)));
+        out.add(n);
+      }
+      return out;
+    }
+
+    public SomMetaRef content() {
+      return new SomMetaRef(tree, path + "/content");
     }
   }
 
@@ -50537,6 +50780,17 @@ public final class TomSomV0Meta {
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("ISO/IEC/IEEE 29148 §6 — operational scenarios & interface requirements", "BABOK v3 — use cases & scenarios"), "connotation", "Traces the interaction to related processes, requirements, data, business objects, rules, integrations and test cases.")));
         out.add(n);
       }
+      out.add(metaCx("ExamplesAndCriteria", s, ExamplesAndCriteriaNav::metaChildren, (r, c) -> {
+        SomMetaNode n = new SomMetaNode("ExamplesAndCriteria", SomMetaKind.COMPLEX, "ExamplesAndCriteria");
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.serializationOrder = 14;
+        n.docComment = "The criteria of the main, alternative and exception flows, and their\nexamples.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+        n.recursive = r;
+        n.children = c;
+        return n;
+      }));
       return out;
     }
 
@@ -50594,6 +50848,10 @@ public final class TomSomV0Meta {
 
     public SomMetaRef traceability() {
       return new SomMetaRef(tree, path + "/INTR");
+    }
+
+    public ExamplesAndCriteriaNav examplesAndCriteria() {
+      return new ExamplesAndCriteriaNav(tree, path + "/examplesAndCriteria");
     }
   }
 
@@ -51654,7 +51912,8 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("preconditions", "String", "Preconditions", false, "State required before running the scenario", 1),
             new SomFormFieldMeta("testSteps", "String", "Test Steps", false, "Steps to execute the scenario", 2),
             new SomFormFieldMeta("expectedResult", "String", "Expected Result", false, "Result expected on success", 3),
-            new SomFormFieldMeta("automated", "bool", "Automated", false, "Whether the scenario is automated", 4)));
+            new SomFormFieldMeta("automated", "bool", "Automated", false, "Whether the scenario is automated", 4),
+            new SomFormFieldMeta("origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 5)));
         out.add(n);
       }
       return out;
@@ -64545,6 +64804,17 @@ public final class TomSomV0Meta {
         n.children = c;
         return n;
       }));
+      out.add(metaCx("RequirementTestCases", s, RequirementTestCasesNav::metaChildren, (r, c) -> {
+        SomMetaNode n = new SomMetaNode("RequirementTestCases", SomMetaKind.COMPLEX, "RequirementTestCases");
+        n.memberName = "testCases";
+        n.classSectionId = "RETECA";
+        n.serializationOrder = 7;
+        n.docComment = "The test cases that verify this requirement.";
+        n.classDocComment = "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.";
+        n.recursive = r;
+        n.children = c;
+        return n;
+      }));
       return out;
     }
 
@@ -64574,6 +64844,10 @@ public final class TomSomV0Meta {
 
     public RequirementDependenciesNav dependencies() {
       return new RequirementDependenciesNav(tree, path + "/dependencies");
+    }
+
+    public RequirementTestCasesNav testCases() {
+      return new RequirementTestCasesNav(tree, path + "/testCases");
     }
   }
 
@@ -77825,7 +78099,8 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("testType", "String", "Test Type (Unit, Integration, System, Acceptance, UAT, Regression)", false, "Unit, Integration, System, Acceptance, UAT, or Regression", 0),
             new SomFormFieldMeta("testCategory", "String", "Test Category (Positive, Negative, Boundary, Error, Performance)", false, "Positive, Negative, Boundary, Error, or Performance", 1),
-            new SomFormFieldMeta("preconditions", "String", "Preconditions", false, "Conditions that must hold before the test runs", 2)));
+            new SomFormFieldMeta("preconditions", "String", "Preconditions", false, "Conditions that must hold before the test runs", 2),
+            new SomFormFieldMeta("origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 3)));
         out.add(n);
       }
       {
@@ -81289,11 +81564,26 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("exemptionProcess", "String", "Exemption Process", false, "None | ManagerApproval | SecurityOfficerApproval | CommitteeApproval — process for granting exemptions", 7)));
         out.add(n);
       }
+      out.add(metaCx("ExamplesAndCriteria", s, ExamplesAndCriteriaNav::metaChildren, (r, c) -> {
+        SomMetaNode n = new SomMetaNode("ExamplesAndCriteria", SomMetaKind.COMPLEX, "ExamplesAndCriteria");
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.serializationOrder = 1;
+        n.docComment = "The criteria and examples of what the call matrix cannot express.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+        n.recursive = r;
+        n.children = c;
+        return n;
+      }));
       return out;
     }
 
     public SomMetaRef content() {
       return new SomMetaRef(tree, path + "/content");
+    }
+
+    public ExamplesAndCriteriaNav examplesAndCriteria() {
+      return new ExamplesAndCriteriaNav(tree, path + "/examplesAndCriteria");
     }
   }
 
@@ -81356,11 +81646,26 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("maskingRules", "String", "Masking Rules", false, "Fields masked or redacted for this role (e.g. SSN-last4, email-domain-only, salary-hidden)", 3)));
         out.add(n);
       }
+      out.add(metaCx("ExamplesAndCriteria", s, ExamplesAndCriteriaNav::metaChildren, (r, c) -> {
+        SomMetaNode n = new SomMetaNode("ExamplesAndCriteria", SomMetaKind.COMPLEX, "ExamplesAndCriteria");
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.serializationOrder = 1;
+        n.docComment = "The criteria and examples of what the call matrix cannot express.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+        n.recursive = r;
+        n.children = c;
+        return n;
+      }));
       return out;
     }
 
     public SomMetaRef content() {
       return new SomMetaRef(tree, path + "/content");
+    }
+
+    public ExamplesAndCriteriaNav examplesAndCriteria() {
+      return new ExamplesAndCriteriaNav(tree, path + "/examplesAndCriteria");
     }
   }
 
@@ -81655,11 +81960,26 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("overridable", "bool", "Overridable", false, "Yes | No — whether the child role can override inherited permissions from this parent", 5)));
         out.add(n);
       }
+      out.add(metaCx("ExamplesAndCriteria", s, ExamplesAndCriteriaNav::metaChildren, (r, c) -> {
+        SomMetaNode n = new SomMetaNode("ExamplesAndCriteria", SomMetaKind.COMPLEX, "ExamplesAndCriteria");
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.serializationOrder = 1;
+        n.docComment = "The criteria and examples of what the call matrix cannot express.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+        n.recursive = r;
+        n.children = c;
+        return n;
+      }));
       return out;
     }
 
     public SomMetaRef content() {
       return new SomMetaRef(tree, path + "/content");
+    }
+
+    public ExamplesAndCriteriaNav examplesAndCriteria() {
+      return new ExamplesAndCriteriaNav(tree, path + "/examplesAndCriteria");
     }
   }
 
@@ -82096,7 +82416,8 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("scenario", "String", "Scenario", false, "Description of the example scenario", 0),
             new SomFormFieldMeta("inputData", "String", "Input Data", false, "Example input values", 1),
             new SomFormFieldMeta("expectedOutcome", "String", "Expected Outcome", false, "Expected result of rule evaluation", 2),
-            new SomFormFieldMeta("exampleType", "String", "Example Type", false, "Positive | Negative | EdgeCase | BoundaryCondition", 3)));
+            new SomFormFieldMeta("exampleType", "String", "Example Type", false, "Positive | Negative | EdgeCase | BoundaryCondition", 3),
+            new SomFormFieldMeta("origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 4)));
         out.add(n);
       }
       return out;
@@ -82904,6 +83225,17 @@ public final class TomSomV0Meta {
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("ISO/IEC/IEEE 29119 — software testing (scenario validation)", "Cockburn — Writing Effective Use Cases: success guarantees"), "connotation", "Defines how the scenario is validated: acceptance criteria, test references, verification method, and expected metrics.")));
         out.add(n);
       }
+      out.add(metaCx("ExamplesAndCriteria", s, ExamplesAndCriteriaNav::metaChildren, (r, c) -> {
+        SomMetaNode n = new SomMetaNode("ExamplesAndCriteria", SomMetaKind.COMPLEX, "ExamplesAndCriteria");
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.serializationOrder = 8;
+        n.docComment = "The criteria and examples of the scenario as structured lists; the\nvalidation section (`SCVA`) keeps the narrative.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+        n.recursive = r;
+        n.children = c;
+        return n;
+      }));
       return out;
     }
 
@@ -82937,6 +83269,10 @@ public final class TomSomV0Meta {
 
     public SomMetaRef validation() {
       return new SomMetaRef(tree, path + "/SCVA");
+    }
+
+    public ExamplesAndCriteriaNav examplesAndCriteria() {
+      return new ExamplesAndCriteriaNav(tree, path + "/examplesAndCriteria");
     }
   }
 
@@ -84548,6 +84884,17 @@ public final class TomSomV0Meta {
         });
         out.add(n);
       }
+      out.add(metaCx("ExamplesAndCriteria", s, ExamplesAndCriteriaNav::metaChildren, (r, c) -> {
+        SomMetaNode n = new SomMetaNode("ExamplesAndCriteria", SomMetaKind.COMPLEX, "ExamplesAndCriteria");
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.serializationOrder = 12;
+        n.docComment = "The criteria and examples of the screen; a criterion may name one of\nthe screen's states or actions (`concerns`).";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+        n.recursive = r;
+        n.children = c;
+        return n;
+      }));
       return out;
     }
 
@@ -84597,6 +84944,10 @@ public final class TomSomV0Meta {
 
     public SomListMetaRef<ScreenResponsiveRuleEntryNav> responsiveRules() {
       return new SomListMetaRef<>(tree, path + "/SCRERU-RESP-LST", (t, p) -> new ScreenResponsiveRuleEntryNav(t, p));
+    }
+
+    public ExamplesAndCriteriaNav examplesAndCriteria() {
+      return new ExamplesAndCriteriaNav(tree, path + "/examplesAndCriteria");
     }
   }
 
@@ -86860,6 +87211,17 @@ public final class TomSomV0Meta {
         n.children = c;
         return n;
       }));
+      out.add(metaCx("RequirementTestCases", s, RequirementTestCasesNav::metaChildren, (r, c) -> {
+        SomMetaNode n = new SomMetaNode("RequirementTestCases", SomMetaKind.COMPLEX, "RequirementTestCases");
+        n.memberName = "testCases";
+        n.classSectionId = "RETECA";
+        n.serializationOrder = 9;
+        n.docComment = "The test cases that verify this requirement.";
+        n.classDocComment = "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.";
+        n.recursive = r;
+        n.children = c;
+        return n;
+      }));
       return out;
     }
 
@@ -86897,6 +87259,10 @@ public final class TomSomV0Meta {
 
     public RequirementTraceabilityNav traceability() {
       return new RequirementTraceabilityNav(tree, path + "/traceability");
+    }
+
+    public RequirementTestCasesNav testCases() {
+      return new RequirementTestCasesNav(tree, path + "/testCases");
     }
   }
 
@@ -87828,6 +88194,37 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("stepUpCondition", "String", "Step-Up Condition", false, "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)", 6)));
         out.add(n);
       }
+      {
+        SomMetaNode n = new SomMetaNode("ServerOperationEntry", SomMetaKind.CONTENT, "String");
+        n.memberName = "preconditions";
+        n.sectionId = "SVOPRE";
+        n.serializationOrder = 6;
+        n.contentType = new SomContentTypeMeta("text", "");
+        n.contentHelp = "State what must hold before the operation is called: the caller's state, the data that must exist, the conditions on the request.";
+        n.docComment = "What must hold before the operation is called: the caller's state, the\ndata that must exist, the conditions on the request.";
+        out.add(n);
+      }
+      {
+        SomMetaNode n = new SomMetaNode("ServerOperationEntry", SomMetaKind.CONTENT, "String");
+        n.memberName = "postconditions";
+        n.sectionId = "SVOPOS";
+        n.serializationOrder = 7;
+        n.contentType = new SomContentTypeMeta("text", "");
+        n.contentHelp = "State what holds after the operation succeeded: the data changed, the state reached, what the caller may rely on.";
+        n.docComment = "What holds after the operation succeeded: the data changed, the state\nreached, what the caller may rely on.";
+        out.add(n);
+      }
+      out.add(metaCx("ExamplesAndCriteria", s, ExamplesAndCriteriaNav::metaChildren, (r, c) -> {
+        SomMetaNode n = new SomMetaNode("ExamplesAndCriteria", SomMetaKind.COMPLEX, "ExamplesAndCriteria");
+        n.memberName = "examplesAndCriteria";
+        n.classSectionId = "EXACR";
+        n.serializationOrder = 8;
+        n.docComment = "The examples and criteria that state this item's behaviour precisely\nenough to derive its tests.";
+        n.classDocComment = "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.";
+        n.recursive = r;
+        n.children = c;
+        return n;
+      }));
       return out;
     }
 
@@ -87853,6 +88250,18 @@ public final class TomSomV0Meta {
 
     public SomMetaRef controls() {
       return new SomMetaRef(tree, path + "/SVOCT");
+    }
+
+    public SomMetaRef preconditions() {
+      return new SomMetaRef(tree, path + "/SVOPRE");
+    }
+
+    public SomMetaRef postconditions() {
+      return new SomMetaRef(tree, path + "/SVOPOS");
+    }
+
+    public ExamplesAndCriteriaNav examplesAndCriteria() {
+      return new ExamplesAndCriteriaNav(tree, path + "/examplesAndCriteria");
     }
   }
 
@@ -100953,6 +101362,17 @@ public final class TomSomV0Meta {
         n.children = c;
         return n;
       }));
+      out.add(metaCx("RequirementTestCases", s, RequirementTestCasesNav::metaChildren, (r, c) -> {
+        SomMetaNode n = new SomMetaNode("RequirementTestCases", SomMetaKind.COMPLEX, "RequirementTestCases");
+        n.memberName = "testCases";
+        n.classSectionId = "RETECA";
+        n.serializationOrder = 9;
+        n.docComment = "The test cases that verify this requirement.";
+        n.classDocComment = "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.";
+        n.recursive = r;
+        n.children = c;
+        return n;
+      }));
       return out;
     }
 
@@ -100990,6 +101410,10 @@ public final class TomSomV0Meta {
 
     public RequirementTraceabilityNav traceability() {
       return new RequirementTraceabilityNav(tree, path + "/traceability");
+    }
+
+    public RequirementTestCasesNav testCases() {
+      return new RequirementTestCasesNav(tree, path + "/testCases");
     }
   }
 
@@ -118001,6 +118425,14 @@ public final class TomSomV0Meta {
       return new SomListMetaRef<>(tree, path + "/securityAndAccessModel/accessControl/authorization/AZHAN-HAND-LST", (t, p) -> new AccessHandlerEntryId(t, p));
     }
 
+    public SomListMetaRef<FacetCriterionEntryId> FACRIT_CRIT_LST() {
+      return new SomListMetaRef<>(tree, path + "/securityAndAccessModel/accessControl/examplesAndCriteria/FACRIT-CRIT-LST", (t, p) -> new FacetCriterionEntryId(t, p));
+    }
+
+    public SomListMetaRef<FacetExampleEntryId> FAEXM_EXAM_LST() {
+      return new SomListMetaRef<>(tree, path + "/securityAndAccessModel/accessControl/examplesAndCriteria/FAEXM-EXAM-LST", (t, p) -> new FacetExampleEntryId(t, p));
+    }
+
     public SomListMetaRef<SecurityEventEntryId> SEVT_CUST_LST() {
       return new SomListMetaRef<>(tree, path + "/securityAndAccessModel/auditAndLogging/securityEvents/SEVT-CUST-LST", (t, p) -> new SecurityEventEntryId(t, p));
     }
@@ -126907,6 +127339,14 @@ public final class TomSomV0Meta {
       return new SomListMetaRef<>(tree, path + "/accessControl/authorization/AZHAN-HAND-LST", (t, p) -> new AccessHandlerEntryId(t, p));
     }
 
+    public SomListMetaRef<FacetCriterionEntryId> FACRIT_CRIT_LST() {
+      return new SomListMetaRef<>(tree, path + "/accessControl/examplesAndCriteria/FACRIT-CRIT-LST", (t, p) -> new FacetCriterionEntryId(t, p));
+    }
+
+    public SomListMetaRef<FacetExampleEntryId> FAEXM_EXAM_LST() {
+      return new SomListMetaRef<>(tree, path + "/accessControl/examplesAndCriteria/FAEXM-EXAM-LST", (t, p) -> new FacetExampleEntryId(t, p));
+    }
+
     public SomListMetaRef<SecurityEventEntryId> SEVT_CUST_LST() {
       return new SomListMetaRef<>(tree, path + "/auditAndLogging/securityEvents/SEVT-CUST-LST", (t, p) -> new SecurityEventEntryId(t, p));
     }
@@ -128572,6 +129012,24 @@ public final class TomSomV0Meta {
     public ErrorCodeEntryId(SomMetaTree tree, String path) {
       super(tree, path);
     }
+
+    public SomListMetaRef<ErrorRaisedByEntryId> ERRAIS_RAIS_LST() {
+      return new SomListMetaRef<>(tree, path + "/ERRAIS-RAIS-LST", (t, p) -> new ErrorRaisedByEntryId(t, p));
+    }
+
+    public SomListMetaRef<FacetExampleEntryId> FAEXM_CODE_LST() {
+      return new SomListMetaRef<>(tree, path + "/FAEXM-CODE-LST", (t, p) -> new FacetExampleEntryId(t, p));
+    }
+  }
+
+  // ErrorRaisedByEntryId holds the ID-tree accessors of `ErrorRaisedByEntry` (SOM §8): methods
+  // named by section id (`-` → `_`), hoisted through id-less members so every
+  // reachable id is one step. `.path` and `.meta()` agree with the dot-notation
+  // surface.
+  public static final class ErrorRaisedByEntryId extends SomMetaRef {
+    public ErrorRaisedByEntryId(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
   }
 
   // EvaluationCriterionEntryId holds the ID-tree accessors of `EvaluationCriterionEntry` (SOM §8): methods
@@ -129091,6 +129549,26 @@ public final class TomSomV0Meta {
 
     public SomMetaRef EXSYCO_DATA() {
       return new SomMetaRef(tree, path + "/EXSYCO-DATA");
+    }
+  }
+
+  // FacetCriterionEntryId holds the ID-tree accessors of `FacetCriterionEntry` (SOM §8): methods
+  // named by section id (`-` → `_`), hoisted through id-less members so every
+  // reachable id is one step. `.path` and `.meta()` agree with the dot-notation
+  // surface.
+  public static final class FacetCriterionEntryId extends SomMetaRef {
+    public FacetCriterionEntryId(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+  }
+
+  // FacetExampleEntryId holds the ID-tree accessors of `FacetExampleEntry` (SOM §8): methods
+  // named by section id (`-` → `_`), hoisted through id-less members so every
+  // reachable id is one step. `.path` and `.meta()` agree with the dot-notation
+  // surface.
+  public static final class FacetExampleEntryId extends SomMetaRef {
+    public FacetExampleEntryId(SomMetaTree tree, String path) {
+      super(tree, path);
     }
   }
 
@@ -130031,6 +130509,14 @@ public final class TomSomV0Meta {
 
     public SomMetaRef INTR() {
       return new SomMetaRef(tree, path + "/INTR");
+    }
+
+    public SomListMetaRef<FacetCriterionEntryId> FACRIT_CRIT_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FACRIT-CRIT-LST", (t, p) -> new FacetCriterionEntryId(t, p));
+    }
+
+    public SomListMetaRef<FacetExampleEntryId> FAEXM_EXAM_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FAEXM-EXAM-LST", (t, p) -> new FacetExampleEntryId(t, p));
     }
   }
 
@@ -131187,6 +131673,10 @@ public final class TomSomV0Meta {
 
     public SomListMetaRef<RequirementDependencyEntryId> RQDEP_ITEM_LST() {
       return new SomListMetaRef<>(tree, path + "/dependencies/RQDEP-ITEM-LST", (t, p) -> new RequirementDependencyEntryId(t, p));
+    }
+
+    public SomListMetaRef<RequirementTestCaseEntryId> RQTSC_TEST_LST() {
+      return new SomListMetaRef<>(tree, path + "/testCases/RQTSC-TEST-LST", (t, p) -> new RequirementTestCaseEntryId(t, p));
     }
   }
 
@@ -132986,6 +133476,14 @@ public final class TomSomV0Meta {
     public RoleCombinationConstraintEntryId(SomMetaTree tree, String path) {
       super(tree, path);
     }
+
+    public SomListMetaRef<FacetCriterionEntryId> FACRIT_CRIT_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FACRIT-CRIT-LST", (t, p) -> new FacetCriterionEntryId(t, p));
+    }
+
+    public SomListMetaRef<FacetExampleEntryId> FAEXM_EXAM_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FAEXM-EXAM-LST", (t, p) -> new FacetExampleEntryId(t, p));
+    }
   }
 
   // RoleCompetencyEntryId holds the ID-tree accessors of `RoleCompetencyEntry` (SOM §8): methods
@@ -133005,6 +133503,14 @@ public final class TomSomV0Meta {
   public static final class RoleDataScopeEntryId extends SomMetaRef {
     public RoleDataScopeEntryId(SomMetaTree tree, String path) {
       super(tree, path);
+    }
+
+    public SomListMetaRef<FacetCriterionEntryId> FACRIT_CRIT_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FACRIT-CRIT-LST", (t, p) -> new FacetCriterionEntryId(t, p));
+    }
+
+    public SomListMetaRef<FacetExampleEntryId> FAEXM_EXAM_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FAEXM-EXAM-LST", (t, p) -> new FacetExampleEntryId(t, p));
     }
   }
 
@@ -133035,6 +133541,14 @@ public final class TomSomV0Meta {
   public static final class RoleInheritanceRuleEntryId extends SomMetaRef {
     public RoleInheritanceRuleEntryId(SomMetaTree tree, String path) {
       super(tree, path);
+    }
+
+    public SomListMetaRef<FacetCriterionEntryId> FACRIT_CRIT_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FACRIT-CRIT-LST", (t, p) -> new FacetCriterionEntryId(t, p));
+    }
+
+    public SomListMetaRef<FacetExampleEntryId> FAEXM_EXAM_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FAEXM-EXAM-LST", (t, p) -> new FacetExampleEntryId(t, p));
     }
   }
 
@@ -133133,6 +133647,14 @@ public final class TomSomV0Meta {
 
     public SomMetaRef SCVA() {
       return new SomMetaRef(tree, path + "/SCVA");
+    }
+
+    public SomListMetaRef<FacetCriterionEntryId> FACRIT_CRIT_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FACRIT-CRIT-LST", (t, p) -> new FacetCriterionEntryId(t, p));
+    }
+
+    public SomListMetaRef<FacetExampleEntryId> FAEXM_EXAM_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FAEXM-EXAM-LST", (t, p) -> new FacetExampleEntryId(t, p));
     }
   }
 
@@ -133436,6 +133958,14 @@ public final class TomSomV0Meta {
     public SomListMetaRef<ScreenResponsiveRuleEntryId> SCRERU_RESP_LST() {
       return new SomListMetaRef<>(tree, path + "/SCRERU-RESP-LST", (t, p) -> new ScreenResponsiveRuleEntryId(t, p));
     }
+
+    public SomListMetaRef<FacetCriterionEntryId> FACRIT_CRIT_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FACRIT-CRIT-LST", (t, p) -> new FacetCriterionEntryId(t, p));
+    }
+
+    public SomListMetaRef<FacetExampleEntryId> FAEXM_EXAM_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FAEXM-EXAM-LST", (t, p) -> new FacetExampleEntryId(t, p));
+    }
   }
 
   // ScreenFieldEntryId holds the ID-tree accessors of `ScreenFieldEntry` (SOM §8): methods
@@ -133658,6 +134188,10 @@ public final class TomSomV0Meta {
     public SomMetaRef RETRIM() {
       return new SomMetaRef(tree, path + "/traceability/RETRIM");
     }
+
+    public SomListMetaRef<RequirementTestCaseEntryId> RQTSC_TEST_LST() {
+      return new SomListMetaRef<>(tree, path + "/testCases/RQTSC-TEST-LST", (t, p) -> new RequirementTestCaseEntryId(t, p));
+    }
   }
 
   // SecurityStandardComplianceEntryId holds the ID-tree accessors of `SecurityStandardComplianceEntry` (SOM §8): methods
@@ -133801,6 +134335,22 @@ public final class TomSomV0Meta {
 
     public SomMetaRef SVOCT() {
       return new SomMetaRef(tree, path + "/SVOCT");
+    }
+
+    public SomMetaRef SVOPRE() {
+      return new SomMetaRef(tree, path + "/SVOPRE");
+    }
+
+    public SomMetaRef SVOPOS() {
+      return new SomMetaRef(tree, path + "/SVOPOS");
+    }
+
+    public SomListMetaRef<FacetCriterionEntryId> FACRIT_CRIT_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FACRIT-CRIT-LST", (t, p) -> new FacetCriterionEntryId(t, p));
+    }
+
+    public SomListMetaRef<FacetExampleEntryId> FAEXM_EXAM_LST() {
+      return new SomListMetaRef<>(tree, path + "/examplesAndCriteria/FAEXM-EXAM-LST", (t, p) -> new FacetExampleEntryId(t, p));
     }
   }
 
@@ -135013,6 +135563,10 @@ public final class TomSomV0Meta {
 
     public SomMetaRef RETRIM() {
       return new SomMetaRef(tree, path + "/traceability/RETRIM");
+    }
+
+    public SomListMetaRef<RequirementTestCaseEntryId> RQTSC_TEST_LST() {
+      return new SomListMetaRef<>(tree, path + "/testCases/RQTSC-TEST-LST", (t, p) -> new RequirementTestCaseEntryId(t, p));
     }
   }
 

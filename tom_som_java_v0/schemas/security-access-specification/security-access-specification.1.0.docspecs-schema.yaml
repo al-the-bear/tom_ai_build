@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: security-access-specification/1.15
+# Schema: security-access-specification/1.16
 
 title-format: "# <!--[SAS]--> Security & Access Specification"
 section-types:
@@ -27,6 +27,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per entitlement reference.
+  facrit-crit-lst:
+    prefix: FACRIT_CRIT_LST
+    subsection-types:
+      facrit-crit:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one criterion per testable condition.
   idprde-deta-lst:
     prefix: IDPRDE_DETA_LST
     subsection-types:
@@ -123,6 +131,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per registered access handler.
+  faexm-exam-lst:
+    prefix: FAEXM_EXAM_LST
+    subsection-types:
+      faexm-exam:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one example per case worth a test: positive, negative, edge case, boundary, error."
   gbrlx-glob-lst:
     prefix: GBRLX_GLOB_LST
     subsection-types:
@@ -327,6 +343,12 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per entitlement.
+  facrit-crit:
+    prefix: FACRIT_CRIT_
+    pattern-check-id:
+      pattern: ^FACRIT-CRIT-.+$
+      error-message: IDs of this section must match FACRIT-CRIT-xxx
+    description: Add one criterion per testable condition.
   idprde-deta:
     prefix: IDPRDE_DETA_
     pattern-check-id:
@@ -366,6 +388,9 @@ section-types:
     description: Add one entry per protected resource.
   rodasc-data:
     prefix: RODASC_DATA_
+    subsection-types:
+      exacr:
+        max-count: 1
     pattern-check-id:
       pattern: ^RODASC-DATA-.+$
       error-message: IDs of this section must match RODASC-DATA-xxx
@@ -406,6 +431,12 @@ section-types:
       pattern: ^AZHAN-HAND-.+$
       error-message: IDs of this section must match AZHAN-HAND-xxx
     description: Add one entry per registered access handler.
+  faexm-exam:
+    prefix: FAEXM_EXAM_
+    pattern-check-id:
+      pattern: ^FAEXM-EXAM-.+$
+      error-message: IDs of this section must match FAEXM-EXAM-xxx
+    description: "Add one example per case worth a test: positive, negative, edge case, boundary, error."
   gbrlx-glob:
     prefix: GBRLX_GLOB_
     pattern-check-id:
@@ -480,12 +511,18 @@ section-types:
     description: Add one entry per MFA method definition.
   rlcmb-comb:
     prefix: RLCMB_COMB_
+    subsection-types:
+      exacr:
+        max-count: 1
     pattern-check-id:
       pattern: ^RLCMB-COMB-.+$
       error-message: IDs of this section must match RLCMB-COMB-xxx
     description: Add one entry per role combination rule.
   rlinh-inhe:
     prefix: RLINH_INHE_
+    subsection-types:
+      exacr:
+        max-count: 1
     pattern-check-id:
       pattern: ^RLINH-INHE-.+$
       error-message: IDs of this section must match RLINH-INHE-xxx
@@ -977,6 +1014,14 @@ section-types:
   dochd:
     prefix: DOCHD
     description: Standard TomSpecs document header.
+  exacr:
+    prefix: EXACR
+    subsection-types:
+      facrit-crit-lst:
+        max-count: 1
+      faexm-exam-lst:
+        max-count: 1
+    description: "State the behaviour as criteria (given, when, then) and examples (input, expected outcome). Write one criterion per testable condition and one example per case worth a test: the normal case, the refusals, the edge cases, the limits and the failures."
   iameg:
     prefix: IAMEG
     format: iameg-form

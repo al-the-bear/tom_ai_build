@@ -13,6 +13,8 @@ library;
 
 import 'package:tom_specs_core/tom_specs_core.dart';
 
+import 'examples_and_criteria.dart';
+
 import '../document_stubs.dart';
 import '../common/enums.dart';
 
@@ -4158,6 +4160,7 @@ following Cockburn's fully dressed use case template.
 @CodeSpecKind([
   CodeSpecPart.action,
 ], note: 'CE-AC — a use case / interaction is a user-triggered action')
+@TestBasis()
 class InteractionEntry extends DocSpecsSection {
   @ContentHelp(
     'Narrative for this interaction — the situation it arises in and why it '
@@ -4601,6 +4604,11 @@ class InteractionEntry extends DocSpecsSection {
   ])
   @SerializationOrder(13)
   DocSpecsSection? traceability;
+
+  /// The criteria of the main, alternative and exception flows, and their
+  /// examples.
+  @SerializationOrder(14)
+  ExamplesAndCriteria examplesAndCriteria = ExamplesAndCriteria();
 }
 
 /// Stakeholders and interests.
@@ -5650,6 +5658,7 @@ and places their first order."
   [CodeSpecPart.action],
   note: 'CE-AC — an end-to-end scenario is a goal-directed sequence of actions',
 )
+@TestBasis()
 class ScenarioEntry extends DocSpecsSection {
   @ContentHelp(
     'Narrative for this scenario — the end-to-end story it tells, beyond '
@@ -5949,6 +5958,11 @@ class ScenarioEntry extends DocSpecsSection {
   ])
   @SerializationOrder(7)
   DocSpecsSection? validation;
+
+  /// The criteria and examples of the scenario as structured lists; the
+  /// validation section (`SCVA`) keeps the narrative.
+  @SerializationOrder(8)
+  ExamplesAndCriteria examplesAndCriteria = ExamplesAndCriteria();
 }
 
 /// A scenario step entry.

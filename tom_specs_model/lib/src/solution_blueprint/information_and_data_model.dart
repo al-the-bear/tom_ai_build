@@ -5,6 +5,8 @@ library;
 
 import 'package:tom_specs_core/tom_specs_core.dart';
 
+import 'examples_and_criteria.dart';
+
 import '../common/authorization_requirement.dart';
 import '../document_stubs.dart';
 import '../common/enums.dart';
@@ -4176,6 +4178,7 @@ class FunctionDataMatrixEntry extends DocSpecsSection {
 ], note: 'Business rule → validation (field/form rule).')
 @DetailedIn(D03InformationModel)
 @SyncedWith(D03InformationModel)
+@TestBasis()
 class BusinessRuleEntry extends DocSpecsSection {
   @ContentHelp(
     'Narrative for this business rule — the intent behind it, beyond the '
@@ -4601,6 +4604,7 @@ class AffectedFunctionEntry extends DocSpecsSection {
 @CodeSpecKind([
   CodeSpecPart.validation,
 ], note: 'Rule example → validation test case (Phase 5 derivation).')
+@TestFacet()
 class RuleExampleEntry extends DocSpecsSection {
   @Form([
     Field(
@@ -4621,6 +4625,15 @@ class RuleExampleEntry extends DocSpecsSection {
       String,
       'Example Type',
       hint: 'Positive | Negative | EdgeCase | BoundaryCondition',
+    ),
+    Field(
+      'origin',
+      String,
+      'Origin',
+      hint:
+          'Only on a clarification: the release and the defect change item '
+          'that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). '
+          'Kept across releases and the history reset.',
     ),
   ])
   @override
@@ -5865,6 +5878,7 @@ from D09's system/network/display error catalogue.
       'arm carries. Also cross-referenced by CE-VA rule error codes and CE-TX '
       'error copy (one code, three consumers).',
 )
+@TestBasis()
 class ErrorCodeEntry extends DocSpecsSection {
   @Form([
     Field(
@@ -5917,6 +5931,23 @@ class ErrorCodeEntry extends DocSpecsSection {
   @override
   @SerializationOrder(0)
   String? content;
+
+  /// The operations that raise this code, each with the condition under
+  /// which it does.
+  @SectionId('ERRAIS-RAIS-LST')
+  @SectionIdPattern('ERRAIS-RAIS-xxx')
+  @ContentHelp(
+    'Add one entry per operation that raises the code, with the condition.',
+  )
+  @SerializationOrder(1)
+  List<ErrorRaisedByEntry> raisedBy = [];
+
+  /// Worked examples of the code: the input and situation that produce it.
+  @SectionId('FAEXM-CODE-LST')
+  @SectionIdPattern('FAEXM-CODE-xxx')
+  @ContentHelp('Add one example per situation that produces the code.')
+  @SerializationOrder(2)
+  List<FacetExampleEntry> codeExamples = [];
 }
 
 // ---------------------------------------------------------------------------
@@ -6381,6 +6412,7 @@ systems are inventoried under External Interfaces (EXIN) instead.
       'are authored. The request/response member shapes generate into the '
       'shared project; the operation itself into the server project (§4.2).',
 )
+@TestBasis()
 class ServerOperationEntry extends DocSpecsSection {
   @Form([
     Field(
@@ -6549,6 +6581,31 @@ class ServerOperationEntry extends DocSpecsSection {
   ])
   @SerializationOrder(5)
   DocSpecsSection? controls;
+
+  /// What must hold before the operation is called: the caller's state, the
+  /// data that must exist, the conditions on the request.
+  @SectionId('SVOPRE')
+  @ContentHelp(
+    'State what must hold before the operation is called: the caller\'s '
+    'state, the data that must exist, the conditions on the request.',
+  )
+  @SerializationOrder(6)
+  DocSpecsSection? preconditions;
+
+  /// What holds after the operation succeeded: the data changed, the state
+  /// reached, what the caller may rely on.
+  @SectionId('SVOPOS')
+  @ContentHelp(
+    'State what holds after the operation succeeded: the data changed, the '
+    'state reached, what the caller may rely on.',
+  )
+  @SerializationOrder(7)
+  DocSpecsSection? postconditions;
+
+  /// The examples and criteria that state this item's behaviour precisely
+  /// enough to derive its tests.
+  @SerializationOrder(8)
+  ExamplesAndCriteria examplesAndCriteria = ExamplesAndCriteria();
 }
 
 /// One standard-protocol shape of a server operation (form + parameter list).

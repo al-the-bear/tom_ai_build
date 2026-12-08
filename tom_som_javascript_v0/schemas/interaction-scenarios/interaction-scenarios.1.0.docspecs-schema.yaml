@@ -1,8 +1,16 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: interaction-scenarios/1.15
+# Schema: interaction-scenarios/1.16
 
 title-format: "# <!--[ISC]--> Interaction Scenarios"
 section-types:
+  facrit-crit-lst:
+    prefix: FACRIT_CRIT_LST
+    subsection-types:
+      facrit-crit:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one criterion per testable condition.
   inburu-busi-lst:
     prefix: INBURU_BUSI_LST
     subsection-types:
@@ -67,6 +75,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per extension step.
+  faexm-exam-lst:
+    prefix: FAEXM_EXAM_LST
+    subsection-types:
+      faexm-exam:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one example per case worth a test: positive, negative, edge case, boundary, error."
   mnsst-step-lst:
     prefix: MNSST_STEP_LST
     subsection-types:
@@ -184,6 +200,12 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per interaction.
+  facrit-crit:
+    prefix: FACRIT_CRIT_
+    pattern-check-id:
+      pattern: ^FACRIT-CRIT-.+$
+      error-message: IDs of this section must match FACRIT-CRIT-xxx
+    description: Add one criterion per testable condition.
   inburu-busi:
     prefix: INBURU_BUSI_
     pattern-check-id:
@@ -240,6 +262,12 @@ section-types:
       pattern: ^EXTST-STEP-.+$
       error-message: IDs of this section must match EXTST-STEP-xxx
     description: Add one entry per extension step.
+  faexm-exam:
+    prefix: FAEXM_EXAM_
+    pattern-check-id:
+      pattern: ^FAEXM-EXAM-.+$
+      error-message: IDs of this section must match FAEXM-EXAM-xxx
+    description: "Add one example per case worth a test: positive, negative, edge case, boundary, error."
   mnsst-step:
     prefix: MNSST_STEP_
     subsection-types:
@@ -295,6 +323,8 @@ section-types:
       scti:
         max-count: 1
       scva:
+        max-count: 1
+      exacr:
         max-count: 1
     pattern-check-id:
       pattern: ^SCNRY-SCEN-.+$
@@ -403,6 +433,8 @@ section-types:
         max-count: 1
       intr:
         max-count: 1
+      exacr:
+        max-count: 1
     pattern-check-id:
       pattern: ^INEN-INTE-.+$
       error-message: IDs of this section must match INEN-INTE-xxx
@@ -489,6 +521,14 @@ section-types:
   dochd:
     prefix: DOCHD
     description: Standard TomSpecs document header.
+  exacr:
+    prefix: EXACR
+    subsection-types:
+      facrit-crit-lst:
+        max-count: 1
+      faexm-exam-lst:
+        max-count: 1
+    description: "State the behaviour as criteria (given, when, then) and examples (input, expected outcome). Write one criterion per testable condition and one example per case worth a test: the normal case, the refusals, the edge cases, the limits and the failures."
   acid:
     prefix: ACID
     format: acid-form

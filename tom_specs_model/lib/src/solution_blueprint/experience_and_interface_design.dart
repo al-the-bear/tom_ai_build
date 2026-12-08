@@ -5,6 +5,8 @@ library;
 
 import 'package:tom_specs_core/tom_specs_core.dart';
 
+import 'examples_and_criteria.dart';
+
 import '../common/authorization_requirement.dart';
 import '../document_stubs.dart';
 import '../common/enums.dart';
@@ -1856,6 +1858,7 @@ Screens generate TomScaffold configurations with:
   CodeSpecPart.layout,
   CodeSpecPart.navigation,
 ], note: 'CE-LO + CE-NV — a screen is a routable, laid-out page.')
+@TestBasis()
 class ScreenEntry extends DocSpecsSection {
   @Form([
     Field(
@@ -2101,6 +2104,11 @@ class ScreenEntry extends DocSpecsSection {
   @ContentHelp('Add one entry per responsive rule.')
   @SerializationOrder(11)
   List<ScreenResponsiveRuleEntry> responsiveRules = [];
+
+  /// The criteria and examples of the screen; a criterion may name one of
+  /// the screen's states or actions (`concerns`).
+  @SerializationOrder(12)
+  ExamplesAndCriteria examplesAndCriteria = ExamplesAndCriteria();
 }
 
 // ---------------------------------------------------------------------------

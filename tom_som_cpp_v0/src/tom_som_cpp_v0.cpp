@@ -415,6 +415,25 @@ std::optional<std::string> EvidenceSide::parse(const std::string& token) {
   return std::nullopt;
 }
 
+std::optional<std::string> ExampleKind::parse(const std::string& token) {
+  if (token == positive) {
+    return token;
+  }
+  if (token == negative) {
+    return token;
+  }
+  if (token == edgeCase) {
+    return token;
+  }
+  if (token == boundary) {
+    return token;
+  }
+  if (token == error) {
+    return token;
+  }
+  return std::nullopt;
+}
+
 std::optional<std::string> ExportFieldKind::parse(const std::string& token) {
   if (token == string) {
     return token;
@@ -1310,6 +1329,9 @@ UserAuthorization AccessControlModel::authorization() const {
 }
 RoleMatrix AccessControlModel::roleMatrix() const {
   return RoleMatrix(doc(), som::joinPath(path(), "roleMatrix"));
+}
+ExamplesAndCriteria AccessControlModel::examplesAndCriteria() const {
+  return ExamplesAndCriteria(doc(), som::joinPath(path(), "examplesAndCriteria"));
 }
 
 AccessControlModelSelection::AccessControlModelSelection(som::SpecDocument& doc, std::string path)
@@ -8616,6 +8638,12 @@ ErrorCodeEntry::ErrorCodeEntry(som::SpecDocument& doc, std::string path)
 ErrorCodeEntryContentForm ErrorCodeEntry::content() const {
   return ErrorCodeEntryContentForm(doc(), som::joinPath(path(), "content"));
 }
+som::SomList ErrorCodeEntry::raisedBy() const {
+  return som::SomList(doc(), som::joinPath(path(), "ERRAIS-RAIS-LST"), "ERRAIS-RAIS-xxx");
+}
+som::SomList ErrorCodeEntry::codeExamples() const {
+  return som::SomList(doc(), som::joinPath(path(), "FAEXM-CODE-LST"), "FAEXM-CODE-xxx");
+}
 
 ErrorCodeRegistry::ErrorCodeRegistry(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
@@ -8678,6 +8706,12 @@ ErrorHandlingStandardsUserCommunicationForm ErrorHandlingStandards::userCommunic
 }
 ErrorHandlingStandardsRecoveryForm ErrorHandlingStandards::recovery() const {
   return ErrorHandlingStandardsRecoveryForm(doc(), som::joinPath(path(), "ERHASTRE"));
+}
+
+ErrorRaisedByEntry::ErrorRaisedByEntry(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+ErrorRaisedByEntryContentForm ErrorRaisedByEntry::content() const {
+  return ErrorRaisedByEntryContentForm(doc(), som::joinPath(path(), "content"));
 }
 
 ErrorRecovery::ErrorRecovery(som::SpecDocument& doc, std::string path)
@@ -8750,6 +8784,21 @@ EvidenceRun::EvidenceRun(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 EvidenceRunContentForm EvidenceRun::content() const {
   return EvidenceRunContentForm(doc(), som::joinPath(path(), "content"));
+}
+
+ExamplesAndCriteria::ExamplesAndCriteria(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string ExamplesAndCriteria::content() const {
+  return doc().content(som::joinPath(path(), "content"));
+}
+void ExamplesAndCriteria::setContent(const std::string& value) {
+  doc().setContent(som::joinPath(path(), "content"), value);
+}
+som::SomList ExamplesAndCriteria::criteria() const {
+  return som::SomList(doc(), som::joinPath(path(), "FACRIT-CRIT-LST"), "FACRIT-CRIT-xxx");
+}
+som::SomList ExamplesAndCriteria::examples() const {
+  return som::SomList(doc(), som::joinPath(path(), "FAEXM-EXAM-LST"), "FAEXM-EXAM-xxx");
 }
 
 ExecutiveSummaryDistribution::ExecutiveSummaryDistribution(som::SpecDocument& doc, std::string path)
@@ -9236,6 +9285,18 @@ void ExternalSystemsContext::setContent(const std::string& value) {
 }
 som::SomList ExternalSystemsContext::systems() const {
   return som::SomList(doc(), som::joinPath(path(), "EXSYCO-SYST-LST"), "EXSYCO-SYST-xxx");
+}
+
+FacetCriterionEntry::FacetCriterionEntry(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+FacetCriterionEntryContentForm FacetCriterionEntry::content() const {
+  return FacetCriterionEntryContentForm(doc(), som::joinPath(path(), "content"));
+}
+
+FacetExampleEntry::FacetExampleEntry(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+FacetExampleEntryContentForm FacetExampleEntry::content() const {
+  return FacetExampleEntryContentForm(doc(), som::joinPath(path(), "content"));
 }
 
 FamilyComponentRef::FamilyComponentRef(som::SpecDocument& doc, std::string path)
@@ -10655,6 +10716,9 @@ som::SomList InteractionEntry::businessRules() const {
 }
 InteractionEntryTraceabilityForm InteractionEntry::traceability() const {
   return InteractionEntryTraceabilityForm(doc(), som::joinPath(path(), "INTR"));
+}
+ExamplesAndCriteria InteractionEntry::examplesAndCriteria() const {
+  return ExamplesAndCriteria(doc(), som::joinPath(path(), "examplesAndCriteria"));
 }
 
 InteractionPatternEntry::InteractionPatternEntry(som::SpecDocument& doc, std::string path)
@@ -13124,6 +13188,9 @@ OrgRequirementImplementationPlan OrganizationalRequirementEntry::implementationP
 }
 RequirementDependencies OrganizationalRequirementEntry::dependencies() const {
   return RequirementDependencies(doc(), som::joinPath(path(), "dependencies"));
+}
+RequirementTestCases OrganizationalRequirementEntry::testCases() const {
+  return RequirementTestCases(doc(), som::joinPath(path(), "testCases"));
 }
 
 OrganizationalRequirements::OrganizationalRequirements(som::SpecDocument& doc, std::string path)
@@ -16140,6 +16207,9 @@ RoleCombinationConstraintEntry::RoleCombinationConstraintEntry(som::SpecDocument
 RoleCombinationConstraintEntryContentForm RoleCombinationConstraintEntry::content() const {
   return RoleCombinationConstraintEntryContentForm(doc(), som::joinPath(path(), "content"));
 }
+ExamplesAndCriteria RoleCombinationConstraintEntry::examplesAndCriteria() const {
+  return ExamplesAndCriteria(doc(), som::joinPath(path(), "examplesAndCriteria"));
+}
 
 RoleCompetencyEntry::RoleCompetencyEntry(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
@@ -16151,6 +16221,9 @@ RoleDataScopeEntry::RoleDataScopeEntry(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 RoleDataScopeEntryContentForm RoleDataScopeEntry::content() const {
   return RoleDataScopeEntryContentForm(doc(), som::joinPath(path(), "content"));
+}
+ExamplesAndCriteria RoleDataScopeEntry::examplesAndCriteria() const {
+  return ExamplesAndCriteria(doc(), som::joinPath(path(), "examplesAndCriteria"));
 }
 
 RoleExclusionEntry::RoleExclusionEntry(som::SpecDocument& doc, std::string path)
@@ -16199,6 +16272,9 @@ RoleInheritanceRuleEntry::RoleInheritanceRuleEntry(som::SpecDocument& doc, std::
     : som::SomNode(doc, std::move(path)) {}
 RoleInheritanceRuleEntryContentForm RoleInheritanceRuleEntry::content() const {
   return RoleInheritanceRuleEntryContentForm(doc(), som::joinPath(path(), "content"));
+}
+ExamplesAndCriteria RoleInheritanceRuleEntry::examplesAndCriteria() const {
+  return ExamplesAndCriteria(doc(), som::joinPath(path(), "examplesAndCriteria"));
 }
 
 RoleMatrix::RoleMatrix(som::SpecDocument& doc, std::string path)
@@ -16436,6 +16512,9 @@ ScenarioEntryTimingForm ScenarioEntry::timing() const {
 }
 ScenarioEntryValidationForm ScenarioEntry::validation() const {
   return ScenarioEntryValidationForm(doc(), som::joinPath(path(), "SCVA"));
+}
+ExamplesAndCriteria ScenarioEntry::examplesAndCriteria() const {
+  return ExamplesAndCriteria(doc(), som::joinPath(path(), "examplesAndCriteria"));
 }
 
 ScenarioStepEntry::ScenarioStepEntry(som::SpecDocument& doc, std::string path)
@@ -16724,6 +16803,9 @@ som::SomList ScreenEntry::entryPoints() const {
 }
 som::SomList ScreenEntry::responsiveRules() const {
   return som::SomList(doc(), som::joinPath(path(), "SCRERU-RESP-LST"), "SCRERU-RESP-xxx");
+}
+ExamplesAndCriteria ScreenEntry::examplesAndCriteria() const {
+  return ExamplesAndCriteria(doc(), som::joinPath(path(), "examplesAndCriteria"));
 }
 
 ScreenFieldEntry::ScreenFieldEntry(som::SpecDocument& doc, std::string path)
@@ -17157,6 +17239,9 @@ RequirementDependencies SecurityRequirementEntry::dependencies() const {
 RequirementTraceability SecurityRequirementEntry::traceability() const {
   return RequirementTraceability(doc(), som::joinPath(path(), "traceability"));
 }
+RequirementTestCases SecurityRequirementEntry::testCases() const {
+  return RequirementTestCases(doc(), som::joinPath(path(), "testCases"));
+}
 
 SecurityRequirements::SecurityRequirements(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
@@ -17321,6 +17406,21 @@ som::SomList ServerOperationEntry::bindings() const {
 }
 ServerOperationEntryControlsForm ServerOperationEntry::controls() const {
   return ServerOperationEntryControlsForm(doc(), som::joinPath(path(), "SVOCT"));
+}
+std::string ServerOperationEntry::preconditions() const {
+  return doc().content(som::joinPath(path(), "SVOPRE"));
+}
+void ServerOperationEntry::setPreconditions(const std::string& value) {
+  doc().setContent(som::joinPath(path(), "SVOPRE"), value);
+}
+std::string ServerOperationEntry::postconditions() const {
+  return doc().content(som::joinPath(path(), "SVOPOS"));
+}
+void ServerOperationEntry::setPostconditions(const std::string& value) {
+  doc().setContent(som::joinPath(path(), "SVOPOS"), value);
+}
+ExamplesAndCriteria ServerOperationEntry::examplesAndCriteria() const {
+  return ExamplesAndCriteria(doc(), som::joinPath(path(), "examplesAndCriteria"));
 }
 
 ServerOperationMemberEntry::ServerOperationMemberEntry(som::SpecDocument& doc, std::string path)
@@ -19644,6 +19744,9 @@ RequirementDependencies TechnicalRequirementEntry::dependencies() const {
 RequirementTraceability TechnicalRequirementEntry::traceability() const {
   return RequirementTraceability(doc(), som::joinPath(path(), "traceability"));
 }
+RequirementTestCases TechnicalRequirementEntry::testCases() const {
+  return RequirementTestCases(doc(), som::joinPath(path(), "testCases"));
+}
 
 TechnicalRequirements::TechnicalRequirements(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
@@ -21719,6 +21822,12 @@ std::string AcceptanceCriterionEntryContentForm::status() const {
 }
 void AcceptanceCriterionEntryContentForm::setStatus(const std::string& value) {
   doc().setFormField(path(), "status", value);
+}
+std::string AcceptanceCriterionEntryContentForm::origin() const {
+  return doc().formField(path(), "origin");
+}
+void AcceptanceCriterionEntryContentForm::setOrigin(const std::string& value) {
+  doc().setFormField(path(), "origin", value);
 }
 
 AcceptanceProcessContentForm::AcceptanceProcessContentForm(som::SpecDocument& doc, std::string path)
@@ -54440,6 +54549,27 @@ void ErrorHandlingStandardsUserCommunicationForm::setLocalization(const std::str
   doc().setFormField(path(), "localization", value);
 }
 
+ErrorRaisedByEntryContentForm::ErrorRaisedByEntryContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string ErrorRaisedByEntryContentForm::content() const {
+  return doc().content(path());
+}
+void ErrorRaisedByEntryContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string ErrorRaisedByEntryContentForm::operation() const {
+  return doc().formField(path(), "operation");
+}
+void ErrorRaisedByEntryContentForm::setOperation(const std::string& value) {
+  doc().setFormField(path(), "operation", value);
+}
+std::string ErrorRaisedByEntryContentForm::condition() const {
+  return doc().formField(path(), "condition");
+}
+void ErrorRaisedByEntryContentForm::setCondition(const std::string& value) {
+  doc().setFormField(path(), "condition", value);
+}
+
 ErrorRecoveryDataPreservationForm::ErrorRecoveryDataPreservationForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string ErrorRecoveryDataPreservationForm::content() const {
@@ -56891,6 +57021,114 @@ std::string ExternalSystemContextEntryOperationsForm::errorHandling() const {
 }
 void ExternalSystemContextEntryOperationsForm::setErrorHandling(const std::string& value) {
   doc().setFormField(path(), "errorHandling", value);
+}
+
+FacetCriterionEntryContentForm::FacetCriterionEntryContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string FacetCriterionEntryContentForm::content() const {
+  return doc().content(path());
+}
+void FacetCriterionEntryContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string FacetCriterionEntryContentForm::given() const {
+  return doc().formField(path(), "given");
+}
+void FacetCriterionEntryContentForm::setGiven(const std::string& value) {
+  doc().setFormField(path(), "given", value);
+}
+std::string FacetCriterionEntryContentForm::when() const {
+  return doc().formField(path(), "when");
+}
+void FacetCriterionEntryContentForm::setWhen(const std::string& value) {
+  doc().setFormField(path(), "when", value);
+}
+std::string FacetCriterionEntryContentForm::then() const {
+  return doc().formField(path(), "then");
+}
+void FacetCriterionEntryContentForm::setThen(const std::string& value) {
+  doc().setFormField(path(), "then", value);
+}
+std::string FacetCriterionEntryContentForm::and_() const {
+  return doc().formField(path(), "and");
+}
+void FacetCriterionEntryContentForm::setAnd(const std::string& value) {
+  doc().setFormField(path(), "and", value);
+}
+std::string FacetCriterionEntryContentForm::verificationMethod() const {
+  return doc().formField(path(), "verificationMethod");
+}
+void FacetCriterionEntryContentForm::setVerificationMethod(const std::string& value) {
+  doc().setFormField(path(), "verificationMethod", value);
+}
+std::string FacetCriterionEntryContentForm::testType() const {
+  return doc().formField(path(), "testType");
+}
+void FacetCriterionEntryContentForm::setTestType(const std::string& value) {
+  doc().setFormField(path(), "testType", value);
+}
+std::string FacetCriterionEntryContentForm::priority() const {
+  return doc().formField(path(), "priority");
+}
+void FacetCriterionEntryContentForm::setPriority(const std::string& value) {
+  doc().setFormField(path(), "priority", value);
+}
+std::string FacetCriterionEntryContentForm::status() const {
+  return doc().formField(path(), "status");
+}
+void FacetCriterionEntryContentForm::setStatus(const std::string& value) {
+  doc().setFormField(path(), "status", value);
+}
+std::string FacetCriterionEntryContentForm::concerns() const {
+  return doc().formField(path(), "concerns");
+}
+void FacetCriterionEntryContentForm::setConcerns(const std::string& value) {
+  doc().setFormField(path(), "concerns", value);
+}
+std::string FacetCriterionEntryContentForm::origin() const {
+  return doc().formField(path(), "origin");
+}
+void FacetCriterionEntryContentForm::setOrigin(const std::string& value) {
+  doc().setFormField(path(), "origin", value);
+}
+
+FacetExampleEntryContentForm::FacetExampleEntryContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string FacetExampleEntryContentForm::content() const {
+  return doc().content(path());
+}
+void FacetExampleEntryContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string FacetExampleEntryContentForm::scenario() const {
+  return doc().formField(path(), "scenario");
+}
+void FacetExampleEntryContentForm::setScenario(const std::string& value) {
+  doc().setFormField(path(), "scenario", value);
+}
+std::string FacetExampleEntryContentForm::input() const {
+  return doc().formField(path(), "input");
+}
+void FacetExampleEntryContentForm::setInput(const std::string& value) {
+  doc().setFormField(path(), "input", value);
+}
+std::string FacetExampleEntryContentForm::expectedOutcome() const {
+  return doc().formField(path(), "expectedOutcome");
+}
+void FacetExampleEntryContentForm::setExpectedOutcome(const std::string& value) {
+  doc().setFormField(path(), "expectedOutcome", value);
+}
+std::string FacetExampleEntryContentForm::kind() const {
+  return doc().formField(path(), "kind");
+}
+void FacetExampleEntryContentForm::setKind(const std::string& value) {
+  doc().setFormField(path(), "kind", value);
+}
+std::string FacetExampleEntryContentForm::origin() const {
+  return doc().formField(path(), "origin");
+}
+void FacetExampleEntryContentForm::setOrigin(const std::string& value) {
+  doc().setFormField(path(), "origin", value);
 }
 
 FamilyComponentRefContentForm::FamilyComponentRefContentForm(som::SpecDocument& doc, std::string path)
@@ -65629,6 +65867,12 @@ std::optional<bool> InterfaceTestScenarioEntryContentForm::automated() const {
 }
 void InterfaceTestScenarioEntryContentForm::setAutomated(std::optional<bool> value) {
   doc().setFormField(path(), "automated", value.has_value() ? (*value ? "true" : "false") : "");
+}
+std::string InterfaceTestScenarioEntryContentForm::origin() const {
+  return doc().formField(path(), "origin");
+}
+void InterfaceTestScenarioEntryContentForm::setOrigin(const std::string& value) {
+  doc().setFormField(path(), "origin", value);
 }
 
 InterfaceTestingContentForm::InterfaceTestingContentForm(som::SpecDocument& doc, std::string path)
@@ -89868,6 +90112,12 @@ std::string RequirementTestCaseEntryContentForm::preconditions() const {
 void RequirementTestCaseEntryContentForm::setPreconditions(const std::string& value) {
   doc().setFormField(path(), "preconditions", value);
 }
+std::string RequirementTestCaseEntryContentForm::origin() const {
+  return doc().formField(path(), "origin");
+}
+void RequirementTestCaseEntryContentForm::setOrigin(const std::string& value) {
+  doc().setFormField(path(), "origin", value);
+}
 
 RequirementTestCaseEntryExecutionForm::RequirementTestCaseEntryExecutionForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
@@ -93647,6 +93897,12 @@ std::string RuleExampleEntryContentForm::exampleType() const {
 }
 void RuleExampleEntryContentForm::setExampleType(const std::string& value) {
   doc().setFormField(path(), "exampleType", value);
+}
+std::string RuleExampleEntryContentForm::origin() const {
+  return doc().formField(path(), "origin");
+}
+void RuleExampleEntryContentForm::setOrigin(const std::string& value) {
+  doc().setFormField(path(), "origin", value);
 }
 
 RuntimeDependencyEntryClassificationForm::RuntimeDependencyEntryClassificationForm(som::SpecDocument& doc, std::string path)

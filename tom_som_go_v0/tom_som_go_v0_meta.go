@@ -74,7 +74,7 @@ func metaChildrenAcceptanceCriteriaSummary(s map[string]bool) []*som.SomMetaNode
 
 func metaChildrenAcceptanceCriterionEntry(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
-		{ClassName: "AcceptanceCriterionEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "given", TypeName: "String", Description: "Given (precondition/context)", Hint: "Precondition or context that holds before the action", Order: 0}, {Name: "when", TypeName: "String", Description: "When (action/trigger)", Hint: "Action or trigger that occurs", Order: 1}, {Name: "then", TypeName: "String", Description: "Then (expected outcome)", Required: true, Hint: "Expected outcome after the action", Order: 2}, {Name: "and", TypeName: "String", Description: "And (additional outcomes)", Hint: "Any additional expected outcomes", Order: 3}, {Name: "verificationMethod", TypeName: "String", Description: "Verification Method (Manual, Automated, Inspection, Demo)", Hint: "Manual, Automated, Inspection, or Demo", Order: 4}, {Name: "testType", TypeName: "String", Description: "Test Type (Unit, Integration, System, Acceptance, UAT)", Hint: "Unit, Integration, System, Acceptance, or UAT", Order: 5}, {Name: "priority", TypeName: "ImportanceBand", Description: "Priority", Hint: "Qualitative priority band.", Order: 6, EnumValues: []string{"critical", "high", "medium", "low"}}, {Name: "status", TypeName: "String", Description: "Status (Draft, Ready, Passed, Failed, Blocked)", Hint: "Draft, Ready, Passed, Failed, or Blocked", Order: 7}}}},
+		{ClassName: "AcceptanceCriterionEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "given", TypeName: "String", Description: "Given (precondition/context)", Hint: "Precondition or context that holds before the action", Order: 0}, {Name: "when", TypeName: "String", Description: "When (action/trigger)", Hint: "Action or trigger that occurs", Order: 1}, {Name: "then", TypeName: "String", Description: "Then (expected outcome)", Required: true, Hint: "Expected outcome after the action", Order: 2}, {Name: "and", TypeName: "String", Description: "And (additional outcomes)", Hint: "Any additional expected outcomes", Order: 3}, {Name: "verificationMethod", TypeName: "String", Description: "Verification Method (Manual, Automated, Inspection, Demo)", Hint: "Manual, Automated, Inspection, or Demo", Order: 4}, {Name: "testType", TypeName: "String", Description: "Test Type (Unit, Integration, System, Acceptance, UAT)", Hint: "Unit, Integration, System, Acceptance, or UAT", Order: 5}, {Name: "priority", TypeName: "ImportanceBand", Description: "Priority", Hint: "Qualitative priority band.", Order: 6, EnumValues: []string{"critical", "high", "medium", "low"}}, {Name: "status", TypeName: "String", Description: "Status (Draft, Ready, Passed, Failed, Blocked)", Hint: "Draft, Ready, Passed, Failed, or Blocked", Order: 7}, {Name: "origin", TypeName: "String", Description: "Origin", Hint: "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", Order: 8}}}},
 	}
 }
 
@@ -168,6 +168,9 @@ func metaChildrenAccessControlModel(s map[string]bool) []*som.SomMetaNode {
 		}),
 		metaCx("RoleMatrix", s, metaChildrenRoleMatrix, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
 			return &som.SomMetaNode{ClassName: "RoleMatrix", MemberName: "roleMatrix", ClassSectionID: "ROMA", Kind: som.SomMetaKindComplex, TypeName: "RoleMatrix", SerializationOrder: metaIntPtr(5), DocComment: "9.1.5. Role Matrix.", ClassDocComment: "9.7. Role Matrix.\n\nRole-to-permission assignment matrix covering\nAuthorization Model.", DetailedIn: "D08SecurityAccessSpecification", Recursive: r, Children: c}
+		}),
+		metaCx("ExamplesAndCriteria", s, metaChildrenExamplesAndCriteria, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+			return &som.SomMetaNode{ClassName: "ExamplesAndCriteria", MemberName: "examplesAndCriteria", ClassSectionID: "EXACR", Kind: som.SomMetaKindComplex, TypeName: "ExamplesAndCriteria", SerializationOrder: metaIntPtr(6), DocComment: "The criteria and examples of what the call matrix cannot express.", ClassDocComment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.", Recursive: r, Children: c}
 		}),
 	}
 }
@@ -6203,6 +6206,20 @@ func metaChildrenErrorBudgetTracking(s map[string]bool) []*som.SomMetaNode {
 func metaChildrenErrorCodeEntry(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
 		{ClassName: "ErrorCodeEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "code", TypeName: "String", Description: "Code", Required: true, Hint: "Stable machine error code (e.g. USER_NOT_FOUND, VALIDATION_FAILED) — the join key for CE-VA rules, CE-ER and CE-TX copy", Order: 0}, {Name: "category", TypeName: "String", Description: "Category", Hint: "Grouping: Validation | Authorization | NotFound | Conflict | BusinessRule | System", Order: 1}, {Name: "severity", TypeName: "String", Description: "Default Severity", Hint: "Default severity: Info | Warning | Error | Fatal", Order: 2}, {Name: "retryable", TypeName: "bool", Description: "Retryable", Hint: "Whether retrying the same operation may reasonably succeed", Order: 3}, {Name: "httpStatusHint", TypeName: "int", Description: "HTTP Status Hint", Hint: "Optional transport-status hint (application errors ride in a 2xx body; 5xx are transport failures)", Order: 4}, {Name: "copyKey", TypeName: "String", Description: "Copy Key", Hint: "MessageKeyEntry.key into the CE-TX Message Key Registry (MSGKR) for the default user-facing message (author copy once, reference here)", Order: 5, RefersTo: []string{"MSGKE.key"}}}}},
+		func() *som.SomMetaNode {
+			n := &som.SomMetaNode{ClassName: "ErrorCodeEntry", MemberName: "raisedBy", SectionID: "ERRAIS-RAIS-LST", SectionIDPattern: "ERRAIS-RAIS-xxx", Kind: som.SomMetaKindList, TypeName: "ErrorRaisedByEntry", SerializationOrder: metaIntPtr(1), ContentHelp: "Add one entry per operation that raises the code, with the condition.", DocComment: "The operations that raise this code, each with the condition under\nwhich it does."}
+			n.ElementNode = metaCx("ErrorRaisedByEntry", s, metaChildrenErrorRaisedByEntry, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+				return &som.SomMetaNode{ClassName: "ErrorRaisedByEntry", ClassSectionID: "ERRAIS", Kind: som.SomMetaKindComplex, TypeName: "ErrorRaisedByEntry", DocComment: "ERRAIS An operation that raises an error code, and when (form).", ClassDocComment: "ERRAIS An operation that raises an error code, and when (form).", Recursive: r, Children: c}
+			})
+			return n
+		}(),
+		func() *som.SomMetaNode {
+			n := &som.SomMetaNode{ClassName: "ErrorCodeEntry", MemberName: "codeExamples", SectionID: "FAEXM-CODE-LST", SectionIDPattern: "FAEXM-CODE-xxx", Kind: som.SomMetaKindList, TypeName: "FacetExampleEntry", SerializationOrder: metaIntPtr(2), ContentHelp: "Add one example per situation that produces the code.", DocComment: "Worked examples of the code: the input and situation that produce it."}
+			n.ElementNode = metaCx("FacetExampleEntry", s, metaChildrenFacetExampleEntry, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+				return &som.SomMetaNode{ClassName: "FacetExampleEntry", ClassSectionID: "FAEXM", Kind: som.SomMetaKindComplex, TypeName: "FacetExampleEntry", DocComment: "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.", ClassDocComment: "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.", Recursive: r, Children: c}
+			})
+			return n
+		}(),
 	}
 }
 
@@ -6249,6 +6266,12 @@ func metaChildrenErrorHandlingStandards(s map[string]bool) []*som.SomMetaNode {
 		{ClassName: "ErrorHandlingStandards", MemberName: "reporting", SectionID: "EHSR", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(3), DocComment: "Reporting standards.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "errorLogging", TypeName: "String", Description: "Error Logging", Hint: "How errors are logged", Order: 0}, {Name: "errorTracking", TypeName: "String", Description: "Error Tracking", Hint: "Error tracking service/approach", Order: 1}, {Name: "sensitiveDataHandling", TypeName: "String", Description: "Sensitive Data Handling", Hint: "How to handle sensitive data in errors", Order: 2}}}, Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"coding standards (e.g. Effective Dart / language style guide)", "ISO/IEC 25010 — maintainability quality attributes"}, "connotation": "Defines how errors are logged, tracked, and how sensitive data is handled in reports."}}}},
 		{ClassName: "ErrorHandlingStandards", MemberName: "userCommunication", SectionID: "EHSUC", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(4), DocComment: "User-facing communication rules.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "userErrorMessages", TypeName: "String", Description: "User Error Messages", Hint: "User-facing error message standards", Order: 0}, {Name: "errorCodes", TypeName: "String", Description: "Error Codes", Hint: "Error code format and catalog", Order: 1}, {Name: "localization", TypeName: "String", Description: "Localization", Hint: "Error message localization", Order: 2}}}, Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"coding standards (e.g. Effective Dart / language style guide)", "ISO/IEC 25010 — maintainability quality attributes"}, "connotation": "Defines standards for user-facing error messages, error codes, and localization."}}}},
 		{ClassName: "ErrorHandlingStandards", MemberName: "recovery", SectionID: "ERHASTRE", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(5), DocComment: "Recovery guidance.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "recoveryStrategies", TypeName: "String", Description: "Recovery Strategies", Hint: "Standard recovery strategies", Order: 0}, {Name: "compensatingActions", TypeName: "String", Description: "Compensating Actions", Hint: "How to handle partial failures", Order: 1}, {Name: "notes", TypeName: "String", Description: "Notes", Hint: "Additional error handling notes", Order: 2}}}, Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"POSA — patterns of software architecture", "GoF design patterns — reusable OO design"}, "connotation": "Defines standard recovery strategies and compensating actions for partial failures."}}}},
+	}
+}
+
+func metaChildrenErrorRaisedByEntry(s map[string]bool) []*som.SomMetaNode {
+	return []*som.SomMetaNode{
+		{ClassName: "ErrorRaisedByEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "operation", TypeName: "String", Description: "Operation", Required: true, Hint: "Section id of the server operation (`SVOPE`) that raises the code", Order: 0, RefersTo: []string{"SVOPE.@sectionId"}}, {Name: "condition", TypeName: "String", Description: "Condition", Required: true, Hint: "When the operation raises the code", Order: 1}}}},
 	}
 }
 
@@ -6305,6 +6328,26 @@ func metaChildrenEventAttributePolicy(s map[string]bool) []*som.SomMetaNode {
 func metaChildrenEvidenceRun(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
 		{ClassName: "EvidenceRun", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "side", TypeName: "EvidenceSide", Description: "Side", Required: true, Hint: "base or release.", Order: 0, EnumValues: []string{"base", "release"}}, {Name: "commit", TypeName: "String", Description: "Commit", Required: true, Hint: "The commit run.", Order: 1}, {Name: "date", TypeName: "String", Description: "Date", Hint: "ISO 8601 date of the run.", Order: 2}, {Name: "result", TypeName: "EvidenceResult", Description: "Result", Required: true, Hint: "fail or pass.", Order: 3, EnumValues: []string{"fail", "pass"}}, {Name: "path", TypeName: "String", Description: "Path", Hint: "The run's record in the release folder: evidence/<change item>/…", Order: 4}}}},
+	}
+}
+
+func metaChildrenExamplesAndCriteria(s map[string]bool) []*som.SomMetaNode {
+	return []*som.SomMetaNode{
+		{ClassName: "ExamplesAndCriteria", MemberName: "content", Kind: som.SomMetaKindContent, TypeName: "String", SerializationOrder: metaIntPtr(0), ContentType: &som.SomContentTypeMeta{Type: "description", Description: "What the criteria and examples cover, and what they leave to other items."}, DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`."},
+		func() *som.SomMetaNode {
+			n := &som.SomMetaNode{ClassName: "ExamplesAndCriteria", MemberName: "criteria", SectionID: "FACRIT-CRIT-LST", SectionIDPattern: "FACRIT-CRIT-xxx", Kind: som.SomMetaKindList, TypeName: "FacetCriterionEntry", SerializationOrder: metaIntPtr(1), ContentHelp: "Add one criterion per testable condition.", DocComment: "The criteria, one per testable condition.", Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"ISO/IEC/IEEE 29148 §9 — acceptance criteria"}, "connotation": "The list of acceptance criteria of one item."}}}}
+			n.ElementNode = metaCx("FacetCriterionEntry", s, metaChildrenFacetCriterionEntry, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+				return &som.SomMetaNode{ClassName: "FacetCriterionEntry", ClassSectionID: "FACRIT", Kind: som.SomMetaKindComplex, TypeName: "FacetCriterionEntry", DocComment: "FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.", ClassDocComment: "FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.", Recursive: r, Children: c}
+			})
+			return n
+		}(),
+		func() *som.SomMetaNode {
+			n := &som.SomMetaNode{ClassName: "ExamplesAndCriteria", MemberName: "examples", SectionID: "FAEXM-EXAM-LST", SectionIDPattern: "FAEXM-EXAM-xxx", Kind: som.SomMetaKindList, TypeName: "FacetExampleEntry", SerializationOrder: metaIntPtr(2), ContentHelp: "Add one example per case worth a test: positive, negative, edge case, boundary, error.", DocComment: "The examples, one per case worth a test.", Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"Specification by Example — key examples"}, "connotation": "The list of worked examples of one item."}}}}
+			n.ElementNode = metaCx("FacetExampleEntry", s, metaChildrenFacetExampleEntry, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+				return &som.SomMetaNode{ClassName: "FacetExampleEntry", ClassSectionID: "FAEXM", Kind: som.SomMetaKindComplex, TypeName: "FacetExampleEntry", DocComment: "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.", ClassDocComment: "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.", Recursive: r, Children: c}
+			})
+			return n
+		}(),
 	}
 }
 
@@ -6707,6 +6750,18 @@ func metaChildrenExternalSystemsContext(s map[string]bool) []*som.SomMetaNode {
 			})
 			return n
 		}(),
+	}
+}
+
+func metaChildrenFacetCriterionEntry(s map[string]bool) []*som.SomMetaNode {
+	return []*som.SomMetaNode{
+		{ClassName: "FacetCriterionEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "given", TypeName: "String", Description: "Given (precondition/context)", Hint: "Precondition or context that holds before the action", Order: 0}, {Name: "when", TypeName: "String", Description: "When (action/trigger)", Hint: "Action or trigger that occurs", Order: 1}, {Name: "then", TypeName: "String", Description: "Then (expected outcome)", Required: true, Hint: "Expected outcome after the action", Order: 2}, {Name: "and", TypeName: "String", Description: "And (additional outcomes)", Hint: "Any additional expected outcomes", Order: 3}, {Name: "verificationMethod", TypeName: "String", Description: "Verification Method (Manual, Automated, Inspection, Demo)", Hint: "Manual, Automated, Inspection, or Demo", Order: 4}, {Name: "testType", TypeName: "String", Description: "Test Type (Unit, Integration, System, Acceptance, UAT)", Hint: "Unit, Integration, System, Acceptance, or UAT", Order: 5}, {Name: "priority", TypeName: "ImportanceBand", Description: "Priority", Hint: "Qualitative priority band.", Order: 6, EnumValues: []string{"critical", "high", "medium", "low"}}, {Name: "status", TypeName: "String", Description: "Status (Draft, Ready, Passed, Failed, Blocked)", Hint: "Draft, Ready, Passed, Failed, or Blocked", Order: 7}, {Name: "concerns", TypeName: "String", Description: "Concerns", Hint: "On a screen: the section id of the screen state (`SCRST`) or action (`SCRAC`) the criterion is about; empty elsewhere.", Order: 8}, {Name: "origin", TypeName: "String", Description: "Origin", Hint: "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", Order: 9}}}},
+	}
+}
+
+func metaChildrenFacetExampleEntry(s map[string]bool) []*som.SomMetaNode {
+	return []*som.SomMetaNode{
+		{ClassName: "FacetExampleEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "scenario", TypeName: "String", Description: "Scenario", Hint: "Description of the example scenario", Order: 0}, {Name: "input", TypeName: "String", Description: "Input", Hint: "Example input values", Order: 1}, {Name: "expectedOutcome", TypeName: "String", Description: "Expected Outcome", Required: true, Hint: "Expected result", Order: 2}, {Name: "kind", TypeName: "ExampleKind", Description: "Kind", Hint: "positive, negative, edgeCase, boundary or error", Order: 3, EnumValues: []string{"positive", "negative", "edgeCase", "boundary", "error"}}, {Name: "origin", TypeName: "String", Description: "Origin", Hint: "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", Order: 4}}}},
 	}
 }
 
@@ -7912,6 +7967,9 @@ func metaChildrenInteractionEntry(s map[string]bool) []*som.SomMetaNode {
 			return n
 		}(),
 		{ClassName: "InteractionEntry", MemberName: "traceability", SectionID: "INTR", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(13), DocComment: "Related elements and traceability.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "relatedProcess", TypeName: "String", Description: "Related Process", Hint: "The business process this interaction realizes — a section id (BPREN-PROC-…)", Order: 0, RefersTo: []string{"BPREN.@sectionId"}}, {Name: "relatedRequirements", TypeName: "String", Description: "Related Requirements", Hint: "Requirement ids satisfied here, comma-separated — each is a requirement section id (FRE-REQU-… / TERQ-REQU-… / SECRQ-REQU-… / ORRQ-REQU-…); a functional, technical or security requirement names this interaction back in its RT-TRAC.relatedUseCases", Order: 1, RefersTo: []string{"FRE.@sectionId", "TERQ.@sectionId", "SECRQ.@sectionId", "ORRQ.@sectionId"}}, {Name: "relatedUseCase", TypeName: "String", Description: "Related Use Case", Hint: "Use cases of the Interaction Scenarios document, as text (e.g. UC-23) — another document's ids, not resolved in the Blueprint", Order: 2, RefersTo: []string{"INEN.@sectionId"}}, {Name: "relatedDataEntities", TypeName: "String", Description: "Related Data Entities — entity names", Hint: "Data entities read or written, comma-separated — each an entity name declared in the entity registry (DAENT)", Order: 3, RefersTo: []string{"DAENT.entityName"}}, {Name: "relatedBusinessObjects", TypeName: "String", Description: "Related Business Objects", Hint: "Business objects involved, comma-separated — business object section ids (BJOEN-OBJE-…)", Order: 4, RefersTo: []string{"BJOEN.@sectionId"}}, {Name: "relatedBusinessRules", TypeName: "String", Description: "Related Business Rules", Hint: "Business rules referenced, comma-separated — business rule section ids (BIRU-BUSI-…)", Order: 5, RefersTo: []string{"BIRU.@sectionId"}}, {Name: "relatedIntegrations", TypeName: "String", Description: "Related Integrations", Hint: "Integrations touched, comma-separated — external interface section ids (EIE-INTE-…)", Order: 6, RefersTo: []string{"EIE.@sectionId"}}, {Name: "relatedTestCases", TypeName: "String", Description: "Related Test Cases — TC-xxx", Hint: "Test cases covering this interaction — test scenario or requirement test case section ids (TSSC-TEST-… / RQTSC-TEST-…), comma-separated", Order: 7, RefersTo: []string{"TSSC.@sectionId", "RQTSC.@sectionId"}}}}, Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"ISO/IEC/IEEE 29148 §6 — operational scenarios & interface requirements", "BABOK v3 — use cases & scenarios"}, "connotation": "Traces the interaction to related processes, requirements, data, business objects, rules, integrations and test cases."}}}},
+		metaCx("ExamplesAndCriteria", s, metaChildrenExamplesAndCriteria, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+			return &som.SomMetaNode{ClassName: "ExamplesAndCriteria", MemberName: "examplesAndCriteria", ClassSectionID: "EXACR", Kind: som.SomMetaKindComplex, TypeName: "ExamplesAndCriteria", SerializationOrder: metaIntPtr(14), DocComment: "The criteria of the main, alternative and exception flows, and their\nexamples.", ClassDocComment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.", Recursive: r, Children: c}
+		}),
 	}
 }
 
@@ -8057,7 +8115,7 @@ func metaChildrenInterfaceTechnicalSpec(s map[string]bool) []*som.SomMetaNode {
 
 func metaChildrenInterfaceTestScenarioEntry(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
-		{ClassName: "InterfaceTestScenarioEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "scenarioType", TypeName: "String", Description: "Type (Happy Path, Error, Edge Case)", Hint: "Category of the test scenario", Order: 0}, {Name: "preconditions", TypeName: "String", Description: "Preconditions", Hint: "State required before running the scenario", Order: 1}, {Name: "testSteps", TypeName: "String", Description: "Test Steps", Hint: "Steps to execute the scenario", Order: 2}, {Name: "expectedResult", TypeName: "String", Description: "Expected Result", Hint: "Result expected on success", Order: 3}, {Name: "automated", TypeName: "bool", Description: "Automated", Hint: "Whether the scenario is automated", Order: 4}}}},
+		{ClassName: "InterfaceTestScenarioEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "scenarioType", TypeName: "String", Description: "Type (Happy Path, Error, Edge Case)", Hint: "Category of the test scenario", Order: 0}, {Name: "preconditions", TypeName: "String", Description: "Preconditions", Hint: "State required before running the scenario", Order: 1}, {Name: "testSteps", TypeName: "String", Description: "Test Steps", Hint: "Steps to execute the scenario", Order: 2}, {Name: "expectedResult", TypeName: "String", Description: "Expected Result", Hint: "Result expected on success", Order: 3}, {Name: "automated", TypeName: "bool", Description: "Automated", Hint: "Whether the scenario is automated", Order: 4}, {Name: "origin", TypeName: "String", Description: "Origin", Hint: "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", Order: 5}}}},
 	}
 }
 
@@ -9964,6 +10022,9 @@ func metaChildrenOrganizationalRequirementEntry(s map[string]bool) []*som.SomMet
 		}),
 		metaCx("RequirementDependencies", s, metaChildrenRequirementDependencies, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
 			return &som.SomMetaNode{ClassName: "RequirementDependencies", MemberName: "dependencies", ClassSectionID: "REQDEP", Kind: som.SomMetaKindComplex, TypeName: "RequirementDependencies", SerializationOrder: metaIntPtr(6), DocComment: "4.3.4.n.3. Dependencies.", ClassDocComment: "4.3.1.n.5. Dependencies.\n\nDependencies this requirement has on other requirements. Each dependency\nis one row, stored once, on the requirement it applies to: a directional\ndependency (prerequisite, parent-child, refinement, constrained by) is not\nwritten again as its converse on the other requirement, which reaches it\nthrough navigation. A conflict and a bidirectional dependency stand at both\nends. The rows are the holder of every dependency; the requirement's\n`constrainedBy`, `conflictsWith` and `OREP.dependencies` are derived from\nthem.", Recursive: r, Children: c}
+		}),
+		metaCx("RequirementTestCases", s, metaChildrenRequirementTestCases, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+			return &som.SomMetaNode{ClassName: "RequirementTestCases", MemberName: "testCases", ClassSectionID: "RETECA", Kind: som.SomMetaKindComplex, TypeName: "RequirementTestCases", SerializationOrder: metaIntPtr(7), DocComment: "The test cases that verify this requirement.", ClassDocComment: "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.", Recursive: r, Children: c}
 		}),
 	}
 }
@@ -12025,7 +12086,7 @@ func metaChildrenRequirementScreenActionEntry(s map[string]bool) []*som.SomMetaN
 
 func metaChildrenRequirementTestCaseEntry(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
-		{ClassName: "RequirementTestCaseEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "testType", TypeName: "String", Description: "Test Type (Unit, Integration, System, Acceptance, UAT, Regression)", Hint: "Unit, Integration, System, Acceptance, UAT, or Regression", Order: 0}, {Name: "testCategory", TypeName: "String", Description: "Test Category (Positive, Negative, Boundary, Error, Performance)", Hint: "Positive, Negative, Boundary, Error, or Performance", Order: 1}, {Name: "preconditions", TypeName: "String", Description: "Preconditions", Hint: "Conditions that must hold before the test runs", Order: 2}}}},
+		{ClassName: "RequirementTestCaseEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "testType", TypeName: "String", Description: "Test Type (Unit, Integration, System, Acceptance, UAT, Regression)", Hint: "Unit, Integration, System, Acceptance, UAT, or Regression", Order: 0}, {Name: "testCategory", TypeName: "String", Description: "Test Category (Positive, Negative, Boundary, Error, Performance)", Hint: "Positive, Negative, Boundary, Error, or Performance", Order: 1}, {Name: "preconditions", TypeName: "String", Description: "Preconditions", Hint: "Conditions that must hold before the test runs", Order: 2}, {Name: "origin", TypeName: "String", Description: "Origin", Hint: "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", Order: 3}}}},
 		{ClassName: "RequirementTestCaseEntry", MemberName: "execution", SectionID: "RTCEE", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(1), DocComment: "Test execution details.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "testSteps", TypeName: "String", Description: "Test Steps", Hint: "Ordered steps to execute the test", Order: 0}, {Name: "testData", TypeName: "String", Description: "Test Data", Hint: "Data used when running the test", Order: 1}, {Name: "expectedResult", TypeName: "String", Description: "Expected Result", Required: true, Hint: "Expected outcome of the test", Order: 2}}}, Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"ISO/IEC/IEEE 29119 — software testing", "ISO/IEC/IEEE 29148 §6.5 — verification"}, "connotation": "The execution detail of a test case — the steps to perform, the test data used, and the expected result."}}}},
 		{ClassName: "RequirementTestCaseEntry", MemberName: "automation", SectionID: "RTCEA", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(2), DocComment: "Automation and prioritization details.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "automationStatus", TypeName: "String", Description: "Automation Status (Automated, Manual, To Be Automated)", Hint: "Automated, Manual, or To Be Automated", Order: 0}, {Name: "automationScript", TypeName: "String", Description: "Automation Script Reference", Hint: "Reference to the automation script", Order: 1}, {Name: "priority", TypeName: "ImportanceBand", Description: "Priority", Hint: "Qualitative priority band.", Order: 2, EnumValues: []string{"critical", "high", "medium", "low"}}}}, Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"ISO/IEC/IEEE 29119 — software testing", "ISO/IEC/IEEE 29148 §6.5 — verification"}, "connotation": "The automation and prioritization of a test case — whether it is automated, the script that runs it, and its priority."}}}},
 		{ClassName: "RequirementTestCaseEntry", MemberName: "relatedCriterion", SectionID: "RQTSC-RELA-REF", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(3), DocComment: "The acceptance criterion this test case verifies, named by section id.\n\nThis is the link that turns a test case from a suggestion into evidence.\nThe criterion states the condition under which the requirement is agreed\nto be met; the test states how that condition is demonstrated. Expect one\ncriterion at the far end — a test that would have to name several is\nverifying more than one thing and reads better as several tests, each of\nwhich can fail for its own reason.\n\nIt is also the coverage measure in the other direction: a criterion that\nno test case points at is an acceptance condition nobody has undertaken\nto check, and that is only visible when this link is filled in.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "ref", TypeName: "String", Description: "Related Acceptance Criterion", Hint: "Section id of the acceptance criterion (`ACE`)", Order: 0, RefersTo: []string{"ACE.@sectionId"}}}}, Extra: []*som.SomMetaExtra{{Annotation: "Reference", Args: map[string]interface{}{"description": "Related Acceptance Criterion"}}}},
@@ -12579,6 +12640,9 @@ func metaChildrenRoleCertificationPolicy(s map[string]bool) []*som.SomMetaNode {
 func metaChildrenRoleCombinationConstraintEntry(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
 		{ClassName: "RoleCombinationConstraintEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "constraintType", TypeName: "String", Description: "Constraint Type", Required: true, Hint: "MutualExclusion | Prerequisite | Corequisite | MaxCombination — type of combination constraint", Order: 0}, {Name: "roleA", TypeName: "String", Description: "Role A", Required: true, Hint: "First role in the constraint", Order: 1}, {Name: "roleB", TypeName: "String", Description: "Role B", Required: true, Hint: "Second role in the constraint", Order: 2}, {Name: "enforcement", TypeName: "String", Description: "Enforcement", Hint: "Static | Dynamic | Both — static = enforced at assignment, dynamic = enforced at activation/runtime", Order: 3}, {Name: "severity", TypeName: "ImportanceBand", Description: "Severity", Hint: "How serious a violation of the rule is.", Order: 4, EnumValues: []string{"critical", "high", "medium", "low"}}, {Name: "enforcementMode", TypeName: "ConstraintEnforcement", Description: "Enforcement Mode", Hint: "hard = the system blocks the combination; soft = a warning with an override (an approval, a recorded reason).", Order: 5, EnumValues: []string{"hard", "soft"}}, {Name: "businessReason", TypeName: "String", Description: "Business Reason", Hint: "Business justification for the constraint (e.g. separation of duties, four-eyes principle)", Order: 6}, {Name: "exemptionProcess", TypeName: "String", Description: "Exemption Process", Hint: "None | ManagerApproval | SecurityOfficerApproval | CommitteeApproval — process for granting exemptions", Order: 7}}}},
+		metaCx("ExamplesAndCriteria", s, metaChildrenExamplesAndCriteria, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+			return &som.SomMetaNode{ClassName: "ExamplesAndCriteria", MemberName: "examplesAndCriteria", ClassSectionID: "EXACR", Kind: som.SomMetaKindComplex, TypeName: "ExamplesAndCriteria", SerializationOrder: metaIntPtr(1), DocComment: "The criteria and examples of what the call matrix cannot express.", ClassDocComment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.", Recursive: r, Children: c}
+		}),
 	}
 }
 
@@ -12591,6 +12655,9 @@ func metaChildrenRoleCompetencyEntry(s map[string]bool) []*som.SomMetaNode {
 func metaChildrenRoleDataScopeEntry(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
 		{ClassName: "RoleDataScopeEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "dataCategory", TypeName: "String", Description: "Data Category", Required: true, Hint: "Business data category (e.g. CustomerRecords, FinancialData, HRData, AuditLogs, SystemConfiguration)", Order: 0}, {Name: "accessLevel", TypeName: "String", Description: "Access Level", Hint: "Full | Filtered | Aggregated | Masked | ReadOnly | None — level of access to this data category", Order: 1}, {Name: "filterCriteria", TypeName: "String", Description: "Filter Criteria", Hint: "How data is filtered for this role (e.g. own-department, own-records, assigned-projects, tenant-boundary)", Order: 2}, {Name: "maskingRules", TypeName: "String", Description: "Masking Rules", Hint: "Fields masked or redacted for this role (e.g. SSN-last4, email-domain-only, salary-hidden)", Order: 3}}}},
+		metaCx("ExamplesAndCriteria", s, metaChildrenExamplesAndCriteria, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+			return &som.SomMetaNode{ClassName: "ExamplesAndCriteria", MemberName: "examplesAndCriteria", ClassSectionID: "EXACR", Kind: som.SomMetaKindComplex, TypeName: "ExamplesAndCriteria", SerializationOrder: metaIntPtr(1), DocComment: "The criteria and examples of what the call matrix cannot express.", ClassDocComment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.", Recursive: r, Children: c}
+		}),
 	}
 }
 
@@ -12650,6 +12717,9 @@ func metaChildrenRoleHolderEntry(s map[string]bool) []*som.SomMetaNode {
 func metaChildrenRoleInheritanceRuleEntry(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
 		{ClassName: "RoleInheritanceRuleEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "parentRole", TypeName: "String", Description: "Parent Role", Required: true, Hint: "Name of the parent role whose permissions are inherited — a roleName of the role registry (AZRO)", Order: 0, RefersTo: []string{"AZRO.roleName"}}, {Name: "childRole", TypeName: "String", Description: "Child Role", Required: true, Hint: "Name of the child role that inherits permissions — a roleName of the role registry (AZRO)", Order: 1, RefersTo: []string{"AZRO.roleName"}}, {Name: "inheritanceType", TypeName: "String", Description: "Inheritance Type", Hint: "Full | PermissionsOnly | ResponsibilitiesOnly | Selective — what aspects of the parent role are inherited", Order: 2}, {Name: "excludedPermissions", TypeName: "String", Description: "Excluded Permissions", Hint: "Comma-separated permission keys explicitly excluded from inheritance (e.g. user.delete, config.manage)", Order: 3}, {Name: "additionalConditions", TypeName: "String", Description: "Additional Conditions", Hint: "Conditions under which this inheritance is active (e.g. same-department, same-tenant, business-hours)", Order: 4}, {Name: "overridable", TypeName: "bool", Description: "Overridable", Hint: "Yes | No — whether the child role can override inherited permissions from this parent", Order: 5}}}},
+		metaCx("ExamplesAndCriteria", s, metaChildrenExamplesAndCriteria, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+			return &som.SomMetaNode{ClassName: "ExamplesAndCriteria", MemberName: "examplesAndCriteria", ClassSectionID: "EXACR", Kind: som.SomMetaKindComplex, TypeName: "ExamplesAndCriteria", SerializationOrder: metaIntPtr(1), DocComment: "The criteria and examples of what the call matrix cannot express.", ClassDocComment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.", Recursive: r, Children: c}
+		}),
 	}
 }
 
@@ -12712,7 +12782,7 @@ func metaChildrenRpoRtoRequirements(s map[string]bool) []*som.SomMetaNode {
 
 func metaChildrenRuleExampleEntry(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
-		{ClassName: "RuleExampleEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "scenario", TypeName: "String", Description: "Scenario", Hint: "Description of the example scenario", Order: 0}, {Name: "inputData", TypeName: "String", Description: "Input Data", Hint: "Example input values", Order: 1}, {Name: "expectedOutcome", TypeName: "String", Description: "Expected Outcome", Hint: "Expected result of rule evaluation", Order: 2}, {Name: "exampleType", TypeName: "String", Description: "Example Type", Hint: "Positive | Negative | EdgeCase | BoundaryCondition", Order: 3}}}},
+		{ClassName: "RuleExampleEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "scenario", TypeName: "String", Description: "Scenario", Hint: "Description of the example scenario", Order: 0}, {Name: "inputData", TypeName: "String", Description: "Input Data", Hint: "Example input values", Order: 1}, {Name: "expectedOutcome", TypeName: "String", Description: "Expected Outcome", Hint: "Expected result of rule evaluation", Order: 2}, {Name: "exampleType", TypeName: "String", Description: "Example Type", Hint: "Positive | Negative | EdgeCase | BoundaryCondition", Order: 3}, {Name: "origin", TypeName: "String", Description: "Origin", Hint: "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", Order: 4}}}},
 	}
 }
 
@@ -12807,6 +12877,9 @@ func metaChildrenScenarioEntry(s map[string]bool) []*som.SomMetaNode {
 		{ClassName: "ScenarioEntry", MemberName: "scenarioData", SectionID: "SCDA", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(5), DocComment: "Scenario data.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "inputData", TypeName: "String", Description: "Input Data — data needed to start", Hint: "Data required before the scenario can run", Order: 0}, {Name: "outputData", TypeName: "String", Description: "Output Data — data produced", Hint: "Data the scenario produces on completion", Order: 1}, {Name: "testDataRequirements", TypeName: "String", Description: "Test Data Requirements — data for testing", Hint: "Data needed to exercise this scenario in tests", Order: 2}, {Name: "dataTransformations", TypeName: "String", Description: "Data Transformations — how data changes", Hint: "How data is transformed through the scenario", Order: 3}, {Name: "dataValidations", TypeName: "String", Description: "Data Validations — checks performed", Hint: "Validation checks applied to the data", Order: 4}, {Name: "sampleDataValues", TypeName: "String", Description: "Sample Data Values — example input/output", Hint: "Concrete example values for input/output", Order: 5}}}, Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"ISO/IEC/IEEE 29119 — software testing (scenario validation)", "BABOK v3 — use cases & scenarios"}, "connotation": "Specifies the input, output, test, and sample data the scenario consumes, produces, and transforms."}}}},
 		{ClassName: "ScenarioEntry", MemberName: "timing", SectionID: "SCTI", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(6), DocComment: "Scenario timing.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "totalDuration", TypeName: "String", Description: "Total Duration — end-to-end time", Hint: "Expected end-to-end elapsed time", Order: 0}, {Name: "userActiveTime", TypeName: "String", Description: "User Active Time — user effort", Hint: "Time the user is actively engaged", Order: 1}, {Name: "systemProcessingTime", TypeName: "String", Description: "System Processing Time — system work", Hint: "Time the system spends processing", Order: 2}, {Name: "waitTime", TypeName: "String", Description: "Wait Time — delays for external factors", Hint: "Delays waiting on external factors", Order: 3}, {Name: "timeConstraints", TypeName: "String", Description: "Time Constraints — deadlines, SLAs", Hint: "Deadlines or SLAs the scenario must meet", Order: 4}, {Name: "timeoutHandling", TypeName: "String", Description: "Timeout Handling — what if too slow", Hint: "What happens if timing limits are exceeded", Order: 5}}}, Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"ISO/IEC 25010 — performance efficiency", "ISO/IEC/IEEE 29148 §6 — operational scenarios"}, "connotation": "Defines the timing expectations of the scenario: total duration, user/system time, wait time, constraints, and timeout handling."}}}},
 		{ClassName: "ScenarioEntry", MemberName: "validation", SectionID: "SCVA", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(7), DocComment: "Scenario validation.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "acceptanceCriteria", TypeName: "String", Description: "Acceptance Criteria — how success is verified", Hint: "Criteria that confirm the scenario succeeded", Order: 0}, {Name: "testScenarios", TypeName: "String", Description: "Test Scenarios — TC-xxx references", Hint: "TC-xxx test cases covering this scenario", Order: 1}, {Name: "verificationMethod", TypeName: "String", Description: "Verification Method — manual, automated", Hint: "How the scenario is verified: manual or automated", Order: 2}, {Name: "validationData", TypeName: "String", Description: "Validation Data — data to check", Hint: "Data checked to validate the outcome", Order: 3}, {Name: "expectedMetrics", TypeName: "String", Description: "Expected Metrics — performance targets", Hint: "Performance or quality targets to meet", Order: 4}, {Name: "knownIssues", TypeName: "String", Description: "Known Issues — documented problems", Hint: "Documented problems or limitations", Order: 5}}}, Extra: []*som.SomMetaExtra{{Annotation: "StandardReferences", Args: map[string]interface{}{"standards": []interface{}{"ISO/IEC/IEEE 29119 — software testing (scenario validation)", "Cockburn — Writing Effective Use Cases: success guarantees"}, "connotation": "Defines how the scenario is validated: acceptance criteria, test references, verification method, and expected metrics."}}}},
+		metaCx("ExamplesAndCriteria", s, metaChildrenExamplesAndCriteria, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+			return &som.SomMetaNode{ClassName: "ExamplesAndCriteria", MemberName: "examplesAndCriteria", ClassSectionID: "EXACR", Kind: som.SomMetaKindComplex, TypeName: "ExamplesAndCriteria", SerializationOrder: metaIntPtr(8), DocComment: "The criteria and examples of the scenario as structured lists; the\nvalidation section (`SCVA`) keeps the narrative.", ClassDocComment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.", Recursive: r, Children: c}
+		}),
 	}
 }
 
@@ -13061,6 +13134,9 @@ func metaChildrenScreenEntry(s map[string]bool) []*som.SomMetaNode {
 			})
 			return n
 		}(),
+		metaCx("ExamplesAndCriteria", s, metaChildrenExamplesAndCriteria, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+			return &som.SomMetaNode{ClassName: "ExamplesAndCriteria", MemberName: "examplesAndCriteria", ClassSectionID: "EXACR", Kind: som.SomMetaKindComplex, TypeName: "ExamplesAndCriteria", SerializationOrder: metaIntPtr(12), DocComment: "The criteria and examples of the screen; a criterion may name one of\nthe screen's states or actions (`concerns`).", ClassDocComment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.", Recursive: r, Children: c}
+		}),
 	}
 }
 
@@ -13440,6 +13516,9 @@ func metaChildrenSecurityRequirementEntry(s map[string]bool) []*som.SomMetaNode 
 		metaCx("RequirementTraceability", s, metaChildrenRequirementTraceability, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
 			return &som.SomMetaNode{ClassName: "RequirementTraceability", MemberName: "traceability", ClassSectionID: "RT", Kind: som.SomMetaKindComplex, TypeName: "RequirementTraceability", SerializationOrder: metaIntPtr(8), DocComment: "4.3.3.n.4. Traceability.", ClassDocComment: "4.3.1.n.6. Traceability.\n\nTraceability links to goals, use cases, processes, and other artifacts.\n\nLinks: `RETRAR.relatedDocuments` names `RFDOC`, one-way.", Recursive: r, Children: c}
 		}),
+		metaCx("RequirementTestCases", s, metaChildrenRequirementTestCases, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+			return &som.SomMetaNode{ClassName: "RequirementTestCases", MemberName: "testCases", ClassSectionID: "RETECA", Kind: som.SomMetaKindComplex, TypeName: "RequirementTestCases", SerializationOrder: metaIntPtr(9), DocComment: "The test cases that verify this requirement.", ClassDocComment: "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.", Recursive: r, Children: c}
+		}),
 	}
 }
 
@@ -13571,6 +13650,11 @@ func metaChildrenServerOperationEntry(s map[string]bool) []*som.SomMetaNode {
 			return n
 		}(),
 		{ClassName: "ServerOperationEntry", MemberName: "controls", SectionID: "SVOCT", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(5), DocComment: "Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "idempotency", TypeName: "OperationIdempotency", Description: "Idempotency", Hint: "Whether repeating the call repeats its effect", Order: 0, EnumValues: []string{"idempotent", "idempotentWithKey", "notIdempotent"}}, {Name: "auditEvent", TypeName: "String", Description: "Audit Event", Hint: "The audit event the operation records, if any", Order: 1}, {Name: "rateLimitClass", TypeName: "String", Description: "Rate-Limit Class", Hint: "The rate-limit class that throttles it", Order: 2}, {Name: "callers", TypeName: "String", Description: "Callers", Hint: "Who calls it — client applications, services, roles", Order: 3}, {Name: "callerScreens", TypeName: "String", Description: "Caller Screens", Hint: "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.", Order: 4, RefersTo: []string{"SCREN.@sectionId"}}, {Name: "stepUp", TypeName: "StepUpRequirement", Description: "Step-Up", Hint: "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)", Order: 5, EnumValues: []string{"none", "always", "conditional", "tenantListed"}}, {Name: "stepUpCondition", TypeName: "String", Description: "Step-Up Condition", Hint: "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)", Order: 6}}}},
+		{ClassName: "ServerOperationEntry", MemberName: "preconditions", SectionID: "SVOPRE", Kind: som.SomMetaKindContent, TypeName: "String", SerializationOrder: metaIntPtr(6), ContentType: &som.SomContentTypeMeta{Type: "text", Description: ""}, ContentHelp: "State what must hold before the operation is called: the caller's state, the data that must exist, the conditions on the request.", DocComment: "What must hold before the operation is called: the caller's state, the\ndata that must exist, the conditions on the request."},
+		{ClassName: "ServerOperationEntry", MemberName: "postconditions", SectionID: "SVOPOS", Kind: som.SomMetaKindContent, TypeName: "String", SerializationOrder: metaIntPtr(7), ContentType: &som.SomContentTypeMeta{Type: "text", Description: ""}, ContentHelp: "State what holds after the operation succeeded: the data changed, the state reached, what the caller may rely on.", DocComment: "What holds after the operation succeeded: the data changed, the state\nreached, what the caller may rely on."},
+		metaCx("ExamplesAndCriteria", s, metaChildrenExamplesAndCriteria, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+			return &som.SomMetaNode{ClassName: "ExamplesAndCriteria", MemberName: "examplesAndCriteria", ClassSectionID: "EXACR", Kind: som.SomMetaKindComplex, TypeName: "ExamplesAndCriteria", SerializationOrder: metaIntPtr(8), DocComment: "The examples and criteria that state this item's behaviour precisely\nenough to derive its tests.", ClassDocComment: "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.", Recursive: r, Children: c}
+		}),
 	}
 }
 
@@ -15526,6 +15610,9 @@ func metaChildrenTechnicalRequirementEntry(s map[string]bool) []*som.SomMetaNode
 		metaCx("RequirementTraceability", s, metaChildrenRequirementTraceability, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
 			return &som.SomMetaNode{ClassName: "RequirementTraceability", MemberName: "traceability", ClassSectionID: "RT", Kind: som.SomMetaKindComplex, TypeName: "RequirementTraceability", SerializationOrder: metaIntPtr(8), DocComment: "4.3.2.n.3. Traceability.", ClassDocComment: "4.3.1.n.6. Traceability.\n\nTraceability links to goals, use cases, processes, and other artifacts.\n\nLinks: `RETRAR.relatedDocuments` names `RFDOC`, one-way.", Recursive: r, Children: c}
 		}),
+		metaCx("RequirementTestCases", s, metaChildrenRequirementTestCases, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+			return &som.SomMetaNode{ClassName: "RequirementTestCases", MemberName: "testCases", ClassSectionID: "RETECA", Kind: som.SomMetaKindComplex, TypeName: "RequirementTestCases", SerializationOrder: metaIntPtr(9), DocComment: "The test cases that verify this requirement.", ClassDocComment: "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.", Recursive: r, Children: c}
+		}),
 	}
 }
 
@@ -17465,6 +17552,10 @@ func (x *AccessControlModelNav) Authorization() *UserAuthorizationNav {
 
 func (x *AccessControlModelNav) RoleMatrix() *RoleMatrixNav {
 	return newRoleMatrixNav(x.Tree, x.Path+"/roleMatrix")
+}
+
+func (x *AccessControlModelNav) ExamplesAndCriteria() *ExamplesAndCriteriaNav {
+	return newExamplesAndCriteriaNav(x.Tree, x.Path+"/examplesAndCriteria")
 }
 
 // AccessControlModelSelectionNav holds the dot-notation accessors of `AccessControlModelSelection` (SOM §8).
@@ -31037,6 +31128,18 @@ func (x *ErrorCodeEntryNav) Content() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
 }
 
+func (x *ErrorCodeEntryNav) RaisedBy() *som.SomListMetaRef[*ErrorRaisedByEntryNav] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/ERRAIS-RAIS-LST", func(t *som.SomMetaTree, p string) *ErrorRaisedByEntryNav {
+		return newErrorRaisedByEntryNav(t, p)
+	})
+}
+
+func (x *ErrorCodeEntryNav) CodeExamples() *som.SomListMetaRef[*FacetExampleEntryNav] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/FAEXM-CODE-LST", func(t *som.SomMetaTree, p string) *FacetExampleEntryNav {
+		return newFacetExampleEntryNav(t, p)
+	})
+}
+
 // ErrorCodeRegistryNav holds the dot-notation accessors of `ErrorCodeRegistry` (SOM §8).
 // Every method is one navigable position: `.Path` is the absolute document
 // path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
@@ -31155,6 +31258,24 @@ func (x *ErrorHandlingStandardsNav) UserCommunication() *som.SomMetaRef {
 
 func (x *ErrorHandlingStandardsNav) Recovery() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/ERHASTRE"}
+}
+
+// ErrorRaisedByEntryNav holds the dot-notation accessors of `ErrorRaisedByEntry` (SOM §8).
+// Every method is one navigable position: `.Path` is the absolute document
+// path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
+// remain valid document positions while `.Meta()` returns an error (the
+// metadata tree ends there).
+type ErrorRaisedByEntryNav struct {
+	som.SomMetaRef
+}
+
+// newErrorRaisedByEntryNav binds a ErrorRaisedByEntryNav accessor to a tree and a path.
+func newErrorRaisedByEntryNav(tree *som.SomMetaTree, path string) *ErrorRaisedByEntryNav {
+	return &ErrorRaisedByEntryNav{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+func (x *ErrorRaisedByEntryNav) Content() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
 }
 
 // ErrorRecoveryNav holds the dot-notation accessors of `ErrorRecovery` (SOM §8).
@@ -31307,6 +31428,36 @@ func newEvidenceRunNav(tree *som.SomMetaTree, path string) *EvidenceRunNav {
 
 func (x *EvidenceRunNav) Content() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
+}
+
+// ExamplesAndCriteriaNav holds the dot-notation accessors of `ExamplesAndCriteria` (SOM §8).
+// Every method is one navigable position: `.Path` is the absolute document
+// path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
+// remain valid document positions while `.Meta()` returns an error (the
+// metadata tree ends there).
+type ExamplesAndCriteriaNav struct {
+	som.SomMetaRef
+}
+
+// newExamplesAndCriteriaNav binds a ExamplesAndCriteriaNav accessor to a tree and a path.
+func newExamplesAndCriteriaNav(tree *som.SomMetaTree, path string) *ExamplesAndCriteriaNav {
+	return &ExamplesAndCriteriaNav{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+func (x *ExamplesAndCriteriaNav) Content() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
+}
+
+func (x *ExamplesAndCriteriaNav) Criteria() *som.SomListMetaRef[*FacetCriterionEntryNav] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/FACRIT-CRIT-LST", func(t *som.SomMetaTree, p string) *FacetCriterionEntryNav {
+		return newFacetCriterionEntryNav(t, p)
+	})
+}
+
+func (x *ExamplesAndCriteriaNav) Examples() *som.SomListMetaRef[*FacetExampleEntryNav] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/FAEXM-EXAM-LST", func(t *som.SomMetaTree, p string) *FacetExampleEntryNav {
+		return newFacetExampleEntryNav(t, p)
+	})
 }
 
 // ExecutiveSummaryDistributionNav holds the dot-notation accessors of `ExecutiveSummaryDistribution` (SOM §8).
@@ -32209,6 +32360,42 @@ func (x *ExternalSystemsContextNav) Systems() *som.SomListMetaRef[*ExternalSyste
 	return som.NewSomListMetaRef(x.Tree, x.Path+"/EXSYCO-SYST-LST", func(t *som.SomMetaTree, p string) *ExternalSystemContextEntryNav {
 		return newExternalSystemContextEntryNav(t, p)
 	})
+}
+
+// FacetCriterionEntryNav holds the dot-notation accessors of `FacetCriterionEntry` (SOM §8).
+// Every method is one navigable position: `.Path` is the absolute document
+// path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
+// remain valid document positions while `.Meta()` returns an error (the
+// metadata tree ends there).
+type FacetCriterionEntryNav struct {
+	som.SomMetaRef
+}
+
+// newFacetCriterionEntryNav binds a FacetCriterionEntryNav accessor to a tree and a path.
+func newFacetCriterionEntryNav(tree *som.SomMetaTree, path string) *FacetCriterionEntryNav {
+	return &FacetCriterionEntryNav{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+func (x *FacetCriterionEntryNav) Content() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
+}
+
+// FacetExampleEntryNav holds the dot-notation accessors of `FacetExampleEntry` (SOM §8).
+// Every method is one navigable position: `.Path` is the absolute document
+// path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
+// remain valid document positions while `.Meta()` returns an error (the
+// metadata tree ends there).
+type FacetExampleEntryNav struct {
+	som.SomMetaRef
+}
+
+// newFacetExampleEntryNav binds a FacetExampleEntryNav accessor to a tree and a path.
+func newFacetExampleEntryNav(tree *som.SomMetaTree, path string) *FacetExampleEntryNav {
+	return &FacetExampleEntryNav{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+func (x *FacetExampleEntryNav) Content() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
 }
 
 // FamilyComponentRefNav holds the dot-notation accessors of `FamilyComponentRef` (SOM §8).
@@ -35151,6 +35338,10 @@ func (x *InteractionEntryNav) BusinessRules() *som.SomListMetaRef[*InteractionBu
 
 func (x *InteractionEntryNav) Traceability() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/INTR"}
+}
+
+func (x *InteractionEntryNav) ExamplesAndCriteria() *ExamplesAndCriteriaNav {
+	return newExamplesAndCriteriaNav(x.Tree, x.Path+"/examplesAndCriteria")
 }
 
 // InteractionPatternEntryNav holds the dot-notation accessors of `InteractionPatternEntry` (SOM §8).
@@ -40257,6 +40448,10 @@ func (x *OrganizationalRequirementEntryNav) ImplementationPlan() *OrgRequirement
 
 func (x *OrganizationalRequirementEntryNav) Dependencies() *RequirementDependenciesNav {
 	return newRequirementDependenciesNav(x.Tree, x.Path+"/dependencies")
+}
+
+func (x *OrganizationalRequirementEntryNav) TestCases() *RequirementTestCasesNav {
+	return newRequirementTestCasesNav(x.Tree, x.Path+"/testCases")
 }
 
 // OrganizationalRequirementsNav holds the dot-notation accessors of `OrganizationalRequirements` (SOM §8).
@@ -46495,6 +46690,10 @@ func (x *RoleCombinationConstraintEntryNav) Content() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
 }
 
+func (x *RoleCombinationConstraintEntryNav) ExamplesAndCriteria() *ExamplesAndCriteriaNav {
+	return newExamplesAndCriteriaNav(x.Tree, x.Path+"/examplesAndCriteria")
+}
+
 // RoleCompetencyEntryNav holds the dot-notation accessors of `RoleCompetencyEntry` (SOM §8).
 // Every method is one navigable position: `.Path` is the absolute document
 // path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
@@ -46529,6 +46728,10 @@ func newRoleDataScopeEntryNav(tree *som.SomMetaTree, path string) *RoleDataScope
 
 func (x *RoleDataScopeEntryNav) Content() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
+}
+
+func (x *RoleDataScopeEntryNav) ExamplesAndCriteria() *ExamplesAndCriteriaNav {
+	return newExamplesAndCriteriaNav(x.Tree, x.Path+"/examplesAndCriteria")
 }
 
 // RoleExclusionEntryNav holds the dot-notation accessors of `RoleExclusionEntry` (SOM §8).
@@ -46653,6 +46856,10 @@ func newRoleInheritanceRuleEntryNav(tree *som.SomMetaTree, path string) *RoleInh
 
 func (x *RoleInheritanceRuleEntryNav) Content() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
+}
+
+func (x *RoleInheritanceRuleEntryNav) ExamplesAndCriteria() *ExamplesAndCriteriaNav {
+	return newExamplesAndCriteriaNav(x.Tree, x.Path+"/examplesAndCriteria")
 }
 
 // RoleMatrixNav holds the dot-notation accessors of `RoleMatrix` (SOM §8).
@@ -47119,6 +47326,10 @@ func (x *ScenarioEntryNav) Timing() *som.SomMetaRef {
 
 func (x *ScenarioEntryNav) Validation() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/SCVA"}
+}
+
+func (x *ScenarioEntryNav) ExamplesAndCriteria() *ExamplesAndCriteriaNav {
+	return newExamplesAndCriteriaNav(x.Tree, x.Path+"/examplesAndCriteria")
 }
 
 // ScenarioStepEntryNav holds the dot-notation accessors of `ScenarioStepEntry` (SOM §8).
@@ -47691,6 +47902,10 @@ func (x *ScreenEntryNav) ResponsiveRules() *som.SomListMetaRef[*ScreenResponsive
 	return som.NewSomListMetaRef(x.Tree, x.Path+"/SCRERU-RESP-LST", func(t *som.SomMetaTree, p string) *ScreenResponsiveRuleEntryNav {
 		return newScreenResponsiveRuleEntryNav(t, p)
 	})
+}
+
+func (x *ScreenEntryNav) ExamplesAndCriteria() *ExamplesAndCriteriaNav {
+	return newExamplesAndCriteriaNav(x.Tree, x.Path+"/examplesAndCriteria")
 }
 
 // ScreenFieldEntryNav holds the dot-notation accessors of `ScreenFieldEntry` (SOM §8).
@@ -48563,6 +48778,10 @@ func (x *SecurityRequirementEntryNav) Traceability() *RequirementTraceabilityNav
 	return newRequirementTraceabilityNav(x.Tree, x.Path+"/traceability")
 }
 
+func (x *SecurityRequirementEntryNav) TestCases() *RequirementTestCasesNav {
+	return newRequirementTestCasesNav(x.Tree, x.Path+"/testCases")
+}
+
 // SecurityRequirementsNav holds the dot-notation accessors of `SecurityRequirements` (SOM §8).
 // Every method is one navigable position: `.Path` is the absolute document
 // path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
@@ -48899,6 +49118,18 @@ func (x *ServerOperationEntryNav) Bindings() *som.SomListMetaRef[*OperationBindi
 
 func (x *ServerOperationEntryNav) Controls() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/SVOCT"}
+}
+
+func (x *ServerOperationEntryNav) Preconditions() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/SVOPRE"}
+}
+
+func (x *ServerOperationEntryNav) Postconditions() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/SVOPOS"}
+}
+
+func (x *ServerOperationEntryNav) ExamplesAndCriteria() *ExamplesAndCriteriaNav {
+	return newExamplesAndCriteriaNav(x.Tree, x.Path+"/examplesAndCriteria")
 }
 
 // ServerOperationMemberEntryNav holds the dot-notation accessors of `ServerOperationMemberEntry` (SOM §8).
@@ -53511,6 +53742,10 @@ func (x *TechnicalRequirementEntryNav) Dependencies() *RequirementDependenciesNa
 
 func (x *TechnicalRequirementEntryNav) Traceability() *RequirementTraceabilityNav {
 	return newRequirementTraceabilityNav(x.Tree, x.Path+"/traceability")
+}
+
+func (x *TechnicalRequirementEntryNav) TestCases() *RequirementTestCasesNav {
+	return newRequirementTestCasesNav(x.Tree, x.Path+"/testCases")
 }
 
 // TechnicalRequirementsNav holds the dot-notation accessors of `TechnicalRequirements` (SOM §8).
@@ -64509,6 +64744,18 @@ func (x *D00SolutionBlueprintID) AZHAN_HAND_LST() *som.SomListMetaRef[*AccessHan
 	})
 }
 
+func (x *D00SolutionBlueprintID) FACRIT_CRIT_LST() *som.SomListMetaRef[*FacetCriterionEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/securityAndAccessModel/accessControl/examplesAndCriteria/FACRIT-CRIT-LST", func(t *som.SomMetaTree, p string) *FacetCriterionEntryID {
+		return newFacetCriterionEntryID(t, p)
+	})
+}
+
+func (x *D00SolutionBlueprintID) FAEXM_EXAM_LST() *som.SomListMetaRef[*FacetExampleEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/securityAndAccessModel/accessControl/examplesAndCriteria/FAEXM-EXAM-LST", func(t *som.SomMetaTree, p string) *FacetExampleEntryID {
+		return newFacetExampleEntryID(t, p)
+	})
+}
+
 func (x *D00SolutionBlueprintID) SEVT_CUST_LST() *som.SomListMetaRef[*SecurityEventEntryID] {
 	return som.NewSomListMetaRef(x.Tree, x.Path+"/securityAndAccessModel/auditAndLogging/securityEvents/SEVT-CUST-LST", func(t *som.SomMetaTree, p string) *SecurityEventEntryID {
 		return newSecurityEventEntryID(t, p)
@@ -74358,6 +74605,18 @@ func (x *D13CodeSpecsProjectionID) AZHAN_HAND_LST() *som.SomListMetaRef[*AccessH
 	})
 }
 
+func (x *D13CodeSpecsProjectionID) FACRIT_CRIT_LST() *som.SomListMetaRef[*FacetCriterionEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/accessControl/examplesAndCriteria/FACRIT-CRIT-LST", func(t *som.SomMetaTree, p string) *FacetCriterionEntryID {
+		return newFacetCriterionEntryID(t, p)
+	})
+}
+
+func (x *D13CodeSpecsProjectionID) FAEXM_EXAM_LST() *som.SomListMetaRef[*FacetExampleEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/accessControl/examplesAndCriteria/FAEXM-EXAM-LST", func(t *som.SomMetaTree, p string) *FacetExampleEntryID {
+		return newFacetExampleEntryID(t, p)
+	})
+}
+
 func (x *D13CodeSpecsProjectionID) SEVT_CUST_LST() *som.SomListMetaRef[*SecurityEventEntryID] {
 	return som.NewSomListMetaRef(x.Tree, x.Path+"/auditAndLogging/securityEvents/SEVT-CUST-LST", func(t *som.SomMetaTree, p string) *SecurityEventEntryID {
 		return newSecurityEventEntryID(t, p)
@@ -76361,6 +76620,31 @@ func newErrorCodeEntryID(tree *som.SomMetaTree, path string) *ErrorCodeEntryID {
 	return &ErrorCodeEntryID{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
 }
 
+func (x *ErrorCodeEntryID) ERRAIS_RAIS_LST() *som.SomListMetaRef[*ErrorRaisedByEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/ERRAIS-RAIS-LST", func(t *som.SomMetaTree, p string) *ErrorRaisedByEntryID {
+		return newErrorRaisedByEntryID(t, p)
+	})
+}
+
+func (x *ErrorCodeEntryID) FAEXM_CODE_LST() *som.SomListMetaRef[*FacetExampleEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/FAEXM-CODE-LST", func(t *som.SomMetaTree, p string) *FacetExampleEntryID {
+		return newFacetExampleEntryID(t, p)
+	})
+}
+
+// ErrorRaisedByEntryID holds the ID-tree accessors of `ErrorRaisedByEntry` (SOM §8): methods
+// named by section id (`-` → `_`), hoisted through id-less members so every
+// reachable id is one step. `.Path` and `.Meta()` agree with the dot-notation
+// surface.
+type ErrorRaisedByEntryID struct {
+	som.SomMetaRef
+}
+
+// newErrorRaisedByEntryID binds a ErrorRaisedByEntryID accessor to a tree and a path.
+func newErrorRaisedByEntryID(tree *som.SomMetaTree, path string) *ErrorRaisedByEntryID {
+	return &ErrorRaisedByEntryID{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
 // EvaluationCriterionEntryID holds the ID-tree accessors of `EvaluationCriterionEntry` (SOM §8): methods
 // named by section id (`-` → `_`), hoisted through id-less members so every
 // reachable id is one step. `.Path` and `.Meta()` agree with the dot-notation
@@ -76961,6 +77245,32 @@ func (x *ExternalSystemContextEntryID) ESCEG() *som.SomMetaRef {
 
 func (x *ExternalSystemContextEntryID) EXSYCO_DATA() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/EXSYCO-DATA"}
+}
+
+// FacetCriterionEntryID holds the ID-tree accessors of `FacetCriterionEntry` (SOM §8): methods
+// named by section id (`-` → `_`), hoisted through id-less members so every
+// reachable id is one step. `.Path` and `.Meta()` agree with the dot-notation
+// surface.
+type FacetCriterionEntryID struct {
+	som.SomMetaRef
+}
+
+// newFacetCriterionEntryID binds a FacetCriterionEntryID accessor to a tree and a path.
+func newFacetCriterionEntryID(tree *som.SomMetaTree, path string) *FacetCriterionEntryID {
+	return &FacetCriterionEntryID{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+// FacetExampleEntryID holds the ID-tree accessors of `FacetExampleEntry` (SOM §8): methods
+// named by section id (`-` → `_`), hoisted through id-less members so every
+// reachable id is one step. `.Path` and `.Meta()` agree with the dot-notation
+// surface.
+type FacetExampleEntryID struct {
+	som.SomMetaRef
+}
+
+// newFacetExampleEntryID binds a FacetExampleEntryID accessor to a tree and a path.
+func newFacetExampleEntryID(tree *som.SomMetaTree, path string) *FacetExampleEntryID {
+	return &FacetExampleEntryID{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
 }
 
 // FamilyComponentRefID holds the ID-tree accessors of `FamilyComponentRef` (SOM §8): methods
@@ -78087,6 +78397,18 @@ func (x *InteractionEntryID) INBURU_BUSI_LST() *som.SomListMetaRef[*InteractionB
 
 func (x *InteractionEntryID) INTR() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/INTR"}
+}
+
+func (x *InteractionEntryID) FACRIT_CRIT_LST() *som.SomListMetaRef[*FacetCriterionEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FACRIT-CRIT-LST", func(t *som.SomMetaTree, p string) *FacetCriterionEntryID {
+		return newFacetCriterionEntryID(t, p)
+	})
+}
+
+func (x *InteractionEntryID) FAEXM_EXAM_LST() *som.SomListMetaRef[*FacetExampleEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FAEXM-EXAM-LST", func(t *som.SomMetaTree, p string) *FacetExampleEntryID {
+		return newFacetExampleEntryID(t, p)
+	})
 }
 
 // InteractionPatternEntryID holds the ID-tree accessors of `InteractionPatternEntry` (SOM §8): methods
@@ -79454,6 +79776,12 @@ func (x *OrganizationalRequirementEntryID) ORGIM_ACTI_LST() *som.SomListMetaRef[
 func (x *OrganizationalRequirementEntryID) RQDEP_ITEM_LST() *som.SomListMetaRef[*RequirementDependencyEntryID] {
 	return som.NewSomListMetaRef(x.Tree, x.Path+"/dependencies/RQDEP-ITEM-LST", func(t *som.SomMetaTree, p string) *RequirementDependencyEntryID {
 		return newRequirementDependencyEntryID(t, p)
+	})
+}
+
+func (x *OrganizationalRequirementEntryID) RQTSC_TEST_LST() *som.SomListMetaRef[*RequirementTestCaseEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/testCases/RQTSC-TEST-LST", func(t *som.SomMetaTree, p string) *RequirementTestCaseEntryID {
+		return newRequirementTestCaseEntryID(t, p)
 	})
 }
 
@@ -81618,6 +81946,18 @@ func newRoleCombinationConstraintEntryID(tree *som.SomMetaTree, path string) *Ro
 	return &RoleCombinationConstraintEntryID{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
 }
 
+func (x *RoleCombinationConstraintEntryID) FACRIT_CRIT_LST() *som.SomListMetaRef[*FacetCriterionEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FACRIT-CRIT-LST", func(t *som.SomMetaTree, p string) *FacetCriterionEntryID {
+		return newFacetCriterionEntryID(t, p)
+	})
+}
+
+func (x *RoleCombinationConstraintEntryID) FAEXM_EXAM_LST() *som.SomListMetaRef[*FacetExampleEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FAEXM-EXAM-LST", func(t *som.SomMetaTree, p string) *FacetExampleEntryID {
+		return newFacetExampleEntryID(t, p)
+	})
+}
+
 // RoleCompetencyEntryID holds the ID-tree accessors of `RoleCompetencyEntry` (SOM §8): methods
 // named by section id (`-` → `_`), hoisted through id-less members so every
 // reachable id is one step. `.Path` and `.Meta()` agree with the dot-notation
@@ -81642,6 +81982,18 @@ type RoleDataScopeEntryID struct {
 // newRoleDataScopeEntryID binds a RoleDataScopeEntryID accessor to a tree and a path.
 func newRoleDataScopeEntryID(tree *som.SomMetaTree, path string) *RoleDataScopeEntryID {
 	return &RoleDataScopeEntryID{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+func (x *RoleDataScopeEntryID) FACRIT_CRIT_LST() *som.SomListMetaRef[*FacetCriterionEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FACRIT-CRIT-LST", func(t *som.SomMetaTree, p string) *FacetCriterionEntryID {
+		return newFacetCriterionEntryID(t, p)
+	})
+}
+
+func (x *RoleDataScopeEntryID) FAEXM_EXAM_LST() *som.SomListMetaRef[*FacetExampleEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FAEXM-EXAM-LST", func(t *som.SomMetaTree, p string) *FacetExampleEntryID {
+		return newFacetExampleEntryID(t, p)
+	})
 }
 
 // RoleExclusionEntryID holds the ID-tree accessors of `RoleExclusionEntry` (SOM §8): methods
@@ -81681,6 +82033,18 @@ type RoleInheritanceRuleEntryID struct {
 // newRoleInheritanceRuleEntryID binds a RoleInheritanceRuleEntryID accessor to a tree and a path.
 func newRoleInheritanceRuleEntryID(tree *som.SomMetaTree, path string) *RoleInheritanceRuleEntryID {
 	return &RoleInheritanceRuleEntryID{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+func (x *RoleInheritanceRuleEntryID) FACRIT_CRIT_LST() *som.SomListMetaRef[*FacetCriterionEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FACRIT-CRIT-LST", func(t *som.SomMetaTree, p string) *FacetCriterionEntryID {
+		return newFacetCriterionEntryID(t, p)
+	})
+}
+
+func (x *RoleInheritanceRuleEntryID) FAEXM_EXAM_LST() *som.SomListMetaRef[*FacetExampleEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FAEXM-EXAM-LST", func(t *som.SomMetaTree, p string) *FacetExampleEntryID {
+		return newFacetExampleEntryID(t, p)
+	})
 }
 
 // RolePermissionEntryID holds the ID-tree accessors of `RolePermissionEntry` (SOM §8): methods
@@ -81798,6 +82162,18 @@ func (x *ScenarioEntryID) SCTI() *som.SomMetaRef {
 
 func (x *ScenarioEntryID) SCVA() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/SCVA"}
+}
+
+func (x *ScenarioEntryID) FACRIT_CRIT_LST() *som.SomListMetaRef[*FacetCriterionEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FACRIT-CRIT-LST", func(t *som.SomMetaTree, p string) *FacetCriterionEntryID {
+		return newFacetCriterionEntryID(t, p)
+	})
+}
+
+func (x *ScenarioEntryID) FAEXM_EXAM_LST() *som.SomListMetaRef[*FacetExampleEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FAEXM-EXAM-LST", func(t *som.SomMetaTree, p string) *FacetExampleEntryID {
+		return newFacetExampleEntryID(t, p)
+	})
 }
 
 // ScenarioStepEntryID holds the ID-tree accessors of `ScenarioStepEntry` (SOM §8): methods
@@ -82151,6 +82527,18 @@ func (x *ScreenEntryID) SCRERU_RESP_LST() *som.SomListMetaRef[*ScreenResponsiveR
 	})
 }
 
+func (x *ScreenEntryID) FACRIT_CRIT_LST() *som.SomListMetaRef[*FacetCriterionEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FACRIT-CRIT-LST", func(t *som.SomMetaTree, p string) *FacetCriterionEntryID {
+		return newFacetCriterionEntryID(t, p)
+	})
+}
+
+func (x *ScreenEntryID) FAEXM_EXAM_LST() *som.SomListMetaRef[*FacetExampleEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FAEXM-EXAM-LST", func(t *som.SomMetaTree, p string) *FacetExampleEntryID {
+		return newFacetExampleEntryID(t, p)
+	})
+}
+
 // ScreenFieldEntryID holds the ID-tree accessors of `ScreenFieldEntry` (SOM §8): methods
 // named by section id (`-` → `_`), hoisted through id-less members so every
 // reachable id is one step. `.Path` and `.Meta()` agree with the dot-notation
@@ -82416,6 +82804,12 @@ func (x *SecurityRequirementEntryID) RETRIM() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/traceability/RETRIM"}
 }
 
+func (x *SecurityRequirementEntryID) RQTSC_TEST_LST() *som.SomListMetaRef[*RequirementTestCaseEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/testCases/RQTSC-TEST-LST", func(t *som.SomMetaTree, p string) *RequirementTestCaseEntryID {
+		return newRequirementTestCaseEntryID(t, p)
+	})
+}
+
 // SecurityStandardComplianceEntryID holds the ID-tree accessors of `SecurityStandardComplianceEntry` (SOM §8): methods
 // named by section id (`-` → `_`), hoisted through id-less members so every
 // reachable id is one step. `.Path` and `.Meta()` agree with the dot-notation
@@ -82584,6 +82978,26 @@ func (x *ServerOperationEntryID) SVOBI_BIND_LST() *som.SomListMetaRef[*Operation
 
 func (x *ServerOperationEntryID) SVOCT() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/SVOCT"}
+}
+
+func (x *ServerOperationEntryID) SVOPRE() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/SVOPRE"}
+}
+
+func (x *ServerOperationEntryID) SVOPOS() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/SVOPOS"}
+}
+
+func (x *ServerOperationEntryID) FACRIT_CRIT_LST() *som.SomListMetaRef[*FacetCriterionEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FACRIT-CRIT-LST", func(t *som.SomMetaTree, p string) *FacetCriterionEntryID {
+		return newFacetCriterionEntryID(t, p)
+	})
+}
+
+func (x *ServerOperationEntryID) FAEXM_EXAM_LST() *som.SomListMetaRef[*FacetExampleEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/examplesAndCriteria/FAEXM-EXAM-LST", func(t *som.SomMetaTree, p string) *FacetExampleEntryID {
+		return newFacetExampleEntryID(t, p)
+	})
 }
 
 // ServerOperationMemberEntryID holds the ID-tree accessors of `ServerOperationMemberEntry` (SOM §8): methods
@@ -84030,6 +84444,12 @@ func (x *TechnicalRequirementEntryID) RETRAR() *som.SomMetaRef {
 
 func (x *TechnicalRequirementEntryID) RETRIM() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/traceability/RETRIM"}
+}
+
+func (x *TechnicalRequirementEntryID) RQTSC_TEST_LST() *som.SomListMetaRef[*RequirementTestCaseEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/testCases/RQTSC-TEST-LST", func(t *som.SomMetaTree, p string) *RequirementTestCaseEntryID {
+		return newRequirementTestCaseEntryID(t, p)
+	})
 }
 
 // TechnologyDataVariationsID holds the ID-tree accessors of `TechnologyDataVariations` (SOM §8): methods

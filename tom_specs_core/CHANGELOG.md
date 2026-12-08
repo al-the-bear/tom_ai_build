@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.7
+
+- Two class markers for the examples-and-criteria facet of `tom_specs_model`:
+  `@TestBasis()` marks an item kind tests are derived from, `@TestFacet()` a
+  place that states behaviour precisely enough to derive a test. The model's
+  static validator requires every `@TestBasis` class to carry a member whose
+  class (or list element class) is a `@TestFacet` (invariant `TEST-FACET`).
+
 ## 0.5.6
 
 - `@ContentType` gains the named arguments `mediaType`, `schema`, `shape`

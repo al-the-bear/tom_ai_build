@@ -680,6 +680,33 @@ function _parseEvidenceSide(token) {
   return null;
 }
 
+// Generated enum for `ExampleKind` values.
+const ExampleKind = Object.freeze({
+  // The intended behaviour for a valid input.
+  "positive": "positive",
+  // The behaviour for an input the item refuses.
+  "negative": "negative",
+  // A rare but valid situation.
+  "edgeCase": "edgeCase",
+  // A value at a limit, on either side.
+  "boundary": "boundary",
+  // The behaviour when something fails.
+  "error": "error",
+});
+
+// Parses a stored token into a ExampleKind value, or null.
+function _parseExampleKind(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(ExampleKind)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
 // Generated enum for `ExportFieldKind` values.
 const ExportFieldKind = Object.freeze({
   // A textual export field.
@@ -2566,6 +2593,11 @@ class AccessControlModel extends SomNode {
   // 9.1.5. Role Matrix.
   get roleMatrix() {
     return new RoleMatrix(this.doc, this.path + "/roleMatrix");
+  }
+
+  // The criteria and examples of what the call matrix cannot express.
+  get examplesAndCriteria() {
+    return new ExamplesAndCriteria(this.doc, this.path + "/examplesAndCriteria");
   }
 }
 
@@ -10872,7 +10904,7 @@ class CutoverProcedure extends SomNode {
 // per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11002,7 +11034,7 @@ class D00SolutionBlueprint extends SomNode {
 // and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11119,7 +11151,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 // cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11247,7 +11279,7 @@ class D02TargetOperatingModel extends SomNode {
 // integrity constraints.
 class D03InformationModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11439,7 +11471,7 @@ class D03InformationModel extends SomNode {
 // and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11559,7 +11591,7 @@ class D04RequirementsSpecification extends SomNode {
 // and traceability.
 class D05InteractionScenarios extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11672,7 +11704,7 @@ class D05InteractionScenarios extends SomNode {
 // and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11809,7 +11841,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 // migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11937,7 +11969,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 // compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12067,7 +12099,7 @@ class D08SecurityAccessSpecification extends SomNode {
 // mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12210,7 +12242,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 // Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12383,7 +12415,7 @@ class D10QualityAcceptancePlan extends SomNode {
 // framework.
 class D11DeliveryRoadmap extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12506,7 +12538,7 @@ class D11DeliveryRoadmap extends SomNode {
 // transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12659,7 +12691,7 @@ class D12TransitionRolloutPlan extends SomNode {
 // models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12906,7 +12938,7 @@ class D13CodeSpecsProjection extends SomNode {
 // delivery record.
 class D14ProductReleaseManagement extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.15";
+  static MODEL_VERSION = "1.16";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -18729,6 +18761,17 @@ class ErrorCodeEntry extends SomNode {
   get content() {
     return new ErrorCodeEntryContentForm(this.doc, this.path + "/content");
   }
+
+  // The operations that raise this code, each with the condition under
+  // which it does.
+  get raisedBy() {
+    return new SomList(this.doc, this.path + "/ERRAIS-RAIS-LST", (d, p) => new ErrorRaisedByEntry(d, p), "ERRAIS-RAIS-xxx");
+  }
+
+  // Worked examples of the code: the input and situation that produce it.
+  get codeExamples() {
+    return new SomList(this.doc, this.path + "/FAEXM-CODE-LST", (d, p) => new FacetExampleEntry(d, p), "FAEXM-CODE-xxx");
+  }
 }
 
 // 7.6. Error Code Registry.
@@ -18890,6 +18933,20 @@ class ErrorHandlingStandards extends SomNode {
   // Recovery guidance.
   get recovery() {
     return new ErrorHandlingStandardsRecoveryForm(this.doc, this.path + "/ERHASTRE");
+  }
+}
+
+// ERRAIS An operation that raises an error code, and when (form).
+class ErrorRaisedByEntry extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new ErrorRaisedByEntryContentForm(this.doc, this.path + "/content");
   }
 }
 
@@ -19061,6 +19118,42 @@ class EvidenceRun extends SomNode {
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   get content() {
     return new EvidenceRunContentForm(this.doc, this.path + "/content");
+  }
+}
+
+// EXACR The examples and criteria of an item.
+//
+// Two lists: the **criteria** (given, when, then) and the **examples**
+// (scenario, input, expected outcome, kind). Together they state the item's
+// behaviour so a test can be derived from it without asking.
+class ExamplesAndCriteria extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return this.doc.content(this.path + "/content") || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path + "/content", value);
+  }
+
+  // The criteria, one per testable condition.
+  get criteria() {
+    return new SomList(this.doc, this.path + "/FACRIT-CRIT-LST", (d, p) => new FacetCriterionEntry(d, p), "FACRIT-CRIT-xxx");
+  }
+
+  // The examples, one per case worth a test.
+  get examples() {
+    return new SomList(this.doc, this.path + "/FAEXM-EXAM-LST", (d, p) => new FacetExampleEntry(d, p), "FAEXM-EXAM-xxx");
   }
 }
 
@@ -20174,6 +20267,42 @@ class ExternalSystemsContext extends SomNode {
   // External system entries — contains 0+× ExternalSystemContextEntry.
   get systems() {
     return new SomList(this.doc, this.path + "/EXSYCO-SYST-LST", (d, p) => new ExternalSystemContextEntry(d, p), "EXSYCO-SYST-xxx");
+  }
+}
+
+// FACRIT An acceptance criterion of the facet (form).
+//
+// Shaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):
+// given, when, then, with its verification method, test type, priority and
+// status.
+class FacetCriterionEntry extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new FacetCriterionEntryContentForm(this.doc, this.path + "/content");
+  }
+}
+
+// FAEXM A worked example of the facet (form).
+//
+// Shaped like a business rule's example (`RuleExampleEntry`), generalised to
+// every item kind: the scenario, the input, the expected outcome and what the
+// example shows.
+class FacetExampleEntry extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new FacetExampleEntryContentForm(this.doc, this.path + "/content");
   }
 }
 
@@ -23450,6 +23579,12 @@ class InteractionEntry extends SomNode {
   // Related elements and traceability.
   get traceability() {
     return new InteractionEntryTraceabilityForm(this.doc, this.path + "/INTR");
+  }
+
+  // The criteria of the main, alternative and exception flows, and their
+  // examples.
+  get examplesAndCriteria() {
+    return new ExamplesAndCriteria(this.doc, this.path + "/examplesAndCriteria");
   }
 }
 
@@ -29216,6 +29351,11 @@ class OrganizationalRequirementEntry extends SomNode {
   // 4.3.4.n.3. Dependencies.
   get dependencies() {
     return new RequirementDependencies(this.doc, this.path + "/dependencies");
+  }
+
+  // The test cases that verify this requirement.
+  get testCases() {
+    return new RequirementTestCases(this.doc, this.path + "/testCases");
   }
 }
 
@@ -36053,6 +36193,11 @@ class RoleCombinationConstraintEntry extends SomNode {
   get content() {
     return new RoleCombinationConstraintEntryContentForm(this.doc, this.path + "/content");
   }
+
+  // The criteria and examples of what the call matrix cannot express.
+  get examplesAndCriteria() {
+    return new ExamplesAndCriteria(this.doc, this.path + "/examplesAndCriteria");
+  }
 }
 
 // Role competency entry (form).
@@ -36083,6 +36228,11 @@ class RoleDataScopeEntry extends SomNode {
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   get content() {
     return new RoleDataScopeEntryContentForm(this.doc, this.path + "/content");
+  }
+
+  // The criteria and examples of what the call matrix cannot express.
+  get examplesAndCriteria() {
+    return new ExamplesAndCriteria(this.doc, this.path + "/examplesAndCriteria");
   }
 }
 
@@ -36209,6 +36359,11 @@ class RoleInheritanceRuleEntry extends SomNode {
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   get content() {
     return new RoleInheritanceRuleEntryContentForm(this.doc, this.path + "/content");
+  }
+
+  // The criteria and examples of what the call matrix cannot express.
+  get examplesAndCriteria() {
+    return new ExamplesAndCriteria(this.doc, this.path + "/examplesAndCriteria");
   }
 }
 
@@ -36721,6 +36876,12 @@ class ScenarioEntry extends SomNode {
   // Scenario validation.
   get validation() {
     return new ScenarioEntryValidationForm(this.doc, this.path + "/SCVA");
+  }
+
+  // The criteria and examples of the scenario as structured lists; the
+  // validation section (`SCVA`) keeps the narrative.
+  get examplesAndCriteria() {
+    return new ExamplesAndCriteria(this.doc, this.path + "/examplesAndCriteria");
   }
 }
 
@@ -37477,6 +37638,12 @@ class ScreenEntry extends SomNode {
   // Contains 0+× ScreenResponsiveRule.
   get responsiveRules() {
     return new SomList(this.doc, this.path + "/SCRERU-RESP-LST", (d, p) => new ScreenResponsiveRuleEntry(d, p), "SCRERU-RESP-xxx");
+  }
+
+  // The criteria and examples of the screen; a criterion may name one of
+  // the screen's states or actions (`concerns`).
+  get examplesAndCriteria() {
+    return new ExamplesAndCriteria(this.doc, this.path + "/examplesAndCriteria");
   }
 }
 
@@ -38496,6 +38663,11 @@ class SecurityRequirementEntry extends SomNode {
   get traceability() {
     return new RequirementTraceability(this.doc, this.path + "/traceability");
   }
+
+  // The test cases that verify this requirement.
+  get testCases() {
+    return new RequirementTestCases(this.doc, this.path + "/testCases");
+  }
 }
 
 // 4.3.3. Security Requirements.
@@ -38911,6 +39083,32 @@ class ServerOperationEntry extends SomNode {
   // Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.
   get controls() {
     return new ServerOperationEntryControlsForm(this.doc, this.path + "/SVOCT");
+  }
+
+  // What must hold before the operation is called: the caller's state, the
+  // data that must exist, the conditions on the request.
+  get preconditions() {
+    return this.doc.content(this.path + "/SVOPRE") || '';
+  }
+
+  set preconditions(value) {
+    this.doc.setContent(this.path + "/SVOPRE", value);
+  }
+
+  // What holds after the operation succeeded: the data changed, the state
+  // reached, what the caller may rely on.
+  get postconditions() {
+    return this.doc.content(this.path + "/SVOPOS") || '';
+  }
+
+  set postconditions(value) {
+    this.doc.setContent(this.path + "/SVOPOS", value);
+  }
+
+  // The examples and criteria that state this item's behaviour precisely
+  // enough to derive its tests.
+  get examplesAndCriteria() {
+    return new ExamplesAndCriteria(this.doc, this.path + "/examplesAndCriteria");
   }
 }
 
@@ -44109,6 +44307,11 @@ class TechnicalRequirementEntry extends SomNode {
   get traceability() {
     return new RequirementTraceability(this.doc, this.path + "/traceability");
   }
+
+  // The test cases that verify this requirement.
+  get testCases() {
+    return new RequirementTestCases(this.doc, this.path + "/testCases");
+  }
 }
 
 // 4.3.2. Technical Requirements.
@@ -48745,6 +48948,14 @@ class AcceptanceCriterionEntryContentForm extends SomNode {
 
   set status(value) {
     this.doc.setFormField(this.path, "status", value);
+  }
+
+  get origin() {
+    return this.doc.formField(this.path, "origin") || '';
+  }
+
+  set origin(value) {
+    this.doc.setFormField(this.path, "origin", value);
   }
 }
 
@@ -98509,6 +98720,41 @@ class ErrorHandlingStandardsUserCommunicationForm extends SomNode {
   }
 }
 
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class ErrorRaisedByEntryContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get operation() {
+    return this.doc.formField(this.path, "operation") || '';
+  }
+
+  set operation(value) {
+    this.doc.setFormField(this.path, "operation", value);
+  }
+
+  get condition() {
+    return this.doc.formField(this.path, "condition") || '';
+  }
+
+  set condition(value) {
+    this.doc.setFormField(this.path, "condition", value);
+  }
+}
+
 // Generated section facade for the `dataPreservation` @Form section: its own content text followed by one typed member per form field.
 class ErrorRecoveryDataPreservationForm extends SomNode {
   constructor(doc, path) {
@@ -102246,6 +102492,164 @@ class ExternalSystemContextEntryOperationsForm extends SomNode {
 
   set errorHandling(value) {
     this.doc.setFormField(this.path, "errorHandling", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class FacetCriterionEntryContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get given() {
+    return this.doc.formField(this.path, "given") || '';
+  }
+
+  set given(value) {
+    this.doc.setFormField(this.path, "given", value);
+  }
+
+  get when() {
+    return this.doc.formField(this.path, "when") || '';
+  }
+
+  set when(value) {
+    this.doc.setFormField(this.path, "when", value);
+  }
+
+  get then() {
+    return this.doc.formField(this.path, "then") || '';
+  }
+
+  set then(value) {
+    this.doc.setFormField(this.path, "then", value);
+  }
+
+  get and() {
+    return this.doc.formField(this.path, "and") || '';
+  }
+
+  set and(value) {
+    this.doc.setFormField(this.path, "and", value);
+  }
+
+  get verificationMethod() {
+    return this.doc.formField(this.path, "verificationMethod") || '';
+  }
+
+  set verificationMethod(value) {
+    this.doc.setFormField(this.path, "verificationMethod", value);
+  }
+
+  get testType() {
+    return this.doc.formField(this.path, "testType") || '';
+  }
+
+  set testType(value) {
+    this.doc.setFormField(this.path, "testType", value);
+  }
+
+  get priority() {
+    return this.doc.formField(this.path, "priority") || '';
+  }
+
+  set priority(value) {
+    this.doc.setFormField(this.path, "priority", value);
+  }
+
+  get status() {
+    return this.doc.formField(this.path, "status") || '';
+  }
+
+  set status(value) {
+    this.doc.setFormField(this.path, "status", value);
+  }
+
+  get concerns() {
+    return this.doc.formField(this.path, "concerns") || '';
+  }
+
+  set concerns(value) {
+    this.doc.setFormField(this.path, "concerns", value);
+  }
+
+  get origin() {
+    return this.doc.formField(this.path, "origin") || '';
+  }
+
+  set origin(value) {
+    this.doc.setFormField(this.path, "origin", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class FacetExampleEntryContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get scenario() {
+    return this.doc.formField(this.path, "scenario") || '';
+  }
+
+  set scenario(value) {
+    this.doc.setFormField(this.path, "scenario", value);
+  }
+
+  get input() {
+    return this.doc.formField(this.path, "input") || '';
+  }
+
+  set input(value) {
+    this.doc.setFormField(this.path, "input", value);
+  }
+
+  get expectedOutcome() {
+    return this.doc.formField(this.path, "expectedOutcome") || '';
+  }
+
+  set expectedOutcome(value) {
+    this.doc.setFormField(this.path, "expectedOutcome", value);
+  }
+
+  get kind() {
+    return this.doc.formField(this.path, "kind") || '';
+  }
+
+  set kind(value) {
+    this.doc.setFormField(this.path, "kind", value);
+  }
+
+  get origin() {
+    return this.doc.formField(this.path, "origin") || '';
+  }
+
+  set origin(value) {
+    this.doc.setFormField(this.path, "origin", value);
   }
 }
 
@@ -115551,6 +115955,14 @@ class InterfaceTestScenarioEntryContentForm extends SomNode {
 
   set automated(value) {
     this.doc.setFormField(this.path, "automated", value == null ? '' : (value ? 'true' : 'false'));
+  }
+
+  get origin() {
+    return this.doc.formField(this.path, "origin") || '';
+  }
+
+  set origin(value) {
+    this.doc.setFormField(this.path, "origin", value);
   }
 }
 
@@ -152238,6 +152650,14 @@ class RequirementTestCaseEntryContentForm extends SomNode {
   set preconditions(value) {
     this.doc.setFormField(this.path, "preconditions", value);
   }
+
+  get origin() {
+    return this.doc.formField(this.path, "origin") || '';
+  }
+
+  set origin(value) {
+    this.doc.setFormField(this.path, "origin", value);
+  }
 }
 
 // Generated section facade for the `execution` @Form section: its own content text followed by one typed member per form field.
@@ -157978,6 +158398,14 @@ class RuleExampleEntryContentForm extends SomNode {
 
   set exampleType(value) {
     this.doc.setFormField(this.path, "exampleType", value);
+  }
+
+  get origin() {
+    return this.doc.formField(this.path, "origin") || '';
+  }
+
+  set origin(value) {
+    this.doc.setFormField(this.path, "origin", value);
   }
 }
 
@@ -200450,6 +200878,7 @@ module.exports = {
   EntityTenancy,
   EvidenceResult,
   EvidenceSide,
+  ExampleKind,
   ExportFieldKind,
   FlowReturnPoint,
   GenerationUnitKind,
@@ -200911,11 +201340,13 @@ module.exports = {
   ErrorCodeRegistry,
   ErrorHandling,
   ErrorHandlingStandards,
+  ErrorRaisedByEntry,
   ErrorRecovery,
   EvaluationCriteria,
   EvaluationCriterionEntry,
   EventAttributePolicy,
   EvidenceRun,
+  ExamplesAndCriteria,
   ExecutiveSummaryDistribution,
   ExistingSystemEntry,
   ExistingSystemsLandscape,
@@ -200942,6 +201373,8 @@ module.exports = {
   ExternalServiceDependencyEntry,
   ExternalSystemContextEntry,
   ExternalSystemsContext,
+  FacetCriterionEntry,
+  FacetExampleEntry,
   FamilyComponentRef,
   FeatureDependencies,
   FeatureDependencyEntry,
@@ -202734,6 +203167,7 @@ module.exports = {
   ErrorHandlingStandardsRecoveryForm,
   ErrorHandlingStandardsReportingForm,
   ErrorHandlingStandardsUserCommunicationForm,
+  ErrorRaisedByEntryContentForm,
   ErrorRecoveryDataPreservationForm,
   ErrorRecoveryGuidedRecoveryForm,
   ErrorRecoveryRecoveryMechanismsContentForm,
@@ -202807,6 +203241,8 @@ module.exports = {
   ExternalSystemContextEntryGovernanceForm,
   ExternalSystemContextEntryIntegrationForm,
   ExternalSystemContextEntryOperationsForm,
+  FacetCriterionEntryContentForm,
+  FacetExampleEntryContentForm,
   FamilyComponentRefContentForm,
   FeatureDependenciesContentForm,
   FeatureDependencyEntryContentForm,

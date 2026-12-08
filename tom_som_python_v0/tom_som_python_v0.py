@@ -610,6 +610,30 @@ def _parse_EvidenceSide(token):
             return v
     return None
 
+class ExampleKind(Enum):
+    """Generated enum for `ExampleKind` values."""
+
+    # The intended behaviour for a valid input.
+    positive = "positive"
+    # The behaviour for an input the item refuses.
+    negative = "negative"
+    # A rare but valid situation.
+    edgeCase = "edgeCase"
+    # A value at a limit, on either side.
+    boundary = "boundary"
+    # The behaviour when something fails.
+    error = "error"
+
+
+def _parse_ExampleKind(token):
+    """Parses a stored token into a ExampleKind, or None."""
+    if not token:
+        return None
+    for v in ExampleKind:
+        if v.value == token:
+            return v
+    return None
+
 class ExportFieldKind(Enum):
     """Generated enum for `ExportFieldKind` values."""
 
@@ -2379,6 +2403,11 @@ class AccessControlModel(SomNode):
     @property
     def roleMatrix(self):
         return RoleMatrix(self.doc, f"{self.path}/roleMatrix")
+
+    # The criteria and examples of what the call matrix cannot express.
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteria(self.doc, f"{self.path}/examplesAndCriteria")
 
 class AccessControlModelSelection(SomNode):
     """Access Control Model Selection (form).
@@ -10329,7 +10358,7 @@ class D00SolutionBlueprint(SomNode):
     per the public-standards order of the `@StandardReferences` below.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SBP")
@@ -10456,7 +10485,7 @@ class D01CurrentLandscapeAssessment(SomNode):
     and the inventory / migration plan for the systems being replaced.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CLA")
@@ -10570,7 +10599,7 @@ class D02TargetOperatingModel(SomNode):
     cross-process analysis, exception handling, and KPIs.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TOM")
@@ -10695,7 +10724,7 @@ class D03InformationModel(SomNode):
     integrity constraints.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IFM")
@@ -10884,7 +10913,7 @@ class D04RequirementsSpecification(SomNode):
     and coverage analysis.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "RSP")
@@ -11001,7 +11030,7 @@ class D05InteractionScenarios(SomNode):
     and traceability.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ISC")
@@ -11111,7 +11140,7 @@ class D06ArchitectureTechnologySpecification(SomNode):
     and translation handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ATS")
@@ -11245,7 +11274,7 @@ class D07IntegrationInterfaceSpecification(SomNode):
     migration, operational concerns, and cross-boundary error handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IIS")
@@ -11370,7 +11399,7 @@ class D08SecurityAccessSpecification(SomNode):
     compliance framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SAS")
@@ -11497,7 +11526,7 @@ class D09ExperienceDesignSpecification(SomNode):
     mockups.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "XDS")
@@ -11637,7 +11666,7 @@ class D10QualityAcceptancePlan(SomNode):
     Full quality plan combining quality goals and the acceptance plan.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "QAP")
@@ -11807,7 +11836,7 @@ class D11DeliveryRoadmap(SomNode):
     framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "DRM")
@@ -11927,7 +11956,7 @@ class D12TransitionRolloutPlan(SomNode):
     transfer, and warranty/support.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TRP")
@@ -12077,7 +12106,7 @@ class D13CodeSpecsProjection(SomNode):
     models, the process-step interactions, and the client-side experience seed.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CGP")
@@ -12321,7 +12350,7 @@ class D14ProductReleaseManagement(SomNode):
     delivery record.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.15'
+    model_version = '1.16'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "PRM")
@@ -17901,6 +17930,17 @@ class ErrorCodeEntry(SomNode):
     def content(self):
         return ErrorCodeEntryContentForm(self.doc, f"{self.path}/content")
 
+    # The operations that raise this code, each with the condition under
+    # which it does.
+    @property
+    def raisedBy(self):
+        return SomList(self.doc, f"{self.path}/ERRAIS-RAIS-LST", lambda d, p: ErrorRaisedByEntry(d, p), pattern="ERRAIS-RAIS-xxx")
+
+    # Worked examples of the code: the input and situation that produce it.
+    @property
+    def codeExamples(self):
+        return SomList(self.doc, f"{self.path}/FAEXM-CODE-LST", lambda d, p: FacetExampleEntry(d, p), pattern="FAEXM-CODE-xxx")
+
 class ErrorCodeRegistry(SomNode):
     """7.6. Error Code Registry.
     
@@ -18058,6 +18098,18 @@ class ErrorHandlingStandards(SomNode):
     @property
     def recovery(self):
         return ErrorHandlingStandardsRecoveryForm(self.doc, f"{self.path}/ERHASTRE")
+
+class ErrorRaisedByEntry(SomNode):
+    """ERRAIS An operation that raises an error code, and when (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return ErrorRaisedByEntryContentForm(self.doc, f"{self.path}/content")
 
 class ErrorRecovery(SomNode):
     """10.7.3. Error Recovery.
@@ -18223,6 +18275,41 @@ class EvidenceRun(SomNode):
     @property
     def content(self):
         return EvidenceRunContentForm(self.doc, f"{self.path}/content")
+
+class ExamplesAndCriteria(SomNode):
+    """EXACR The examples and criteria of an item.
+    
+    Two lists: the **criteria** (given, when, then) and the **examples**
+    (scenario, input, expected outcome, kind). Together they state the item's
+    behaviour so a test can be derived from it without asking.
+    """
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    @property
+    def can_have_content(self):
+        return True
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return self.doc.content(f"{self.path}/content") or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(f"{self.path}/content", value)
+
+    # The criteria, one per testable condition.
+    @property
+    def criteria(self):
+        return SomList(self.doc, f"{self.path}/FACRIT-CRIT-LST", lambda d, p: FacetCriterionEntry(d, p), pattern="FACRIT-CRIT-xxx")
+
+    # The examples, one per case worth a test.
+    @property
+    def examples(self):
+        return SomList(self.doc, f"{self.path}/FAEXM-EXAM-LST", lambda d, p: FacetExampleEntry(d, p), pattern="FAEXM-EXAM-xxx")
 
 class ExecutiveSummaryDistribution(SomNode):
     """3.3.2. Executive Summary Distribution.
@@ -19297,6 +19384,40 @@ class ExternalSystemsContext(SomNode):
     @property
     def systems(self):
         return SomList(self.doc, f"{self.path}/EXSYCO-SYST-LST", lambda d, p: ExternalSystemContextEntry(d, p), pattern="EXSYCO-SYST-xxx")
+
+class FacetCriterionEntry(SomNode):
+    """FACRIT An acceptance criterion of the facet (form).
+    
+    Shaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):
+    given, when, then, with its verification method, test type, priority and
+    status.
+    """
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return FacetCriterionEntryContentForm(self.doc, f"{self.path}/content")
+
+class FacetExampleEntry(SomNode):
+    """FAEXM A worked example of the facet (form).
+    
+    Shaped like a business rule's example (`RuleExampleEntry`), generalised to
+    every item kind: the scenario, the input, the expected outcome and what the
+    example shows.
+    """
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return FacetExampleEntryContentForm(self.doc, f"{self.path}/content")
 
 class FamilyComponentRef(SomNode):
     """A component reference within a family."""
@@ -22429,6 +22550,12 @@ class InteractionEntry(SomNode):
     @property
     def traceability(self):
         return InteractionEntryTraceabilityForm(self.doc, f"{self.path}/INTR")
+
+    # The criteria of the main, alternative and exception flows, and their
+    # examples.
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteria(self.doc, f"{self.path}/examplesAndCriteria")
 
 class InteractionPatternEntry(SomNode):
     """An interaction pattern entry (form).
@@ -27953,6 +28080,11 @@ class OrganizationalRequirementEntry(SomNode):
     @property
     def dependencies(self):
         return RequirementDependencies(self.doc, f"{self.path}/dependencies")
+
+    # The test cases that verify this requirement.
+    @property
+    def testCases(self):
+        return RequirementTestCases(self.doc, f"{self.path}/testCases")
 
 class OrganizationalRequirements(SomNode):
     """4.3.4. Organizational Requirements.
@@ -34455,6 +34587,11 @@ class RoleCombinationConstraintEntry(SomNode):
     def content(self):
         return RoleCombinationConstraintEntryContentForm(self.doc, f"{self.path}/content")
 
+    # The criteria and examples of what the call matrix cannot express.
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteria(self.doc, f"{self.path}/examplesAndCriteria")
+
 class RoleCompetencyEntry(SomNode):
     """Role competency entry (form)."""
     def __init__(self, doc, path):
@@ -34482,6 +34619,11 @@ class RoleDataScopeEntry(SomNode):
     @property
     def content(self):
         return RoleDataScopeEntryContentForm(self.doc, f"{self.path}/content")
+
+    # The criteria and examples of what the call matrix cannot express.
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteria(self.doc, f"{self.path}/examplesAndCriteria")
 
 class RoleExclusionEntry(SomNode):
     """A role exclusion entry (form)."""
@@ -34601,6 +34743,11 @@ class RoleInheritanceRuleEntry(SomNode):
     @property
     def content(self):
         return RoleInheritanceRuleEntryContentForm(self.doc, f"{self.path}/content")
+
+    # The criteria and examples of what the call matrix cannot express.
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteria(self.doc, f"{self.path}/examplesAndCriteria")
 
 class RoleMatrix(SomNode):
     """9.7. Role Matrix.
@@ -35090,6 +35237,12 @@ class ScenarioEntry(SomNode):
     @property
     def validation(self):
         return ScenarioEntryValidationForm(self.doc, f"{self.path}/SCVA")
+
+    # The criteria and examples of the scenario as structured lists; the
+    # validation section (`SCVA`) keeps the narrative.
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteria(self.doc, f"{self.path}/examplesAndCriteria")
 
 class ScenarioStepEntry(SomNode):
     """A scenario step entry."""
@@ -35825,6 +35978,12 @@ class ScreenEntry(SomNode):
     @property
     def responsiveRules(self):
         return SomList(self.doc, f"{self.path}/SCRERU-RESP-LST", lambda d, p: ScreenResponsiveRuleEntry(d, p), pattern="SCRERU-RESP-xxx")
+
+    # The criteria and examples of the screen; a criterion may name one of
+    # the screen's states or actions (`concerns`).
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteria(self.doc, f"{self.path}/examplesAndCriteria")
 
 class ScreenFieldEntry(SomNode):
     """A screen field entry (form).
@@ -36805,6 +36964,11 @@ class SecurityRequirementEntry(SomNode):
     def traceability(self):
         return RequirementTraceability(self.doc, f"{self.path}/traceability")
 
+    # The test cases that verify this requirement.
+    @property
+    def testCases(self):
+        return RequirementTestCases(self.doc, f"{self.path}/testCases")
+
 class SecurityRequirements(SomNode):
     """4.3.3. Security Requirements.
     
@@ -37205,6 +37369,32 @@ class ServerOperationEntry(SomNode):
     @property
     def controls(self):
         return ServerOperationEntryControlsForm(self.doc, f"{self.path}/SVOCT")
+
+    # What must hold before the operation is called: the caller's state, the
+    # data that must exist, the conditions on the request.
+    @property
+    def preconditions(self):
+        return self.doc.content(f"{self.path}/SVOPRE") or ""
+
+    @preconditions.setter
+    def preconditions(self, value):
+        self.doc.set_content(f"{self.path}/SVOPRE", value)
+
+    # What holds after the operation succeeded: the data changed, the state
+    # reached, what the caller may rely on.
+    @property
+    def postconditions(self):
+        return self.doc.content(f"{self.path}/SVOPOS") or ""
+
+    @postconditions.setter
+    def postconditions(self, value):
+        self.doc.set_content(f"{self.path}/SVOPOS", value)
+
+    # The examples and criteria that state this item's behaviour precisely
+    # enough to derive its tests.
+    @property
+    def examplesAndCriteria(self):
+        return ExamplesAndCriteria(self.doc, f"{self.path}/examplesAndCriteria")
 
 class ServerOperationMemberEntry(SomNode):
     """A single member of an operation's request or response shape (form).
@@ -42198,6 +42388,11 @@ class TechnicalRequirementEntry(SomNode):
     def traceability(self):
         return RequirementTraceability(self.doc, f"{self.path}/traceability")
 
+    # The test cases that verify this requirement.
+    @property
+    def testCases(self):
+        return RequirementTestCases(self.doc, f"{self.path}/testCases")
+
 class TechnicalRequirements(SomNode):
     """4.3.2. Technical Requirements.
     
@@ -46627,6 +46822,14 @@ class AcceptanceCriterionEntryContentForm(SomNode):
     @status.setter
     def status(self, value):
         self.doc.set_form_field(self.path, "status", value)
+
+    @property
+    def origin(self) -> str:
+        return self.doc.form_field(self.path, "origin") or ""
+
+    @origin.setter
+    def origin(self, value):
+        self.doc.set_form_field(self.path, "origin", value)
 
 class AcceptanceProcessContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
@@ -94775,6 +94978,39 @@ class ErrorHandlingStandardsUserCommunicationForm(SomNode):
     def localization(self, value):
         self.doc.set_form_field(self.path, "localization", value)
 
+class ErrorRaisedByEntryContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def operation(self) -> str:
+        return self.doc.form_field(self.path, "operation") or ""
+
+    @operation.setter
+    def operation(self, value):
+        self.doc.set_form_field(self.path, "operation", value)
+
+    @property
+    def condition(self) -> str:
+        return self.doc.form_field(self.path, "condition") or ""
+
+    @condition.setter
+    def condition(self, value):
+        self.doc.set_form_field(self.path, "condition", value)
+
 class ErrorRecoveryDataPreservationForm(SomNode):
     """Generated section facade for the `dataPreservation` @Form section: its own content text followed by one typed member per form field."""
 
@@ -98428,6 +98664,160 @@ class ExternalSystemContextEntryOperationsForm(SomNode):
     @errorHandling.setter
     def errorHandling(self, value):
         self.doc.set_form_field(self.path, "errorHandling", value)
+
+class FacetCriterionEntryContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def given(self) -> str:
+        return self.doc.form_field(self.path, "given") or ""
+
+    @given.setter
+    def given(self, value):
+        self.doc.set_form_field(self.path, "given", value)
+
+    @property
+    def when(self) -> str:
+        return self.doc.form_field(self.path, "when") or ""
+
+    @when.setter
+    def when(self, value):
+        self.doc.set_form_field(self.path, "when", value)
+
+    @property
+    def then(self) -> str:
+        return self.doc.form_field(self.path, "then") or ""
+
+    @then.setter
+    def then(self, value):
+        self.doc.set_form_field(self.path, "then", value)
+
+    @property
+    def and_(self) -> str:
+        return self.doc.form_field(self.path, "and") or ""
+
+    @and_.setter
+    def and_(self, value):
+        self.doc.set_form_field(self.path, "and", value)
+
+    @property
+    def verificationMethod(self) -> str:
+        return self.doc.form_field(self.path, "verificationMethod") or ""
+
+    @verificationMethod.setter
+    def verificationMethod(self, value):
+        self.doc.set_form_field(self.path, "verificationMethod", value)
+
+    @property
+    def testType(self) -> str:
+        return self.doc.form_field(self.path, "testType") or ""
+
+    @testType.setter
+    def testType(self, value):
+        self.doc.set_form_field(self.path, "testType", value)
+
+    @property
+    def priority(self) -> "ImportanceBand | None":
+        return _parse_ImportanceBand(self.doc.form_field(self.path, "priority"))
+
+    @priority.setter
+    def priority(self, value):
+        self.doc.set_form_field(self.path, "priority", "" if value is None else value.value)
+
+    @property
+    def status(self) -> str:
+        return self.doc.form_field(self.path, "status") or ""
+
+    @status.setter
+    def status(self, value):
+        self.doc.set_form_field(self.path, "status", value)
+
+    @property
+    def concerns(self) -> str:
+        return self.doc.form_field(self.path, "concerns") or ""
+
+    @concerns.setter
+    def concerns(self, value):
+        self.doc.set_form_field(self.path, "concerns", value)
+
+    @property
+    def origin(self) -> str:
+        return self.doc.form_field(self.path, "origin") or ""
+
+    @origin.setter
+    def origin(self, value):
+        self.doc.set_form_field(self.path, "origin", value)
+
+class FacetExampleEntryContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def scenario(self) -> str:
+        return self.doc.form_field(self.path, "scenario") or ""
+
+    @scenario.setter
+    def scenario(self, value):
+        self.doc.set_form_field(self.path, "scenario", value)
+
+    @property
+    def input(self) -> str:
+        return self.doc.form_field(self.path, "input") or ""
+
+    @input.setter
+    def input(self, value):
+        self.doc.set_form_field(self.path, "input", value)
+
+    @property
+    def expectedOutcome(self) -> str:
+        return self.doc.form_field(self.path, "expectedOutcome") or ""
+
+    @expectedOutcome.setter
+    def expectedOutcome(self, value):
+        self.doc.set_form_field(self.path, "expectedOutcome", value)
+
+    @property
+    def kind(self) -> "ExampleKind | None":
+        return _parse_ExampleKind(self.doc.form_field(self.path, "kind"))
+
+    @kind.setter
+    def kind(self, value):
+        self.doc.set_form_field(self.path, "kind", "" if value is None else value.value)
+
+    @property
+    def origin(self) -> str:
+        return self.doc.form_field(self.path, "origin") or ""
+
+    @origin.setter
+    def origin(self, value):
+        self.doc.set_form_field(self.path, "origin", value)
 
 class FamilyComponentRefContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
@@ -111332,6 +111722,14 @@ class InterfaceTestScenarioEntryContentForm(SomNode):
     @automated.setter
     def automated(self, value):
         self.doc.set_form_field(self.path, "automated", "" if value is None else ("true" if value else "false"))
+
+    @property
+    def origin(self) -> str:
+        return self.doc.form_field(self.path, "origin") or ""
+
+    @origin.setter
+    def origin(self, value):
+        self.doc.set_form_field(self.path, "origin", value)
 
 class InterfaceTestingContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
@@ -147037,6 +147435,14 @@ class RequirementTestCaseEntryContentForm(SomNode):
     def preconditions(self, value):
         self.doc.set_form_field(self.path, "preconditions", value)
 
+    @property
+    def origin(self) -> str:
+        return self.doc.form_field(self.path, "origin") or ""
+
+    @origin.setter
+    def origin(self, value):
+        self.doc.set_form_field(self.path, "origin", value)
+
 class RequirementTestCaseEntryExecutionForm(SomNode):
     """Generated section facade for the `execution` @Form section: its own content text followed by one typed member per form field."""
 
@@ -152641,6 +153047,14 @@ class RuleExampleEntryContentForm(SomNode):
     @exampleType.setter
     def exampleType(self, value):
         self.doc.set_form_field(self.path, "exampleType", value)
+
+    @property
+    def origin(self) -> str:
+        return self.doc.form_field(self.path, "origin") or ""
+
+    @origin.setter
+    def origin(self, value):
+        self.doc.set_form_field(self.path, "origin", value)
 
 class RuntimeDependencyEntryClassificationForm(SomNode):
     """Generated section facade for the `classification` @Form section: its own content text followed by one typed member per form field."""

@@ -721,6 +721,12 @@
       - `ResourceProtection` → SAS
       - authorization: `UserAuthorization` → SAS
       - `RoleMatrix` → SAS
+      - `ExamplesAndCriteria`
+        - content @description
+        - criteria: `FacetCriterionEntry`[]
+          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+        - examples: `FacetExampleEntry`[]
+          - content @Form(scenario, input, expectedOutcome, kind, origin)
     - `AuditAndLogging` → SAS
     - securityOperations: `SecurityOperationsFollowUp`
       - content @description

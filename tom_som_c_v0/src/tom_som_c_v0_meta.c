@@ -483,11 +483,13 @@ static SomMetaNode **meta_children_error_code_entry(SomStrList *stack, size_t *l
 static SomMetaNode **meta_children_error_code_registry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_error_handling(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_error_handling_standards(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_error_raised_by_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_error_recovery(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_evaluation_criteria(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_evaluation_criterion_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_event_attribute_policy(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_evidence_run(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_examples_and_criteria(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_executive_summary_distribution(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_existing_system_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_existing_systems_landscape(SomStrList *stack, size_t *len);
@@ -514,6 +516,8 @@ static SomMetaNode **meta_children_external_service_dependencies(SomStrList *sta
 static SomMetaNode **meta_children_external_service_dependency_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_external_system_context_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_external_systems_context(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_facet_criterion_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_facet_example_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_family_component_ref(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_feature_dependencies(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_feature_dependency_entry(SomStrList *stack, size_t *len);
@@ -1390,6 +1394,7 @@ static void meta_build_access_control_model_authentication(SomMetaNode *n);
 static void meta_build_access_control_model_resource_protection(SomMetaNode *n);
 static void meta_build_access_control_model_authorization(SomMetaNode *n);
 static void meta_build_access_control_model_role_matrix(SomMetaNode *n);
+static void meta_build_access_control_model_examples_and_criteria(SomMetaNode *n);
 static void meta_build_access_control_model_selection_content(SomMetaNode *n);
 static void meta_build_access_control_model_selection_access_control_model_details(SomMetaNode *n);
 static void meta_build_access_handler_entry_content(SomMetaNode *n);
@@ -3423,6 +3428,10 @@ static void meta_build_error_budget_tracking_content(SomMetaNode *n);
 static void meta_build_error_budget_tracking_monitoring(SomMetaNode *n);
 static void meta_build_error_budget_tracking_governance(SomMetaNode *n);
 static void meta_build_error_code_entry_content(SomMetaNode *n);
+static void meta_build_error_code_entry_raised_by(SomMetaNode *n);
+static void meta_build_error_code_entry_raised_by_elem(SomMetaNode *n);
+static void meta_build_error_code_entry_code_examples(SomMetaNode *n);
+static void meta_build_error_code_entry_code_examples_elem(SomMetaNode *n);
 static void meta_build_error_code_registry_content(SomMetaNode *n);
 static void meta_build_error_code_registry_error_codes(SomMetaNode *n);
 static void meta_build_error_code_registry_error_codes_elem(SomMetaNode *n);
@@ -3443,6 +3452,7 @@ static void meta_build_error_handling_standards_patterns(SomMetaNode *n);
 static void meta_build_error_handling_standards_reporting(SomMetaNode *n);
 static void meta_build_error_handling_standards_user_communication(SomMetaNode *n);
 static void meta_build_error_handling_standards_recovery(SomMetaNode *n);
+static void meta_build_error_raised_by_entry_content(SomMetaNode *n);
 static void meta_build_error_recovery_content(SomMetaNode *n);
 static void meta_build_error_recovery_recovery_mechanisms_content(SomMetaNode *n);
 static void meta_build_error_recovery_data_preservation(SomMetaNode *n);
@@ -3464,6 +3474,11 @@ static void meta_build_evaluation_criterion_entry_guidelines(SomMetaNode *n);
 static void meta_build_event_attribute_policy_content(SomMetaNode *n);
 static void meta_build_event_attribute_policy_notes(SomMetaNode *n);
 static void meta_build_evidence_run_content(SomMetaNode *n);
+static void meta_build_examples_and_criteria_content(SomMetaNode *n);
+static void meta_build_examples_and_criteria_criteria(SomMetaNode *n);
+static void meta_build_examples_and_criteria_criteria_elem(SomMetaNode *n);
+static void meta_build_examples_and_criteria_examples(SomMetaNode *n);
+static void meta_build_examples_and_criteria_examples_elem(SomMetaNode *n);
 static void meta_build_executive_summary_distribution_content(SomMetaNode *n);
 static void meta_build_executive_summary_distribution_group_summary(SomMetaNode *n);
 static void meta_build_executive_summary_distribution_items(SomMetaNode *n);
@@ -3604,6 +3619,8 @@ static void meta_build_external_system_context_entry_data_mapping(SomMetaNode *n
 static void meta_build_external_systems_context_content(SomMetaNode *n);
 static void meta_build_external_systems_context_systems(SomMetaNode *n);
 static void meta_build_external_systems_context_systems_elem(SomMetaNode *n);
+static void meta_build_facet_criterion_entry_content(SomMetaNode *n);
+static void meta_build_facet_example_entry_content(SomMetaNode *n);
 static void meta_build_family_component_ref_content(SomMetaNode *n);
 static void meta_build_feature_dependencies_content(SomMetaNode *n);
 static void meta_build_feature_dependencies_dependency_analysis(SomMetaNode *n);
@@ -4008,6 +4025,7 @@ static void meta_build_interaction_entry_security(SomMetaNode *n);
 static void meta_build_interaction_entry_business_rules(SomMetaNode *n);
 static void meta_build_interaction_entry_business_rules_elem(SomMetaNode *n);
 static void meta_build_interaction_entry_traceability(SomMetaNode *n);
+static void meta_build_interaction_entry_examples_and_criteria(SomMetaNode *n);
 static void meta_build_interaction_pattern_entry_content(SomMetaNode *n);
 static void meta_build_interaction_pattern_entry_definition(SomMetaNode *n);
 static void meta_build_interaction_pattern_entry_trigger(SomMetaNode *n);
@@ -4731,6 +4749,7 @@ static void meta_build_organizational_requirement_entry_planning(SomMetaNode *n)
 static void meta_build_organizational_requirement_entry_acceptance_criteria(SomMetaNode *n);
 static void meta_build_organizational_requirement_entry_implementation_plan(SomMetaNode *n);
 static void meta_build_organizational_requirement_entry_dependencies(SomMetaNode *n);
+static void meta_build_organizational_requirement_entry_test_cases(SomMetaNode *n);
 static void meta_build_organizational_requirements_content(SomMetaNode *n);
 static void meta_build_organizational_requirements_summary_form(SomMetaNode *n);
 static void meta_build_organizational_requirements_requirements(SomMetaNode *n);
@@ -5581,8 +5600,10 @@ static void meta_build_role_adjustments_items_elem(SomMetaNode *n);
 static void meta_build_role_certification_policy_content(SomMetaNode *n);
 static void meta_build_role_certification_policy_role_certification_details(SomMetaNode *n);
 static void meta_build_role_combination_constraint_entry_content(SomMetaNode *n);
+static void meta_build_role_combination_constraint_entry_examples_and_criteria(SomMetaNode *n);
 static void meta_build_role_competency_entry_content(SomMetaNode *n);
 static void meta_build_role_data_scope_entry_content(SomMetaNode *n);
+static void meta_build_role_data_scope_entry_examples_and_criteria(SomMetaNode *n);
 static void meta_build_role_exclusion_entry_content(SomMetaNode *n);
 static void meta_build_role_hierarchy_content(SomMetaNode *n);
 static void meta_build_role_hierarchy_hierarchy_policy(SomMetaNode *n);
@@ -5598,6 +5619,7 @@ static void meta_build_role_hierarchy_policy_content(SomMetaNode *n);
 static void meta_build_role_hierarchy_policy_role_hierarchy_policy_details(SomMetaNode *n);
 static void meta_build_role_holder_entry_content(SomMetaNode *n);
 static void meta_build_role_inheritance_rule_entry_content(SomMetaNode *n);
+static void meta_build_role_inheritance_rule_entry_examples_and_criteria(SomMetaNode *n);
 static void meta_build_role_matrix_content(SomMetaNode *n);
 static void meta_build_role_permission_entry_content(SomMetaNode *n);
 static void meta_build_role_reference_entry_content(SomMetaNode *n);
@@ -5660,6 +5682,7 @@ static void meta_build_scenario_entry_alternative_flows_elem(SomMetaNode *n);
 static void meta_build_scenario_entry_scenario_data(SomMetaNode *n);
 static void meta_build_scenario_entry_timing(SomMetaNode *n);
 static void meta_build_scenario_entry_validation(SomMetaNode *n);
+static void meta_build_scenario_entry_examples_and_criteria(SomMetaNode *n);
 static void meta_build_scenario_step_entry_content(SomMetaNode *n);
 static void meta_build_scenario_step_entry_context(SomMetaNode *n);
 static void meta_build_scenario_step_entry_execution(SomMetaNode *n);
@@ -5749,6 +5772,7 @@ static void meta_build_screen_entry_entry_points(SomMetaNode *n);
 static void meta_build_screen_entry_entry_points_elem(SomMetaNode *n);
 static void meta_build_screen_entry_responsive_rules(SomMetaNode *n);
 static void meta_build_screen_entry_responsive_rules_elem(SomMetaNode *n);
+static void meta_build_screen_entry_examples_and_criteria(SomMetaNode *n);
 static void meta_build_screen_field_entry_content(SomMetaNode *n);
 static void meta_build_screen_field_entry_data_binding(SomMetaNode *n);
 static void meta_build_screen_field_entry_conditions(SomMetaNode *n);
@@ -5871,6 +5895,7 @@ static void meta_build_security_requirement_entry_acceptance_criteria(SomMetaNod
 static void meta_build_security_requirement_entry_controls(SomMetaNode *n);
 static void meta_build_security_requirement_entry_dependencies(SomMetaNode *n);
 static void meta_build_security_requirement_entry_traceability(SomMetaNode *n);
+static void meta_build_security_requirement_entry_test_cases(SomMetaNode *n);
 static void meta_build_security_requirements_content(SomMetaNode *n);
 static void meta_build_security_requirements_summary_form(SomMetaNode *n);
 static void meta_build_security_requirements_requirements(SomMetaNode *n);
@@ -5919,6 +5944,9 @@ static void meta_build_server_operation_entry_response_members_elem(SomMetaNode 
 static void meta_build_server_operation_entry_bindings(SomMetaNode *n);
 static void meta_build_server_operation_entry_bindings_elem(SomMetaNode *n);
 static void meta_build_server_operation_entry_controls(SomMetaNode *n);
+static void meta_build_server_operation_entry_preconditions(SomMetaNode *n);
+static void meta_build_server_operation_entry_postconditions(SomMetaNode *n);
+static void meta_build_server_operation_entry_examples_and_criteria(SomMetaNode *n);
 static void meta_build_server_operation_member_entry_content(SomMetaNode *n);
 static void meta_build_server_operation_registry_content(SomMetaNode *n);
 static void meta_build_server_operation_registry_operations(SomMetaNode *n);
@@ -6616,6 +6644,7 @@ static void meta_build_technical_requirement_entry_constraints(SomMetaNode *n);
 static void meta_build_technical_requirement_entry_acceptance_criteria(SomMetaNode *n);
 static void meta_build_technical_requirement_entry_dependencies(SomMetaNode *n);
 static void meta_build_technical_requirement_entry_traceability(SomMetaNode *n);
+static void meta_build_technical_requirement_entry_test_cases(SomMetaNode *n);
 static void meta_build_technical_requirements_content(SomMetaNode *n);
 static void meta_build_technical_requirements_summary_form(SomMetaNode *n);
 static void meta_build_technical_requirements_requirements(SomMetaNode *n);
@@ -7993,6 +8022,11 @@ static void *meta_nav_factory_error_code_entry(const SomMetaTree *tree, const ch
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_error_raised_by_entry(const SomMetaTree *tree, const char *path) {
+  som_nav_error_raised_by_entry *r = (som_nav_error_raised_by_entry *)malloc(sizeof(som_nav_error_raised_by_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_evaluation_criterion_entry(const SomMetaTree *tree, const char *path) {
   som_nav_evaluation_criterion_entry *r = (som_nav_evaluation_criterion_entry *)malloc(sizeof(som_nav_evaluation_criterion_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -8070,6 +8104,16 @@ static void *meta_nav_factory_external_service_dependency_entry(const SomMetaTre
 }
 static void *meta_nav_factory_external_system_context_entry(const SomMetaTree *tree, const char *path) {
   som_nav_external_system_context_entry *r = (som_nav_external_system_context_entry *)malloc(sizeof(som_nav_external_system_context_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_nav_factory_facet_criterion_entry(const SomMetaTree *tree, const char *path) {
+  som_nav_facet_criterion_entry *r = (som_nav_facet_criterion_entry *)malloc(sizeof(som_nav_facet_criterion_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_nav_factory_facet_example_entry(const SomMetaTree *tree, const char *path) {
+  som_nav_facet_example_entry *r = (som_nav_facet_example_entry *)malloc(sizeof(som_nav_facet_example_entry));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -10653,6 +10697,11 @@ static void *meta_id_factory_error_code_entry(const SomMetaTree *tree, const cha
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_id_factory_error_raised_by_entry(const SomMetaTree *tree, const char *path) {
+  som_id_error_raised_by_entry *r = (som_id_error_raised_by_entry *)malloc(sizeof(som_id_error_raised_by_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_id_factory_evaluation_criterion_entry(const SomMetaTree *tree, const char *path) {
   som_id_evaluation_criterion_entry *r = (som_id_evaluation_criterion_entry *)malloc(sizeof(som_id_evaluation_criterion_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -10730,6 +10779,16 @@ static void *meta_id_factory_external_service_dependency_entry(const SomMetaTree
 }
 static void *meta_id_factory_external_system_context_entry(const SomMetaTree *tree, const char *path) {
   som_id_external_system_context_entry *r = (som_id_external_system_context_entry *)malloc(sizeof(som_id_external_system_context_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_facet_criterion_entry(const SomMetaTree *tree, const char *path) {
+  som_id_facet_criterion_entry *r = (som_id_facet_criterion_entry *)malloc(sizeof(som_id_facet_criterion_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_facet_example_entry(const SomMetaTree *tree, const char *path) {
+  som_id_facet_example_entry *r = (som_id_facet_example_entry *)malloc(sizeof(som_id_facet_example_entry));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -12688,8 +12747,8 @@ static void meta_build_acceptance_criterion_entry_content(SomMetaNode *n) {
   n->serialization_order = 0;
   meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 8;
-  n->form->fields = (SomFormFieldMeta *)calloc(8, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 9;
+  n->form->fields = (SomFormFieldMeta *)calloc(9, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("given");
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Given (precondition/context)");
@@ -12744,6 +12803,12 @@ static void meta_build_acceptance_criterion_entry_content(SomMetaNode *n) {
   n->form->fields[7].required = 0;
   n->form->fields[7].hint = som_strdup("Draft, Ready, Passed, Failed, or Blocked");
   n->form->fields[7].order = 7;
+  n->form->fields[8].name = som_strdup("origin");
+  n->form->fields[8].type_name = som_strdup("String");
+  n->form->fields[8].description = som_strdup("Origin");
+  n->form->fields[8].required = 0;
+  n->form->fields[8].hint = som_strdup("Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.");
+  n->form->fields[8].order = 8;
 }
 static void meta_build_acceptance_plan_content(SomMetaNode *n) {
   meta_set(&n->class_name, "AcceptancePlan");
@@ -13441,6 +13506,17 @@ static void meta_build_access_control_model_role_matrix(SomMetaNode *n) {
   meta_set(&n->doc_comment, "9.1.5. Role Matrix.");
   meta_set(&n->class_doc_comment, "9.7. Role Matrix.\n\nRole-to-permission assignment matrix covering\nAuthorization Model.");
   meta_set(&n->detailed_in, "D08SecurityAccessSpecification");
+}
+static void meta_build_access_control_model_examples_and_criteria(SomMetaNode *n) {
+  meta_set(&n->class_name, "ExamplesAndCriteria");
+  meta_set(&n->member_name, "examplesAndCriteria");
+  meta_set(&n->class_section_id, "EXACR");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ExamplesAndCriteria");
+  n->has_serialization_order = 1;
+  n->serialization_order = 6;
+  meta_set(&n->doc_comment, "The criteria and examples of what the call matrix cannot express.");
+  meta_set(&n->class_doc_comment, "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.");
 }
 static void meta_build_access_control_model_selection_content(SomMetaNode *n) {
   meta_set(&n->class_name, "AccessControlModelSelection");
@@ -64414,6 +64490,46 @@ static void meta_build_error_code_entry_content(SomMetaNode *n) {
   n->form->fields[5].refers_to = (char **)calloc(1, sizeof(char *));
   n->form->fields[5].refers_to[0] = som_strdup("MSGKE.key");
 }
+static void meta_build_error_code_entry_raised_by(SomMetaNode *n) {
+  meta_set(&n->class_name, "ErrorCodeEntry");
+  meta_set(&n->member_name, "raisedBy");
+  meta_set(&n->section_id, "ERRAIS-RAIS-LST");
+  meta_set(&n->section_id_pattern, "ERRAIS-RAIS-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "ErrorRaisedByEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 1;
+  meta_set(&n->content_help, "Add one entry per operation that raises the code, with the condition.");
+  meta_set(&n->doc_comment, "The operations that raise this code, each with the condition under\nwhich it does.");
+}
+static void meta_build_error_code_entry_raised_by_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "ErrorRaisedByEntry");
+  meta_set(&n->class_section_id, "ERRAIS");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ErrorRaisedByEntry");
+  meta_set(&n->doc_comment, "ERRAIS An operation that raises an error code, and when (form).");
+  meta_set(&n->class_doc_comment, "ERRAIS An operation that raises an error code, and when (form).");
+}
+static void meta_build_error_code_entry_code_examples(SomMetaNode *n) {
+  meta_set(&n->class_name, "ErrorCodeEntry");
+  meta_set(&n->member_name, "codeExamples");
+  meta_set(&n->section_id, "FAEXM-CODE-LST");
+  meta_set(&n->section_id_pattern, "FAEXM-CODE-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "FacetExampleEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 2;
+  meta_set(&n->content_help, "Add one example per situation that produces the code.");
+  meta_set(&n->doc_comment, "Worked examples of the code: the input and situation that produce it.");
+}
+static void meta_build_error_code_entry_code_examples_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "FacetExampleEntry");
+  meta_set(&n->class_section_id, "FAEXM");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "FacetExampleEntry");
+  meta_set(&n->doc_comment, "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.");
+  meta_set(&n->class_doc_comment, "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.");
+}
 static void meta_build_error_code_registry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ErrorCodeRegistry");
   meta_set(&n->member_name, "content");
@@ -64888,6 +65004,33 @@ static void meta_build_error_handling_standards_recovery(SomMetaNode *n) {
   n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
   n->extra[0].annotation = som_strdup("StandardReferences");
   n->extra[0].args = som_json_parse("{\"standards\":[\"POSA — patterns of software architecture\",\"GoF design patterns — reusable OO design\"],\"connotation\":\"Defines standard recovery strategies and compensating actions for partial failures.\"}", NULL);
+}
+static void meta_build_error_raised_by_entry_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "ErrorRaisedByEntry");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 2;
+  n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("operation");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Operation");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("Section id of the server operation (`SVOPE`) that raises the code");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("SVOPE.@sectionId");
+  n->form->fields[1].name = som_strdup("condition");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Condition");
+  n->form->fields[1].required = 1;
+  n->form->fields[1].hint = som_strdup("When the operation raises the code");
+  n->form->fields[1].order = 1;
 }
 static void meta_build_error_recovery_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ErrorRecovery");
@@ -65508,6 +65651,66 @@ static void meta_build_evidence_run_content(SomMetaNode *n) {
   n->form->fields[4].required = 0;
   n->form->fields[4].hint = som_strdup("The run's record in the release folder: evidence/<change item>/…");
   n->form->fields[4].order = 4;
+}
+static void meta_build_examples_and_criteria_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "ExamplesAndCriteria");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_CONTENT;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  n->content_type = (SomContentTypeMeta *)calloc(1, sizeof(SomContentTypeMeta));
+  n->content_type->type = som_strdup("description");
+  n->content_type->description = som_strdup("What the criteria and examples cover, and what they leave to other items.");
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+}
+static void meta_build_examples_and_criteria_criteria(SomMetaNode *n) {
+  meta_set(&n->class_name, "ExamplesAndCriteria");
+  meta_set(&n->member_name, "criteria");
+  meta_set(&n->section_id, "FACRIT-CRIT-LST");
+  meta_set(&n->section_id_pattern, "FACRIT-CRIT-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "FacetCriterionEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 1;
+  meta_set(&n->content_help, "Add one criterion per testable condition.");
+  meta_set(&n->doc_comment, "The criteria, one per testable condition.");
+  n->extra_len = 1;
+  n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
+  n->extra[0].annotation = som_strdup("StandardReferences");
+  n->extra[0].args = som_json_parse("{\"standards\":[\"ISO/IEC/IEEE 29148 §9 — acceptance criteria\"],\"connotation\":\"The list of acceptance criteria of one item.\"}", NULL);
+}
+static void meta_build_examples_and_criteria_criteria_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "FacetCriterionEntry");
+  meta_set(&n->class_section_id, "FACRIT");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "FacetCriterionEntry");
+  meta_set(&n->doc_comment, "FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.");
+  meta_set(&n->class_doc_comment, "FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.");
+}
+static void meta_build_examples_and_criteria_examples(SomMetaNode *n) {
+  meta_set(&n->class_name, "ExamplesAndCriteria");
+  meta_set(&n->member_name, "examples");
+  meta_set(&n->section_id, "FAEXM-EXAM-LST");
+  meta_set(&n->section_id_pattern, "FAEXM-EXAM-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "FacetExampleEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 2;
+  meta_set(&n->content_help, "Add one example per case worth a test: positive, negative, edge case, boundary, error.");
+  meta_set(&n->doc_comment, "The examples, one per case worth a test.");
+  n->extra_len = 1;
+  n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
+  n->extra[0].annotation = som_strdup("StandardReferences");
+  n->extra[0].args = som_json_parse("{\"standards\":[\"Specification by Example — key examples\"],\"connotation\":\"The list of worked examples of one item.\"}", NULL);
+}
+static void meta_build_examples_and_criteria_examples_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "FacetExampleEntry");
+  meta_set(&n->class_section_id, "FAEXM");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "FacetExampleEntry");
+  meta_set(&n->doc_comment, "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.");
+  meta_set(&n->class_doc_comment, "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.");
 }
 static void meta_build_executive_summary_distribution_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ExecutiveSummaryDistribution");
@@ -68927,6 +69130,133 @@ static void meta_build_external_systems_context_systems_elem(SomMetaNode *n) {
   meta_set(&n->type_name, "ExternalSystemContextEntry");
   meta_set(&n->doc_comment, "An external system context entry (form).");
   meta_set(&n->class_doc_comment, "An external system context entry (form).");
+}
+static void meta_build_facet_criterion_entry_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "FacetCriterionEntry");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 10;
+  n->form->fields = (SomFormFieldMeta *)calloc(10, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("given");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Given (precondition/context)");
+  n->form->fields[0].required = 0;
+  n->form->fields[0].hint = som_strdup("Precondition or context that holds before the action");
+  n->form->fields[0].order = 0;
+  n->form->fields[1].name = som_strdup("when");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("When (action/trigger)");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("Action or trigger that occurs");
+  n->form->fields[1].order = 1;
+  n->form->fields[2].name = som_strdup("then");
+  n->form->fields[2].type_name = som_strdup("String");
+  n->form->fields[2].description = som_strdup("Then (expected outcome)");
+  n->form->fields[2].required = 1;
+  n->form->fields[2].hint = som_strdup("Expected outcome after the action");
+  n->form->fields[2].order = 2;
+  n->form->fields[3].name = som_strdup("and");
+  n->form->fields[3].type_name = som_strdup("String");
+  n->form->fields[3].description = som_strdup("And (additional outcomes)");
+  n->form->fields[3].required = 0;
+  n->form->fields[3].hint = som_strdup("Any additional expected outcomes");
+  n->form->fields[3].order = 3;
+  n->form->fields[4].name = som_strdup("verificationMethod");
+  n->form->fields[4].type_name = som_strdup("String");
+  n->form->fields[4].description = som_strdup("Verification Method (Manual, Automated, Inspection, Demo)");
+  n->form->fields[4].required = 0;
+  n->form->fields[4].hint = som_strdup("Manual, Automated, Inspection, or Demo");
+  n->form->fields[4].order = 4;
+  n->form->fields[5].name = som_strdup("testType");
+  n->form->fields[5].type_name = som_strdup("String");
+  n->form->fields[5].description = som_strdup("Test Type (Unit, Integration, System, Acceptance, UAT)");
+  n->form->fields[5].required = 0;
+  n->form->fields[5].hint = som_strdup("Unit, Integration, System, Acceptance, or UAT");
+  n->form->fields[5].order = 5;
+  n->form->fields[6].name = som_strdup("priority");
+  n->form->fields[6].type_name = som_strdup("ImportanceBand");
+  n->form->fields[6].description = som_strdup("Priority");
+  n->form->fields[6].required = 0;
+  n->form->fields[6].hint = som_strdup("Qualitative priority band.");
+  n->form->fields[6].order = 6;
+  n->form->fields[6].enum_values_len = 4;
+  n->form->fields[6].enum_values = (char **)calloc(4, sizeof(char *));
+  n->form->fields[6].enum_values[0] = som_strdup("critical");
+  n->form->fields[6].enum_values[1] = som_strdup("high");
+  n->form->fields[6].enum_values[2] = som_strdup("medium");
+  n->form->fields[6].enum_values[3] = som_strdup("low");
+  n->form->fields[7].name = som_strdup("status");
+  n->form->fields[7].type_name = som_strdup("String");
+  n->form->fields[7].description = som_strdup("Status (Draft, Ready, Passed, Failed, Blocked)");
+  n->form->fields[7].required = 0;
+  n->form->fields[7].hint = som_strdup("Draft, Ready, Passed, Failed, or Blocked");
+  n->form->fields[7].order = 7;
+  n->form->fields[8].name = som_strdup("concerns");
+  n->form->fields[8].type_name = som_strdup("String");
+  n->form->fields[8].description = som_strdup("Concerns");
+  n->form->fields[8].required = 0;
+  n->form->fields[8].hint = som_strdup("On a screen: the section id of the screen state (`SCRST`) or action (`SCRAC`) the criterion is about; empty elsewhere.");
+  n->form->fields[8].order = 8;
+  n->form->fields[9].name = som_strdup("origin");
+  n->form->fields[9].type_name = som_strdup("String");
+  n->form->fields[9].description = som_strdup("Origin");
+  n->form->fields[9].required = 0;
+  n->form->fields[9].hint = som_strdup("Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.");
+  n->form->fields[9].order = 9;
+}
+static void meta_build_facet_example_entry_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "FacetExampleEntry");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 5;
+  n->form->fields = (SomFormFieldMeta *)calloc(5, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("scenario");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Scenario");
+  n->form->fields[0].required = 0;
+  n->form->fields[0].hint = som_strdup("Description of the example scenario");
+  n->form->fields[0].order = 0;
+  n->form->fields[1].name = som_strdup("input");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Input");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("Example input values");
+  n->form->fields[1].order = 1;
+  n->form->fields[2].name = som_strdup("expectedOutcome");
+  n->form->fields[2].type_name = som_strdup("String");
+  n->form->fields[2].description = som_strdup("Expected Outcome");
+  n->form->fields[2].required = 1;
+  n->form->fields[2].hint = som_strdup("Expected result");
+  n->form->fields[2].order = 2;
+  n->form->fields[3].name = som_strdup("kind");
+  n->form->fields[3].type_name = som_strdup("ExampleKind");
+  n->form->fields[3].description = som_strdup("Kind");
+  n->form->fields[3].required = 0;
+  n->form->fields[3].hint = som_strdup("positive, negative, edgeCase, boundary or error");
+  n->form->fields[3].order = 3;
+  n->form->fields[3].enum_values_len = 5;
+  n->form->fields[3].enum_values = (char **)calloc(5, sizeof(char *));
+  n->form->fields[3].enum_values[0] = som_strdup("positive");
+  n->form->fields[3].enum_values[1] = som_strdup("negative");
+  n->form->fields[3].enum_values[2] = som_strdup("edgeCase");
+  n->form->fields[3].enum_values[3] = som_strdup("boundary");
+  n->form->fields[3].enum_values[4] = som_strdup("error");
+  n->form->fields[4].name = som_strdup("origin");
+  n->form->fields[4].type_name = som_strdup("String");
+  n->form->fields[4].description = som_strdup("Origin");
+  n->form->fields[4].required = 0;
+  n->form->fields[4].hint = som_strdup("Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.");
+  n->form->fields[4].order = 4;
 }
 static void meta_build_family_component_ref_content(SomMetaNode *n) {
   meta_set(&n->class_name, "FamilyComponentRef");
@@ -80158,6 +80488,17 @@ static void meta_build_interaction_entry_traceability(SomMetaNode *n) {
   n->extra[0].annotation = som_strdup("StandardReferences");
   n->extra[0].args = som_json_parse("{\"standards\":[\"ISO/IEC/IEEE 29148 §6 — operational scenarios & interface requirements\",\"BABOK v3 — use cases & scenarios\"],\"connotation\":\"Traces the interaction to related processes, requirements, data, business objects, rules, integrations and test cases.\"}", NULL);
 }
+static void meta_build_interaction_entry_examples_and_criteria(SomMetaNode *n) {
+  meta_set(&n->class_name, "ExamplesAndCriteria");
+  meta_set(&n->member_name, "examplesAndCriteria");
+  meta_set(&n->class_section_id, "EXACR");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ExamplesAndCriteria");
+  n->has_serialization_order = 1;
+  n->serialization_order = 14;
+  meta_set(&n->doc_comment, "The criteria of the main, alternative and exception flows, and their\nexamples.");
+  meta_set(&n->class_doc_comment, "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.");
+}
 static void meta_build_interaction_pattern_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "InteractionPatternEntry");
   meta_set(&n->member_name, "content");
@@ -81741,8 +82082,8 @@ static void meta_build_interface_test_scenario_entry_content(SomMetaNode *n) {
   n->serialization_order = 0;
   meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 5;
-  n->form->fields = (SomFormFieldMeta *)calloc(5, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 6;
+  n->form->fields = (SomFormFieldMeta *)calloc(6, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("scenarioType");
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Type (Happy Path, Error, Edge Case)");
@@ -81773,6 +82114,12 @@ static void meta_build_interface_test_scenario_entry_content(SomMetaNode *n) {
   n->form->fields[4].required = 0;
   n->form->fields[4].hint = som_strdup("Whether the scenario is automated");
   n->form->fields[4].order = 4;
+  n->form->fields[5].name = som_strdup("origin");
+  n->form->fields[5].type_name = som_strdup("String");
+  n->form->fields[5].description = som_strdup("Origin");
+  n->form->fields[5].required = 0;
+  n->form->fields[5].hint = som_strdup("Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.");
+  n->form->fields[5].order = 5;
 }
 static void meta_build_interface_testing_content(SomMetaNode *n) {
   meta_set(&n->class_name, "InterfaceTesting");
@@ -99738,6 +100085,17 @@ static void meta_build_organizational_requirement_entry_dependencies(SomMetaNode
   n->serialization_order = 6;
   meta_set(&n->doc_comment, "4.3.4.n.3. Dependencies.");
   meta_set(&n->class_doc_comment, "4.3.1.n.5. Dependencies.\n\nDependencies this requirement has on other requirements. Each dependency\nis one row, stored once, on the requirement it applies to: a directional\ndependency (prerequisite, parent-child, refinement, constrained by) is not\nwritten again as its converse on the other requirement, which reaches it\nthrough navigation. A conflict and a bidirectional dependency stand at both\nends. The rows are the holder of every dependency; the requirement's\n`constrainedBy`, `conflictsWith` and `OREP.dependencies` are derived from\nthem.");
+}
+static void meta_build_organizational_requirement_entry_test_cases(SomMetaNode *n) {
+  meta_set(&n->class_name, "RequirementTestCases");
+  meta_set(&n->member_name, "testCases");
+  meta_set(&n->class_section_id, "RETECA");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "RequirementTestCases");
+  n->has_serialization_order = 1;
+  n->serialization_order = 7;
+  meta_set(&n->doc_comment, "The test cases that verify this requirement.");
+  meta_set(&n->class_doc_comment, "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.");
 }
 static void meta_build_organizational_requirements_content(SomMetaNode *n) {
   meta_set(&n->class_name, "OrganizationalRequirements");
@@ -118472,8 +118830,8 @@ static void meta_build_requirement_test_case_entry_content(SomMetaNode *n) {
   n->serialization_order = 0;
   meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 3;
-  n->form->fields = (SomFormFieldMeta *)calloc(3, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 4;
+  n->form->fields = (SomFormFieldMeta *)calloc(4, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("testType");
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Test Type (Unit, Integration, System, Acceptance, UAT, Regression)");
@@ -118492,6 +118850,12 @@ static void meta_build_requirement_test_case_entry_content(SomMetaNode *n) {
   n->form->fields[2].required = 0;
   n->form->fields[2].hint = som_strdup("Conditions that must hold before the test runs");
   n->form->fields[2].order = 2;
+  n->form->fields[3].name = som_strdup("origin");
+  n->form->fields[3].type_name = som_strdup("String");
+  n->form->fields[3].description = som_strdup("Origin");
+  n->form->fields[3].required = 0;
+  n->form->fields[3].hint = som_strdup("Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.");
+  n->form->fields[3].order = 3;
 }
 static void meta_build_requirement_test_case_entry_execution(SomMetaNode *n) {
   meta_set(&n->class_name, "RequirementTestCaseEntry");
@@ -123242,6 +123606,17 @@ static void meta_build_role_combination_constraint_entry_content(SomMetaNode *n)
   n->form->fields[7].hint = som_strdup("None | ManagerApproval | SecurityOfficerApproval | CommitteeApproval — process for granting exemptions");
   n->form->fields[7].order = 7;
 }
+static void meta_build_role_combination_constraint_entry_examples_and_criteria(SomMetaNode *n) {
+  meta_set(&n->class_name, "ExamplesAndCriteria");
+  meta_set(&n->member_name, "examplesAndCriteria");
+  meta_set(&n->class_section_id, "EXACR");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ExamplesAndCriteria");
+  n->has_serialization_order = 1;
+  n->serialization_order = 1;
+  meta_set(&n->doc_comment, "The criteria and examples of what the call matrix cannot express.");
+  meta_set(&n->class_doc_comment, "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.");
+}
 static void meta_build_role_competency_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "RoleCompetencyEntry");
   meta_set(&n->member_name, "content");
@@ -123319,6 +123694,17 @@ static void meta_build_role_data_scope_entry_content(SomMetaNode *n) {
   n->form->fields[3].required = 0;
   n->form->fields[3].hint = som_strdup("Fields masked or redacted for this role (e.g. SSN-last4, email-domain-only, salary-hidden)");
   n->form->fields[3].order = 3;
+}
+static void meta_build_role_data_scope_entry_examples_and_criteria(SomMetaNode *n) {
+  meta_set(&n->class_name, "ExamplesAndCriteria");
+  meta_set(&n->member_name, "examplesAndCriteria");
+  meta_set(&n->class_section_id, "EXACR");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ExamplesAndCriteria");
+  n->has_serialization_order = 1;
+  n->serialization_order = 1;
+  meta_set(&n->doc_comment, "The criteria and examples of what the call matrix cannot express.");
+  meta_set(&n->class_doc_comment, "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.");
 }
 static void meta_build_role_exclusion_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "RoleExclusionEntry");
@@ -123671,6 +124057,17 @@ static void meta_build_role_inheritance_rule_entry_content(SomMetaNode *n) {
   n->form->fields[5].required = 0;
   n->form->fields[5].hint = som_strdup("Yes | No — whether the child role can override inherited permissions from this parent");
   n->form->fields[5].order = 5;
+}
+static void meta_build_role_inheritance_rule_entry_examples_and_criteria(SomMetaNode *n) {
+  meta_set(&n->class_name, "ExamplesAndCriteria");
+  meta_set(&n->member_name, "examplesAndCriteria");
+  meta_set(&n->class_section_id, "EXACR");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ExamplesAndCriteria");
+  n->has_serialization_order = 1;
+  n->serialization_order = 1;
+  meta_set(&n->doc_comment, "The criteria and examples of what the call matrix cannot express.");
+  meta_set(&n->class_doc_comment, "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.");
 }
 static void meta_build_role_matrix_content(SomMetaNode *n) {
   meta_set(&n->class_name, "RoleMatrix");
@@ -124238,8 +124635,8 @@ static void meta_build_rule_example_entry_content(SomMetaNode *n) {
   n->serialization_order = 0;
   meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 4;
-  n->form->fields = (SomFormFieldMeta *)calloc(4, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 5;
+  n->form->fields = (SomFormFieldMeta *)calloc(5, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("scenario");
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Scenario");
@@ -124264,6 +124661,12 @@ static void meta_build_rule_example_entry_content(SomMetaNode *n) {
   n->form->fields[3].required = 0;
   n->form->fields[3].hint = som_strdup("Positive | Negative | EdgeCase | BoundaryCondition");
   n->form->fields[3].order = 3;
+  n->form->fields[4].name = som_strdup("origin");
+  n->form->fields[4].type_name = som_strdup("String");
+  n->form->fields[4].description = som_strdup("Origin");
+  n->form->fields[4].required = 0;
+  n->form->fields[4].hint = som_strdup("Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.");
+  n->form->fields[4].order = 4;
 }
 static void meta_build_runtime_dependencies_content(SomMetaNode *n) {
   meta_set(&n->class_name, "RuntimeDependencies");
@@ -125695,6 +126098,17 @@ static void meta_build_scenario_entry_validation(SomMetaNode *n) {
   n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
   n->extra[0].annotation = som_strdup("StandardReferences");
   n->extra[0].args = som_json_parse("{\"standards\":[\"ISO/IEC/IEEE 29119 — software testing (scenario validation)\",\"Cockburn — Writing Effective Use Cases: success guarantees\"],\"connotation\":\"Defines how the scenario is validated: acceptance criteria, test references, verification method, and expected metrics.\"}", NULL);
+}
+static void meta_build_scenario_entry_examples_and_criteria(SomMetaNode *n) {
+  meta_set(&n->class_name, "ExamplesAndCriteria");
+  meta_set(&n->member_name, "examplesAndCriteria");
+  meta_set(&n->class_section_id, "EXACR");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ExamplesAndCriteria");
+  n->has_serialization_order = 1;
+  n->serialization_order = 8;
+  meta_set(&n->doc_comment, "The criteria and examples of the scenario as structured lists; the\nvalidation section (`SCVA`) keeps the narrative.");
+  meta_set(&n->class_doc_comment, "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.");
 }
 static void meta_build_scenario_step_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ScenarioStepEntry");
@@ -128327,6 +128741,17 @@ static void meta_build_screen_entry_responsive_rules_elem(SomMetaNode *n) {
   meta_set(&n->type_name, "ScreenResponsiveRuleEntry");
   meta_set(&n->doc_comment, "A responsive rule entry (form).\n\nHow the screen adapts at different breakpoints.");
   meta_set(&n->class_doc_comment, "A responsive rule entry (form).\n\nHow the screen adapts at different breakpoints.");
+}
+static void meta_build_screen_entry_examples_and_criteria(SomMetaNode *n) {
+  meta_set(&n->class_name, "ExamplesAndCriteria");
+  meta_set(&n->member_name, "examplesAndCriteria");
+  meta_set(&n->class_section_id, "EXACR");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ExamplesAndCriteria");
+  n->has_serialization_order = 1;
+  n->serialization_order = 12;
+  meta_set(&n->doc_comment, "The criteria and examples of the screen; a criterion may name one of\nthe screen's states or actions (`concerns`).");
+  meta_set(&n->class_doc_comment, "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.");
 }
 static void meta_build_screen_field_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ScreenFieldEntry");
@@ -131150,6 +131575,17 @@ static void meta_build_security_requirement_entry_traceability(SomMetaNode *n) {
   meta_set(&n->doc_comment, "4.3.3.n.4. Traceability.");
   meta_set(&n->class_doc_comment, "4.3.1.n.6. Traceability.\n\nTraceability links to goals, use cases, processes, and other artifacts.\n\nLinks: `RETRAR.relatedDocuments` names `RFDOC`, one-way.");
 }
+static void meta_build_security_requirement_entry_test_cases(SomMetaNode *n) {
+  meta_set(&n->class_name, "RequirementTestCases");
+  meta_set(&n->member_name, "testCases");
+  meta_set(&n->class_section_id, "RETECA");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "RequirementTestCases");
+  n->has_serialization_order = 1;
+  n->serialization_order = 9;
+  meta_set(&n->doc_comment, "The test cases that verify this requirement.");
+  meta_set(&n->class_doc_comment, "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.");
+}
 static void meta_build_security_requirements_content(SomMetaNode *n) {
   meta_set(&n->class_name, "SecurityRequirements");
   meta_set(&n->member_name, "content");
@@ -132679,6 +133115,45 @@ static void meta_build_server_operation_entry_controls(SomMetaNode *n) {
   n->form->fields[6].required = 0;
   n->form->fields[6].hint = som_strdup("With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)");
   n->form->fields[6].order = 6;
+}
+static void meta_build_server_operation_entry_preconditions(SomMetaNode *n) {
+  meta_set(&n->class_name, "ServerOperationEntry");
+  meta_set(&n->member_name, "preconditions");
+  meta_set(&n->section_id, "SVOPRE");
+  n->kind = SOM_META_KIND_CONTENT;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 6;
+  n->content_type = (SomContentTypeMeta *)calloc(1, sizeof(SomContentTypeMeta));
+  n->content_type->type = som_strdup("text");
+  n->content_type->description = som_strdup("");
+  meta_set(&n->content_help, "State what must hold before the operation is called: the caller's state, the data that must exist, the conditions on the request.");
+  meta_set(&n->doc_comment, "What must hold before the operation is called: the caller's state, the\ndata that must exist, the conditions on the request.");
+}
+static void meta_build_server_operation_entry_postconditions(SomMetaNode *n) {
+  meta_set(&n->class_name, "ServerOperationEntry");
+  meta_set(&n->member_name, "postconditions");
+  meta_set(&n->section_id, "SVOPOS");
+  n->kind = SOM_META_KIND_CONTENT;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 7;
+  n->content_type = (SomContentTypeMeta *)calloc(1, sizeof(SomContentTypeMeta));
+  n->content_type->type = som_strdup("text");
+  n->content_type->description = som_strdup("");
+  meta_set(&n->content_help, "State what holds after the operation succeeded: the data changed, the state reached, what the caller may rely on.");
+  meta_set(&n->doc_comment, "What holds after the operation succeeded: the data changed, the state\nreached, what the caller may rely on.");
+}
+static void meta_build_server_operation_entry_examples_and_criteria(SomMetaNode *n) {
+  meta_set(&n->class_name, "ExamplesAndCriteria");
+  meta_set(&n->member_name, "examplesAndCriteria");
+  meta_set(&n->class_section_id, "EXACR");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "ExamplesAndCriteria");
+  n->has_serialization_order = 1;
+  n->serialization_order = 8;
+  meta_set(&n->doc_comment, "The examples and criteria that state this item's behaviour precisely\nenough to derive its tests.");
+  meta_set(&n->class_doc_comment, "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.");
 }
 static void meta_build_server_operation_member_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ServerOperationMemberEntry");
@@ -151093,6 +151568,17 @@ static void meta_build_technical_requirement_entry_traceability(SomMetaNode *n) 
   meta_set(&n->doc_comment, "4.3.2.n.3. Traceability.");
   meta_set(&n->class_doc_comment, "4.3.1.n.6. Traceability.\n\nTraceability links to goals, use cases, processes, and other artifacts.\n\nLinks: `RETRAR.relatedDocuments` names `RFDOC`, one-way.");
 }
+static void meta_build_technical_requirement_entry_test_cases(SomMetaNode *n) {
+  meta_set(&n->class_name, "RequirementTestCases");
+  meta_set(&n->member_name, "testCases");
+  meta_set(&n->class_section_id, "RETECA");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "RequirementTestCases");
+  n->has_serialization_order = 1;
+  n->serialization_order = 9;
+  meta_set(&n->doc_comment, "The test cases that verify this requirement.");
+  meta_set(&n->class_doc_comment, "4.3.1.n.7. Test Cases.\n\nTest cases that verify this requirement is correctly implemented.");
+}
 static void meta_build_technical_requirements_content(SomMetaNode *n) {
   meta_set(&n->class_name, "TechnicalRequirements");
   meta_set(&n->member_name, "content");
@@ -167163,6 +167649,7 @@ static SomMetaNode **meta_children_access_control_model(SomStrList *stack, size_
   meta_push(&arr, len, &cap, meta_cx("ResourceProtection", stack, meta_children_resource_protection, meta_build_access_control_model_resource_protection));
   meta_push(&arr, len, &cap, meta_cx("UserAuthorization", stack, meta_children_user_authorization, meta_build_access_control_model_authorization));
   meta_push(&arr, len, &cap, meta_cx("RoleMatrix", stack, meta_children_role_matrix, meta_build_access_control_model_role_matrix));
+  meta_push(&arr, len, &cap, meta_cx("ExamplesAndCriteria", stack, meta_children_examples_and_criteria, meta_build_access_control_model_examples_and_criteria));
   return arr;
 }
 
@@ -177972,7 +178459,6 @@ static SomMetaNode **meta_children_error_budget_tracking(SomStrList *stack, size
 }
 
 static SomMetaNode **meta_children_error_code_entry(SomStrList *stack, size_t *len) {
-  (void)stack;
   SomMetaNode **arr = NULL;
   size_t cap = 0;
   *len = 0;
@@ -177980,6 +178466,18 @@ static SomMetaNode **meta_children_error_code_entry(SomStrList *stack, size_t *l
     SomMetaNode *n = som_meta_node_new();
     meta_build_error_code_entry_content(n);
     meta_push(&arr, len, &cap, n);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_error_code_entry_raised_by(ln);
+    ln->element_node = meta_cx("ErrorRaisedByEntry", stack, meta_children_error_raised_by_entry, meta_build_error_code_entry_raised_by_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_error_code_entry_code_examples(ln);
+    ln->element_node = meta_cx("FacetExampleEntry", stack, meta_children_facet_example_entry, meta_build_error_code_entry_code_examples_elem);
+    meta_push(&arr, len, &cap, ln);
   }
   return arr;
 }
@@ -178085,6 +178583,19 @@ static SomMetaNode **meta_children_error_handling_standards(SomStrList *stack, s
   {
     SomMetaNode *n = som_meta_node_new();
     meta_build_error_handling_standards_recovery(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
+static SomMetaNode **meta_children_error_raised_by_entry(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_error_raised_by_entry_content(n);
     meta_push(&arr, len, &cap, n);
   }
   return arr;
@@ -178221,6 +178732,30 @@ static SomMetaNode **meta_children_evidence_run(SomStrList *stack, size_t *len) 
     SomMetaNode *n = som_meta_node_new();
     meta_build_evidence_run_content(n);
     meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
+static SomMetaNode **meta_children_examples_and_criteria(SomStrList *stack, size_t *len) {
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_examples_and_criteria_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_examples_and_criteria_criteria(ln);
+    ln->element_node = meta_cx("FacetCriterionEntry", stack, meta_children_facet_criterion_entry, meta_build_examples_and_criteria_criteria_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_examples_and_criteria_examples(ln);
+    ln->element_node = meta_cx("FacetExampleEntry", stack, meta_children_facet_example_entry, meta_build_examples_and_criteria_examples_elem);
+    meta_push(&arr, len, &cap, ln);
   }
   return arr;
 }
@@ -178919,6 +179454,32 @@ static SomMetaNode **meta_children_external_systems_context(SomStrList *stack, s
     meta_build_external_systems_context_systems(ln);
     ln->element_node = meta_cx("ExternalSystemContextEntry", stack, meta_children_external_system_context_entry, meta_build_external_systems_context_systems_elem);
     meta_push(&arr, len, &cap, ln);
+  }
+  return arr;
+}
+
+static SomMetaNode **meta_children_facet_criterion_entry(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_facet_criterion_entry_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
+static SomMetaNode **meta_children_facet_example_entry(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_facet_example_entry_content(n);
+    meta_push(&arr, len, &cap, n);
   }
   return arr;
 }
@@ -181332,6 +181893,7 @@ static SomMetaNode **meta_children_interaction_entry(SomStrList *stack, size_t *
     meta_build_interaction_entry_traceability(n);
     meta_push(&arr, len, &cap, n);
   }
+  meta_push(&arr, len, &cap, meta_cx("ExamplesAndCriteria", stack, meta_children_examples_and_criteria, meta_build_interaction_entry_examples_and_criteria));
   return arr;
 }
 
@@ -185561,6 +186123,7 @@ static SomMetaNode **meta_children_organizational_requirement_entry(SomStrList *
   meta_push(&arr, len, &cap, meta_cx("RequirementAcceptanceCriteria", stack, meta_children_requirement_acceptance_criteria, meta_build_organizational_requirement_entry_acceptance_criteria));
   meta_push(&arr, len, &cap, meta_cx("OrgRequirementImplementationPlan", stack, meta_children_org_requirement_implementation_plan, meta_build_organizational_requirement_entry_implementation_plan));
   meta_push(&arr, len, &cap, meta_cx("RequirementDependencies", stack, meta_children_requirement_dependencies, meta_build_organizational_requirement_entry_dependencies));
+  meta_push(&arr, len, &cap, meta_cx("RequirementTestCases", stack, meta_children_requirement_test_cases, meta_build_organizational_requirement_entry_test_cases));
   return arr;
 }
 
@@ -190714,7 +191277,6 @@ static SomMetaNode **meta_children_role_certification_policy(SomStrList *stack, 
 }
 
 static SomMetaNode **meta_children_role_combination_constraint_entry(SomStrList *stack, size_t *len) {
-  (void)stack;
   SomMetaNode **arr = NULL;
   size_t cap = 0;
   *len = 0;
@@ -190723,6 +191285,7 @@ static SomMetaNode **meta_children_role_combination_constraint_entry(SomStrList 
     meta_build_role_combination_constraint_entry_content(n);
     meta_push(&arr, len, &cap, n);
   }
+  meta_push(&arr, len, &cap, meta_cx("ExamplesAndCriteria", stack, meta_children_examples_and_criteria, meta_build_role_combination_constraint_entry_examples_and_criteria));
   return arr;
 }
 
@@ -190740,7 +191303,6 @@ static SomMetaNode **meta_children_role_competency_entry(SomStrList *stack, size
 }
 
 static SomMetaNode **meta_children_role_data_scope_entry(SomStrList *stack, size_t *len) {
-  (void)stack;
   SomMetaNode **arr = NULL;
   size_t cap = 0;
   *len = 0;
@@ -190749,6 +191311,7 @@ static SomMetaNode **meta_children_role_data_scope_entry(SomStrList *stack, size
     meta_build_role_data_scope_entry_content(n);
     meta_push(&arr, len, &cap, n);
   }
+  meta_push(&arr, len, &cap, meta_cx("ExamplesAndCriteria", stack, meta_children_examples_and_criteria, meta_build_role_data_scope_entry_examples_and_criteria));
   return arr;
 }
 
@@ -190834,7 +191397,6 @@ static SomMetaNode **meta_children_role_holder_entry(SomStrList *stack, size_t *
 }
 
 static SomMetaNode **meta_children_role_inheritance_rule_entry(SomStrList *stack, size_t *len) {
-  (void)stack;
   SomMetaNode **arr = NULL;
   size_t cap = 0;
   *len = 0;
@@ -190843,6 +191405,7 @@ static SomMetaNode **meta_children_role_inheritance_rule_entry(SomStrList *stack
     meta_build_role_inheritance_rule_entry_content(n);
     meta_push(&arr, len, &cap, n);
   }
+  meta_push(&arr, len, &cap, meta_cx("ExamplesAndCriteria", stack, meta_children_examples_and_criteria, meta_build_role_inheritance_rule_entry_examples_and_criteria));
   return arr;
 }
 
@@ -191267,6 +191830,7 @@ static SomMetaNode **meta_children_scenario_entry(SomStrList *stack, size_t *len
     meta_build_scenario_entry_validation(n);
     meta_push(&arr, len, &cap, n);
   }
+  meta_push(&arr, len, &cap, meta_cx("ExamplesAndCriteria", stack, meta_children_examples_and_criteria, meta_build_scenario_entry_examples_and_criteria));
   return arr;
 }
 
@@ -191752,6 +192316,7 @@ static SomMetaNode **meta_children_screen_entry(SomStrList *stack, size_t *len) 
     ln->element_node = meta_cx("ScreenResponsiveRuleEntry", stack, meta_children_screen_responsive_rule_entry, meta_build_screen_entry_responsive_rules_elem);
     meta_push(&arr, len, &cap, ln);
   }
+  meta_push(&arr, len, &cap, meta_cx("ExamplesAndCriteria", stack, meta_children_examples_and_criteria, meta_build_screen_entry_examples_and_criteria));
   return arr;
 }
 
@@ -192426,6 +192991,7 @@ static SomMetaNode **meta_children_security_requirement_entry(SomStrList *stack,
   meta_push(&arr, len, &cap, meta_cx("SecurityControls", stack, meta_children_security_controls, meta_build_security_requirement_entry_controls));
   meta_push(&arr, len, &cap, meta_cx("RequirementDependencies", stack, meta_children_requirement_dependencies, meta_build_security_requirement_entry_dependencies));
   meta_push(&arr, len, &cap, meta_cx("RequirementTraceability", stack, meta_children_requirement_traceability, meta_build_security_requirement_entry_traceability));
+  meta_push(&arr, len, &cap, meta_cx("RequirementTestCases", stack, meta_children_requirement_test_cases, meta_build_security_requirement_entry_test_cases));
   return arr;
 }
 
@@ -192719,6 +193285,17 @@ static SomMetaNode **meta_children_server_operation_entry(SomStrList *stack, siz
     meta_build_server_operation_entry_controls(n);
     meta_push(&arr, len, &cap, n);
   }
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_server_operation_entry_preconditions(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_server_operation_entry_postconditions(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  meta_push(&arr, len, &cap, meta_cx("ExamplesAndCriteria", stack, meta_children_examples_and_criteria, meta_build_server_operation_entry_examples_and_criteria));
   return arr;
 }
 
@@ -196472,6 +197049,7 @@ static SomMetaNode **meta_children_technical_requirement_entry(SomStrList *stack
   meta_push(&arr, len, &cap, meta_cx("RequirementAcceptanceCriteria", stack, meta_children_requirement_acceptance_criteria, meta_build_technical_requirement_entry_acceptance_criteria));
   meta_push(&arr, len, &cap, meta_cx("RequirementDependencies", stack, meta_children_requirement_dependencies, meta_build_technical_requirement_entry_dependencies));
   meta_push(&arr, len, &cap, meta_cx("RequirementTraceability", stack, meta_children_requirement_traceability, meta_build_technical_requirement_entry_traceability));
+  meta_push(&arr, len, &cap, meta_cx("RequirementTestCases", stack, meta_children_requirement_test_cases, meta_build_technical_requirement_entry_test_cases));
   return arr;
 }
 
@@ -200870,6 +201448,13 @@ som_nav_user_authorization access_control_model_nav_authorization(som_nav_access
 som_nav_role_matrix access_control_model_nav_role_matrix(som_nav_access_control_model x) {
   som_nav_role_matrix out;
   char *path = spec_path_join(x.ref.path, "roleMatrix");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
+som_nav_examples_and_criteria access_control_model_nav_examples_and_criteria(som_nav_access_control_model x) {
+  som_nav_examples_and_criteria out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria");
   som_meta_ref_init(&out.ref, x.ref.tree, path);
   free(path);
   return out;
@@ -213621,6 +214206,20 @@ SomMetaRef error_code_entry_nav_content(som_nav_error_code_entry x) {
   free(path);
   return out;
 }
+SomListMetaRef error_code_entry_nav_raised_by(som_nav_error_code_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "ERRAIS-RAIS-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_error_raised_by_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef error_code_entry_nav_code_examples(som_nav_error_code_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "FAEXM-CODE-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_facet_example_entry);
+  free(path);
+  return out;
+}
 SomMetaRef error_code_registry_nav_content(som_nav_error_code_registry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -213750,6 +214349,13 @@ SomMetaRef error_handling_standards_nav_user_communication(som_nav_error_handlin
 SomMetaRef error_handling_standards_nav_recovery(som_nav_error_handling_standards x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "ERHASTRE");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef error_raised_by_entry_nav_content(som_nav_error_raised_by_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
   som_meta_ref_init(&out, x.ref.tree, path);
   free(path);
   return out;
@@ -213884,6 +214490,27 @@ SomMetaRef evidence_run_nav_content(som_nav_evidence_run x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
   som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef examples_and_criteria_nav_content(som_nav_examples_and_criteria x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomListMetaRef examples_and_criteria_nav_criteria(som_nav_examples_and_criteria x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "FACRIT-CRIT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_facet_criterion_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef examples_and_criteria_nav_examples(som_nav_examples_and_criteria x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "FAEXM-EXAM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_facet_example_entry);
   free(path);
   return out;
 }
@@ -214780,6 +215407,20 @@ SomListMetaRef external_systems_context_nav_systems(som_nav_external_systems_con
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "EXSYCO-SYST-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_external_system_context_entry);
+  free(path);
+  return out;
+}
+SomMetaRef facet_criterion_entry_nav_content(som_nav_facet_criterion_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef facet_example_entry_nav_content(som_nav_facet_example_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
   free(path);
   return out;
 }
@@ -217335,6 +217976,13 @@ SomMetaRef interaction_entry_nav_traceability(som_nav_interaction_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "INTR");
   som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+som_nav_examples_and_criteria interaction_entry_nav_examples_and_criteria(som_nav_interaction_entry x) {
+  som_nav_examples_and_criteria out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
   free(path);
   return out;
 }
@@ -221968,6 +222616,13 @@ som_nav_org_requirement_implementation_plan organizational_requirement_entry_nav
 som_nav_requirement_dependencies organizational_requirement_entry_nav_dependencies(som_nav_organizational_requirement_entry x) {
   som_nav_requirement_dependencies out;
   char *path = spec_path_join(x.ref.path, "dependencies");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
+som_nav_requirement_test_cases organizational_requirement_entry_nav_test_cases(som_nav_organizational_requirement_entry x) {
+  som_nav_requirement_test_cases out;
+  char *path = spec_path_join(x.ref.path, "testCases");
   som_meta_ref_init(&out.ref, x.ref.tree, path);
   free(path);
   return out;
@@ -227201,6 +227856,13 @@ SomMetaRef role_combination_constraint_entry_nav_content(som_nav_role_combinatio
   free(path);
   return out;
 }
+som_nav_examples_and_criteria role_combination_constraint_entry_nav_examples_and_criteria(som_nav_role_combination_constraint_entry x) {
+  som_nav_examples_and_criteria out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef role_competency_entry_nav_content(som_nav_role_competency_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -227212,6 +227874,13 @@ SomMetaRef role_data_scope_entry_nav_content(som_nav_role_data_scope_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
   som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+som_nav_examples_and_criteria role_data_scope_entry_nav_examples_and_criteria(som_nav_role_data_scope_entry x) {
+  som_nav_examples_and_criteria out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
   free(path);
   return out;
 }
@@ -227296,6 +227965,13 @@ SomMetaRef role_inheritance_rule_entry_nav_content(som_nav_role_inheritance_rule
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
   som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+som_nav_examples_and_criteria role_inheritance_rule_entry_nav_examples_and_criteria(som_nav_role_inheritance_rule_entry x) {
+  som_nav_examples_and_criteria out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
   free(path);
   return out;
 }
@@ -227709,6 +228385,13 @@ SomMetaRef scenario_entry_nav_validation(som_nav_scenario_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "SCVA");
   som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+som_nav_examples_and_criteria scenario_entry_nav_examples_and_criteria(som_nav_scenario_entry x) {
+  som_nav_examples_and_criteria out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
   free(path);
   return out;
 }
@@ -228248,6 +228931,13 @@ SomListMetaRef screen_entry_nav_responsive_rules(som_nav_screen_entry x) {
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "SCRERU-RESP-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_screen_responsive_rule_entry);
+  free(path);
+  return out;
+}
+som_nav_examples_and_criteria screen_entry_nav_examples_and_criteria(som_nav_screen_entry x) {
+  som_nav_examples_and_criteria out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
   free(path);
   return out;
 }
@@ -229021,6 +229711,13 @@ som_nav_requirement_traceability security_requirement_entry_nav_traceability(som
   free(path);
   return out;
 }
+som_nav_requirement_test_cases security_requirement_entry_nav_test_cases(som_nav_security_requirement_entry x) {
+  som_nav_requirement_test_cases out;
+  char *path = spec_path_join(x.ref.path, "testCases");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef security_requirements_nav_content(som_nav_security_requirements x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -229326,6 +230023,27 @@ SomMetaRef server_operation_entry_nav_controls(som_nav_server_operation_entry x)
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "SVOCT");
   som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef server_operation_entry_nav_preconditions(som_nav_server_operation_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SVOPRE");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef server_operation_entry_nav_postconditions(som_nav_server_operation_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SVOPOS");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+som_nav_examples_and_criteria server_operation_entry_nav_examples_and_criteria(som_nav_server_operation_entry x) {
+  som_nav_examples_and_criteria out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
   free(path);
   return out;
 }
@@ -233763,6 +234481,13 @@ som_nav_requirement_dependencies technical_requirement_entry_nav_dependencies(so
 som_nav_requirement_traceability technical_requirement_entry_nav_traceability(som_nav_technical_requirement_entry x) {
   som_nav_requirement_traceability out;
   char *path = spec_path_join(x.ref.path, "traceability");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
+som_nav_requirement_test_cases technical_requirement_entry_nav_test_cases(som_nav_technical_requirement_entry x) {
+  som_nav_requirement_test_cases out;
+  char *path = spec_path_join(x.ref.path, "testCases");
   som_meta_ref_init(&out.ref, x.ref.tree, path);
   free(path);
   return out;
@@ -246099,6 +246824,20 @@ SomListMetaRef d00_solution_blueprint_id_azhan_hand_lst(som_id_d00_solution_blue
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "securityAndAccessModel/accessControl/authorization/AZHAN-HAND-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_access_handler_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef d00_solution_blueprint_id_facrit_crit_lst(som_id_d00_solution_blueprint x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "securityAndAccessModel/accessControl/examplesAndCriteria/FACRIT-CRIT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_criterion_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef d00_solution_blueprint_id_faexm_exam_lst(som_id_d00_solution_blueprint x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "securityAndAccessModel/accessControl/examplesAndCriteria/FAEXM-EXAM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_example_entry);
   free(path);
   return out;
 }
@@ -261460,6 +262199,20 @@ SomListMetaRef d13_code_specs_projection_id_azhan_hand_lst(som_id_d13_code_specs
   free(path);
   return out;
 }
+SomListMetaRef d13_code_specs_projection_id_facrit_crit_lst(som_id_d13_code_specs_projection x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "accessControl/examplesAndCriteria/FACRIT-CRIT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_criterion_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef d13_code_specs_projection_id_faexm_exam_lst(som_id_d13_code_specs_projection x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "accessControl/examplesAndCriteria/FAEXM-EXAM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_example_entry);
+  free(path);
+  return out;
+}
 SomListMetaRef d13_code_specs_projection_id_sevt_cust_lst(som_id_d13_code_specs_projection x) {
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "auditAndLogging/securityEvents/SEVT-CUST-LST");
@@ -263203,6 +263956,20 @@ SomMetaRef environment_entry_id_envcp(som_id_environment_entry x) {
   free(path);
   return out;
 }
+SomListMetaRef error_code_entry_id_errais_rais_lst(som_id_error_code_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "ERRAIS-RAIS-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_error_raised_by_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef error_code_entry_id_faexm_code_lst(som_id_error_code_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "FAEXM-CODE-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_example_entry);
+  free(path);
+  return out;
+}
 SomMetaRef evaluation_criterion_entry_id_evces(som_id_evaluation_criterion_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "EVCES");
@@ -264673,6 +265440,20 @@ SomMetaRef interaction_entry_id_intr(som_id_interaction_entry x) {
   free(path);
   return out;
 }
+SomListMetaRef interaction_entry_id_facrit_crit_lst(som_id_interaction_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_criterion_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef interaction_entry_id_faexm_exam_lst(som_id_interaction_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_example_entry);
+  free(path);
+  return out;
+}
 SomMetaRef interaction_pattern_entry_id_iped(som_id_interaction_pattern_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "IPED");
@@ -265643,6 +266424,13 @@ SomListMetaRef organizational_requirement_entry_id_rqdep_item_lst(som_id_organiz
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "dependencies/RQDEP-ITEM-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_requirement_dependency_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef organizational_requirement_entry_id_rqtsc_test_lst(som_id_organizational_requirement_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "testCases/RQTSC-TEST-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_requirement_test_case_entry);
   free(path);
   return out;
 }
@@ -266990,6 +267778,48 @@ SomMetaRef role_adjustment_entry_id_rlaeg(som_id_role_adjustment_entry x) {
   free(path);
   return out;
 }
+SomListMetaRef role_combination_constraint_entry_id_facrit_crit_lst(som_id_role_combination_constraint_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_criterion_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef role_combination_constraint_entry_id_faexm_exam_lst(som_id_role_combination_constraint_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_example_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef role_data_scope_entry_id_facrit_crit_lst(som_id_role_data_scope_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_criterion_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef role_data_scope_entry_id_faexm_exam_lst(som_id_role_data_scope_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_example_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef role_inheritance_rule_entry_id_facrit_crit_lst(som_id_role_inheritance_rule_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_criterion_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef role_inheritance_rule_entry_id_faexm_exam_lst(som_id_role_inheritance_rule_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_example_entry);
+  free(path);
+  return out;
+}
 SomMetaRef runtime_dependency_entry_id_rdec(som_id_runtime_dependency_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "RDEC");
@@ -267071,6 +267901,20 @@ SomMetaRef scenario_entry_id_scva(som_id_scenario_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "SCVA");
   som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomListMetaRef scenario_entry_id_facrit_crit_lst(som_id_scenario_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_criterion_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef scenario_entry_id_faexm_exam_lst(som_id_scenario_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_example_entry);
   free(path);
   return out;
 }
@@ -267445,6 +268289,20 @@ SomListMetaRef screen_entry_id_screru_resp_lst(som_id_screen_entry x) {
   free(path);
   return out;
 }
+SomListMetaRef screen_entry_id_facrit_crit_lst(som_id_screen_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_criterion_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef screen_entry_id_faexm_exam_lst(som_id_screen_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_example_entry);
+  free(path);
+  return out;
+}
 SomMetaRef screen_field_entry_id_sfdb(som_id_screen_field_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "SFDB");
@@ -267641,6 +268499,13 @@ SomMetaRef security_requirement_entry_id_retrim(som_id_security_requirement_entr
   free(path);
   return out;
 }
+SomListMetaRef security_requirement_entry_id_rqtsc_test_lst(som_id_security_requirement_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "testCases/RQTSC-TEST-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_requirement_test_case_entry);
+  free(path);
+  return out;
+}
 SomMetaRef security_standard_compliance_entry_id_sestcoensc(som_id_security_standard_compliance_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "SESTCOENSC");
@@ -267785,6 +268650,34 @@ SomMetaRef server_operation_entry_id_svoct(som_id_server_operation_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "SVOCT");
   som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef server_operation_entry_id_svopre(som_id_server_operation_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SVOPRE");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef server_operation_entry_id_svopos(som_id_server_operation_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SVOPOS");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomListMetaRef server_operation_entry_id_facrit_crit_lst(som_id_server_operation_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FACRIT-CRIT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_criterion_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef server_operation_entry_id_faexm_exam_lst(som_id_server_operation_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "examplesAndCriteria/FAEXM-EXAM-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_facet_example_entry);
   free(path);
   return out;
 }
@@ -268926,6 +269819,13 @@ SomMetaRef technical_requirement_entry_id_retrim(som_id_technical_requirement_en
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "traceability/RETRIM");
   som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomListMetaRef technical_requirement_entry_id_rqtsc_test_lst(som_id_technical_requirement_entry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "testCases/RQTSC-TEST-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_requirement_test_case_entry);
   free(path);
   return out;
 }
