@@ -31071,8 +31071,9 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("category", "String", "Category (Feature, Process, etc.)", false, "Feature, Process, etc.", 1),
             new SomFormFieldMeta("targetPhase", "String", "Target Phase (when this will be addressed)", false, "Which future phase will address this item", 2),
             new SomFormFieldMeta("deferralReason", "String", "Deferral Reason (why not in current scope)", false, "Why this item is not in the current scope", 3),
-            new SomFormFieldMeta("dependencies", "String", "Dependencies (what must be done before this can be addressed)", false, "What must be done before this can be addressed", 4),
-            new SomFormFieldMeta("estimatedEffort", "String", "Estimated Effort (rough sizing for planning purposes)", false, "Rough sizing for planning purposes", 5)));
+            new SomFormFieldMeta("dependencies", "String", "Dependencies (what must be done before this can be addressed)", false, "What must be done before this can be addressed that is no dependency change of a release; those go in dependencyChanges", 4),
+            new SomFormFieldMeta("dependencyChanges", "String", "Dependency Changes", false, "The dependency changes of a release document this item waits for, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)", 5),
+            new SomFormFieldMeta("estimatedEffort", "String", "Estimated Effort (rough sizing for planning purposes)", false, "Rough sizing for planning purposes", 6)));
         out.add(n);
       }
       return out;
@@ -31503,6 +31504,25 @@ public final class TomSomV0Meta {
         });
         out.add(n);
       }
+      {
+        SomMetaNode n = new SomMetaNode("DeliveryRecord", SomMetaKind.LIST, "FeatureDeliveryStatus");
+        n.memberName = "featureStatus";
+        n.sectionId = "FEDLST-FEAT-LST";
+        n.sectionIdPattern = "FEDLST-FEAT-xxx";
+        n.serializationOrder = 3;
+        n.contentHelp = "Add one entry per Blueprint feature this release works on: the feature and its delivery status.";
+        n.docComment = "Where each feature of the release stands in its delivery.";
+        n.elementNode = metaCx("FeatureDeliveryStatus", s, FeatureDeliveryStatusNav::metaChildren, (r, c) -> {
+          SomMetaNode e = new SomMetaNode("FeatureDeliveryStatus", SomMetaKind.COMPLEX, "FeatureDeliveryStatus");
+          e.classSectionId = "FEDLST";
+          e.docComment = "A feature's delivery status in this release (form).";
+          e.classDocComment = "A feature's delivery status in this release (form).";
+          e.recursive = r;
+          e.children = c;
+          return e;
+        });
+        out.add(n);
+      }
       return out;
     }
 
@@ -31516,6 +31536,10 @@ public final class TomSomV0Meta {
 
     public SomListMetaRef<SwitchedOffFeatureNav> switchedOff() {
       return new SomListMetaRef<>(tree, path + "/SWOFEA-SWIT-LST", (t, p) -> new SwitchedOffFeatureNav(t, p));
+    }
+
+    public SomListMetaRef<FeatureDeliveryStatusNav> featureStatus() {
+      return new SomListMetaRef<>(tree, path + "/FEDLST-FEAT-LST", (t, p) -> new FeatureDeliveryStatusNav(t, p));
     }
   }
 
@@ -42944,6 +42968,37 @@ public final class TomSomV0Meta {
     }
   }
 
+  // FeatureDeliveryStatusNav holds the dot-notation accessors of `FeatureDeliveryStatus` (SOM §8).
+  // Every method is one navigable position: `.path` is the absolute document
+  // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
+  // remain valid document positions while `.meta()` throws (the metadata tree
+  // ends there).
+  public static final class FeatureDeliveryStatusNav extends SomMetaRef {
+    public FeatureDeliveryStatusNav(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+
+    // The metadata children of `FeatureDeliveryStatus` (SOM §7.2), bridge-identical.
+    static List<SomMetaNode> metaChildren(Set<String> s) {
+      List<SomMetaNode> out = new ArrayList<>();
+      {
+        SomMetaNode n = new SomMetaNode("FeatureDeliveryStatus", SomMetaKind.FORM, "String");
+        n.memberName = "content";
+        n.serializationOrder = 0;
+        n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+        n.form = new SomFormMeta(Arrays.asList(
+            new SomFormFieldMeta("feature", "String", "Feature", true, "The Blueprint feature (FPE-…).", 0, java.util.List.of(), java.util.List.of("FPE.@sectionId")),
+            new SomFormFieldMeta("status", "String", "Delivery Status", true, "Backlog / Planned / InDevelopment / InTest / Delivered", 1)));
+        out.add(n);
+      }
+      return out;
+    }
+
+    public SomMetaRef content() {
+      return new SomMetaRef(tree, path + "/content");
+    }
+  }
+
   // FeatureDependenciesNav holds the dot-notation accessors of `FeatureDependencies` (SOM §8).
   // Every method is one navigable position: `.path` is the absolute document
   // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
@@ -43554,8 +43609,9 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("dependsOnFeatures", "String", "Depends on Features", false, "Derived from the feature dependency rows (FDE) whose source is this feature: the features it requires; edit the rows, not this field. Each names this feature back in its blocksFeatures.", 0, java.util.List.of(), java.util.List.of("FPE.@sectionId")),
             new SomFormFieldMeta("blocksFeatures", "String", "Blocks Features", false, "Derived from the feature dependency rows (FDE) whose target is this feature: the features blocked until it completes; edit the rows, not this field. Each names this feature back in its dependsOnFeatures.", 1, java.util.List.of(), java.util.List.of("FPE.@sectionId")),
-            new SomFormFieldMeta("externalDependencies", "String", "External Dependencies", false, "External systems, APIs, vendors, or approvals", 2),
-            new SomFormFieldMeta("dependencyCriticalPath", "String", "On Dependency Critical Path", false, "Yes / No", 3)));
+            new SomFormFieldMeta("externalDependencies", "String", "External Dependencies", false, "External systems, APIs, vendors, or approvals that are no dependency change of a release; those go in dependencyChanges", 2),
+            new SomFormFieldMeta("dependencyChanges", "String", "Dependency Changes", false, "The dependency changes of a release document this feature needs, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)", 3),
+            new SomFormFieldMeta("dependencyCriticalPath", "String", "On Dependency Critical Path", false, "Yes / No", 4)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("PMBOK Guide 7th edition 2021 — the PMI project life-cycle guidance covers scope prioritization and dependency management", "ISO 21502:2020 — the guidance on project management defines scope, dependency, and delivery-sequence management"), "connotation", "Captures which features a priority entry depends on or blocks, its external dependencies, and critical-path membership.")));
         out.add(n);
       }
@@ -75507,7 +75563,8 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("actualStart", "String", "Actual Start", false, "ISO 8601 date the release run started.", 8),
             new SomFormFieldMeta("plannedRelease", "String", "Planned Release", false, "ISO 8601 date.", 9),
             new SomFormFieldMeta("actualRelease", "String", "Actual Release", false, "ISO 8601 date the release was tagged.", 10),
-            new SomFormFieldMeta("tag", "String", "Tag", false, "The git tag, once released.", 11)));
+            new SomFormFieldMeta("tag", "String", "Tag", false, "The git tag, once released.", 11),
+            new SomFormFieldMeta("nextReview", "String", "Next Plan Review", false, "ISO 8601 date of the next formal review of the release plan.", 12)));
         out.add(n);
       }
       {
@@ -91749,7 +91806,7 @@ public final class TomSomV0Meta {
         n.memberName = "featureScope";
         n.serializationOrder = 11;
         n.contentType = new SomContentTypeMeta("text", "");
-        n.contentHelp = "Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness.";
+        n.contentHelp = "Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness. What a particular release delivers belongs in that release's document (PRM), not here.";
         n.docComment = "Feature Scope narrative.";
         out.add(n);
       }
@@ -127849,6 +127906,10 @@ public final class TomSomV0Meta {
     public SomListMetaRef<SwitchedOffFeatureId> SWOFEA_SWIT_LST() {
       return new SomListMetaRef<>(tree, path + "/deliveryRecord/SWOFEA-SWIT-LST", (t, p) -> new SwitchedOffFeatureId(t, p));
     }
+
+    public SomListMetaRef<FeatureDeliveryStatusId> FEDLST_FEAT_LST() {
+      return new SomListMetaRef<>(tree, path + "/deliveryRecord/FEDLST-FEAT-LST", (t, p) -> new FeatureDeliveryStatusId(t, p));
+    }
   }
 
   // DashboardEntryId holds the ID-tree accessors of `DashboardEntry` (SOM §8): methods
@@ -129683,6 +129744,16 @@ public final class TomSomV0Meta {
   // surface.
   public static final class FamilyComponentRefId extends SomMetaRef {
     public FamilyComponentRefId(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+  }
+
+  // FeatureDeliveryStatusId holds the ID-tree accessors of `FeatureDeliveryStatus` (SOM §8): methods
+  // named by section id (`-` → `_`), hoisted through id-less members so every
+  // reachable id is one step. `.path` and `.meta()` agree with the dot-notation
+  // surface.
+  public static final class FeatureDeliveryStatusId extends SomMetaRef {
+    public FeatureDeliveryStatusId(SomMetaTree tree, String path) {
       super(tree, path);
     }
   }

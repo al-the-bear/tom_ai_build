@@ -1,3 +1,50 @@
+## 1.18.0
+
+- The release-specific fields of the Solution Blueprint are **deprecated**
+  (`Field(deprecated: …)`, tom_specs_core 0.5.8): the stage overview's
+  baseline form (`SGOVBS`, every field) and the feature register entry's
+  `deliveryStatus` and `changeHistory` (`FPE`, its `FS` form). They stay in
+  the model so documents that fill them still read; the writers refuse new
+  values, `tomspecs :spec-validate` warns about filled ones, and
+  `tomspecs :spec-prm-migrate` moves them into the release document.
+- Their new homes in the `PRM`: the release part's `nextReview` (`REL`), and
+  the delivery record's `featureStatus` (`FEDLST-FEAT-LST`,
+  `FeatureDeliveryStatus` `FEDLST`: the feature by reference, its status). The
+  baseline approval becomes a revision entry, the planned dates the release's
+  `plannedStart` and `plannedRelease`; a feature's change history is not kept.
+- A stage's `featureScope` stays; its help text says that what a particular
+  release delivers belongs in that release's `PRM`.
+- `dependencyChanges` beside the free-text dependencies of a feature (`FEDEIN`)
+  and of a deferred item (`DFSCP`): the dependency changes of a release
+  document, `<prm path>#DEP-<n>`, comma-separated.
+
+## 1.17.0
+
+- The shared sections register `sharedSections` (`SHSEC-SHAR-LST`,
+  `SharedSectionEntry` `SHSEC`) in the Blueprint's system boundaries, mapped at
+  the root of the `IIS`: an instance-level link to a section of another
+  product (local section, partner product and section, relation, role, agreed
+  version). `SyncPointEntry` gains `sharedSections` (`SYNPOI-SHAR-REF`).
+  Rules: `tom_specs_model_rules.md` §9.7.1.
+
+## 1.16.0
+
+- The examples-and-criteria facet `ExamplesAndCriteria` (`EXACR`: criteria
+  `FACRIT`, examples `FAEXM`) on every item kind tests are derived from that
+  lacked one; requirement test cases on the technical, security and
+  organizational requirements; `ErrorCodeEntry.raisedBy` (`ERRAIS`) and code
+  examples; an optional `origin` on criteria, test cases and examples. The
+  class markers `@TestBasis` / `@TestFacet` (tom_specs_core 0.5.7) and the
+  invariant `TEST-FACET`. Rules: `tom_specs_model_rules.md` §5.10.
+
+## 1.15.0
+
+- The `PRM`'s dependency changes (`DEPCH`), an embedded YAML list checked
+  against `schemas/dependency-change/1.0`, whose entries are todos of the todo
+  schema 1.1 of item type `dependency-change`; the embedded content type
+  (`@ContentType('Embedded', …)`, tom_specs_core 0.5.6). Rules:
+  `tom_specs_model_rules.md` §5.6.
+
 ## 1.14.0
 
 - A fifteenth document root, `D14ProductReleaseManagement` (`PRM`,

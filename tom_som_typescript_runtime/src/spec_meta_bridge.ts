@@ -230,6 +230,7 @@ function _fieldNode(
             refersTo: ff.refersTo,
             code: ff.code,
             multiParagraph: ff.multiParagraph,
+            deprecated: ff.deprecated,
           }),
       ),
     );

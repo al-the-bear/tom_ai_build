@@ -13817,6 +13817,12 @@ void registerSpecOps() {
             label: 'switchedOff',
             sectionId: 'SWOFEA-SWIT-LST',
           ),
+          SpecSlot.list(
+            () => n.featureStatus,
+            (v) => n.featureStatus = v.cast<FeatureDeliveryStatus>(),
+            label: 'featureStatus',
+            sectionId: 'FEDLST-FEAT-LST',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -13824,7 +13830,8 @@ void registerSpecOps() {
         return DeliveryRecord()
           ..content = n.content
           ..items = n.items
-          ..switchedOff = n.switchedOff;
+          ..switchedOff = n.switchedOff
+          ..featureStatus = n.featureStatus;
       },
       yamlScalar: (o) => (o as DeliveryRecord).content,
     ),
@@ -18666,6 +18673,17 @@ void registerSpecOps() {
         return FamilyComponentRef()..content = n.content;
       },
       yamlScalar: (o) => (o as FamilyComponentRef).content,
+    ),
+  );
+  SpecRegistry.register(
+    FeatureDeliveryStatus,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as FeatureDeliveryStatus;
+        return FeatureDeliveryStatus()..content = n.content;
+      },
+      yamlScalar: (o) => (o as FeatureDeliveryStatus).content,
     ),
   );
   SpecRegistry.register(

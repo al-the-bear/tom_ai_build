@@ -242,6 +242,15 @@ class FormFieldSpec {
   /// (`Field.summaryOf`), or `null` when it states none.
   final SpecSummaryOf? summaryOf;
 
+  /// Why the field is deprecated and where its value belongs now
+  /// (`Field.deprecated`), or `null` for a live field. The writers refuse a
+  /// non-empty value for a deprecated field ([SpecEditor.setFormValue]) and
+  /// [deprecatedFieldFindings] reports a filled one as a warning.
+  final String? deprecated;
+
+  /// Whether the field is closed to new values ([deprecated] is set).
+  bool get isDeprecated => deprecated != null;
+
   /// Only [name], [label] and [type] are required — the three a form line
   /// cannot be written without. Everything else defaults to the "nothing was
   /// declared" state: no [hint], not [required], and empty [enumValues] /
@@ -264,6 +273,7 @@ class FormFieldSpec {
     this.derivedFrom,
     this.inverseOf,
     this.summaryOf,
+    this.deprecated,
   });
 
   /// Reads one `formFields[]` entry
@@ -303,6 +313,7 @@ class FormFieldSpec {
     summaryOf: j['summaryOf'] is Map
         ? SpecSummaryOf.fromArguments(_objectMap(j['summaryOf']))
         : null,
+    deprecated: j['deprecated'] as String?,
   );
 }
 

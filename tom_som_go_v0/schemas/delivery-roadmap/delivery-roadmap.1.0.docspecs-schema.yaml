@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: delivery-roadmap/1.17
+# Schema: delivery-roadmap/1.18
 
 title-format: "# <!--[DRM]--> Delivery Roadmap"
 section-types:
@@ -1933,7 +1933,9 @@ form-types:
       - fieldname: blocksFeatures
         description: "Derived from the feature dependency rows (FDE) whose target is this feature: the features blocked until it completes; edit the rows, not this field. Each names this feature back in its dependsOnFeatures."
       - fieldname: externalDependencies
-        description: "External systems, APIs, vendors, or approvals"
+        description: "External systems, APIs, vendors, or approvals that are no dependency change of a release; those go in dependencyChanges"
+      - fieldname: dependencyChanges
+        description: "The dependency changes of a release document this feature needs, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)"
       - fieldname: dependencyCriticalPath
         description: Yes / No
   fetr-form:

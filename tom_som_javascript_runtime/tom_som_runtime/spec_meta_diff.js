@@ -157,7 +157,8 @@ function _formDiff(at, a, b) {
       !_listEq(fa.enumValues, fb.enumValues) ||
       !_listEq(fa.refersTo, fb.refersTo) ||
       Boolean(fa.code) !== Boolean(fb.code) ||
-      Boolean(fa.multiParagraph) !== Boolean(fb.multiParagraph)
+      Boolean(fa.multiParagraph) !== Boolean(fb.multiParagraph) ||
+      (fa.deprecated || null) !== (fb.deprecated || null)
     ) {
       return `${at}: form field ${fa.name} differs`;
     }

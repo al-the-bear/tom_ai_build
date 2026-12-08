@@ -673,6 +673,7 @@ class FormFieldSpec {
     derivedFrom = null,
     inverseOf = null,
     summaryOf = null,
+    deprecated = null,
   }) {
     this.name = name;
     this.label = label;
@@ -756,6 +757,14 @@ class FormFieldSpec {
      * @type {?SpecSummaryOf}
      */
     this.summaryOf = summaryOf != null ? summaryOf : null;
+    /**
+     * Why the field is deprecated and where its value belongs now
+     * (`Field.deprecated`), or `null` for a live field. The writers refuse a
+     * non-empty value for it (`SpecEditor.setFormValue`) and
+     * `deprecatedFieldFindings` reports a filled one as a warning.
+     * @type {?string}
+     */
+    this.deprecated = deprecated != null ? deprecated : null;
   }
 
   static fromJson(j) {
@@ -782,6 +791,7 @@ class FormFieldSpec {
       summaryOf: _isObject(j.summaryOf)
         ? SpecSummaryOf.fromArguments(_objectMap(j.summaryOf))
         : null,
+      deprecated: typeof j.deprecated === 'string' ? j.deprecated : null,
     });
   }
 }

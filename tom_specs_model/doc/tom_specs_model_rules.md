@@ -222,14 +222,35 @@ so no artifact is generated from it (§10.2 `ROUTE-TOTAL`).
 | Member of the root | Class (`@SectionId`) | Holds |
 | --- | --- | --- |
 | `header`, `reviewTeam`, `revisionHistory` | `DocumentHeader`, `ReviewTeam`, `RevisionEntry` | The front matter every root has; at a major the revision history carries the baseline entry. |
-| `release` | `ReleaseDefinition` (`REL`) | A form: product, version, kind (`initial`, `emergency`, `patch`, `minor`, `major`), line, path (`initial`, `full`, `short`, `emergency`), status (`planned`, `inWork`, `released`, `withdrawn`), base, the planned and actual start and release dates, tag; the lists `takenIn` (`TakenInRelease`, `TAKREL`: version, date) and `replays` (`ReplayedRelease`, `REPREL`: version). |
+| `release` | `ReleaseDefinition` (`REL`) | A form: product, version, kind (`initial`, `emergency`, `patch`, `minor`, `major`), line, path (`initial`, `full`, `short`, `emergency`), status (`planned`, `inWork`, `released`, `withdrawn`), base, the planned and actual start and release dates, tag, the next plan review (`nextReview`); the lists `takenIn` (`TakenInRelease`, `TAKREL`: version, date) and `replays` (`ReplayedRelease`, `REPREL`: version). |
 | `changeSet` (`CHI-ITEM-LST`) | `ChangeItemEntry` (`CHI`) | One entry per change item, `CHI-ITEM-<n>`, its headline the item's title: category (`aRequest` … `fDefect`, the categories A–F), todo (`<quest>/<id>`), source (`request`, `issue`, `feature`, `stage`, `team`), the Blueprint features (`FPE`), requirements (`FRE`, `TERQ`, `SECRQ`, `ORRQ`) and stages (`STAGE`) it concerns, status (`proposed`, `taken`, `specified`, `realized`, `delivered`, `dropped`, `moved`) with the reason when dropped or moved, `replaces` (`<version>:CHI-ITEM-<n>`), and its intent (intended effect, exclusions, user-visible outcome). An item's id is never reused, even when it is dropped. |
 | `ChangeItemEntry.defectDetail` | `DefectDetail` (`DEFDET`) | On a category F item: the root cause (`f1TestNotDerived` … `f5ProviderBehavesOtherwise`), the clarifications, the regression tests and the escape note; the red-green evidence (`EvidenceRun`, `EVIRUN`: side, commit, date, result, its path under `evidence/<change item>/`) and every other place with the same gap (`GapClosure`, `GAPCLO`: the place and the change item that closes it). |
 | `providers` (`PRV-PROV-LST`) | `ProviderEntry` (`PRV`) | One entry per provider, its headline the provider's name: kind (`internalTomSpecs`, `internalOther`, `openSource`, `externalInfluenceable`, `externalProduct`), quest, repository, fork or organisation, product folder, and the process its dependency todos run through. |
 | `synchronizationPoints` (`SYNPOI-SYNC-LST`) | `SyncPointEntry` (`SYNPOI`) | Partner (a provider of this document) and partner release, position (`beforePhase4`, `beforeRelease`), state (`open`, `differences`, `agreed`, `decided`), the agreed date and the decision; the shared sections it covers (`sharedSections`, `SYNPOI-SHAR-REF`, references to the register entries `SHSEC`, §9.7.1). |
 | `dependencyChanges` | `DependencyChanges` (`DEPCH`) | The changes this release needs from its providers, as embedded YAML (§5.6): a list keyed by `id`, media type `application/vnd.tom.tomspecs.dependency-changes+yaml`, schema `dependency-change` 1.0 (`schemas/dependency-change/1.0/`). Each entry is a todo of the todo schema of item type `dependency-change`: its id `DEP-<n>`, its title, description, status and the other todo fields, `notes` for remarks, and under `spec` the provider (`PRV-PROV-<n>`), the form (`change`, `candidate`, `negotiation`, `fork`, `product`), the interface (a document path), what needs it (`neededBy`: change items, features, stages, `byContract` and `byImplementation` phases), the change items it changed for in this release, and the todos the dependency update generated (`generated`: todo, flow, flow status, status). |
 | `impactSet` | `ImpactSetReference` (`IMPSET`) | The path of the impact set file in the release folder, `impact/impact_set.yaml`. |
-| `deliveryRecord` | `DeliveryRecord` (`DLR`) | Written at the release: the stages delivered and the path of the exported release change report; per change item (`DeliveredItem`, `DELITE`) delivered or not with its five conditions; the features switched off after a late slip (`SwitchedOffFeature`, `SWOFEA`). |
+| `deliveryRecord` | `DeliveryRecord` (`DLR`) | Written at the release: the stages delivered and the path of the exported release change report; per change item (`DeliveredItem`, `DELITE`) delivered or not with its five conditions; the features switched off after a late slip (`SwitchedOffFeature`, `SWOFEA`); where each feature the release works on stands (`featureStatus`, `FEDLST-FEAT-LST`, `FeatureDeliveryStatus` `FEDLST`: the feature by reference, its delivery status). |
+
+**What the `PRM` took over from the Blueprint.** The Solution Blueprint keeps
+the system's whole intended scope; what a release plans and delivers is the
+`PRM`'s. The Blueprint fields that said so are deprecated (§6.2, *Deprecated
+form fields*) and `tomspecs :spec-prm-migrate` moves their values:
+
+| Blueprint field (deprecated) | Its home in the `PRM` |
+| --- | --- |
+| The stage overview's baseline (`SGOVBS`): `baselineVersion`, `baselineApprovalDate`, `baselineApprovedBy`, `lastPlanRevisionDate`, `revisionCount` | A revision entry (`revisionHistory`): version, date, author; the last revision and the count in its summary |
+| `SGOVBS` `plannedStartDate`, `plannedEndDate`, `nextScheduledReview` | `REL` `plannedStart`, `plannedRelease`, `nextReview` |
+| A feature's (`FPE`, its `FS` form) `deliveryStatus` | The delivery record's `featureStatus` (`FEDLST`) |
+| A feature's `changeHistory` | None: history is in the release change reports and git |
+
+The Delivery Roadmap holds the same stage overview and follows the Blueprint. A
+stage's `featureScope` stays in the Blueprint: it states the stage's scope, and
+a sentence about what a particular release delivers belongs in that release's
+`PRM`; the migration lists every non-empty one for a person, since the two
+cannot be told apart mechanically. A feature's free-text dependencies
+(`FEDEIN` `externalDependencies`) and a deferred item's (`DFSCP`
+`dependencies`) stay too, beside a `dependencyChanges` field that names the
+dependency changes of a release document, `<prm path>#DEP-<n>`.
 
 The references into the Blueprint are `refersTo` fields (§6.2). They are decided
 when the `PRM` is checked with its release's copy of the Blueprint; checked
@@ -1059,6 +1080,30 @@ Declare it on a field whose values routinely run to more than one paragraph,
 and order such fields towards the end of their form, so the one-line fields
 stay together in one table.
 
+#### Deprecated form fields (`deprecated:`)
+
+A form field whose values belong somewhere else now declares `deprecated:` with
+the reason and the new home:
+
+```dart
+Field(
+  'deliveryStatus',
+  String,
+  'Delivery Status',
+  deprecated: 'the feature\'s status is in the PRM\'s delivery record',
+),
+```
+
+The field stays in the model, so a document that fills it still reads and
+validates. Nothing new is written to it: the writer of the Dart, the
+TypeScript and the JavaScript runtime (`SpecEditor.setFormValue`) refuses a
+non-empty value and still clears one, and `tomspecs :spec-validate` reports a
+filled field as a warning (`deprecatedFieldFindings`), never as a finding of a
+tier. The other six runtimes read the meta's `deprecated` key and do not act on
+it yet. A migration moves
+the values to their new home; once every document that filled the field is
+migrated, the field is removed from the model.
+
 #### 6.2.4 Derived form fields (`productOf:`, `rankOf:`)
 
 Some values are not counts but are still **derived** from others: a risk score
@@ -1640,10 +1685,11 @@ emitter id (`openapi`, `jsonschema`, `icu`, `asyncapi`, `markdown`; `irspecs_ir.
 
 **Form-field qualifiers** (named parameters of `Field`, not annotations):
 `required`, `hint`, `refersTo` and `multiple` (§6.2), `countOf` (§6.2.2),
-`code` and `multiParagraph` (§6.2.3 and the subsection after it), `productOf`
-and `rankOf` (§6.2.4), `derivedFrom`, `inverseOf` and `summaryOf` (§9.7).
-`code` and `multiParagraph` only shape how a value is written, and the three
-link qualifiers relate a field to other places; all five are model-only
+`code`, `multiParagraph` and `deprecated` (§6.2.3 and the subsections after
+it), `productOf` and `rankOf` (§6.2.4), `derivedFrom`, `inverseOf` and
+`summaryOf` (§9.7). `code` and `multiParagraph` only shape how a value is
+written, `deprecated` closes a field to new values, and the three link
+qualifiers relate a field to other places; all six are model-only
 (`docSpecsFieldQualifierBindings`).
 
 Two authoring notes with model-wide consequences:

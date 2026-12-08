@@ -229,10 +229,17 @@ export class SpecEditor {
    * (`null` clears), converting through the shared boundary helpers.
    *
    * Throws for a wrong value type, an out-of-domain enum name, or a string the
-   * declared type cannot read (`'lots'` for an `int`).
+   * declared type cannot read (`'lots'` for an `int`), and for a non-empty
+   * value of a deprecated field (`FormFieldSpec.deprecated`): it is closed to
+   * new values, though it may still be cleared.
    */
   setFormValue(path: string, field: string, v: SomValue): void {
     const ff = this._formField(path, field);
+    if (ff.deprecated !== null && v !== null && v !== undefined && v !== '') {
+      throw new Error(
+        `form field "${field}" of ${path} is deprecated: ${ff.deprecated}`,
+      );
+    }
     const stored =
       ff.enumValues.length > 0
         ? somFormatEnumName(this._stringOrNull(v, path, field), ff.enumValues)

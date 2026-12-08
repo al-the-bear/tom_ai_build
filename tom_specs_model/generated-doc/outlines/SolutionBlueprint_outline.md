@@ -57,7 +57,7 @@
           - outOfScopeItems: `ScopeItemEntry`[]
             - content @Form(category, rationale, relatedRequirements, itemDescription)
           - deferredItems: `DeferredScopeItemEntry`[]
-            - content @Form(itemDescription, category, targetPhase, deferralReason, dependencies, estimatedEffort)
+            - content @Form(itemDescription, category, targetPhase, deferralReason, dependencies, dependencyChanges, estimatedEffort)
           - scopeAssumptions: `String`[]
       - `SystemContext`
         - content @description

@@ -168,6 +168,12 @@ class MetaFormField {
   /// as a `Field:` paragraph, never as a row of the form table.
   final bool multiParagraph;
 
+  /// Why the field is deprecated and where its value belongs now
+  /// (`Field.deprecated`); null for a live field. Every writer refuses a
+  /// non-empty value for a deprecated field, and the validation of a document
+  /// reports a filled one as a warning.
+  final String? deprecated;
+
   /// [name], [typeName] and [order] are required: a slot is not addressable
   /// without a name and a type, and [order] is the authored position, which
   /// the caller knows and this class cannot recompute. Everything else
@@ -185,6 +191,7 @@ class MetaFormField {
     this.refersTo = const [],
     this.code = false,
     this.multiParagraph = false,
+    this.deprecated,
   });
 }
 
@@ -490,6 +497,7 @@ class MetaNode {
                 if (f.refersTo.isNotEmpty) 'refersTo': f.refersTo,
                 if (f.code) 'code': true,
                 if (f.multiParagraph) 'multiParagraph': true,
+                if (f.deprecated != null) 'deprecated': f.deprecated,
               },
             )
             .toList(),
@@ -964,6 +972,7 @@ class _SlotCollector {
           refersTo: f.refersTo,
           code: f.code,
           multiParagraph: f.multiParagraph,
+          deprecated: f.deprecated.isEmpty ? null : f.deprecated,
         ),
       );
     }

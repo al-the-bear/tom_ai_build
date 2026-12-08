@@ -141,6 +141,11 @@ class FormFieldInfo {
   /// the class name. Null when the field states none.
   final Map<String, Object?>? summaryOf;
 
+  /// Why the field is deprecated and where its value belongs now
+  /// (`Field.deprecated`); empty for a live field. See `Field.deprecated` in
+  /// `tom_specs_core`.
+  final String deprecated;
+
   /// [name] and [typeName] are required — a slot without either is not
   /// addressable and not parseable. Every remaining property defaults to
   /// its *empty* value (`''` / `const []`) rather than null, so consumers
@@ -164,6 +169,7 @@ class FormFieldInfo {
     this.derivedFrom,
     this.inverseOf,
     this.summaryOf,
+    this.deprecated = '',
   });
 }
 
@@ -1205,6 +1211,7 @@ class ModelReader {
         final code = item.getField('code')?.toBoolValue() ?? false;
         final multiParagraph =
             item.getField('multiParagraph')?.toBoolValue() ?? false;
+        final deprecated = item.getField('deprecated')?.toStringValue() ?? '';
         final where = (className: className, member: '$member/$name');
         final derivedFrom = _qualifier(
           item,
@@ -1258,6 +1265,7 @@ class ModelReader {
             derivedFrom: derivedFrom,
             inverseOf: inverseOf,
             summaryOf: summaryOf,
+            deprecated: deprecated,
           ),
         );
       }

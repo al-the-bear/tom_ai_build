@@ -1,0 +1,66 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.18"
+document:
+  SBP D00SolutionBlueprint:
+    content: |2-
+      The shop: a fixture Blueprint filling every release field.
+    INSC introductionAndScope:
+      SYDSC systemDescription:
+        SYPUP systemPurpose:
+          SCBND scopeBoundaries:
+            DFSCP-DEFE-LST deferredItems:
+              DFSCP-DEFE-LOYALTY:
+                content:
+                  itemDescription: |2-
+                    Loyalty points
+                  dependencies: |2-
+                    The CRM vendor's points API
+    DTRO deliveryTransitionAndRollout:
+      SSPL systemStagePlan:
+        STAGOV stageOverview:
+          SGOVBS baseline:
+            baselineVersion: |2-
+              v2.1
+            baselineApprovalDate: |2-
+              2026-03-15
+            baselineApprovedBy: |2-
+              Steering board
+            plannedStartDate: |2-
+              2026-04-01
+            plannedEndDate: |2-
+              2027-09-30
+            lastPlanRevisionDate: |2-
+              2026-06-01
+            revisionCount: |2-
+              3
+            nextScheduledReview: |2-
+              2026-07-15
+        STAGE-STAG-LST stages:
+          STAGE-STAG-PILOT:
+            content:
+              stageNumber: |2-
+                1
+            featureScope:
+              content: |2-
+                Checkout and payment for the pilot shops. Release 1.0 delivers card payment only.
+        FEPR featurePrioritization:
+          FEPRRE featurePriorityRegister:
+            FPE-ITEM-LST items:
+              FPE-ITEM-CHECKOUT:
+                FEDEIN dependencies:
+                  externalDependencies: |2-
+                    Payment provider API v3
+                FS status:
+                  prioritizationStatus: |2-
+                    Approved
+                  deliveryStatus: |2-
+                    InDevelopment
+                  changeHistory: |2-
+                    2026-05-02 moved to stage 1
+              FPE-ITEM-SEARCH:
+                FS status:
+                  prioritizationStatus: |2-
+                    Approved
+                  deliveryStatus: |2-
+                    Planned

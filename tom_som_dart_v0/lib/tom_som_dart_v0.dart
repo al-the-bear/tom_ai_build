@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, unused_import, document_ignores
 
 /// The generated typed object model for the TomSpecs specification documents
-/// (`v0`), model version `1.17`.
+/// (`v0`), model version `1.18`.
 ///
 /// **Generated — do not edit.** Regenerate with `tomspecs :som-generate`; a hand
 /// edit is overwritten by the next run. The generator is
@@ -10746,7 +10746,7 @@ class CutoverProcedure extends SomNode {
 /// per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10839,7 +10839,7 @@ class D00SolutionBlueprint extends SomNode {
 /// and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10929,7 +10929,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 /// cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11026,7 +11026,7 @@ class D02TargetOperatingModel extends SomNode {
 /// integrity constraints.
 class D03InformationModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11171,7 +11171,7 @@ class D03InformationModel extends SomNode {
 /// and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11263,7 +11263,7 @@ class D04RequirementsSpecification extends SomNode {
 /// and traceability.
 class D05InteractionScenarios extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11351,7 +11351,7 @@ class D05InteractionScenarios extends SomNode {
 /// and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11453,7 +11453,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 /// migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11553,7 +11553,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 /// compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11654,7 +11654,7 @@ class D08SecurityAccessSpecification extends SomNode {
 /// mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11760,7 +11760,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 /// Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11884,7 +11884,7 @@ class D10QualityAcceptancePlan extends SomNode {
 /// framework.
 class D11DeliveryRoadmap extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11978,7 +11978,7 @@ class D11DeliveryRoadmap extends SomNode {
 /// transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12094,7 +12094,7 @@ class D12TransitionRolloutPlan extends SomNode {
 /// models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12300,7 +12300,7 @@ class D13CodeSpecsProjection extends SomNode {
 /// delivery record.
 class D14ProductReleaseManagement extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.17';
+  static const String modelVersion = '1.18';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -14692,6 +14692,11 @@ class DeliveryRecord extends SomNode {
   ///
   /// **Authoring guidance.** Add one entry per feature switched off for this release because a dependency missed its deadline.
   SomList<SwitchedOffFeature> get switchedOff => SomList<SwitchedOffFeature>(doc, '$path/SWOFEA-SWIT-LST', (d, p) => SwitchedOffFeature(d, p), pattern: 'SWOFEA-SWIT-xxx');
+
+  /// Where each feature of the release stands in its delivery.
+  ///
+  /// **Authoring guidance.** Add one entry per Blueprint feature this release works on: the feature and its delivery status.
+  SomList<FeatureDeliveryStatus> get featureStatus => SomList<FeatureDeliveryStatus>(doc, '$path/FEDLST-FEAT-LST', (d, p) => FeatureDeliveryStatus(d, p), pattern: 'FEDLST-FEAT-xxx');
 }
 
 /// 14.1. Delivery and Service Scope.
@@ -19286,6 +19291,21 @@ class FamilyComponentRef extends SomNode {
   /// form's **preamble** — the free text before the first field line (SOM
   /// §11.4 rule 7); the field values themselves live in the section's `form`.
   FamilyComponentRefContentForm get content => FamilyComponentRefContentForm(doc, '$path/content');
+}
+
+/// A feature's delivery status in this release (form).
+class FeatureDeliveryStatus extends SomNode {
+  /// Names the `FeatureDeliveryStatus` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  FeatureDeliveryStatus(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  FeatureDeliveryStatusContentForm get content => FeatureDeliveryStatusContentForm(doc, '$path/content');
 }
 
 /// 13.4.4. Feature Dependencies.
@@ -38718,7 +38738,7 @@ class StageEntry extends SomNode {
 
   /// Feature Scope narrative.
   ///
-  /// **Authoring guidance.** Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness.
+  /// **Authoring guidance.** Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness. What a particular release delivers belongs in that release's document (PRM), not here.
   // (skipped: featureScope has no target type)
 
   /// Sub-stages and Milestones — contains 0+× SubStage.
@@ -75252,9 +75272,15 @@ class DeferredScopeItemEntryContentForm extends SomNode {
 
   /// Dependencies (what must be done before this can be addressed).
   ///
-  /// What must be done before this can be addressed
+  /// What must be done before this can be addressed that is no dependency change of a release; those go in dependencyChanges
   String get dependencies => doc.formField(path, 'dependencies') ?? '';
   set dependencies(String value) => doc.setFormField(path, 'dependencies', value);
+
+  /// Dependency Changes.
+  ///
+  /// The dependency changes of a release document this item waits for, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)
+  String get dependencyChanges => doc.formField(path, 'dependencyChanges') ?? '';
+  set dependencyChanges(String value) => doc.setFormField(path, 'dependencyChanges', value);
 
   /// Estimated Effort (rough sizing for planning purposes).
   ///
@@ -86687,6 +86713,36 @@ class FamilyComponentRefContentForm extends SomNode {
 
 /// Generated section facade for the `content` `@Form` section:
 /// its own `content` text followed by one typed member per form field.
+class FeatureDeliveryStatusContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  FeatureDeliveryStatusContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Feature.
+  ///
+  /// The Blueprint feature (FPE-…).
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get feature => doc.formField(path, 'feature') ?? '';
+  set feature(String value) => doc.setFormField(path, 'feature', value);
+
+  /// Delivery Status.
+  ///
+  /// Backlog / Planned / InDevelopment / InTest / Delivered
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get status => doc.formField(path, 'status') ?? '';
+  set status(String value) => doc.setFormField(path, 'status', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
 class FeatureDependenciesContentForm extends SomNode {
   /// Names the `content` form section at [path] inside [doc].
   FeatureDependenciesContentForm(super.doc, super.path);
@@ -87420,9 +87476,15 @@ class FeaturePriorityEntryDependenciesForm extends SomNode {
 
   /// External Dependencies.
   ///
-  /// External systems, APIs, vendors, or approvals
+  /// External systems, APIs, vendors, or approvals that are no dependency change of a release; those go in dependencyChanges
   String get externalDependencies => doc.formField(path, 'externalDependencies') ?? '';
   set externalDependencies(String value) => doc.setFormField(path, 'externalDependencies', value);
+
+  /// Dependency Changes.
+  ///
+  /// The dependency changes of a release document this feature needs, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)
+  String get dependencyChanges => doc.formField(path, 'dependencyChanges') ?? '';
+  set dependencyChanges(String value) => doc.setFormField(path, 'dependencyChanges', value);
 
   /// On Dependency Critical Path.
   ///
@@ -120737,6 +120799,12 @@ class ReleaseDefinitionContentForm extends SomNode {
   /// The git tag, once released.
   String get tag => doc.formField(path, 'tag') ?? '';
   set tag(String value) => doc.setFormField(path, 'tag', value);
+
+  /// Next Plan Review.
+  ///
+  /// ISO 8601 date of the next formal review of the release plan.
+  String get nextReview => doc.formField(path, 'nextReview') ?? '';
+  set nextReview(String value) => doc.setFormField(path, 'nextReview', value);
 }
 
 /// Generated section facade for the `blueGreen` `@Form` section:

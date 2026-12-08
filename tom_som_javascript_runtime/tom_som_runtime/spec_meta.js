@@ -102,6 +102,7 @@ class SomFormFieldMeta {
     refersTo = null,
     code = false,
     multiParagraph = false,
+    deprecated = null,
   }) {
     /** The exact model field name (`approvedBy`). */
     this.name = name;
@@ -141,6 +142,11 @@ class SomFormFieldMeta {
      * paragraph, never as a row of the form table (SOM §11.4).
      */
     this.multiParagraph = Boolean(multiParagraph);
+    /**
+     * Why the field is deprecated and where its value belongs now
+     * (`Field.deprecated`); null for a live field.
+     */
+    this.deprecated = deprecated != null ? deprecated : null;
   }
 }
 

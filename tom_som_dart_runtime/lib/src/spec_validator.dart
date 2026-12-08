@@ -1488,3 +1488,61 @@ List<({String path, String field, String value})> specDerivedNumbers(
   }
   return out;
 }
+
+/// One filled form field the model declares deprecated (`Field.deprecated`).
+class SpecDeprecatedField {
+  /// The form's document path.
+  final String path;
+
+  /// The form field's name.
+  final String field;
+
+  /// The value the document holds in it.
+  final String value;
+
+  /// Why the field is deprecated and where its value belongs now.
+  final String reason;
+
+  /// Every part is required: a warning names the place, the value it would
+  /// lose and where the value goes instead.
+  const SpecDeprecatedField({
+    required this.path,
+    required this.field,
+    required this.value,
+    required this.reason,
+  });
+
+  @override
+  String toString() => '[deprecatedField] $path $field: $reason';
+}
+
+/// The filled form fields of [doc] that [model] declares deprecated, in path
+/// order, then field order.
+///
+/// A warning, never a finding of [validateDocument]: a document written before
+/// a field was deprecated stays valid until it is migrated, and the writers
+/// refuse new values ([SpecEditor.setFormValue]), so the list only shrinks.
+List<SpecDeprecatedField> deprecatedFieldFindings(
+  SpecModel model,
+  SpecDocument doc,
+) {
+  final refl = SpecReflection(model);
+  final out = <SpecDeprecatedField>[];
+  for (final form in _resolvedForms(refl, doc)) {
+    for (final ff in form.field.formFields) {
+      final reason = ff.deprecated;
+      if (reason == null) continue;
+      final value = doc.formField(form.path, ff.name);
+      if (value == null || value.isEmpty) continue;
+      out.add(
+        SpecDeprecatedField(
+          path: form.path,
+          field: ff.name,
+          value: value,
+          reason: reason,
+        ),
+      );
+    }
+  }
+  return out;
+}

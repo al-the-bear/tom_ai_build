@@ -70,7 +70,7 @@ and how to pin.
 | `spec_document.js` | A sparse in-memory document — values keyed by section path. |
 | `spec_typed_values.js` | Parse/format at the store boundary — the one place the text form of an `int` / `double` / `num` / `bool` / enum-name is decided. |
 | `spec_editor.js` | The generic meta-model-driven modification API (`SpecEditor`, YRD7) — typed edits over any path, without a generated facade. |
-| `spec_validator.js` | Validates a document's values against the model. `validateDocument` runs the ten phases of SOM §9, the link checks of `validateLinks` as phases 9 and 10, then the review annotations. |
+| `spec_validator.js` | Validates a document's values against the model. `validateDocument` runs the ten phases of SOM §9, the link checks of `validateLinks` as phases 9 and 10, then the review annotations. `deprecatedFieldFindings` lists the filled form fields the model declares deprecated, as warnings. |
 | `spec_text_pattern.js` | The portable pattern subset (`SomTextPattern`) — a hand-written leftmost-first backtracker over UTF-16 code units, so match spans agree with every other runtime (`RegExp` is the ECMAScript grammar, which accepts far more than the subset and would let a pattern that only works here into the corpus). |
 | `spec_query.js` | The lexical/structural query surface (`SpecQueryEngine`, `SpecQuery`, `SpecQueryCursor`) plus the flat tier-1 node projection (`SpecNodeProjection`). |
 | `spec_node_creation.js` | The constrained node-creation gate (`checkAddNode`, `SpecNodeCreator`) — a document may only grow in ways the model permits. |
@@ -99,7 +99,7 @@ and how to pin.
 | `spec_document_assembly.js` | Fragments of one document assembled into one (`assembleSpecDocuments`, `SpecDocumentAssembly`), refusing overlapping values (`SpecAssemblyOverlap`). |
 | `spec_meta.js` | The metadata tree types (`SomMetaTree`, `SomMetaNode`, `SomMetaKind`, …) the YAML codec and the facade navigate by. |
 | `spec_meta_bridge.js` | `buildSomMetaTree` — the metadata tree of a model, for one root or all. |
-| `spec_meta_diff.js` | `somMetaNodeDiff` — the first difference between two metadata trees, or `null` (form fields compared with their `code` and `multiParagraph` flags). |
+| `spec_meta_diff.js` | `somMetaNodeDiff` — the first difference between two metadata trees, or `null` (form fields compared with their `code` and `multiParagraph` flags and their `deprecated` reason). |
 | `spec_notation.js` | The reading notation's scanner (DocSpecs Reading Notation): `scanNotation` returns a value's divs, spans and citations (`NotationElement`, UTF-16 ranges) and the notation's findings (`NotationFinding`, `NotationFindingCode`, `notationSeverity`), which the DocSpecs validator reports as rules. |
 | `spec_section_id.js` | List-item section ids (AA1): `generateListItemSectionId`, `encodeTwoLetterDate`, `effectiveListItemSectionId`, `K_SECTION_ID_SLOT`, `SpecSectionIdCollision`. |
 | `spec_serialization_order.js` | `SpecSerializationOrder` — the model's member order, which every codec writes in. |

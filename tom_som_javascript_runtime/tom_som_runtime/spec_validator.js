@@ -1632,10 +1632,40 @@ function specDerivedNumbers(model, doc, options = {}) {
   return out;
 }
 
+/**
+ * The filled form fields of `doc` that `model` declares deprecated
+ * (`Field.deprecated`), in path order, then field order.
+ *
+ * A warning, never a finding of {@link validateDocument}: a document written
+ * before a field was deprecated stays valid until it is migrated, and the
+ * writers refuse new values (`SpecEditor.setFormValue`), so the list only
+ * shrinks.
+ *
+ * @returns {{path: string, field: string, value: string, reason: string}[]}
+ */
+function deprecatedFieldFindings(model, doc) {
+  const refl = new SpecReflection(model);
+  const out = [];
+  for (const form of _resolvedForms(refl, doc)) {
+    for (const ff of form.field.formFields) {
+      if (ff.deprecated == null) {
+        continue;
+      }
+      const value = doc.formField(form.path, ff.name);
+      if (value === null || value === undefined || value === '') {
+        continue;
+      }
+      out.push({ path: form.path, field: ff.name, value, reason: ff.deprecated });
+    }
+  }
+  return out;
+}
+
 module.exports = {
   SpecValidationCode,
   SpecValidationError,
   validateDocument,
   specValidationCodeIndex,
   specDerivedNumbers,
+  deprecatedFieldFindings,
 };

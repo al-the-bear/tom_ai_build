@@ -174,9 +174,19 @@ class SpecEditor {
   /// (`null` clears), converting through the shared boundary helpers.
   ///
   /// Throws [ArgumentError] for a wrong value type, an out-of-domain enum
-  /// name, or a string the declared type cannot read (`'lots'` for an `int`).
+  /// name, or a string the declared type cannot read (`'lots'` for an `int`),
+  /// and for a non-empty value of a deprecated field
+  /// ([FormFieldSpec.deprecated]): it is closed to new values, though it may
+  /// still be cleared.
   void setFormValue(String path, String field, Object? v) {
     final (_, ff) = _formField(path, field);
+    if (ff.deprecated != null && v != null && v != '') {
+      throw ArgumentError.value(
+        v,
+        field,
+        'form field "$field" of $path is deprecated: ${ff.deprecated}',
+      );
+    }
     final String stored;
     if (ff.enumValues.isNotEmpty) {
       stored = somFormatEnumName(_stringOrNull(v, path, field), ff.enumValues);

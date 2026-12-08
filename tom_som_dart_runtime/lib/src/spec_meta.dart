@@ -135,6 +135,10 @@ class SomFormFieldMeta {
   /// paragraph, never as a row of the form table.
   final bool multiParagraph;
 
+  /// Why the field is deprecated and where its value belongs now
+  /// (`Field.deprecated`); null for a live field.
+  final String? deprecated;
+
   /// [name], [typeName] and [order] are required — they are the field's
   /// identity and its fixed place in the form's serialization and render
   /// order. Everything else describes an annotation the model may simply not
@@ -153,6 +157,7 @@ class SomFormFieldMeta {
     this.refersTo = const [],
     this.code = false,
     this.multiParagraph = false,
+    this.deprecated,
   });
 }
 

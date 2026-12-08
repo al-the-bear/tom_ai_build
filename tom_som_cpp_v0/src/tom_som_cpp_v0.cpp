@@ -7251,6 +7251,9 @@ som::SomList DeliveryRecord::items() const {
 som::SomList DeliveryRecord::switchedOff() const {
   return som::SomList(doc(), som::joinPath(path(), "SWOFEA-SWIT-LST"), "SWOFEA-SWIT-xxx");
 }
+som::SomList DeliveryRecord::featureStatus() const {
+  return som::SomList(doc(), som::joinPath(path(), "FEDLST-FEAT-LST"), "FEDLST-FEAT-xxx");
+}
 
 DeliveryScope::DeliveryScope(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
@@ -9326,6 +9329,12 @@ FamilyComponentRef::FamilyComponentRef(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 FamilyComponentRefContentForm FamilyComponentRef::content() const {
   return FamilyComponentRefContentForm(doc(), som::joinPath(path(), "content"));
+}
+
+FeatureDeliveryStatus::FeatureDeliveryStatus(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+FeatureDeliveryStatusContentForm FeatureDeliveryStatus::content() const {
+  return FeatureDeliveryStatusContentForm(doc(), som::joinPath(path(), "content"));
 }
 
 FeatureDependencies::FeatureDependencies(som::SpecDocument& doc, std::string path)
@@ -47203,6 +47212,12 @@ std::string DeferredScopeItemEntryContentForm::dependencies() const {
 void DeferredScopeItemEntryContentForm::setDependencies(const std::string& value) {
   doc().setFormField(path(), "dependencies", value);
 }
+std::string DeferredScopeItemEntryContentForm::dependencyChanges() const {
+  return doc().formField(path(), "dependencyChanges");
+}
+void DeferredScopeItemEntryContentForm::setDependencyChanges(const std::string& value) {
+  doc().setFormField(path(), "dependencyChanges", value);
+}
 std::string DeferredScopeItemEntryContentForm::estimatedEffort() const {
   return doc().formField(path(), "estimatedEffort");
 }
@@ -57193,6 +57208,27 @@ void FamilyComponentRefContentForm::setRelationToOthers(const std::string& value
   doc().setFormField(path(), "relationToOthers", value);
 }
 
+FeatureDeliveryStatusContentForm::FeatureDeliveryStatusContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string FeatureDeliveryStatusContentForm::content() const {
+  return doc().content(path());
+}
+void FeatureDeliveryStatusContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string FeatureDeliveryStatusContentForm::feature() const {
+  return doc().formField(path(), "feature");
+}
+void FeatureDeliveryStatusContentForm::setFeature(const std::string& value) {
+  doc().setFormField(path(), "feature", value);
+}
+std::string FeatureDeliveryStatusContentForm::status() const {
+  return doc().formField(path(), "status");
+}
+void FeatureDeliveryStatusContentForm::setStatus(const std::string& value) {
+  doc().setFormField(path(), "status", value);
+}
+
 FeatureDependenciesContentForm::FeatureDependenciesContentForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string FeatureDependenciesContentForm::content() const {
@@ -57814,6 +57850,12 @@ std::string FeaturePriorityEntryDependenciesForm::externalDependencies() const {
 }
 void FeaturePriorityEntryDependenciesForm::setExternalDependencies(const std::string& value) {
   doc().setFormField(path(), "externalDependencies", value);
+}
+std::string FeaturePriorityEntryDependenciesForm::dependencyChanges() const {
+  return doc().formField(path(), "dependencyChanges");
+}
+void FeaturePriorityEntryDependenciesForm::setDependencyChanges(const std::string& value) {
+  doc().setFormField(path(), "dependencyChanges", value);
 }
 std::string FeaturePriorityEntryDependenciesForm::dependencyCriticalPath() const {
   return doc().formField(path(), "dependencyCriticalPath");
@@ -87291,6 +87333,12 @@ std::string ReleaseDefinitionContentForm::tag() const {
 }
 void ReleaseDefinitionContentForm::setTag(const std::string& value) {
   doc().setFormField(path(), "tag", value);
+}
+std::string ReleaseDefinitionContentForm::nextReview() const {
+  return doc().formField(path(), "nextReview");
+}
+void ReleaseDefinitionContentForm::setNextReview(const std::string& value) {
+  doc().setFormField(path(), "nextReview", value);
 }
 
 ReleaseStrategyBlueGreenForm::ReleaseStrategyBlueGreenForm(som::SpecDocument& doc, std::string path)

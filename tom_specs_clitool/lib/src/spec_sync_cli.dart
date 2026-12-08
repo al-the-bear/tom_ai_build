@@ -1,7 +1,8 @@
 /// The `tomspecs :spec-sync-report`, `:spec-backfill`, `:spec-prefill`,
-/// `:spec-derive-fields` and `:spec-rename-id` commands: the document-set
-/// validation and the operations over a project's specification documents
-/// (`tom_specs_model_rules.md` §9.7, the runtime's `SpecDocumentSet`).
+/// `:spec-derive-fields`, `:spec-rename-id` and `:spec-prm-migrate` commands:
+/// the document-set validation and the operations over a project's
+/// specification documents (`tom_specs_model_rules.md` §9.7, the runtime's
+/// `SpecDocumentSet`).
 ///
 /// The documents of a set are given as files, `*.tomspecs.yaml` or SOM
 /// Markdown; files of one root are fragments of one document and are
@@ -32,6 +33,8 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 
 import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
+import 'spec_checks_cli.dart' show specDocumentRevision;
+import 'spec_prm_migrate.dart';
 import 'yaml_layout_merge.dart';
 import 'spec_rendition_set.dart';
 
@@ -154,6 +157,38 @@ ArgParser specDeriveFieldsParser() => ArgParser()
 ArgParser specRenameIdParser() => ArgParser()
   ..addOption('from', help: 'The section id to rename.', valueHelp: 'id')
   ..addOption('to', help: 'Its new id.', valueHelp: 'id')
+  ..also((p) => _common(p, pairs: false));
+
+/// `:spec-prm-migrate`: `--blueprint`, `--detail` (repeatable), `--prm`,
+/// `--expected-revision`, `--stage-folder`, `--dry-run`, `--json`.
+ArgParser specPrmMigrateParser() => ArgParser()
+  ..addOption(
+    'blueprint',
+    help: 'The Solution Blueprint (*.tomspecs.yaml) the fields move out of.',
+    valueHelp: 'file',
+  )
+  ..addMultiOption(
+    'detail',
+    help:
+        'A detail document of the Blueprint holding the same fields (the '
+        'Delivery Roadmap); repeatable.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'prm',
+    help:
+        'The release document (*.tomspecs.yaml) the values move into; '
+        'created with its release part when missing.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'expected-revision',
+    help:
+        "The Blueprint's revision (sha256 of its bytes, hex) as last read; "
+        'refused when it moved since.',
+    valueHelp: 'rev',
+  )
+  ..also(_stage)
   ..also((p) => _common(p, pairs: false));
 
 extension on ArgParser {
@@ -486,6 +521,146 @@ Future<int> runSpecRenameId(
       );
     }
     return 0;
+  },
+);
+
+/// `:spec-prm-migrate`: the deprecated release fields of the Blueprint and
+/// its detail documents moved into a release document (`PRM`).
+Future<int> runSpecPrmMigrate(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+  SpecStageHook? onStaged,
+}) => _run(
+  'spec-prm-migrate --blueprint <file> [--detail <file>…] --prm <file>',
+  "Move the Blueprint's deprecated release fields into a release document "
+      '(PRM), and list the texts a person moves.',
+  specPrmMigrateParser(),
+  arguments,
+  out,
+  err,
+  (r, o) {
+    final blueprint = r.option('blueprint');
+    final prmPath = r.option('prm');
+    if (blueprint == null || prmPath == null) {
+      throw const _UsageError('--blueprint and --prm are required');
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected arguments: ${r.rest.join(' ')}');
+    }
+    for (final f in [blueprint, prmPath, ...r.multiOption('detail')]) {
+      if (!f.endsWith('.tomspecs.yaml')) {
+        throw _UsageError('$f is no *.tomspecs.yaml file');
+      }
+    }
+    final expected = r.option('expected-revision');
+    if (expected != null && File(blueprint).existsSync()) {
+      final actual = specDocumentRevision(File(blueprint).readAsStringSync());
+      if (actual != expected) {
+        throw _Refused({
+          'refused': {
+            'code': 'revisionConflict',
+            'file': blueprint,
+            'expected': expected,
+            'actual': actual,
+          },
+        }, '$blueprint moved since revision $expected');
+      }
+    }
+    final prmExists = File(prmPath).existsSync();
+    final set = _Set.load([
+      blueprint,
+      ...r.multiOption('detail'),
+      if (prmExists) prmPath,
+    ]);
+    final bpName = blueprint.split('/').last;
+    if (set.set.rootOf(bpName) != 'D00SolutionBlueprint') {
+      throw _Refused({
+        'refused': {'code': 'rootMismatch', 'file': blueprint},
+      }, '$blueprint is no Solution Blueprint');
+    }
+    const prmRoot = 'D14ProductReleaseManagement';
+    final prmName = prmPath.split('/').last;
+    if (prmExists && set.set.rootOf(prmName) != prmRoot) {
+      throw _Refused({
+        'refused': {'code': 'rootMismatch', 'file': prmPath},
+      }, '$prmPath is no release document (PRM)');
+    }
+    final prm = prmExists ? set.set[prmName]! : SpecDocument();
+    final sources = {
+      for (final n in set.set.names)
+        if (n != prmName) n: set.set[n]!,
+    };
+    final result = migrateReleaseFields(somSpecModel, sources, prm);
+
+    final dryRun = r.flag('dry-run');
+    final written = <String>[];
+    if (!dryRun) {
+      final stage = r.option('stage-folder');
+      // The release document first: a value is in its new home before it
+      // leaves the old one.
+      if (result.prmChanged) {
+        set.files[prmName] = [prmPath];
+        set.write(prmName, prm, stage, onStaged, rootType: prmRoot);
+        written.add(prmPath);
+      }
+      for (final name in sources.keys) {
+        if (!result.changedSources.contains(name)) continue;
+        set.write(name, sources[name]!, stage, onStaged);
+        written.add(set.fileOf(name)!);
+      }
+    }
+    if (r.flag('json')) {
+      o.writeln(
+        jsonEncode({...result.toJson(), 'dryRun': dryRun, 'written': written}),
+      );
+    } else {
+      for (final m in result.moved) {
+        o.writeln('MOVED    ${m.document} ${m.path} ${m.field} -> ${m.to}');
+      }
+      for (final m in result.dropped) {
+        o.writeln(
+          'DROPPED  ${m.document} ${m.path} ${m.field} '
+          '(history is in the change reports and git): ${m.value}',
+        );
+      }
+      for (final m in result.conflicts) {
+        o.writeln(
+          'CONFLICT ${m.document} ${m.path} ${m.field} = ${m.value}; '
+          '${m.to} holds ${m.prmValue} (both kept)',
+        );
+      }
+      for (final t in result.featureScopes) {
+        o.writeln(
+          'SCOPE    ${t.document} ${t.path}: move what a release delivers '
+          'into its PRM',
+        );
+      }
+      for (final t in result.freeTextDependencies) {
+        o.writeln(
+          'DEPENDS  ${t.document} ${t.path} ${t.field}: ${t.text} '
+          '(a dependency change goes into dependencyChanges)',
+        );
+      }
+      if (result.releaseFieldsEmpty.isNotEmpty) {
+        o.writeln(
+          'RELEASE  $prmPath: fill ${result.releaseFieldsEmpty.join(', ')}',
+        );
+      }
+      o.writeln(
+        'prm-migrate: ${result.moved.length} moved, '
+        '${result.dropped.length} dropped, '
+        '${result.conflicts.length} conflict(s), '
+        '${result.featureScopes.length + result.freeTextDependencies.length} '
+        'text(s) for a person; '
+        '${dryRun
+            ? 'dry run, nothing written'
+            : written.isEmpty
+            ? 'nothing to write'
+            : 'wrote ${written.join(', ')}'}',
+      );
+    }
+    return result.conflicts.isEmpty ? 0 : 1;
   },
 );
 

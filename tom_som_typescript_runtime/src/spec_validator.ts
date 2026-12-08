@@ -1691,3 +1691,45 @@ export function specDerivedNumbers(
   }
   return out;
 }
+
+/** One filled form field the model declares deprecated (`Field.deprecated`). */
+export interface SpecDeprecatedField {
+  /** The form's document path. */
+  path: string;
+  /** The form field's name. */
+  field: string;
+  /** The value the document holds in it. */
+  value: string;
+  /** Why the field is deprecated and where its value belongs now. */
+  reason: string;
+}
+
+/**
+ * The filled form fields of `doc` that `model` declares deprecated, in path
+ * order, then field order.
+ *
+ * A warning, never a finding of {@link validateDocument}: a document written
+ * before a field was deprecated stays valid until it is migrated, and the
+ * writers refuse new values (`SpecEditor.setFormValue`), so the list only
+ * shrinks.
+ */
+export function deprecatedFieldFindings(
+  model: SpecModel,
+  doc: SpecDocument,
+): SpecDeprecatedField[] {
+  const refl = new SpecReflection(model);
+  const out: SpecDeprecatedField[] = [];
+  for (const form of _resolvedForms(refl, doc)) {
+    for (const ff of form.field.formFields) {
+      if (ff.deprecated === null) {
+        continue;
+      }
+      const value = doc.formField(form.path, ff.name);
+      if (value === null || value === undefined || value === '') {
+        continue;
+      }
+      out.push({ path: form.path, field: ff.name, value, reason: ff.deprecated });
+    }
+  }
+  return out;
+}

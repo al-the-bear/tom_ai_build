@@ -398,6 +398,12 @@ class ReleaseDefinition extends DocSpecsSection {
       hint: 'ISO 8601 date the release was tagged.',
     ),
     Field('tag', String, 'Tag', hint: 'The git tag, once released.'),
+    Field(
+      'nextReview',
+      String,
+      'Next Plan Review',
+      hint: 'ISO 8601 date of the next formal review of the release plan.',
+    ),
   ])
   @override
   @SerializationOrder(0)
@@ -919,6 +925,16 @@ class DeliveryRecord extends DocSpecsSection {
   )
   @SerializationOrder(2)
   List<SwitchedOffFeature> switchedOff = [];
+
+  /// Where each feature of the release stands in its delivery.
+  @SectionId('FEDLST-FEAT-LST')
+  @SectionIdPattern('FEDLST-FEAT-xxx')
+  @ContentHelp(
+    'Add one entry per Blueprint feature this release works on: the '
+    'feature and its delivery status.',
+  )
+  @SerializationOrder(3)
+  List<FeatureDeliveryStatus> featureStatus = [];
 }
 
 /// One change item's delivery: delivered or not, and its conditions (form).
@@ -993,6 +1009,35 @@ class SwitchedOffFeature extends DocSpecsSection {
       String,
       'Dependency',
       hint: 'The dependency that missed its deadline.',
+    ),
+  ])
+  @override
+  @SerializationOrder(0)
+  String? content;
+}
+
+/// A feature's delivery status in this release (form).
+@NoArtifact(
+  NoArtifactReason.release,
+  note: 'where one feature stands in this release\'s delivery',
+)
+@SectionId('FEDLST')
+class FeatureDeliveryStatus extends DocSpecsSection {
+  @Form([
+    Field(
+      'feature',
+      String,
+      'Feature',
+      required: true,
+      hint: 'The Blueprint feature (FPE-…).',
+      refersTo: ['FPE.@sectionId'],
+    ),
+    Field(
+      'status',
+      String,
+      'Delivery Status',
+      required: true,
+      hint: 'Backlog / Planned / InDevelopment / InTest / Delivered',
     ),
   ])
   @override

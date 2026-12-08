@@ -364,6 +364,7 @@ const Field(
   DerivedFrom? derivedFrom,
   InverseOf? inverseOf,
   SummaryOf? summaryOf,
+  String? deprecated,
 });
 ```
 
@@ -386,6 +387,7 @@ const Field(
 | `derivedFrom` | `DerivedFrom?` | Where the value is derived from; `deriveFields` writes it. At most one of `derivedFrom`, `countOf`, `productOf`, `rankOf`. |
 | `inverseOf` | `InverseOf?` | The other ends of a link this reference field is one end of. |
 | `summaryOf` | `SummaryOf?` | The detail list this multi-valued reference field summarizes. |
+| `deprecated` | `String?` | Why the field is closed to new values and where they belong now; the writers refuse a new value and the validation warns about a filled one. |
 
 #### ContentHelp
 

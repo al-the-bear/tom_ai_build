@@ -1535,35 +1535,35 @@ char *parse_translation_review_status(const char *token);
 char *parse_user_attribute_placement(const char *token);
 
 // D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version the D00SolutionBlueprint object model was generated against (SOM §4.2).
-#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.17"
+#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.18"
 // D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version the D01CurrentLandscapeAssessment object model was generated against (SOM §4.2).
-#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.17"
+#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.18"
 // D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version the D02TargetOperatingModel object model was generated against (SOM §4.2).
-#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.17"
+#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.18"
 // D03_INFORMATION_MODEL_MODEL_VERSION is the model version the D03InformationModel object model was generated against (SOM §4.2).
-#define D03_INFORMATION_MODEL_MODEL_VERSION "1.17"
+#define D03_INFORMATION_MODEL_MODEL_VERSION "1.18"
 // D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version the D04RequirementsSpecification object model was generated against (SOM §4.2).
-#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.17"
+#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.18"
 // D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version the D05InteractionScenarios object model was generated against (SOM §4.2).
-#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.17"
+#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.18"
 // D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version the D06ArchitectureTechnologySpecification object model was generated against (SOM §4.2).
-#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.17"
+#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.18"
 // D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version the D07IntegrationInterfaceSpecification object model was generated against (SOM §4.2).
-#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.17"
+#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.18"
 // D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version the D08SecurityAccessSpecification object model was generated against (SOM §4.2).
-#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.17"
+#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.18"
 // D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version the D09ExperienceDesignSpecification object model was generated against (SOM §4.2).
-#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.17"
+#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.18"
 // D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version the D10QualityAcceptancePlan object model was generated against (SOM §4.2).
-#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.17"
+#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.18"
 // D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version the D11DeliveryRoadmap object model was generated against (SOM §4.2).
-#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.17"
+#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.18"
 // D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version the D12TransitionRolloutPlan object model was generated against (SOM §4.2).
-#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.17"
+#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.18"
 // D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version the D13CodeSpecsProjection object model was generated against (SOM §4.2).
-#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.17"
+#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.18"
 // D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version the D14ProductReleaseManagement object model was generated against (SOM §4.2).
-#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.17"
+#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.18"
 
 // Typed facade structs — each binds a node (document + path).
 typedef struct { SomNode node; } AcceptanceCriteriaList;
@@ -2027,6 +2027,7 @@ typedef struct { SomNode node; } ExternalSystemsContext;
 typedef struct { SomNode node; } FacetCriterionEntry;
 typedef struct { SomNode node; } FacetExampleEntry;
 typedef struct { SomNode node; } FamilyComponentRef;
+typedef struct { SomNode node; } FeatureDeliveryStatus;
 typedef struct { SomNode node; } FeatureDependencies;
 typedef struct { SomNode node; } FeatureDependencyEntry;
 typedef struct { SomNode node; } FeatureHookEntry;
@@ -3896,6 +3897,7 @@ typedef struct { SomNode node; } ExternalSystemContextEntryOperationsForm;
 typedef struct { SomNode node; } FacetCriterionEntryContentForm;
 typedef struct { SomNode node; } FacetExampleEntryContentForm;
 typedef struct { SomNode node; } FamilyComponentRefContentForm;
+typedef struct { SomNode node; } FeatureDeliveryStatusContentForm;
 typedef struct { SomNode node; } FeatureDependenciesContentForm;
 typedef struct { SomNode node; } FeatureDependencyEntryContentForm;
 typedef struct { SomNode node; } FeatureHookEntryContentForm;
@@ -13705,6 +13707,9 @@ SomList delivery_record_items(const DeliveryRecord *self);
 // The features switched off after a late slip.
 // Returns the list view; element type: SwitchedOffFeature (construct from item paths).
 SomList delivery_record_switched_off(const DeliveryRecord *self);
+// Where each feature of the release stands in its delivery.
+// Returns the list view; element type: FeatureDeliveryStatus (construct from item paths).
+SomList delivery_record_feature_status(const DeliveryRecord *self);
 
 // 14.1. Delivery and Service Scope.
 // Binds a DeliveryScope facade to a document and a path (path copied).
@@ -16602,6 +16607,17 @@ int family_component_ref_can_have_content(const FamilyComponentRef *self);
 // form's **preamble** — the free text before the first field line (SOM
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 FamilyComponentRefContentForm family_component_ref_content(const FamilyComponentRef *self);
+
+// A feature's delivery status in this release (form).
+// Binds a FeatureDeliveryStatus facade to a document and a path (path copied).
+void feature_delivery_status_init(FeatureDeliveryStatus *self, SpecDocument *doc, const char *path);
+void feature_delivery_status_free(FeatureDeliveryStatus *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int feature_delivery_status_can_have_content(const FeatureDeliveryStatus *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+FeatureDeliveryStatusContentForm feature_delivery_status_content(const FeatureDeliveryStatus *self);
 
 // 13.4.4. Feature Dependencies.
 //
@@ -45032,6 +45048,8 @@ char *deferred_scope_item_entry_content_form_deferral_reason(const DeferredScope
 void deferred_scope_item_entry_content_form_set_deferral_reason(DeferredScopeItemEntryContentForm *self, const char *value);
 char *deferred_scope_item_entry_content_form_dependencies(const DeferredScopeItemEntryContentForm *self);
 void deferred_scope_item_entry_content_form_set_dependencies(DeferredScopeItemEntryContentForm *self, const char *value);
+char *deferred_scope_item_entry_content_form_dependency_changes(const DeferredScopeItemEntryContentForm *self);
+void deferred_scope_item_entry_content_form_set_dependency_changes(DeferredScopeItemEntryContentForm *self, const char *value);
 char *deferred_scope_item_entry_content_form_estimated_effort(const DeferredScopeItemEntryContentForm *self);
 void deferred_scope_item_entry_content_form_set_estimated_effort(DeferredScopeItemEntryContentForm *self, const char *value);
 
@@ -49536,6 +49554,17 @@ void family_component_ref_content_form_set_family_role(FamilyComponentRefContent
 char *family_component_ref_content_form_relation_to_others(const FamilyComponentRefContentForm *self);
 void family_component_ref_content_form_set_relation_to_others(FamilyComponentRefContentForm *self, const char *value);
 
+// FeatureDeliveryStatusContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void feature_delivery_status_content_form_init(FeatureDeliveryStatusContentForm *self, SpecDocument *doc, const char *path);
+void feature_delivery_status_content_form_free(FeatureDeliveryStatusContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *feature_delivery_status_content_form_content(const FeatureDeliveryStatusContentForm *self);
+void feature_delivery_status_content_form_set_content(FeatureDeliveryStatusContentForm *self, const char *value);
+char *feature_delivery_status_content_form_feature(const FeatureDeliveryStatusContentForm *self);
+void feature_delivery_status_content_form_set_feature(FeatureDeliveryStatusContentForm *self, const char *value);
+char *feature_delivery_status_content_form_status(const FeatureDeliveryStatusContentForm *self);
+void feature_delivery_status_content_form_set_status(FeatureDeliveryStatusContentForm *self, const char *value);
+
 // FeatureDependenciesContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void feature_dependencies_content_form_init(FeatureDependenciesContentForm *self, SpecDocument *doc, const char *path);
 void feature_dependencies_content_form_free(FeatureDependenciesContentForm *self);
@@ -49818,6 +49847,8 @@ char *feature_priority_entry_dependencies_form_blocks_features(const FeaturePrio
 void feature_priority_entry_dependencies_form_set_blocks_features(FeaturePriorityEntryDependenciesForm *self, const char *value);
 char *feature_priority_entry_dependencies_form_external_dependencies(const FeaturePriorityEntryDependenciesForm *self);
 void feature_priority_entry_dependencies_form_set_external_dependencies(FeaturePriorityEntryDependenciesForm *self, const char *value);
+char *feature_priority_entry_dependencies_form_dependency_changes(const FeaturePriorityEntryDependenciesForm *self);
+void feature_priority_entry_dependencies_form_set_dependency_changes(FeaturePriorityEntryDependenciesForm *self, const char *value);
 char *feature_priority_entry_dependencies_form_dependency_critical_path(const FeaturePriorityEntryDependenciesForm *self);
 void feature_priority_entry_dependencies_form_set_dependency_critical_path(FeaturePriorityEntryDependenciesForm *self, const char *value);
 
@@ -62773,6 +62804,8 @@ char *release_definition_content_form_actual_release(const ReleaseDefinitionCont
 void release_definition_content_form_set_actual_release(ReleaseDefinitionContentForm *self, const char *value);
 char *release_definition_content_form_tag(const ReleaseDefinitionContentForm *self);
 void release_definition_content_form_set_tag(ReleaseDefinitionContentForm *self, const char *value);
+char *release_definition_content_form_next_review(const ReleaseDefinitionContentForm *self);
+void release_definition_content_form_set_next_review(ReleaseDefinitionContentForm *self, const char *value);
 
 // ReleaseStrategyBlueGreenForm is the generated section facade for the `blueGreen` @Form section: its own `content` text followed by one typed member per form field.
 void release_strategy_blue_green_form_init(ReleaseStrategyBlueGreenForm *self, SpecDocument *doc, const char *path);

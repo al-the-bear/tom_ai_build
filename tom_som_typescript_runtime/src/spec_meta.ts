@@ -111,6 +111,7 @@ export interface SomFormFieldMetaInit {
   refersTo?: string[] | null;
   code?: boolean;
   multiParagraph?: boolean;
+  deprecated?: string | null;
 }
 
 /** One field of a `@Form` section (SOM §7.1 `FormMeta.fields`). */
@@ -153,6 +154,11 @@ export class SomFormFieldMeta {
    * paragraph, never as a row of the form table.
    */
   multiParagraph: boolean;
+  /**
+   * Why the field is deprecated and where its value belongs now
+   * (`Field.deprecated`); null for a live field.
+   */
+  deprecated: string | null;
 
   constructor(init: SomFormFieldMetaInit) {
     this.name = init.name;
@@ -165,6 +171,7 @@ export class SomFormFieldMeta {
     this.refersTo = init.refersTo != null ? init.refersTo : [];
     this.code = init.code != null ? init.code : false;
     this.multiParagraph = init.multiParagraph != null ? init.multiParagraph : false;
+    this.deprecated = init.deprecated != null ? init.deprecated : null;
   }
 }
 

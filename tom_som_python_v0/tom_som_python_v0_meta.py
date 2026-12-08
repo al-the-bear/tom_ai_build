@@ -17106,7 +17106,7 @@ def _mc_DeferredScopeItemEntry(s):
             type_name="String",
             serialization_order=0,
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
-            form=SomFormMeta(fields=[SomFormFieldMeta(name="itemDescription", type_name="String", description="Item Description", required=True, hint="Describe the item being deferred to a future phase", order=0), SomFormFieldMeta(name="category", type_name="String", description="Category (Feature, Process, etc.)", hint="Feature, Process, etc.", order=1), SomFormFieldMeta(name="targetPhase", type_name="String", description="Target Phase (when this will be addressed)", hint="Which future phase will address this item", order=2), SomFormFieldMeta(name="deferralReason", type_name="String", description="Deferral Reason (why not in current scope)", hint="Why this item is not in the current scope", order=3), SomFormFieldMeta(name="dependencies", type_name="String", description="Dependencies (what must be done before this can be addressed)", hint="What must be done before this can be addressed", order=4), SomFormFieldMeta(name="estimatedEffort", type_name="String", description="Estimated Effort (rough sizing for planning purposes)", hint="Rough sizing for planning purposes", order=5)])),
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="itemDescription", type_name="String", description="Item Description", required=True, hint="Describe the item being deferred to a future phase", order=0), SomFormFieldMeta(name="category", type_name="String", description="Category (Feature, Process, etc.)", hint="Feature, Process, etc.", order=1), SomFormFieldMeta(name="targetPhase", type_name="String", description="Target Phase (when this will be addressed)", hint="Which future phase will address this item", order=2), SomFormFieldMeta(name="deferralReason", type_name="String", description="Deferral Reason (why not in current scope)", hint="Why this item is not in the current scope", order=3), SomFormFieldMeta(name="dependencies", type_name="String", description="Dependencies (what must be done before this can be addressed)", hint="What must be done before this can be addressed that is no dependency change of a release; those go in dependencyChanges", order=4), SomFormFieldMeta(name="dependencyChanges", type_name="String", description="Dependency Changes", hint="The dependency changes of a release document this item waits for, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)", order=5), SomFormFieldMeta(name="estimatedEffort", type_name="String", description="Estimated Effort (rough sizing for planning purposes)", hint="Rough sizing for planning purposes", order=6)])),
     ]
 
 
@@ -17326,6 +17326,17 @@ def _mc_DeliveryRecord(s):
             content_help="Add one entry per feature switched off for this release because a dependency missed its deadline.",
             doc_comment="The features switched off after a late slip.",
             element_node=_cx("SwitchedOffFeature", s, _mc_SwitchedOffFeature, lambda r, c: SomMetaNode(class_name="SwitchedOffFeature", class_section_id="SWOFEA", kind=SomMetaKind.COMPLEX, type_name="SwitchedOffFeature", doc_comment="A feature switched off for this release after a late slip (form).", class_doc_comment="A feature switched off for this release after a late slip (form).", recursive=r, children=c))),
+         SomMetaNode(
+            class_name="DeliveryRecord",
+            member_name="featureStatus",
+            section_id="FEDLST-FEAT-LST",
+            section_id_pattern="FEDLST-FEAT-xxx",
+            kind=SomMetaKind.LIST,
+            type_name="FeatureDeliveryStatus",
+            serialization_order=3,
+            content_help="Add one entry per Blueprint feature this release works on: the feature and its delivery status.",
+            doc_comment="Where each feature of the release stands in its delivery.",
+            element_node=_cx("FeatureDeliveryStatus", s, _mc_FeatureDeliveryStatus, lambda r, c: SomMetaNode(class_name="FeatureDeliveryStatus", class_section_id="FEDLST", kind=SomMetaKind.COMPLEX, type_name="FeatureDeliveryStatus", doc_comment="A feature's delivery status in this release (form).", class_doc_comment="A feature's delivery status in this release (form).", recursive=r, children=c))),
     ]
 
 
@@ -23508,6 +23519,19 @@ def _mc_FamilyComponentRef(s):
     ]
 
 
+def _mc_FeatureDeliveryStatus(s):
+    return [
+         SomMetaNode(
+            class_name="FeatureDeliveryStatus",
+            member_name="content",
+            kind=SomMetaKind.FORM,
+            type_name="String",
+            serialization_order=0,
+            doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="feature", type_name="String", description="Feature", required=True, hint="The Blueprint feature (FPE-…).", order=0, refers_to=["FPE.@sectionId"]), SomFormFieldMeta(name="status", type_name="String", description="Delivery Status", required=True, hint="Backlog / Planned / InDevelopment / InTest / Delivered", order=1)])),
+    ]
+
+
 def _mc_FeatureDependencies(s):
     return [
          SomMetaNode(
@@ -23842,7 +23866,7 @@ def _mc_FeaturePriorityEntry(s):
             type_name="String",
             serialization_order=6,
             doc_comment="Dependencies.",
-            form=SomFormMeta(fields=[SomFormFieldMeta(name="dependsOnFeatures", type_name="String", description="Depends on Features", hint="Derived from the feature dependency rows (FDE) whose source is this feature: the features it requires; edit the rows, not this field. Each names this feature back in its blocksFeatures.", order=0, refers_to=["FPE.@sectionId"]), SomFormFieldMeta(name="blocksFeatures", type_name="String", description="Blocks Features", hint="Derived from the feature dependency rows (FDE) whose target is this feature: the features blocked until it completes; edit the rows, not this field. Each names this feature back in its dependsOnFeatures.", order=1, refers_to=["FPE.@sectionId"]), SomFormFieldMeta(name="externalDependencies", type_name="String", description="External Dependencies", hint="External systems, APIs, vendors, or approvals", order=2), SomFormFieldMeta(name="dependencyCriticalPath", type_name="String", description="On Dependency Critical Path", hint="Yes / No", order=3)]),
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="dependsOnFeatures", type_name="String", description="Depends on Features", hint="Derived from the feature dependency rows (FDE) whose source is this feature: the features it requires; edit the rows, not this field. Each names this feature back in its blocksFeatures.", order=0, refers_to=["FPE.@sectionId"]), SomFormFieldMeta(name="blocksFeatures", type_name="String", description="Blocks Features", hint="Derived from the feature dependency rows (FDE) whose target is this feature: the features blocked until it completes; edit the rows, not this field. Each names this feature back in its dependsOnFeatures.", order=1, refers_to=["FPE.@sectionId"]), SomFormFieldMeta(name="externalDependencies", type_name="String", description="External Dependencies", hint="External systems, APIs, vendors, or approvals that are no dependency change of a release; those go in dependencyChanges", order=2), SomFormFieldMeta(name="dependencyChanges", type_name="String", description="Dependency Changes", hint="The dependency changes of a release document this feature needs, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)", order=3), SomFormFieldMeta(name="dependencyCriticalPath", type_name="String", description="On Dependency Critical Path", hint="Yes / No", order=4)]),
             extra=[SomMetaExtra(annotation="StandardReferences", args={"standards": ["PMBOK Guide 7th edition 2021 — the PMI project life-cycle guidance covers scope prioritization and dependency management", "ISO 21502:2020 — the guidance on project management defines scope, dependency, and delivery-sequence management"], "connotation": "Captures which features a priority entry depends on or blocks, its external dependencies, and critical-path membership."})]),
          SomMetaNode(
             class_name="FeaturePriorityEntry",
@@ -40453,7 +40477,7 @@ def _mc_ReleaseDefinition(s):
             type_name="String",
             serialization_order=0,
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
-            form=SomFormMeta(fields=[SomFormFieldMeta(name="product", type_name="String", description="Product", required=True, hint="The product id, as its quest record names it, e.g. \"tom_uam\".", order=0), SomFormFieldMeta(name="version", type_name="String", description="Version", required=True, hint="Semantic version, unique in the product, e.g. \"1.4.1\".", order=1), SomFormFieldMeta(name="kind", type_name="ReleaseKind", description="Kind", required=True, hint="initial, emergency, patch, minor or major.", order=2, enum_values=["initial", "emergency", "patch", "minor", "major"]), SomFormFieldMeta(name="line", type_name="String", description="Line", hint="The major the release belongs to, e.g. \"1.x\".", order=3), SomFormFieldMeta(name="path", type_name="ReleasePath", description="Path", hint="The path Phase 0 decided: initial, full, short or emergency.", order=4, enum_values=["initial", "full", "short", "emergency"]), SomFormFieldMeta(name="status", type_name="ReleaseStatus", description="Status", required=True, hint="planned, inWork, released or withdrawn.", order=5, enum_values=["planned", "inWork", "released", "withdrawn"]), SomFormFieldMeta(name="base", type_name="String", description="Base Release", hint="The released version this release starts from; empty for the initial development.", order=6), SomFormFieldMeta(name="plannedStart", type_name="String", description="Planned Start", hint="ISO 8601 date.", order=7), SomFormFieldMeta(name="actualStart", type_name="String", description="Actual Start", hint="ISO 8601 date the release run started.", order=8), SomFormFieldMeta(name="plannedRelease", type_name="String", description="Planned Release", hint="ISO 8601 date.", order=9), SomFormFieldMeta(name="actualRelease", type_name="String", description="Actual Release", hint="ISO 8601 date the release was tagged.", order=10), SomFormFieldMeta(name="tag", type_name="String", description="Tag", hint="The git tag, once released.", order=11)])),
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="product", type_name="String", description="Product", required=True, hint="The product id, as its quest record names it, e.g. \"tom_uam\".", order=0), SomFormFieldMeta(name="version", type_name="String", description="Version", required=True, hint="Semantic version, unique in the product, e.g. \"1.4.1\".", order=1), SomFormFieldMeta(name="kind", type_name="ReleaseKind", description="Kind", required=True, hint="initial, emergency, patch, minor or major.", order=2, enum_values=["initial", "emergency", "patch", "minor", "major"]), SomFormFieldMeta(name="line", type_name="String", description="Line", hint="The major the release belongs to, e.g. \"1.x\".", order=3), SomFormFieldMeta(name="path", type_name="ReleasePath", description="Path", hint="The path Phase 0 decided: initial, full, short or emergency.", order=4, enum_values=["initial", "full", "short", "emergency"]), SomFormFieldMeta(name="status", type_name="ReleaseStatus", description="Status", required=True, hint="planned, inWork, released or withdrawn.", order=5, enum_values=["planned", "inWork", "released", "withdrawn"]), SomFormFieldMeta(name="base", type_name="String", description="Base Release", hint="The released version this release starts from; empty for the initial development.", order=6), SomFormFieldMeta(name="plannedStart", type_name="String", description="Planned Start", hint="ISO 8601 date.", order=7), SomFormFieldMeta(name="actualStart", type_name="String", description="Actual Start", hint="ISO 8601 date the release run started.", order=8), SomFormFieldMeta(name="plannedRelease", type_name="String", description="Planned Release", hint="ISO 8601 date.", order=9), SomFormFieldMeta(name="actualRelease", type_name="String", description="Actual Release", hint="ISO 8601 date the release was tagged.", order=10), SomFormFieldMeta(name="tag", type_name="String", description="Tag", hint="The git tag, once released.", order=11), SomFormFieldMeta(name="nextReview", type_name="String", description="Next Plan Review", hint="ISO 8601 date of the next formal review of the release plan.", order=12)])),
          SomMetaNode(
             class_name="ReleaseDefinition",
             member_name="takenIn",
@@ -48897,7 +48921,7 @@ def _mc_StageEntry(s):
             type_name="String",
             serialization_order=11,
             content_type=SomContentTypeMeta(type="text", description=""),
-            content_help="Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness.",
+            content_help="Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness. What a particular release delivers belongs in that release's document (PRM), not here.",
             doc_comment="Feature Scope narrative."),
          SomMetaNode(
             class_name="StageEntry",
@@ -68229,6 +68253,10 @@ class DeliveryRecordNav(SomMetaRef):
     def switchedOff(self):
         return SomListMetaRef(self.tree, f"{self.path}/SWOFEA-SWIT-LST", SwitchedOffFeatureNav)
 
+    @property
+    def featureStatus(self):
+        return SomListMetaRef(self.tree, f"{self.path}/FEDLST-FEAT-LST", FeatureDeliveryStatusNav)
+
 
 class DeliveryScopeNav(SomMetaRef):
     """Dot-notation accessors of ``DeliveryScope`` (SOM §8). Every getter is
@@ -71324,6 +71352,17 @@ class FacetExampleEntryNav(SomMetaRef):
 
 class FamilyComponentRefNav(SomMetaRef):
     """Dot-notation accessors of ``FamilyComponentRef`` (SOM §8). Every getter is
+    one navigable position: ``.path`` is the absolute document path, ``.meta``
+    the metadata node. Past a recursive re-entry ``.path`` chains remain valid
+    document positions while ``.meta`` raises (the metadata tree ends there)."""
+
+    @property
+    def content(self):
+        return SomMetaRef(self.tree, f"{self.path}/content")
+
+
+class FeatureDeliveryStatusNav(SomMetaRef):
+    """Dot-notation accessors of ``FeatureDeliveryStatus`` (SOM §8). Every getter is
     one navigable position: ``.path`` is the absolute document path, ``.meta``
     the metadata node. Past a recursive re-entry ``.path`` chains remain valid
     document positions while ``.meta`` raises (the metadata tree ends there)."""
@@ -105075,6 +105114,10 @@ class D14ProductReleaseManagementId(SomMetaRef):
     def SWOFEA_SWIT_LST(self):
         return SomListMetaRef(self.tree, f"{self.path}/deliveryRecord/SWOFEA-SWIT-LST", SwitchedOffFeatureId)
 
+    @property
+    def FEDLST_FEAT_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/deliveryRecord/FEDLST-FEAT-LST", FeatureDeliveryStatusId)
+
 
 class DashboardEntryId(SomMetaRef):
     """ID-tree accessors of ``DashboardEntry`` (SOM §8): getters named by
@@ -106649,6 +106692,13 @@ class FacetExampleEntryId(SomMetaRef):
 
 class FamilyComponentRefId(SomMetaRef):
     """ID-tree accessors of ``FamilyComponentRef`` (SOM §8): getters named by
+    section id (``-`` → ``_``), hoisted through id-less members so every
+    reachable id is one step. ``.path`` and ``.meta`` agree with the
+    dot-notation surface."""
+
+
+class FeatureDeliveryStatusId(SomMetaRef):
+    """ID-tree accessors of ``FeatureDeliveryStatus`` (SOM §8): getters named by
     section id (``-`` → ``_``), hoisted through id-less members so every
     reachable id is one step. ``.path`` and ``.meta`` agree with the
     dot-notation surface."""

@@ -690,6 +690,14 @@ const List<DocSpecsFieldQualifierBinding> docSpecsFieldQualifierBindings = [
         'them as `Field:` paragraphs, never as a form-table row. Exported as '
         '`multiParagraph: true` on the meta form field.',
   ),
+  DocSpecsFieldQualifierBinding(
+    'deprecated',
+    modelOnly: ModelOnlyReason.generation,
+    note:
+        'The field is closed to new values: the writers refuse one and the '
+        'validation of a document warns about a filled one. Exported as '
+        '`deprecated: <why>` on the meta form field.',
+  ),
 ];
 
 /// The named parameters `Field`'s constructor declares in [formDart]

@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: product-and-release-management/1.17
+# Schema: product-and-release-management/1.18
 
 title-format: "# <!--[PRM]--> Product and Release Management"
 section-types:
@@ -19,6 +19,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add the run on the base (it must fail) and the run on the release (it must pass).
+  fedlst-feat-lst:
+    prefix: FEDLST_FEAT_LST
+    subsection-types:
+      fedlst-feat:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one entry per Blueprint feature this release works on: the feature and its delivery status."
   gapclo-gaps-lst:
     prefix: GAPCLO_GAPS_LST
     subsection-types:
@@ -115,6 +123,12 @@ section-types:
       pattern: ^EVIRUN-RUNS-.+$
       error-message: IDs of this section must match EVIRUN-RUNS-xxx
     description: Add the run on the base (it must fail) and the run on the release (it must pass).
+  fedlst-feat:
+    prefix: FEDLST_FEAT_
+    pattern-check-id:
+      pattern: ^FEDLST-FEAT-.+$
+      error-message: IDs of this section must match FEDLST-FEAT-xxx
+    description: "Add one entry per Blueprint feature this release works on: the feature and its delivery status."
   gapclo-gaps:
     prefix: GAPCLO_GAPS_
     pattern-check-id:
@@ -235,6 +249,8 @@ section-types:
       delite-item-lst:
         max-count: 1
       swofea-swit-lst:
+        max-count: 1
+      fedlst-feat-lst:
         max-count: 1
     description: "What the release delivered, written at the release."
   rel:

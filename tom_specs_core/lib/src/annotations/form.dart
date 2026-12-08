@@ -194,6 +194,17 @@ class Field {
   /// relation the qualifier states. Needs [refersTo] and [multiple].
   final SummaryOf? summaryOf;
 
+  /// Declares that this field is **deprecated**: it stays in the model so the
+  /// documents that fill it still read, but nothing new may be written to it.
+  /// The text says why and where the value belongs instead.
+  ///
+  /// The writers refuse a non-empty value for a deprecated field, and the
+  /// validation of a document reports a filled one as a warning, never as an
+  /// error, so a document written before the deprecation stays valid until it
+  /// is migrated. A deprecated field is removed from the model once every
+  /// document that filled it has been migrated.
+  final String? deprecated;
+
   /// Declares a form field called [name] holding a value of [type].
   ///
   /// The three positional arguments are the ones every field has; the named
@@ -215,5 +226,6 @@ class Field {
     this.derivedFrom,
     this.inverseOf,
     this.summaryOf,
+    this.deprecated,
   });
 }

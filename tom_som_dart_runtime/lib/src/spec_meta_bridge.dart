@@ -197,6 +197,7 @@ SomMetaNode _fieldNode(
                   refersTo: field.formFields[i].refersTo,
                   code: field.formFields[i].code,
                   multiParagraph: field.formFields[i].multiParagraph,
+                  deprecated: field.formFields[i].deprecated,
                 ),
             ],
           )

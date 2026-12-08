@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-08T10:55:15.809951 by tom_d4rt_generator 1.72.0
+// Generated: 2026-12-08T13:04:31.509178 by tom_d4rt_generator 1.72.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -487,6 +487,7 @@ class SomV0Bridge {
       _createFacetCriterionEntryBridge(),
       _createFacetExampleEntryBridge(),
       _createFamilyComponentRefBridge(),
+      _createFeatureDeliveryStatusBridge(),
       _createFeatureDependenciesBridge(),
       _createFeatureDependencyEntryBridge(),
       _createFeatureHookEntryBridge(),
@@ -2356,6 +2357,7 @@ class SomV0Bridge {
       _createFacetCriterionEntryContentFormBridge(),
       _createFacetExampleEntryContentFormBridge(),
       _createFamilyComponentRefContentFormBridge(),
+      _createFeatureDeliveryStatusContentFormBridge(),
       _createFeatureDependenciesContentFormBridge(),
       _createFeatureDependencyEntryContentFormBridge(),
       _createFeatureHookEntryContentFormBridge(),
@@ -4652,6 +4654,7 @@ class SomV0Bridge {
       _createFacetCriterionEntry$NavBridge(),
       _createFacetExampleEntry$NavBridge(),
       _createFamilyComponentRef$NavBridge(),
+      _createFeatureDeliveryStatus$NavBridge(),
       _createFeatureDependencies$NavBridge(),
       _createFeatureDependencyEntry$NavBridge(),
       _createFeatureHookEntry$NavBridge(),
@@ -5681,6 +5684,7 @@ class SomV0Bridge {
       _createFacetCriterionEntry$IdBridge(),
       _createFacetExampleEntry$IdBridge(),
       _createFamilyComponentRef$IdBridge(),
+      _createFeatureDeliveryStatus$IdBridge(),
       _createFeatureDependencyEntry$IdBridge(),
       _createFeatureHookEntry$IdBridge(),
       _createFeatureModuleEntry$IdBridge(),
@@ -6546,6 +6550,7 @@ class SomV0Bridge {
       'FacetCriterionEntry': _createFacetCriterionEntryBridge,
       'FacetExampleEntry': _createFacetExampleEntryBridge,
       'FamilyComponentRef': _createFamilyComponentRefBridge,
+      'FeatureDeliveryStatus': _createFeatureDeliveryStatusBridge,
       'FeatureDependencies': _createFeatureDependenciesBridge,
       'FeatureDependencyEntry': _createFeatureDependencyEntryBridge,
       'FeatureHookEntry': _createFeatureHookEntryBridge,
@@ -9368,6 +9373,8 @@ class SomV0Bridge {
       'FacetExampleEntryContentForm': _createFacetExampleEntryContentFormBridge,
       'FamilyComponentRefContentForm':
           _createFamilyComponentRefContentFormBridge,
+      'FeatureDeliveryStatusContentForm':
+          _createFeatureDeliveryStatusContentFormBridge,
       'FeatureDependenciesContentForm':
           _createFeatureDependenciesContentFormBridge,
       'FeatureDependencyEntryContentForm':
@@ -13254,6 +13261,7 @@ class SomV0Bridge {
       'FacetCriterionEntry\$Nav': _createFacetCriterionEntry$NavBridge,
       'FacetExampleEntry\$Nav': _createFacetExampleEntry$NavBridge,
       'FamilyComponentRef\$Nav': _createFamilyComponentRef$NavBridge,
+      'FeatureDeliveryStatus\$Nav': _createFeatureDeliveryStatus$NavBridge,
       'FeatureDependencies\$Nav': _createFeatureDependencies$NavBridge,
       'FeatureDependencyEntry\$Nav': _createFeatureDependencyEntry$NavBridge,
       'FeatureHookEntry\$Nav': _createFeatureHookEntry$NavBridge,
@@ -14575,6 +14583,7 @@ class SomV0Bridge {
       'FacetCriterionEntry\$Id': _createFacetCriterionEntry$IdBridge,
       'FacetExampleEntry\$Id': _createFacetExampleEntry$IdBridge,
       'FamilyComponentRef\$Id': _createFamilyComponentRef$IdBridge,
+      'FeatureDeliveryStatus\$Id': _createFeatureDeliveryStatus$IdBridge,
       'FeatureDependencyEntry\$Id': _createFeatureDependencyEntry$IdBridge,
       'FeatureHookEntry\$Id': _createFeatureHookEntry$IdBridge,
       'FeatureModuleEntry\$Id': _createFeatureModuleEntry$IdBridge,
@@ -15565,6 +15574,7 @@ class SomV0Bridge {
       'FacetCriterionEntry': $tom_som_dart_v0_1.FacetCriterionEntry,
       'FacetExampleEntry': $tom_som_dart_v0_1.FacetExampleEntry,
       'FamilyComponentRef': $tom_som_dart_v0_1.FamilyComponentRef,
+      'FeatureDeliveryStatus': $tom_som_dart_v0_1.FeatureDeliveryStatus,
       'FeatureDependencies': $tom_som_dart_v0_1.FeatureDependencies,
       'FeatureDependencyEntry': $tom_som_dart_v0_1.FeatureDependencyEntry,
       'FeatureHookEntry': $tom_som_dart_v0_1.FeatureHookEntry,
@@ -18576,6 +18586,8 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.FacetExampleEntryContentForm,
       'FamilyComponentRefContentForm':
           $tom_som_dart_v0_1.FamilyComponentRefContentForm,
+      'FeatureDeliveryStatusContentForm':
+          $tom_som_dart_v0_1.FeatureDeliveryStatusContentForm,
       'FeatureDependenciesContentForm':
           $tom_som_dart_v0_1.FeatureDependenciesContentForm,
       'FeatureDependencyEntryContentForm':
@@ -22797,6 +22809,8 @@ class SomV0Bridge {
       'FacetCriterionEntry\$Nav': $tom_som_dart_v0_2.FacetCriterionEntry$Nav,
       'FacetExampleEntry\$Nav': $tom_som_dart_v0_2.FacetExampleEntry$Nav,
       'FamilyComponentRef\$Nav': $tom_som_dart_v0_2.FamilyComponentRef$Nav,
+      'FeatureDeliveryStatus\$Nav':
+          $tom_som_dart_v0_2.FeatureDeliveryStatus$Nav,
       'FeatureDependencies\$Nav': $tom_som_dart_v0_2.FeatureDependencies$Nav,
       'FeatureDependencyEntry\$Nav':
           $tom_som_dart_v0_2.FeatureDependencyEntry$Nav,
@@ -24317,6 +24331,7 @@ class SomV0Bridge {
       'FacetCriterionEntry\$Id': $tom_som_dart_v0_2.FacetCriterionEntry$Id,
       'FacetExampleEntry\$Id': $tom_som_dart_v0_2.FacetExampleEntry$Id,
       'FamilyComponentRef\$Id': $tom_som_dart_v0_2.FamilyComponentRef$Id,
+      'FeatureDeliveryStatus\$Id': $tom_som_dart_v0_2.FeatureDeliveryStatus$Id,
       'FeatureDependencyEntry\$Id':
           $tom_som_dart_v0_2.FeatureDependencyEntry$Id,
       'FeatureHookEntry\$Id': $tom_som_dart_v0_2.FeatureHookEntry$Id,
@@ -25423,6 +25438,7 @@ class SomV0Bridge {
       'FacetCriterionEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FacetExampleEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FamilyComponentRef': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'FeatureDeliveryStatus': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FeatureDependencies': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FeatureDependencyEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FeatureHookEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -28557,6 +28573,8 @@ class SomV0Bridge {
       'FacetExampleEntryContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FamilyComponentRefContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'FeatureDeliveryStatusContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FeatureDependenciesContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -33045,6 +33063,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'FamilyComponentRef\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'FeatureDeliveryStatus\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'FeatureDependencies\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'FeatureDependencyEntry\$Nav':
@@ -35015,6 +35035,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'FamilyComponentRef\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'FeatureDeliveryStatus\$Id':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'FeatureDependencyEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'FeatureHookEntry\$Id':
@@ -36161,6 +36183,7 @@ class SomV0Bridge {
       'FacetCriterionEntry': ['SomNode'],
       'FacetExampleEntry': ['SomNode'],
       'FamilyComponentRef': ['SomNode'],
+      'FeatureDeliveryStatus': ['SomNode'],
       'FeatureDependencies': ['SomNode'],
       'FeatureDependencyEntry': ['SomNode'],
       'FeatureHookEntry': ['SomNode'],
@@ -38032,6 +38055,7 @@ class SomV0Bridge {
       'FacetCriterionEntryContentForm': ['SomNode'],
       'FacetExampleEntryContentForm': ['SomNode'],
       'FamilyComponentRefContentForm': ['SomNode'],
+      'FeatureDeliveryStatusContentForm': ['SomNode'],
       'FeatureDependenciesContentForm': ['SomNode'],
       'FeatureDependencyEntryContentForm': ['SomNode'],
       'FeatureHookEntryContentForm': ['SomNode'],
@@ -40333,6 +40357,7 @@ class SomV0Bridge {
       'FacetCriterionEntry\$Nav': ['SomMetaRef'],
       'FacetExampleEntry\$Nav': ['SomMetaRef'],
       'FamilyComponentRef\$Nav': ['SomMetaRef'],
+      'FeatureDeliveryStatus\$Nav': ['SomMetaRef'],
       'FeatureDependencies\$Nav': ['SomMetaRef'],
       'FeatureDependencyEntry\$Nav': ['SomMetaRef'],
       'FeatureHookEntry\$Nav': ['SomMetaRef'],
@@ -41362,6 +41387,7 @@ class SomV0Bridge {
       'FacetCriterionEntry\$Id': ['SomMetaRef'],
       'FacetExampleEntry\$Id': ['SomMetaRef'],
       'FamilyComponentRef\$Id': ['SomMetaRef'],
+      'FeatureDeliveryStatus\$Id': ['SomMetaRef'],
       'FeatureDependencyEntry\$Id': ['SomMetaRef'],
       'FeatureHookEntry\$Id': ['SomMetaRef'],
       'FeatureModuleEntry\$Id': ['SomMetaRef'],
@@ -101477,6 +101503,12 @@ BridgedClass _createDeliveryRecordBridge() {
             'DeliveryRecord',
           )
           .switchedOff,
+      'featureStatus': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
+            target,
+            'DeliveryRecord',
+          )
+          .featureStatus,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.DeliveryRecord>(
             target,
@@ -101575,6 +101607,7 @@ BridgedClass _createDeliveryRecordBridge() {
       'content': 'DeliveryRecordContentForm get content',
       'items': 'SomList<DeliveredItem> get items',
       'switchedOff': 'SomList<SwitchedOffFeature> get switchedOff',
+      'featureStatus': 'SomList<FeatureDeliveryStatus> get featureStatus',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -124390,6 +124423,155 @@ BridgedClass _createFamilyComponentRefBridge() {
     },
     getterSignatures: {
       'content': 'FamilyComponentRefContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// FeatureDeliveryStatus Bridge
+// =============================================================================
+
+BridgedClass _createFeatureDeliveryStatusBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.FeatureDeliveryStatus,
+    name: 'FeatureDeliveryStatus',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.FeatureDeliveryStatus,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'FeatureDeliveryStatus');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'FeatureDeliveryStatus',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'FeatureDeliveryStatus',
+        );
+        return $tom_som_dart_v0_1.FeatureDeliveryStatus(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+            target,
+            'FeatureDeliveryStatus',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+            target,
+            'FeatureDeliveryStatus',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+            target,
+            'FeatureDeliveryStatus',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+            target,
+            'FeatureDeliveryStatus',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+            target,
+            'FeatureDeliveryStatus',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+            target,
+            'FeatureDeliveryStatus',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+            target,
+            'FeatureDeliveryStatus',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+            target,
+            'FeatureDeliveryStatus',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+            target,
+            'FeatureDeliveryStatus',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+                target,
+                'FeatureDeliveryStatus',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+                target,
+                'FeatureDeliveryStatus',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+                target,
+                'FeatureDeliveryStatus',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatus>(
+                target,
+                'FeatureDeliveryStatus',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'FeatureDeliveryStatus(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'FeatureDeliveryStatusContentForm get content',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -429641,6 +429823,12 @@ BridgedClass _createDeferredScopeItemEntryContentFormBridge() {
             'DeferredScopeItemEntryContentForm',
           )
           .dependencies,
+      'dependencyChanges': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(
+            target,
+            'DeferredScopeItemEntryContentForm',
+          )
+          .dependencyChanges,
       'estimatedEffort': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.DeferredScopeItemEntryContentForm>(
             target,
@@ -429745,6 +429933,15 @@ BridgedClass _createDeferredScopeItemEntryContentFormBridge() {
             value,
             'dependencies',
           ),
+      'dependencyChanges': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.DeferredScopeItemEntryContentForm
+              >(target, 'DeferredScopeItemEntryContentForm')
+              .dependencyChanges = D4.extractBridgedArg<String>(
+            value,
+            'dependencyChanges',
+          ),
       'estimatedEffort': (visitor, target, value) =>
           D4
               .validateTarget<
@@ -429802,6 +429999,7 @@ BridgedClass _createDeferredScopeItemEntryContentFormBridge() {
       'targetPhase': 'String get targetPhase',
       'deferralReason': 'String get deferralReason',
       'dependencies': 'String get dependencies',
+      'dependencyChanges': 'String get dependencyChanges',
       'estimatedEffort': 'String get estimatedEffort',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
@@ -429818,6 +430016,7 @@ BridgedClass _createDeferredScopeItemEntryContentFormBridge() {
       'targetPhase': 'set targetPhase(String value)',
       'deferralReason': 'set deferralReason(String value)',
       'dependencies': 'set dependencies(String value)',
+      'dependencyChanges': 'set dependencyChanges(String value)',
       'estimatedEffort': 'set estimatedEffort(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
@@ -497537,6 +497736,196 @@ BridgedClass _createFamilyComponentRefContentFormBridge() {
 }
 
 // =============================================================================
+// FeatureDeliveryStatusContentForm Bridge
+// =============================================================================
+
+BridgedClass _createFeatureDeliveryStatusContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.FeatureDeliveryStatusContentForm,
+    name: 'FeatureDeliveryStatusContentForm',
+    isAssignable: (v) =>
+        v is $tom_som_dart_v0_1.FeatureDeliveryStatusContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'FeatureDeliveryStatusContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'FeatureDeliveryStatusContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'FeatureDeliveryStatusContentForm',
+        );
+        return $tom_som_dart_v0_1.FeatureDeliveryStatusContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatusContentForm>(
+            target,
+            'FeatureDeliveryStatusContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatusContentForm>(
+            target,
+            'FeatureDeliveryStatusContentForm',
+          )
+          .content,
+      'feature': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatusContentForm>(
+            target,
+            'FeatureDeliveryStatusContentForm',
+          )
+          .feature,
+      'status': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatusContentForm>(
+            target,
+            'FeatureDeliveryStatusContentForm',
+          )
+          .status,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatusContentForm>(
+            target,
+            'FeatureDeliveryStatusContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatusContentForm>(
+            target,
+            'FeatureDeliveryStatusContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatusContentForm>(
+            target,
+            'FeatureDeliveryStatusContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatusContentForm>(
+            target,
+            'FeatureDeliveryStatusContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatusContentForm>(
+            target,
+            'FeatureDeliveryStatusContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatusContentForm>(
+            target,
+            'FeatureDeliveryStatusContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.FeatureDeliveryStatusContentForm>(
+            target,
+            'FeatureDeliveryStatusContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FeatureDeliveryStatusContentForm
+              >(target, 'FeatureDeliveryStatusContentForm')
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'feature': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FeatureDeliveryStatusContentForm
+              >(target, 'FeatureDeliveryStatusContentForm')
+              .feature = D4.extractBridgedArg<String>(
+            value,
+            'feature',
+          ),
+      'status': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FeatureDeliveryStatusContentForm
+              >(target, 'FeatureDeliveryStatusContentForm')
+              .status = D4.extractBridgedArg<String>(
+            value,
+            'status',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FeatureDeliveryStatusContentForm
+              >(target, 'FeatureDeliveryStatusContentForm')
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FeatureDeliveryStatusContentForm
+              >(target, 'FeatureDeliveryStatusContentForm')
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FeatureDeliveryStatusContentForm
+              >(target, 'FeatureDeliveryStatusContentForm')
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FeatureDeliveryStatusContentForm
+              >(target, 'FeatureDeliveryStatusContentForm')
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'FeatureDeliveryStatusContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'feature': 'String get feature',
+      'status': 'String get status',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'feature': 'set feature(String value)',
+      'status': 'set status(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // FeatureDependenciesContentForm Bridge
 // =============================================================================
 
@@ -501598,6 +501987,11 @@ BridgedClass _createFeaturePriorityEntryDependenciesFormBridge() {
             $tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm
           >(target, 'FeaturePriorityEntryDependenciesForm')
           .externalDependencies,
+      'dependencyChanges': (visitor, target) => D4
+          .validateTarget<
+            $tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm
+          >(target, 'FeaturePriorityEntryDependenciesForm')
+          .dependencyChanges,
       'dependencyCriticalPath': (visitor, target) => D4
           .validateTarget<
             $tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm
@@ -501676,6 +502070,15 @@ BridgedClass _createFeaturePriorityEntryDependenciesFormBridge() {
             value,
             'externalDependencies',
           ),
+      'dependencyChanges': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.FeaturePriorityEntryDependenciesForm
+              >(target, 'FeaturePriorityEntryDependenciesForm')
+              .dependencyChanges = D4.extractBridgedArg<String>(
+            value,
+            'dependencyChanges',
+          ),
       'dependencyCriticalPath': (visitor, target, value) =>
           D4
               .validateTarget<
@@ -501731,6 +502134,7 @@ BridgedClass _createFeaturePriorityEntryDependenciesFormBridge() {
       'dependsOnFeatures': 'String get dependsOnFeatures',
       'blocksFeatures': 'String get blocksFeatures',
       'externalDependencies': 'String get externalDependencies',
+      'dependencyChanges': 'String get dependencyChanges',
       'dependencyCriticalPath': 'String get dependencyCriticalPath',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
@@ -501745,6 +502149,7 @@ BridgedClass _createFeaturePriorityEntryDependenciesFormBridge() {
       'dependsOnFeatures': 'set dependsOnFeatures(String value)',
       'blocksFeatures': 'set blocksFeatures(String value)',
       'externalDependencies': 'set externalDependencies(String value)',
+      'dependencyChanges': 'set dependencyChanges(String value)',
       'dependencyCriticalPath': 'set dependencyCriticalPath(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
@@ -690559,6 +690964,12 @@ BridgedClass _createReleaseDefinitionContentFormBridge() {
             'ReleaseDefinitionContentForm',
           )
           .tag,
+      'nextReview': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+            target,
+            'ReleaseDefinitionContentForm',
+          )
+          .nextReview,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
             target,
@@ -690736,6 +691147,16 @@ BridgedClass _createReleaseDefinitionContentFormBridge() {
             value,
             'tag',
           ),
+      'nextReview': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
+                target,
+                'ReleaseDefinitionContentForm',
+              )
+              .nextReview = D4.extractBridgedArg<String>(
+            value,
+            'nextReview',
+          ),
       '\$sectionId': (visitor, target, value) =>
           D4
               .validateTarget<$tom_som_dart_v0_1.ReleaseDefinitionContentForm>(
@@ -690795,6 +691216,7 @@ BridgedClass _createReleaseDefinitionContentFormBridge() {
       'plannedRelease': 'String get plannedRelease',
       'actualRelease': 'String get actualRelease',
       'tag': 'String get tag',
+      'nextReview': 'String get nextReview',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -690817,6 +691239,7 @@ BridgedClass _createReleaseDefinitionContentFormBridge() {
       'plannedRelease': 'set plannedRelease(String value)',
       'actualRelease': 'set actualRelease(String value)',
       'tag': 'set tag(String value)',
+      'nextReview': 'set nextReview(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -945672,6 +946095,12 @@ BridgedClass _createDeliveryRecord$NavBridge() {
             'DeliveryRecord\$Nav',
           )
           .switchedOff,
+      'featureStatus': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DeliveryRecord$Nav>(
+            target,
+            'DeliveryRecord\$Nav',
+          )
+          .featureStatus,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.DeliveryRecord$Nav>(
             target,
@@ -945698,6 +946127,8 @@ BridgedClass _createDeliveryRecord$NavBridge() {
       'content': 'SomMetaRef get content',
       'items': 'SomListMetaRef<DeliveredItem\$Nav> get items',
       'switchedOff': 'SomListMetaRef<SwitchedOffFeature\$Nav> get switchedOff',
+      'featureStatus':
+          'SomListMetaRef<FeatureDeliveryStatus\$Nav> get featureStatus',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -957409,6 +957840,72 @@ BridgedClass _createFamilyComponentRef$NavBridge() {
     },
     constructorSignatures: {
       '': 'FamilyComponentRef\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// FeatureDeliveryStatus$Nav Bridge
+// =============================================================================
+
+BridgedClass _createFeatureDeliveryStatus$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.FeatureDeliveryStatus$Nav,
+    name: 'FeatureDeliveryStatus\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.FeatureDeliveryStatus$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'FeatureDeliveryStatus\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'FeatureDeliveryStatus\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'FeatureDeliveryStatus\$Nav',
+        );
+        return $tom_som_dart_v0_2.FeatureDeliveryStatus$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FeatureDeliveryStatus$Nav>(
+            target,
+            'FeatureDeliveryStatus\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FeatureDeliveryStatus$Nav>(
+            target,
+            'FeatureDeliveryStatus\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FeatureDeliveryStatus$Nav>(
+            target,
+            'FeatureDeliveryStatus\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FeatureDeliveryStatus$Nav>(
+            target,
+            'FeatureDeliveryStatus\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'FeatureDeliveryStatus\$Nav(SomMetaTree tree, String path)',
     },
     getterSignatures: {
       'content': 'SomMetaRef get content',
@@ -1060802,6 +1061299,12 @@ BridgedClass _createD14ProductReleaseManagement$IdBridge() {
             'D14ProductReleaseManagement\$Id',
           )
           .SWOFEA_SWIT_LST,
+      'FEDLST_FEAT_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .FEDLST_FEAT_LST,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
             target,
@@ -1060840,6 +1061343,8 @@ BridgedClass _createD14ProductReleaseManagement$IdBridge() {
           'SomListMetaRef<DeliveredItem\$Id> get DELITE_ITEM_LST',
       'SWOFEA_SWIT_LST':
           'SomListMetaRef<SwitchedOffFeature\$Id> get SWOFEA_SWIT_LST',
+      'FEDLST_FEAT_LST':
+          'SomListMetaRef<FeatureDeliveryStatus\$Id> get FEDLST_FEAT_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1067667,6 +1068172,65 @@ BridgedClass _createFamilyComponentRef$IdBridge() {
     },
     constructorSignatures: {
       '': 'FamilyComponentRef\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// FeatureDeliveryStatus$Id Bridge
+// =============================================================================
+
+BridgedClass _createFeatureDeliveryStatus$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.FeatureDeliveryStatus$Id,
+    name: 'FeatureDeliveryStatus\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.FeatureDeliveryStatus$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'FeatureDeliveryStatus\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'FeatureDeliveryStatus\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'FeatureDeliveryStatus\$Id',
+        );
+        return $tom_som_dart_v0_2.FeatureDeliveryStatus$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FeatureDeliveryStatus$Id>(
+            target,
+            'FeatureDeliveryStatus\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FeatureDeliveryStatus$Id>(
+            target,
+            'FeatureDeliveryStatus\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.FeatureDeliveryStatus$Id>(
+            target,
+            'FeatureDeliveryStatus\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'FeatureDeliveryStatus\$Id(SomMetaTree tree, String path)',
     },
     getterSignatures: {
       'tree': 'SomMetaTree get tree',

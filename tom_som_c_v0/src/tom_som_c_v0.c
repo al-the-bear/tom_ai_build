@@ -15447,6 +15447,13 @@ SomList delivery_record_switched_off(const DeliveryRecord *self) {
   free(path);
   return out;
 }
+SomList delivery_record_feature_status(const DeliveryRecord *self) {
+  char *path = spec_path_join(self->node.path, "FEDLST-FEAT-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "FEDLST-FEAT-xxx");
+  free(path);
+  return out;
+}
 
 void delivery_scope_init(DeliveryScope *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
@@ -20704,6 +20711,24 @@ FamilyComponentRefContentForm family_component_ref_content(const FamilyComponent
   char *path = spec_path_join(self->node.path, "content");
   FamilyComponentRefContentForm out;
   family_component_ref_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
+void feature_delivery_status_init(FeatureDeliveryStatus *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void feature_delivery_status_free(FeatureDeliveryStatus *self) {
+  som_node_free(&self->node);
+}
+int feature_delivery_status_can_have_content(const FeatureDeliveryStatus *self) {
+  (void)self;
+  return 0;
+}
+FeatureDeliveryStatusContentForm feature_delivery_status_content(const FeatureDeliveryStatus *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  FeatureDeliveryStatusContentForm out;
+  feature_delivery_status_content_form_init(&out, self->node.doc, path);
   free(path);
   return out;
 }
@@ -84138,6 +84163,13 @@ char *deferred_scope_item_entry_content_form_dependencies(const DeferredScopeIte
 void deferred_scope_item_entry_content_form_set_dependencies(DeferredScopeItemEntryContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "dependencies", value);
 }
+char *deferred_scope_item_entry_content_form_dependency_changes(const DeferredScopeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "dependencyChanges");
+  return som_strdup(v != NULL ? v : "");
+}
+void deferred_scope_item_entry_content_form_set_dependency_changes(DeferredScopeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "dependencyChanges", value);
+}
 char *deferred_scope_item_entry_content_form_estimated_effort(const DeferredScopeItemEntryContentForm *self) {
   const char *v = spec_document_form_field(self->node.doc, self->node.path, "estimatedEffort");
   return som_strdup(v != NULL ? v : "");
@@ -96693,6 +96725,34 @@ void family_component_ref_content_form_set_relation_to_others(FamilyComponentRef
   spec_document_set_form_field(self->node.doc, self->node.path, "relationToOthers", value);
 }
 
+void feature_delivery_status_content_form_init(FeatureDeliveryStatusContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void feature_delivery_status_content_form_free(FeatureDeliveryStatusContentForm *self) {
+  som_node_free(&self->node);
+}
+char *feature_delivery_status_content_form_content(const FeatureDeliveryStatusContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void feature_delivery_status_content_form_set_content(FeatureDeliveryStatusContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *feature_delivery_status_content_form_feature(const FeatureDeliveryStatusContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "feature");
+  return som_strdup(v != NULL ? v : "");
+}
+void feature_delivery_status_content_form_set_feature(FeatureDeliveryStatusContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "feature", value);
+}
+char *feature_delivery_status_content_form_status(const FeatureDeliveryStatusContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "status");
+  return som_strdup(v != NULL ? v : "");
+}
+void feature_delivery_status_content_form_set_status(FeatureDeliveryStatusContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "status", value);
+}
+
 void feature_dependencies_content_form_init(FeatureDependenciesContentForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -97482,6 +97542,13 @@ char *feature_priority_entry_dependencies_form_external_dependencies(const Featu
 }
 void feature_priority_entry_dependencies_form_set_external_dependencies(FeaturePriorityEntryDependenciesForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "externalDependencies", value);
+}
+char *feature_priority_entry_dependencies_form_dependency_changes(const FeaturePriorityEntryDependenciesForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "dependencyChanges");
+  return som_strdup(v != NULL ? v : "");
+}
+void feature_priority_entry_dependencies_form_set_dependency_changes(FeaturePriorityEntryDependenciesForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "dependencyChanges", value);
 }
 char *feature_priority_entry_dependencies_form_dependency_critical_path(const FeaturePriorityEntryDependenciesForm *self) {
   const char *v = spec_document_form_field(self->node.doc, self->node.path, "dependencyCriticalPath");
@@ -134269,6 +134336,13 @@ char *release_definition_content_form_tag(const ReleaseDefinitionContentForm *se
 }
 void release_definition_content_form_set_tag(ReleaseDefinitionContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "tag", value);
+}
+char *release_definition_content_form_next_review(const ReleaseDefinitionContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "nextReview");
+  return som_strdup(v != NULL ? v : "");
+}
+void release_definition_content_form_set_next_review(ReleaseDefinitionContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "nextReview", value);
 }
 
 void release_strategy_blue_green_form_init(ReleaseStrategyBlueGreenForm *self, SpecDocument *doc, const char *path) {

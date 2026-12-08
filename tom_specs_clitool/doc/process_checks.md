@@ -31,6 +31,7 @@ package folder does the same.
 | `:spec-authorization` | `<sbp.tomspecs.yaml>` | Operations, the role matrix, screens and use cases agree. |
 | `:spec-coverage` | `<sample.tomspecs.yaml> <sbp.tomspecs.yaml> [<old.tomspecs.yaml>] [--tsv <out.tsv>]` | How much of the model the document fills, per configured row, and the class of every empty section. |
 | `:spec-fill-frem` | `<doc.tomspecs.yaml> [--dry-run] [--rendition <doc.tomspecs.md>]` | Fills every functional requirement's `FREM` (version, last modified, modified by) from the document's git history; see [Filling FREM from git](#filling-frem-from-git). |
+| `:spec-prm-migrate` | `--blueprint <sbp.tomspecs.yaml> [--detail <doc.tomspecs.yaml>…] --prm <prm.tomspecs.yaml> [--expected-revision <rev>] [--stage-folder <dir>] [--dry-run] [--json]` | Moves the Blueprint's deprecated release fields into a release document (`PRM`) and lists the texts a person moves; see [Moving the release fields into the PRM](#moving-the-release-fields-into-the-prm). |
 
 Exit codes: `0` clean, `1` findings, `2` usage error (or a refused import).
 The model is the one the installed `tom_som_dart_v0` embeds; the document's
@@ -303,6 +304,56 @@ written. With `--write` the file goes through a staged sibling
 
 Exit codes: `0` nothing to mark, or written; `1` changes proposed (a dry run), or
 the verification failed; `2` usage.
+
+## Moving the release fields into the PRM
+
+The Solution Blueprint keeps the system's whole intended scope; what a release
+plans and delivers belongs to that release's document, the `PRM`
+(`tom_specs_model_rules.md` §2.7). The Blueprint fields that held release
+facts are deprecated: they still read, `:spec-validate` warns about a filled
+one (`WARNING [deprecatedField]`), and no writer takes a new value.
+`:spec-prm-migrate` moves the values:
+
+```bash
+tomspecs :spec-prm-migrate --blueprint documents/shop.sbp.tomspecs.yaml \
+  --detail documents/shop.drm.tomspecs.yaml \
+  --prm releases/1.0/shop-1.0.prm.tomspecs.yaml --dry-run
+```
+
+| What moves | Where to |
+| --- | --- |
+| The stage overview's baseline: version, approval date, approver, last revision, revision count | A revision entry of the `PRM` (version, date, author; the last revision and the count in its summary) |
+| The baseline's planned start, planned end and next review | The release part: `plannedStart`, `plannedRelease`, `nextReview` |
+| Each feature's delivery status | The delivery record's `featureStatus`, one entry per feature |
+| Each feature's change history | Nowhere: cleared and listed (`DROPPED`); history is in the change reports and git |
+
+The detail documents (`--detail`, the Delivery Roadmap) give up the same fields;
+a baseline both documents hold alike becomes one revision entry. The `PRM` is
+created with its release part when it does not exist; its required fields the
+migration cannot fill (product, version, kind, status) are listed (`RELEASE`).
+
+**What it leaves for a person.** A stage's `featureScope` states the stage's
+scope, and may also say what a particular release delivers; the two cannot be
+told apart mechanically, so every non-empty one is listed (`SCOPE`) and stays.
+The free-text dependencies of a feature (`externalDependencies`) and of a
+deferred item (`dependencies`) are listed too (`DEPENDS`): a dependency change
+of a release goes into the field beside them, `dependencyChanges`
+(`<prm path>#DEP-<n>`).
+
+**Conflicts.** A value the `PRM` already holds differently is reported
+(`CONFLICT`) and both documents keep their value; the run exits `1`. A value the
+`PRM` holds alike is no conflict, so a second run changes nothing.
+
+**Writing.** The `PRM` is written first, then each document the values left,
+each staged as the document-set commands stage a write (beside the document,
+or in `--stage-folder`) and copied over the document of record with its
+rendition. `--expected-revision` takes the Blueprint's revision as last read,
+the sha256 of its bytes in hex; a Blueprint that moved since is refused
+(`revisionConflict`, exit `2`) and nothing is written. `--dry-run` reports
+everything and writes nothing.
+
+Exit codes: `0` done (or nothing to move), `1` conflicts, `2` usage or a
+refusal.
 
 ## The project's data: `<spec-root>/checks/`
 

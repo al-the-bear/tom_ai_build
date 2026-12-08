@@ -216,6 +216,7 @@ function _fieldNode(model, owner, field, stack) {
             refersTo: ff.refersTo,
             code: ff.code,
             multiParagraph: ff.multiParagraph,
+            deprecated: ff.deprecated,
           }),
       ),
     );

@@ -176,6 +176,7 @@ const {
   SpecValidationError,
   validateDocument,
   specDerivedNumbers,
+  deprecatedFieldFindings,
 } = require('./spec_validator');
 const { validateLinks } = require('./spec_links_validator');
 const {
@@ -528,6 +529,7 @@ module.exports = {
   SpecValidationError,
   validateDocument,
   specDerivedNumbers,
+  deprecatedFieldFindings,
   // the link checks of one document (tom_specs_model_rules.md §9.7)
   validateLinks,
   // deriveFields: the derived places of one document, written (§9.7)

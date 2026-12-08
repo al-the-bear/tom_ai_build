@@ -125,6 +125,7 @@ FormFieldInfo({
   this.derivedFrom,
   this.inverseOf,
   this.summaryOf,
+  this.deprecated = '',
 });
 ```
 
@@ -142,6 +143,7 @@ FormFieldInfo({
 | `derivedFrom` | `Map<String, Object?>?` | `Field.derivedFrom`: `{kind, source, where?, take?, key?, by?, map?, note?}`, enum values bare; null when not stated. |
 | `inverseOf` | `Map<String, Object?>?` | `Field.inverseOf`: `{fields: [...], where?}`; null when not stated. |
 | `summaryOf` | `Map<String, Object?>?` | `Field.summaryOf`: `{detail, document?, match?, relation, repeats?, note?}`; null when not stated. |
+| `deprecated` | `String` | `Field.deprecated`: why the field is closed to new values and where they belong; empty for a live field. |
 
 ### UnserializableAnnotationArgument
 

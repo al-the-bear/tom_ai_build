@@ -341,6 +341,7 @@ class SomDartMetaEmitter {
             'refersTo: [${ff.refersTo.map(_str).join(', ')}]',
           if (ff.code) 'code: true',
           if (ff.multiParagraph) 'multiParagraph: true',
+          if (ff.deprecated != null) 'deprecated: ${_str(ff.deprecated!)}',
         ];
         fields.add('SomFormFieldMeta(${ffArgs.join(', ')})');
       }

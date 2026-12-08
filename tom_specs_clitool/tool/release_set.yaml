@@ -107,30 +107,36 @@ workspace_prefixes:
 # no longer drifts the package that holds it.
 unpublished_drift:
   tom_specs_core: >-
-    0.5.5 to 0.5.7: NoArtifactReason.release and Document.checkedWith for the
+    0.5.5 to 0.5.8: NoArtifactReason.release and Document.checkedWith for the
     release document PRM; @ContentType's embedded arguments (mediaType,
-    schema, shape, itemKey); the markers @TestBasis and @TestFacet. Published
-    with the model release.
+    schema, shape, itemKey); the markers @TestBasis and @TestFacet; the
+    Field qualifier deprecated. Published with the model release.
   tom_som_dart_runtime: >-
-    1.17.0: the manifest version kept in step with the model by
+    1.18.0: the manifest version kept in step with the model by
     :som-generate's packaging hook; the content-type meta record carries the
-    four embedded fields (bridge and diff). Published with the model release.
+    four embedded fields (bridge and diff); a form field's deprecated reason
+    (FormFieldSpec, the meta, bridge and diff), SpecEditor.setFormValue
+    refusing a new value for it, and deprecatedFieldFindings. Published with
+    the model release.
   tom_som_dart_v0: >-
-    1.17.0: regenerated for the release document PRM
+    1.18.0: regenerated for the release document PRM
     (D14ProductReleaseManagement) with its schema product-and-release-management
-    and its embedded dependency changes (DEPCH), and for the
-    examples-and-criteria facet and the shared sections register; the sample
+    and its embedded dependency changes (DEPCH), for the
+    examples-and-criteria facet and the shared sections register, and for the
+    deprecated release fields of the Blueprint and their homes in the PRM; the sample
     tools decode and validate each
     sample against its own root. Published with the model release.
   tom_specs_model: >-
-    1.14.0 to 1.17.0: the release document PRM and its classes, the
+    1.14.0 to 1.18.0: the release document PRM and its classes, the
     container's fifteenth root, its sample and tests, the dependency changes
     (DEPCH) with the schema schemas/dependency-change/1.0; the
     examples-and-criteria facet (ExamplesAndCriteria, the test cases of every
     requirement kind, an operation's pre- and postconditions, an error code's
     raisedBy, origin) with its sample; the shared sections register and the
-    synchronization points' references to it, with their samples; the release
-    cycles authority with its
+    synchronization points' references to it, with their samples; the
+    deprecated release fields of the Blueprint (SGOVBS, FPE deliveryStatus and
+    changeHistory), the PRM's nextReview and featureStatus, the
+    dependencyChanges references; the release cycles authority with its
     images. Published with the next model release.
   tom_specs_clitool: >-
     Since 0.20.5: README (the release procedure publishes the release set's
@@ -140,7 +146,11 @@ unpublished_drift:
     counts a root's checkedWith documents, and the embedded content type is
     checked; the meta, schema generator and nine meta emitters carry embedded
     content; the bundled dependency-change schema; the outline script knows
-    D14; the §10.2 invariant TEST-FACET. Released with the model release.
+    D14; the §10.2 invariant TEST-FACET; the Field qualifier deprecated in
+    the meta, the Dart, TypeScript and JavaScript meta emitters and the
+    model JSON,
+    :spec-validate's deprecated-field warnings, and the command
+    :spec-prm-migrate. Released with the model release.
   tom_code_specs: >-
     0.19.2: a doc comment of CsViewModel names tom_flutter_ui as
     TomObservingWidget's package (501e0382); no API change. Published with its

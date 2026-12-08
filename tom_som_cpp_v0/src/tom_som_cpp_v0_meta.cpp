@@ -497,6 +497,7 @@ void buildExternalSystemsContextChildren(som::SomMetaNode& parent, std::vector<s
 void buildFacetCriterionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildFacetExampleEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildFamilyComponentRefChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildFeatureDeliveryStatusChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildFeatureDependenciesChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildFeatureDependencyEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildFeatureHookEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -28589,8 +28590,9 @@ void buildDeferredScopeItemEntryChildren(som::SomMetaNode& parent, std::vector<s
     (*n).form->fields.push_back(som::SomFormFieldMeta{"category", "String", "Category (Feature, Process, etc.)", false, "Feature, Process, etc.", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"targetPhase", "String", "Target Phase (when this will be addressed)", false, "Which future phase will address this item", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"deferralReason", "String", "Deferral Reason (why not in current scope)", false, "Why this item is not in the current scope", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"dependencies", "String", "Dependencies (what must be done before this can be addressed)", false, "What must be done before this can be addressed", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"estimatedEffort", "String", "Estimated Effort (rough sizing for planning purposes)", false, "Rough sizing for planning purposes", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"dependencies", "String", "Dependencies (what must be done before this can be addressed)", false, "What must be done before this can be addressed that is no dependency change of a release; those go in dependencyChanges", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"dependencyChanges", "String", "Dependency Changes", false, "The dependency changes of a release document this item waits for, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"estimatedEffort", "String", "Estimated Effort (rough sizing for planning purposes)", false, "Rough sizing for planning purposes", 6, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
   }
 }
@@ -28963,6 +28965,30 @@ void buildDeliveryRecordChildren(som::SomMetaNode& parent, std::vector<std::stri
         n.classDocComment = "A feature switched off for this release after a late slip (form).";
       },
       buildSwitchedOffFeatureChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "DeliveryRecord";
+    (*ln).memberName = "featureStatus";
+    (*ln).sectionId = "FEDLST-FEAT-LST";
+    (*ln).sectionIdPattern = "FEDLST-FEAT-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "FeatureDeliveryStatus";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 3;
+    (*ln).contentHelp = "Add one entry per Blueprint feature this release works on: the feature and its delivery status.";
+    (*ln).docComment = "Where each feature of the release stands in its delivery.";
+    ln->elementNode = metaCx("FeatureDeliveryStatus", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "FeatureDeliveryStatus";
+        n.classSectionId = "FEDLST";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "FeatureDeliveryStatus";
+        n.docComment = "A feature's delivery status in this release (form).";
+        n.classDocComment = "A feature's delivery status in this release (form).";
+      },
+      buildFeatureDeliveryStatusChildren);
     parent.addChild(std::move(ln));
   }
 }
@@ -38546,6 +38572,24 @@ void buildFamilyComponentRefChildren(som::SomMetaNode& parent, std::vector<std::
   }
 }
 
+void buildFeatureDeliveryStatusChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "FeatureDeliveryStatus";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"feature", "String", "Feature", true, "The Blueprint feature (FPE-…).", 0, std::vector<std::string>{}, std::vector<std::string>{"FPE.@sectionId"}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"status", "String", "Delivery Status", true, "Backlog / Planned / InDevelopment / InTest / Delivered", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+}
+
 void buildFeatureDependenciesChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
   {
     auto n = std::make_unique<som::SomMetaNode>();
@@ -39110,8 +39154,9 @@ void buildFeaturePriorityEntryChildren(som::SomMetaNode& parent, std::vector<std
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"dependsOnFeatures", "String", "Depends on Features", false, "Derived from the feature dependency rows (FDE) whose source is this feature: the features it requires; edit the rows, not this field. Each names this feature back in its blocksFeatures.", 0, std::vector<std::string>{}, std::vector<std::string>{"FPE.@sectionId"}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"blocksFeatures", "String", "Blocks Features", false, "Derived from the feature dependency rows (FDE) whose target is this feature: the features blocked until it completes; edit the rows, not this field. Each names this feature back in its dependsOnFeatures.", 1, std::vector<std::string>{}, std::vector<std::string>{"FPE.@sectionId"}, false, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"externalDependencies", "String", "External Dependencies", false, "External systems, APIs, vendors, or approvals", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"dependencyCriticalPath", "String", "On Dependency Critical Path", false, "Yes / No", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"externalDependencies", "String", "External Dependencies", false, "External systems, APIs, vendors, or approvals that are no dependency change of a release; those go in dependencyChanges", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"dependencyChanges", "String", "Dependency Changes", false, "The dependency changes of a release document this feature needs, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"dependencyCriticalPath", "String", "On Dependency Critical Path", false, "Yes / No", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"PMBOK Guide 7th edition 2021 — the PMI project life-cycle guidance covers scope prioritization and dependency management\",\"ISO 21502:2020 — the guidance on project management defines scope, dependency, and delivery-sequence management\"],\"connotation\":\"Captures which features a priority entry depends on or blocks, its external dependencies, and critical-path membership.\"}", nullptr)});
     parent.addChild(std::move(n));
   }
@@ -66086,6 +66131,7 @@ void buildReleaseDefinitionChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).form->fields.push_back(som::SomFormFieldMeta{"plannedRelease", "String", "Planned Release", false, "ISO 8601 date.", 9, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"actualRelease", "String", "Actual Release", false, "ISO 8601 date the release was tagged.", 10, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"tag", "String", "Tag", false, "The git tag, once released.", 11, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"nextReview", "String", "Next Plan Review", false, "ISO 8601 date of the next formal review of the release plan.", 12, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
     parent.addChild(std::move(n));
   }
   {
@@ -79991,7 +80037,7 @@ void buildStageEntryChildren(som::SomMetaNode& parent, std::vector<std::string>&
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 11;
     (*n).contentType = som::SomContentTypeMeta{"text", ""};
-    (*n).contentHelp = "Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness.";
+    (*n).contentHelp = "Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness. What a particular release delivers belongs in that release's document (PRM), not here.";
     (*n).docComment = "Feature Scope narrative.";
     parent.addChild(std::move(n));
   }
@@ -98461,6 +98507,9 @@ void* metaNavFactoryFacetExampleEntry(const som::SomMetaTree* tree, const std::s
 void* metaNavFactoryFamilyComponentRef(const som::SomMetaTree* tree, const std::string& path) {
   return new NavFamilyComponentRef{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactoryFeatureDeliveryStatus(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavFeatureDeliveryStatus{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactoryFeatureDependencyEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavFeatureDependencyEntry{som::SomMetaRef(tree, path)};
 }
@@ -100068,6 +100117,9 @@ void* metaIdFactoryFacetExampleEntry(const som::SomMetaTree* tree, const std::st
 }
 void* metaIdFactoryFamilyComponentRef(const som::SomMetaTree* tree, const std::string& path) {
   return new IdFamilyComponentRef{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactoryFeatureDeliveryStatus(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdFeatureDeliveryStatus{som::SomMetaRef(tree, path)};
 }
 void* metaIdFactoryFeatureDependencyEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdFeatureDependencyEntry{som::SomMetaRef(tree, path)};
@@ -106103,6 +106155,9 @@ som::SomListMetaRef navDeliveryRecord_items(NavDeliveryRecord x) {
 som::SomListMetaRef navDeliveryRecord_switchedOff(NavDeliveryRecord x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SWOFEA-SWIT-LST"), metaNavFactorySwitchedOffFeature);
 }
+som::SomListMetaRef navDeliveryRecord_featureStatus(NavDeliveryRecord x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "FEDLST-FEAT-LST"), metaNavFactoryFeatureDeliveryStatus);
+}
 som::SomMetaRef navDeliveryScope_content(NavDeliveryScope x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -107685,6 +107740,9 @@ som::SomMetaRef navFacetExampleEntry_content(NavFacetExampleEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
 som::SomMetaRef navFamilyComponentRef_content(NavFamilyComponentRef x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
+som::SomMetaRef navFeatureDeliveryStatus_content(NavFeatureDeliveryStatus x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
 som::SomMetaRef navFeatureDependencies_content(NavFeatureDependencies x) {
@@ -128042,6 +128100,9 @@ som::SomListMetaRef idD14ProductReleaseManagement_DELITE_ITEM_LST(IdD14ProductRe
 }
 som::SomListMetaRef idD14ProductReleaseManagement_SWOFEA_SWIT_LST(IdD14ProductReleaseManagement x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "deliveryRecord/SWOFEA-SWIT-LST"), metaIdFactorySwitchedOffFeature);
+}
+som::SomListMetaRef idD14ProductReleaseManagement_FEDLST_FEAT_LST(IdD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "deliveryRecord/FEDLST-FEAT-LST"), metaIdFactoryFeatureDeliveryStatus);
 }
 som::SomMetaRef idDashboardEntry_DAENCO(IdDashboardEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "DAENCO"));

@@ -189,6 +189,7 @@ const MetaFormField({
   this.refersTo = const [],
   this.code = false,
   this.multiParagraph = false,
+  this.deprecated,
 });
 ```
 

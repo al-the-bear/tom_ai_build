@@ -9,6 +9,31 @@ import '../common/enums.dart';
 
 import '../document_stubs.dart';
 
+/// Why the stage overview's baseline fields are deprecated: the plan
+/// baseline is a revision of the release document.
+const _baselineToRevision =
+    'a plan baseline belongs to the release it plans: it is a revision entry '
+    'of the release document (PRM, revisionHistory); tomspecs '
+    ':spec-prm-migrate moves it';
+
+/// Why the baseline's planned start is deprecated.
+const _plannedStartToRelease =
+    'the planned start belongs to the release it plans: the release '
+    'document\'s release part (PRM, REL plannedStart); tomspecs '
+    ':spec-prm-migrate moves it';
+
+/// Why the baseline's planned end is deprecated.
+const _plannedEndToRelease =
+    'the planned end belongs to the release it plans: the release '
+    'document\'s release part (PRM, REL plannedRelease); tomspecs '
+    ':spec-prm-migrate moves it';
+
+/// Why the baseline's next review is deprecated.
+const _nextReviewToRelease =
+    'the next plan review belongs to the release it plans: the release '
+    'document\'s release part (PRM, REL nextReview); tomspecs '
+    ':spec-prm-migrate moves it';
+
 /// 13. System Stage Plan. Seeds → DRM.
 ///
 /// Define the overall staging strategy for the system rollout. A stage
@@ -987,48 +1012,56 @@ class StageOverview extends DocSpecsSection {
       String,
       'Baseline Version',
       hint: 'Version identifier of the current baseline plan, e.g. v2.1',
+      deprecated: _baselineToRevision,
     ),
     Field(
       'baselineApprovalDate',
       String,
       'Baseline Approval Date',
       hint: 'Date the current baseline was formally approved, e.g. 2026-03-15',
+      deprecated: _baselineToRevision,
     ),
     Field(
       'baselineApprovedBy',
       String,
       'Baseline Approved By',
       hint: 'Name or role of the person/board who approved the baseline',
+      deprecated: _baselineToRevision,
     ),
     Field(
       'plannedStartDate',
       String,
       'Planned Start Date',
       hint: 'Overall programme start date from baseline, e.g. 2026-04-01',
+      deprecated: _plannedStartToRelease,
     ),
     Field(
       'plannedEndDate',
       String,
       'Planned End Date',
       hint: 'Overall programme end date from baseline, e.g. 2027-09-30',
+      deprecated: _plannedEndToRelease,
     ),
     Field(
       'lastPlanRevisionDate',
       String,
       'Last Plan Revision Date',
       hint: 'Date the staging plan was last revised, e.g. 2026-06-01',
+      deprecated: _baselineToRevision,
     ),
     Field(
       'revisionCount',
       String,
       'Revision Count',
       hint: 'Number of baseline revisions since initial approval',
+      deprecated: _baselineToRevision,
     ),
     Field(
       'nextScheduledReview',
       String,
       'Next Scheduled Review',
       hint: 'Date of the next formal plan review, e.g. 2026-07-15',
+      deprecated: _nextReviewToRelease,
     ),
   ])
   @SerializationOrder(2)
@@ -2261,7 +2294,8 @@ class StageEntry extends DocSpecsSection {
     'Detailed feature scope for this stage: what is included '
     'and explicitly excluded, minimum viable scope, dependencies on '
     'prior stages, features deferred to future stages, acceptance '
-    'criteria for scope completeness.',
+    'criteria for scope completeness. What a particular release delivers '
+    'belongs in that release\'s document (PRM), not here.',
   )
   @SerializationOrder(11)
   TextSection featureScope = TextSection();
@@ -3934,7 +3968,18 @@ class FeaturePriorityEntry extends DocSpecsSection {
       'externalDependencies',
       String,
       'External Dependencies',
-      hint: 'External systems, APIs, vendors, or approvals',
+      hint:
+          'External systems, APIs, vendors, or approvals that are no '
+          'dependency change of a release; those go in dependencyChanges',
+    ),
+    Field(
+      'dependencyChanges',
+      String,
+      'Dependency Changes',
+      hint:
+          'The dependency changes of a release document this feature needs, '
+          'comma-separated, each `<prm path>#DEP-<n>` (the release '
+          'document\'s path and the entry\'s key in its dependency changes)',
     ),
     Field(
       'dependencyCriticalPath',
@@ -4052,6 +4097,10 @@ class FeaturePriorityEntry extends DocSpecsSection {
       String,
       'Delivery Status',
       hint: 'Backlog / Planned / InDevelopment / InTest / Delivered',
+      deprecated:
+          'what a release delivers belongs to its release document: the '
+          'feature\'s status is in the PRM\'s delivery record '
+          '(DLR, featureStatus); tomspecs :spec-prm-migrate moves it',
     ),
     Field(
       'confidenceLevel',
@@ -4070,6 +4119,10 @@ class FeaturePriorityEntry extends DocSpecsSection {
       String,
       'Change History',
       hint: 'Brief log of priority/stage changes',
+      deprecated:
+          'history is not kept in the specification: it is in the release '
+          'change reports and git; tomspecs :spec-prm-migrate lists the '
+          'value and clears it',
     ),
   ])
   @SerializationOrder(9)

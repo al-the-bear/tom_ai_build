@@ -220,8 +220,13 @@ export {
   SpecValidationError,
   validateDocument,
   specDerivedNumbers,
+  deprecatedFieldFindings,
 } from './spec_validator';
-export type { SpecValidationCodeValue, SpecDerivedNumber } from './spec_validator';
+export type {
+  SpecValidationCodeValue,
+  SpecDerivedNumber,
+  SpecDeprecatedField,
+} from './spec_validator';
 
 // the link checks of one document (tom_specs_model_rules.md §9.7)
 export { validateLinks } from './spec_links_validator';

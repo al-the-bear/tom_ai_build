@@ -16084,7 +16084,7 @@ List<SomMetaNode> _mc$DeferredScopeItemEntry(Set<String> s) => [
           typeName: 'String',
           serializationOrder: 0,
           docComment: 'The section\'s body content. For a `@Form`-annotated member this is the\nform\'s **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section\'s `form`.',
-          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'itemDescription', typeName: 'String', description: 'Item Description', required: true, hint: 'Describe the item being deferred to a future phase', order: 0), SomFormFieldMeta(name: 'category', typeName: 'String', description: 'Category (Feature, Process, etc.)', hint: 'Feature, Process, etc.', order: 1), SomFormFieldMeta(name: 'targetPhase', typeName: 'String', description: 'Target Phase (when this will be addressed)', hint: 'Which future phase will address this item', order: 2), SomFormFieldMeta(name: 'deferralReason', typeName: 'String', description: 'Deferral Reason (why not in current scope)', hint: 'Why this item is not in the current scope', order: 3), SomFormFieldMeta(name: 'dependencies', typeName: 'String', description: 'Dependencies (what must be done before this can be addressed)', hint: 'What must be done before this can be addressed', order: 4), SomFormFieldMeta(name: 'estimatedEffort', typeName: 'String', description: 'Estimated Effort (rough sizing for planning purposes)', hint: 'Rough sizing for planning purposes', order: 5)])),
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'itemDescription', typeName: 'String', description: 'Item Description', required: true, hint: 'Describe the item being deferred to a future phase', order: 0), SomFormFieldMeta(name: 'category', typeName: 'String', description: 'Category (Feature, Process, etc.)', hint: 'Feature, Process, etc.', order: 1), SomFormFieldMeta(name: 'targetPhase', typeName: 'String', description: 'Target Phase (when this will be addressed)', hint: 'Which future phase will address this item', order: 2), SomFormFieldMeta(name: 'deferralReason', typeName: 'String', description: 'Deferral Reason (why not in current scope)', hint: 'Why this item is not in the current scope', order: 3), SomFormFieldMeta(name: 'dependencies', typeName: 'String', description: 'Dependencies (what must be done before this can be addressed)', hint: 'What must be done before this can be addressed that is no dependency change of a release; those go in dependencyChanges', order: 4), SomFormFieldMeta(name: 'dependencyChanges', typeName: 'String', description: 'Dependency Changes', hint: 'The dependency changes of a release document this item waits for, comma-separated, each `<prm path>#DEP-<n>` (the release document\'s path and the entry\'s key in its dependency changes)', order: 5), SomFormFieldMeta(name: 'estimatedEffort', typeName: 'String', description: 'Estimated Effort (rough sizing for planning purposes)', hint: 'Rough sizing for planning purposes', order: 6)])),
     ];
 
 List<SomMetaNode> _mc$DeliverableDependencies(Set<String> s) => [
@@ -16294,6 +16294,17 @@ List<SomMetaNode> _mc$DeliveryRecord(Set<String> s) => [
           contentHelp: 'Add one entry per feature switched off for this release because a dependency missed its deadline.',
           docComment: 'The features switched off after a late slip.',
           elementNode: _cx('SwitchedOffFeature', s, _mc$SwitchedOffFeature, (r, c) => SomMetaNode(className: 'SwitchedOffFeature', classSectionId: 'SWOFEA', kind: SomMetaKind.complex, typeName: 'SwitchedOffFeature', docComment: 'A feature switched off for this release after a late slip (form).', classDocComment: 'A feature switched off for this release after a late slip (form).', recursive: r, children: c))),
+       SomMetaNode(
+          className: 'DeliveryRecord',
+          memberName: 'featureStatus',
+          sectionId: 'FEDLST-FEAT-LST',
+          sectionIdPattern: 'FEDLST-FEAT-xxx',
+          kind: SomMetaKind.list,
+          typeName: 'FeatureDeliveryStatus',
+          serializationOrder: 3,
+          contentHelp: 'Add one entry per Blueprint feature this release works on: the feature and its delivery status.',
+          docComment: 'Where each feature of the release stands in its delivery.',
+          elementNode: _cx('FeatureDeliveryStatus', s, _mc$FeatureDeliveryStatus, (r, c) => SomMetaNode(className: 'FeatureDeliveryStatus', classSectionId: 'FEDLST', kind: SomMetaKind.complex, typeName: 'FeatureDeliveryStatus', docComment: 'A feature\'s delivery status in this release (form).', classDocComment: 'A feature\'s delivery status in this release (form).', recursive: r, children: c))),
     ];
 
 List<SomMetaNode> _mc$DeliveryScope(Set<String> s) => [
@@ -22099,6 +22110,17 @@ List<SomMetaNode> _mc$FamilyComponentRef(Set<String> s) => [
           form: SomFormMeta(fields: [SomFormFieldMeta(name: 'componentId', typeName: 'String', description: 'Component ID', required: true, hint: 'The referenced UI component — a UI component section id (UICOM-COMP-…)', order: 0, refersTo: ['UICOM.@sectionId']), SomFormFieldMeta(name: 'familyRole', typeName: 'String', description: 'Family Role', hint: 'Primary, secondary, specialized', order: 1), SomFormFieldMeta(name: 'relationToOthers', typeName: 'String', description: 'Relation to Others', hint: 'How it relates to other family members', order: 2)])),
     ];
 
+List<SomMetaNode> _mc$FeatureDeliveryStatus(Set<String> s) => [
+       SomMetaNode(
+          className: 'FeatureDeliveryStatus',
+          memberName: 'content',
+          kind: SomMetaKind.form,
+          typeName: 'String',
+          serializationOrder: 0,
+          docComment: 'The section\'s body content. For a `@Form`-annotated member this is the\nform\'s **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section\'s `form`.',
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'feature', typeName: 'String', description: 'Feature', required: true, hint: 'The Blueprint feature (FPE-…).', order: 0, refersTo: ['FPE.@sectionId']), SomFormFieldMeta(name: 'status', typeName: 'String', description: 'Delivery Status', required: true, hint: 'Backlog / Planned / InDevelopment / InTest / Delivered', order: 1)])),
+    ];
+
 List<SomMetaNode> _mc$FeatureDependencies(Set<String> s) => [
        SomMetaNode(
           className: 'FeatureDependencies',
@@ -22418,7 +22440,7 @@ List<SomMetaNode> _mc$FeaturePriorityEntry(Set<String> s) => [
           typeName: 'String',
           serializationOrder: 6,
           docComment: 'Dependencies.',
-          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'dependsOnFeatures', typeName: 'String', description: 'Depends on Features', hint: 'Derived from the feature dependency rows (FDE) whose source is this feature: the features it requires; edit the rows, not this field. Each names this feature back in its blocksFeatures.', order: 0, refersTo: ['FPE.@sectionId']), SomFormFieldMeta(name: 'blocksFeatures', typeName: 'String', description: 'Blocks Features', hint: 'Derived from the feature dependency rows (FDE) whose target is this feature: the features blocked until it completes; edit the rows, not this field. Each names this feature back in its dependsOnFeatures.', order: 1, refersTo: ['FPE.@sectionId']), SomFormFieldMeta(name: 'externalDependencies', typeName: 'String', description: 'External Dependencies', hint: 'External systems, APIs, vendors, or approvals', order: 2), SomFormFieldMeta(name: 'dependencyCriticalPath', typeName: 'String', description: 'On Dependency Critical Path', hint: 'Yes / No', order: 3)]),
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'dependsOnFeatures', typeName: 'String', description: 'Depends on Features', hint: 'Derived from the feature dependency rows (FDE) whose source is this feature: the features it requires; edit the rows, not this field. Each names this feature back in its blocksFeatures.', order: 0, refersTo: ['FPE.@sectionId']), SomFormFieldMeta(name: 'blocksFeatures', typeName: 'String', description: 'Blocks Features', hint: 'Derived from the feature dependency rows (FDE) whose target is this feature: the features blocked until it completes; edit the rows, not this field. Each names this feature back in its dependsOnFeatures.', order: 1, refersTo: ['FPE.@sectionId']), SomFormFieldMeta(name: 'externalDependencies', typeName: 'String', description: 'External Dependencies', hint: 'External systems, APIs, vendors, or approvals that are no dependency change of a release; those go in dependencyChanges', order: 2), SomFormFieldMeta(name: 'dependencyChanges', typeName: 'String', description: 'Dependency Changes', hint: 'The dependency changes of a release document this feature needs, comma-separated, each `<prm path>#DEP-<n>` (the release document\'s path and the entry\'s key in its dependency changes)', order: 3), SomFormFieldMeta(name: 'dependencyCriticalPath', typeName: 'String', description: 'On Dependency Critical Path', hint: 'Yes / No', order: 4)]),
           extra: [SomMetaExtra(annotation: 'StandardReferences', args: {'standards': ['PMBOK Guide 7th edition 2021 — the PMI project life-cycle guidance covers scope prioritization and dependency management', 'ISO 21502:2020 — the guidance on project management defines scope, dependency, and delivery-sequence management'], 'connotation': 'Captures which features a priority entry depends on or blocks, its external dependencies, and critical-path membership.'})]),
        SomMetaNode(
           className: 'FeaturePriorityEntry',
@@ -22450,7 +22472,7 @@ List<SomMetaNode> _mc$FeaturePriorityEntry(Set<String> s) => [
           typeName: 'String',
           serializationOrder: 9,
           docComment: 'Status.',
-          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'prioritizationStatus', typeName: 'String', description: 'Prioritization Status', required: true, hint: 'Draft / UnderReview / Prioritized / Deferred / Dropped', order: 0), SomFormFieldMeta(name: 'deliveryStatus', typeName: 'String', description: 'Delivery Status', hint: 'Backlog / Planned / InDevelopment / InTest / Delivered', order: 1), SomFormFieldMeta(name: 'confidenceLevel', typeName: 'ImportanceBand', description: 'Confidence Level', hint: 'Qualitative confidence band.', order: 2, enumValues: ['critical', 'high', 'medium', 'low']), SomFormFieldMeta(name: 'lastReviewedDate', typeName: 'String', description: 'Last Reviewed Date', hint: 'When last reviewed in prioritization', order: 3), SomFormFieldMeta(name: 'changeHistory', typeName: 'String', description: 'Change History', hint: 'Brief log of priority/stage changes', order: 4)]),
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'prioritizationStatus', typeName: 'String', description: 'Prioritization Status', required: true, hint: 'Draft / UnderReview / Prioritized / Deferred / Dropped', order: 0), SomFormFieldMeta(name: 'deliveryStatus', typeName: 'String', description: 'Delivery Status', hint: 'Backlog / Planned / InDevelopment / InTest / Delivered', order: 1, deprecated: 'what a release delivers belongs to its release document: the feature\'s status is in the PRM\'s delivery record (DLR, featureStatus); tomspecs :spec-prm-migrate moves it'), SomFormFieldMeta(name: 'confidenceLevel', typeName: 'ImportanceBand', description: 'Confidence Level', hint: 'Qualitative confidence band.', order: 2, enumValues: ['critical', 'high', 'medium', 'low']), SomFormFieldMeta(name: 'lastReviewedDate', typeName: 'String', description: 'Last Reviewed Date', hint: 'When last reviewed in prioritization', order: 3), SomFormFieldMeta(name: 'changeHistory', typeName: 'String', description: 'Change History', hint: 'Brief log of priority/stage changes', order: 4, deprecated: 'history is not kept in the specification: it is in the release change reports and git; tomspecs :spec-prm-migrate lists the value and clears it')]),
           extra: [SomMetaExtra(annotation: 'StandardReferences', args: {'standards': ['PMBOK Guide 7th edition 2021 — the PMI project life-cycle guidance covers scope prioritization and dependency management', 'ISO 21502:2020 — the guidance on project management defines scope, dependency, and delivery-sequence management'], 'connotation': 'Records the prioritization and delivery status, confidence, and change history for a feature priority entry.'})]),
     ];
 
@@ -38024,7 +38046,7 @@ List<SomMetaNode> _mc$ReleaseDefinition(Set<String> s) => [
           typeName: 'String',
           serializationOrder: 0,
           docComment: 'The section\'s body content. For a `@Form`-annotated member this is the\nform\'s **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section\'s `form`.',
-          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'product', typeName: 'String', description: 'Product', required: true, hint: 'The product id, as its quest record names it, e.g. "tom_uam".', order: 0), SomFormFieldMeta(name: 'version', typeName: 'String', description: 'Version', required: true, hint: 'Semantic version, unique in the product, e.g. "1.4.1".', order: 1), SomFormFieldMeta(name: 'kind', typeName: 'ReleaseKind', description: 'Kind', required: true, hint: 'initial, emergency, patch, minor or major.', order: 2, enumValues: ['initial', 'emergency', 'patch', 'minor', 'major']), SomFormFieldMeta(name: 'line', typeName: 'String', description: 'Line', hint: 'The major the release belongs to, e.g. "1.x".', order: 3), SomFormFieldMeta(name: 'path', typeName: 'ReleasePath', description: 'Path', hint: 'The path Phase 0 decided: initial, full, short or emergency.', order: 4, enumValues: ['initial', 'full', 'short', 'emergency']), SomFormFieldMeta(name: 'status', typeName: 'ReleaseStatus', description: 'Status', required: true, hint: 'planned, inWork, released or withdrawn.', order: 5, enumValues: ['planned', 'inWork', 'released', 'withdrawn']), SomFormFieldMeta(name: 'base', typeName: 'String', description: 'Base Release', hint: 'The released version this release starts from; empty for the initial development.', order: 6), SomFormFieldMeta(name: 'plannedStart', typeName: 'String', description: 'Planned Start', hint: 'ISO 8601 date.', order: 7), SomFormFieldMeta(name: 'actualStart', typeName: 'String', description: 'Actual Start', hint: 'ISO 8601 date the release run started.', order: 8), SomFormFieldMeta(name: 'plannedRelease', typeName: 'String', description: 'Planned Release', hint: 'ISO 8601 date.', order: 9), SomFormFieldMeta(name: 'actualRelease', typeName: 'String', description: 'Actual Release', hint: 'ISO 8601 date the release was tagged.', order: 10), SomFormFieldMeta(name: 'tag', typeName: 'String', description: 'Tag', hint: 'The git tag, once released.', order: 11)])),
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'product', typeName: 'String', description: 'Product', required: true, hint: 'The product id, as its quest record names it, e.g. "tom_uam".', order: 0), SomFormFieldMeta(name: 'version', typeName: 'String', description: 'Version', required: true, hint: 'Semantic version, unique in the product, e.g. "1.4.1".', order: 1), SomFormFieldMeta(name: 'kind', typeName: 'ReleaseKind', description: 'Kind', required: true, hint: 'initial, emergency, patch, minor or major.', order: 2, enumValues: ['initial', 'emergency', 'patch', 'minor', 'major']), SomFormFieldMeta(name: 'line', typeName: 'String', description: 'Line', hint: 'The major the release belongs to, e.g. "1.x".', order: 3), SomFormFieldMeta(name: 'path', typeName: 'ReleasePath', description: 'Path', hint: 'The path Phase 0 decided: initial, full, short or emergency.', order: 4, enumValues: ['initial', 'full', 'short', 'emergency']), SomFormFieldMeta(name: 'status', typeName: 'ReleaseStatus', description: 'Status', required: true, hint: 'planned, inWork, released or withdrawn.', order: 5, enumValues: ['planned', 'inWork', 'released', 'withdrawn']), SomFormFieldMeta(name: 'base', typeName: 'String', description: 'Base Release', hint: 'The released version this release starts from; empty for the initial development.', order: 6), SomFormFieldMeta(name: 'plannedStart', typeName: 'String', description: 'Planned Start', hint: 'ISO 8601 date.', order: 7), SomFormFieldMeta(name: 'actualStart', typeName: 'String', description: 'Actual Start', hint: 'ISO 8601 date the release run started.', order: 8), SomFormFieldMeta(name: 'plannedRelease', typeName: 'String', description: 'Planned Release', hint: 'ISO 8601 date.', order: 9), SomFormFieldMeta(name: 'actualRelease', typeName: 'String', description: 'Actual Release', hint: 'ISO 8601 date the release was tagged.', order: 10), SomFormFieldMeta(name: 'tag', typeName: 'String', description: 'Tag', hint: 'The git tag, once released.', order: 11), SomFormFieldMeta(name: 'nextReview', typeName: 'String', description: 'Next Plan Review', hint: 'ISO 8601 date of the next formal review of the release plan.', order: 12)])),
        SomMetaNode(
           className: 'ReleaseDefinition',
           memberName: 'takenIn',
@@ -45976,7 +45998,7 @@ List<SomMetaNode> _mc$StageEntry(Set<String> s) => [
           typeName: 'String',
           serializationOrder: 11,
           contentType: SomContentTypeMeta(type: 'text', description: ''),
-          contentHelp: 'Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness.',
+          contentHelp: 'Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness. What a particular release delivers belongs in that release\'s document (PRM), not here.',
           docComment: 'Feature Scope narrative.'),
        SomMetaNode(
           className: 'StageEntry',
@@ -46294,7 +46316,7 @@ List<SomMetaNode> _mc$StageOverview(Set<String> s) => [
           typeName: 'String',
           serializationOrder: 2,
           docComment: 'Planning baseline and revision history.',
-          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'baselineVersion', typeName: 'String', description: 'Baseline Version', hint: 'Version identifier of the current baseline plan, e.g. v2.1', order: 0), SomFormFieldMeta(name: 'baselineApprovalDate', typeName: 'String', description: 'Baseline Approval Date', hint: 'Date the current baseline was formally approved, e.g. 2026-03-15', order: 1), SomFormFieldMeta(name: 'baselineApprovedBy', typeName: 'String', description: 'Baseline Approved By', hint: 'Name or role of the person/board who approved the baseline', order: 2), SomFormFieldMeta(name: 'plannedStartDate', typeName: 'String', description: 'Planned Start Date', hint: 'Overall programme start date from baseline, e.g. 2026-04-01', order: 3), SomFormFieldMeta(name: 'plannedEndDate', typeName: 'String', description: 'Planned End Date', hint: 'Overall programme end date from baseline, e.g. 2027-09-30', order: 4), SomFormFieldMeta(name: 'lastPlanRevisionDate', typeName: 'String', description: 'Last Plan Revision Date', hint: 'Date the staging plan was last revised, e.g. 2026-06-01', order: 5), SomFormFieldMeta(name: 'revisionCount', typeName: 'String', description: 'Revision Count', hint: 'Number of baseline revisions since initial approval', order: 6), SomFormFieldMeta(name: 'nextScheduledReview', typeName: 'String', description: 'Next Scheduled Review', hint: 'Date of the next formal plan review, e.g. 2026-07-15', order: 7)]),
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'baselineVersion', typeName: 'String', description: 'Baseline Version', hint: 'Version identifier of the current baseline plan, e.g. v2.1', order: 0, deprecated: 'a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it'), SomFormFieldMeta(name: 'baselineApprovalDate', typeName: 'String', description: 'Baseline Approval Date', hint: 'Date the current baseline was formally approved, e.g. 2026-03-15', order: 1, deprecated: 'a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it'), SomFormFieldMeta(name: 'baselineApprovedBy', typeName: 'String', description: 'Baseline Approved By', hint: 'Name or role of the person/board who approved the baseline', order: 2, deprecated: 'a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it'), SomFormFieldMeta(name: 'plannedStartDate', typeName: 'String', description: 'Planned Start Date', hint: 'Overall programme start date from baseline, e.g. 2026-04-01', order: 3, deprecated: 'the planned start belongs to the release it plans: the release document\'s release part (PRM, REL plannedStart); tomspecs :spec-prm-migrate moves it'), SomFormFieldMeta(name: 'plannedEndDate', typeName: 'String', description: 'Planned End Date', hint: 'Overall programme end date from baseline, e.g. 2027-09-30', order: 4, deprecated: 'the planned end belongs to the release it plans: the release document\'s release part (PRM, REL plannedRelease); tomspecs :spec-prm-migrate moves it'), SomFormFieldMeta(name: 'lastPlanRevisionDate', typeName: 'String', description: 'Last Plan Revision Date', hint: 'Date the staging plan was last revised, e.g. 2026-06-01', order: 5, deprecated: 'a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it'), SomFormFieldMeta(name: 'revisionCount', typeName: 'String', description: 'Revision Count', hint: 'Number of baseline revisions since initial approval', order: 6, deprecated: 'a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it'), SomFormFieldMeta(name: 'nextScheduledReview', typeName: 'String', description: 'Next Scheduled Review', hint: 'Date of the next formal plan review, e.g. 2026-07-15', order: 7, deprecated: 'the next plan review belongs to the release it plans: the release document\'s release part (PRM, REL nextReview); tomspecs :spec-prm-migrate moves it')]),
           extra: [SomMetaExtra(annotation: 'StandardReferences', args: {'standards': ['PMBOK Guide 7th edition 2021 — the PMI project life-cycle guidance frames division of delivery work into sequential phases and stage gates', 'ISO 21502:2020 — the guidance on project management defines project life-cycle phases, stage gates, and phase reviews'], 'connotation': 'Captures the baseline version, approval details, planned start and end dates, revision history, and next scheduled review of the staging plan.'})]),
        SomMetaNode(
           className: 'StageOverview',
@@ -60893,6 +60915,7 @@ class DeliveryRecord$Nav extends SomMetaRef {
   SomMetaRef get content => SomMetaRef(tree, '$path/content');
   SomListMetaRef<DeliveredItem$Nav> get items => SomListMetaRef(tree, '$path/DELITE-ITEM-LST', DeliveredItem$Nav.new);
   SomListMetaRef<SwitchedOffFeature$Nav> get switchedOff => SomListMetaRef(tree, '$path/SWOFEA-SWIT-LST', SwitchedOffFeature$Nav.new);
+  SomListMetaRef<FeatureDeliveryStatus$Nav> get featureStatus => SomListMetaRef(tree, '$path/FEDLST-FEAT-LST', FeatureDeliveryStatus$Nav.new);
 }
 
 /// Dot-notation accessors of `DeliveryScope` (SOM §8). Every getter is one
@@ -62499,6 +62522,15 @@ class FacetExampleEntry$Nav extends SomMetaRef {
 /// document positions while `.meta` throws (the metadata tree ends there).
 class FamilyComponentRef$Nav extends SomMetaRef {
   FamilyComponentRef$Nav(super.tree, super.path);
+  SomMetaRef get content => SomMetaRef(tree, '$path/content');
+}
+
+/// Dot-notation accessors of `FeatureDeliveryStatus` (SOM §8). Every getter is one
+/// navigable position: `.path` is the absolute document path, `.meta` the
+/// metadata node. Past a recursive re-entry `.path` chains remain valid
+/// document positions while `.meta` throws (the metadata tree ends there).
+class FeatureDeliveryStatus$Nav extends SomMetaRef {
+  FeatureDeliveryStatus$Nav(super.tree, super.path);
   SomMetaRef get content => SomMetaRef(tree, '$path/content');
 }
 
@@ -76721,6 +76753,7 @@ class D14ProductReleaseManagement$Id extends SomMetaRef {
   SomListMetaRef<SyncPointEntry$Id> get SYNPOI_SYNC_LST => SomListMetaRef(tree, '$path/SYNPOI-SYNC-LST', SyncPointEntry$Id.new);
   SomListMetaRef<DeliveredItem$Id> get DELITE_ITEM_LST => SomListMetaRef(tree, '$path/deliveryRecord/DELITE-ITEM-LST', DeliveredItem$Id.new);
   SomListMetaRef<SwitchedOffFeature$Id> get SWOFEA_SWIT_LST => SomListMetaRef(tree, '$path/deliveryRecord/SWOFEA-SWIT-LST', SwitchedOffFeature$Id.new);
+  SomListMetaRef<FeatureDeliveryStatus$Id> get FEDLST_FEAT_LST => SomListMetaRef(tree, '$path/deliveryRecord/FEDLST-FEAT-LST', FeatureDeliveryStatus$Id.new);
 }
 
 /// ID-tree accessors of `DashboardEntry` (SOM §8): getters named by section
@@ -77567,6 +77600,13 @@ class FacetExampleEntry$Id extends SomMetaRef {
 /// one step. `.path` and `.meta` agree with the dot-notation surface.
 class FamilyComponentRef$Id extends SomMetaRef {
   FamilyComponentRef$Id(super.tree, super.path);
+}
+
+/// ID-tree accessors of `FeatureDeliveryStatus` (SOM §8): getters named by section
+/// id (`-` → `_`), hoisted through id-less members so every reachable id is
+/// one step. `.path` and `.meta` agree with the dot-notation surface.
+class FeatureDeliveryStatus$Id extends SomMetaRef {
+  FeatureDeliveryStatus$Id(super.tree, super.path);
 }
 
 /// ID-tree accessors of `FeatureDependencyEntry` (SOM §8): getters named by section

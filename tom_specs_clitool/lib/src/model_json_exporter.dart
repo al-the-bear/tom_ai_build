@@ -245,6 +245,8 @@ class ModelJsonExporter {
                 // The values hold paragraphs or blocks: the markdown rendition
                 // writes them as `Field:` paragraphs, never as a table row.
                 if (ff.multiParagraph) 'multiParagraph': true,
+                // Closed to new values; the text says where they belong now.
+                if (ff.deprecated.isNotEmpty) 'deprecated': ff.deprecated,
               },
             )
             .toList();

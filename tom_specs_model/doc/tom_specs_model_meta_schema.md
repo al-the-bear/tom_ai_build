@@ -264,7 +264,7 @@ an `<id>-form` format. Each entry always carries `name`, `label`
 (the declared description, else the field name split on PascalCase), `type` (the
 Dart type name) and `required`; `hint`, `enumValues`, `refersTo` and `countOf`
 are omitted when empty, `code` and `multiParagraph` are omitted when `false`,
-and `derivedFrom`, `inverseOf` and `summaryOf` are omitted when the field states
+`deprecated` is omitted for a live field, and `derivedFrom`, `inverseOf` and `summaryOf` are omitted when the field states
 none.
 
 `enumValues` lists the constant names when `type` is a model enum, so a runtime
@@ -362,6 +362,16 @@ which writes such a value as a `Field:` paragraph and never as a row of the
 form table. Like `code`, it changes only how the value is written and never
 constrains it. The key is optional, so `metaSchemaVersion` stays `1`: a reader
 that does not know it renders the field as before.
+
+`deprecated: "<text>"` states that the field is **closed to new values**
+(`Field.deprecated`); the text says why and where the value belongs now. It
+stays in the model so the documents that fill it still read. The writer of
+the Dart, the TypeScript and the JavaScript runtime refuses a non-empty value
+for it, and their
+`deprecatedFieldFindings` reports a filled one as a warning, never as an
+error. The key is optional, so
+`metaSchemaVersion` stays `1`: a reader that does not know it reads and writes
+the field as before.
 
 ## Validation contract
 

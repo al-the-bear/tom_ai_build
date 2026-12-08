@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.8
+
+- `Field(deprecated: '<why and where the value belongs now>')`: a form field
+  kept in the model so documents that fill it still read, but closed to new
+  values. The writers refuse a non-empty value for it, and the validation of a
+  document reports a filled one as a warning.
+
 ## 0.5.7
 
 - Two class markers for the examples-and-criteria facet of `tom_specs_model`:

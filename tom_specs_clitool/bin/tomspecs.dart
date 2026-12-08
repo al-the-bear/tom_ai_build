@@ -512,6 +512,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecRenameId,
   ),
   _tool(
+    'spec-prm-migrate',
+    "Move the Blueprint's deprecated release fields into a release document",
+    specPrmMigrateParser,
+    runSpecPrmMigrate,
+  ),
+  _tool(
     'spec-status',
     'Write the specification status matrix (quality/status.md)',
     specStatusParser,

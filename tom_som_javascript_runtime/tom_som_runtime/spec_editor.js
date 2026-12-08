@@ -280,6 +280,12 @@ class SpecEditor {
    */
   setFormValue(path, field, v) {
     const ff = this._formField(path, field);
+    // A deprecated field is closed to new values; clearing stays allowed.
+    if (ff.deprecated != null && v !== null && v !== undefined && v !== '') {
+      throw new Error(
+        `form field "${field}" of ${path} is deprecated: ${ff.deprecated}`,
+      );
+    }
     const stored =
       ff.enumValues.length > 0
         ? somFormatEnumName(this._stringOrNull(v, path, field), ff.enumValues)

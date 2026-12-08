@@ -58,7 +58,7 @@
             - outOfScopeItems: `ScopeItemEntry`[]
               - content @Form(category, rationale, relatedRequirements, itemDescription)
             - deferredItems: `DeferredScopeItemEntry`[]
-              - content @Form(itemDescription, category, targetPhase, deferralReason, dependencies, estimatedEffort)
+              - content @Form(itemDescription, category, targetPhase, deferralReason, dependencies, dependencyChanges, estimatedEffort)
             - scopeAssumptions: `String`[]
         - `SystemContext`
           - content @description
@@ -7109,7 +7109,7 @@
       - reviewers: `ReviewerRecord`[]
         - content @Form(memberId, displayName, role, guest)
     - release: `ReleaseDefinition`
-      - content @Form(product, version, kind, line, path, status, base, plannedStart, actualStart, plannedRelease, actualRelease, tag)
+      - content @Form(product, version, kind, line, path, status, base, plannedStart, actualStart, plannedRelease, actualRelease, tag, nextReview)
       - takenIn: `TakenInRelease`[]
         - content @Form(version, date)
       - replays: `ReplayedRelease`[]
@@ -7136,3 +7136,5 @@
         - content @Form(changeItem, delivered, released, acceptancePassed, dependenciesInProduction, enabledForUsers, documentationUpdated)
       - switchedOff: `SwitchedOffFeature`[]
         - content @Form(feature, dependency)
+      - featureStatus: `FeatureDeliveryStatus`[]
+        - content @Form(feature, status)

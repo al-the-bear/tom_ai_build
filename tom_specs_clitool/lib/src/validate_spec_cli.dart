@@ -12,6 +12,12 @@
 /// 3. **instance** — `validateDocument`: field kinds, enum values, list
 ///    minima, `refersTo` resolution (values, SOM §9).
 ///
+/// Beside the tiers it reports **warnings**: the filled form fields the model
+/// declares deprecated (`Field.deprecated`, `deprecatedFieldFindings`). A
+/// warning never fails the run — a document written before a field was
+/// deprecated stays valid until it is migrated — and never changes the exit
+/// code.
+///
 /// The root is detected from the document — the root key of a YAML file, the
 /// title id of a markdown file — and `--root` overrides it. The model and the
 /// fourteen schemas are the ones `tom_som_dart_v0` embeds.
@@ -184,6 +190,7 @@ Future<int> runValidateSpec(
 
     final findings = <SpecValidationFinding>[];
     final notRun = <Map<String, Object?>>[];
+    final warnings = <SpecDeprecatedField>[];
 
     // Tier 1 — decode every fragment, then assemble them.
     final decoded = <String, SpecDocument>{};
@@ -302,6 +309,9 @@ Future<int> runValidateSpec(
         }
       }
 
+      // Not a tier: the deprecated fields the document still fills.
+      warnings.addAll(deprecatedFieldFindings(specModel, doc));
+
       // Tier 3 — the instance tier.
       for (final e in validateDocument(specModel, doc)) {
         findings.add(
@@ -354,6 +364,17 @@ Future<int> runValidateSpec(
               },
           ],
           'notRun': notRun,
+          'warnings': [
+            for (final w in warnings)
+              {
+                'code': 'deprecatedField',
+                'severity': 'warning',
+                'location': w.path,
+                'field': w.field,
+                'value': w.value,
+                'message': w.reason,
+              },
+          ],
           'violations': [
             for (final f in findings)
               {
@@ -389,6 +410,16 @@ Future<int> runValidateSpec(
         stderrSink.writeln(
           '${f.tier.toUpperCase().padRight(8)} [${f.code}]'
           '${where.isEmpty ? '' : ' $where'}: ${f.message}',
+        );
+      }
+      for (final w in warnings) {
+        stderrSink.writeln(
+          'WARNING  [deprecatedField] ${w.path} ${w.field}: ${w.reason}',
+        );
+      }
+      if (warnings.isNotEmpty) {
+        stdoutSink.writeln(
+          'warnings ${warnings.length} deprecated field(s) filled',
         );
       }
       for (final t in kSpecValidationTiers) {

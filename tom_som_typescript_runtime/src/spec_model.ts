@@ -136,6 +136,13 @@ export class FormFieldSpec {
    * (`Field.summaryOf`), or `null` when it states none.
    */
   summaryOf: SpecSummaryOf | null;
+  /**
+   * Why the field is deprecated and where its value belongs now
+   * (`Field.deprecated`), or `null` for a live field. The writers refuse a
+   * non-empty value for it (`SpecEditor.setFormValue`) and
+   * `deprecatedFieldFindings` reports a filled one as a warning.
+   */
+  deprecated: string | null;
 
   constructor(props: {
     name: string;
@@ -154,6 +161,7 @@ export class FormFieldSpec {
     derivedFrom?: SpecDerivation | null;
     inverseOf?: SpecInverseOf | null;
     summaryOf?: SpecSummaryOf | null;
+    deprecated?: string | null;
   }) {
     this.name = props.name;
     this.label = props.label;
@@ -171,6 +179,7 @@ export class FormFieldSpec {
     this.derivedFrom = props.derivedFrom != null ? props.derivedFrom : null;
     this.inverseOf = props.inverseOf != null ? props.inverseOf : null;
     this.summaryOf = props.summaryOf != null ? props.summaryOf : null;
+    this.deprecated = props.deprecated != null ? props.deprecated : null;
   }
 
   static fromJson(j: any): FormFieldSpec {
@@ -197,6 +206,7 @@ export class FormFieldSpec {
       summaryOf: _isObject(j.summaryOf)
         ? SpecSummaryOf.fromArguments(_objectMap(j.summaryOf))
         : null,
+      deprecated: typeof j.deprecated === 'string' ? j.deprecated : null,
     });
   }
 }

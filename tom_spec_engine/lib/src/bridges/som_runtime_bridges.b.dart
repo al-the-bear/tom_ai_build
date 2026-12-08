@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 36 files
-// Generated: 2026-12-08T10:55:07.960489 by tom_d4rt_generator 1.72.0
+// Generated: 2026-12-08T13:04:23.666782 by tom_d4rt_generator 1.72.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -274,6 +274,7 @@ class SomRuntimeBridge {
       _createSomPatternErrorBridge(),
       _createSomTextPatternBridge(),
       _createSpecValidationErrorBridge(),
+      _createSpecDeprecatedFieldBridge(),
     ];
   }
 
@@ -468,6 +469,7 @@ class SomRuntimeBridge {
       'SomPatternError': _createSomPatternErrorBridge,
       'SomTextPattern': _createSomTextPatternBridge,
       'SpecValidationError': _createSpecValidationErrorBridge,
+      'SpecDeprecatedField': _createSpecDeprecatedFieldBridge,
     };
   }
 
@@ -671,6 +673,7 @@ class SomRuntimeBridge {
       'SomPatternError': $tom_som_dart_runtime_34.SomPatternError,
       'SomTextPattern': $tom_som_dart_runtime_34.SomTextPattern,
       'SpecValidationError': $tom_som_dart_runtime_36.SpecValidationError,
+      'SpecDeprecatedField': $tom_som_dart_runtime_36.SpecDeprecatedField,
     };
   }
 
@@ -993,6 +996,8 @@ class SomRuntimeBridge {
       'SomTextPattern':
           'package:tom_som_dart_runtime/src/spec_text_pattern.dart',
       'SpecValidationError':
+          'package:tom_som_dart_runtime/src/spec_validator.dart',
+      'SpecDeprecatedField':
           'package:tom_som_dart_runtime/src/spec_validator.dart',
     };
   }
@@ -3532,6 +3537,22 @@ class SomRuntimeBridge {
           readProposed: readProposed,
         );
       },
+      'deprecatedFieldFindings': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 2, 'deprecatedFieldFindings');
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_22.SpecModel>(
+          positional,
+          0,
+          'model',
+          'deprecatedFieldFindings',
+        );
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_8.SpecDocument>(
+          positional,
+          1,
+          'doc',
+          'deprecatedFieldFindings',
+        );
+        return $tom_som_dart_runtime_36.deprecatedFieldFindings(model, doc);
+      },
     };
   }
 
@@ -3695,6 +3716,8 @@ class SomRuntimeBridge {
           'package:tom_som_dart_runtime/src/spec_validator.dart',
       'specDerivedNumbers':
           'package:tom_som_dart_runtime/src/spec_validator.dart',
+      'deprecatedFieldFindings':
+          'package:tom_som_dart_runtime/src/spec_validator.dart',
     };
   }
 
@@ -3843,6 +3866,8 @@ class SomRuntimeBridge {
           'List<SpecValidationError> validateDocument(SpecModel model, SpecDocument doc)',
       'specDerivedNumbers':
           'List<({String field, String path, String value})> specDerivedNumbers(SpecModel model, SpecDocument doc, {bool readProposed = false})',
+      'deprecatedFieldFindings':
+          'List<SpecDeprecatedField> deprecatedFieldFindings(SpecModel model, SpecDocument doc)',
     };
   }
 
@@ -9139,6 +9164,10 @@ BridgedClass _createSpecReviewMergeResultBridge() {
           case $tom_som_dart_runtime_29.SpecConflictOutcome _:
             return $tom_som_dart_runtime_30.SpecReviewMergeResult<
               $tom_som_dart_runtime_29.SpecConflictOutcome
+            >(merged, report);
+          case $tom_som_dart_runtime_36.SpecDeprecatedField _:
+            return $tom_som_dart_runtime_30.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecDeprecatedField
             >(merged, report);
           case $tom_som_dart_runtime_22.SpecDerivation _:
             return $tom_som_dart_runtime_30.SpecReviewMergeResult<
@@ -19681,6 +19710,7 @@ BridgedClass _createSomFormFieldMetaBridge() {
           'multiParagraph',
           false,
         );
+        final deprecated = D4.getOptionalNamedArg<String?>(named, 'deprecated');
         return $tom_som_dart_runtime_19.SomFormFieldMeta(
           name: name,
           typeName: typeName,
@@ -19692,6 +19722,7 @@ BridgedClass _createSomFormFieldMetaBridge() {
           refersTo: refersTo,
           code: code,
           multiParagraph: multiParagraph,
+          deprecated: deprecated,
         );
       },
     },
@@ -19756,9 +19787,15 @@ BridgedClass _createSomFormFieldMetaBridge() {
             'SomFormFieldMeta',
           )
           .multiParagraph,
+      'deprecated': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_19.SomFormFieldMeta>(
+            target,
+            'SomFormFieldMeta',
+          )
+          .deprecated,
     },
     constructorSignatures: {
-      '': 'const SomFormFieldMeta({required String name, required String typeName, String? description, bool required = false, String? hint, required int order, List<String> enumValues = const [], List<String> refersTo = const [], bool code = false, bool multiParagraph = false})',
+      '': 'const SomFormFieldMeta({required String name, required String typeName, String? description, bool required = false, String? hint, required int order, List<String> enumValues = const [], List<String> refersTo = const [], bool code = false, bool multiParagraph = false, String? deprecated})',
     },
     getterSignatures: {
       'name': 'String get name',
@@ -19771,6 +19808,7 @@ BridgedClass _createSomFormFieldMetaBridge() {
       'refersTo': 'List<String> get refersTo',
       'code': 'bool get code',
       'multiParagraph': 'bool get multiParagraph',
+      'deprecated': 'String? get deprecated',
     },
   );
 }
@@ -20718,6 +20756,7 @@ BridgedClass _createFormFieldSpecBridge() {
               named,
               'summaryOf',
             );
+        final deprecated = D4.getOptionalNamedArg<String?>(named, 'deprecated');
         return $tom_som_dart_runtime_22.FormFieldSpec(
           name: name,
           label: label,
@@ -20736,6 +20775,7 @@ BridgedClass _createFormFieldSpecBridge() {
           derivedFrom: derivedFrom,
           inverseOf: inverseOf,
           summaryOf: summaryOf,
+          deprecated: deprecated,
         );
       },
       'fromJson': (visitor, positional, named) {
@@ -20852,9 +20892,21 @@ BridgedClass _createFormFieldSpecBridge() {
             'FormFieldSpec',
           )
           .summaryOf,
+      'deprecated': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_22.FormFieldSpec>(
+            target,
+            'FormFieldSpec',
+          )
+          .deprecated,
+      'isDeprecated': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_22.FormFieldSpec>(
+            target,
+            'FormFieldSpec',
+          )
+          .isDeprecated,
     },
     constructorSignatures: {
-      '': 'FormFieldSpec({required String name, required String label, required String type, String? hint, bool required = false, List<String> enumValues = const [], Map<String, String> enumValueDocs = const {}, List<String> refersTo = const [], List<String> countOf = const [], bool multiple = false, List<String> productOf = const [], String? rankOf, bool code = false, bool multiParagraph = false, SpecDerivation? derivedFrom, SpecInverseOf? inverseOf, SpecSummaryOf? summaryOf})',
+      '': 'FormFieldSpec({required String name, required String label, required String type, String? hint, bool required = false, List<String> enumValues = const [], Map<String, String> enumValueDocs = const {}, List<String> refersTo = const [], List<String> countOf = const [], bool multiple = false, List<String> productOf = const [], String? rankOf, bool code = false, bool multiParagraph = false, SpecDerivation? derivedFrom, SpecInverseOf? inverseOf, SpecSummaryOf? summaryOf, String? deprecated})',
       'fromJson': 'factory FormFieldSpec.fromJson(Map<String, dynamic> j)',
     },
     getterSignatures: {
@@ -20875,6 +20927,8 @@ BridgedClass _createFormFieldSpecBridge() {
       'derivedFrom': 'SpecDerivation? get derivedFrom',
       'inverseOf': 'SpecInverseOf? get inverseOf',
       'summaryOf': 'SpecSummaryOf? get summaryOf',
+      'deprecated': 'String? get deprecated',
+      'isDeprecated': 'bool get isDeprecated',
     },
   );
 }
@@ -26032,6 +26086,94 @@ BridgedClass _createSpecValidationErrorBridge() {
       'path': 'String get path',
       'code': 'SpecValidationCode get code',
       'message': 'String get message',
+    },
+  );
+}
+
+// =============================================================================
+// SpecDeprecatedField Bridge
+// =============================================================================
+
+BridgedClass _createSpecDeprecatedFieldBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_36.SpecDeprecatedField,
+    name: 'SpecDeprecatedField',
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecDeprecatedField,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecDeprecatedField',
+        );
+        final field = D4.getRequiredNamedArg<String>(
+          named,
+          'field',
+          'SpecDeprecatedField',
+        );
+        final value = D4.getRequiredNamedArg<String>(
+          named,
+          'value',
+          'SpecDeprecatedField',
+        );
+        final reason = D4.getRequiredNamedArg<String>(
+          named,
+          'reason',
+          'SpecDeprecatedField',
+        );
+        return $tom_som_dart_runtime_36.SpecDeprecatedField(
+          path: path,
+          field: field,
+          value: value,
+          reason: reason,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_36.SpecDeprecatedField>(
+            target,
+            'SpecDeprecatedField',
+          )
+          .path,
+      'field': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_36.SpecDeprecatedField>(
+            target,
+            'SpecDeprecatedField',
+          )
+          .field,
+      'value': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_36.SpecDeprecatedField>(
+            target,
+            'SpecDeprecatedField',
+          )
+          .value,
+      'reason': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_36.SpecDeprecatedField>(
+            target,
+            'SpecDeprecatedField',
+          )
+          .reason,
+    },
+    methods: {
+      'toString': (visitor, target, positional, named, typeArgs) {
+        final t = D4
+            .validateTarget<$tom_som_dart_runtime_36.SpecDeprecatedField>(
+              target,
+              'SpecDeprecatedField',
+            );
+        return t.toString();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecDeprecatedField({required String path, required String field, required String value, required String reason})',
+    },
+    methodSignatures: {'toString': 'String toString()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'field': 'String get field',
+      'value': 'String get value',
+      'reason': 'String get reason',
     },
   );
 }

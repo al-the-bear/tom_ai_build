@@ -20,7 +20,7 @@ import '../bin/tomspecs.dart';
 /// rendition and its merge back) after `spec-render`, `spec-mark-secondary`
 /// (the marker tool) after `spec-accept-marks`, `spec-fill-frem` (FREM
 /// from git) after `spec-coverage`, and the document-set commands
-/// `spec-sync-report` … `spec-rename-id` after `spec-fill-frem`, the status
+/// `spec-sync-report` … `spec-prm-migrate` after `spec-fill-frem`, the status
 /// matrix `spec-status` after them, then the
 /// link commands `md-links` and `md-relink` (a document set's renditions and
 /// their copies), and the gate `gate-extension-bundles` (the extension's
@@ -46,6 +46,7 @@ const _tsb7 = [
   'spec-prefill',
   'spec-derive-fields',
   'spec-rename-id',
+  'spec-prm-migrate',
   'spec-status',
   'md-links',
   'md-relink',

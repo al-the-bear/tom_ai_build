@@ -519,6 +519,7 @@ static SomMetaNode **meta_children_external_systems_context(SomStrList *stack, s
 static SomMetaNode **meta_children_facet_criterion_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_facet_example_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_family_component_ref(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_feature_delivery_status(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_feature_dependencies(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_feature_dependency_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_feature_hook_entry(SomStrList *stack, size_t *len);
@@ -3038,6 +3039,8 @@ static void meta_build_delivery_record_items(SomMetaNode *n);
 static void meta_build_delivery_record_items_elem(SomMetaNode *n);
 static void meta_build_delivery_record_switched_off(SomMetaNode *n);
 static void meta_build_delivery_record_switched_off_elem(SomMetaNode *n);
+static void meta_build_delivery_record_feature_status(SomMetaNode *n);
+static void meta_build_delivery_record_feature_status_elem(SomMetaNode *n);
 static void meta_build_delivery_scope_content(SomMetaNode *n);
 static void meta_build_delivery_scope_software_deliverables(SomMetaNode *n);
 static void meta_build_delivery_scope_documentation_deliverables(SomMetaNode *n);
@@ -3625,6 +3628,7 @@ static void meta_build_external_systems_context_systems_elem(SomMetaNode *n);
 static void meta_build_facet_criterion_entry_content(SomMetaNode *n);
 static void meta_build_facet_example_entry_content(SomMetaNode *n);
 static void meta_build_family_component_ref_content(SomMetaNode *n);
+static void meta_build_feature_delivery_status_content(SomMetaNode *n);
 static void meta_build_feature_dependencies_content(SomMetaNode *n);
 static void meta_build_feature_dependencies_dependency_analysis(SomMetaNode *n);
 static void meta_build_feature_dependencies_items(SomMetaNode *n);
@@ -8129,6 +8133,11 @@ static void *meta_nav_factory_family_component_ref(const SomMetaTree *tree, cons
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_feature_delivery_status(const SomMetaTree *tree, const char *path) {
+  som_nav_feature_delivery_status *r = (som_nav_feature_delivery_status *)malloc(sizeof(som_nav_feature_delivery_status));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_feature_dependency_entry(const SomMetaTree *tree, const char *path) {
   som_nav_feature_dependency_entry *r = (som_nav_feature_dependency_entry *)malloc(sizeof(som_nav_feature_dependency_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -10806,6 +10815,11 @@ static void *meta_id_factory_facet_example_entry(const SomMetaTree *tree, const 
 }
 static void *meta_id_factory_family_component_ref(const SomMetaTree *tree, const char *path) {
   som_id_family_component_ref *r = (som_id_family_component_ref *)malloc(sizeof(som_id_family_component_ref));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_feature_delivery_status(const SomMetaTree *tree, const char *path) {
+  som_id_feature_delivery_status *r = (som_id_feature_delivery_status *)malloc(sizeof(som_id_feature_delivery_status));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -53727,8 +53741,8 @@ static void meta_build_deferred_scope_item_entry_content(SomMetaNode *n) {
   n->serialization_order = 0;
   meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 6;
-  n->form->fields = (SomFormFieldMeta *)calloc(6, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 7;
+  n->form->fields = (SomFormFieldMeta *)calloc(7, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("itemDescription");
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Item Description");
@@ -53757,14 +53771,20 @@ static void meta_build_deferred_scope_item_entry_content(SomMetaNode *n) {
   n->form->fields[4].type_name = som_strdup("String");
   n->form->fields[4].description = som_strdup("Dependencies (what must be done before this can be addressed)");
   n->form->fields[4].required = 0;
-  n->form->fields[4].hint = som_strdup("What must be done before this can be addressed");
+  n->form->fields[4].hint = som_strdup("What must be done before this can be addressed that is no dependency change of a release; those go in dependencyChanges");
   n->form->fields[4].order = 4;
-  n->form->fields[5].name = som_strdup("estimatedEffort");
+  n->form->fields[5].name = som_strdup("dependencyChanges");
   n->form->fields[5].type_name = som_strdup("String");
-  n->form->fields[5].description = som_strdup("Estimated Effort (rough sizing for planning purposes)");
+  n->form->fields[5].description = som_strdup("Dependency Changes");
   n->form->fields[5].required = 0;
-  n->form->fields[5].hint = som_strdup("Rough sizing for planning purposes");
+  n->form->fields[5].hint = som_strdup("The dependency changes of a release document this item waits for, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)");
   n->form->fields[5].order = 5;
+  n->form->fields[6].name = som_strdup("estimatedEffort");
+  n->form->fields[6].type_name = som_strdup("String");
+  n->form->fields[6].description = som_strdup("Estimated Effort (rough sizing for planning purposes)");
+  n->form->fields[6].required = 0;
+  n->form->fields[6].hint = som_strdup("Rough sizing for planning purposes");
+  n->form->fields[6].order = 6;
 }
 static void meta_build_deliverable_dependencies_content(SomMetaNode *n) {
   meta_set(&n->class_name, "DeliverableDependencies");
@@ -54442,6 +54462,26 @@ static void meta_build_delivery_record_switched_off_elem(SomMetaNode *n) {
   meta_set(&n->type_name, "SwitchedOffFeature");
   meta_set(&n->doc_comment, "A feature switched off for this release after a late slip (form).");
   meta_set(&n->class_doc_comment, "A feature switched off for this release after a late slip (form).");
+}
+static void meta_build_delivery_record_feature_status(SomMetaNode *n) {
+  meta_set(&n->class_name, "DeliveryRecord");
+  meta_set(&n->member_name, "featureStatus");
+  meta_set(&n->section_id, "FEDLST-FEAT-LST");
+  meta_set(&n->section_id_pattern, "FEDLST-FEAT-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "FeatureDeliveryStatus");
+  n->has_serialization_order = 1;
+  n->serialization_order = 3;
+  meta_set(&n->content_help, "Add one entry per Blueprint feature this release works on: the feature and its delivery status.");
+  meta_set(&n->doc_comment, "Where each feature of the release stands in its delivery.");
+}
+static void meta_build_delivery_record_feature_status_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "FeatureDeliveryStatus");
+  meta_set(&n->class_section_id, "FEDLST");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "FeatureDeliveryStatus");
+  meta_set(&n->doc_comment, "A feature's delivery status in this release (form).");
+  meta_set(&n->class_doc_comment, "A feature's delivery status in this release (form).");
 }
 static void meta_build_delivery_scope_content(SomMetaNode *n) {
   meta_set(&n->class_name, "DeliveryScope");
@@ -69328,6 +69368,33 @@ static void meta_build_family_component_ref_content(SomMetaNode *n) {
   n->form->fields[2].hint = som_strdup("How it relates to other family members");
   n->form->fields[2].order = 2;
 }
+static void meta_build_feature_delivery_status_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "FeatureDeliveryStatus");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 2;
+  n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("feature");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Feature");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("The Blueprint feature (FPE-…).");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("FPE.@sectionId");
+  n->form->fields[1].name = som_strdup("status");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Delivery Status");
+  n->form->fields[1].required = 1;
+  n->form->fields[1].hint = som_strdup("Backlog / Planned / InDevelopment / InTest / Delivered");
+  n->form->fields[1].order = 1;
+}
 static void meta_build_feature_dependencies_content(SomMetaNode *n) {
   meta_set(&n->class_name, "FeatureDependencies");
   meta_set(&n->member_name, "content");
@@ -70416,8 +70483,8 @@ static void meta_build_feature_priority_entry_dependencies(SomMetaNode *n) {
   n->serialization_order = 6;
   meta_set(&n->doc_comment, "Dependencies.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 4;
-  n->form->fields = (SomFormFieldMeta *)calloc(4, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 5;
+  n->form->fields = (SomFormFieldMeta *)calloc(5, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("dependsOnFeatures");
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Depends on Features");
@@ -70440,14 +70507,20 @@ static void meta_build_feature_priority_entry_dependencies(SomMetaNode *n) {
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("External Dependencies");
   n->form->fields[2].required = 0;
-  n->form->fields[2].hint = som_strdup("External systems, APIs, vendors, or approvals");
+  n->form->fields[2].hint = som_strdup("External systems, APIs, vendors, or approvals that are no dependency change of a release; those go in dependencyChanges");
   n->form->fields[2].order = 2;
-  n->form->fields[3].name = som_strdup("dependencyCriticalPath");
+  n->form->fields[3].name = som_strdup("dependencyChanges");
   n->form->fields[3].type_name = som_strdup("String");
-  n->form->fields[3].description = som_strdup("On Dependency Critical Path");
+  n->form->fields[3].description = som_strdup("Dependency Changes");
   n->form->fields[3].required = 0;
-  n->form->fields[3].hint = som_strdup("Yes / No");
+  n->form->fields[3].hint = som_strdup("The dependency changes of a release document this feature needs, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)");
   n->form->fields[3].order = 3;
+  n->form->fields[4].name = som_strdup("dependencyCriticalPath");
+  n->form->fields[4].type_name = som_strdup("String");
+  n->form->fields[4].description = som_strdup("On Dependency Critical Path");
+  n->form->fields[4].required = 0;
+  n->form->fields[4].hint = som_strdup("Yes / No");
+  n->form->fields[4].order = 4;
   n->extra_len = 1;
   n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
   n->extra[0].annotation = som_strdup("StandardReferences");
@@ -114725,8 +114798,8 @@ static void meta_build_release_definition_content(SomMetaNode *n) {
   n->serialization_order = 0;
   meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 12;
-  n->form->fields = (SomFormFieldMeta *)calloc(12, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 13;
+  n->form->fields = (SomFormFieldMeta *)calloc(13, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("product");
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Product");
@@ -114818,6 +114891,12 @@ static void meta_build_release_definition_content(SomMetaNode *n) {
   n->form->fields[11].required = 0;
   n->form->fields[11].hint = som_strdup("The git tag, once released.");
   n->form->fields[11].order = 11;
+  n->form->fields[12].name = som_strdup("nextReview");
+  n->form->fields[12].type_name = som_strdup("String");
+  n->form->fields[12].description = som_strdup("Next Plan Review");
+  n->form->fields[12].required = 0;
+  n->form->fields[12].hint = som_strdup("ISO 8601 date of the next formal review of the release plan.");
+  n->form->fields[12].order = 12;
 }
 static void meta_build_release_definition_taken_in(SomMetaNode *n) {
   meta_set(&n->class_name, "ReleaseDefinition");
@@ -138512,7 +138591,7 @@ static void meta_build_stage_entry_feature_scope(SomMetaNode *n) {
   n->content_type = (SomContentTypeMeta *)calloc(1, sizeof(SomContentTypeMeta));
   n->content_type->type = som_strdup("text");
   n->content_type->description = som_strdup("");
-  meta_set(&n->content_help, "Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness.");
+  meta_set(&n->content_help, "Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness. What a particular release delivers belongs in that release's document (PRM), not here.");
   meta_set(&n->doc_comment, "Feature Scope narrative.");
 }
 static void meta_build_stage_entry_sub_stages_and_milestones(SomMetaNode *n) {
@@ -176323,6 +176402,12 @@ static SomMetaNode **meta_children_delivery_record(SomStrList *stack, size_t *le
     ln->element_node = meta_cx("SwitchedOffFeature", stack, meta_children_switched_off_feature, meta_build_delivery_record_switched_off_elem);
     meta_push(&arr, len, &cap, ln);
   }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_delivery_record_feature_status(ln);
+    ln->element_node = meta_cx("FeatureDeliveryStatus", stack, meta_children_feature_delivery_status, meta_build_delivery_record_feature_status_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
   return arr;
 }
 
@@ -179638,6 +179723,19 @@ static SomMetaNode **meta_children_family_component_ref(SomStrList *stack, size_
   {
     SomMetaNode *n = som_meta_node_new();
     meta_build_family_component_ref_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
+static SomMetaNode **meta_children_feature_delivery_status(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_feature_delivery_status_content(n);
     meta_push(&arr, len, &cap, n);
   }
   return arr;
@@ -211912,6 +212010,13 @@ SomListMetaRef delivery_record_nav_switched_off(som_nav_delivery_record x) {
   free(path);
   return out;
 }
+SomListMetaRef delivery_record_nav_feature_status(som_nav_delivery_record x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "FEDLST-FEAT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_feature_delivery_status);
+  free(path);
+  return out;
+}
 SomMetaRef delivery_scope_nav_content(som_nav_delivery_scope x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -215602,6 +215707,13 @@ SomMetaRef facet_example_entry_nav_content(som_nav_facet_example_entry x) {
   return out;
 }
 SomMetaRef family_component_ref_nav_content(som_nav_family_component_ref x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef feature_delivery_status_nav_content(som_nav_feature_delivery_status x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
   som_meta_ref_init(&out, x.ref.tree, path);
@@ -263101,6 +263213,13 @@ SomListMetaRef d14_product_release_management_id_swofea_swit_lst(som_id_d14_prod
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "deliveryRecord/SWOFEA-SWIT-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_switched_off_feature);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_id_fedlst_feat_lst(som_id_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "deliveryRecord/FEDLST-FEAT-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_feature_delivery_status);
   free(path);
   return out;
 }
