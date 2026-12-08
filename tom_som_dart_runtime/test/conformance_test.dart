@@ -20,6 +20,7 @@ import 'package:test/test.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:yaml/yaml.dart';
 
+import 'change_mark_case_runner.dart';
 import 'embedded_case_runner.dart';
 import 'notation_docspecs_cases.dart';
 import 'reading_view_docspecs_cases.dart';
@@ -2124,6 +2125,117 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_RELEASE'] == '1',
   );
+
+  // `UPDATE_CHANGE_MARKS=1` rewrites this tier's files alone.
+  _changeMarksGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_CHANGE_MARKS'] == '1',
+  );
+}
+
+/// `release_mark_cases.json` and `change_write_cases.json` (release change
+/// marks, SOM §11.9.3; the write path of a release in work): the corpus
+/// files the builder writes (`UPDATE_CORPUS=1`, or `UPDATE_CHANGE_MARKS=1`
+/// for this tier alone), every case replayed to its `expect`, and the logs
+/// equal to `golden/release_marks/dart.log` and `golden/change_write/
+/// dart.log` (the TypeScript runtime writes `typescript.log`, which must
+/// equal them).
+void _changeMarksGroup(Directory corpusDir, bool update) {
+  group('release_mark_cases.json and change_write_cases.json (release '
+      'change marks, SOM §11.9.3)', () {
+    final corpus = corpusDir.path;
+    final tiers = {
+      'release_mark_cases.json': (
+        'release_marks',
+        releaseMarkCasesDescription,
+        releaseMarkCaseInputs,
+        runReleaseMarkCase,
+      ),
+      'change_write_cases.json': (
+        'change_write',
+        changeWriteCasesDescription,
+        changeWriteCaseInputs,
+        runChangeWriteCase,
+      ),
+    };
+    ChangeMarksContext context() => ChangeMarksContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/change_marks.meta.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      for (final MapEntry(key: path, value: text) in changeMarksCorpusFiles(
+        corpus,
+      ).entries) {
+        File('$corpus/$path')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(text);
+      }
+      final ctx = context();
+      for (final MapEntry(key: file, value: (tier, what, inputs, run))
+          in tiers.entries) {
+        final cases = buildChangeMarksCases(what, inputs(), (c) => run(c, ctx));
+        File('$corpus/$file').writeAsStringSync(changeMarksJsonFile(cases));
+        File('$corpus/../golden/$tier/dart.log')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(
+            changeMarksLog(
+              file,
+              (cases['cases'] as List).cast<Map<String, dynamic>>(),
+            ),
+          );
+      }
+    });
+
+    test('the model, the schema and the document are the builder\'s', () {
+      for (final MapEntry(key: path, value: text) in changeMarksCorpusFiles(
+        corpus,
+      ).entries) {
+        expect(File('$corpus/$path').readAsStringSync(), text, reason: path);
+      }
+    });
+
+    for (final MapEntry(key: file, value: (tier, _, inputs, run))
+        in tiers.entries) {
+      Map<String, dynamic> onDisk() =>
+          jsonDecode(File('$corpus/$file').readAsStringSync())
+              as Map<String, dynamic>;
+
+      test('$file: the case inputs are the builder\'s', () {
+        expect([
+          for (final c
+              in (onDisk()['cases'] as List).cast<Map<String, dynamic>>())
+            {...c}..remove('expect'),
+        ], jsonDecode(jsonEncode(inputs())));
+      });
+
+      test('$file: every case replays to its expect', () {
+        final ctx = context();
+        for (final c
+            in (onDisk()['cases'] as List).cast<Map<String, dynamic>>()) {
+          expect(
+            jsonDecode(jsonEncode(run(c, ctx))),
+            c['expect'],
+            reason: '${c['name']}',
+          );
+        }
+      });
+
+      test('$file: the log equals golden/$tier/dart.log', () {
+        expect(
+          changeMarksLog(
+            file,
+            (onDisk()['cases'] as List).cast<Map<String, dynamic>>(),
+          ),
+          File('$corpus/../golden/$tier/dart.log').readAsStringSync(),
+        );
+      });
+    }
+  });
 }
 
 /// `embedded_cases.json` (SOM §11.3 rule 7): the corpus files the builder

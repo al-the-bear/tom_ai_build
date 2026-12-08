@@ -10,6 +10,7 @@ library;
 
 import 'dart:io';
 
+import 'release/spec_change_marks.dart';
 import 'spec_document.dart';
 import 'spec_embedded.dart';
 import 'spec_links_validator.dart';
@@ -2435,13 +2436,55 @@ class SpecRenameChange {
   };
 }
 
+/// The release's view of every document of [set]
+/// ([SpecChangeWriter.releaseView]), as it is before an operation runs, and
+/// a set of copies of them the operation runs on.
+(Map<String, SpecDocument>, SpecDocumentSet) _releaseViews(
+  SpecDocumentSet set,
+) {
+  final befores = {
+    for (final n in set.names)
+      n: SpecChangeWriter.releaseView(set[n]!, model: set.model),
+  };
+  return (
+    befores,
+    SpecDocumentSet(set.model, {
+      for (final e in befores.entries)
+        e.key: SpecDocument()..loadJson(e.value.toJson()),
+    }),
+  );
+}
+
 /// Renames the section id [from] to [to] in every document of [set] at once
 /// (DP-part-cleanup-2): the list element carrying it, and every value naming
 /// it as a whole token (references, comma-separated lists, the texts link
 /// rows are extracted from). Refused, nothing changed, when an element of
 /// any document already carries [to]. Returns the changes, in document and
 /// path order.
-List<SpecRenameChange> renameId(SpecDocumentSet set, String from, String to) {
+///
+/// [changes] (a release in work, SOM §11.9.3 *Release change marks*): the
+/// rename runs on the release's view of each document and every value it
+/// changes is written as release change marks of the context's items; the
+/// renamed element keeps its heading change ids and gets the items (the
+/// rename is a change of its item).
+List<SpecRenameChange> renameId(
+  SpecDocumentSet set,
+  String from,
+  String to, {
+  SpecChangeContext? changes,
+}) {
+  if (changes != null) {
+    final (befores, views) = _releaseViews(set);
+    final result = renameId(views, from, to);
+    for (final name in {for (final c in result) c.document}) {
+      SpecChangeWriter(
+        set[name]!,
+        changes,
+        model: set.model,
+      ).adopt(views[name]!, view: befores[name]!);
+    }
+    return result;
+  }
   final c = _SetCheck(set);
   final holders = [
     for (final name in set.names)
@@ -2456,13 +2499,13 @@ List<SpecRenameChange> renameId(SpecDocumentSet set, String from, String to) {
   final token = RegExp(
     '(?<![A-Za-z0-9-])${RegExp.escape(from)}(?![A-Za-z0-9-])',
   );
-  final changes = <SpecRenameChange>[];
+  final out = <SpecRenameChange>[];
   for (final name in set.names) {
     final doc = set[name]!;
     for (final item in _items(doc)) {
       if (c._itemId(doc, item) != from) continue;
       doc.setItemSectionId(item, to);
-      changes.add(
+      out.add(
         SpecRenameChange(
           document: name,
           path: item,
@@ -2479,7 +2522,7 @@ List<SpecRenameChange> renameId(SpecDocumentSet set, String from, String to) {
       // An embedded member's YAML is kept canonical (SOM §11.3 rule 7).
       final n = embeddedCanonicalText(set.model, p, replaced) ?? replaced;
       doc.setContent(p, n);
-      changes.add(
+      out.add(
         SpecRenameChange(
           document: name,
           path: p,
@@ -2495,7 +2538,7 @@ List<SpecRenameChange> renameId(SpecDocumentSet set, String from, String to) {
         if (!token.hasMatch(v)) continue;
         final n = v.replaceAll(token, to);
         doc.setFormField(p, f, n);
-        changes.add(
+        out.add(
           SpecRenameChange(
             document: name,
             path: p,
@@ -2508,7 +2551,7 @@ List<SpecRenameChange> renameId(SpecDocumentSet set, String from, String to) {
       }
     }
   }
-  return changes;
+  return out;
 }
 
 List<String> _items(SpecDocument doc) => [

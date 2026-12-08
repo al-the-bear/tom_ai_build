@@ -832,7 +832,7 @@ class SyncPointEntry extends DocSpecsSection {
 /// tom_specs_model, `schemas/dependency-change/`).
 const dependencyChangeSchemaId =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/'
-    'dependency-change/1.0/dependency-change.schema.json';
+    'dependency-change/1.1/dependency-change.schema.json';
 
 /// DEPCH The dependency changes of the release (embedded YAML).
 ///

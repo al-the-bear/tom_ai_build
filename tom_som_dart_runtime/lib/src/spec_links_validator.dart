@@ -10,6 +10,7 @@
 /// document is skipped here; the document set checks it.
 library;
 
+import 'release/spec_change_marks.dart';
 import 'spec_document.dart';
 import 'spec_list_order.dart';
 import 'spec_model.dart';

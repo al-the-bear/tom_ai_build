@@ -72,8 +72,8 @@ path-link routes, version pinning, and building from source.
 | `spec_reflection.ts` | Value-free enumeration + path resolution (`SpecReflection`, `SpecResolution`, `SpecNodeKind`). |
 | `spec_document.ts` | A sparse in-memory document — values keyed by section path. |
 | `spec_typed_values.ts` | Parse/format at the store boundary — the one place the text form of an `int` / `double` / `num` / `bool` / enum-name is decided. |
-| `spec_editor.ts` | The generic meta-model-driven modification API (`SpecEditor`, YRD7) — typed edits over any path, without a generated facade. |
-| `spec_validator.ts` | Validates a document's values against the model (`validateDocument`): the ten phases of SOM §9, the link checks of `validateLinks` as phases 9 and 10, then the review annotations. `deprecatedFieldFindings` lists the filled form fields the model declares deprecated, as warnings. |
+| `spec_editor.ts` | The generic meta-model-driven modification API (`SpecEditor`, YRD7) — typed edits over any path, without a generated facade; with `{ changes }` (a `SpecChangeWriter`) every value, list item, move and cleared section is written through the release write path. |
+| `spec_validator.ts` | Validates a document's values against the model (`validateDocument`): the ten phases of SOM §9, the link checks of `validateLinks` as phases 9 and 10, then the review annotations (with the change-item token's findings `changeTokenWithoutMark`, `changeTokenMalformed`, `changeItemInvalid`, SOM §11.9.5). `deprecatedFieldFindings` lists the filled form fields the model declares deprecated, as warnings. |
 | `spec_text_pattern.ts` | The portable pattern subset (`SomTextPattern`) — a hand-written leftmost-first backtracker over UTF-16 code units, so match spans agree with every other runtime (`RegExp` is the ECMAScript grammar, which accepts far more than the subset and would let a pattern that only works here into the corpus). |
 | `spec_query.ts` | The lexical/structural query surface (`SpecQueryEngine`, `SpecQuery`, `SpecQueryCursor`) plus the flat tier-1 node projection (`SpecNodeProjection`). |
 | `spec_node_creation.ts` | The constrained node-creation gate (`checkAddNode`, `SpecNodeCreator`) — a document may only grow in ways the model permits. |
@@ -84,7 +84,7 @@ path-link routes, version pinning, and building from source.
 | `spec_document_yaml.ts` | Byte-stable `*.tomspecs.yaml` codec (`SOM §12`). |
 | `spec_document_markdown.ts` | Meta-data-driven Markdown import/export codec (`SOM §11`). |
 | `som_facade.ts` | Editing-facade base types (`SomNode`, `SomScalar`, `SomList<T>`) for the generated `tom_som_typescript_v0`. |
-| `spec_review_annotations.ts` | Review annotations (SOM §11.9): comments, questions and their answers (team and individual), inline marks (`SpecReviewAnnotations`: insert, answer, decide, comment on a change, assign comment ids, strip, validate), conflict blocks, change times and attribution; `formatCommentBlock` / `formatQuestionBlock` / `formatConflictBlock`. |
+| `spec_review_annotations.ts` | Review annotations (SOM §11.9): comments, questions and their answers (team and individual), inline marks (`SpecReviewAnnotations`: insert, answer, decide, comment on a change, assign comment ids, strip, validate), conflict blocks, change times and attribution; `formatCommentBlock` / `formatQuestionBlock` / `formatConflictBlock`. Release change marks (SOM §11.9.3 *Release change marks*: a mark followed by its change-item token `{#CHI-ITEM-3}`) are listed as the kind `change` with their `changeItems`, validated and never decided in a review (accept all / reject all report them as `skipped`, an explicit decision is refused); `changeMarkText` is the text level of the release write path, `acceptReleaseChangesText` / `rejectReleaseChangesText` / `releaseCleanText` read a value as the release has it. |
 | `spec_review_merge.ts` | Team review (SOM §11.9.8): `mergeReviews` merges the returned copies of a round into one document with votes, individual answers and conflict blocks (`SpecReviewMergeResult`, `SpecReviewMergeReport`). |
 | `spec_answers.ts` | A review round's answers (SOM §11.9.7): `extractAnswers` collects the answered questions and comments with their section-id chain and line, `renderAnswers` writes `answers.md`. |
 | `spec_place.ts` | The place and filter grammar of the links between places (`tom_specs_model_rules.md` §9.7): `SpecPlace` (parsed, resolved under an anchor to the path its value is stored at), `SpecPlaceFilter` (`<SECTIONID>.<field>=<value>`, `\|` alternatives, read by `countOf` too), the `@SameAs` bindings and section positions. The typed link readers themselves (`SpecSync`, `SpecSummaryOf`, `SpecDerivation`, `SpecInverseOf`, `SpecExtractsLinks`, `SpecSameAs`) are in `spec_model.ts`. |
@@ -107,9 +107,10 @@ path-link routes, version pinning, and building from source.
 | `spec_embedded.ts` | Embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8): a member annotated `@ContentType('Embedded', …)` holds a YAML value checked against a JSON Schema. `embedded` / `setEmbedded` / `embeddedEntry` (also `SpecDocument` methods) read, write canonically (`writeEmbeddedYaml`: keys in the schema's order, block style, quoting only where YAML needs it) and address (`DEPCH#DEP-3`) the value; `checkEmbeddedYaml` / `checkEmbeddedValue` / `checkEmbeddedStored` are the checks DocSpecs makes; `SpecEmbeddedBinding` (`SpecDocument.embeddedBinding`) routes every `setContent` of an embedded member through the canonical writing or refuses it (`SpecEmbeddedException`), and `embeddedCanonicalText` keeps a carried-over value canonical. A value is JSON with every mapping a `Map` (a plain object would move integer-like keys to the front). |
 | `release/spec_change_items.ts` | The change items of a release as the documents name them (SOM §11.2 `changes`): `CHI-ITEM-<n>` or `<version>:CHI-ITEM-<n>` (`K_CHANGE_ITEM_PATTERN`, `SpecChangeItemRef.parse`), the release version pattern, and `changesProblem` — why a heading's change ids are no list of distinct change items (`changesMalformed`). The ids themselves are a `SpecDocument` store (`changes` / `setChanges` / `changesPaths`), written as the Markdown heading key `changes="…"` after `codeSpec` and `units` and as the YAML list `changes:` after `units`. |
 | `release/spec_release.ts` | The release document `PRM` read with its Solution Blueprint (`tom_specs_model_rules.md` §2.7): `SpecRelease.read(set)` answers typed views of the release (`SpecReleasePart`), its change set (`SpecChangeItem`, `SpecDefectDetail`), providers, dependency changes (`SpecDependencyChange`, from the embedded `DEPCH` member, addressed `<path>#DEP-<n>`), synchronization points, impact set and delivery record (`SpecDeliveryRecord`, `SpecDeliveredItem.conditions`); every value as written. |
+| `release/spec_change_marks.ts` | The write path of a release in work (SOM §11.9.3 *Release change marks*, SOM §11.2 `changes`): `SpecChangeContext` (the change items, author and time a write is attributed to), `SpecChangeWriter` (values marked against their round original, structure recorded in the heading change ids, `releaseView` / `adopt` for whole operations), `specChangeMode` / `specReleaseOfPrm` (whether a release marks its writes) and `SpecChangeRefusal` (`releasedFolder`, `noActiveChangeItems`, `changeItemInvalid`, `reviewMarkInTheWay`). See *Writing in a release* below. |
 | `release/spec_release_checks.ts` | The checks of a release: `releaseChecks(set, { atGate })` (references, categories by `K_RELEASE_CATEGORY_TABLE`, blocked features, heading change ids, defect details, delivery) and `releaseLineFindings(releases)` (version, base, one release in work per line), as `SpecReleaseFinding`s (`code`, `severity`, `document`, `path`, `field`, `concerns`, `message`) sorted by code, then path, field, concerns and message. |
-| `spec_json_schema.ts` | The schemas of embedded sections: `SpecSchemaResolver` (override folders in the published layout `<dir>/<id>/<version>/<id>.schema.json`, then the bundled copies, by `$id`; a path relative to `baseDir`; never the network), `SpecJsonSchemaChecker` (a dependency-free checker of exactly the keywords the bundled schemas use, its error order and English messages part of the cross-runtime contract; any other keyword a `SpecJsonSchemaUnsupported`), `SpecSchemaView` (the key order the canonical writing follows) and `specJsonPath`. |
-| `spec_bundled_schemas.ts` | Generated, not edited: `specBundledJsonSchemas`, the published `dependency-change` 1.0 and `todo` 1.0 / 1.1 schemas byte for byte (`tom_som_conformance/tool/bundle_embedded_schemas.dart`). |
+| `spec_json_schema.ts` | The schemas of embedded sections: `SpecSchemaResolver` (override folders in the published layout `<dir>/<id>/<version>/<id>.schema.json`, then the bundled copies, by `$id`; a path relative to `baseDir`; never the network), `SpecJsonSchemaChecker` (a dependency-free checker of exactly the keywords the bundled schemas use, its error order and English messages part of the cross-runtime contract; any other keyword a `SpecJsonSchemaUnsupported`), `SpecSchemaView` (the key order the canonical writing follows; `contentMediaType` / `isProse`, the prose fields `text/markdown` marks, `K_SPEC_PROSE_MEDIA_TYPE`) and `specJsonPath`. |
+| `spec_bundled_schemas.ts` | Generated, not edited: `specBundledJsonSchemas`, the published `dependency-change` 1.0 / 1.1 and `todo` 1.0 / 1.1 / 1.2 schemas byte for byte (`tom_som_conformance/tool/bundle_embedded_schemas.dart`). |
 | `yaml.ts` | The YAML reader the codec uses (`parse`, `parseMap`; `parse(text, true)` types the review pass, SOM §12.5), the full YAML 1.2 reader of embedded values (flow collections, anchors and aliases, quoted, literal and folded scalars, each node with its line; internal) and `YamlFloat` / `formatYamlFloat`, the review pass's float form. |
 
 The embedded findings carry the names DocSpecs gives them, as `SpecValidationCode` (instance tier, phase 11, with the finding's `line` in the stored YAML) and `DocSpecsViolationRule` (DocSpecs tier): `embeddedMissing`, `embeddedParse`, `embeddedSchema`, `embeddedDuplicateKey`, `embeddedSchemaNotFound`, `embeddedSchemaUnsupported`, and `embeddedComments`, the one warning (`isWarning`).
@@ -150,6 +151,61 @@ console.log(validateDocument(model, doc).length === 0);
 
 Most projects reach for the runtime alone only when driving the generic API by
 section path.
+
+### Writing in a release
+
+Once a release is in work, every change a writer makes to its documents is a
+release change mark naming the change items it serves (SOM §11.9.3, *Release
+change marks*), and the section the changed value belongs to — not its
+parents — collects the items in its heading change ids (SOM §11.2
+`changes`). `SpecChangeWriter` is the one write path:
+
+```typescript
+import { SpecChangeContext, SpecChangeWriter, specReleaseOfPrm } from 'tom_som_typescript_runtime';
+
+const writer = SpecChangeWriter.forRelease(
+  doc,
+  specReleaseOfPrm(model, prm),
+  new SpecChangeContext(['CHI-ITEM-3'], { author: 'agent_spec_author' }),
+  { model },
+); // null: the release writes plain
+writer?.setContent('SBP/SCOPE', 'Sessions expire after 15 minutes.');
+// Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author …}{#CHI-ITEM-3} minutes.
+```
+
+- **When it marks** (`specChangeMode`): a release `inWork`, its kind not
+  `initial`, with a change set. The initial development, a planned release
+  and one without a change set write plain (`forRelease` answers null); a
+  `released` or `withdrawn` one refuses every write (`releasedFolder`) unless
+  `allowReleased`. A context without items is refused
+  (`noActiveChangeItems`), an item of neither form too (`changeItemInvalid`).
+- **A value** (`setValue`, `setContent`, `setFormField`, `setHeadline`; typed
+  values like text) is marked against its round original with
+  `changeMarkText`: a second edit of a passage updates its mark, never nests
+  one; a mark overlapping an earlier item's names both; an unchanged mark
+  keeps its tokens. A reviewer's proposal (a mark without a token) stays a
+  mark of its own; a write that would change the passage it holds is refused
+  (`reviewMarkInTheWay`).
+- **Structure**: a new list item gets the items in its own heading's change
+  ids and its values are written plain; a removed one puts them on its
+  list's heading; a moved or renamed item keeps its ids and gets the items;
+  `clearSection` marks every value deleted (all or nothing).
+- **Embedded values** (`setEmbedded`): the prose fields of an entry — a
+  string whose schema declares `contentMediaType: text/markdown`
+  (`SpecSchemaView.isProse`) — are marked inside the string; every other
+  changed key is recorded only through the heading change ids of the
+  embedded section; a new entry is plain.
+- **Whole operations** run plain on the release's view of a document
+  (`releaseView`: its release change marks accepted) and hand the result to
+  `adopt`, which writes it as release change marks (all or nothing; items
+  matched by stored id, else by path). `deriveFields`, `backfill`, `prefill`
+  and `renameId` take `{ changes }` (a `SpecChangeContext`) and do this;
+  `SpecEditor` (`{ changes }`), `SpecReviewAnnotations` (`{ changeWriter }`)
+  and `SpecStripMerge.merge` (`{ changes }`) write through the same writer.
+
+A release change mark is never decided in a review (accept all and reject all
+report it as skipped, `changeMark`; an explicit decision is refused);
+`removeAllAnnotations` at a round's end removes it and keeps its change.
 
 ### Zero external runtime dependencies
 
@@ -205,7 +261,12 @@ whose log `golden/embedded/typescript.log` must equal the Dart reference's
 the `PRM` read with its Blueprint, its checks, the line checks, the category
 table and the heading change ids), whose log `golden/release/typescript.log`
 must equal `golden/release/dart.log` byte for byte (`UPDATE_RELEASE=1 npm run
-conformance` rewrites `typescript.log`).
+conformance` rewrites `typescript.log`), and the **release change marks** tier
+(`release_mark_cases.json`, the notation read; `change_write_cases.json`, the
+write path and the writers on it), whose logs
+`golden/release_marks/typescript.log` and `golden/change_write/typescript.log`
+must equal their `dart.log` byte for byte (`UPDATE_CHANGE_MARKS=1 npm run
+conformance` rewrites them).
 
 It also replays the section-automation tables: the link readers, `validateLinks`,
 the document set (`syncReport`, `renameId`), `deriveFields`, `backfill`,

@@ -1581,11 +1581,15 @@ no anchors:
      the block is reported as a warning (`embeddedComments`, as DocSpecs names
      it) and is lost at the next write.
    - **Change marks.** Inline marks (§11.9.3), release change marks included, may stand
-     inside the text fields of an embedded value — a todo's `summary`,
-     `description`, `notes`, `work_analysis`, `instructions` and `on_done`'s
-     finished prompt — and nowhere else in it: a mark in a key, an id or an
-     enum value would leave the YAML unreadable. The value is parsed with its
-     marks taken as the new text, and checked so.
+     inside the text fields of an embedded value — the string fields its schema
+     declares prose (`contentMediaType: text/markdown`; a todo's `summary`,
+     `description`, `notes`, `work_analysis` and `on_done`'s `instructions`
+     and `finished_prompt`) — and nowhere else in it: a mark in a key, an id or
+     an enum value would leave the YAML unreadable. The value is parsed and
+     checked as written, its marks part of the strings, as the DocSpecs
+     specification checks it: a prose field holds text the schema does not
+     constrain beyond its type, so the marks cannot change the verdict, and
+     every tool reads the same value.
 
 ### 11.4 Form sections
 
@@ -3862,7 +3866,7 @@ One DocSpecs schema per document root, generated from the §7 tree:
      format: yaml
      content:
        media-type: application/vnd.tom.tomspecs.dependency-changes+yaml
-       schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json
+       schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.1/dependency-change.schema.json
        shape: list
        item-key: id
    ```

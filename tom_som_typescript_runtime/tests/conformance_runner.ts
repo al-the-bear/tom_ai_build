@@ -44,7 +44,15 @@
  *     SOM §11.2 `changes`): the `PRM` read with its Blueprint, its checks, the
  *     line checks, the category table and the heading change ids, with the
  *     log `golden/release/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_RELEASE=1` rewrites `typescript.log`).
+ *     (`UPDATE_RELEASE=1` rewrites `typescript.log`);
+ *   * release change marks (`release_mark_cases.json`,
+ *     `change_write_cases.json`, SOM §11.9.3 *Release change marks*): the
+ *     change-item token read, listed, validated and never decided in a review,
+ *     and the write path (`changeMarkText`, `specChangeMode`,
+ *     `SpecChangeWriter` and the writers on it), with the logs
+ *     `golden/release_marks/typescript.log` and
+ *     `golden/change_write/typescript.log` byte-equal to their `dart.log`
+ *     (`UPDATE_CHANGE_MARKS=1` rewrites them).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -174,6 +182,7 @@ import {
 import type { SpecNodeKindValue, SpecStateFilterValue } from '../src/index';
 import { runEmbeddedTier } from './embedded_case_runner';
 import { runReleaseTier } from './release_case_runner';
+import { runChangeMarksTier } from './change_mark_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4440,6 +4449,11 @@ export function main(): number {
   // and the heading change ids (SOM §11.2): release_check_cases.json, and the
   // log golden/release/typescript.log, byte-equal to golden/release/dart.log.
   runReleaseTier(_check);
+  // Release change marks (SOM §11.9.3, §11.9.5, §11.9.6; SOM §11.2 changes):
+  // release_mark_cases.json and change_write_cases.json, and the logs
+  // golden/release_marks/typescript.log and golden/change_write/typescript.log,
+  // each byte-equal to its dart.log.
+  runChangeMarksTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

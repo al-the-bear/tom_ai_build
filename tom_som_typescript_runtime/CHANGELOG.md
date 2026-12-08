@@ -2,6 +2,47 @@
 
 ## Unreleased
 
+- Release change marks (SOM §11.9.3 *Release change marks*, SOM §11.9.5,
+  SOM §11.2 `changes`), a port of the Dart reference held to it by
+  `release_mark_cases.json` and `change_write_cases.json` (the logs
+  `golden/release_marks/typescript.log` and
+  `golden/change_write/typescript.log` equal their `dart.log` byte for byte;
+  the conformance runner runs the tier, `UPDATE_CHANGE_MARKS=1` rewrites the
+  logs). The notation: a change-item token `{#CHI-ITEM-3}` after a change
+  mark (and its attribution token) makes it a release change mark, listed as
+  the kind `change` with its `changeItems` (`SpecMarkEntry`,
+  `SpecReviewAnnotation`, `ReviewMark`), never decided in a review (accept
+  all / reject all leave it and report it in `SpecMarkReport.skipped` as a
+  `SpecMarkSkip`; an explicit decision is refused); `validate` reports
+  `changeTokenWithoutMark`, `changeTokenMalformed`, `changeItemInvalid`; the
+  strip and the merge back carry its tokens with the mark;
+  `applyInlineMarksText` takes `skipReleaseChanges`; text helpers
+  `hasReleaseChangeMarks`, `acceptReleaseChangesText`,
+  `rejectReleaseChangesText`, `releaseCleanText`, `changeTokenProblem`,
+  `formatChangeToken`, `removeAnnotationBlocksText`,
+  `replaceAnnotationBlocksText`.
+- The write path of a release in work, `src/release/spec_change_marks.ts`:
+  `changeMarkText` (`SpecChangeMarkedText`), `SpecChangeContext`,
+  `SpecChangeWriter` (`setValue`, `setContent`, `setFormField`,
+  `setHeadline`, `markAgainst`, `setEmbedded`, `addListItem`,
+  `removeListItem`, `moveListItem`, `setItemSectionId`, `clearSection`,
+  `recordChange`, `releaseView`, `adopt`, `forRelease`, `sectionOf`),
+  `specChangeMode` (`SpecChangeMode`), `specReleaseOfPrm`,
+  `specChangeSectionOf` and `SpecChangeRefusal` (`releasedFolder`,
+  `noActiveChangeItems`, `changeItemInvalid`, `reviewMarkInTheWay`). The
+  writers on it: `SpecEditor` (`{ changes }`, and the new
+  `SpecEditor.moveListItem`), `SpecReviewAnnotations` (`{ changeWriter }`:
+  `setMarked` / `markAgainst`; without one, a proposal on a value holding
+  release change marks keeps them), `deriveFields`, `backfill`, `prefill`,
+  `renameId` and `SpecStripMerge.merge` (`{ changes }`);
+  `SpecBackfillResult.renamed`.
+- `spec_json_schema.ts`: `contentMediaType` is an annotation keyword;
+  `SpecSchemaView.contentMediaType` / `isProse` and
+  `K_SPEC_PROSE_MEDIA_TYPE` (`text/markdown`) mark the prose fields of an
+  embedded value, which take release change marks inside the string.
+- `SpecValidationCode`: `CHANGE_TOKEN_WITHOUT_MARK`,
+  `CHANGE_TOKEN_MALFORMED`, `CHANGE_ITEM_INVALID`.
+
 - Releases (`tom_specs_model_rules.md` §2.7), `src/release/`, a port of the
   Dart reference held to it by `release_check_cases.json` (the log
   `golden/release/typescript.log` equals `dart.log` byte for byte; the

@@ -101,11 +101,16 @@ class SpecBackfillResult {
   /// Every finding in scope it did not resolve, with the reason.
   final List<SpecBackfillLeft> left;
 
+  /// The item paths the closing derivation renumbered, old → new
+  /// ([SpecDeriveResult.renamed]); empty when nothing was.
+  final Map<String, String> renamed;
+
   /// The parts of a result.
   const SpecBackfillResult({
     required this.blueprint,
     required this.changes,
     required this.left,
+    this.renamed = const {},
   });
 
   /// The canonical JSON form (the Blueprint as its stores).
@@ -138,6 +143,12 @@ class SpecBackfillResult {
 /// (`deriveFields`, plain). [pairs] and [path] (a Blueprint path) scope it;
 /// [dryRun] writes a copy. A second run right after the first writes nothing.
 ///
+/// [changes] (a release in work, SOM §11.9.3 *Release change marks*): the
+/// set is read as the release has it ([SpecChangeWriter.releaseView]: its
+/// release change marks accepted, so they do not refuse it) and every
+/// change to the Blueprint is written as release change marks of the
+/// context's items ([SpecChangeWriter.adopt]).
+///
 /// The Phase 3 documents are compared as derived: each a copy with its
 /// derived places derived and its `inverseOf` ends completed across the set
 /// (an end whose other end another Phase 3 document holds gets the id that
@@ -152,6 +163,7 @@ SpecBackfillResult backfill(
   bool dryRun = false,
   String? author,
   String? date,
+  SpecChangeContext? changes,
 }) {
   final bpRoot = set.blueprintRoot;
   final bpName = bpRoot == null ? null : set.nameOf(bpRoot);
@@ -160,6 +172,32 @@ SpecBackfillResult backfill(
       'noBlueprint',
       [],
       'the set holds no Blueprint',
+    );
+  }
+  if (changes != null) {
+    final (befores, views) = _releaseViews(set);
+    final r = backfill(
+      views,
+      pairs: pairs,
+      path: path,
+      author: author,
+      date: date,
+    );
+    final target = dryRun
+        ? (SpecDocument()..loadJson(set[bpName]!.toJson()))
+        : set[bpName]!;
+    if (r.changes.isNotEmpty) {
+      SpecChangeWriter(
+        target,
+        changes,
+        model: set.model,
+      ).adopt(r.blueprint, view: befores[bpName]!, renamed: r.renamed);
+    }
+    return SpecBackfillResult(
+      blueprint: target,
+      changes: r.changes,
+      left: r.left,
+      renamed: r.renamed,
     );
   }
   final refl = set.refl;
@@ -245,6 +283,7 @@ SpecBackfillResult backfill(
     }
   }
   w.apply(apply);
+  var renamed = const <String, String>{};
   if (w.changes.isNotEmpty) {
     w.revisionEntry(author, day);
     // The rows were just levelled from the document that holds them: no row
@@ -262,6 +301,7 @@ SpecBackfillResult backfill(
     // deriveFields ends with the lists numbered positionally: the changes
     // made before it name the paths the document holds now.
     w.renameChanges(derived.renamed);
+    renamed = derived.renamed;
     for (final d in derived.changes) {
       w.changes.add(
         SpecBackfillChange(
@@ -275,7 +315,12 @@ SpecBackfillResult backfill(
       );
     }
   }
-  return SpecBackfillResult(blueprint: target, changes: w.changes, left: left);
+  return SpecBackfillResult(
+    blueprint: target,
+    changes: w.changes,
+    left: left,
+    renamed: renamed,
+  );
 }
 
 /// [set] with each Phase 3 document replaced by a derived copy (`deriveFields`,

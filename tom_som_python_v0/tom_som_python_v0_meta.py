@@ -17605,7 +17605,7 @@ def _mc_DependencyChanges(s):
             kind=SomMetaKind.CONTENT,
             type_name="String",
             serialization_order=0,
-            content_type=SomContentTypeMeta(type="Embedded", description="The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.", media_type="application/vnd.tom.tomspecs.dependency-changes+yaml", schema="https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json", shape="list", item_key="id"),
+            content_type=SomContentTypeMeta(type="Embedded", description="The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.", media_type="application/vnd.tom.tomspecs.dependency-changes+yaml", schema="https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.1/dependency-change.schema.json", shape="list", item_key="id"),
             doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`."),
     ]
 

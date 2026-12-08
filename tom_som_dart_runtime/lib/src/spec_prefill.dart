@@ -92,13 +92,50 @@ class SpecPrefillResult {
 /// [name] (default: the root's type name) and added to the set once it holds
 /// a value. [pairs] keeps those pairs (by section id) only. [date]
 /// (`YYYY-MM-DD`, default today) dates the ids of rows the derivation adds.
+///
+/// [changes] (a release in work, SOM §11.9.3 *Release change marks*): the
+/// fill runs on the release's view of the set, and what it writes into an
+/// existing document is written as release change marks of the context's
+/// items ([SpecChangeWriter.adopt]); a document it creates is written plain,
+/// its root getting the items in its heading change ids.
 SpecPrefillResult prefill(
   SpecDocumentSet set,
   String rootType, {
   String? name,
   Set<String>? pairs,
   String? date,
+  SpecChangeContext? changes,
 }) {
+  if (changes != null) {
+    final (befores, views) = _releaseViews(set);
+    final r = prefill(views, rootType, name: name, pairs: pairs, date: date);
+    final SpecDocument target;
+    if (r.created) {
+      target = SpecDocument();
+      SpecChangeWriter(
+        target,
+        changes,
+        model: set.model,
+      ).adopt(r.document, view: SpecDocument());
+      set.put(r.name, target);
+    } else {
+      target = set[r.name]!;
+      SpecChangeWriter(
+        target,
+        changes,
+        model: set.model,
+      ).adopt(r.document, view: befores[r.name]!, renamed: r.derived.renamed);
+    }
+    return SpecPrefillResult(
+      document: target,
+      name: r.name,
+      created: r.created,
+      filledPairs: r.filledPairs,
+      skippedPairs: r.skippedPairs,
+      derived: r.derived,
+      findings: validateDocument(set.model, target),
+    );
+  }
   final bpRoot = set.blueprintRoot;
   final bpName = bpRoot == null ? null : set.nameOf(bpRoot);
   if (bpName == null) {

@@ -122,6 +122,20 @@ for (const f of releaseChecks(set, { atGate: true })) {
 }
 ```
 
+### Writing in a release
+
+Once the release is in work, write its documents through a `SpecChangeWriter`:
+`SpecChangeWriter.forRelease(doc, specReleaseOfPrm(model, prm), new
+SpecChangeContext(['CHI-ITEM-3'], { author }), { model })` answers null when the
+release writes plain (no release in work, the initial development, no change
+set) and refuses a `released` or `withdrawn` one (`SpecChangeRefusal`,
+`releasedFolder`, unless `allowReleased`). Every value it writes becomes a
+release change mark naming the items (`{~~ 30 ~> 15 ~~}{@author …}{#CHI-ITEM-3}`)
+and the section it belongs to collects them in its heading change ids. Hand the
+writer to `SpecEditor` (`{ changes }`) or `SpecReviewAnnotations`
+(`{ changeWriter }`), and pass the `SpecChangeContext` as `{ changes }` to
+`deriveFields`, `backfill`, `prefill`, `renameId` and `SpecStripMerge.merge`.
+
 ## Pinning the version
 
 `tom_som_typescript_runtime` and `tom_som_typescript_v0` both carry the TomSpecs

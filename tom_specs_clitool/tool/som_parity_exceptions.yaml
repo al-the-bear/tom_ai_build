@@ -1001,3 +1001,133 @@ exceptions:
       (`corpus/release_check_cases.json`, its documents under
       `corpus/release/`). It matched a Dart identifier of the same name by
       shape, not by meaning.
+
+  - token: allowReleased
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
+      the change-item token, its findings `changeTokenWithoutMark`,
+      `changeTokenMalformed`, `changeItemInvalid`) and the write path of a
+      release in work (`changeMarkText`, `specChangeMode`, `SpecChangeWriter`
+      and its refusals `releasedFolder`, `noActiveChangeItems`,
+      `reviewMarkInTheWay`, the writers' `allowReleased`) exist in the Dart
+      and TypeScript runtimes only (04_rcy3); the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: changeItemInvalid
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
+      the change-item token, its findings `changeTokenWithoutMark`,
+      `changeTokenMalformed`, `changeItemInvalid`) and the write path of a
+      release in work (`changeMarkText`, `specChangeMode`, `SpecChangeWriter`
+      and its refusals `releasedFolder`, `noActiveChangeItems`,
+      `reviewMarkInTheWay`, the writers' `allowReleased`) exist in the Dart
+      and TypeScript runtimes only (04_rcy3); the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: changeMarkText
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
+      the change-item token, its findings `changeTokenWithoutMark`,
+      `changeTokenMalformed`, `changeItemInvalid`) and the write path of a
+      release in work (`changeMarkText`, `specChangeMode`, `SpecChangeWriter`
+      and its refusals `releasedFolder`, `noActiveChangeItems`,
+      `reviewMarkInTheWay`, the writers' `allowReleased`) exist in the Dart
+      and TypeScript runtimes only (04_rcy3); the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: changeTokenMalformed
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
+      the change-item token, its findings `changeTokenWithoutMark`,
+      `changeTokenMalformed`, `changeItemInvalid`) and the write path of a
+      release in work (`changeMarkText`, `specChangeMode`, `SpecChangeWriter`
+      and its refusals `releasedFolder`, `noActiveChangeItems`,
+      `reviewMarkInTheWay`, the writers' `allowReleased`) exist in the Dart
+      and TypeScript runtimes only (04_rcy3); the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: changeTokenWithoutMark
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
+      the change-item token, its findings `changeTokenWithoutMark`,
+      `changeTokenMalformed`, `changeItemInvalid`) and the write path of a
+      release in work (`changeMarkText`, `specChangeMode`, `SpecChangeWriter`
+      and its refusals `releasedFolder`, `noActiveChangeItems`,
+      `reviewMarkInTheWay`, the writers' `allowReleased`) exist in the Dart
+      and TypeScript runtimes only (04_rcy3); the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: noActiveChangeItems
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
+      the change-item token, its findings `changeTokenWithoutMark`,
+      `changeTokenMalformed`, `changeItemInvalid`) and the write path of a
+      release in work (`changeMarkText`, `specChangeMode`, `SpecChangeWriter`
+      and its refusals `releasedFolder`, `noActiveChangeItems`,
+      `reviewMarkInTheWay`, the writers' `allowReleased`) exist in the Dart
+      and TypeScript runtimes only (04_rcy3); the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: refusedMark
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
+      the change-item token, its findings `changeTokenWithoutMark`,
+      `changeTokenMalformed`, `changeItemInvalid`) and the write path of a
+      release in work (`changeMarkText`, `specChangeMode`, `SpecChangeWriter`
+      and its refusals `releasedFolder`, `noActiveChangeItems`,
+      `reviewMarkInTheWay`, the writers' `allowReleased`) exist in the Dart
+      and TypeScript runtimes only (04_rcy3); the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: releasedFolder
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
+      the change-item token, its findings `changeTokenWithoutMark`,
+      `changeTokenMalformed`, `changeItemInvalid`) and the write path of a
+      release in work (`changeMarkText`, `specChangeMode`, `SpecChangeWriter`
+      and its refusals `releasedFolder`, `noActiveChangeItems`,
+      `reviewMarkInTheWay`, the writers' `allowReleased`) exist in the Dart
+      and TypeScript runtimes only (04_rcy3); the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: reviewMarkInTheWay
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
+      the change-item token, its findings `changeTokenWithoutMark`,
+      `changeTokenMalformed`, `changeItemInvalid`) and the write path of a
+      release in work (`changeMarkText`, `specChangeMode`, `SpecChangeWriter`
+      and its refusals `releasedFolder`, `noActiveChangeItems`,
+      `reviewMarkInTheWay`, the writers' `allowReleased`) exist in the Dart
+      and TypeScript runtimes only (04_rcy3); the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: specChangeMode
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release change marks (SOM §11.9.3, *Release change marks*:
+      the change-item token, its findings `changeTokenWithoutMark`,
+      `changeTokenMalformed`, `changeItemInvalid`) and the write path of a
+      release in work (`changeMarkText`, `specChangeMode`, `SpecChangeWriter`
+      and its refusals `releasedFolder`, `noActiveChangeItems`,
+      `reviewMarkInTheWay`, the writers' `allowReleased`) exist in the Dart
+      and TypeScript runtimes only (04_rcy3); the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: contentMediaType
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the JSON Schema annotation keyword that marks a prose string
+      (`contentMediaType: text/markdown`, TD-20). The Dart and TypeScript
+      checkers accept it as an annotation keyword and their release write
+      paths read it (`SpecSchemaView.contentMediaType`: release change marks
+      inside an embedded value's prose fields, SOM §11.9.3). The other planes
+      port it in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.

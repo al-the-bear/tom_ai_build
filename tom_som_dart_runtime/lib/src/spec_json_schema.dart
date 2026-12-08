@@ -359,6 +359,9 @@ class SpecJsonSchemaChecker {
     'default',
     'examples',
     r'$comment',
+    // The media type of a string's content: `text/markdown` marks a prose
+    // field, which takes release change marks (SOM §11.9.3; TD-20).
+    'contentMediaType',
   };
 
   /// The formats `format` checks.
@@ -836,6 +839,11 @@ class SpecJsonSchemaChecker {
       _isInteger(n) && n.abs() < 1e15 ? '${n.toInt()}' : '$n';
 }
 
+/// The `contentMediaType` of a prose string (TD-20): a string field whose
+/// schema declares it takes release change marks inside an embedded value
+/// (SOM §11.9.3).
+const String kSpecProseMediaType = 'text/markdown';
+
 /// The view of a schema the canonical writing reads (SOM §11.3 rule 7): the
 /// order a schema declares its `properties` in, and the schema of a key or a
 /// list item. A view holds every schema that applies at a place — the one
@@ -917,6 +925,22 @@ class SpecSchemaView {
     }
     return locs.isEmpty ? null : SpecSchemaView._(_checker, locs);
   }
+
+  /// The `contentMediaType` the schemas declare here (the first one, in the
+  /// order of [propertyOrder]); `null` when none does. A string whose schema
+  /// declares `text/markdown` is prose: it takes release change marks (SOM
+  /// §11.9.3, *Embedded values*; [kSpecProseMediaType]).
+  String? get contentMediaType {
+    for (final loc in _expanded()) {
+      final v = (loc.node as Map)['contentMediaType'];
+      if (v is String) return v;
+    }
+    return null;
+  }
+
+  /// Whether the schemas declare this place prose ([contentMediaType]
+  /// `text/markdown`).
+  bool get isProse => contentMediaType == kSpecProseMediaType;
 
   /// The view of a list item; `null` when no schema declares `items`.
   SpecSchemaView? get items {

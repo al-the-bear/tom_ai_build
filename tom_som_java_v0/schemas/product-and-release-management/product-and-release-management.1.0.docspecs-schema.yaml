@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: product-and-release-management/1.18
+# Schema: product-and-release-management/1.19
 
 title-format: "# <!--[PRM]--> Product and Release Management"
 section-types:
@@ -236,7 +236,7 @@ section-types:
     format: yaml
     content:
       media-type: application/vnd.tom.tomspecs.dependency-changes+yaml
-      schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json
+      schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.1/dependency-change.schema.json
       shape: list
       item-key: id
     description: "The changes this release needs from its providers, as todos."

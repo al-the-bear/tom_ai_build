@@ -22,13 +22,18 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'docspecs_validator.dart';
+import 'release/spec_change_marks.dart';
 import 'spec_document.dart';
 import 'spec_document_markdown.dart';
 import 'spec_embedded.dart';
 import 'spec_model.dart';
 import 'spec_notation.dart';
 import 'spec_review_annotations.dart'
-    show annotationIssuesText, countAnnotationsText, stripAnnotationsText;
+    show
+        annotationIssuesText,
+        countAnnotationsText,
+        releaseCleanText,
+        stripAnnotationsText;
 import 'spec_schema_validation.dart';
 import 'spec_validator.dart';
 
@@ -1446,7 +1451,7 @@ class _Plan {
   /// insertion or deletion of the side that remains.
   void _marks() {
     for (final m in _findMarks(t)) {
-      if (_allDeleted(m.start, m.end)) {
+      if (_allDeleted(m.start, m.tokenEnd)) {
         marksDropped++;
         continue;
       }
@@ -1477,11 +1482,11 @@ class _Plan {
     if (s > 0 && _space(t[s - 1]) && del[s - 1] == null) {
       del[s - 1] = 'mark';
     } else if ((s == 0 || t[s - 1] == '\n') &&
-        m.end < t.length &&
-        _space(t[m.end])) {
-      del[m.end] = 'mark';
+        m.tokenEnd < t.length &&
+        _space(t[m.tokenEnd])) {
+      del[m.tokenEnd] = 'mark';
     }
-    _mark(m.start, m.end, 'mark');
+    _mark(m.start, m.tokenEnd, 'mark');
   }
 
   /// Rewrites substitution [m] as a mark with [delimiter], removing
@@ -1901,9 +1906,29 @@ List<(int, String)> _myers(List<String> a, List<String> b) {
 
 /// A review mark in a text: `[start, end)`, its body `[bodyStart, bodyEnd)`
 /// and, for a substitution, the offset of its `~>` ([sep], else -1).
+/// [tokenEnd] is past a release change mark's tokens (SOM §11.9.3): its
+/// attribution token and its change-item token go with the mark; [end]
+/// for any other mark.
 class _MarkAt {
-  const _MarkAt(this.start, this.end, this.bodyStart, this.bodyEnd, this.sep);
-  final int start, end, bodyStart, bodyEnd, sep;
+  const _MarkAt(
+    this.start,
+    this.end,
+    this.bodyStart,
+    this.bodyEnd,
+    this.sep,
+    this.tokenEnd,
+  );
+  final int start, end, bodyStart, bodyEnd, sep, tokenEnd;
+}
+
+/// The end of the token `{<sigil>…}` at [at] in [t], closed on its line, or
+/// [at] when none stands there.
+int _tokenAt(String t, int at, String sigil) {
+  if (!t.startsWith('{$sigil', at)) return at;
+  final close = t.indexOf('}', at + 2);
+  final lineEnd = t.indexOf('\n', at);
+  if (close < 0 || (lineEnd >= 0 && close > lineEnd)) return at;
+  return close + 1;
 }
 
 const Map<String, String> _markClose = {
@@ -1977,8 +2002,16 @@ List<_MarkAt> _findMarks(String t) {
         continue;
       }
     }
-    out.add(_MarkAt(i, close + 3, i + 3, close, sep));
-    i = close + 3;
+    // A release change mark's tokens go with it (SOM §11.9.3); a review
+    // mark's attribution token alone is left as before.
+    var tokenEnd = close + 3;
+    if (opener == '{++' || opener == '{--' || opener == '{~~') {
+      final attributed = _tokenAt(t, close + 3, '@');
+      final changed = _tokenAt(t, attributed, '#');
+      if (changed > attributed) tokenEnd = changed;
+    }
+    out.add(_MarkAt(i, close + 3, i + 3, close, sep, tokenEnd));
+    i = tokenEnd;
   }
   return out;
 }

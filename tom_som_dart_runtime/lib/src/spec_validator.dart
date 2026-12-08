@@ -147,6 +147,20 @@ enum SpecValidationCode {
   /// (`releaseChecks`, `prmUnnamedChange`).
   changesMalformed,
 
+  /// A change-item token `{#…}` (SOM §11.9.3, a release change mark) with no
+  /// insert, delete or substitute mark — and its attribution token — directly
+  /// before it (SOM §11.9.5). Only a token naming a change item is read as
+  /// one: `{#n1}` is the reading notation's id attribute.
+  changeTokenWithoutMark,
+
+  /// A change-item token that does not read as a comma-separated list of
+  /// items: empty, an empty item, or a space (SOM §11.9.5).
+  changeTokenMalformed,
+
+  /// An item of a change-item token that is neither `CHI-ITEM-<n>` nor
+  /// `<version>:CHI-ITEM-<n>` (SOM §11.9.5).
+  changeItemInvalid,
+
   // The link checks of one document (`validateLinks`,
   // `tom_specs_model_rules.md` §9.7). A stored derived value its sources do
   // not give is reported as [derivedValueMismatch] above.

@@ -9,6 +9,10 @@
 // caller writes it. With [under] (section ids of the YAML keys, `INSC/SYBO`)
 // only the marks inside that section are accepted; every value then has to
 // equal either its old text or the runtime's accepted text.
+//
+// A release change mark (a mark followed by a change-item token, SOM §11.9.3)
+// is never decided in a review: it stays as written, and the result counts it
+// ([MarksInPlaceResult.changeMarks]), as `acceptAllMarks` skips it.
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
 /// The outcome of [acceptMarksInPlace].
@@ -23,7 +27,12 @@ class MarksInPlaceResult {
     required this.differenceCount,
     required this.marksLeft,
     this.sectionLines,
+    this.changeMarks = 0,
   });
+
+  /// How many release change marks the run left as written (SOM §11.9.3:
+  /// a review never decides one).
+  final int changeMarks;
 
   /// The YAML with the marks accepted.
   final String text;
@@ -151,7 +160,11 @@ MarksInPlaceResult acceptMarksInPlace(
     final value = body
         .map((s) => s.isEmpty ? '' : s.substring(ind.length))
         .join('\n');
-    final nv = applyInlineMarksText(value, accept: true);
+    final nv = applyInlineMarksText(
+      value,
+      accept: true,
+      skipReleaseChanges: true,
+    );
     if (nv != value) {
       changed++;
       if (nv.isNotEmpty) {
@@ -188,5 +201,6 @@ MarksInPlaceResult acceptMarksInPlace(
     differenceCount: count,
     marksLeft: SpecReviewAnnotations(got).counts().toJson(),
     sectionLines: sectionLines,
+    changeMarks: report.skipped.length,
   );
 }

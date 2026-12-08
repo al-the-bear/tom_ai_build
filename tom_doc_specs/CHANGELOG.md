@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.4
+
+- Bundles the todo schema 1.2 beside 1.0 and 1.1: its prose fields
+  (`summary`, `description`, `notes`, `work_analysis`, `on_done`'s
+  `instructions` and `finished_prompt`) declare `contentMediaType:
+  text/markdown`, the mark that a release writes change marks into them.
+  `dependency-change` 1.1, which refers to it, resolves offline.
+
 ## 0.5.3
 
 - No code change: the archive carries the package's tests again. 0.5.2 was

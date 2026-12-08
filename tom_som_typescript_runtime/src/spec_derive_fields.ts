@@ -4,6 +4,7 @@
  * `tom_som_dart_runtime/lib/src/spec_derive_fields.dart`.
  */
 
+import { SpecChangeContext, SpecChangeWriter } from './release/spec_change_marks';
 import { SpecDocument } from './spec_document';
 import { specItemId, specRenamedPath, specRenumberLists } from './spec_list_order';
 import { SpecLinkFix, SpecLinkValidator } from './spec_links_validator';
@@ -148,6 +149,13 @@ export class SpecDeriveResult {
  *
  * `scope` (paths): only places at or below one of them are written, the
  * derived numbers included; a derivation outside stays as it is.
+ *
+ * `changes` (a release in work, SOM §11.9.3 *Release change marks*): the
+ * derivation runs plain on the release's view of the document
+ * ({@link SpecChangeWriter.releaseView}) and every change is written as
+ * release change marks of the context's items, attributed to its author and
+ * time ({@link SpecChangeWriter.adopt}); `marked`, `author` and `at` then do
+ * not apply to the marks (`at` still dates generated ids).
  */
 export function deriveFields(
   model: SpecModel,
@@ -160,12 +168,36 @@ export function deriveFields(
     proposeUnbackedRows?: boolean;
     baseline?: SpecDocument | null;
     scope?: Iterable<string> | null;
+    changes?: SpecChangeContext | null;
   } = {},
 ): SpecDeriveResult {
   let target = doc;
   if (options.dryRun === true) {
     target = new SpecDocument();
     target.loadJson(doc.toJson());
+  }
+  const changes = options.changes ?? null;
+  if (changes !== null) {
+    const writer = new SpecChangeWriter(target, changes, { model });
+    const before = SpecChangeWriter.releaseView(target, { model });
+    const view = new SpecDocument();
+    view.loadJson(before.toJson());
+    const r = deriveFields(model, view, {
+      marked: false,
+      at: options.at ?? null,
+      proposeUnbackedRows: options.proposeUnbackedRows,
+      baseline: options.baseline ?? null,
+      scope: options.scope ?? null,
+    });
+    if (r.changes.length > 0 || r.renamed.size > 0) {
+      writer.adopt(view, { view: before, renamed: r.renamed });
+    }
+    return new SpecDeriveResult({
+      document: target,
+      changes: r.changes,
+      unresolved: r.unresolved,
+      renamed: r.renamed,
+    });
   }
   const d = new _Deriver(
     model,

@@ -273,7 +273,7 @@ section-types:
     format: yaml
     content:
       media-type: application/vnd.tom.tomspecs.dependency-changes+yaml
-      schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json
+      schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.1/dependency-change.schema.json
       shape: list        # list | map | value (default)
       item-key: id       # only with shape: list
 ```

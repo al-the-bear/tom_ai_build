@@ -1,3 +1,11 @@
+## 1.19.0
+
+- The release document's dependency changes (`DEPCH`) are checked against
+  `schemas/dependency-change/1.1`, whose entries are todos of the todo schema
+  1.2: the todo's prose fields declare `contentMediaType: text/markdown`, the
+  fields a release writes change marks into. `dependency-change` 1.0 stays
+  published for documents written against it.
+
 ## 1.18.0
 
 - The release-specific fields of the Solution Blueprint are **deprecated**

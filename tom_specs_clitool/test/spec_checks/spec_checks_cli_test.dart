@@ -16,6 +16,9 @@ import 'section_fixture.dart';
 const _meridian =
     '../tom_som_dart_v0/documents/meridian_order_management.tomspecs.yaml';
 
+/// The release document of the conformance corpus: a minor release in work.
+const _prm = '../tom_som_conformance/corpus/release/release.prm.tomspecs.yaml';
+
 /// A sink collecting what a run writes.
 class _Capture {
   final _out = _Sink(), _err = _Sink();
@@ -240,6 +243,83 @@ void main() {
               SIE-INSC-BETA:
 '''),
       );
+    });
+
+    test('CLI-4.3 in a release (--prm, --change-items) the section\'s edits '
+        'are release change marks', () {
+      final prm = '${root.path}/phase2/fx.prm.tomspecs.yaml';
+      File(prm).writeAsStringSync(File(_prm).readAsStringSync());
+      File(md).writeAsStringSync(edited());
+      final c = _Capture();
+      final code = c.run([
+        'import-answers',
+        '--section',
+        'SCBND',
+        '--prm',
+        prm,
+        '--change-items',
+        'CHI-ITEM-1',
+        yaml,
+        md,
+      ]);
+      expect(code, 1, reason: c.err);
+      final written = File(yaml).readAsStringSync();
+      // The headline edited: a release change mark, attributed to the
+      // run's time.
+      expect(
+        written,
+        matches(
+          RegExp(r'Alpha \{\+\+ in \+\+\}\{@[^}]+\}\{#CHI-ITEM-1\} scope'),
+        ),
+      );
+      // Nothing else is marked: the other item keeps its values.
+      expect(RegExp(r'\{#').allMatches(written).length, 1);
+      // The new item: its values plain, the items on its own heading.
+      expect(
+        written,
+        contains('''
+              SIE-INSC-GAMMA:
+                headline: |2-
+                  Gamma scope
+                changes:
+                  - CHI-ITEM-1
+'''),
+      );
+    });
+
+    test('CLI-4.4 the release options refused: --change-items without '
+        '--prm, a released release, a marking one without items', () {
+      final prm = '${root.path}/phase2/fx.prm.tomspecs.yaml';
+      File(md).writeAsStringSync(edited());
+      final before = File(yaml).readAsStringSync();
+      final usage = _Capture();
+      expect(
+        usage.run(['import-answers', '--change-items', 'CHI-ITEM-1', yaml, md]),
+        2,
+      );
+      expect(usage.err, contains('--change-items needs --prm'));
+      File(prm).writeAsStringSync(
+        File(_prm).readAsStringSync().replaceFirst('inWork', 'released'),
+      );
+      final released = _Capture();
+      expect(
+        released.run([
+          'import-answers',
+          '--prm',
+          prm,
+          '--change-items',
+          'CHI-ITEM-1',
+          yaml,
+          md,
+        ]),
+        2,
+      );
+      expect(released.err, contains('REFUSED   releasedFolder'));
+      File(prm).writeAsStringSync(File(_prm).readAsStringSync());
+      final noItems = _Capture();
+      expect(noItems.run(['import-answers', '--prm', prm, yaml, md]), 2);
+      expect(noItems.err, contains('REFUSED   noActiveChangeItems'));
+      expect(File(yaml).readAsStringSync(), before);
     });
 
     test('CLI-4.2 an edit outside the section is refused, nothing written', () {

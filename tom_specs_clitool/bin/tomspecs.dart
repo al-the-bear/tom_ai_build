@@ -355,6 +355,24 @@ final List<TomspecsCommand> tomspecsCommands = [
             "anchor of its heading): form fields, list items, headlines, "
             'text. Any change outside it is refused.',
       ),
+      OptionDefinition.option(
+        name: 'prm',
+        valueName: 'file',
+        description:
+            'The release document (PRM): in a release in work the edits are '
+            'written as release change marks naming --change-items.',
+      ),
+      OptionDefinition.option(
+        name: 'change-items',
+        valueName: 'ids',
+        description:
+            'The change items the edits serve (comma-separated); required '
+            'with an in-work, non-initial --prm.',
+      ),
+      OptionDefinition.flag(
+        name: 'allow-released',
+        description: "Write a released or withdrawn release's document anyway.",
+      ),
     ],
   ),
   _check(

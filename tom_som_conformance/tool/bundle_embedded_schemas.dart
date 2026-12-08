@@ -22,8 +22,10 @@ import 'dart:io';
 /// of a release (`DEPCH`) and the todo schemas it references.
 const List<(String, String)> _bundled = [
   ('dependency-change', '1.0'),
+  ('dependency-change', '1.1'),
   ('todo', '1.0'),
   ('todo', '1.1'),
+  ('todo', '1.2'),
 ];
 
 /// The `$id` prefix of every published schema.

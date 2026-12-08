@@ -18,6 +18,7 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_schemas.dart';
 
+import 'spec_release_options.dart';
 import 'validate_spec_cli.dart' show resolveSpecDocumentRoot, specSchemaIdFor;
 import 'yaml_layout_merge.dart' show keepYamlLayout;
 import 'spec_rendition_set.dart';
@@ -61,9 +62,11 @@ const Map<String, String> specChecksCommands = {
       'onto the document (a dry run without --write)',
   'import-answers':
       'import-answers [--dry-run] [--allow-other-edits] [--section <path|anchor>] '
+      '[--prm <prm.tomspecs.yaml> --change-items <ids>] [--allow-released] '
       '<doc.tomspecs.yaml> <rendition.tomspecs.md> — the answers typed into the '
       'rendition, into the YAML; with --section every edit inside that one '
-      'section (form fields, list items, headlines, text) and none outside',
+      'section (form fields, list items, headlines, text) and none outside; '
+      'in a release in work (--prm) the edits as release change marks',
   'accept-marks':
       'accept-marks <doc.tomspecs.yaml> [--under <ID>/<ID>] [--write] — every '
       'inline change mark accepted in place',
@@ -731,8 +734,25 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
   final dryRun = _flag(args, '--dry-run');
   final allowOther = _flag(args, '--allow-other-edits');
   final section = _option(args, '--section');
+  final prm = _option(args, '--prm');
+  final changeItems = _option(args, '--change-items');
+  final allowReleased = _flag(args, '--allow-released');
   if (args.length != 2 || args.any((a) => a.startsWith('-'))) throw _Usage();
   final yamlPath = args[0], markdownPath = args[1];
+  final SpecChangeContext? changes;
+  try {
+    changes = specReleaseContext(
+      somSpecModel,
+      prmPath: prm,
+      changeItems: changeItems,
+      allowReleased: allowReleased,
+    );
+  } on SpecReleaseOptionError catch (x) {
+    throw _Usage(x.message);
+  } on SpecChangeRefusal catch (x) {
+    e.writeln('REFUSED   ${x.code.name}: ${x.message}');
+    return 2;
+  }
   final yamlText = _read(yamlPath);
   final markdown = _read(markdownPath);
   final AnswerImporter importer;
@@ -745,6 +765,7 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
       allowOtherEdits: allowOther,
       render: (doc) => _renderInSet(type, doc, yamlPath),
       section: section,
+      changes: changes,
     );
   } on SbpRenderException catch (x) {
     o.writeln('decode    OK');
@@ -767,6 +788,9 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
   } on YamlRewriteException catch (x) {
     e.writeln('VERIFY    $x — nothing written');
     return 1;
+  } on SpecChangeRefusal catch (x) {
+    e.writeln('REFUSED   ${x.code.name}: ${x.message}');
+    return 2;
   }
   for (final r in plan.rejections) {
     e.writeln('REJECTED  $r');
@@ -804,9 +828,9 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
     o.writeln('dry run   nothing written');
   } else {
     if (plan.hasChanges) {
-      // A section's edits are encoded whole: the file keeps its own layout
-      // wherever its values did not change.
-      final newYaml = plan.sectionPath == null
+      // A section's edits, and a release's, are encoded whole: the file
+      // keeps its own layout wherever its values did not change.
+      final newYaml = plan.sectionPath == null && changes == null
           ? plan.newYaml!
           : keepYamlLayout(yamlText, plan.newYaml!, importer.type.tree);
       final file = File(yamlPath)..writeAsStringSync(newYaml);
@@ -846,6 +870,12 @@ int _acceptMarks(List<String> args, IOSink o, IOSink e) {
     return 2;
   }
   o.writeln('runtime: applied ${r.applied}, malformed ${r.malformed}');
+  if (r.changeMarks > 0) {
+    o.writeln(
+      'release change marks left as written: ${r.changeMarks} (a review '
+      'does not decide them; SOM §11.9.3)',
+    );
+  }
   if (r.sectionLines != null) {
     o.writeln('section $under: lines ${r.sectionLines}');
   }

@@ -166,6 +166,31 @@ final r = markChangeText(
 print(r.text); // Sessions expire after {~~ 30 ~> 15 ~~} minutes.
 ```
 
+### Release change marks
+
+In a release in work every change is a **release change mark** (SOM
+§11.9.3, *Release change marks*): an insert, delete or substitute mark
+followed by its attribution token and a change-item token naming the change
+items it serves, `{~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}`.
+An item is `CHI-ITEM-<n>` or `<version>:CHI-ITEM-<n>`.
+
+| Operation | Does |
+| --- | --- |
+| `listMarks`, `list` | A release change mark is listed with `releaseChange`, its `changeItems` and, in JSON, the kind `change` |
+| `acceptAllMarks`, `rejectAllMarks`, `decideAllMarksText` | Leave it; the report lists it in `skipped` (`SpecMarkSkip`, reason `changeMark`) |
+| `decideMarks`, `applyMark` | An accept or reject of one is refused with the reason; `leave` is no decision |
+| `removeAllAnnotations`, `stripAnnotationsText` | Accept it: its change is kept, its tokens go |
+| `applyInlineMarksText(text, accept:, skipReleaseChanges:)` | Reads every mark, release change marks included; with `skipReleaseChanges: true` it decides as a review does |
+| `setMarked`, `markAgainst` | With `changeWriter` (a `SpecChangeWriter`), write release change marks; without one, a proposal on a value holding release change marks keeps them, and one touching them is refused |
+| `validate` | `changeTokenWithoutMark` (a token naming a change item with no change mark before it; `{#n1}` of the reading notation is none), `changeTokenMalformed`, `changeItemInvalid` (SOM §11.9.5) |
+| `changeMarkText(current, text, changeItems:, author:, changedAt:)` | The write path's text level: `text` marked against the round original of `current`, each new mark naming the items of the release change marks it overlaps and then `changeItems`; a proposal kept as a mark of its own, or the write refused (`refusedMark`) |
+
+The text helpers `acceptReleaseChangesText`, `rejectReleaseChangesText`,
+`releaseCleanText` (release change marks accepted, proposals rejected) and
+`hasReleaseChangeMarks` read a value the way the write path does. The
+writer itself, `SpecChangeWriter`, is in `lib/src/release/spec_change_marks.dart`
+(the runtime README, *Writing in a release*).
+
 ### Typed values and headlines
 
 A typed value (an enum, `int`, `double`, `num`, `bool`) and a section's

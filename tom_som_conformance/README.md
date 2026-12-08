@@ -1122,6 +1122,99 @@ its model, its documents, their copies in `test/fixtures/release/` (held
 equal by [`tool/check_corpus_copies.dart`](tool/check_corpus_copies.dart))
 and the Dart log.
 
+##### …and the release change marks and their write path (SOM §11.9.3)
+
+Run by the Dart and TypeScript runtimes only.
+
+Two tables pin the release change marks of SOM §11.9.3 (*Release change
+marks*: an insert, delete or substitute mark followed by a change-item token
+`{#CHI-ITEM-3,1.4.1:CHI-ITEM-2}`, after its attribution token) and the write
+path every writer of a release in work goes through:
+
+* [`corpus/release_mark_cases.json`](corpus/release_mark_cases.json) — the
+  notation read: the token parsed and kept through YAML → Markdown → YAML,
+  listed with the kind `change` and its `changeItems`, validated
+  (`changeTokenWithoutMark`, `changeTokenMalformed`, `changeItemInvalid`,
+  `changesMalformed`; SOM §11.9.5), never decided in a review (accept all and
+  reject all leave it and report it as skipped, `changeMark`; an explicit
+  decision is refused; remove all keeps its change), a reviewer's proposal
+  beside one decided on its own, and the conformance cases SOM §11.9.6 lists
+  under *Release change marks*;
+* [`corpus/change_write_cases.json`](corpus/change_write_cases.json) — the
+  write path: `changeMarkText` (the clean text marked against the round
+  original, the items of the release change marks it overlaps merged in, a
+  proposal kept as a mark of its own or the write refused), `specChangeMode`
+  (an in-work, non-initial release with a change set marks; the initial
+  development, a planned release and a release without a change set write
+  plain; a released or withdrawn one is refused unless `allowReleased`),
+  `SpecChangeWriter` (values, typed values, headlines, list items added,
+  removed, moved and renamed, a section cleared, an embedded member's prose
+  fields), `SpecEditor` and `SpecReviewAnnotations` on it, `adopt` (a whole
+  document from a plain operation, renumbered lists included) and `renameId`.
+
+They are not cases of `change_mark_cases.json`, which all nine runtimes
+replay: both are replayed by the Dart and TypeScript runtimes only, until
+`14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports them, and
+[`tool/parity_gate.sh`](tool/parity_gate.sh) lists both in `partial_suites`.
+Their model is [`corpus/change_marks.meta.json`](corpus/change_marks.meta.json)
+(the release fixture's model with a priority enum and an effort int on the
+functional requirement and an embedded task register `SBP/tasks`), their
+documents [`corpus/change_marks/change_marks.sbp.tomspecs.yaml`](corpus/change_marks/change_marks.sbp.tomspecs.yaml)
+and `corpus/release/release.prm.tomspecs.yaml` (an in-work minor release),
+and their schema folder [`corpus/change_schemas/`](corpus/change_schemas/):
+the task register's schema, whose `description` and `details.rationale`
+declare `contentMediaType: text/markdown` (prose, TD-20) — a schema of its
+own, so the cases do not depend on the bundled ones. A case's `edits` set
+the document up plainly first (`content`, `formField`, `headline`,
+`changes`, `embedded`, `removeItem`).
+
+<!-- markdownlint-disable MD013 -->
+| File | Kind | Inputs | `expect` |
+| ---- | ---- | ------ | -------- |
+| `release_mark_cases.json` | `text` | `value`, `op` (`acceptAll`, `rejectAll`, `applyAccept`, `applyReject`, `applyAcceptSkip`, `strip`, `acceptRelease`, `rejectRelease`, `releaseClean`, `removeBlocks`) | `text`, `hasReleaseChanges` |
+| | `list` | `document`, `edits` | `marks` (`listMarks`, team form), `annotations` (the marks of `list`), `counts` |
+| | `roundTrip` | `document`, `edits` | `yaml`, `markdown`, `again` |
+| | `validate` | `document`, `edits` | `errors` (the annotation, token, `changes` and embedded codes) |
+| | `decide` | `document`, `edits`, `op` (`acceptAll`, `rejectAll`, `removeAll`, `decideMarks` + `decisions`, `applyMark` + `path`, `field`, `index`, `accept`) | `report` or `error`, `diff` |
+| | `propose` | `document`, `edits`, `path`, `field`, `text`, `author`, `at` | `result` or `error`, `marks` |
+| `change_write_cases.json` | `text` | `current`, `text`, `changeItems`, `author`, `at` | `text`, `exact`, `changed`, `refusedMark` |
+| | `mode` | `prmEdits`, `allowReleased` | `mode`, or `refused` |
+| | `writer` | `document`, `edits`, `prm` (`edits`, `allowReleased`) or none, `context` (`changeItems`, `author`, `at`), `ops` | `writer` (`marked`, `plain`, `refused`), `outcomes`, `diff` |
+| | `editor` | `document`, `edits`, `context`, `ops` (`SpecEditor`) | `outcomes`, `diff` |
+| | `annotations` | `document`, `edits`, `context`, `ops` (`setMarked`, `markAgainst`) | `outcomes`, `diff` |
+| | `adopt` | `document`, `edits`, `context`, `viewOps`, `renamed` | `refused` (when), `diff` |
+| | `renameId` | `edits` (by document), `context`, `from`, `to` | `changes`, `diffs` |
+<!-- markdownlint-enable MD013 -->
+
+A `diff` lists every store entry of the document the case changed as
+`[key, before, after]`, in key order: `content|<path>`,
+`forms|<path>|<field>`, `headlines|<path>`, `lists|<path>` (the item paths,
+each `=<id>` when it stores one), `codeSpecs|<path>`, `units|<path>`,
+`changes|<path>` (the items comma-joined); a missing entry is `null`. A
+writer op answers `result` (the marked text, `exact`, `changed`,
+`refusedMark`), `plain` (the value written plain), `path`, `ok`, `text` (an
+embedded member's YAML), or `refused` (`code`, `path`, `field`, `message`);
+the codes are `releasedFolder`, `noActiveChangeItems`, `changeItemInvalid`
+and `reviewMarkInTheWay`. The enum-coverage guard reads the tables for
+`SpecChangeRefusalCode`, `SpecChangeMode` and the three token codes of
+`SpecValidationCode`.
+
+Both runners write one log per table —
+[`golden/release_marks/dart.log`](golden/release_marks/dart.log) and
+[`golden/change_write/dart.log`](golden/change_write/dart.log), and the
+TypeScript runner's `typescript.log` beside each, committed — which must be
+byte-identical: a header, `FORMAT 1`, then per case a
+`CASE <index> <kind> <name>` line and one line per key of its `expect` in
+order (the key, a tab, the value); a `diff` one `DIFF <key> <before> <after>`
+line per entry and a `DIFFS <count>` line, a `diffs` one
+`DIFF <document> <key> <before> <after>` line per entry, `outcomes` one
+`OUTCOME <json>` line per op. Text is escaped (`\\`, `\n`, `\r`, `\t`), a
+missing value is `-`, `true` / `false` and integers are written as they are,
+any other value is compact JSON with its keys in order. No value is a
+float. `UPDATE_CHANGE_MARKS=1 dart test test/conformance_test.dart` (in
+`tom_som_dart_runtime`) rewrites both tables, the model, the document, the
+schema and the Dart logs.
+
 ##### Proving a table is load-bearing: `tool/parity_gate.sh`
 
 Nine green suites do not show that nine runners read a table, and check counts
@@ -1427,7 +1520,9 @@ tom_som_conformance/
 ├── corpus/                  language-agnostic case tables + expected outputs
 ├── golden/                  per-language logs — git-ignored, regenerated on demand
 │   ├── embedded/            the embedded-sections logs — committed
-│   └── release/             the release-checks logs — committed
+│   ├── release/             the release-checks logs — committed
+│   ├── release_marks/       the release-change-marks logs — committed
+│   └── change_write/        the release write-path logs — committed
 ├── generated-doc/           generator output, never hand-edited
 │   └── codespecs_extracts/  27 area extracts (.yaml of record + .md view)
 └── tool/                    the cross-language drivers and gates
@@ -1438,7 +1533,7 @@ tom_som_conformance/
 | [`samples/`](samples/) | The shared specification samples: the Meridian pair (`meridian_order_management.tomspecs.yaml` + `.md`, authored through the Dart typed facade and loaded by every language's golden generator), the hand-authored UAM access-hub sample, the generated full-model exercise sample, and the deliberately invalid companion fixture. Together the `*.tomspecs.yaml` samples instantiate the **full** SBP-reachable model (the coverage manifest is empty); only the Meridian pair feeds the golden harness. See [`samples/README.md`](samples/README.md). |
 | [`samples/meridian_codespecs/`](samples/meridian_codespecs/) | The Phase-4 CodeSpecs trio authored from the Meridian sample's extracts — `meridian_codespec_shared` / `_client` / `_server`, the three-project split. Skeletal `Cs*`-annotated Dart depending only on [`tom_code_specs`](../tom_code_specs/), kept as a worked reference for what Phase 4 produces; outside the golden harness and outside the coverage gate, which read `*.tomspecs.yaml` only. |
 | [`corpus/`](corpus/) | Language-agnostic case tables plus their expected outputs, consumed by each runtime's conformance runner. **Every tier has a `##### …and so does the <tier>` subsection above, and each one names its own tables** — the tiers are not listed here, because a list in two places is a list that goes stale in one of them (it did: the scripting tier and the version check were both added without this row noticing). What keeps the tables *complete* is the enum-coverage guard — see "Corpus completeness" above before adding a check to any runtime. |
-| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by [`tool/regenerate_golden.sh`](tool/regenerate_golden.sh). The exceptions are `golden/embedded/` and `golden/release/`: the embedded-sections and release-checks logs of the Dart and TypeScript conformance runners, committed (each with its own `.gitignore`). |
+| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by [`tool/regenerate_golden.sh`](tool/regenerate_golden.sh). The exceptions are `golden/embedded/`, `golden/release/`, `golden/release_marks/` and `golden/change_write/`: the embedded-sections, release-checks, release-change-marks and release write-path logs of the Dart and TypeScript conformance runners, committed (each with its own `.gitignore`). |
 | [`generated-doc/`](generated-doc/) | Generator output, kept out of the hand-written tree so a stray ad-hoc run cannot leave a stale copy among authored files. One type so far: `codespecs_extracts/`, the 27 per-area Phase-4 extracts emitted by `spec_codespecs_extract` over the Meridian sample, as `.extract.yaml` (the artifact of record) / `.extract.md` (the rendered view) pairs plus `gate.verdicts.yaml`. |
 | [`tool/`](tool/) | Nine files, five concerns. The golden harness — [`regenerate_golden.sh`](tool/regenerate_golden.sh) + [`compare_golden.dart`](tool/compare_golden.dart). The aggregate driver — [`run_all_suites.sh`](tool/run_all_suites.sh), four sample/corpus gates, eighteen test suites and the editor's Flutter suite. The `sample_coverage` gate — [`check_sample_coverage.dart`](tool/check_sample_coverage.dart) with its committed remaining set [`sample_coverage_manifest.yaml`](tool/sample_coverage_manifest.yaml) (now empty — see "The parity claim's bound") and the exercise-sample generator [`build_exercise_sample.dart`](tool/build_exercise_sample.dart). And the corpus load-bearing gate — [`parity_gate.sh`](tool/parity_gate.sh). The bundled schemas of the embedded sections — [`bundle_embedded_schemas.dart`](tool/bundle_embedded_schemas.dart). The `sample_decode` and `sample_validate` gates' tools live with the Dart facade ([`verify_samples.dart`](../tom_som_dart_v0/tool/verify_samples.dart), [`validate_samples.dart`](../tom_som_dart_v0/tool/validate_samples.dart)). |
 

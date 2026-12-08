@@ -123,6 +123,7 @@ export 'src/spec_links_validator.dart'
     hide specExpandPattern, specResolveLinkPlace, specResolvePlaceAt;
 export 'src/spec_place.dart';
 export 'src/release/spec_change_items.dart';
+export 'src/release/spec_change_marks.dart';
 export 'src/release/spec_release.dart';
 export 'src/release/spec_release_checks.dart';
 export 'src/spec_query.dart';

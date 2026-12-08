@@ -18,6 +18,8 @@ import 'dart:convert';
 import 'spec_document.dart';
 import 'spec_document_strip.dart';
 import 'spec_embedded.dart';
+import 'release/spec_change_items.dart';
+import 'release/spec_change_marks.dart';
 import 'spec_validator.dart';
 
 /// The kinds of annotation (SOM §11.9): the three of SOM §11.9.1–11.9.3 and the
@@ -293,6 +295,14 @@ class SpecReviewAnnotation {
   /// A conflict's lettered alternatives.
   final List<SpecConflictAlternative> alternatives;
 
+  /// Whether a mark is a release change mark (SOM §11.9.3): a change-item
+  /// token `{#…}` follows it. Listed as the kind `change`.
+  final bool releaseChange;
+
+  /// A release change mark's change items, as its token names them; empty
+  /// for a review mark.
+  final List<String> changeItems;
+
   /// Creates an annotation.
   const SpecReviewAnnotation({
     required this.kind,
@@ -320,6 +330,8 @@ class SpecReviewAnnotation {
     this.alternatives = const [],
     this.changedAt,
     this.answerChangedAt,
+    this.releaseChange = false,
+    this.changeItems = const [],
   });
 
   /// Whether a question is still open (no team answer written), or a
@@ -388,7 +400,7 @@ class SpecReviewAnnotation {
       'unresolved': unresolved,
     },
     SpecReviewAnnotationKind.mark => {
-      'kind': 'mark',
+      'kind': releaseChange ? 'change' : 'mark',
       'path': path,
       'field': field,
       'line': line,
@@ -396,6 +408,7 @@ class SpecReviewAnnotation {
       'text': text,
       'newText': newText,
       'comment': comment,
+      if (releaseChange) 'changeItems': changeItems,
       if (changedAt != null) 'changedAt': changedAt,
       if (team) 'authors': authors,
       if (team) 'votes': [for (final v in votes) v.toJson()],
@@ -575,6 +588,14 @@ class SpecMarkEntry {
   /// The change an attached change comment is about, by id; null otherwise.
   final String? changeId;
 
+  /// Whether the mark is a release change mark (SOM §11.9.3): listed with
+  /// the kind `change`, never decided in a review.
+  final bool releaseChange;
+
+  /// A release change mark's change items, as its token names them; empty
+  /// for a review mark.
+  final List<String> changeItems;
+
   /// Creates an entry.
   const SpecMarkEntry({
     required this.id,
@@ -593,6 +614,8 @@ class SpecMarkEntry {
     this.commentId,
     this.changeId,
     this.changedAt,
+    this.releaseChange = false,
+    this.changeItems = const [],
   });
 
   /// The canonical JSON form the conformance corpus pins; [team] adds the
@@ -609,6 +632,8 @@ class SpecMarkEntry {
     'comment': comment,
     'markup': markup,
     'context': context,
+    if (releaseChange) 'kind': 'change',
+    if (releaseChange) 'changeItems': changeItems,
     if (quotedChange != null) 'quotedChange': quotedChange,
     if (commentId != null) 'commentId': commentId,
     if (changeId != null) 'changeId': changeId,
@@ -759,22 +784,82 @@ class SpecMarkReport {
   /// its decisions are not in [applied].
   final List<SpecMarkRefusal> refused;
 
+  /// The release change marks in scope that accept all and reject all left
+  /// as they are (SOM §11.9.3: a review never decides one), in document
+  /// order, each answered as `changeMark`.
+  final List<SpecMarkSkip> skipped;
+
   /// Creates a report.
   const SpecMarkReport({
     this.applied = const [],
     this.malformed = const [],
     this.conflicts,
     this.refused = const [],
+    this.skipped = const [],
   });
 
   /// The canonical JSON form; [team] adds the applied `conflicts` of a
-  /// removal (SOM §11.9.8); `refused` is written only when not empty.
+  /// removal (SOM §11.9.8); `refused` and `skipped` are written only when
+  /// not empty.
   Map<String, Object?> toJson({bool team = false}) => {
     'applied': [for (final a in applied) a.toJson()],
     'malformed': [for (final m in malformed) m.toJson()],
     if (team && conflicts != null)
       'conflicts': [for (final c in conflicts!) c.toJson()],
     if (refused.isNotEmpty) 'refused': [for (final r in refused) r.toJson()],
+    if (skipped.isNotEmpty) 'skipped': [for (final x in skipped) x.toJson()],
+  };
+}
+
+/// A mark a decision left as it is, and why: a release change mark
+/// (`changeMark`, SOM §11.9.3), which a review never decides.
+class SpecMarkSkip {
+  /// The mark's id at the revision the operation ran on.
+  final String id;
+
+  /// The value's path.
+  final String path;
+
+  /// The form field, or null for content.
+  final String? field;
+
+  /// The 0-based line within the value where the mark opens.
+  final int line;
+
+  /// The mark's kind.
+  final SpecMarkKind markKind;
+
+  /// Its change items, as its token names them.
+  final List<String> changeItems;
+
+  /// The mark as written.
+  final String markup;
+
+  /// Why it was left: `changeMark`.
+  final String reason;
+
+  /// Creates a skip.
+  const SpecMarkSkip({
+    required this.id,
+    required this.path,
+    this.field,
+    required this.line,
+    required this.markKind,
+    required this.changeItems,
+    required this.markup,
+    this.reason = 'changeMark',
+  });
+
+  /// The canonical JSON form.
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'path': path,
+    'field': field,
+    'line': line,
+    'markKind': markKind.name,
+    'changeItems': changeItems,
+    'markup': markup,
+    'reason': reason,
   };
 }
 
@@ -1088,6 +1173,10 @@ class _Mark {
   final int start;
   int end;
   final int bodyEnd;
+
+  /// Right after the attribution token (SOM §11.9.8), or [bodyEnd] without
+  /// one; a change-item token follows here (SOM §11.9.3).
+  int attrEnd;
   final int line;
   final SpecMarkKind kind;
   final String text;
@@ -1095,6 +1184,14 @@ class _Mark {
   final String? comment;
   List<String> authors = const [];
   List<SpecMarkVote> votes = const [];
+
+  /// Whether a change-item token `{#…}` follows the mark: a release change
+  /// mark (SOM §11.9.3), never decided in a review.
+  bool release = false;
+
+  /// The change items its token names, as written; empty for a review mark
+  /// and for a token that does not read as a list of items.
+  List<String> changeItems = const [];
 
   /// A comment mark's quote of a change (SOM §11.9.3), or null.
   _Quote? quote;
@@ -1120,7 +1217,8 @@ class _Mark {
     this.text,
     this.newText,
     this.comment,
-  ) : bodyEnd = end;
+  ) : bodyEnd = end,
+      attrEnd = end;
 }
 
 /// The quote a change comment opens with (SOM §11.9.3); offsets are into the
@@ -1269,6 +1367,10 @@ class _Parsed {
   /// Malformed inline marks as (value line, issue code): `unclosed`,
   /// `nested`, `noArrow`.
   final List<(int, String)> markIssues = [];
+
+  /// The findings on change-item tokens (SOM §11.9.5), each with its code:
+  /// `changeTokenWithoutMark`, `changeTokenMalformed`, `changeItemInvalid`.
+  final List<(SpecValidationCode, String)> tokenIssues = [];
   _Parsed(this.lines, this.code);
 }
 
@@ -1816,6 +1918,29 @@ void _scanSegment(_Parsed p, String seg, int base, int Function(int) lineOf) {
       i = close < 0 ? i + 2 : close + 1;
       continue;
     }
+    if (c == '{' && seg.startsWith('{#', i)) {
+      // A change-item token no change mark precedes directly (a mark's own
+      // token is read with the mark, below). `{#…}` is also the reading
+      // notation's id attribute (`::: {#n1}`): only a token naming a change
+      // item is read as one.
+      final lineEnd = seg.indexOf('\n', i);
+      final close = seg.indexOf('}', i + 2);
+      if (close >= 0 && (lineEnd < 0 || close < lineEnd)) {
+        final inside = seg.substring(i + 2, close);
+        if (inside.contains('CHI-ITEM')) {
+          p.tokenIssues.add((
+            SpecValidationCode.changeTokenWithoutMark,
+            'line ${lineOf(base + i)}: the change-item token "{#$inside}" '
+                'does not follow an insert, delete or substitute mark '
+                'directly (SOM §11.9.3)',
+          ));
+          i = close + 1;
+          continue;
+        }
+      }
+      i += 2;
+      continue;
+    }
     if (c != '{' || i + 3 > seg.length) {
       i++;
       continue;
@@ -1952,12 +2077,77 @@ void _scanSegment(_Parsed p, String seg, int base, int Function(int) lineOf) {
             ..newTrail = _wsEdge(newRaw, false),
         );
     }
-    if (p.marks.length > before && seg.startsWith('{@', end)) {
-      end = _attachToken(p, seg, end, base, p.marks.last);
+    if (p.marks.length > before) {
+      final m = p.marks.last;
+      if (seg.startsWith('{@', end)) end = _attachToken(p, seg, end, base, m);
+      m.attrEnd = base + end;
+      if (_isChangeMark(m.kind) && seg.startsWith('{#', end)) {
+        end = _attachChangeToken(p, seg, end, base, m);
+      }
     }
     i = end;
   }
 }
+
+/// Reads the change-item token `{#…}` at [at] (SOM §11.9.3) into [m], which
+/// it directly follows (after its attribution token), and returns the
+/// segment offset after it. The token makes [m] a release change mark and is
+/// part of it — its markup, its decision. A token that breaks the grammar
+/// (SOM §11.9.5) still makes the mark one and is a finding.
+int _attachChangeToken(_Parsed p, String seg, int at, int base, _Mark m) {
+  final lineEnd = seg.indexOf('\n', at);
+  final close = seg.indexOf('}', at + 2);
+  if (close < 0 || (lineEnd >= 0 && close > lineEnd)) {
+    p.tokenIssues.add((
+      SpecValidationCode.changeTokenMalformed,
+      'line ${m.line}: the change-item token "{#" is not closed on its line '
+          '(SOM §11.9.3)',
+    ));
+    return at;
+  }
+  final inside = seg.substring(at + 2, close);
+  m.release = true;
+  final problem = changeTokenProblem(inside);
+  if (problem != null) {
+    p.tokenIssues.add((
+      SpecValidationCode.changeTokenMalformed,
+      'line ${m.line}: the change-item token "{#$inside}" is not a '
+          'comma-separated list of items: $problem (SOM §11.9.5)',
+    ));
+  } else {
+    m.changeItems = inside.split(',');
+    for (final item in m.changeItems) {
+      if (!kChangeItemPattern.hasMatch(item)) {
+        p.tokenIssues.add((
+          SpecValidationCode.changeItemInvalid,
+          'line ${m.line}: item "$item" of the change-item token is neither '
+              'CHI-ITEM-<n> nor <version>:CHI-ITEM-<n> (SOM §11.9.5)',
+        ));
+      }
+    }
+  }
+  m.end = base + close + 1;
+  return close + 1;
+}
+
+/// Why the inside of a change-item token (between `{#` and `}`) does not
+/// read as a comma-separated list of items (SOM §11.9.5,
+/// `changeTokenMalformed`), or `null` when it does: it is empty, holds a
+/// space, or has an empty item. Whether each item is a change item is
+/// `changeItemInvalid`'s.
+String? changeTokenProblem(String inside) {
+  if (inside.isEmpty) return 'it is empty';
+  if (RegExp(r'\s').hasMatch(inside)) return 'it holds a space';
+  final items = inside.split(',');
+  for (var i = 0; i < items.length; i++) {
+    if (items[i].isEmpty) return 'item ${i + 1} is empty';
+  }
+  return null;
+}
+
+/// The change-item token `{#…}` for [items] (SOM §11.9.3), written after a
+/// mark's attribution token.
+String formatChangeToken(List<String> items) => '{#${items.join(',')}}';
 
 /// Reads the attribution token `{@…}` at [at] (SOM §11.9.8) into [m], which
 /// it directly follows, and returns the segment offset after it. The token is
@@ -2162,6 +2352,8 @@ List<SpecReviewAnnotation> _annotationsOf(
         authors: m.authors,
         votes: m.votes,
         changedAt: m.changedAt,
+        releaseChange: m.release,
+        changeItems: m.changeItems,
       ),
     ));
   }
@@ -2423,24 +2615,70 @@ const String kSpecHeadlineField = '@headline';
 /// [value] with every inline mark accepted ([accept]) or rejected, and every
 /// highlight and comment mark removed, by the rules of SOM §11.9.3. Marks in
 /// code and malformed marks stay as written.
-String applyInlineMarksText(String value, {required bool accept}) {
+///
+/// It reads a value: a release change mark (SOM §11.9.3) is accepted or
+/// rejected like any other, so the old and the new text of a value come out
+/// whole. [skipReleaseChanges] makes it a decision instead, as a review takes
+/// it: the release change marks stay as written (with their tokens).
+String applyInlineMarksText(
+  String value, {
+  required bool accept,
+  bool skipReleaseChanges = false,
+}) {
   var v = value;
   final marks = _parse(v).marks;
   for (final m in marks.reversed) {
+    if (skipReleaseChanges && m.release) continue;
     v = _replaceMark(v, m, _markReplacement(m, accept), accept: accept);
   }
   return v;
 }
 
+/// [value] with its marks decided by [decide] — true accepts, false rejects,
+/// null leaves a mark — from the last up, by the whitespace rules of SOM
+/// §11.9.3.
+String _decideWhere(String value, bool? Function(_Mark m) decide) {
+  if (!value.contains('{')) return value;
+  var v = value;
+  final marks = _parse(v).marks;
+  for (final m in marks.reversed) {
+    final accept = decide(m);
+    if (accept == null) continue;
+    v = _replaceMark(v, m, _markReplacement(m, accept), accept: accept);
+  }
+  return v;
+}
+
+/// Whether [value] holds a release change mark (SOM §11.9.3): an insert,
+/// delete or substitute mark followed by a change-item token.
+bool hasReleaseChangeMarks(String value) =>
+    value.contains('{#') && _parse(value).marks.any((m) => m.release);
+
+/// [value] as the release has it so far: every release change mark accepted
+/// (its token removed with it), every review mark left as written.
+String acceptReleaseChangesText(String value) =>
+    _decideWhere(value, (m) => m.release ? true : null);
+
+/// [value] as the release has it so far, read clean: every release change
+/// mark accepted, every review mark rejected (a proposal is not the
+/// release's) — the text a writer of the release compares its own with.
+String releaseCleanText(String value) => _decideWhere(value, (m) => m.release);
+
+/// [value] as the round began: every release change mark rejected, every
+/// review mark left as written (SOM §11.9.3, the value's round original).
+String rejectReleaseChangesText(String value) =>
+    _decideWhere(value, (m) => m.release ? false : null);
+
 /// [value] with every inline mark accepted ([accept]) or rejected, as accept
-/// all / reject all write it (SOM §11.9.3): change comments stay, an attached
-/// one records the outcome; every other highlight and comment mark is
-/// removed. Marks in code and malformed marks stay as written.
+/// all / reject all write it (SOM §11.9.3): change comments and release
+/// change marks stay, an attached comment records the outcome; every other
+/// highlight and comment mark is removed. Marks in code and malformed marks
+/// stay as written.
 String decideAllMarksText(String value, {required bool accept}) {
   final marks = _parse(value).marks;
   var v = value;
   for (var k = marks.length - 1; k >= 0; k--) {
-    if (marks[k].quote != null) continue;
+    if (marks[k].quote != null || marks[k].release) continue;
     v = _decideMark(v, marks, k, accept);
   }
   return v;
@@ -2461,6 +2699,13 @@ String _decideMark(String value, List<_Mark> marks, int k, bool accept) {
 String _recordOutcome(String value, _Quote q, bool accept) =>
     '${value.substring(0, q.delimEnd)} | ${accept ? 'accepted' : 'rejected'}]'
     '${value.substring(q.end)}';
+
+/// Why a review does not decide the release change mark [m] ([what] names
+/// it), as the refusal says.
+String _releaseRefusal(String what, List<String> items) =>
+    '$what is a release change mark of ${items.join(',')}: a review does not '
+    'decide it; it is removed, its change kept, at the round\'s end '
+    '(SOM §11.9.3)';
 
 /// The trimmed [text] of an inline comment, refused when it is empty or
 /// holds a mark delimiter or a blank line.
@@ -2500,7 +2745,8 @@ String _stampMarks(String before, String after, String? author, String time) {
       '\u0000${_markReplacement(m, true)}';
   final old = [
     for (final m in _parse(before).marks)
-      if (_isChangeMark(m.kind)) (key(m), before.substring(m.bodyEnd, m.end)),
+      if (_isChangeMark(m.kind))
+        (key(m), before.substring(m.bodyEnd, m.attrEnd)),
   ];
   final used = List<bool>.filled(old.length, false);
   final fresh = formatAttributionToken(
@@ -2510,7 +2756,7 @@ String _stampMarks(String before, String after, String? author, String time) {
   );
   final inserts = <(int, String)>[];
   for (final m in _parse(after).marks) {
-    if (!_isChangeMark(m.kind) || m.end > m.bodyEnd) continue;
+    if (!_isChangeMark(m.kind) || m.attrEnd > m.bodyEnd) continue;
     final k = key(m);
     var token = fresh;
     for (var i = 0; i < old.length; i++) {
@@ -2571,27 +2817,7 @@ SpecMarkedChange _markKeepingChangeComments(String current, String text) {
   // 4. Written back where k non-whitespace characters have passed.
   final r = result.text;
   final rm = _parse(r).marks;
-  int place(int k) {
-    if (k == 0) return 0;
-    var n = 0;
-    var i = 0;
-    var mi = 0;
-    while (i < r.length) {
-      if (mi < rm.length && rm[mi].start == i) {
-        final m = rm[mi++];
-        n += m.kind == SpecMarkKind.insertion ? 0 : _nonSpaceCount(m.text);
-        i = m.end;
-        if (n >= k) return i;
-        continue;
-      }
-      if (!_isAnchorSpace(r[i])) n++;
-      i++;
-      if (n >= k) return i;
-    }
-    return r.length;
-  }
-
-  final at = [for (final a in anchors) place(a.$2)];
+  final at = [for (final a in anchors) _placeAfter(r, rm, a.$2)];
   var out = r;
   for (var j = anchors.length - 1; j >= 0; j--) {
     final (markup, _, space) = anchors[j];
@@ -2600,6 +2826,32 @@ SpecMarkedChange _markKeepingChangeComments(String current, String text) {
         '${out.substring(at[j])}';
   }
   return SpecMarkedChange(out, exact: result.exact);
+}
+
+/// The offset in [r] (whose marks are [rm]) where [k] non-whitespace
+/// characters of its original have passed (SOM §11.9.3, the change-comment
+/// anchors): text outside marks counts, and so does the old text of a
+/// deletion or substitution; an insertion counts nothing. A position inside
+/// a mark moves to the mark's end; the end of [r] when the count never
+/// reaches [k].
+int _placeAfter(String r, List<_Mark> rm, int k) {
+  if (k == 0) return 0;
+  var n = 0;
+  var i = 0;
+  var mi = 0;
+  while (i < r.length) {
+    if (mi < rm.length && rm[mi].start == i) {
+      final m = rm[mi++];
+      n += m.kind == SpecMarkKind.insertion ? 0 : _nonSpaceCount(m.text);
+      i = m.end;
+      if (n >= k) return i;
+      continue;
+    }
+    if (!_isAnchorSpace(r[i])) n++;
+    i++;
+    if (n >= k) return i;
+  }
+  return r.length;
 }
 
 /// How many comment and question blocks and inline marks [value] holds: what
@@ -2612,8 +2864,47 @@ int countAnnotationsText(String value) {
 /// The malformed review annotations of [value] (SOM §11.9.3), one message
 /// each; empty when every block and mark is well formed. What a merge back
 /// (SOM §11.10) checks a merged value against.
-List<String> annotationIssuesText(String value) =>
-    List.unmodifiable(_parse(value).malformed);
+List<String> annotationIssuesText(String value) {
+  final p = _parse(value);
+  return List.unmodifiable([
+    ...p.malformed,
+    for (final (_, m) in p.tokenIssues) m,
+  ]);
+}
+
+/// [value] without its comment, question and conflict blocks; its inline
+/// marks stay as written. Two values that differ only in their blocks — an
+/// answer written, a comment added — are equal here: what the release write
+/// path takes for no change of the specification (an annotation is review
+/// state, SOM §11.9.5).
+String removeAnnotationBlocksText(String value) {
+  var v = value;
+  while (true) {
+    final p = _parse(v);
+    if (p.blocks.isEmpty) return v;
+    final b = p.blocks.last;
+    v = _removeLines(v, b.start, b.end);
+  }
+}
+
+/// [value] with its comment, question and conflict blocks replaced, in
+/// order, by those of [blocksFrom]; null when the two hold a different
+/// number of blocks. The text between the blocks stays [value]'s: an answer
+/// written in [blocksFrom] taken over plainly, its other edits left out.
+String? replaceAnnotationBlocksText(String value, String blocksFrom) {
+  final mine = _parse(value), theirs = _parse(blocksFrom);
+  if (mine.blocks.length != theirs.blocks.length) return null;
+  final lines = [...mine.lines];
+  for (var k = mine.blocks.length - 1; k >= 0; k--) {
+    final b = mine.blocks[k], o = theirs.blocks[k];
+    lines.replaceRange(
+      b.start,
+      b.end + 1,
+      theirs.lines.sublist(o.start, o.end + 1),
+    );
+  }
+  return lines.join('\n');
+}
 
 /// [value] without any comment block, question block or inline mark (every
 /// mark accepted). Plain quotes and code stay.
@@ -2860,9 +3151,21 @@ class SpecReviewAnnotations {
   /// passed (SOM §11.9.10); null: the system clock in the writer's offset.
   final String Function()? clock;
 
+  /// The write path of a release in work (SOM §11.9.3, *Release change
+  /// marks*): when set, [setMarked] and [markAgainst] write release change
+  /// marks naming its change items instead of review marks. Null: review
+  /// marks, as in a review round.
+  final SpecChangeWriter? changeWriter;
+
   /// Wraps [doc]. [clock] fixes the change time the writes record (the
-  /// conformance drivers pass a fixed one).
-  SpecReviewAnnotations(this.doc, {this.qualifier, this.clock});
+  /// conformance drivers pass a fixed one). [changeWriter], given, writes
+  /// [setMarked] and [markAgainst] as release change marks.
+  SpecReviewAnnotations(
+    this.doc, {
+    this.qualifier,
+    this.clock,
+    this.changeWriter,
+  });
 
   /// The change time a write records: [at] normalized, else the clock's.
   String _time(String? at) => at != null
@@ -3218,6 +3521,14 @@ class SpecReviewAnnotations {
         'no inline mark $index at $path${field == null ? '' : ' / $field'}',
       );
     }
+    if (marks[index].release) {
+      throw SpecReviewAnnotationError(
+        _releaseRefusal(
+          'mark $index at $path${field == null ? '' : ' / $field'}',
+          marks[index].changeItems,
+        ),
+      );
+    }
     _set(path, field, _decideMark(value, marks, index, accept));
   }
 
@@ -3284,6 +3595,8 @@ class SpecReviewAnnotations {
                 ? null
                 : 'M-${first + m.changeIndex!}',
             changedAt: m.changedAt,
+            releaseChange: m.release,
+            changeItems: m.changeItems,
           ),
         );
       }
@@ -3296,10 +3609,12 @@ class SpecReviewAnnotations {
   SpecMarkReport _applyMarks(
     SpecMarkDecision? Function(String id, _Mark mark) decide, {
     String? under,
+    bool skipReleaseChanges = false,
   }) {
     final applied = <SpecMarkOutcome>[];
     final issues = <SpecMarkIssue>[];
     final refused = <SpecMarkRefusal>[];
+    final skipped = <SpecMarkSkip>[];
     var n = 0;
     for (final (path, field, text) in _values()) {
       final p = _parse(text);
@@ -3309,6 +3624,23 @@ class SpecReviewAnnotations {
         issues.add(
           SpecMarkIssue(path: path, field: field, line: line, issue: code),
         );
+      }
+      if (skipReleaseChanges) {
+        for (var k = 0; k < p.marks.length; k++) {
+          final m = p.marks[k];
+          if (!m.release) continue;
+          skipped.add(
+            SpecMarkSkip(
+              id: ids[k],
+              path: path,
+              field: field,
+              line: m.line,
+              markKind: m.kind,
+              changeItems: m.changeItems,
+              markup: text.substring(m.start, m.end),
+            ),
+          );
+        }
       }
       var v = text;
       final outcomes = <SpecMarkOutcome>[];
@@ -3356,6 +3688,7 @@ class SpecReviewAnnotations {
       applied: applied,
       malformed: issues,
       refused: refused,
+      skipped: skipped,
     );
   }
 
@@ -3374,27 +3707,35 @@ class SpecReviewAnnotations {
         'list the marks again',
       );
     }
-    final known = {for (final m in listMarks()) m.id};
-    for (final id in decisions.keys) {
-      if (!known.contains(id)) {
+    final known = {for (final m in listMarks()) m.id: m};
+    for (final MapEntry(key: id, value: d) in decisions.entries) {
+      final m = known[id];
+      if (m == null) {
         throw SpecReviewAnnotationError('no inline mark $id in the document');
+      }
+      if (m.releaseChange && d != SpecMarkDecision.leave) {
+        throw SpecReviewAnnotationError(_releaseRefusal(id, m.changeItems));
       }
     }
     return _applyMarks((id, _) => decisions[id]);
   }
 
   /// Accepts every inline mark under [path] (null: the whole document),
-  /// except change comments, which stay (SOM §11.9.3).
+  /// except change comments and release change marks, which stay (SOM
+  /// §11.9.3); the release change marks are reported as skipped.
   SpecMarkReport acceptAllMarks({String? path}) => _applyMarks(
-    (_, m) => m.quote == null ? SpecMarkDecision.accept : null,
+    (_, m) => m.quote == null && !m.release ? SpecMarkDecision.accept : null,
     under: path,
+    skipReleaseChanges: true,
   );
 
   /// Rejects every inline mark under [path] (null: the whole document),
-  /// except change comments, which stay (SOM §11.9.3).
+  /// except change comments and release change marks, which stay (SOM
+  /// §11.9.3); the release change marks are reported as skipped.
   SpecMarkReport rejectAllMarks({String? path}) => _applyMarks(
-    (_, m) => m.quote == null ? SpecMarkDecision.reject : null,
+    (_, m) => m.quote == null && !m.release ? SpecMarkDecision.reject : null,
     under: path,
+    skipReleaseChanges: true,
   );
 
   /// The mark `M-<n>` [markId] with its value, refused when the document is
@@ -3666,6 +4007,13 @@ class SpecReviewAnnotations {
   /// there now (SOM §11.9.3). A value that already holds change marks is
   /// compared from its original — every mark rejected — so a second edit of
   /// the same passage updates its mark instead of nesting one.
+  ///
+  /// With a [changeWriter] (a release in work) the change is written as
+  /// release change marks of its change items, attributed to its author and
+  /// time ([author] and [at] are not used). Without one, a value holding
+  /// release change marks takes the change as a reviewer's proposal on the
+  /// release's text: the release change marks stay as they are, and a
+  /// proposal that would touch one is refused.
   SpecMarkedChange setMarked({
     required String path,
     String? field,
@@ -3673,16 +4021,51 @@ class SpecReviewAnnotations {
     String? author,
     String? at,
   }) {
+    final writer = changeWriter;
+    if (writer != null) {
+      final r = writer.setValue(path, field, text);
+      return SpecMarkedChange(r.text, exact: r.exact);
+    }
     _checkAuthor(author);
     final time = _time(at);
     final current = _get(path, field);
-    final result = _markKeepingChangeComments(current, text);
+    final base = acceptReleaseChangesText(current);
+    final result = _markKeepingChangeComments(base, text);
     final stamped = SpecMarkedChange(
-      _stampMarks(current, result.text, author, time),
+      _keepReleaseChanges(
+        path,
+        field,
+        current,
+        base,
+        _stampMarks(base, result.text, author, time),
+      ),
       exact: result.exact,
     );
     _set(path, field, stamped.text);
     return stamped;
+  }
+
+  /// [proposed], marks written against [base] ([current] with its release
+  /// change marks accepted), carried onto [current] so that its release
+  /// change marks stay as they are (SOM §11.9.3: a reviewer's proposal stays
+  /// a separate mark). Refused when a proposal touches one.
+  String _keepReleaseChanges(
+    String path,
+    String? field,
+    String current,
+    String base,
+    String proposed,
+  ) {
+    if (base == current) return proposed;
+    final kept = transplantEdits(base, proposed, current);
+    if (kept == null) {
+      throw SpecReviewAnnotationError(
+        'the change at $path${field == null ? '' : ' / $field'} touches a '
+        'release change mark; a proposal stays a separate mark beside it '
+        '(SOM §11.9.3)',
+      );
+    }
+    return kept;
   }
 
   void _checkAuthor(String? author) {
@@ -3702,12 +4085,24 @@ class SpecReviewAnnotations {
     String? author,
     String? at,
   }) {
+    final writer = changeWriter;
+    if (writer != null) {
+      final r = writer.markAgainst(path, field, earlier);
+      return SpecMarkedChange(r.text, exact: r.exact);
+    }
     _checkAuthor(author);
     final time = _time(at);
     final current = _get(path, field);
-    final result = markChangeText(earlier, current);
+    final base = acceptReleaseChangesText(current);
+    final result = markChangeText(earlier, base);
     final stamped = SpecMarkedChange(
-      _stampMarks(current, result.text, author, time),
+      _keepReleaseChanges(
+        path,
+        field,
+        current,
+        base,
+        _stampMarks(base, result.text, author, time),
+      ),
       exact: result.exact,
     );
     _set(path, field, stamped.text);
@@ -3802,6 +4197,11 @@ class SpecReviewAnnotations {
             code: SpecValidationCode.annotationMalformed,
             message: '$where, $m',
           ),
+        );
+      }
+      for (final (code, m) in p.tokenIssues) {
+        errors.add(
+          SpecValidationError(path: path, code: code, message: '$where, $m'),
         );
       }
       if (field != null) {
@@ -4352,6 +4752,16 @@ class ReviewMark {
   /// Where the mark itself ends, before its attribution token.
   final int bodyEnd;
 
+  /// Where its attribution token ends ([bodyEnd] without one); a release
+  /// change mark's change-item token follows here (SOM §11.9.3).
+  final int attributionEnd;
+
+  /// Whether a change-item token follows: a release change mark.
+  final bool releaseChange;
+
+  /// A release change mark's change items; empty for a review mark.
+  final List<String> changeItems;
+
   /// The mark's kind.
   final SpecMarkKind kind;
 
@@ -4385,10 +4795,13 @@ class ReviewMark {
     required this.accepted,
     required this.rejected,
     this.changedAt,
-  });
+    int? attributionEnd,
+    this.releaseChange = false,
+    this.changeItems = const [],
+  }) : attributionEnd = attributionEnd ?? end;
 
   /// Whether the mark carries an attribution token.
-  bool get hasToken => end > bodyEnd;
+  bool get hasToken => attributionEnd > bodyEnd;
 }
 
 /// The inline marks of [value], in order (marks in code are not marks).
@@ -4405,6 +4818,9 @@ List<ReviewMark> reviewMarks(String value) => [
       accepted: _markReplacement(m, true),
       rejected: _markReplacement(m, false),
       changedAt: m.changedAt,
+      attributionEnd: m.attrEnd,
+      releaseChange: m.release,
+      changeItems: m.changeItems,
     ),
 ];
 
@@ -4453,7 +4869,7 @@ String withAttribution(
 ) =>
     value.substring(0, m.bodyEnd) +
     formatAttributionToken(authors, votes, changedAt: m.changedAt) +
-    value.substring(m.end);
+    value.substring(m.attributionEnd);
 
 /// The team answer of every question of [value], by id (the first, when an
 /// id repeats).
@@ -4600,4 +5016,254 @@ String? transplantEdits(String x, String y, String b) {
   if ((x0 > 0 && left < 0) || (x1 < toB.length && right < 0)) return null;
   if (left + 1 != right) return null;
   return (left + 1, left + 1);
+}
+
+// ---------------------------------------------------------------------------
+// Release change marks written (SOM §11.9.3, *Release change marks*).
+// ---------------------------------------------------------------------------
+
+/// A value written as release change marks ([changeMarkText]).
+class SpecChangeMarkedText {
+  /// The value as written: the new text marked against the round original,
+  /// every mark carrying its change-item token; the current value unchanged
+  /// when nothing changed or the write was refused.
+  final String text;
+
+  /// Whether accepting the marks gives exactly the new text and rejecting
+  /// them the round original ([markChangeText]'s `exact`).
+  final bool exact;
+
+  /// Whether [text] differs from the value before the write.
+  final bool changed;
+
+  /// The review mark (a proposal without a token) the write could not keep
+  /// as a mark of its own, as written; null when the write went through.
+  final String? refusedMark;
+
+  /// Creates a result.
+  const SpecChangeMarkedText(
+    this.text, {
+    required this.exact,
+    required this.changed,
+    this.refusedMark,
+  });
+
+  /// Whether the write was refused ([refusedMark]).
+  bool get refused => refusedMark != null;
+
+  /// The canonical JSON form.
+  Map<String, Object?> toJson() => {
+    'text': text,
+    'exact': exact,
+    'changed': changed,
+    'refusedMark': refusedMark,
+  };
+}
+
+/// The range a mark covers in the value with every mark rejected, counted in
+/// non-whitespace characters: its start, and its end (equal for an
+/// insertion or a comment, which reject to nothing).
+List<(int, int)> _rejectedRanges(String value, List<_Mark> marks) {
+  final out = <(int, int)>[];
+  var n = 0;
+  var pos = 0;
+  for (final m in marks) {
+    n += _nonSpaceCount(value.substring(pos, m.start));
+    final ext = _nonSpaceCount(_markReplacement(m, false));
+    out.add((n, n + ext));
+    n += ext;
+    pos = m.end;
+  }
+  return out;
+}
+
+/// Whether two ranges of [_rejectedRanges] overlap: they share a character,
+/// or one is empty (an insertion) and lies within or at an edge of the
+/// other.
+bool _rangesOverlap((int, int) a, (int, int) b) {
+  if (a.$1 == a.$2) return b.$1 <= a.$1 && a.$1 <= b.$2;
+  if (b.$1 == b.$2) return a.$1 <= b.$1 && b.$1 <= a.$2;
+  return a.$1 < b.$2 && b.$1 < a.$2;
+}
+
+/// Writes [text] into the value [current] of a release in work as release
+/// change marks (SOM §11.9.3, *Release change marks*), the write path every
+/// writer of a release goes through (`SpecChangeWriter`):
+///
+/// 1. **The writer's text.** [text] equal to [current] is no change. Any
+///    other is read clean: its release change marks accepted, its review
+///    marks rejected (a proposal is never the writer's). Equal to the value
+///    as the release has it ([current] with its release change marks
+///    accepted and its review marks rejected), it is no change either.
+/// 2. **The round original** is [current] with every mark rejected; the
+///    clean text is marked against it with [markChangeText], so a second
+///    edit in the same round updates its marks and never nests one.
+/// 3. **The tokens.** A mark equal to a release change mark of [current]
+///    (kind, old and new text, and place) keeps that mark's attribution and
+///    change-item tokens. Every other mark gets an attribution token for
+///    [author] and [changedAt] (none when both are null) and a change-item
+///    token naming the items of every release change mark of [current] it
+///    overlaps, in their order, then [changeItems] — first-written order, no
+///    item twice: two items changing one sentence make one mark naming both.
+/// 4. **Review marks** of [current] (proposals and comments without a token)
+///    stay separate marks where they are (`transplantEdits`); an edit that
+///    touches or borders one is refused, naming it
+///    ([SpecChangeMarkedText.refusedMark]), and nothing changes.
+SpecChangeMarkedText changeMarkText(
+  String current,
+  String text, {
+  required List<String> changeItems,
+  String? author,
+  String? changedAt,
+}) {
+  SpecChangeMarkedText same() =>
+      SpecChangeMarkedText(current, exact: true, changed: false);
+  if (text == current) return same();
+  final clean = _decideWhere(text, (m) => m.release);
+  if (clean == _decideWhere(current, (m) => m.release)) return same();
+  final c = _parse(current);
+  // A change comment attached to a release change mark travels with it.
+  bool travels(_Mark m) =>
+      m.quote != null &&
+      m.changeIndex != null &&
+      c.marks[m.changeIndex!].release;
+  final reviewMarks = [
+    for (final m in c.marks)
+      if (!m.release && !travels(m)) m,
+  ];
+  // The round original, without the proposals and with them.
+  var withProposals = current;
+  for (final m in c.marks.reversed) {
+    if (m.release) {
+      withProposals = _replaceMark(
+        withProposals,
+        m,
+        _markReplacement(m, false),
+        accept: false,
+      );
+    } else if (travels(m)) {
+      withProposals = _replaceMark(withProposals, m, '');
+    }
+  }
+  final original = applyInlineMarksText(withProposals, accept: false);
+  final marked = markChangeText(original, clean);
+  // Each mark's tokens.
+  final released = [
+    for (final m in c.marks)
+      if (m.release) m,
+  ];
+  final oldRanges = _rejectedRanges(current, c.marks);
+  final releasedRanges = [
+    for (var k = 0; k < c.marks.length; k++)
+      if (c.marks[k].release) oldRanges[k],
+  ];
+  final newMarks = _parse(marked.text).marks;
+  final newRanges = _rejectedRanges(marked.text, newMarks);
+  final used = List<bool>.filled(released.length, false);
+  // Which new mark each release change mark went to: the one keeping it,
+  // else the first overlapping it; -1 when its change is undone.
+  final wentTo = List<int>.filled(released.length, -1);
+  final fresh = formatAttributionToken(
+    [if (author != null) author],
+    const [],
+    changedAt: changedAt,
+  );
+  final inserts = <(int, String)>[];
+  for (var j = 0; j < newMarks.length; j++) {
+    final m = newMarks[j];
+    if (!_isChangeMark(m.kind)) continue;
+    String? token;
+    for (var i = 0; i < released.length; i++) {
+      final r = released[i];
+      if (used[i] ||
+          r.kind != m.kind ||
+          releasedRanges[i].$1 != newRanges[j].$1 ||
+          _markReplacement(r, false) != _markReplacement(m, false) ||
+          _markReplacement(r, true) != _markReplacement(m, true)) {
+        continue;
+      }
+      used[i] = true;
+      wentTo[i] = j;
+      token = current.substring(r.bodyEnd, r.end);
+      break;
+    }
+    if (token == null) {
+      final items = <String>[];
+      for (var i = 0; i < released.length; i++) {
+        if (!_rangesOverlap(releasedRanges[i], newRanges[j])) continue;
+        if (wentTo[i] < 0) wentTo[i] = j;
+        for (final item in released[i].changeItems) {
+          if (!items.contains(item)) items.add(item);
+        }
+      }
+      for (final item in changeItems) {
+        if (!items.contains(item)) items.add(item);
+      }
+      token = '$fresh${formatChangeToken(items)}';
+    }
+    inserts.add((m.bodyEnd, token));
+  }
+  // The change comments of the release change marks, after the mark their
+  // change went to (attached again when it kept it), else where their
+  // change stood (SOM §11.9.3: a comment on a change marked again detaches
+  // and keeps its quote).
+  final comments = <(int, String)>[];
+  for (var k = 0; k < c.marks.length; k++) {
+    final m = c.marks[k];
+    if (!travels(m)) continue;
+    final i = released.indexWhere((r) => identical(r, c.marks[m.changeIndex!]));
+    final markup = current.substring(m.start, m.end);
+    final j = wentTo[i];
+    comments.add((
+      j >= 0
+          ? newMarks[j].bodyEnd
+          : _placeAfter(marked.text, newMarks, releasedRanges[i].$2),
+      markup,
+    ));
+  }
+  final all = [
+    for (final (at, token) in inserts) (at, 0, token),
+    for (var k = 0; k < comments.length; k++)
+      (comments[k].$1, 1 + k, comments[k].$2),
+  ]..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
+  var out = marked.text;
+  for (final (at, _, token) in all.reversed) {
+    out = '${out.substring(0, at)}$token${out.substring(at)}';
+  }
+  // The proposals put back where they stood.
+  if (reviewMarks.isNotEmpty) {
+    final kept = transplantEdits(original, out, withProposals);
+    if (kept == null) {
+      // Name the first proposal the edits cannot keep.
+      for (final r in reviewMarks) {
+        final alone = _decideWhere(
+          current,
+          (m) => m.release ? false : (m.start == r.start ? null : false),
+        );
+        if (transplantEdits(original, out, alone) == null) {
+          return SpecChangeMarkedText(
+            current,
+            exact: marked.exact,
+            changed: false,
+            refusedMark: current.substring(r.start, r.end),
+          );
+        }
+      }
+      return SpecChangeMarkedText(
+        current,
+        exact: marked.exact,
+        changed: false,
+        refusedMark: current.substring(
+          reviewMarks.first.start,
+          reviewMarks.first.end,
+        ),
+      );
+    }
+    out = kept;
+  }
+  return SpecChangeMarkedText(
+    out,
+    exact: marked.exact,
+    changed: out != current,
+  );
 }

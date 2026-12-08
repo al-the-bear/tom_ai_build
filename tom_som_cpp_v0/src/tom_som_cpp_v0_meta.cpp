@@ -29334,7 +29334,7 @@ void buildDependencyChangesChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).serializationOrder = 0;
     (*n).contentType = som::SomContentTypeMeta{"Embedded", "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec."};
     (*n).contentType->mediaType = "application/vnd.tom.tomspecs.dependency-changes+yaml";
-    (*n).contentType->schema = "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json";
+    (*n).contentType->schema = "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.1/dependency-change.schema.json";
     (*n).contentType->shape = "list";
     (*n).contentType->itemKey = "id";
     (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";

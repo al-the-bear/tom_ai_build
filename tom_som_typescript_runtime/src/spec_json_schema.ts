@@ -497,6 +497,9 @@ const _ANNOTATION_KEYWORDS: ReadonlySet<string> = new Set([
   'default',
   'examples',
   '$comment',
+  // The media type of a string's content: `text/markdown` marks a prose
+  // field, which takes release change marks (SOM §11.9.3; TD-20).
+  'contentMediaType',
 ]);
 
 const _SUPPORTED_FORMATS: ReadonlySet<string> = new Set(['date', 'uri']);
@@ -520,7 +523,8 @@ const _URI = /^[A-Za-z][A-Za-z0-9+.-]*:[^\s]*$/;
  *   a scheme, `:`, and no whitespace), `minimum`, `maximum`, `minItems`,
  *   `uniqueItems`, `minProperties`, `required`;
  * - annotations, ignored by design: `$schema`, `$id`, `title`,
- *   `description`, `$defs`, `default`, `examples`, `$comment`.
+ *   `description`, `$defs`, `default`, `examples`, `$comment`,
+ *   `contentMediaType`.
  *
  * Every other keyword is reported as unsupported
  * ({@link SpecJsonSchemaResult.unsupported}) where the check meets it, and so
@@ -1044,6 +1048,13 @@ function _number(n: number, original?: unknown): string {
 // ---------------------------------------------------------------------------
 
 /**
+ * The `contentMediaType` of a prose string (TD-20): a string field whose
+ * schema declares it takes release change marks inside an embedded value
+ * (SOM §11.9.3).
+ */
+export const K_SPEC_PROSE_MEDIA_TYPE = 'text/markdown';
+
+/**
  * The view of a schema the canonical writing reads (SOM §11.3 rule 7): the
  * order a schema declares its `properties` in, and the schema of a key or a
  * list item. A view holds every schema that applies at a place — the one
@@ -1123,6 +1134,25 @@ export class SpecSchemaView {
       }
     }
     return locs.length === 0 ? null : new SpecSchemaView(this._checker, locs);
+  }
+
+  /**
+   * The `contentMediaType` the schemas declare here (the first one, in the
+   * order of {@link propertyOrder}); `null` when none does. A string whose
+   * schema declares `text/markdown` is prose: it takes release change marks
+   * (SOM §11.9.3, *Embedded values*; {@link K_SPEC_PROSE_MEDIA_TYPE}).
+   */
+  get contentMediaType(): string | null {
+    for (const loc of this._expanded()) {
+      const v = (loc.node as Map<string, unknown>).get('contentMediaType');
+      if (typeof v === 'string') return v;
+    }
+    return null;
+  }
+
+  /** Whether the schemas declare this place prose ({@link contentMediaType} `text/markdown`). */
+  get isProse(): boolean {
+    return this.contentMediaType === K_SPEC_PROSE_MEDIA_TYPE;
   }
 
   /** The view of a list item; `null` when no schema declares `items`. */

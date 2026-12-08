@@ -26,7 +26,12 @@ import {
 } from './spec_document_strip';
 import type { SpecModel } from './spec_model';
 import { NotationElement, NotationFindingCode, scanNotation } from './spec_notation';
-import { annotationIssuesText } from './spec_review_annotations';
+import { annotationIssuesText, releaseCleanText } from './spec_review_annotations';
+import {
+  SpecChangeContext,
+  SpecChangeRefusal,
+  SpecChangeWriter,
+} from './release/spec_change_marks';
 
 const { KEEP, DEL, INS } = _stripInternals;
 
@@ -449,6 +454,15 @@ export interface SpecStripMergeOptions {
   loadBase?: ((source: SpecReadableSource) => SpecDocument | null) | null;
   fileStem?: string | null;
   documentFiles?: Record<string, string>;
+  /**
+   * A release in work (SOM §11.9.3 *Release change marks*): the merged values
+   * are written as release change marks of the context's items against the
+   * original's ({@link SpecChangeWriter.adopt}), and the stripped-back check
+   * compares the texts as the release has them ({@link releaseCleanText}). A
+   * merged value whose edit touches a reviewer's proposal is a conflict
+   * (`reviewMarkInTheWay`).
+   */
+  changes?: SpecChangeContext | null;
 }
 
 /** Merging an edited readable rendition back onto its document (SOM §11.10). */
@@ -694,9 +708,28 @@ export class SpecStripMerge {
     }
 
     // Write and verify.
-    const out = new SpecDocument();
+    let out = new SpecDocument();
     out.loadJson(original.toJson());
     for (const m of merged) m.ref.write(out, m.text);
+    const changes = extra.changes ?? null;
+    if (changes !== null) {
+      const marked = new SpecDocument();
+      marked.loadJson(original.toJson());
+      try {
+        new SpecChangeWriter(marked, changes, { model }).adopt(out, { view: original });
+      } catch (e) {
+        if (!(e instanceof SpecChangeRefusal)) throw e;
+        return new SpecStripMergeResult(
+          null,
+          opts,
+          stale,
+          merged,
+          [new SpecStripMergeConflict(e.code, e.message)],
+          [],
+        );
+      }
+      out = marked;
+    }
     const expected = new Set(
       merged.filter((m) => m.text !== m.ref.read(original)).map((m) => _refKey(m.ref)),
     );
@@ -719,8 +752,9 @@ export class SpecStripMerge {
       fileStem,
       documentFiles,
     });
+    const back = (text: string): string => (changes === null ? text : releaseCleanText(text));
     for (const m of merged) {
-      if (m.ref.read(again.document) !== m.ref.read(eDoc)) {
+      if (back(m.ref.read(again.document)) !== back(m.ref.read(eDoc))) {
         conflicts.push(
           new SpecStripMergeConflict(
             'notStrippedBack',
@@ -852,7 +886,7 @@ function _pieceRoles(o: string, pieces: SpecStripPiece[]): number[] {
   };
   walk(scanNotation(o, { tomSpecs: true }).elements);
   for (const m of _stripInternals.findMarks(o)) {
-    pair(m.start, m.sep >= 0 ? m.sep + 2 : m.bodyStart, m.bodyEnd, m.end);
+    pair(m.start, m.sep >= 0 ? m.sep + 2 : m.bodyStart, m.bodyEnd, m.tokenEnd);
   }
   return pieces.map((_, i) =>
     opener[i] && closer[i]

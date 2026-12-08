@@ -22,9 +22,15 @@
  *   * `null` (or `''`) clears a value (D4);
  *   * reads are forgiving (unparsable stored text reads as `null`), writes are
  *     strict (an {@link Error} for a wrong type or an out-of-domain enum name).
+ *
+ * In a release in work the editor writes through a {@link SpecChangeWriter}
+ * (`changes`): every value as release change marks naming its change items,
+ * every structural change recorded in the heading change ids (SOM §11.9.3,
+ * *Release change marks*; SOM §11.2 `changes`).
  */
 
-import { SpecDocument } from './spec_document';
+import type { SpecChangeWriter } from './release/spec_change_marks';
+import { SpecDocument, SpecListItemMove } from './spec_document';
 import { FormFieldSpec, SpecField, SpecModel } from './spec_model';
 import { SpecNodeKind, SpecReflection, SpecResolution } from './spec_reflection';
 import type { SpecNodeKindValue } from './spec_reflection';
@@ -126,21 +132,31 @@ export class SpecEditor {
    */
   schemas: SpecSchemaResolver | null;
 
+  /**
+   * The write path of a release in work ({@link SpecChangeWriter}, over
+   * {@link document}); null writes plain. With it, {@link setValue},
+   * {@link setFormValue} and {@link setHeadline} write release change marks,
+   * and {@link addListItem}, {@link removeListItem}, {@link moveListItem} and
+   * {@link clearSection} record their change in the heading change ids.
+   */
+  changes: SpecChangeWriter | null;
+
   constructor(
     document: SpecDocument,
     reflection: SpecReflection,
-    options: { schemas?: SpecSchemaResolver | null } = {},
+    options: { schemas?: SpecSchemaResolver | null; changes?: SpecChangeWriter | null } = {},
   ) {
     this.document = document;
     this.reflection = reflection;
     this.schemas = options.schemas ?? null;
+    this.changes = options.changes ?? null;
   }
 
   /** Convenience: builds the editor for `document` over `model`. */
   static forModel(
     document: SpecDocument,
     model: SpecModel,
-    options: { schemas?: SpecSchemaResolver | null } = {},
+    options: { schemas?: SpecSchemaResolver | null; changes?: SpecChangeWriter | null } = {},
   ): SpecEditor {
     return new SpecEditor(document, new SpecReflection(model), options);
   }
@@ -221,6 +237,11 @@ export class SpecEditor {
         }
         value = parsed.value;
       }
+      const writer = this.changes;
+      if (writer !== null) {
+        writer.setEmbedded(path, value);
+        return;
+      }
       setEmbedded(this.document, path, value, {
         model: this.reflection.model,
         schemas: this.schemas,
@@ -230,7 +251,13 @@ export class SpecEditor {
     if (typeof v === 'object' && v !== null) {
       throw new Error(`path '${path}': a ${r.kind} leaf takes a scalar value`);
     }
-    this.document.setContent(path, this._format(v, r.kind, r.field, path));
+    const text = this._format(v, r.kind, r.field, path);
+    const writer = this.changes;
+    if (writer !== null) {
+      writer.setContent(path, text);
+    } else {
+      this.document.setContent(path, text);
+    }
   }
 
   private _valueLeaf(path: string): SpecResolution {
@@ -258,7 +285,12 @@ export class SpecEditor {
    */
   setHeadline(path: string, value: string | null): void {
     this.resolve(path);
-    this.document.setHeadline(path, value !== null ? value : '');
+    const writer = this.changes;
+    if (writer !== null) {
+      writer.setHeadline(path, value ?? '');
+    } else {
+      this.document.setHeadline(path, value ?? '');
+    }
   }
 
   // --- typed form fields ----------------------------------------------------
@@ -306,7 +338,12 @@ export class SpecEditor {
       ff.enumValues.length > 0
         ? somFormatEnumName(this._stringOrNull(v, path, field), ff.enumValues)
         : this._format(v, SpecNodeKind.SCALAR, null, path, ff.type, field);
-    this.document.setFormField(path, field, stored);
+    const writer = this.changes;
+    if (writer !== null) {
+      writer.setFormField(path, field, stored);
+    } else {
+      this.document.setFormField(path, field, stored);
+    }
   }
 
   /**
@@ -367,6 +404,8 @@ export class SpecEditor {
         this.document.listItemSectionIds(listPath),
       );
     }
+    const writer = this.changes;
+    if (writer !== null) return writer.addListItem(listPath, { sectionId: id });
     return this.document.addListItem(listPath, id);
   }
 
@@ -375,18 +414,44 @@ export class SpecEditor {
    * `true` when an item was found and removed.
    */
   removeListItem(itemPath: string): boolean {
+    const writer = this.changes;
+    if (writer !== null) return writer.removeListItem(itemPath);
     return this.document.removeListItem(itemPath);
+  }
+
+  /**
+   * Moves the list item at `itemPath` to `toIndex` of its list, or of `toList`
+   * ({@link SpecDocument.moveListItem}).
+   */
+  moveListItem(
+    itemPath: string,
+    toIndex: number,
+    options: { toList?: string | null } = {},
+  ): SpecListItemMove {
+    const toList = options.toList ?? null;
+    const writer = this.changes;
+    if (writer !== null) {
+      return writer.moveListItem(this.reflection.model, itemPath, toIndex, { toList });
+    }
+    return this.document.moveListItem(this.reflection.model, itemPath, toIndex, toList);
   }
 
   /**
    * Clears every value at `path` and beneath it — content, form entries, nested
    * list items, stored headlines and ids — returning the subtree to the
    * untouched "empty = no value" state (D4). The node itself remains
-   * addressable (structure lives in the model, not the document).
+   * addressable (structure lives in the model, not the document). In a release
+   * ({@link changes}) its values are marked deleted and its heading change ids
+   * stay ({@link SpecChangeWriter.clearSection}).
    */
   clearSection(path: string): void {
     this.resolve(path);
-    this.document.removeValuesUnder(path);
+    const writer = this.changes;
+    if (writer !== null) {
+      writer.clearSection(path);
+    } else {
+      this.document.removeValuesUnder(path);
+    }
   }
 
   // --- conversion -----------------------------------------------------------

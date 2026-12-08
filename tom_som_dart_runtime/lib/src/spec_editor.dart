@@ -26,8 +26,14 @@
 /// replayed by every language's conformance runner, so a port that diverges —
 /// most easily on the integral double, which must format as `2.0` and never
 /// `2` — fails its own suite.
+///
+/// In a release in work the editor writes through a [SpecChangeWriter]
+/// ([changes]): every value as release change marks naming its change items,
+/// every structural change recorded in the heading change ids (SOM §11.9.3,
+/// *Release change marks*; SOM §11.2 `changes`).
 library;
 
+import 'release/spec_change_marks.dart';
 import 'spec_document.dart';
 import 'spec_embedded.dart';
 import 'spec_json_schema.dart';
@@ -51,11 +57,22 @@ class SpecEditor {
   /// two differ in nothing else. Neither checks that [document] was built
   /// against the same model — a mismatch surfaces as [ArgumentError] on the
   /// first path that fails to resolve.
-  SpecEditor(this.document, this.reflection, {this.schemas});
+  SpecEditor(this.document, this.reflection, {this.schemas, this.changes});
 
   /// Convenience: builds the editor for [document] over [model].
-  SpecEditor.forModel(this.document, SpecModel model, {this.schemas})
-    : reflection = SpecReflection(model);
+  SpecEditor.forModel(
+    this.document,
+    SpecModel model, {
+    this.schemas,
+    this.changes,
+  }) : reflection = SpecReflection(model);
+
+  /// The write path of a release in work ([SpecChangeWriter], over
+  /// [document]); null writes plain. With it, [setValue], [setFormValue] and
+  /// [setHeadline] write release change marks, and [addListItem],
+  /// [removeListItem], [moveListItem] and [clearSection] record their
+  /// change in the heading change ids.
+  final SpecChangeWriter? changes;
 
   /// Where the JSON Schemas of embedded members are found (SOM §11.3 rule
   /// 7); `null` for the copies bundled with the runtime.
@@ -142,6 +159,11 @@ class SpecEditor {
         }
         value = parsed.value;
       }
+      final writer = changes;
+      if (writer != null) {
+        writer.setEmbedded(path, value);
+        return;
+      }
       document.setEmbedded(
         path,
         value,
@@ -150,7 +172,13 @@ class SpecEditor {
       );
       return;
     }
-    document.setContent(path, _format(v, r.kind, r.field, path));
+    final text = _format(v, r.kind, r.field, path);
+    final writer = changes;
+    if (writer != null) {
+      writer.setContent(path, text);
+    } else {
+      document.setContent(path, text);
+    }
   }
 
   SpecResolution _valueLeaf(String path) {
@@ -178,7 +206,12 @@ class SpecEditor {
   /// its default title.
   void setHeadline(String path, String? value) {
     resolve(path);
-    document.setHeadline(path, value ?? '');
+    final writer = changes;
+    if (writer != null) {
+      writer.setHeadline(path, value ?? '');
+    } else {
+      document.setHeadline(path, value ?? '');
+    }
   }
 
   // --- typed form fields ---------------------------------------------------
@@ -242,7 +275,12 @@ class SpecEditor {
         where: field,
       );
     }
-    document.setFormField(path, field, stored);
+    final writer = changes;
+    if (writer != null) {
+      writer.setFormField(path, field, stored);
+    } else {
+      document.setFormField(path, field, stored);
+    }
   }
 
   /// The form-field specs of the `@Form` section at [path], in declaration
@@ -302,20 +340,49 @@ class SpecEditor {
         document.listItemSectionIds(listPath),
       );
     }
-    return document.addListItem(listPath, sectionId: id);
+    return changes?.addListItem(listPath, sectionId: id) ??
+        document.addListItem(listPath, sectionId: id);
   }
 
   /// Removes the list item at [itemPath] with every value beneath it.
   /// Returns `true` when an item was found and removed.
-  bool removeListItem(String itemPath) => document.removeListItem(itemPath);
+  bool removeListItem(String itemPath) =>
+      changes?.removeListItem(itemPath) ?? document.removeListItem(itemPath);
+
+  /// Moves the list item at [itemPath] to [toIndex] of its list, or of
+  /// [toList] ([SpecDocument.moveListItem]).
+  SpecListItemMove moveListItem(
+    String itemPath,
+    int toIndex, {
+    String? toList,
+  }) =>
+      changes?.moveListItem(
+        reflection.model,
+        itemPath,
+        toIndex,
+        toList: toList,
+      ) ??
+      document.moveListItem(
+        reflection.model,
+        itemPath,
+        toIndex,
+        toList: toList,
+      );
 
   /// Clears every value at [path] and beneath it — content, form entries,
   /// nested list items, stored headlines and ids — returning the subtree to
   /// the untouched "empty = no value" state (D4). The node itself remains
-  /// addressable (structure lives in the model, not the document).
+  /// addressable (structure lives in the model, not the document). In a
+  /// release ([changes]) its values are marked deleted and its heading
+  /// change ids stay ([SpecChangeWriter.clearSection]).
   void clearSection(String path) {
     resolve(path);
-    document.removeValuesUnder(path);
+    final writer = changes;
+    if (writer != null) {
+      writer.clearSection(path);
+    } else {
+      document.removeValuesUnder(path);
+    }
   }
 
   // --- conversion ----------------------------------------------------------

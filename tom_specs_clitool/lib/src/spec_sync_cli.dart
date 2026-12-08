@@ -24,6 +24,12 @@
 /// rendition (`<stem>.tomspecs.md` beside the YAML), each through a temporary
 /// file and a rename.
 ///
+/// **In a release** (`--prm`, `--change-items`, `--allow-released`; SOM
+/// §11.9.3 *Release change marks*) the writing commands write their changes
+/// as release change marks naming the change items, and the sections they
+/// change accumulate them in their heading change ids
+/// (`spec_release_options.dart`); a released or withdrawn release is refused.
+///
 /// Exit codes: `0` clean or nothing to write, `1` findings, `2` a usage error
 /// or a refused set. `--json` prints the operation result's `toJson()` (a
 /// refusal as `{"refused": …}`).
@@ -40,6 +46,7 @@ import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
 import 'spec_checks_cli.dart' show specDocumentRevision;
 import 'spec_prm_migrate.dart';
+import 'spec_release_options.dart';
 import 'yaml_layout_merge.dart';
 import 'spec_rendition_set.dart';
 
@@ -116,7 +123,7 @@ ArgParser specSyncReportParser() => ArgParser()
   ..also((p) => _common(p, dryRun: false));
 
 /// `:spec-backfill` `<file>… [--pairs] [--path] [--stage-folder]`
-/// `[--dry-run] [--json]`.
+/// `[--prm] [--change-items] [--allow-released] [--dry-run] [--json]`.
 ArgParser specBackfillParser() => ArgParser()
   ..addOption(
     'path',
@@ -124,6 +131,7 @@ ArgParser specBackfillParser() => ArgParser()
     valueHelp: 'path',
   )
   ..also(_stage)
+  ..also(addReleaseOptions)
   ..also(_common);
 
 /// `:spec-prefill` `<file>… --root [--target] [--pairs] [--stage-folder]`
@@ -142,6 +150,7 @@ ArgParser specPrefillParser() => ArgParser()
     valueHelp: 'file',
   )
   ..also(_stage)
+  ..also(addReleaseOptions)
   ..also(_common);
 
 /// `:spec-derive-fields` `<file> [--unmarked] [--author] [--at]`
@@ -163,12 +172,14 @@ ArgParser specDeriveFieldsParser() => ArgParser()
     valueHelp: 'time',
   )
   ..also(_stage)
+  ..also(addReleaseOptions)
   ..also((p) => _common(p, pairs: false));
 
 /// `:spec-rename-id` `<file>… --from --to [--dry-run] [--json]`.
 ArgParser specRenameIdParser() => ArgParser()
   ..addOption('from', help: 'The section id to rename.', valueHelp: 'id')
   ..addOption('to', help: 'Its new id.', valueHelp: 'id')
+  ..also(addReleaseOptions)
   ..also((p) => _common(p, pairs: false));
 
 /// `:spec-prm-migrate`: `--blueprint`, `--detail` (repeatable), `--prm`,
@@ -297,6 +308,7 @@ Future<int> runSpecBackfill(
         pairs: _pairs(r),
         path: r.option('path'),
         dryRun: dryRun,
+        changes: _release(r),
       );
     } on SpecBackfillError catch (x) {
       throw _Refused({'refused': x.toJson()}, '$x');
@@ -394,6 +406,7 @@ Future<int> runSpecPrefill(
         root.type,
         name: target?.split('/').last,
         pairs: _pairs(r),
+        changes: _release(r),
       );
     } on SpecPrefillError catch (x) {
       throw _Refused({
@@ -467,6 +480,7 @@ Future<int> runSpecDeriveFields(
       author: r.option('author'),
       at: r.option('at'),
       dryRun: dryRun,
+      changes: _release(r, author: r.option('author'), at: r.option('at')),
     );
     final write = result.changes.isNotEmpty && !dryRun;
     if (write) {
@@ -515,7 +529,7 @@ Future<int> runSpecRenameId(
     final set = _Set.load(r.rest);
     final List<SpecRenameChange> changes;
     try {
-      changes = renameId(set.set, from, to);
+      changes = renameId(set.set, from, to, changes: _release(r));
     } on SpecRenameError catch (x) {
       throw _Refused({
         'refused': {'code': 'exists', 'documents': x.documents},
@@ -746,8 +760,32 @@ Future<int> _run(
     }
     e.writeln('refused: ${x.message}');
     return 2;
+  } on SpecReleaseOptionError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$usage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on SpecChangeRefusal catch (x) {
+    if (results?.flag('json') ?? false) {
+      o.writeln(jsonEncode({'refused': x.toJson()}));
+    }
+    e.writeln('refused: ${x.message}');
+    return 2;
   }
 }
+
+/// The write context of the release options of [r] (`--prm`,
+/// `--change-items`, `--allow-released`): null when the writes are plain.
+SpecChangeContext? _release(ArgResults r, {String? author, String? at}) =>
+    specReleaseContext(
+      somSpecModel,
+      prmPath: r.option('prm'),
+      changeItems: r.option('change-items'),
+      allowReleased: r.flag('allow-released'),
+      author: author,
+      at: at,
+    );
 
 Set<String>? _pairs(ArgResults r) {
   final v = r.option('pairs');

@@ -152,6 +152,7 @@ class AnswerImporter {
     required this.rendition,
     this.allowOtherEdits = false,
     this.section,
+    this.changes,
   });
 
   /// Decodes [yamlText] and renders it, then binds an importer to both.
@@ -166,6 +167,7 @@ class AnswerImporter {
     bool allowOtherEdits = false,
     String Function(SpecDocument document)? render,
     String? section,
+    SpecChangeContext? changes,
   }) {
     final doc = type.decode(yamlText);
     return AnswerImporter(
@@ -175,6 +177,7 @@ class AnswerImporter {
       rendition: (render ?? type.render)(doc),
       allowOtherEdits: allowOtherEdits,
       section: section,
+      changes: changes,
     );
   }
 
@@ -199,6 +202,14 @@ class AnswerImporter {
   /// [allowOtherEdits], narrative values) of the whole document.
   final String? section;
 
+  /// A release in work (SOM §11.9.3, *Release change marks*): the edits the
+  /// import takes — a narrative value replaced, a section's edits — are
+  /// written as release change marks of its change items
+  /// ([SpecChangeWriter.adopt]), and the YAML is then written whole (its
+  /// layout not kept). A value whose edit is only in its annotation blocks
+  /// (an answer) is written plain. Null: plain, as without a release.
+  final SpecChangeContext? changes;
+
   /// How many differing lines a refusal shows per side.
   static const int diffContext = 6;
 
@@ -213,7 +224,9 @@ class AnswerImporter {
     final codec = SpecDocumentMarkdown(type.model, document);
     final edited = codec.parse(editedMarkdown);
     if (section != null) {
-      return _SectionPlanner(this, codec.parse(rendition), edited).run();
+      return _inRelease(
+        _SectionPlanner(this, codec.parse(rendition), edited).run(),
+      );
     }
     if (textRefusals.isNotEmpty) {
       return ImportPlan._(
@@ -221,7 +234,73 @@ class AnswerImporter {
         rejections: edited.rejections,
       );
     }
-    return _Planner(this, codec.parse(rendition), edited).run();
+    return _inRelease(_Planner(this, codec.parse(rendition), edited).run());
+  }
+
+  /// [plan] with its document written as release change marks ([changes]):
+  /// the planned document adopted onto the current one by the release's
+  /// write path, the annotation blocks of every value (the answers) taken
+  /// over plainly first, so that only the edits of the text are marked. The
+  /// YAML is written whole and verified by decoding.
+  ImportPlan _inRelease(ImportPlan plan) {
+    final context = changes;
+    final planned = plan.newDocument;
+    if (context == null || planned == null || plan.isRefused) return plan;
+    final view = SpecDocument()..loadJson(document.toJson());
+    final target = SpecDocument()..loadJson(document.toJson());
+    // The blocks of [now] as [then] has them, or null to leave it.
+    String? answered(String now, String then) {
+      if (now == then || now.isEmpty) return null;
+      final blocks = replaceAnnotationBlocksText(now, then);
+      return blocks == null || blocks == now ? null : blocks;
+    }
+
+    for (final p in planned.contentPaths) {
+      final a = answered(document.content(p) ?? '', planned.content(p) ?? '');
+      if (a == null) continue;
+      view.setContent(p, a);
+      target.setContent(p, a);
+    }
+    for (final p in planned.formPaths) {
+      for (final f in planned.formFieldNames(p)) {
+        final a = answered(
+          document.formField(p, f) ?? '',
+          planned.formField(p, f) ?? '',
+        );
+        if (a == null) continue;
+        view.setFormField(p, f, a);
+        target.setFormField(p, f, a);
+      }
+    }
+    SpecChangeWriter(
+      target,
+      context,
+      model: type.model,
+    ).adopt(planned, view: view);
+    target.modelVersion = document.modelVersion;
+    final contents = SpecDocumentYaml.decode(yamlText, type.tree);
+    final newYaml = SpecDocumentYaml.encode(
+      document: target,
+      tree: type.tree,
+      modelVersion: contents.modelVersion,
+      review: contents.review,
+    );
+    final decoded = type.decode(newYaml);
+    if (jsonEncode(decoded.toJson()) != jsonEncode(target.toJson())) {
+      throw ImportVerificationException(
+        _Planner._firstDifference(target.toJson(), decoded.toJson()),
+      );
+    }
+    return ImportPlan._(
+      refusals: plan.refusals,
+      rejections: plan.rejections,
+      answers: plan.answers,
+      values: plan.values,
+      newYaml: newYaml,
+      newDocument: decoded,
+      sectionPath: plan.sectionPath,
+      sectionEdits: plan.sectionEdits,
+    );
   }
 }
 

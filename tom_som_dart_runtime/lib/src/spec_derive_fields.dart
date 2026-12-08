@@ -116,6 +116,13 @@ class SpecDeriveResult {
 ///
 /// [scope] (paths): only places at or below one of them are written, the
 /// derived numbers included; a derivation outside stays as it is.
+///
+/// [changes] (a release in work, SOM §11.9.3 *Release change marks*): the
+/// derivation runs plain on the release's view of the document
+/// ([SpecChangeWriter.releaseView]) and every change is written as release
+/// change marks of the context's items, attributed to its author and time
+/// ([SpecChangeWriter.adopt]); [marked], [author] and [at] then do not
+/// apply to the marks ([at] still dates generated ids).
 SpecDeriveResult deriveFields(
   SpecModel model,
   SpecDocument doc, {
@@ -126,8 +133,32 @@ SpecDeriveResult deriveFields(
   bool proposeUnbackedRows = true,
   SpecDocument? baseline,
   Iterable<String>? scope,
+  SpecChangeContext? changes,
 }) {
   final target = dryRun ? (SpecDocument()..loadJson(doc.toJson())) : doc;
+  if (changes != null) {
+    final writer = SpecChangeWriter(target, changes, model: model);
+    final before = SpecChangeWriter.releaseView(target, model: model);
+    final view = SpecDocument()..loadJson(before.toJson());
+    final r = deriveFields(
+      model,
+      view,
+      marked: false,
+      at: at,
+      proposeUnbackedRows: proposeUnbackedRows,
+      baseline: baseline,
+      scope: scope,
+    );
+    if (r.changes.isNotEmpty || r.renamed.isNotEmpty) {
+      writer.adopt(view, view: before, renamed: r.renamed);
+    }
+    return SpecDeriveResult(
+      document: target,
+      changes: r.changes,
+      unresolved: r.unresolved,
+      renamed: r.renamed,
+    );
+  }
   final d = _Deriver(model, target, marked, author, at)
     ..proposeUnbackedRows = proposeUnbackedRows
     ..scope = scope?.toList();

@@ -559,6 +559,13 @@ abstract final class SpecStripMerge {
   /// merged values, stripping it gives back the edited values, and it has no
   /// finding of the instance or (with [schema]) the DocSpecs tier that
   /// [original] has not.
+  ///
+  /// [changes] (a release in work, SOM §11.9.3 *Release change marks*): the
+  /// merged values are written as release change marks of the context's
+  /// items against the original's ([SpecChangeWriter.adopt]), and the
+  /// stripped-back check compares the texts as the release has them
+  /// ([releaseCleanText]). A merged value whose edit touches a reviewer's
+  /// proposal is a conflict (`reviewMarkInTheWay`).
   static SpecStripMergeResult merge(
     SpecDocument original,
     String edited, {
@@ -571,6 +578,7 @@ abstract final class SpecStripMerge {
     SpecDocument? Function(SpecReadableSource source)? loadBase,
     String? fileStem,
     Map<String, String> documentFiles = const {},
+    SpecChangeContext? changes,
   }) {
     final parsed = SpecDocumentMarkdown(
       model,
@@ -852,9 +860,31 @@ abstract final class SpecStripMerge {
     }
 
     // Write and verify.
-    final out = SpecDocument()..loadJson(original.toJson());
+    var out = SpecDocument()..loadJson(original.toJson());
     for (final m in merged) {
       m.ref.write(out, m.text);
+    }
+    if (changes != null) {
+      final marked = SpecDocument()..loadJson(original.toJson());
+      try {
+        SpecChangeWriter(
+          marked,
+          changes,
+          model: model,
+        ).adopt(out, view: original);
+      } on SpecChangeRefusal catch (e) {
+        return SpecStripMergeResult(
+          document: null,
+          options: opts,
+          stale: stale,
+          merged: merged,
+          conflicts: [
+            SpecStripMergeConflict(code: e.code.name, message: e.message),
+          ],
+          refusals: const [],
+        );
+      }
+      out = marked;
     }
     final expected = {
       for (final m in merged)
@@ -886,8 +916,9 @@ abstract final class SpecStripMerge {
       fileStem: fileStem,
       documentFiles: documentFiles,
     );
+    String back(String text) => changes == null ? text : releaseCleanText(text);
     for (final m in merged) {
-      if (m.ref.read(again.document) != m.ref.read(eDoc)) {
+      if (back(m.ref.read(again.document)) != back(m.ref.read(eDoc))) {
         conflicts.add(
           SpecStripMergeConflict(
             code: 'notStrippedBack',
@@ -1050,7 +1081,7 @@ List<int> _pieceRoles(String o, List<SpecStripPiece> pieces) {
 
   walk(scanNotation(o, tomSpecs: true).elements);
   for (final m in _findMarks(o)) {
-    pair(m.start, m.sep >= 0 ? m.sep + 2 : m.bodyStart, m.bodyEnd, m.end);
+    pair(m.start, m.sep >= 0 ? m.sep + 2 : m.bodyStart, m.bodyEnd, m.tokenEnd);
   }
   return [
     for (var i = 0; i < pieces.length; i++)

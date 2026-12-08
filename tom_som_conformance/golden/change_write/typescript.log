@@ -1,0 +1,283 @@
+# TomSpecs SOM release change marks — corpus/change_write_cases.json.
+# Dart and TypeScript must emit byte-identical output.
+FORMAT	1
+CASE	0	text	a first edit: marked with its items and attribution
+text	Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.
+exact	true
+changed	true
+refusedMark	-
+CASE	1	text	no change: the value as written
+text	Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.
+exact	true
+changed	false
+refusedMark	-
+CASE	2	text	no change: the clean text of the release
+text	Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.
+exact	true
+changed	false
+refusedMark	-
+CASE	3	text	a second edit in the same round updates its mark, never nests one
+text	Sessions expire after {~~ 30 ~> 10 ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3} minutes of inactivity.
+exact	true
+changed	true
+refusedMark	-
+CASE	4	text	two items on one sentence: one mark naming both
+text	Sessions expire after {~~ 30 minutes ~> 15 min ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7} of inactivity.
+exact	true
+changed	true
+refusedMark	-
+CASE	5	text	an edit far from a release change mark leaves it as written
+text	Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes. Tokens are rotated by the gateway every {~~ hour of the day. ~> day of the week. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}
+exact	true
+changed	true
+refusedMark	-
+CASE	6	text	an edit undone: the round original again
+text	Sessions expire after 30 minutes of inactivity.
+exact	true
+changed	true
+refusedMark	-
+CASE	7	text	an insertion into an empty value
+text	{++ A new note. ++}{@2026-12-06T09:30+01:00}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2}
+exact	true
+changed	true
+refusedMark	-
+CASE	8	text	a value cleared: a deletion
+text	{-- An old note. --}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}
+exact	true
+changed	true
+refusedMark	-
+CASE	9	text	a typed value: one substitution
+text	{~~ high ~> low ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7}
+exact	true
+changed	true
+refusedMark	-
+CASE	10	text	lines added and removed
+text	First line.\n{-- Second line. --}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}\nThird line.\n{++ Fourth line. ++}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}
+exact	true
+changed	true
+refusedMark	-
+CASE	11	text	the writer's marks are read clean: proposals rejected
+text	{~~ After ~> Before ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7} 30 minutes{++ on kiosks ++}{@alice}.
+exact	true
+changed	true
+refusedMark	-
+CASE	12	text	a review proposal stays a separate mark
+text	{~~ Sessions expire after 30 ~> Users: sessions expire after 15 ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7} minutes of inactivity.{++ (kiosks) ++}{@alice}
+exact	true
+changed	true
+refusedMark	-
+CASE	13	text	an edit touching a proposal is refused, naming it
+text	Sessions expire after 30 minutes{++ on kiosks ++}{@alice} of inactivity.
+exact	true
+changed	false
+refusedMark	{++ on kiosks ++}{@alice}
+CASE	14	text	without author and time: the change-item token alone
+text	Sessions {~~ expire ~> end ~~}{#CHI-ITEM-7} after 30 minutes of inactivity.
+exact	true
+changed	true
+refusedMark	-
+CASE	15	mode	mode: an in-work minor release marks
+mode	marked
+CASE	16	mode	mode: the initial development writes plain
+mode	plain
+CASE	17	mode	mode: a planned release writes plain
+mode	plain
+CASE	18	mode	mode: a release without a change set writes plain
+mode	plain
+CASE	19	mode	mode: a released release is refused
+refused	{"code":"releasedFolder","path":null,"field":null,"message":"the release tom_uam@1.1.0 is released: its documents are not written (pass allowReleased to write them anyway)"}
+CASE	20	mode	mode: a withdrawn release is refused
+refused	{"code":"releasedFolder","path":null,"field":null,"message":"the release tom_uam@1.1.0 is withdrawn: its documents are not written (pass allowReleased to write them anyway)"}
+CASE	21	mode	mode: a released release with allowReleased writes plain
+mode	plain
+CASE	22	writer	writer: values, a typed value, a headline; heading ids on the section and no parent
+writer	marked
+OUTCOME	{"result":{"text":"The release covers the export.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.","exact":true,"changed":true,"refusedMark":null}}
+OUTCOME	{"result":{"text":"A tenant administrator exports the {++ whole ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} tenant.","exact":true,"changed":true,"refusedMark":null}}
+OUTCOME	{"result":{"text":"{~~ high ~> medium ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}","exact":true,"changed":true,"refusedMark":null}}
+OUTCOME	{"result":{"text":"Tenant {~~ export ~> exports ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}","exact":true,"changed":true,"refusedMark":null}}
+OUTCOME	{"result":{"text":"The Tom UAM Solution Blueprint, cut down.","exact":true,"changed":false,"refusedMark":null}}
+DIFF	changes|SBP/SCOPE	-	CHI-ITEM-3
+DIFF	changes|SBP/requirements/FRE-REQU-LST-1	CHI-ITEM-1	CHI-ITEM-1,CHI-ITEM-3
+DIFF	content|SBP/SCOPE	The release covers the export.\n\nSessions expire after 30 minutes of inactivity.	The release covers the export.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/content|description	A tenant administrator exports the tenant.	A tenant administrator exports the {++ whole ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} tenant.
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/content|priority	high	{~~ high ~> medium ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFF	headlines|SBP/requirements/FRE-REQU-LST-1	Tenant export	Tenant {~~ export ~> exports ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFFS	6
+CASE	23	writer	writer: a second item on a value changed before; ids accumulate
+writer	marked
+OUTCOME	{"result":{"text":"A tenant administrator exports the {~~ tenant. ~> whole tenant at once. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7}","exact":true,"changed":true,"refusedMark":null}}
+OUTCOME	{"result":{"text":"Tenant export {++ and import ++}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}","exact":true,"changed":true,"refusedMark":null}}
+DIFF	changes|SBP/requirements/FRE-REQU-LST-1	CHI-ITEM-3	CHI-ITEM-3,CHI-ITEM-7
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/content|description	A tenant administrator exports the {++ whole ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} tenant.	A tenant administrator exports the {~~ tenant. ~> whole tenant at once. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7}
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/content|statement	Tenant export	Tenant export {++ and import ++}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}
+DIFFS	3
+CASE	24	writer	writer: structure — an item added (its values plain), one removed, one moved, one renamed, a section cleared
+writer	marked
+OUTCOME	{"path":"SBP/requirements/FRE-REQU-LST-3"}
+OUTCOME	{"result":{"text":"Tenant import","exact":true,"changed":true,"refusedMark":null}}
+OUTCOME	{"ok":true}
+OUTCOME	{"path":"SBP/FPE-ITEM-LST-1"}
+OUTCOME	{"ok":true}
+OUTCOME	{"ok":true}
+DIFF	changes|SBP/FPE-ITEM-LST-1	-	CHI-ITEM-3
+DIFF	changes|SBP/STAGE-STAG-LST	-	CHI-ITEM-3
+DIFF	changes|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1	CHI-ITEM-2	CHI-ITEM-2,CHI-ITEM-3
+DIFF	changes|SBP/requirements/FRE-REQU-LST-3	-	CHI-ITEM-3
+DIFF	changes|SBP/requirements/TERQ-REQU-LST-1	CHI-ITEM-5,1.0.1:CHI-ITEM-4	CHI-ITEM-5,1.0.1:CHI-ITEM-4,CHI-ITEM-3
+DIFF	forms|SBP/FPE-ITEM-LST-1/content|name	Tenant export	Invoice export
+DIFF	forms|SBP/FPE-ITEM-LST-2/content|name	Invoice export	Tenant export
+DIFF	forms|SBP/STAGE-STAG-LST-2/content|name	Stage 2	-
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|given	a delegation valid until 2027-03-01 in a tenant in UTC+2	{-- a delegation valid until 2027-03-01 in a tenant in UTC+2 --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|origin	1.1.0:CHI-ITEM-2	{-- 1.1.0:CHI-ITEM-2 --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|then	the delegate loses access	{-- the delegate loses access --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|when	the clock reaches 2027-03-01T00:00+02:00	{-- the clock reaches 2027-03-01T00:00+02:00 --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFF	forms|SBP/requirements/FRE-REQU-LST-3/content|statement	-	Tenant import
+DIFF	lists|SBP/FPE-ITEM-LST	SBP/FPE-ITEM-LST-1=FPE-ITEM-1,SBP/FPE-ITEM-LST-2=FPE-ITEM-2	SBP/FPE-ITEM-LST-1=FPE-ITEM-2,SBP/FPE-ITEM-LST-2=FPE-ITEM-1
+DIFF	lists|SBP/STAGE-STAG-LST	SBP/STAGE-STAG-LST-1=STAGE-STAG-1,SBP/STAGE-STAG-LST-2=STAGE-STAG-2	SBP/STAGE-STAG-LST-1=STAGE-STAG-1
+DIFF	lists|SBP/requirements/FRE-REQU-LST	SBP/requirements/FRE-REQU-LST-1=FRE-REQU-1,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-2	SBP/requirements/FRE-REQU-LST-1=FRE-REQU-1,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-2,SBP/requirements/FRE-REQU-LST-3=FRE-REQU-3
+DIFF	lists|SBP/requirements/TERQ-REQU-LST	SBP/requirements/TERQ-REQU-LST-1=TERQ-REQU-1	SBP/requirements/TERQ-REQU-LST-1=TERQ-REQU-ARCHIVES
+DIFFS	17
+CASE	25	writer	writer: an embedded entry — its description marked, its due recorded on the heading only, a new entry plain
+writer	marked
+OUTCOME	{"text":"- id: T-1\n  title: Export audit\n  description: Write the export to the {~~ audit ~> security ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} log.\n  status: open\n  due: 2027-04-01\n  details:\n    rationale: Auditors {++ and the security team ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} ask for it.\n    owner: security\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15\n- id: T-3\n  title: Import\n  description: Read a file."}
+DIFF	changes|SBP/tasks	-	CHI-ITEM-3
+DIFF	content|SBP/tasks/content	- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15	- id: T-1\n  title: Export audit\n  description: Write the export to the {~~ audit ~> security ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} log.\n  status: open\n  due: 2027-04-01\n  details:\n    rationale: Auditors {++ and the security team ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} ask for it.\n    owner: security\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15\n- id: T-3\n  title: Import\n  description: Read a file.
+DIFFS	2
+CASE	26	writer	writer: an embedded entry changed in a key only
+writer	marked
+OUTCOME	{"text":"- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: done\n  due: 2027-03-15"}
+DIFF	changes|SBP/tasks	-	CHI-ITEM-3
+DIFF	content|SBP/tasks/content	- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15	- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: done\n  due: 2027-03-15
+DIFFS	2
+CASE	27	writer	writer: a write touching a proposal is refused, nothing written
+writer	marked
+OUTCOME	{"refused":{"code":"reviewMarkInTheWay","path":"SBP/SCOPE","field":null,"message":"the change at SBP/SCOPE touches the proposal {++ on shared devices ++}{@alice}; decide it first, or change the text beside it"}}
+DIFFS	0
+CASE	28	writer	writer: no change items is refused
+writer	refused
+refused	{"code":"noActiveChangeItems","path":null,"field":null,"message":"the release marks its changes, and the write names no change item"}
+DIFFS	0
+CASE	29	writer	writer: an item of neither form is refused
+writer	refused
+refused	{"code":"changeItemInvalid","path":null,"field":null,"message":"the change items of the write are not a list of change items: item 1 (\"CI-3\") is neither CHI-ITEM-<n> nor <version>:CHI-ITEM-<n>"}
+DIFFS	0
+CASE	30	writer	writer: an in-work minor PRM marks
+writer	marked
+OUTCOME	{"result":{"text":"{++ Delegation expiry ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}","exact":true,"changed":true,"refusedMark":null}}
+DIFF	changes|SBP/requirements/FRE-REQU-LST-2	-	CHI-ITEM-3
+DIFF	headlines|SBP/requirements/FRE-REQU-LST-2	-	{++ Delegation expiry ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFFS	2
+CASE	31	writer	writer: an in-work PRM without change items is refused
+writer	refused
+refused	{"code":"noActiveChangeItems","path":null,"field":null,"message":"the release tom_uam@1.1.0 is in work and marks its changes; name the change items the write serves"}
+DIFFS	0
+CASE	32	writer	writer: an initial PRM writes plain
+writer	plain
+OUTCOME	{"plain":"Delegation expiry"}
+DIFF	headlines|SBP/requirements/FRE-REQU-LST-2	-	Delegation expiry
+DIFFS	1
+CASE	33	writer	writer: a PRM without a change set writes plain
+writer	plain
+OUTCOME	{"plain":"Delegation expiry"}
+DIFF	headlines|SBP/requirements/FRE-REQU-LST-2	-	Delegation expiry
+DIFFS	1
+CASE	34	writer	writer: a released PRM is refused
+writer	refused
+refused	{"code":"releasedFolder","path":null,"field":null,"message":"the release tom_uam@1.1.0 is released: its documents are not written (pass allowReleased to write them anyway)"}
+DIFFS	0
+CASE	35	writer	writer: markAgainst marks a written value against its original
+writer	marked
+OUTCOME	{"result":{"text":"Delegation {~~ timeout ~> expiry ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}","exact":true,"changed":true,"refusedMark":null}}
+DIFF	changes|SBP/requirements/FRE-REQU-LST-2	-	CHI-ITEM-3
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/content|statement	Delegation expiry	Delegation {~~ timeout ~> expiry ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFFS	2
+CASE	36	editor	editor: typed values, a headline, structure
+OUTCOME	{"ok":true}
+OUTCOME	{"ok":true}
+OUTCOME	{"ok":true}
+OUTCOME	{"ok":true}
+OUTCOME	{"path":"SBP/STAGE-STAG-LST-3"}
+OUTCOME	{"ok":true}
+OUTCOME	{"path":"SBP/requirements/FRE-REQU-LST-1"}
+OUTCOME	{"ok":true}
+DIFF	changes|SBP/EXTINT-ITEM-LST	-	CHI-ITEM-3
+DIFF	changes|SBP/SCOPE	-	CHI-ITEM-3
+DIFF	changes|SBP/SHSEC-SHAR-LST-1	-	CHI-ITEM-3
+DIFF	changes|SBP/STAGE-STAG-LST-3	-	CHI-ITEM-3
+DIFF	changes|SBP/requirements/FRE-REQU-LST-1	CHI-ITEM-1	CHI-ITEM-3
+DIFF	changes|SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1	-	CHI-ITEM-2
+DIFF	changes|SBP/requirements/FRE-REQU-LST-2	-	CHI-ITEM-1,CHI-ITEM-3
+DIFF	changes|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1	CHI-ITEM-2	-
+DIFF	content|SBP/SCOPE	The release covers the export.\n\nSessions expire after 30 minutes of inactivity.	{-- The release covers the export. --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}\n\n{-- Sessions expire after 30 minutes of inactivity. --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}\n{++ Scope. ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFF	forms|SBP/EXTINT-ITEM-LST-1/content|name	Tenant export API	-
+DIFF	forms|SBP/EXTINT-ITEM-LST-1/content|provider	tom_core	-
+DIFF	forms|SBP/SHSEC-SHAR-LST-1/content|localSection	SBP/EXTINT-ITEM-LST-1	{-- SBP/EXTINT-ITEM-LST-1 --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFF	forms|SBP/SHSEC-SHAR-LST-1/content|partnerProduct	tom_core	{-- tom_core --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFF	forms|SBP/SHSEC-SHAR-LST-1/content|relation	equal	{-- equal --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content|given	-	a delegation valid until 2027-03-01 in a tenant in UTC+2
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content|origin	-	1.1.0:CHI-ITEM-2
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content|then	-	the delegate loses access
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content|when	-	the clock reaches 2027-03-01T00:00+02:00
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/content|description	A tenant administrator exports the tenant.	A delegation ends at the end of its validity window.
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/content|effort	8	-
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/content|priority	high	-
+DIFF	forms|SBP/requirements/FRE-REQU-LST-1/content|statement	Tenant export	Delegation expiry
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|given	a delegation valid until 2027-03-01 in a tenant in UTC+2	-
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|origin	1.1.0:CHI-ITEM-2	-
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|then	the delegate loses access	-
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|when	the clock reaches 2027-03-01T00:00+02:00	-
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/content|description	A delegation ends at the end of its validity window.	A tenant administrator exports the tenant.
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/content|effort	-	{~~ 8 ~> 13 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/content|priority	-	{~~ high ~> low ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/content|statement	Delegation expiry	Tenant export
+DIFF	headlines|SBP/requirements/FRE-REQU-LST-1	Tenant export	-
+DIFF	headlines|SBP/requirements/FRE-REQU-LST-2	-	Tenant {~~ export ~> exports ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFF	lists|SBP/EXTINT-ITEM-LST	SBP/EXTINT-ITEM-LST-1=EXTINT-ITEM-1	-
+DIFF	lists|SBP/STAGE-STAG-LST	SBP/STAGE-STAG-LST-1=STAGE-STAG-1,SBP/STAGE-STAG-LST-2=STAGE-STAG-2	SBP/STAGE-STAG-LST-1=STAGE-STAG-1,SBP/STAGE-STAG-LST-2=STAGE-STAG-2,SBP/STAGE-STAG-LST-3=STAGE-STAG-3
+DIFF	lists|SBP/requirements/FRE-REQU-LST	SBP/requirements/FRE-REQU-LST-1=FRE-REQU-1,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-2	SBP/requirements/FRE-REQU-LST-1=FRE-REQU-2,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-1
+DIFF	lists|SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST	-	SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1=FACRIT-CRIT-1
+DIFF	lists|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST	SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1=FACRIT-CRIT-1	-
+DIFFS	37
+CASE	37	annotations	annotations: setMarked and markAgainst write release change marks
+OUTCOME	{"result":{"text":"The release covers the {~~ export. ~> export and the import. ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}\n\nSessions expire after 30 minutes of inactivity.","exact":true}}
+OUTCOME	{"result":{"text":"Delegation {~~ timeout ~> expiry ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}","exact":true}}
+DIFF	changes|SBP/SCOPE	-	CHI-ITEM-3
+DIFF	changes|SBP/requirements/FRE-REQU-LST-2	-	CHI-ITEM-3
+DIFF	content|SBP/SCOPE	The release covers the export.\n\nSessions expire after 30 minutes of inactivity.	The release covers the {~~ export. ~> export and the import. ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}\n\nSessions expire after 30 minutes of inactivity.
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/content|statement	Delegation expiry	Delegation {~~ timeout ~> expiry ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+DIFFS	4
+CASE	38	adopt	adopt: a changed value beside a proposal, a cleared one, an added and a removed item, a renamed id
+DIFF	changes|SBP/FPE-ITEM-LST-3	-	CHI-ITEM-7
+DIFF	changes|SBP/SCOPE	-	CHI-ITEM-7
+DIFF	changes|SBP/STAGE-STAG-LST	-	CHI-ITEM-7
+DIFF	changes|SBP/requirements/FRE-REQU-LST-2	-	CHI-ITEM-7
+DIFF	changes|SBP/requirements/ORRQ-REQU-LST-1	-	CHI-ITEM-7
+DIFF	content|SBP/SCOPE	The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.	The release covers the {~~ export. ~> export, the import and the purge. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-1,CHI-ITEM-7}\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.
+DIFF	forms|SBP/FPE-ITEM-LST-3/content|name	-	Import
+DIFF	forms|SBP/STAGE-STAG-LST-1/content|name	Stage 1	-
+DIFF	forms|SBP/requirements/FRE-REQU-LST-2/content|description	A delegation ends at the end of its validity window.	{-- A delegation ends at the end of its validity window. --}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}
+DIFF	lists|SBP/FPE-ITEM-LST	SBP/FPE-ITEM-LST-1=FPE-ITEM-1,SBP/FPE-ITEM-LST-2=FPE-ITEM-2	SBP/FPE-ITEM-LST-1=FPE-ITEM-1,SBP/FPE-ITEM-LST-2=FPE-ITEM-2,SBP/FPE-ITEM-LST-3
+DIFF	lists|SBP/STAGE-STAG-LST	SBP/STAGE-STAG-LST-1=STAGE-STAG-1,SBP/STAGE-STAG-LST-2=STAGE-STAG-2	SBP/STAGE-STAG-LST-2=STAGE-STAG-2
+DIFF	lists|SBP/requirements/ORRQ-REQU-LST	SBP/requirements/ORRQ-REQU-LST-1=ORRQ-REQU-1	SBP/requirements/ORRQ-REQU-LST-1=ORRQ-REQU-DEADLINES
+DIFFS	12
+CASE	39	adopt	adopt: an operation touching a proposal is refused, nothing written
+refused	{"code":"reviewMarkInTheWay","path":"SBP/SCOPE","field":null,"message":"the change at SBP/SCOPE touches the proposal {++ on shared devices ++}{@alice}; decide it first, or change the text beside it"}
+DIFFS	0
+CASE	40	adopt	adopt: an operation that renumbered a list
+DIFF	changes|SBP/FPE-ITEM-LST	-	CHI-ITEM-7
+DIFF	changes|SBP/FPE-ITEM-LST-1	-	CHI-ITEM-7
+DIFF	forms|SBP/FPE-ITEM-LST-1/content|name	Tenant export	Invoice {~~ export ~> exports ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}
+DIFF	forms|SBP/FPE-ITEM-LST-2/content|name	Invoice export	-
+DIFF	lists|SBP/FPE-ITEM-LST	SBP/FPE-ITEM-LST-1=FPE-ITEM-1,SBP/FPE-ITEM-LST-2=FPE-ITEM-2	SBP/FPE-ITEM-LST-1=FPE-ITEM-2
+DIFFS	5
+CASE	41	adopt	adopt: an embedded value changed by an operation
+DIFF	changes|SBP/tasks	-	CHI-ITEM-7
+DIFF	content|SBP/tasks/content	- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15	- id: T-1\n  title: Export audit\n  description: Write the {~~ export to the audit log. ~> export. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15
+DIFFS	2
+CASE	42	renameId	renameId: the renamed item keeps its ids and gets the items; the values naming it are marked
+changes	[{"document":"change_marks.sbp.tomspecs.yaml","path":"SBP/requirements/FRE-REQU-LST-2","kind":"sectionId","old":"FRE-REQU-2","new":"FRE-REQU-EXPIRY"},{"document":"release.prm.tomspecs.yaml","path":"PRM/CHI-ITEM-LST-2/content","field":"requirements","kind":"value","old":"FRE-REQU-2","new":"FRE-REQU-EXPIRY"}]
+DIFF	change_marks.sbp.tomspecs.yaml	changes|SBP/requirements/FRE-REQU-LST-2	CHI-ITEM-2	CHI-ITEM-2,CHI-ITEM-7
+DIFF	change_marks.sbp.tomspecs.yaml	lists|SBP/requirements/FRE-REQU-LST	SBP/requirements/FRE-REQU-LST-1=FRE-REQU-1,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-2	SBP/requirements/FRE-REQU-LST-1=FRE-REQU-1,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-EXPIRY
+DIFF	release.prm.tomspecs.yaml	changes|PRM/CHI-ITEM-LST-2	-	CHI-ITEM-7
+DIFF	release.prm.tomspecs.yaml	forms|PRM/CHI-ITEM-LST-2/content|requirements	FRE-REQU-2	{~~ FRE-REQU-2 ~> FRE-REQU-EXPIRY ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}

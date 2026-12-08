@@ -31930,7 +31930,7 @@ public final class TomSomV0Meta {
         SomMetaNode n = new SomMetaNode("DependencyChanges", SomMetaKind.CONTENT, "String");
         n.memberName = "content";
         n.serializationOrder = 0;
-        n.contentType = new SomContentTypeMeta("Embedded", "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.", "application/vnd.tom.tomspecs.dependency-changes+yaml", "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json", "list", "id");
+        n.contentType = new SomContentTypeMeta("Embedded", "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.", "application/vnd.tom.tomspecs.dependency-changes+yaml", "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.1/dependency-change.schema.json", "list", "id");
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         out.add(n);
       }

@@ -272,6 +272,7 @@ export {
   SpecJsonSchemaChecker,
   SpecSchemaView,
   specJsonPath,
+  K_SPEC_PROSE_MEDIA_TYPE,
 } from './spec_json_schema';
 export type { SpecSchemaResolverInit } from './spec_json_schema';
 export { specBundledJsonSchemas } from './spec_bundled_schemas';
@@ -358,6 +359,17 @@ export {
   isReviewTime,
   normalizeReviewTime,
   systemReviewTime,
+  SpecMarkSkip,
+  SpecChangeMarkedText,
+  changeMarkText,
+  hasReleaseChangeMarks,
+  acceptReleaseChangesText,
+  rejectReleaseChangesText,
+  releaseCleanText,
+  changeTokenProblem,
+  formatChangeToken,
+  removeAnnotationBlocksText,
+  replaceAnnotationBlocksText,
 } from './spec_review_annotations';
 export type {
   SpecReviewAnnotationKindValue,
@@ -591,6 +603,22 @@ export {
   splitReleaseList,
 } from './release/spec_release';
 export type { SpecReleaseInit } from './release/spec_release';
+// the write path of a release in work: release change marks and the heading
+// change ids (SOM §11.9.3 Release change marks, SOM §11.2 changes)
+export {
+  SpecChangeRefusalCode,
+  SpecChangeRefusal,
+  SpecChangeMode,
+  specChangeMode,
+  specReleaseOfPrm,
+  SpecChangeContext,
+  specChangeSectionOf,
+  SpecChangeWriter,
+} from './release/spec_change_marks';
+export type {
+  SpecChangeRefusalCodeValue,
+  SpecChangeModeValue,
+} from './release/spec_change_marks';
 export {
   SpecReleaseFindingCode,
   SpecReleaseSeverity,

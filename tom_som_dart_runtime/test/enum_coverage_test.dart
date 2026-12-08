@@ -217,8 +217,49 @@ Map<String, String> _wire(
 // The registry
 // ---------------------------------------------------------------------------
 
+/// Every `code` of a `refused` entry anywhere in [json].
+Set<String> _refusedCodes(Object? json) => switch (json) {
+  Map() => {
+    if (json['refused'] case final Map r) r['code'] as String,
+    for (final v in json.values) ..._refusedCodes(v),
+  },
+  List() => {for (final v in json) ..._refusedCodes(v)},
+  _ => const {},
+};
+
 /// Every enum diffed against a corpus table. **Adding one is one entry.**
 final List<CorpusGuardedEnum> _guarded = [
+  CorpusGuardedEnum(
+    enumName: 'SpecChangeRefusalCode',
+    declared: _wire(SpecChangeRefusalCode.values),
+    corpusFile: 'change_write_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        ..._refusedCodes(k['expect']),
+    },
+    why:
+        'the write path of a release (SOM §11.9.3): a released folder, no '
+        'change item, an invalid item and a proposal in the way each refuse '
+        'a write in a case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecChangeMode',
+    declared: _wire(SpecChangeMode.values),
+    corpusFile: 'change_write_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        if (k['kind'] == 'mode' && (k['expect'] as Map)['mode'] != null)
+          (k['expect'] as Map)['mode'] as String,
+    },
+    why:
+        'whether a release marks its writes (specChangeMode): a release in '
+        'work marks, the initial development and a release without a change '
+        'set write plain',
+  ),
   CorpusGuardedEnum(
     enumName: 'SpecReleaseFindingCode',
     declared: _wire(SpecReleaseFindingCode.values),
@@ -372,6 +413,16 @@ final List<CorpusGuardedEnum> _guarded = [
             (u as Map)['code'] as String,
       },
       'embedded_cases.json': _embeddedCodes,
+      // The change-item token's findings (SOM §11.9.5), Dart and TypeScript
+      // only until 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+      'release_mark_cases.json': (c) => {
+        for (final k
+            in ((c as Map<String, dynamic>)['cases'] as List)
+                .cast<Map<String, dynamic>>())
+          if (k['kind'] == 'validate')
+            for (final e in ((k['expect'] as Map)['errors'] as List))
+              (e as Map)['code'] as String,
+      },
       // The heading change ids' `changesMalformed` (SOM §11.9.5).
       'release_check_cases.json': (c) => {
         for (final k

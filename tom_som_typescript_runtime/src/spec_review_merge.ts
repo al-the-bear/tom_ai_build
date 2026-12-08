@@ -500,7 +500,7 @@ function _applyVotes(
       continue;
     }
     if (!_isChange(m)) continue;
-    const authors = m.end > m.bodyEnd ? m.authors : ['agent'];
+    const authors = m.attributionEnd > m.bodyEnd ? m.authors : ['agent'];
     const merged = [...m.votes.filter((x) => !cast.some((y) => y.member === x.member)), ...cast];
     out = withAttribution(out, m, authors, merged);
     votes.unshift({

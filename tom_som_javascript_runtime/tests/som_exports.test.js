@@ -160,6 +160,31 @@ const PENDING_PARITY = new Set([
   'releaseLineFindings',
   'releaseLineOf',
   'dependencyChangeAvailable',
+  // Release change marks (SOM §11.9.3 Release change marks, SOM §11.9.5;
+  // SOM §11.2 `changes`): the change-item token read and decided in
+  // spec_review_annotations.ts, the prose marker of spec_json_schema.ts, and
+  // the write path release/spec_change_marks.ts — ported by
+  // 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+  'SpecMarkSkip',
+  'SpecChangeMarkedText',
+  'changeMarkText',
+  'hasReleaseChangeMarks',
+  'acceptReleaseChangesText',
+  'rejectReleaseChangesText',
+  'releaseCleanText',
+  'changeTokenProblem',
+  'formatChangeToken',
+  'removeAnnotationBlocksText',
+  'replaceAnnotationBlocksText',
+  'K_SPEC_PROSE_MEDIA_TYPE',
+  'SpecChangeRefusalCode',
+  'SpecChangeRefusal',
+  'SpecChangeMode',
+  'specChangeMode',
+  'specReleaseOfPrm',
+  'SpecChangeContext',
+  'specChangeSectionOf',
+  'SpecChangeWriter',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

@@ -13,6 +13,7 @@
  * exported for `backfill` and `prefill`, which read them.
  */
 
+import { SpecChangeContext, SpecChangeWriter, specReleaseViews } from './release/spec_change_marks';
 import { readFileSync } from 'fs';
 
 import { deriveFields } from './spec_derive_fields';
@@ -2960,8 +2961,30 @@ function _allItems(doc: SpecDocument): string[] {
  * rows are extracted from). Refused, nothing changed, when an element of
  * any document already carries `to`. Returns the changes, in document and
  * path order.
+ *
+ * `changes` (a release in work, SOM §11.9.3 *Release change marks*): the
+ * rename runs on the release's view of each document and every value it
+ * changes is written as release change marks of the context's items; the
+ * renamed element keeps its heading change ids and gets the items (the rename
+ * is a change of its item).
  */
-export function renameId(set: SpecDocumentSet, from: string, to: string): SpecRenameChange[] {
+export function renameId(
+  set: SpecDocumentSet,
+  from: string,
+  to: string,
+  options: { changes?: SpecChangeContext | null } = {},
+): SpecRenameChange[] {
+  const context = options.changes ?? null;
+  if (context !== null) {
+    const [befores, views] = specReleaseViews(set);
+    const result = renameId(views, from, to);
+    for (const name of new Set(result.map((x) => x.document))) {
+      new SpecChangeWriter(set.get(name)!, context, { model: set.model }).adopt(views.get(name)!, {
+        view: befores.get(name)!,
+      });
+    }
+    return result;
+  }
   const c = new SpecSetCheck(set);
   const holders = set.names.filter((name) => {
     const doc = set.get(name)!;

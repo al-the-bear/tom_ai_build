@@ -6,6 +6,7 @@
  * {@link SpecSetCheck} and {@link SpecSetSide} the set exports.
  */
 
+import { SpecChangeContext, SpecChangeWriter, specReleaseViews } from './release/spec_change_marks';
 import { deriveFields, SpecDeriveResult } from './spec_derive_fields';
 import { SpecDocument } from './spec_document';
 import { SpecDocumentSet, SpecSetCheck, SpecSetSide } from './spec_document_set';
@@ -101,6 +102,12 @@ export class SpecPrefillResult {
  * `name` (default: the root's type name) and added to the set once it holds
  * a value. `pairs` keeps those pairs (by section id) only. `date`
  * (`YYYY-MM-DD`, default today) dates the ids of rows the derivation adds.
+ *
+ * `changes` (a release in work, SOM §11.9.3 *Release change marks*): the fill
+ * runs on the release's view of the set, and what it writes into an existing
+ * document is written as release change marks of the context's items
+ * ({@link SpecChangeWriter.adopt}); a document it creates is written plain,
+ * its root getting the items in its heading change ids.
  */
 export function prefill(
   set: SpecDocumentSet,
@@ -109,8 +116,41 @@ export function prefill(
     name?: string | null;
     pairs?: Iterable<string> | null;
     date?: string | null;
+    changes?: SpecChangeContext | null;
   } = {},
 ): SpecPrefillResult {
+  const changes = options.changes ?? null;
+  if (changes !== null) {
+    const [befores, views] = specReleaseViews(set);
+    const r = prefill(views, rootType, {
+      name: options.name ?? null,
+      pairs: options.pairs ?? null,
+      date: options.date ?? null,
+    });
+    let target: SpecDocument;
+    if (r.created) {
+      target = new SpecDocument();
+      new SpecChangeWriter(target, changes, { model: set.model }).adopt(r.document, {
+        view: new SpecDocument(),
+      });
+      set.put(r.name, target);
+    } else {
+      target = set.get(r.name)!;
+      new SpecChangeWriter(target, changes, { model: set.model }).adopt(r.document, {
+        view: befores.get(r.name)!,
+        renamed: r.derived.renamed,
+      });
+    }
+    return new SpecPrefillResult({
+      document: target,
+      name: r.name,
+      created: r.created,
+      filledPairs: r.filledPairs,
+      skippedPairs: r.skippedPairs,
+      derived: r.derived,
+      findings: validateDocument(set.model, target),
+    });
+  }
   const pairs = options.pairs != null ? new Set(options.pairs) : null;
   const bpRoot = set.blueprintRoot;
   const bpName = bpRoot === null ? null : set.nameOf(bpRoot);

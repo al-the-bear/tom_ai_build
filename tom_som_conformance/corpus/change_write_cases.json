@@ -1,0 +1,1866 @@
+{
+  "description": "The write path of a release in work (SOM §11.9.3 Release change marks, SOM §11.2 changes): changeMarkText, specChangeMode, SpecChangeWriter and the writers on it (SpecEditor, SpecReviewAnnotations, adopt, renameId). Model change_marks.meta.json, documents and the schema folder relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/change_write/<language>.log.",
+  "model": "change_marks.meta.json",
+  "schemas": "change_schemas",
+  "documents": [
+    "change_marks/change_marks.sbp.tomspecs.yaml",
+    "release/release.prm.tomspecs.yaml"
+  ],
+  "cases": [
+    {
+      "name": "a first edit: marked with its items and attribution",
+      "kind": "text",
+      "current": "Sessions expire after 30 minutes of inactivity.",
+      "text": "Sessions expire after 15 minutes of inactivity.",
+      "changeItems": [
+        "CHI-ITEM-3"
+      ],
+      "author": "agent_spec_author",
+      "at": "2026-12-05T10:00+01:00",
+      "expect": {
+        "text": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "no change: the value as written",
+      "kind": "text",
+      "current": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.",
+      "text": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.",
+        "exact": true,
+        "changed": false,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "no change: the clean text of the release",
+      "kind": "text",
+      "current": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.",
+      "text": "Sessions expire after 15 minutes of inactivity.",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.",
+        "exact": true,
+        "changed": false,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "a second edit in the same round updates its mark, never nests one",
+      "kind": "text",
+      "current": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.",
+      "text": "Sessions expire after 10 minutes of inactivity.",
+      "changeItems": [
+        "CHI-ITEM-3"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "Sessions expire after {~~ 30 ~> 10 ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3} minutes of inactivity.",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "two items on one sentence: one mark naming both",
+      "kind": "text",
+      "current": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.",
+      "text": "Sessions expire after 15 min of inactivity.",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "Sessions expire after {~~ 30 minutes ~> 15 min ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7} of inactivity.",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "an edit far from a release change mark leaves it as written",
+      "kind": "text",
+      "current": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes. Tokens are rotated by the gateway every hour of the day.",
+      "text": "Sessions expire after 15 minutes. Tokens are rotated by the gateway every day of the week.",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes. Tokens are rotated by the gateway every {~~ hour of the day. ~> day of the week. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "an edit undone: the round original again",
+      "kind": "text",
+      "current": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.",
+      "text": "Sessions expire after 30 minutes of inactivity.",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "Sessions expire after 30 minutes of inactivity.",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "an insertion into an empty value",
+      "kind": "text",
+      "current": "",
+      "text": "A new note.",
+      "changeItems": [
+        "CHI-ITEM-1",
+        "1.4.1:CHI-ITEM-2"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "{++ A new note. ++}{@2026-12-06T09:30+01:00}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2}",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "a value cleared: a deletion",
+      "kind": "text",
+      "current": "An old note.",
+      "text": "",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "{-- An old note. --}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "a typed value: one substitution",
+      "kind": "text",
+      "current": "{~~ high ~> medium ~~}{#CHI-ITEM-3}",
+      "text": "low",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "{~~ high ~> low ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7}",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "lines added and removed",
+      "kind": "text",
+      "current": "First line.\nSecond line.\nThird line.",
+      "text": "First line.\nThird line.\nFourth line.",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "First line.\n{-- Second line. --}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}\nThird line.\n{++ Fourth line. ++}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "the writer's marks are read clean: proposals rejected",
+      "kind": "text",
+      "current": "After 30 minutes{++ on kiosks ++}{@alice}.",
+      "text": "Before 30 minutes{++ on kiosks ++}.",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "{~~ After ~> Before ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7} 30 minutes{++ on kiosks ++}{@alice}.",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "a review proposal stays a separate mark",
+      "kind": "text",
+      "current": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.{++ (kiosks) ++}{@alice}",
+      "text": "Users: sessions expire after 15 minutes of inactivity.",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "{~~ Sessions expire after 30 ~> Users: sessions expire after 15 ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7} minutes of inactivity.{++ (kiosks) ++}{@alice}",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "an edit touching a proposal is refused, naming it",
+      "kind": "text",
+      "current": "Sessions expire after 30 minutes{++ on kiosks ++}{@alice} of inactivity.",
+      "text": "Sessions expire after 30 min of inactivity.",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "Sessions expire after 30 minutes{++ on kiosks ++}{@alice} of inactivity.",
+        "exact": true,
+        "changed": false,
+        "refusedMark": "{++ on kiosks ++}{@alice}"
+      }
+    },
+    {
+      "name": "without author and time: the change-item token alone",
+      "kind": "text",
+      "current": "Sessions expire after 30 minutes of inactivity.",
+      "text": "Sessions end after 30 minutes of inactivity.",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": null,
+      "expect": {
+        "text": "Sessions {~~ expire ~> end ~~}{#CHI-ITEM-7} after 30 minutes of inactivity.",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "mode: an in-work minor release marks",
+      "kind": "mode",
+      "prmEdits": [],
+      "expect": {
+        "mode": "marked"
+      }
+    },
+    {
+      "name": "mode: the initial development writes plain",
+      "kind": "mode",
+      "prmEdits": [
+        {
+          "op": "formField",
+          "path": "PRM/release/content",
+          "field": "kind",
+          "value": "initial"
+        }
+      ],
+      "expect": {
+        "mode": "plain"
+      }
+    },
+    {
+      "name": "mode: a planned release writes plain",
+      "kind": "mode",
+      "prmEdits": [
+        {
+          "op": "formField",
+          "path": "PRM/release/content",
+          "field": "status",
+          "value": "planned"
+        }
+      ],
+      "expect": {
+        "mode": "plain"
+      }
+    },
+    {
+      "name": "mode: a release without a change set writes plain",
+      "kind": "mode",
+      "prmEdits": [
+        {
+          "op": "removeItem",
+          "path": "PRM/CHI-ITEM-LST-1"
+        },
+        {
+          "op": "removeItem",
+          "path": "PRM/CHI-ITEM-LST-2"
+        },
+        {
+          "op": "removeItem",
+          "path": "PRM/CHI-ITEM-LST-3"
+        },
+        {
+          "op": "removeItem",
+          "path": "PRM/CHI-ITEM-LST-4"
+        },
+        {
+          "op": "removeItem",
+          "path": "PRM/CHI-ITEM-LST-5"
+        },
+        {
+          "op": "removeItem",
+          "path": "PRM/CHI-ITEM-LST-6"
+        }
+      ],
+      "expect": {
+        "mode": "plain"
+      }
+    },
+    {
+      "name": "mode: a released release is refused",
+      "kind": "mode",
+      "prmEdits": [
+        {
+          "op": "formField",
+          "path": "PRM/release/content",
+          "field": "status",
+          "value": "released"
+        }
+      ],
+      "expect": {
+        "refused": {
+          "code": "releasedFolder",
+          "path": null,
+          "field": null,
+          "message": "the release tom_uam@1.1.0 is released: its documents are not written (pass allowReleased to write them anyway)"
+        }
+      }
+    },
+    {
+      "name": "mode: a withdrawn release is refused",
+      "kind": "mode",
+      "prmEdits": [
+        {
+          "op": "formField",
+          "path": "PRM/release/content",
+          "field": "status",
+          "value": "withdrawn"
+        }
+      ],
+      "expect": {
+        "refused": {
+          "code": "releasedFolder",
+          "path": null,
+          "field": null,
+          "message": "the release tom_uam@1.1.0 is withdrawn: its documents are not written (pass allowReleased to write them anyway)"
+        }
+      }
+    },
+    {
+      "name": "mode: a released release with allowReleased writes plain",
+      "kind": "mode",
+      "prmEdits": [
+        {
+          "op": "formField",
+          "path": "PRM/release/content",
+          "field": "status",
+          "value": "released"
+        }
+      ],
+      "allowReleased": true,
+      "expect": {
+        "mode": "plain"
+      }
+    },
+    {
+      "name": "writer: values, a typed value, a headline; heading ids on the section and no parent",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-3"
+        ],
+        "author": "agent_spec_author",
+        "at": "2026-12-05T10:00+01:00"
+      },
+      "ops": [
+        {
+          "op": "setContent",
+          "path": "SBP/SCOPE",
+          "text": "The release covers the export.\n\nSessions expire after 15 minutes of inactivity."
+        },
+        {
+          "op": "setFormField",
+          "path": "SBP/requirements/FRE-REQU-LST-1/content",
+          "field": "description",
+          "text": "A tenant administrator exports the whole tenant."
+        },
+        {
+          "op": "setFormField",
+          "path": "SBP/requirements/FRE-REQU-LST-1/content",
+          "field": "priority",
+          "text": "medium"
+        },
+        {
+          "op": "setHeadline",
+          "path": "SBP/requirements/FRE-REQU-LST-1",
+          "text": "Tenant exports"
+        },
+        {
+          "op": "setContent",
+          "path": "SBP/content",
+          "text": "The Tom UAM Solution Blueprint, cut down."
+        }
+      ],
+      "expect": {
+        "writer": "marked",
+        "outcomes": [
+          {
+            "result": {
+              "text": "The release covers the export.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.",
+              "exact": true,
+              "changed": true,
+              "refusedMark": null
+            }
+          },
+          {
+            "result": {
+              "text": "A tenant administrator exports the {++ whole ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} tenant.",
+              "exact": true,
+              "changed": true,
+              "refusedMark": null
+            }
+          },
+          {
+            "result": {
+              "text": "{~~ high ~> medium ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}",
+              "exact": true,
+              "changed": true,
+              "refusedMark": null
+            }
+          },
+          {
+            "result": {
+              "text": "Tenant {~~ export ~> exports ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}",
+              "exact": true,
+              "changed": true,
+              "refusedMark": null
+            }
+          },
+          {
+            "result": {
+              "text": "The Tom UAM Solution Blueprint, cut down.",
+              "exact": true,
+              "changed": false,
+              "refusedMark": null
+            }
+          }
+        ],
+        "diff": [
+          [
+            "changes|SBP/SCOPE",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-1",
+            "CHI-ITEM-1",
+            "CHI-ITEM-1,CHI-ITEM-3"
+          ],
+          [
+            "content|SBP/SCOPE",
+            "The release covers the export.\n\nSessions expire after 30 minutes of inactivity.",
+            "The release covers the export.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity."
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/content|description",
+            "A tenant administrator exports the tenant.",
+            "A tenant administrator exports the {++ whole ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} tenant."
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/content|priority",
+            "high",
+            "{~~ high ~> medium ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ],
+          [
+            "headlines|SBP/requirements/FRE-REQU-LST-1",
+            "Tenant export",
+            "Tenant {~~ export ~> exports ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "writer: a second item on a value changed before; ids accumulate",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "formField",
+          "path": "SBP/requirements/FRE-REQU-LST-1/content",
+          "field": "description",
+          "value": "A tenant administrator exports the {++ whole ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} tenant."
+        },
+        {
+          "op": "changes",
+          "path": "SBP/requirements/FRE-REQU-LST-1",
+          "value": [
+            "CHI-ITEM-3"
+          ]
+        }
+      ],
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-7"
+        ],
+        "at": "2026-12-06T09:30+01:00"
+      },
+      "ops": [
+        {
+          "op": "setFormField",
+          "path": "SBP/requirements/FRE-REQU-LST-1/content",
+          "field": "description",
+          "text": "A tenant administrator exports the whole tenant at once."
+        },
+        {
+          "op": "setFormField",
+          "path": "SBP/requirements/FRE-REQU-LST-1/content",
+          "field": "statement",
+          "text": "Tenant export and import"
+        }
+      ],
+      "expect": {
+        "writer": "marked",
+        "outcomes": [
+          {
+            "result": {
+              "text": "A tenant administrator exports the {~~ tenant. ~> whole tenant at once. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7}",
+              "exact": true,
+              "changed": true,
+              "refusedMark": null
+            }
+          },
+          {
+            "result": {
+              "text": "Tenant export {++ and import ++}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}",
+              "exact": true,
+              "changed": true,
+              "refusedMark": null
+            }
+          }
+        ],
+        "diff": [
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-1",
+            "CHI-ITEM-3",
+            "CHI-ITEM-3,CHI-ITEM-7"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/content|description",
+            "A tenant administrator exports the {++ whole ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} tenant.",
+            "A tenant administrator exports the {~~ tenant. ~> whole tenant at once. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7}"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/content|statement",
+            "Tenant export",
+            "Tenant export {++ and import ++}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "writer: structure — an item added (its values plain), one removed, one moved, one renamed, a section cleared",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-3"
+        ],
+        "author": "agent_spec_author",
+        "at": "2026-12-05T10:00+01:00"
+      },
+      "ops": [
+        {
+          "op": "addListItem",
+          "path": "SBP/requirements/FRE-REQU-LST",
+          "sectionId": "FRE-REQU-3"
+        },
+        {
+          "op": "setFormField",
+          "path": "SBP/requirements/FRE-REQU-LST-3/content",
+          "field": "statement",
+          "text": "Tenant import"
+        },
+        {
+          "op": "removeListItem",
+          "path": "SBP/STAGE-STAG-LST-2"
+        },
+        {
+          "op": "moveListItem",
+          "path": "SBP/FPE-ITEM-LST-2",
+          "toIndex": 0
+        },
+        {
+          "op": "setItemSectionId",
+          "path": "SBP/requirements/TERQ-REQU-LST-1",
+          "sectionId": "TERQ-REQU-ARCHIVES"
+        },
+        {
+          "op": "clearSection",
+          "path": "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1"
+        }
+      ],
+      "expect": {
+        "writer": "marked",
+        "outcomes": [
+          {
+            "path": "SBP/requirements/FRE-REQU-LST-3"
+          },
+          {
+            "result": {
+              "text": "Tenant import",
+              "exact": true,
+              "changed": true,
+              "refusedMark": null
+            }
+          },
+          {
+            "ok": true
+          },
+          {
+            "path": "SBP/FPE-ITEM-LST-1"
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          }
+        ],
+        "diff": [
+          [
+            "changes|SBP/FPE-ITEM-LST-1",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/STAGE-STAG-LST",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+            "CHI-ITEM-2",
+            "CHI-ITEM-2,CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-3",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/requirements/TERQ-REQU-LST-1",
+            "CHI-ITEM-5,1.0.1:CHI-ITEM-4",
+            "CHI-ITEM-5,1.0.1:CHI-ITEM-4,CHI-ITEM-3"
+          ],
+          [
+            "forms|SBP/FPE-ITEM-LST-1/content|name",
+            "Tenant export",
+            "Invoice export"
+          ],
+          [
+            "forms|SBP/FPE-ITEM-LST-2/content|name",
+            "Invoice export",
+            "Tenant export"
+          ],
+          [
+            "forms|SBP/STAGE-STAG-LST-2/content|name",
+            "Stage 2",
+            null
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|given",
+            "a delegation valid until 2027-03-01 in a tenant in UTC+2",
+            "{-- a delegation valid until 2027-03-01 in a tenant in UTC+2 --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|origin",
+            "1.1.0:CHI-ITEM-2",
+            "{-- 1.1.0:CHI-ITEM-2 --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|then",
+            "the delegate loses access",
+            "{-- the delegate loses access --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|when",
+            "the clock reaches 2027-03-01T00:00+02:00",
+            "{-- the clock reaches 2027-03-01T00:00+02:00 --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-3/content|statement",
+            null,
+            "Tenant import"
+          ],
+          [
+            "lists|SBP/FPE-ITEM-LST",
+            "SBP/FPE-ITEM-LST-1=FPE-ITEM-1,SBP/FPE-ITEM-LST-2=FPE-ITEM-2",
+            "SBP/FPE-ITEM-LST-1=FPE-ITEM-2,SBP/FPE-ITEM-LST-2=FPE-ITEM-1"
+          ],
+          [
+            "lists|SBP/STAGE-STAG-LST",
+            "SBP/STAGE-STAG-LST-1=STAGE-STAG-1,SBP/STAGE-STAG-LST-2=STAGE-STAG-2",
+            "SBP/STAGE-STAG-LST-1=STAGE-STAG-1"
+          ],
+          [
+            "lists|SBP/requirements/FRE-REQU-LST",
+            "SBP/requirements/FRE-REQU-LST-1=FRE-REQU-1,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-2",
+            "SBP/requirements/FRE-REQU-LST-1=FRE-REQU-1,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-2,SBP/requirements/FRE-REQU-LST-3=FRE-REQU-3"
+          ],
+          [
+            "lists|SBP/requirements/TERQ-REQU-LST",
+            "SBP/requirements/TERQ-REQU-LST-1=TERQ-REQU-1",
+            "SBP/requirements/TERQ-REQU-LST-1=TERQ-REQU-ARCHIVES"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "writer: an embedded entry — its description marked, its due recorded on the heading only, a new entry plain",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-3"
+        ],
+        "author": "agent_spec_author",
+        "at": "2026-12-05T10:00+01:00"
+      },
+      "ops": [
+        {
+          "op": "setEmbedded",
+          "path": "SBP/tasks/content",
+          "value": [
+            {
+              "id": "T-1",
+              "title": "Export audit",
+              "description": "Write the export to the security log.",
+              "status": "open",
+              "due": "2027-04-01",
+              "details": {
+                "rationale": "Auditors and the security team ask for it.",
+                "owner": "security"
+              }
+            },
+            {
+              "id": "T-2",
+              "title": "Expiry job",
+              "description": "Run the expiry job every hour.",
+              "status": "open",
+              "due": "2027-03-15"
+            },
+            {
+              "id": "T-3",
+              "title": "Import",
+              "description": "Read a file."
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "writer": "marked",
+        "outcomes": [
+          {
+            "text": "- id: T-1\n  title: Export audit\n  description: Write the export to the {~~ audit ~> security ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} log.\n  status: open\n  due: 2027-04-01\n  details:\n    rationale: Auditors {++ and the security team ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} ask for it.\n    owner: security\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15\n- id: T-3\n  title: Import\n  description: Read a file."
+          }
+        ],
+        "diff": [
+          [
+            "changes|SBP/tasks",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "content|SBP/tasks/content",
+            "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15",
+            "- id: T-1\n  title: Export audit\n  description: Write the export to the {~~ audit ~> security ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} log.\n  status: open\n  due: 2027-04-01\n  details:\n    rationale: Auditors {++ and the security team ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} ask for it.\n    owner: security\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15\n- id: T-3\n  title: Import\n  description: Read a file."
+          ]
+        ]
+      }
+    },
+    {
+      "name": "writer: an embedded entry changed in a key only",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-3"
+        ],
+        "author": "agent_spec_author",
+        "at": "2026-12-05T10:00+01:00"
+      },
+      "ops": [
+        {
+          "op": "setEmbedded",
+          "path": "SBP/tasks/content",
+          "value": [
+            {
+              "id": "T-1",
+              "title": "Export audit",
+              "description": "Write the export to the audit log.",
+              "status": "open",
+              "due": "2027-03-01",
+              "details": {
+                "rationale": "Auditors ask for it.",
+                "owner": "platform"
+              }
+            },
+            {
+              "id": "T-2",
+              "title": "Expiry job",
+              "description": "Run the expiry job every hour.",
+              "status": "done",
+              "due": "2027-03-15"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "writer": "marked",
+        "outcomes": [
+          {
+            "text": "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: done\n  due: 2027-03-15"
+          }
+        ],
+        "diff": [
+          [
+            "changes|SBP/tasks",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "content|SBP/tasks/content",
+            "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15",
+            "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: done\n  due: 2027-03-15"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "writer: a write touching a proposal is refused, nothing written",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-7"
+        ],
+        "at": "2026-12-06T09:30+01:00"
+      },
+      "ops": [
+        {
+          "op": "setContent",
+          "path": "SBP/SCOPE",
+          "text": "The release covers the export and the import.\n\nSessions expire after 15 minutes of inactivity at kiosks."
+        }
+      ],
+      "expect": {
+        "writer": "marked",
+        "outcomes": [
+          {
+            "refused": {
+              "code": "reviewMarkInTheWay",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "message": "the change at SBP/SCOPE touches the proposal {++ on shared devices ++}{@alice}; decide it first, or change the text beside it"
+            }
+          }
+        ],
+        "diff": []
+      }
+    },
+    {
+      "name": "writer: no change items is refused",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "context": {
+        "changeItems": []
+      },
+      "ops": [],
+      "expect": {
+        "writer": "refused",
+        "refused": {
+          "code": "noActiveChangeItems",
+          "path": null,
+          "field": null,
+          "message": "the release marks its changes, and the write names no change item"
+        },
+        "outcomes": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "writer: an item of neither form is refused",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "context": {
+        "changeItems": [
+          "CI-3"
+        ]
+      },
+      "ops": [],
+      "expect": {
+        "writer": "refused",
+        "refused": {
+          "code": "changeItemInvalid",
+          "path": null,
+          "field": null,
+          "message": "the change items of the write are not a list of change items: item 1 (\"CI-3\") is neither CHI-ITEM-<n> nor <version>:CHI-ITEM-<n>"
+        },
+        "outcomes": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "writer: an in-work minor PRM marks",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "prm": {
+        "edits": []
+      },
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-3"
+        ],
+        "author": "agent_spec_author",
+        "at": "2026-12-05T10:00+01:00"
+      },
+      "ops": [
+        {
+          "op": "setHeadline",
+          "path": "SBP/requirements/FRE-REQU-LST-2",
+          "text": "Delegation expiry"
+        }
+      ],
+      "expect": {
+        "writer": "marked",
+        "outcomes": [
+          {
+            "result": {
+              "text": "{++ Delegation expiry ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}",
+              "exact": true,
+              "changed": true,
+              "refusedMark": null
+            }
+          }
+        ],
+        "diff": [
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-2",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "headlines|SBP/requirements/FRE-REQU-LST-2",
+            null,
+            "{++ Delegation expiry ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "writer: an in-work PRM without change items is refused",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "prm": {
+        "edits": []
+      },
+      "ops": [],
+      "expect": {
+        "writer": "refused",
+        "refused": {
+          "code": "noActiveChangeItems",
+          "path": null,
+          "field": null,
+          "message": "the release tom_uam@1.1.0 is in work and marks its changes; name the change items the write serves"
+        },
+        "outcomes": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "writer: an initial PRM writes plain",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "prm": {
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "initial"
+          }
+        ]
+      },
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-3"
+        ],
+        "author": "agent_spec_author",
+        "at": "2026-12-05T10:00+01:00"
+      },
+      "ops": [
+        {
+          "op": "setHeadline",
+          "path": "SBP/requirements/FRE-REQU-LST-2",
+          "text": "Delegation expiry"
+        }
+      ],
+      "expect": {
+        "writer": "plain",
+        "outcomes": [
+          {
+            "plain": "Delegation expiry"
+          }
+        ],
+        "diff": [
+          [
+            "headlines|SBP/requirements/FRE-REQU-LST-2",
+            null,
+            "Delegation expiry"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "writer: a PRM without a change set writes plain",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "prm": {
+        "edits": [
+          {
+            "op": "removeItem",
+            "path": "PRM/CHI-ITEM-LST-1"
+          },
+          {
+            "op": "removeItem",
+            "path": "PRM/CHI-ITEM-LST-2"
+          },
+          {
+            "op": "removeItem",
+            "path": "PRM/CHI-ITEM-LST-3"
+          },
+          {
+            "op": "removeItem",
+            "path": "PRM/CHI-ITEM-LST-4"
+          },
+          {
+            "op": "removeItem",
+            "path": "PRM/CHI-ITEM-LST-5"
+          },
+          {
+            "op": "removeItem",
+            "path": "PRM/CHI-ITEM-LST-6"
+          }
+        ]
+      },
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-3"
+        ],
+        "author": "agent_spec_author",
+        "at": "2026-12-05T10:00+01:00"
+      },
+      "ops": [
+        {
+          "op": "setHeadline",
+          "path": "SBP/requirements/FRE-REQU-LST-2",
+          "text": "Delegation expiry"
+        }
+      ],
+      "expect": {
+        "writer": "plain",
+        "outcomes": [
+          {
+            "plain": "Delegation expiry"
+          }
+        ],
+        "diff": [
+          [
+            "headlines|SBP/requirements/FRE-REQU-LST-2",
+            null,
+            "Delegation expiry"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "writer: a released PRM is refused",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "prm": {
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          }
+        ]
+      },
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-3"
+        ],
+        "author": "agent_spec_author",
+        "at": "2026-12-05T10:00+01:00"
+      },
+      "ops": [],
+      "expect": {
+        "writer": "refused",
+        "refused": {
+          "code": "releasedFolder",
+          "path": null,
+          "field": null,
+          "message": "the release tom_uam@1.1.0 is released: its documents are not written (pass allowReleased to write them anyway)"
+        },
+        "outcomes": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "writer: markAgainst marks a written value against its original",
+      "kind": "writer",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-3"
+        ],
+        "author": "agent_spec_author",
+        "at": "2026-12-05T10:00+01:00"
+      },
+      "ops": [
+        {
+          "op": "markAgainst",
+          "path": "SBP/requirements/FRE-REQU-LST-2/content",
+          "field": "statement",
+          "earlier": "Delegation timeout"
+        }
+      ],
+      "expect": {
+        "writer": "marked",
+        "outcomes": [
+          {
+            "result": {
+              "text": "Delegation {~~ timeout ~> expiry ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}",
+              "exact": true,
+              "changed": true,
+              "refusedMark": null
+            }
+          }
+        ],
+        "diff": [
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-2",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/content|statement",
+            "Delegation expiry",
+            "Delegation {~~ timeout ~> expiry ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "editor: typed values, a headline, structure",
+      "kind": "editor",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-3"
+        ],
+        "author": "agent_spec_author",
+        "at": "2026-12-05T10:00+01:00"
+      },
+      "ops": [
+        {
+          "op": "setFormValue",
+          "path": "SBP/requirements/FRE-REQU-LST-1/content",
+          "field": "effort",
+          "value": 13
+        },
+        {
+          "op": "setFormValue",
+          "path": "SBP/requirements/FRE-REQU-LST-1/content",
+          "field": "priority",
+          "value": "low"
+        },
+        {
+          "op": "setValue",
+          "path": "SBP/SCOPE",
+          "value": "Scope."
+        },
+        {
+          "op": "setHeadline",
+          "path": "SBP/requirements/FRE-REQU-LST-1",
+          "value": "Tenant exports"
+        },
+        {
+          "op": "addListItem",
+          "path": "SBP/STAGE-STAG-LST",
+          "sectionId": "STAGE-STAG-3"
+        },
+        {
+          "op": "removeListItem",
+          "path": "SBP/EXTINT-ITEM-LST-1"
+        },
+        {
+          "op": "moveListItem",
+          "path": "SBP/requirements/FRE-REQU-LST-2",
+          "toIndex": 0
+        },
+        {
+          "op": "clearSection",
+          "path": "SBP/SHSEC-SHAR-LST-1"
+        }
+      ],
+      "expect": {
+        "outcomes": [
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          },
+          {
+            "path": "SBP/STAGE-STAG-LST-3"
+          },
+          {
+            "ok": true
+          },
+          {
+            "path": "SBP/requirements/FRE-REQU-LST-1"
+          },
+          {
+            "ok": true
+          }
+        ],
+        "diff": [
+          [
+            "changes|SBP/EXTINT-ITEM-LST",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/SCOPE",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/SHSEC-SHAR-LST-1",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/STAGE-STAG-LST-3",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-1",
+            "CHI-ITEM-1",
+            "CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1",
+            null,
+            "CHI-ITEM-2"
+          ],
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-2",
+            null,
+            "CHI-ITEM-1,CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+            "CHI-ITEM-2",
+            null
+          ],
+          [
+            "content|SBP/SCOPE",
+            "The release covers the export.\n\nSessions expire after 30 minutes of inactivity.",
+            "{-- The release covers the export. --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}\n\n{-- Sessions expire after 30 minutes of inactivity. --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}\n{++ Scope. ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ],
+          [
+            "forms|SBP/EXTINT-ITEM-LST-1/content|name",
+            "Tenant export API",
+            null
+          ],
+          [
+            "forms|SBP/EXTINT-ITEM-LST-1/content|provider",
+            "tom_core",
+            null
+          ],
+          [
+            "forms|SBP/SHSEC-SHAR-LST-1/content|localSection",
+            "SBP/EXTINT-ITEM-LST-1",
+            "{-- SBP/EXTINT-ITEM-LST-1 --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ],
+          [
+            "forms|SBP/SHSEC-SHAR-LST-1/content|partnerProduct",
+            "tom_core",
+            "{-- tom_core --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ],
+          [
+            "forms|SBP/SHSEC-SHAR-LST-1/content|relation",
+            "equal",
+            "{-- equal --}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content|given",
+            null,
+            "a delegation valid until 2027-03-01 in a tenant in UTC+2"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content|origin",
+            null,
+            "1.1.0:CHI-ITEM-2"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content|then",
+            null,
+            "the delegate loses access"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content|when",
+            null,
+            "the clock reaches 2027-03-01T00:00+02:00"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/content|description",
+            "A tenant administrator exports the tenant.",
+            "A delegation ends at the end of its validity window."
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/content|effort",
+            "8",
+            null
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/content|priority",
+            "high",
+            null
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-1/content|statement",
+            "Tenant export",
+            "Delegation expiry"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|given",
+            "a delegation valid until 2027-03-01 in a tenant in UTC+2",
+            null
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|origin",
+            "1.1.0:CHI-ITEM-2",
+            null
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|then",
+            "the delegate loses access",
+            null
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content|when",
+            "the clock reaches 2027-03-01T00:00+02:00",
+            null
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/content|description",
+            "A delegation ends at the end of its validity window.",
+            "A tenant administrator exports the tenant."
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/content|effort",
+            null,
+            "{~~ 8 ~> 13 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/content|priority",
+            null,
+            "{~~ high ~> low ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/content|statement",
+            "Delegation expiry",
+            "Tenant export"
+          ],
+          [
+            "headlines|SBP/requirements/FRE-REQU-LST-1",
+            "Tenant export",
+            null
+          ],
+          [
+            "headlines|SBP/requirements/FRE-REQU-LST-2",
+            null,
+            "Tenant {~~ export ~> exports ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ],
+          [
+            "lists|SBP/EXTINT-ITEM-LST",
+            "SBP/EXTINT-ITEM-LST-1=EXTINT-ITEM-1",
+            null
+          ],
+          [
+            "lists|SBP/STAGE-STAG-LST",
+            "SBP/STAGE-STAG-LST-1=STAGE-STAG-1,SBP/STAGE-STAG-LST-2=STAGE-STAG-2",
+            "SBP/STAGE-STAG-LST-1=STAGE-STAG-1,SBP/STAGE-STAG-LST-2=STAGE-STAG-2,SBP/STAGE-STAG-LST-3=STAGE-STAG-3"
+          ],
+          [
+            "lists|SBP/requirements/FRE-REQU-LST",
+            "SBP/requirements/FRE-REQU-LST-1=FRE-REQU-1,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-2",
+            "SBP/requirements/FRE-REQU-LST-1=FRE-REQU-2,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-1"
+          ],
+          [
+            "lists|SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST",
+            null,
+            "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1=FACRIT-CRIT-1"
+          ],
+          [
+            "lists|SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST",
+            "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1=FACRIT-CRIT-1",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "name": "annotations: setMarked and markAgainst write release change marks",
+      "kind": "annotations",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-3"
+        ],
+        "author": "agent_spec_author",
+        "at": "2026-12-05T10:00+01:00"
+      },
+      "ops": [
+        {
+          "op": "setMarked",
+          "path": "SBP/SCOPE",
+          "text": "The release covers the export and the import.\n\nSessions expire after 30 minutes of inactivity."
+        },
+        {
+          "op": "markAgainst",
+          "path": "SBP/requirements/FRE-REQU-LST-2/content",
+          "field": "statement",
+          "earlier": "Delegation timeout"
+        }
+      ],
+      "expect": {
+        "outcomes": [
+          {
+            "result": {
+              "text": "The release covers the {~~ export. ~> export and the import. ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}\n\nSessions expire after 30 minutes of inactivity.",
+              "exact": true
+            }
+          },
+          {
+            "result": {
+              "text": "Delegation {~~ timeout ~> expiry ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}",
+              "exact": true
+            }
+          }
+        ],
+        "diff": [
+          [
+            "changes|SBP/SCOPE",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-2",
+            null,
+            "CHI-ITEM-3"
+          ],
+          [
+            "content|SBP/SCOPE",
+            "The release covers the export.\n\nSessions expire after 30 minutes of inactivity.",
+            "The release covers the {~~ export. ~> export and the import. ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}\n\nSessions expire after 30 minutes of inactivity."
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/content|statement",
+            "Delegation expiry",
+            "Delegation {~~ timeout ~> expiry ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "adopt: a changed value beside a proposal, a cleared one, an added and a removed item, a renamed id",
+      "kind": "adopt",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-7"
+        ],
+        "at": "2026-12-06T09:30+01:00"
+      },
+      "viewOps": [
+        {
+          "op": "setContent",
+          "path": "SBP/SCOPE",
+          "text": "The release covers the export, the import and the purge.\n\nSessions expire after 15{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        },
+        {
+          "op": "setFormField",
+          "path": "SBP/requirements/FRE-REQU-LST-2/content",
+          "field": "description",
+          "text": ""
+        },
+        {
+          "op": "addListItem",
+          "path": "SBP/FPE-ITEM-LST"
+        },
+        {
+          "op": "setFormField",
+          "path": "SBP/FPE-ITEM-LST-3/content",
+          "field": "name",
+          "text": "Import"
+        },
+        {
+          "op": "removeListItem",
+          "path": "SBP/STAGE-STAG-LST-1"
+        },
+        {
+          "op": "setItemSectionId",
+          "path": "SBP/requirements/ORRQ-REQU-LST-1",
+          "sectionId": "ORRQ-REQU-DEADLINES"
+        }
+      ],
+      "expect": {
+        "diff": [
+          [
+            "changes|SBP/FPE-ITEM-LST-3",
+            null,
+            "CHI-ITEM-7"
+          ],
+          [
+            "changes|SBP/SCOPE",
+            null,
+            "CHI-ITEM-7"
+          ],
+          [
+            "changes|SBP/STAGE-STAG-LST",
+            null,
+            "CHI-ITEM-7"
+          ],
+          [
+            "changes|SBP/requirements/FRE-REQU-LST-2",
+            null,
+            "CHI-ITEM-7"
+          ],
+          [
+            "changes|SBP/requirements/ORRQ-REQU-LST-1",
+            null,
+            "CHI-ITEM-7"
+          ],
+          [
+            "content|SBP/SCOPE",
+            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "The release covers the {~~ export. ~> export, the import and the purge. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-1,CHI-ITEM-7}\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+          ],
+          [
+            "forms|SBP/FPE-ITEM-LST-3/content|name",
+            null,
+            "Import"
+          ],
+          [
+            "forms|SBP/STAGE-STAG-LST-1/content|name",
+            "Stage 1",
+            null
+          ],
+          [
+            "forms|SBP/requirements/FRE-REQU-LST-2/content|description",
+            "A delegation ends at the end of its validity window.",
+            "{-- A delegation ends at the end of its validity window. --}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}"
+          ],
+          [
+            "lists|SBP/FPE-ITEM-LST",
+            "SBP/FPE-ITEM-LST-1=FPE-ITEM-1,SBP/FPE-ITEM-LST-2=FPE-ITEM-2",
+            "SBP/FPE-ITEM-LST-1=FPE-ITEM-1,SBP/FPE-ITEM-LST-2=FPE-ITEM-2,SBP/FPE-ITEM-LST-3"
+          ],
+          [
+            "lists|SBP/STAGE-STAG-LST",
+            "SBP/STAGE-STAG-LST-1=STAGE-STAG-1,SBP/STAGE-STAG-LST-2=STAGE-STAG-2",
+            "SBP/STAGE-STAG-LST-2=STAGE-STAG-2"
+          ],
+          [
+            "lists|SBP/requirements/ORRQ-REQU-LST",
+            "SBP/requirements/ORRQ-REQU-LST-1=ORRQ-REQU-1",
+            "SBP/requirements/ORRQ-REQU-LST-1=ORRQ-REQU-DEADLINES"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "adopt: an operation touching a proposal is refused, nothing written",
+      "kind": "adopt",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-7"
+        ],
+        "at": "2026-12-06T09:30+01:00"
+      },
+      "viewOps": [
+        {
+          "op": "setHeadline",
+          "path": "SBP/requirements/FRE-REQU-LST-1",
+          "text": "Tenant export and import"
+        },
+        {
+          "op": "setContent",
+          "path": "SBP/SCOPE",
+          "text": "The release covers the export and the import.\n\nSessions expire after 15 minutes of inactivity on any device."
+        }
+      ],
+      "expect": {
+        "refused": {
+          "code": "reviewMarkInTheWay",
+          "path": "SBP/SCOPE",
+          "field": null,
+          "message": "the change at SBP/SCOPE touches the proposal {++ on shared devices ++}{@alice}; decide it first, or change the text beside it"
+        },
+        "diff": []
+      }
+    },
+    {
+      "name": "adopt: an operation that renumbered a list",
+      "kind": "adopt",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-7"
+        ],
+        "at": "2026-12-06T09:30+01:00"
+      },
+      "viewOps": [
+        {
+          "op": "removeListItem",
+          "path": "SBP/FPE-ITEM-LST-1"
+        },
+        {
+          "op": "moveListItem",
+          "path": "SBP/FPE-ITEM-LST-2",
+          "toIndex": 0
+        },
+        {
+          "op": "setFormField",
+          "path": "SBP/FPE-ITEM-LST-1/content",
+          "field": "name",
+          "text": "Invoice exports"
+        }
+      ],
+      "renamed": {
+        "SBP/FPE-ITEM-LST-2": "SBP/FPE-ITEM-LST-1"
+      },
+      "expect": {
+        "diff": [
+          [
+            "changes|SBP/FPE-ITEM-LST",
+            null,
+            "CHI-ITEM-7"
+          ],
+          [
+            "changes|SBP/FPE-ITEM-LST-1",
+            null,
+            "CHI-ITEM-7"
+          ],
+          [
+            "forms|SBP/FPE-ITEM-LST-1/content|name",
+            "Tenant export",
+            "Invoice {~~ export ~> exports ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}"
+          ],
+          [
+            "forms|SBP/FPE-ITEM-LST-2/content|name",
+            "Invoice export",
+            null
+          ],
+          [
+            "lists|SBP/FPE-ITEM-LST",
+            "SBP/FPE-ITEM-LST-1=FPE-ITEM-1,SBP/FPE-ITEM-LST-2=FPE-ITEM-2",
+            "SBP/FPE-ITEM-LST-1=FPE-ITEM-2"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "adopt: an embedded value changed by an operation",
+      "kind": "adopt",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-7"
+        ],
+        "at": "2026-12-06T09:30+01:00"
+      },
+      "viewOps": [
+        {
+          "op": "setEmbedded",
+          "path": "SBP/tasks/content",
+          "value": [
+            {
+              "id": "T-1",
+              "title": "Export audit",
+              "description": "Write the export.",
+              "status": "open",
+              "due": "2027-03-01",
+              "details": {
+                "rationale": "Auditors ask for it.",
+                "owner": "platform"
+              }
+            },
+            {
+              "id": "T-2",
+              "title": "Expiry job",
+              "description": "Run the expiry job every hour.",
+              "status": "open",
+              "due": "2027-03-15"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "diff": [
+          [
+            "changes|SBP/tasks",
+            null,
+            "CHI-ITEM-7"
+          ],
+          [
+            "content|SBP/tasks/content",
+            "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15",
+            "- id: T-1\n  title: Export audit\n  description: Write the {~~ export to the audit log. ~> export. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "renameId: the renamed item keeps its ids and gets the items; the values naming it are marked",
+      "kind": "renameId",
+      "edits": {
+        "change_marks.sbp.tomspecs.yaml": [
+          {
+            "op": "changes",
+            "path": "SBP/requirements/FRE-REQU-LST-2",
+            "value": [
+              "CHI-ITEM-2"
+            ]
+          }
+        ]
+      },
+      "context": {
+        "changeItems": [
+          "CHI-ITEM-7"
+        ],
+        "at": "2026-12-06T09:30+01:00"
+      },
+      "from": "FRE-REQU-2",
+      "to": "FRE-REQU-EXPIRY",
+      "expect": {
+        "changes": [
+          {
+            "document": "change_marks.sbp.tomspecs.yaml",
+            "path": "SBP/requirements/FRE-REQU-LST-2",
+            "kind": "sectionId",
+            "old": "FRE-REQU-2",
+            "new": "FRE-REQU-EXPIRY"
+          },
+          {
+            "document": "release.prm.tomspecs.yaml",
+            "path": "PRM/CHI-ITEM-LST-2/content",
+            "field": "requirements",
+            "kind": "value",
+            "old": "FRE-REQU-2",
+            "new": "FRE-REQU-EXPIRY"
+          }
+        ],
+        "diffs": {
+          "change_marks.sbp.tomspecs.yaml": [
+            [
+              "changes|SBP/requirements/FRE-REQU-LST-2",
+              "CHI-ITEM-2",
+              "CHI-ITEM-2,CHI-ITEM-7"
+            ],
+            [
+              "lists|SBP/requirements/FRE-REQU-LST",
+              "SBP/requirements/FRE-REQU-LST-1=FRE-REQU-1,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-2",
+              "SBP/requirements/FRE-REQU-LST-1=FRE-REQU-1,SBP/requirements/FRE-REQU-LST-2=FRE-REQU-EXPIRY"
+            ]
+          ],
+          "release.prm.tomspecs.yaml": [
+            [
+              "changes|PRM/CHI-ITEM-LST-2",
+              null,
+              "CHI-ITEM-7"
+            ],
+            [
+              "forms|PRM/CHI-ITEM-LST-2/content|requirements",
+              "FRE-REQU-2",
+              "{~~ FRE-REQU-2 ~> FRE-REQU-EXPIRY ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

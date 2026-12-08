@@ -106,6 +106,14 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
+  tom_specs_model: >-
+    1.19.0: the dependency changes (DEPCH) checked against
+    dependency-change 1.1, whose entries are todos of the todo schema 1.2 with
+    its prose fields (04_rcy3). Published with the runtime group's release
+    (04_rcy5).
+  tom_doc_specs: >-
+    0.5.4: bundles the todo schema 1.2 (04_rcy3). Published with the runtime
+    group's release (04_rcy5).
   tom_som_dart_runtime: >-
     Since 1.18.0: embedded sections (04_rcy1: spec_embedded, the schema
     resolver and checker, the bundled schemas, the YAML and Markdown codecs,
@@ -115,8 +123,8 @@ unpublished_drift:
     (04_rcy5).
   tom_som_dart_v0: >-
     Since 1.18.0: the PRM facade root binds its document to the canonical
-    embedded writing (04_rcy1), with its test. Published with the runtime
-    group's release (04_rcy5).
+    embedded writing (04_rcy1), with its test; regenerated at model 1.19.0
+    (04_rcy3). Published with the runtime group's release (04_rcy5).
   tom_specs_clitool: >-
     Since 0.21.0: the Dart and TypeScript emitters bind a facade root that
     reaches an embedded member (04_rcy1); the SOM parity acknowledgements of

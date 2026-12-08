@@ -20,8 +20,8 @@ package folder does the same.
 |-------|-----------|-----------------|
 | `:spec-render` | `<doc.tomspecs.yaml> [<rendition.md>]` | Decode, DocSpecs schema and instance tiers; with a second path also writes the markdown rendition. Findings go to stderr, the summaries to stdout. |
 | `:spec-readable` | `<doc.tomspecs.yaml> [<out.readable.md>] [-drop:<names>] [-unmark:<names>] [-appendix:<names>] [--appendix-references] [--heading-divs]` or `--merge-onto <doc.tomspecs.yaml> <edited.readable.md> [--base <file>] [switches] [--write]` | Writes a readable rendition with the chosen kinds dropped, unmarked or moved to an appendix, or merges an edited one back onto the document; see [Readable renditions and the merge back](#readable-renditions-and-the-merge-back); `tom_md_export` turns it into a PDF or an HTML page ([Exporting it as PDF or HTML](#exporting-it-as-pdf-or-html)). |
-| `:spec-import-answers` | `[--dry-run] [--allow-other-edits] [--section <path\|anchor>] <doc.tomspecs.yaml> <rendition.md>` | Imports the answers typed into the rendition into the YAML, in place and verified, then validates and regenerates the rendition. A rendition that differs in more than answers is refused (exit 2). An answer keeps the label it was written with: `**Answer:**`, or the owner's `**Answer (<time>):**`. With `--section` (a document path, or the anchor of a heading of the rendition) it imports the edits of that section instead: its text, its form fields (typed per the model), list items added, removed or reordered, and headlines, each listed as `EDIT <store> <path>` (an item named `<list>@<section id>`, since items are matched by their id, not their position). An edit anywhere else is refused (exit 2); the YAML keeps its layout wherever its values did not change. The MD Browser's *Edit with the holder* imports this way. |
-| `:spec-accept-marks` | `<doc.tomspecs.yaml> [--under <ID>/<ID>] [--write]` | Accepts every inline change mark in place, keeping the file's layout, and checks every value against the runtime's `acceptAllMarks` before `--write` writes. `--under` limits it to one section (the section ids of the YAML keys). For a document too large for a whole-file re-encode. |
+| `:spec-import-answers` | `[--dry-run] [--allow-other-edits] [--section <path\|anchor>] [--prm <prm.tomspecs.yaml> --change-items <ids>] [--allow-released] <doc.tomspecs.yaml> <rendition.md>` | Imports the answers typed into the rendition into the YAML, in place and verified, then validates and regenerates the rendition. A rendition that differs in more than answers is refused (exit 2). An answer keeps the label it was written with: `**Answer:**`, or the owner's `**Answer (<time>):**`. With `--section` (a document path, or the anchor of a heading of the rendition) it imports the edits of that section instead: its text, its form fields (typed per the model), list items added, removed or reordered, and headlines, each listed as `EDIT <store> <path>` (an item named `<list>@<section id>`, since items are matched by their id, not their position). An edit anywhere else is refused (exit 2); the YAML keeps its layout wherever its values did not change. The MD Browser's *Edit with the holder* imports this way. |
+| `:spec-accept-marks` | `<doc.tomspecs.yaml> [--under <ID>/<ID>] [--write]` | Accepts every inline change mark in place, keeping the file's layout, and checks every value against the runtime's `acceptAllMarks` before `--write` writes. `--under` limits it to one section (the section ids of the YAML keys). A release change mark (a mark followed by a change-item token, SOM §11.9.3) is left as written and counted. For a document too large for a whole-file re-encode. |
 | `:spec-mark-secondary` | `<doc.tomspecs.yaml> [--under <ID>/<ID>] [--kinds provenance,trace,editorial,references] [--reflow] [--all] [--write]` | Writes the secondary prose (provenance notes, trace citations, the provenance-notes preamble, section references) in the reading notation, in place; a dry run without `--write`. See [Marking secondary prose](#marking-secondary-prose). |
 | `:spec-required-fields` | `<doc.tomspecs.yaml>` | Every form holds the fields the model marks required (`MISSING`); its int, bool and enum fields hold values of their type (`TYPE`); and the ISO/IEC 25010 cross-map (`I25CV`, the Blueprint's quality model) has exactly one entry per characteristic (`ISO25010`). See [The ISO/IEC 25010 cross-map](#the-isoiec-25010-cross-map). |
 | `:spec-question-register` | `<doc.tomspecs.yaml> <index.md> [--write]` | A question index file against the document's question blocks; `--write` rewrites its status counts, the sentence below them and the id range. |
@@ -389,6 +389,73 @@ The model rules' check 6 — the version unique in the product, the base
 released, one release that is not an emergency in work per line — needs the
 product's other releases; the runtime's `releaseLineFindings` runs it over a
 list of releases.
+
+## Writing in a release
+
+Once a release is in work, every change a writer makes to its documents is a
+release change mark naming the change items it serves (SOM §11.9.3, *Release
+change marks*): an insert, delete or substitute mark followed by its
+attribution token and the change-item token,
+
+```markdown
+Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes.
+```
+
+and the section the changed value belongs to — not its parents — collects
+the items in its heading change ids (`changes="CHI-ITEM-3"`, SOM §11.2). The
+writing commands take the release from its `PRM`:
+
+| Option | What it does |
+| --- | --- |
+| `--prm <file>` | The release document of the release the documents belong to. Without it nothing is marked, as before. |
+| `--change-items <ids>` | The change items the write serves, comma-separated: `CHI-ITEM-<n>` of the release, or `<version>:CHI-ITEM-<n>` of a release taken in. Required when the `PRM` marks its writes. |
+| `--allow-released` | Write the documents of a released or withdrawn release anyway, plain. |
+
+They are `:spec-backfill`, `:spec-prefill`, `:spec-derive-fields`,
+`:spec-rename-id` and `:spec-import-answers`:
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-derive-fields \
+  releases/1.1.0/tom_uam.sbp.tomspecs.yaml \
+  --prm releases/1.1.0/tom_uam.prm.tomspecs.yaml --change-items CHI-ITEM-3 \
+  --author agent_spec_author
+```
+
+When the `PRM` records the release `inWork`, its kind is not `initial` and
+its change set holds an item, the command writes:
+
+- **a changed value** as release change marks against the value's round
+  original (its release change marks rejected), so a second change of the
+  same passage updates its mark instead of nesting one, and a mark
+  overlapping another item's names both items;
+- **a reviewer's proposal** (a mark without a token) beside the change as a
+  mark of its own; a write that would change the passage the proposal holds
+  is refused (`reviewMarkInTheWay`);
+- **an embedded value** (SOM §11.3 rule 7) with the marks inside its prose
+  fields only — a string whose schema declares
+  `contentMediaType: text/markdown` — and every other changed key recorded
+  through the heading change ids of its section;
+- **a new list item** with its values plain and the items in its own
+  heading's change ids; a removed one puts them on its list's heading; a
+  moved or renamed item keeps its change ids and gets the items.
+
+`:spec-derive-fields` writes release change marks instead of review marks
+(`--unmarked` does not apply to them); `:spec-backfill` reads the set as the
+release has it, its release change marks accepted, so they do not refuse it;
+`:spec-prefill` writes a document it creates plain, its root carrying the
+items; `:spec-import-answers` writes the answers plain and marks only the
+other edits, and writes the YAML whole (its layout kept wherever its values
+did not change). The initial development, a planned release and a release
+without a change set write plain, as without `--prm`. A released or
+withdrawn release refuses every write (`releasedFolder`) unless
+`--allow-released`; a release that marks its writes refuses a write without
+`--change-items` (`noActiveChangeItems`) or with an item of neither form
+(`changeItemInvalid`). A refusal exits `2`; with `--json` it is printed as
+`{"refused": {"code": …, "path": …, "field": …, "message": …}}`.
+
+A release change mark is never decided in a review: `:spec-accept-marks`
+leaves it as written and says how many it left, and the round's end removes
+it with its change kept.
 
 ## The project's data: `<spec-root>/checks/`
 

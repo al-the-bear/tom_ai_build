@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/tom-som-conformance/changetodo/1.0/changetodo.schema.json",
+  "title": "Change-marks conformance: the task register",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "title"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^T-[0-9]+$"
+      },
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string",
+        "contentMediaType": "text/markdown"
+      },
+      "status": {
+        "enum": [
+          "open",
+          "done"
+        ]
+      },
+      "due": {
+        "type": "string",
+        "format": "date"
+      },
+      "details": {
+        "type": "object",
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "contentMediaType": "text/markdown"
+          },
+          "owner": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

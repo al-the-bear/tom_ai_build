@@ -531,6 +531,208 @@ void main() {
     });
   });
 
+  group('in a release (--prm, --change-items, --allow-released)', () {
+    late String prm;
+    const at = '2026-12-05T10:00+01:00';
+
+    /// The corpus's release document, [edit]ed, written beside the set.
+    void writePrm([String Function(String)? edit]) {
+      final text = File(
+        '${Directory.current.path}/../tom_som_conformance/corpus/release/'
+        'release.prm.tomspecs.yaml',
+      ).readAsStringSync();
+      File(prm).writeAsStringSync(edit == null ? text : edit(text));
+    }
+
+    setUp(() {
+      prm = '${dir.path}/release.prm.tomspecs.yaml';
+      writePrm();
+      // The RSP as taken from Tom UAM, its derived places not written yet.
+      File(rsp).writeAsStringSync(
+        _yaml(_cut()['RSP']!, 'D04RequirementsSpecification'),
+      );
+    });
+
+    List<String> release([String items = 'CHI-ITEM-1']) => [
+      '--prm',
+      prm,
+      '--change-items',
+      items,
+    ];
+
+    test(':spec-derive-fields writes release change marks naming the '
+        'items, never review marks; a second run writes nothing', () async {
+      final (code, out, err) = await run(runSpecDeriveFields, [
+        rsp,
+        ...release(),
+        '--author',
+        'agent_test',
+        '--at',
+        at,
+      ]);
+      expect(code, anyOf(0, 1), reason: err);
+      expect(out, contains('wrote $rsp'));
+      final doc = _read(rsp, 'D04RequirementsSpecification');
+      final marks = SpecReviewAnnotations(doc).listMarks();
+      expect(marks, isNotEmpty);
+      for (final m in marks) {
+        expect(m.releaseChange, isTrue, reason: m.markup);
+        expect(m.changeItems, ['CHI-ITEM-1']);
+        expect(m.authors, ['agent_test']);
+      }
+      expect(
+        {
+          for (final m in marks) specChangeSectionOf(m.path),
+        }.every((s) => doc.changes(s)?.contains('CHI-ITEM-1') ?? false),
+        isTrue,
+      );
+      final (_, again, _) = await run(runSpecDeriveFields, [
+        rsp,
+        ...release(),
+        '--at',
+        at,
+      ]);
+      expect(again, contains('nothing to write'));
+    });
+
+    test(':spec-rename-id marks the values naming the id; the renamed '
+        'element gets the items', () async {
+      final (code, _, err) = await run(runSpecRenameId, [
+        sbp,
+        rsp,
+        '--from',
+        'FRE-REQU-TENANT-FEATURES',
+        '--to',
+        'FRE-REQU-TENANT-FEATURE-SET',
+        ...release('CHI-ITEM-2,1.0.1:CHI-ITEM-4'),
+      ]);
+      expect(code, 0, reason: err);
+      final doc = _read(sbp, 'D00SolutionBlueprint');
+      final fr =
+          'SBP/introductionAndScope/requirements/functionalRequirements/'
+          'FRE-REQU-LST';
+      final item = doc
+          .listItems(fr)
+          .firstWhere(
+            (i) => doc.itemSectionId(i) == 'FRE-REQU-TENANT-FEATURE-SET',
+          );
+      expect(doc.changes(item), ['CHI-ITEM-2', '1.0.1:CHI-ITEM-4']);
+      for (final m in SpecReviewAnnotations(doc).listMarks()) {
+        expect(m.changeItems, ['CHI-ITEM-2', '1.0.1:CHI-ITEM-4']);
+      }
+    });
+
+    test(':spec-backfill writes the Phase 3 value as a release change '
+        'mark; the set\'s release change marks do not refuse it', () async {
+      // The RSP as the set holds it, derived; its status drifted.
+      File(rsp).writeAsStringSync(
+        _yaml(
+          deriveFields(somSpecModel, _cut()['RSP']!, marked: false).document,
+          'D04RequirementsSpecification',
+        ),
+      );
+      driftStatus('proposed');
+      final (code, out, err) = await run(runSpecBackfill, [
+        sbp,
+        rsp,
+        ...release(),
+      ]);
+      expect(code, anyOf(0, 1), reason: '$out\n$err');
+      expect(out, contains('wrote $sbp'));
+      final status = _read(
+        sbp,
+        'D00SolutionBlueprint',
+      ).formField(_bpStatus, 'status');
+      expect(
+        status,
+        matches(
+          RegExp(r'^\{~~ approved ~> proposed ~~\}\{@[^}]+\}\{#CHI-ITEM-1\}$'),
+        ),
+      );
+      // A second run reads the release's text: nothing left to carry.
+      final (code2, out2, err2) = await run(runSpecBackfill, [
+        sbp,
+        rsp,
+        ...release(),
+      ]);
+      expect(code2, anyOf(0, 1), reason: err2);
+      expect(out2, contains('nothing to write'));
+    });
+
+    test(
+      'a released release is refused; --allow-released writes plain',
+      () async {
+        writePrm((t) => t.replaceFirst('inWork', 'released'));
+        final before = File(rsp).readAsStringSync();
+        final (code, out, _) = await run(runSpecDeriveFields, [
+          rsp,
+          ...release(),
+          '--json',
+        ]);
+        expect(code, 2);
+        expect(
+          ((jsonDecode(out) as Map)['refused'] as Map)['code'],
+          'releasedFolder',
+        );
+        expect(File(rsp).readAsStringSync(), before);
+        final (code2, _, err2) = await run(runSpecDeriveFields, [
+          rsp,
+          ...release(),
+          '--allow-released',
+          '--unmarked',
+        ]);
+        expect(code2, anyOf(0, 1), reason: err2);
+        expect(File(rsp).readAsStringSync(), isNot(contains('{#')));
+      },
+    );
+
+    test('a marking release without --change-items is refused; '
+        '--change-items without --prm is a usage error', () async {
+      final (code, out, _) = await run(runSpecDeriveFields, [
+        rsp,
+        '--prm',
+        prm,
+        '--json',
+      ]);
+      expect(code, 2);
+      expect(
+        ((jsonDecode(out) as Map)['refused'] as Map)['code'],
+        'noActiveChangeItems',
+      );
+      final (bad, _, _) = await run(runSpecDeriveFields, [
+        rsp,
+        ...release('CI-3'),
+        '--json',
+      ]);
+      expect(bad, 2);
+      final (usage, _, err) = await run(runSpecDeriveFields, [
+        rsp,
+        '--change-items',
+        'CHI-ITEM-1',
+      ]);
+      expect(usage, 2);
+      expect(err, contains('--change-items needs --prm'));
+    });
+
+    test('the initial development writes plain, as without --prm', () async {
+      writePrm(
+        (t) => t.replaceFirstMapped(
+          RegExp(r'(kind: \|2-\n\s+)minor'),
+          (m) => '${m[1]}initial',
+        ),
+      );
+      final (code, _, err) = await run(runSpecDeriveFields, [
+        rsp,
+        ...release(),
+        '--unmarked',
+      ]);
+      expect(code, anyOf(0, 1), reason: err);
+      final text = File(rsp).readAsStringSync();
+      expect(text, isNot(contains('{#')));
+      expect(text, isNot(contains('changes:')));
+    });
+  });
+
   group(':spec-rename-id', () {
     test('renames an id in every document; --dry-run writes nothing', () async {
       final args = [

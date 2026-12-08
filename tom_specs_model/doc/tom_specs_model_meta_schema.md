@@ -222,7 +222,7 @@ annotation gives:
 "contentType": "Embedded",
 "embedded": {
   "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
-  "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+  "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.1/dependency-change.schema.json",
   "shape": "list",
   "itemKey": "id"
 }

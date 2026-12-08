@@ -22,8 +22,9 @@
 #   --to      Replacement text.
 #   suite...  Suites that must go red. Defaults to the nine *_runtime suites,
 #             or, for a corpus file only some runtimes replay yet, to those
-#             (partial_suites below: embedded_cases.json and
-#             release_check_cases.json → dart_runtime typescript_runtime).
+#             (partial_suites below: embedded_cases.json,
+#             release_check_cases.json, release_mark_cases.json and
+#             change_write_cases.json → dart_runtime typescript_runtime).
 #
 # Example — the editor tier's integral-double rule (`2.0`, never `2`), the one
 # a single-numeric-type port gets wrong by default:
@@ -59,13 +60,16 @@ fi
 
 # The one place listing the corpus files only some runtimes replay yet: the
 # default suites for such a file are the runtimes that read it.
-#   embedded_cases.json, release_check_cases.json — Dart and TypeScript
-#   only, until 14_rcy2_alfj-embedded-sections-prm-checks-change-marks ports
-#   them to the other seven.
+#   embedded_cases.json, release_check_cases.json, release_mark_cases.json,
+#   change_write_cases.json — Dart and TypeScript only, until
+#   14_rcy2_alfj-embedded-sections-prm-checks-change-marks ports them to the
+#   other seven.
 partial_suites() {
   case "$(basename "$1")" in
     embedded_cases.json) echo "dart_runtime typescript_runtime" ;;
     release_check_cases.json) echo "dart_runtime typescript_runtime" ;;
+    release_mark_cases.json) echo "dart_runtime typescript_runtime" ;;
+    change_write_cases.json) echo "dart_runtime typescript_runtime" ;;
     *) echo "" ;;
   esac
 }

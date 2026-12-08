@@ -1,0 +1,1180 @@
+{
+  "description": "Release change marks read (SOM §11.9.3 Release change marks, SOM §11.9.5, SOM §11.9.6 Release change marks): the change-item token parsed, listed as kind change, validated, never decided in a review, a proposal kept beside one. Model change_marks.meta.json, documents and the schema folder relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/release_marks/<language>.log.",
+  "model": "change_marks.meta.json",
+  "schemas": "change_schemas",
+  "documents": [
+    "change_marks/change_marks.sbp.tomspecs.yaml",
+    "release/release.prm.tomspecs.yaml"
+  ],
+  "cases": [
+    {
+      "name": "accept all leaves the release change marks",
+      "kind": "text",
+      "value": "After {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes{++ on kiosks ++}{@alice}, the session {-- quietly --}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} ends.",
+      "op": "acceptAll",
+      "expect": {
+        "text": "After {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes on kiosks, the session {-- quietly --}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} ends.",
+        "hasReleaseChanges": true
+      }
+    },
+    {
+      "name": "reject all leaves the release change marks",
+      "kind": "text",
+      "value": "After {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes{++ on kiosks ++}{@alice}, the session {-- quietly --}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} ends.",
+      "op": "rejectAll",
+      "expect": {
+        "text": "After {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes, the session {-- quietly --}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} ends.",
+        "hasReleaseChanges": true
+      }
+    },
+    {
+      "name": "a reading accepts every mark, release change marks too",
+      "kind": "text",
+      "value": "After {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes{++ on kiosks ++}{@alice}, the session {-- quietly --}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} ends.",
+      "op": "applyAccept",
+      "expect": {
+        "text": "After 15 minutes on kiosks, the session ends.",
+        "hasReleaseChanges": true
+      }
+    },
+    {
+      "name": "a reading rejects every mark, release change marks too",
+      "kind": "text",
+      "value": "After {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes{++ on kiosks ++}{@alice}, the session {-- quietly --}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} ends.",
+      "op": "applyReject",
+      "expect": {
+        "text": "After 30 minutes, the session quietly ends.",
+        "hasReleaseChanges": true
+      }
+    },
+    {
+      "name": "accepting as a decision skips the release change marks",
+      "kind": "text",
+      "value": "After {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes{++ on kiosks ++}{@alice}, the session {-- quietly --}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} ends.",
+      "op": "applyAcceptSkip",
+      "expect": {
+        "text": "After {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes on kiosks, the session {-- quietly --}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} ends.",
+        "hasReleaseChanges": true
+      }
+    },
+    {
+      "name": "the strip treats a release change mark like a review mark",
+      "kind": "text",
+      "value": "After {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes{++ on kiosks ++}{@alice}, the session {-- quietly --}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} ends.",
+      "op": "strip",
+      "expect": {
+        "text": "After 15 minutes on kiosks, the session ends.",
+        "hasReleaseChanges": true
+      }
+    },
+    {
+      "name": "the release text: its change marks accepted",
+      "kind": "text",
+      "value": "After {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes{++ on kiosks ++}{@alice}, the session {-- quietly --}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} ends.",
+      "op": "acceptRelease",
+      "expect": {
+        "text": "After 15 minutes{++ on kiosks ++}{@alice}, the session ends.",
+        "hasReleaseChanges": true
+      }
+    },
+    {
+      "name": "the round original: its change marks rejected",
+      "kind": "text",
+      "value": "After {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes{++ on kiosks ++}{@alice}, the session {-- quietly --}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} ends.",
+      "op": "rejectRelease",
+      "expect": {
+        "text": "After 30 minutes{++ on kiosks ++}{@alice}, the session quietly ends.",
+        "hasReleaseChanges": true
+      }
+    },
+    {
+      "name": "the clean release text: proposals rejected",
+      "kind": "text",
+      "value": "After {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes{++ on kiosks ++}{@alice}, the session {-- quietly --}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} ends.",
+      "op": "releaseClean",
+      "expect": {
+        "text": "After 15 minutes, the session ends.",
+        "hasReleaseChanges": true
+      }
+    },
+    {
+      "name": "a value without release change marks has none",
+      "kind": "text",
+      "value": "After {~~ 30 ~> 15 ~~}{@alice} minutes.",
+      "op": "acceptRelease",
+      "expect": {
+        "text": "After {~~ 30 ~> 15 ~~}{@alice} minutes.",
+        "hasReleaseChanges": false
+      }
+    },
+    {
+      "name": "the reading notation's id is no token",
+      "kind": "text",
+      "value": "::: {#n1}\nA note.\n:::",
+      "op": "acceptRelease",
+      "expect": {
+        "text": "::: {#n1}\nA note.\n:::",
+        "hasReleaseChanges": false
+      }
+    },
+    {
+      "name": "a removal of blocks keeps the marks",
+      "kind": "text",
+      "value": "After {~~ 30 ~> 15 ~~}{#CHI-ITEM-3} minutes.\n\n> ⬆️ **C-1** (alice): why?\n\nMore.",
+      "op": "removeBlocks",
+      "expect": {
+        "text": "After {~~ 30 ~> 15 ~~}{#CHI-ITEM-3} minutes.\n\nMore.",
+        "hasReleaseChanges": true
+      }
+    },
+    {
+      "name": "listed: kind change with its items, proposals as marks",
+      "kind": "list",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "expect": {
+        "marks": [
+          {
+            "id": "M-1",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 0,
+            "markKind": "insertion",
+            "oldText": "",
+            "newText": "and the import",
+            "comment": null,
+            "markup": "{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}",
+            "context": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.",
+            "kind": "change",
+            "changeItems": [
+              "CHI-ITEM-1"
+            ],
+            "changedAt": "2026-12-05T10:00+01:00",
+            "authors": [
+              "agent_spec_author"
+            ],
+            "votes": []
+          },
+          {
+            "id": "M-2",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 2,
+            "markKind": "substitution",
+            "oldText": "30",
+            "newText": "15",
+            "comment": null,
+            "markup": "{~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}",
+            "context": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "kind": "change",
+            "changeItems": [
+              "CHI-ITEM-3"
+            ],
+            "commentId": "M-3",
+            "changedAt": "2026-12-05T10:00+01:00",
+            "authors": [
+              "agent_spec_author"
+            ],
+            "votes": []
+          },
+          {
+            "id": "M-3",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 2,
+            "markKind": "comment",
+            "oldText": "",
+            "newText": "",
+            "comment": "why shorter?",
+            "markup": "{>> [~~ 30 ~> 15 ~~] why shorter? <<}",
+            "context": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "quotedChange": {
+              "kind": "substitution",
+              "oldText": "30",
+              "newText": "15",
+              "outcome": null
+            },
+            "changeId": "M-2",
+            "authors": [],
+            "votes": []
+          },
+          {
+            "id": "M-4",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 2,
+            "markKind": "insertion",
+            "oldText": "",
+            "newText": "on shared devices",
+            "comment": null,
+            "markup": "{++ on shared devices ++}{@alice}",
+            "context": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "authors": [
+              "alice"
+            ],
+            "votes": []
+          }
+        ],
+        "annotations": [
+          {
+            "kind": "change",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 0,
+            "markKind": "insertion",
+            "text": "and the import",
+            "newText": null,
+            "comment": null,
+            "changeItems": [
+              "CHI-ITEM-1"
+            ],
+            "changedAt": "2026-12-05T10:00+01:00",
+            "authors": [
+              "agent_spec_author"
+            ],
+            "votes": []
+          },
+          {
+            "kind": "change",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 2,
+            "markKind": "substitution",
+            "text": "30",
+            "newText": "15",
+            "comment": null,
+            "changeItems": [
+              "CHI-ITEM-3"
+            ],
+            "changedAt": "2026-12-05T10:00+01:00",
+            "authors": [
+              "agent_spec_author"
+            ],
+            "votes": []
+          },
+          {
+            "kind": "mark",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 2,
+            "markKind": "comment",
+            "text": "",
+            "newText": null,
+            "comment": "[~~ 30 ~> 15 ~~] why shorter?",
+            "authors": [],
+            "votes": []
+          },
+          {
+            "kind": "mark",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 2,
+            "markKind": "insertion",
+            "text": "on shared devices",
+            "newText": null,
+            "comment": null,
+            "authors": [
+              "alice"
+            ],
+            "votes": []
+          }
+        ],
+        "counts": {
+          "questions": 0,
+          "openQuestions": 0,
+          "answeredQuestions": 0,
+          "comments": 0,
+          "marks": 4
+        }
+      }
+    },
+    {
+      "name": "listed: a release change mark in a typed value and a headline",
+      "kind": "list",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "formField",
+          "path": "SBP/requirements/FRE-REQU-LST-1/content",
+          "field": "priority",
+          "value": "{~~ high ~> low ~~}{#CHI-ITEM-4}"
+        },
+        {
+          "op": "headline",
+          "path": "SBP/requirements/FRE-REQU-LST-1",
+          "value": "Tenant {~~ export ~> exports ~~}{#CHI-ITEM-4}"
+        }
+      ],
+      "expect": {
+        "marks": [
+          {
+            "id": "M-1",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "priority",
+            "line": 0,
+            "markKind": "substitution",
+            "oldText": "high",
+            "newText": "low",
+            "comment": null,
+            "markup": "{~~ high ~> low ~~}{#CHI-ITEM-4}",
+            "context": "{~~ high ~> low ~~}{#CHI-ITEM-4}",
+            "kind": "change",
+            "changeItems": [
+              "CHI-ITEM-4"
+            ],
+            "authors": [],
+            "votes": []
+          },
+          {
+            "id": "M-2",
+            "path": "SBP/requirements/FRE-REQU-LST-1",
+            "field": "@headline",
+            "line": 0,
+            "markKind": "substitution",
+            "oldText": "export",
+            "newText": "exports",
+            "comment": null,
+            "markup": "{~~ export ~> exports ~~}{#CHI-ITEM-4}",
+            "context": "Tenant {~~ export ~> exports ~~}{#CHI-ITEM-4}",
+            "kind": "change",
+            "changeItems": [
+              "CHI-ITEM-4"
+            ],
+            "authors": [],
+            "votes": []
+          }
+        ],
+        "annotations": [
+          {
+            "kind": "change",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "priority",
+            "line": 0,
+            "markKind": "substitution",
+            "text": "high",
+            "newText": "low",
+            "comment": null,
+            "changeItems": [
+              "CHI-ITEM-4"
+            ],
+            "authors": [],
+            "votes": []
+          },
+          {
+            "kind": "change",
+            "path": "SBP/requirements/FRE-REQU-LST-1",
+            "field": "@headline",
+            "line": 0,
+            "markKind": "substitution",
+            "text": "export",
+            "newText": "exports",
+            "comment": null,
+            "changeItems": [
+              "CHI-ITEM-4"
+            ],
+            "authors": [],
+            "votes": []
+          }
+        ],
+        "counts": {
+          "questions": 0,
+          "openQuestions": 0,
+          "answeredQuestions": 0,
+          "comments": 0,
+          "marks": 2
+        }
+      }
+    },
+    {
+      "name": "listed: a release change mark in an embedded prose field",
+      "kind": "list",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "embedded",
+          "path": "SBP/tasks/content",
+          "value": [
+            {
+              "id": "T-1",
+              "title": "Export audit",
+              "description": "Write the export to the {~~ audit ~> security ~~}{#CHI-ITEM-2} log.",
+              "status": "open",
+              "due": "2027-03-01",
+              "details": {
+                "rationale": "Auditors ask for it.",
+                "owner": "platform"
+              }
+            },
+            {
+              "id": "T-2",
+              "title": "Expiry job",
+              "description": "Run the expiry job every hour.",
+              "status": "open",
+              "due": "2027-03-15"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "marks": [
+          {
+            "id": "M-1",
+            "path": "SBP/tasks/content",
+            "field": null,
+            "line": 2,
+            "markKind": "substitution",
+            "oldText": "audit",
+            "newText": "security",
+            "comment": null,
+            "markup": "{~~ audit ~> security ~~}{#CHI-ITEM-2}",
+            "context": "- id: T-1\n  title: Export audit\n  description: Write the export to the {~~ audit ~> security ~~}{#CHI-ITEM-2} log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15",
+            "kind": "change",
+            "changeItems": [
+              "CHI-ITEM-2"
+            ],
+            "authors": [],
+            "votes": []
+          }
+        ],
+        "annotations": [
+          {
+            "kind": "change",
+            "path": "SBP/tasks/content",
+            "field": null,
+            "line": 2,
+            "markKind": "substitution",
+            "text": "audit",
+            "newText": "security",
+            "comment": null,
+            "changeItems": [
+              "CHI-ITEM-2"
+            ],
+            "authors": [],
+            "votes": []
+          }
+        ],
+        "counts": {
+          "questions": 0,
+          "openQuestions": 0,
+          "answeredQuestions": 0,
+          "comments": 0,
+          "marks": 1
+        }
+      }
+    },
+    {
+      "name": "round trip: marks with and without attribution, two items, a qualified item, heading change ids",
+      "kind": "roundTrip",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        },
+        {
+          "op": "formField",
+          "path": "SBP/requirements/FRE-REQU-LST-2/content",
+          "field": "statement",
+          "value": "Delegation {++ and its renewal ++}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} expiry"
+        },
+        {
+          "op": "changes",
+          "path": "SBP/SCOPE",
+          "value": [
+            "CHI-ITEM-1",
+            "CHI-ITEM-3"
+          ]
+        },
+        {
+          "op": "changes",
+          "path": "SBP/requirements/FRE-REQU-LST-2",
+          "value": [
+            "CHI-ITEM-1",
+            "1.4.1:CHI-ITEM-2"
+          ]
+        }
+      ],
+      "expect": {
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote:\n      changes:\n        - CHI-ITEM-1\n        - CHI-ITEM-3\n      content: |2-\n        The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\n        Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          changes:\n            - CHI-ITEM-1\n            - 1.4.1:CHI-ITEM-2\n          content:\n            statement: |2-\n              Delegation {++ and its renewal ++}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n",
+        "markdown": "<!-- docspec: solution-blueprint/1.0 -->\n# <!--[SBP]--> <a id=\"SBP\"></a> Solution Blueprint\n\nThe Tom UAM Solution Blueprint, cut down.\n\n## <!--[SCOPE] changes=\"CHI-ITEM-1,CHI-ITEM-3\"--> <a id=\"SCOPE\"></a> Scope Note\n\nThe release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.\n\n## <!--[REQS]--> <a id=\"REQS\"></a> Requirements\n\n### <!--[FRE-REQU-LST]--> <a id=\"FRE-REQU-LST\"></a> Functional Requirements\n\n#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |\n\n#### <!--[FRE-REQU-2] changes=\"CHI-ITEM-1,1.4.1:CHI-ITEM-2\"--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation {++ and its renewal ++}{#CHI-ITEM-1,1.4.1:CHI-ITEM-2} expiry |\n| Description | A delegation ends at the end of its validity window. |\n\n##### <!--[FACRIT-CRIT-LST]--> <a id=\"FRE-REQU-2/FACRIT-CRIT-LST\"></a> Acceptance Criteria\n\n###### <!--[FACRIT-CRIT-1] changes=\"CHI-ITEM-2\"--> <a id=\"FRE-REQU-2/FACRIT-CRIT-1\"></a> Facet Criterion 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Given | a delegation valid until 2027-03-01 in a tenant in UTC+2 |\n| When | the clock reaches 2027-03-01T00:00+02:00 |\n| Then | the delegate loses access |\n| Origin | 1.1.0:CHI-ITEM-2 |\n\n### <!--[TERQ-REQU-LST]--> <a id=\"TERQ-REQU-LST\"></a> Technical Requirements\n\n#### <!--[TERQ-REQU-1] changes=\"CHI-ITEM-5,1.0.1:CHI-ITEM-4\"--> <a id=\"TERQ-REQU-1\"></a> Technical Requirement 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Signed archives |\n\n### <!--[SECRQ-REQU-LST]--> <a id=\"SECRQ-REQU-LST\"></a> Security Requirements\n\n::: {.records}\n| Id | Statement |\n| --- | --- |\n| <a id=\"SECRQ-REQU-1\"></a>SECRQ-REQU-1 | Export is audited |\n:::\n\n### <!--[ORRQ-REQU-LST]--> <a id=\"ORRQ-REQU-LST\"></a> Organizational Requirements\n\n::: {.records}\n| Id | Statement |\n| --- | --- |\n| <a id=\"ORRQ-REQU-1\"></a>ORRQ-REQU-1 | Review deadlines |\n:::\n\n## <!--[FPE-ITEM-LST]--> <a id=\"FPE-ITEM-LST\"></a> Features\n\n::: {.records}\n| Id | Name |\n| --- | --- |\n| <a id=\"FPE-ITEM-1\"></a>FPE-ITEM-1 | Tenant export |\n| <a id=\"FPE-ITEM-2\"></a>FPE-ITEM-2 | Invoice export |\n:::\n\n## <!--[STAGE-STAG-LST]--> <a id=\"STAGE-STAG-LST\"></a> Stages\n\n::: {.records}\n| Id | Name |\n| --- | --- |\n| <a id=\"STAGE-STAG-1\"></a>STAGE-STAG-1 | Stage 1 |\n| <a id=\"STAGE-STAG-2\"></a>STAGE-STAG-2 | Stage 2 |\n:::\n\n## <!--[SHSEC-SHAR-LST]--> <a id=\"SHSEC-SHAR-LST\"></a> Shared Sections\n\n::: {.records}\n| Id | LocalSection | PartnerProduct | Relation |\n| --- | --- | --- | --- |\n| <a id=\"SHSEC-SHAR-1\"></a>SHSEC-SHAR-1 | SBP/EXTINT-ITEM-LST-1 | tom_core | equal |\n:::\n\n## <!--[EXTINT-ITEM-LST]--> <a id=\"EXTINT-ITEM-LST\"></a> External Interfaces\n\n::: {.records}\n| Id | Name | Provider |\n| --- | --- | --- |\n| <a id=\"EXTINT-ITEM-1\"></a>EXTINT-ITEM-1 | Tenant export API | tom_core |\n:::\n\n## <!--[TASKS]--> <a id=\"TASKS\"></a> Tasks\n\n```yaml\n- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15\n```\n\n",
+        "again": true
+      }
+    },
+    {
+      "name": "round trip: a release change mark inside an embedded prose field",
+      "kind": "roundTrip",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "embedded",
+          "path": "SBP/tasks/content",
+          "value": [
+            {
+              "id": "T-1",
+              "title": "Export audit",
+              "description": "Write the export to the {~~ audit ~> security ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-2} log.",
+              "status": "open",
+              "due": "2027-03-01",
+              "details": {
+                "rationale": "Auditors ask for it.",
+                "owner": "platform"
+              }
+            },
+            {
+              "id": "T-2",
+              "title": "Expiry job",
+              "description": "Run the expiry job every hour.",
+              "status": "open",
+              "due": "2027-03-15"
+            }
+          ]
+        },
+        {
+          "op": "changes",
+          "path": "SBP/tasks",
+          "value": [
+            "CHI-ITEM-2"
+          ]
+        }
+      ],
+      "expect": {
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      changes:\n        - CHI-ITEM-2\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the {~~ audit ~> security ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-2} log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n",
+        "markdown": "<!-- docspec: solution-blueprint/1.0 -->\n# <!--[SBP]--> <a id=\"SBP\"></a> Solution Blueprint\n\nThe Tom UAM Solution Blueprint, cut down.\n\n## <!--[SCOPE]--> <a id=\"SCOPE\"></a> Scope Note\n\nThe release covers the export.\n\nSessions expire after 30 minutes of inactivity.\n\n## <!--[REQS]--> <a id=\"REQS\"></a> Requirements\n\n### <!--[FRE-REQU-LST]--> <a id=\"FRE-REQU-LST\"></a> Functional Requirements\n\n#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |\n\n#### <!--[FRE-REQU-2]--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry |\n| Description | A delegation ends at the end of its validity window. |\n\n##### <!--[FACRIT-CRIT-LST]--> <a id=\"FRE-REQU-2/FACRIT-CRIT-LST\"></a> Acceptance Criteria\n\n###### <!--[FACRIT-CRIT-1] changes=\"CHI-ITEM-2\"--> <a id=\"FRE-REQU-2/FACRIT-CRIT-1\"></a> Facet Criterion 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Given | a delegation valid until 2027-03-01 in a tenant in UTC+2 |\n| When | the clock reaches 2027-03-01T00:00+02:00 |\n| Then | the delegate loses access |\n| Origin | 1.1.0:CHI-ITEM-2 |\n\n### <!--[TERQ-REQU-LST]--> <a id=\"TERQ-REQU-LST\"></a> Technical Requirements\n\n#### <!--[TERQ-REQU-1] changes=\"CHI-ITEM-5,1.0.1:CHI-ITEM-4\"--> <a id=\"TERQ-REQU-1\"></a> Technical Requirement 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Signed archives |\n\n### <!--[SECRQ-REQU-LST]--> <a id=\"SECRQ-REQU-LST\"></a> Security Requirements\n\n::: {.records}\n| Id | Statement |\n| --- | --- |\n| <a id=\"SECRQ-REQU-1\"></a>SECRQ-REQU-1 | Export is audited |\n:::\n\n### <!--[ORRQ-REQU-LST]--> <a id=\"ORRQ-REQU-LST\"></a> Organizational Requirements\n\n::: {.records}\n| Id | Statement |\n| --- | --- |\n| <a id=\"ORRQ-REQU-1\"></a>ORRQ-REQU-1 | Review deadlines |\n:::\n\n## <!--[FPE-ITEM-LST]--> <a id=\"FPE-ITEM-LST\"></a> Features\n\n::: {.records}\n| Id | Name |\n| --- | --- |\n| <a id=\"FPE-ITEM-1\"></a>FPE-ITEM-1 | Tenant export |\n| <a id=\"FPE-ITEM-2\"></a>FPE-ITEM-2 | Invoice export |\n:::\n\n## <!--[STAGE-STAG-LST]--> <a id=\"STAGE-STAG-LST\"></a> Stages\n\n::: {.records}\n| Id | Name |\n| --- | --- |\n| <a id=\"STAGE-STAG-1\"></a>STAGE-STAG-1 | Stage 1 |\n| <a id=\"STAGE-STAG-2\"></a>STAGE-STAG-2 | Stage 2 |\n:::\n\n## <!--[SHSEC-SHAR-LST]--> <a id=\"SHSEC-SHAR-LST\"></a> Shared Sections\n\n::: {.records}\n| Id | LocalSection | PartnerProduct | Relation |\n| --- | --- | --- | --- |\n| <a id=\"SHSEC-SHAR-1\"></a>SHSEC-SHAR-1 | SBP/EXTINT-ITEM-LST-1 | tom_core | equal |\n:::\n\n## <!--[EXTINT-ITEM-LST]--> <a id=\"EXTINT-ITEM-LST\"></a> External Interfaces\n\n::: {.records}\n| Id | Name | Provider |\n| --- | --- | --- |\n| <a id=\"EXTINT-ITEM-1\"></a>EXTINT-ITEM-1 | Tenant export API | tom_core |\n:::\n\n## <!--[TASKS] changes=\"CHI-ITEM-2\"--> <a id=\"TASKS\"></a> Tasks\n\n```yaml\n- id: T-1\n  title: Export audit\n  description: Write the export to the {~~ audit ~> security ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-2} log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15\n```\n\n",
+        "again": true
+      }
+    },
+    {
+      "name": "findings: a token without a mark, malformed tokens, an item of neither form, a malformed heading value",
+      "kind": "validate",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "One {#CHI-ITEM-1} stray, one after a comment {>> hm <<}{#CHI-ITEM-2}, one empty {++ a ++}{#}, one spaced {-- b --}{#CHI-ITEM-1, CHI-ITEM-2}, one item empty {~~ c ~> d ~~}{#CHI-ITEM-1,}, one invalid {++ e ++}{#CI-3,1.4:CHI-ITEM-2}, one unclosed {++ f ++}{#CHI-ITEM-1\nand the notation's id {#n1} is none."
+        },
+        {
+          "op": "changes",
+          "path": "SBP/requirements/FRE-REQU-LST-1",
+          "value": [
+            "CHI-ITEM-1",
+            "CHI-ITEM-1"
+          ]
+        }
+      ],
+      "expect": {
+        "errors": [
+          {
+            "path": "SBP/SCOPE",
+            "code": "changeTokenWithoutMark",
+            "message": "SBP/SCOPE, line 0: the change-item token \"{#CHI-ITEM-1}\" does not follow an insert, delete or substitute mark directly (SOM §11.9.3)"
+          },
+          {
+            "path": "SBP/SCOPE",
+            "code": "changeTokenWithoutMark",
+            "message": "SBP/SCOPE, line 0: the change-item token \"{#CHI-ITEM-2}\" does not follow an insert, delete or substitute mark directly (SOM §11.9.3)"
+          },
+          {
+            "path": "SBP/SCOPE",
+            "code": "changeTokenMalformed",
+            "message": "SBP/SCOPE, line 0: the change-item token \"{#}\" is not a comma-separated list of items: it is empty (SOM §11.9.5)"
+          },
+          {
+            "path": "SBP/SCOPE",
+            "code": "changeTokenMalformed",
+            "message": "SBP/SCOPE, line 0: the change-item token \"{#CHI-ITEM-1, CHI-ITEM-2}\" is not a comma-separated list of items: it holds a space (SOM §11.9.5)"
+          },
+          {
+            "path": "SBP/SCOPE",
+            "code": "changeTokenMalformed",
+            "message": "SBP/SCOPE, line 0: the change-item token \"{#CHI-ITEM-1,}\" is not a comma-separated list of items: item 2 is empty (SOM §11.9.5)"
+          },
+          {
+            "path": "SBP/SCOPE",
+            "code": "changeItemInvalid",
+            "message": "SBP/SCOPE, line 0: item \"CI-3\" of the change-item token is neither CHI-ITEM-<n> nor <version>:CHI-ITEM-<n> (SOM §11.9.5)"
+          },
+          {
+            "path": "SBP/SCOPE",
+            "code": "changeItemInvalid",
+            "message": "SBP/SCOPE, line 0: item \"1.4:CHI-ITEM-2\" of the change-item token is neither CHI-ITEM-<n> nor <version>:CHI-ITEM-<n> (SOM §11.9.5)"
+          },
+          {
+            "path": "SBP/SCOPE",
+            "code": "changeTokenMalformed",
+            "message": "SBP/SCOPE, line 0: the change-item token \"{#\" is not closed on its line (SOM §11.9.3)"
+          },
+          {
+            "path": "SBP/requirements/FRE-REQU-LST-1",
+            "code": "changesMalformed",
+            "message": "heading change ids \"CHI-ITEM-1,CHI-ITEM-1\": item 2 (\"CHI-ITEM-1\") is named twice"
+          }
+        ]
+      }
+    },
+    {
+      "name": "findings: a mark in a non-prose embedded value is checked as written",
+      "kind": "validate",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/tasks/content",
+          "value": "- id: T-1\n  title: Export audit\n  due: \"{~~ 2027-03-01 ~> 2027-04-01 ~~}{#CHI-ITEM-2}\"\n"
+        }
+      ],
+      "expect": {
+        "errors": [
+          {
+            "path": "SBP/tasks/content",
+            "code": "embeddedSchema",
+            "message": "$[0].due: Text must be a valid \"date\" value."
+          }
+        ]
+      }
+    },
+    {
+      "name": "findings: none for well-formed release change marks",
+      "kind": "validate",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "expect": {
+        "errors": []
+      }
+    },
+    {
+      "name": "accept all leaves the release change marks, reports them skipped",
+      "kind": "decide",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "op": "acceptAll",
+      "expect": {
+        "report": {
+          "applied": [
+            {
+              "id": "M-4",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "line": 2,
+              "markKind": "insertion",
+              "decision": "accept",
+              "markup": "{++ on shared devices ++}{@alice}",
+              "result": "on shared devices"
+            }
+          ],
+          "malformed": [],
+          "skipped": [
+            {
+              "id": "M-1",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "line": 0,
+              "markKind": "insertion",
+              "changeItems": [
+                "CHI-ITEM-1"
+              ],
+              "markup": "{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}",
+              "reason": "changeMark"
+            },
+            {
+              "id": "M-2",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "line": 2,
+              "markKind": "substitution",
+              "changeItems": [
+                "CHI-ITEM-3"
+              ],
+              "markup": "{~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}",
+              "reason": "changeMark"
+            }
+          ]
+        },
+        "diff": [
+          [
+            "content|SBP/SCOPE",
+            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity on shared devices."
+          ]
+        ]
+      }
+    },
+    {
+      "name": "reject all leaves the release change marks, reports them skipped",
+      "kind": "decide",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "op": "rejectAll",
+      "expect": {
+        "report": {
+          "applied": [
+            {
+              "id": "M-4",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "line": 2,
+              "markKind": "insertion",
+              "decision": "reject",
+              "markup": "{++ on shared devices ++}{@alice}",
+              "result": ""
+            }
+          ],
+          "malformed": [],
+          "skipped": [
+            {
+              "id": "M-1",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "line": 0,
+              "markKind": "insertion",
+              "changeItems": [
+                "CHI-ITEM-1"
+              ],
+              "markup": "{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}",
+              "reason": "changeMark"
+            },
+            {
+              "id": "M-2",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "line": 2,
+              "markKind": "substitution",
+              "changeItems": [
+                "CHI-ITEM-3"
+              ],
+              "markup": "{~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}",
+              "reason": "changeMark"
+            }
+          ]
+        },
+        "diff": [
+          [
+            "content|SBP/SCOPE",
+            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity."
+          ]
+        ]
+      }
+    },
+    {
+      "name": "an explicit decision on a release change mark is refused",
+      "kind": "decide",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "op": "decideMarks",
+      "decisions": {
+        "M-2": "accept"
+      },
+      "expect": {
+        "error": "M-2 is a release change mark of CHI-ITEM-3: a review does not decide it; it is removed, its change kept, at the round's end (SOM §11.9.3)",
+        "diff": []
+      }
+    },
+    {
+      "name": "leave on a release change mark is no decision",
+      "kind": "decide",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "op": "decideMarks",
+      "decisions": {
+        "M-2": "leave",
+        "M-4": "reject"
+      },
+      "expect": {
+        "report": {
+          "applied": [
+            {
+              "id": "M-4",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "line": 2,
+              "markKind": "insertion",
+              "decision": "reject",
+              "markup": "{++ on shared devices ++}{@alice}",
+              "result": ""
+            }
+          ],
+          "malformed": []
+        },
+        "diff": [
+          [
+            "content|SBP/SCOPE",
+            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity."
+          ]
+        ]
+      }
+    },
+    {
+      "name": "a proposal beside a release change mark is decided on its own",
+      "kind": "decide",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "op": "decideMarks",
+      "decisions": {
+        "M-4": "accept"
+      },
+      "expect": {
+        "report": {
+          "applied": [
+            {
+              "id": "M-4",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "line": 2,
+              "markKind": "insertion",
+              "decision": "accept",
+              "markup": "{++ on shared devices ++}{@alice}",
+              "result": "on shared devices"
+            }
+          ],
+          "malformed": []
+        },
+        "diff": [
+          [
+            "content|SBP/SCOPE",
+            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity on shared devices."
+          ]
+        ]
+      }
+    },
+    {
+      "name": "applying a release change mark by index is refused",
+      "kind": "decide",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "op": "applyMark",
+      "path": "SBP/SCOPE",
+      "index": 0,
+      "accept": true,
+      "expect": {
+        "error": "mark 0 at SBP/SCOPE is a release change mark of CHI-ITEM-1: a review does not decide it; it is removed, its change kept, at the round's end (SOM §11.9.3)",
+        "diff": []
+      }
+    },
+    {
+      "name": "remove all at the round's end keeps the release's changes",
+      "kind": "decide",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "op": "removeAll",
+      "expect": {
+        "report": {
+          "applied": [
+            {
+              "id": "M-1",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "line": 0,
+              "markKind": "insertion",
+              "decision": "accept",
+              "markup": "{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}",
+              "result": "and the import"
+            },
+            {
+              "id": "M-2",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "line": 2,
+              "markKind": "substitution",
+              "decision": "accept",
+              "markup": "{~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}",
+              "result": "15"
+            },
+            {
+              "id": "M-3",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "line": 2,
+              "markKind": "comment",
+              "decision": "accept",
+              "markup": "{>> [~~ 30 ~> 15 ~~] why shorter? <<}",
+              "result": ""
+            },
+            {
+              "id": "M-4",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "line": 2,
+              "markKind": "insertion",
+              "decision": "accept",
+              "markup": "{++ on shared devices ++}{@alice}",
+              "result": "on shared devices"
+            }
+          ],
+          "malformed": [],
+          "conflicts": []
+        },
+        "diff": [
+          [
+            "content|SBP/SCOPE",
+            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "The release covers the export and the import.\n\nSessions expire after 15 minutes of inactivity on shared devices."
+          ]
+        ]
+      }
+    },
+    {
+      "name": "a proposal on the release text stays a mark of its own",
+      "kind": "propose",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "path": "SBP/SCOPE",
+      "text": "The release covers the export and the import.\n\nSessions expire after 15 minutes of user inactivity.",
+      "author": "bob",
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "result": {
+          "text": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of {++ user ++}{@bob 2026-12-06T09:30+01:00} inactivity.",
+          "exact": true
+        },
+        "marks": [
+          {
+            "id": "M-1",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 0,
+            "markKind": "insertion",
+            "oldText": "",
+            "newText": "and the import",
+            "comment": null,
+            "markup": "{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}",
+            "context": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.",
+            "kind": "change",
+            "changeItems": [
+              "CHI-ITEM-1"
+            ],
+            "changedAt": "2026-12-05T10:00+01:00",
+            "authors": [
+              "agent_spec_author"
+            ],
+            "votes": []
+          },
+          {
+            "id": "M-2",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 2,
+            "markKind": "substitution",
+            "oldText": "30",
+            "newText": "15",
+            "comment": null,
+            "markup": "{~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}",
+            "context": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of {++ user ++}{@bob 2026-12-06T09:30+01:00} inactivity.",
+            "kind": "change",
+            "changeItems": [
+              "CHI-ITEM-3"
+            ],
+            "commentId": "M-3",
+            "changedAt": "2026-12-05T10:00+01:00",
+            "authors": [
+              "agent_spec_author"
+            ],
+            "votes": []
+          },
+          {
+            "id": "M-3",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 2,
+            "markKind": "comment",
+            "oldText": "",
+            "newText": "",
+            "comment": "why shorter?",
+            "markup": "{>> [~~ 30 ~> 15 ~~] why shorter? <<}",
+            "context": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of {++ user ++}{@bob 2026-12-06T09:30+01:00} inactivity.",
+            "quotedChange": {
+              "kind": "substitution",
+              "oldText": "30",
+              "newText": "15",
+              "outcome": null
+            },
+            "changeId": "M-2",
+            "authors": [],
+            "votes": []
+          },
+          {
+            "id": "M-4",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 2,
+            "markKind": "insertion",
+            "oldText": "",
+            "newText": "user",
+            "comment": null,
+            "markup": "{++ user ++}{@bob 2026-12-06T09:30+01:00}",
+            "context": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of {++ user ++}{@bob 2026-12-06T09:30+01:00} inactivity.",
+            "changedAt": "2026-12-06T09:30+01:00",
+            "authors": [
+              "bob"
+            ],
+            "votes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "a proposal touching a release change mark is refused",
+      "kind": "propose",
+      "document": "change_marks/change_marks.sbp.tomspecs.yaml",
+      "edits": [
+        {
+          "op": "content",
+          "path": "SBP/SCOPE",
+          "value": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}."
+        }
+      ],
+      "path": "SBP/SCOPE",
+      "text": "The release covers the export and the import.\n\nSessions expire after 20 minutes of inactivity.",
+      "author": "bob",
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "error": "the change at SBP/SCOPE touches a release change mark; a proposal stays a separate mark beside it (SOM §11.9.3)",
+        "marks": [
+          {
+            "id": "M-1",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 0,
+            "markKind": "insertion",
+            "oldText": "",
+            "newText": "and the import",
+            "comment": null,
+            "markup": "{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}",
+            "context": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.",
+            "kind": "change",
+            "changeItems": [
+              "CHI-ITEM-1"
+            ],
+            "changedAt": "2026-12-05T10:00+01:00",
+            "authors": [
+              "agent_spec_author"
+            ],
+            "votes": []
+          },
+          {
+            "id": "M-2",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 2,
+            "markKind": "substitution",
+            "oldText": "30",
+            "newText": "15",
+            "comment": null,
+            "markup": "{~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}",
+            "context": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "kind": "change",
+            "changeItems": [
+              "CHI-ITEM-3"
+            ],
+            "commentId": "M-3",
+            "changedAt": "2026-12-05T10:00+01:00",
+            "authors": [
+              "agent_spec_author"
+            ],
+            "votes": []
+          },
+          {
+            "id": "M-3",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 2,
+            "markKind": "comment",
+            "oldText": "",
+            "newText": "",
+            "comment": "why shorter?",
+            "markup": "{>> [~~ 30 ~> 15 ~~] why shorter? <<}",
+            "context": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "quotedChange": {
+              "kind": "substitution",
+              "oldText": "30",
+              "newText": "15",
+              "outcome": null
+            },
+            "changeId": "M-2",
+            "authors": [],
+            "votes": []
+          },
+          {
+            "id": "M-4",
+            "path": "SBP/SCOPE",
+            "field": null,
+            "line": 2,
+            "markKind": "insertion",
+            "oldText": "",
+            "newText": "on shared devices",
+            "comment": null,
+            "markup": "{++ on shared devices ++}{@alice}",
+            "context": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
+            "authors": [
+              "alice"
+            ],
+            "votes": []
+          }
+        ]
+      }
+    }
+  ]
+}

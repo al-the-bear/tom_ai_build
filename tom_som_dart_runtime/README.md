@@ -93,12 +93,12 @@ and how to pin.
 | `spec_editor.dart` | The generic meta-model-driven modification API (`SpecEditor`, YRD7) — typed edits over any path, without a generated facade; an embedded member is written through `setEmbedded`. |
 | `spec_embedded.dart` | Embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8): a member annotated `@ContentType('Embedded', …)` holds a YAML value checked against a JSON Schema (the release document's `DEPCH`). On `SpecDocument` (extension `SpecDocumentEmbedded`): `embedded(path)` — the parsed value (lists, `Map<String, Object?>`s, strings, numbers, booleans, null; `content(path)` stays the YAML text); `setEmbedded(path, value, model:, schemas:)` — writes it as canonical YAML (keys in the schema's `properties` order, a `$ref`'d schema's first; two-space indent; block style, `[]` / `{}` for an empty list / map; strings plain where YAML allows, else a `\|-` block or double-quoted), refusing a value its schema does not accept (`embeddedSchema`, `embeddedDuplicateKey`, `embeddedSchemaNotFound`) and a stored block that does not parse (`embeddedParse`) with a `SpecEmbeddedException`; `embeddedEntry(path, key, model:)` — the list entry whose item key is `key` (`DEPCH#DEP-3`). Every writer goes through the canonical writing: a document bound with `SpecDocument.embeddedBinding = SpecEmbeddedBinding(model)` (or `SpecEmbeddedBinding.ofTree(tree)`; `SpecDocument.fromYaml` binds a tree holding an embedded member) writes an embedded member canonically in `setContent` — typed facade setters and the review operations included — or refuses it; a review decision is refused for that value alone (`SpecMarkReport.refused`); `renameId`, the review merge and the strip keep the value canonical while it reads (`embeddedCanonicalText`). The pieces: `SpecEmbeddedContent` (media type, schema, shape, item key; from a model member, a meta node or a DocSpecs `content:` block), `specEmbeddedContentAt`, `parseEmbeddedYaml`, `writeEmbeddedYaml` / `embeddedYamlLines`, `checkEmbeddedYaml` / `checkEmbeddedValue` / `checkEmbeddedStored` (`SpecEmbeddedFinding`), `findEmbeddedYamlBlock` and `embeddedYamlFence` (the rendition's fenced block). |
 | `spec_json_schema.dart` | The JSON Schemas of embedded sections. `SpecSchemaResolver(overrideDirs:, baseDir:)` finds a schema — a `$id` in each override folder (`<dir>/<id>/<version>/<id>.schema.json`, the file's own `$id` matching), then in the bundled copies; a path relative to `baseDir` (the DocSpecs schema file's folder); never the network; another version of a schema is another `$id`. `SpecJsonSchemaChecker` checks a value against one, with no dependency, supporting exactly the keywords the bundled schemas use (`$ref`, `type`, `enum`, `const`, `minLength`, `pattern`, `format` `date` / `uri`, `minimum`, `maximum`, `minItems`, `uniqueItems`, `items`, `contains`, `required`, `minProperties`, `properties`, `additionalProperties`, `propertyNames`, `allOf`, `anyOf`, `oneOf`, `if` / `then` / `else`; the annotations ignored): any other keyword is a finding, `embeddedSchemaUnsupported`. Each error carries its JSON path (`$[1].provider`). `SpecSchemaView` is the key order the canonical writing follows. |
-| `spec_bundled_schemas.g.dart` | Generated (`tom_som_conformance/tool/bundle_embedded_schemas.dart`): `specBundledJsonSchemas`, the published `dependency-change` 1.0 and `todo` 1.0 / 1.1 schemas by `$id`, each file's text byte for byte. |
+| `spec_bundled_schemas.g.dart` | Generated (`tom_som_conformance/tool/bundle_embedded_schemas.dart`): `specBundledJsonSchemas`, the published `dependency-change` 1.0 / 1.1 and `todo` 1.0 / 1.1 / 1.2 schemas by `$id`, each file's text byte for byte. |
 | `spec_validator.dart` | Validates a document's values against the model (`validateDocument(model, doc, schemas:)`): the ten phases of SOM §9, the link checks of `validateLinks` as phases 9 and 10, the embedded members as phase 11 (`embeddedMissing`, `embeddedParse`, `embeddedSchema`, `embeddedDuplicateKey`, `embeddedSchemaNotFound`, `embeddedSchemaUnsupported`, and the warning `embeddedComments` — `SpecValidationError.isWarning`; `SpecValidationError.line` is the line in the stored YAML), then the review annotations and the heading change ids (`changesMalformed`, SOM §11.9.5). `deprecatedFieldFindings` lists the filled form fields the model declares deprecated, as warnings. |
 | `spec_links_validator.dart` | The link checks of one document (`validateLinks`, `tom_specs_model_rules.md` §9.7): derived values against their sources, summaries against their detail lists, each end of a link against the other, ids named in a text against the link rows, a `@SameAs` copy against its holder; values read with pending marks rejected, and listed. |
 | `spec_derive_fields.dart` | `deriveFields` (a part of `spec_links_validator.dart`): writes the derived places of one document in three steps — link ends and rows, derived values with `@SummaryOf` repeats and `@SameAs` copies, then counts, products and ranks — plainly or, in a document under review, as inline marks; idempotent, with a dry run, and what it cannot write (`unmarkable`, `derivedLookupMiss`) left unresolved; it ends with each `@SameAs` copy's lists in its holder's order and every list numbered positionally (`renamed` maps the old item paths). |
 | `spec_document_set.dart` | A project's documents read side by side, one per root (`SpecDocumentSet`: fragments assembled, the refusals named, the anchor pairs computed from `@SyncedWith` / `@DetailedIn`); `syncReport` compares every shared place of each pair (elements by section id, text trimmed, typed values as their type reads them, list order ignored) and the links across two documents, and lists every value holding pending marks; `renameId` renames an id in every document at once. |
-| `release/` | The release document `PRM` (`D14ProductReleaseManagement`) read with its release's Solution Blueprint and checked with it (`tom_specs_model_rules.md` §2.7). `spec_release.dart`: `SpecRelease.read(set)` finds the `PRM` (root section id `PRM`) and the Blueprint (`SBP`) in a `SpecDocumentSet` — `null` without a `PRM`; a set never holds two (`SpecDocumentSetRefusal.sameRoot`, `overlap` for fragments) — and answers typed views, every value as written: `SpecReleasePart` (product, version, kind, line, `releasePath`, status, base, the dates, tag, `takenIn`, `replays`), `SpecChangeItem` (`CHI-ITEM-<n>`: title, category, todo, source, features, requirements, stages, status, `replaces`, the intent, `SpecDefectDetail` with its `SpecEvidenceRun`s and `SpecGapClosure`s), `SpecProvider`, `SpecDependencyChange` (an entry of `DEPCH` read through `embedded()`: provider, form, interface, `neededBy`, `changeItems`, the `generated` todos, `due`; `address` is `<path>#DEP-<n>`), `SpecSyncPoint` (with its shared sections), the impact set file, `SpecDeliveryRecord` (`SpecDeliveredItem` with its five `conditions`, `SpecSwitchedOffFeature`, `SpecFeatureStatus`); `toJson` is the corpus's form. Navigation follows the model's member names. `spec_release_checks.dart`: `releaseChecks(set, atGate:)` answers `SpecReleaseFinding`s (`code`, `severity` finding / info, `document`, `path`, `field`, `concerns`, `message`), sorted by code, path, field, concerns and message — `prmReference`, `prmCategory` (`kReleaseCategoryTable`, `releaseCategoryCondition`), `prmBlockedFeature` (`dependencyChangeAvailable`), `prmUnnamedChange`, `prmUnchangedItem`, `prmDefectDetail` (info unless `atGate`), `prmClarificationOrigin`, `prmDelivery`; `releaseLineFindings(releases)` checks a product's releases together — `prmVersion`, `prmBase`, `prmLineInWork` (`releaseLineOf`). `spec_change_items.dart`: the change-item forms (`kChangeItemPattern`, `SpecChangeItemRef`, `kReleaseVersionPattern`) and `changesProblem`, what `changesMalformed` reports. |
+| `release/` | The release document `PRM` (`D14ProductReleaseManagement`) read with its release's Solution Blueprint and checked with it (`tom_specs_model_rules.md` §2.7). `spec_release.dart`: `SpecRelease.read(set)` finds the `PRM` (root section id `PRM`) and the Blueprint (`SBP`) in a `SpecDocumentSet` — `null` without a `PRM`; a set never holds two (`SpecDocumentSetRefusal.sameRoot`, `overlap` for fragments) — and answers typed views, every value as written: `SpecReleasePart` (product, version, kind, line, `releasePath`, status, base, the dates, tag, `takenIn`, `replays`), `SpecChangeItem` (`CHI-ITEM-<n>`: title, category, todo, source, features, requirements, stages, status, `replaces`, the intent, `SpecDefectDetail` with its `SpecEvidenceRun`s and `SpecGapClosure`s), `SpecProvider`, `SpecDependencyChange` (an entry of `DEPCH` read through `embedded()`: provider, form, interface, `neededBy`, `changeItems`, the `generated` todos, `due`; `address` is `<path>#DEP-<n>`), `SpecSyncPoint` (with its shared sections), the impact set file, `SpecDeliveryRecord` (`SpecDeliveredItem` with its five `conditions`, `SpecSwitchedOffFeature`, `SpecFeatureStatus`); `toJson` is the corpus's form. Navigation follows the model's member names. `spec_release_checks.dart`: `releaseChecks(set, atGate:)` answers `SpecReleaseFinding`s (`code`, `severity` finding / info, `document`, `path`, `field`, `concerns`, `message`), sorted by code, path, field, concerns and message — `prmReference`, `prmCategory` (`kReleaseCategoryTable`, `releaseCategoryCondition`), `prmBlockedFeature` (`dependencyChangeAvailable`), `prmUnnamedChange`, `prmUnchangedItem`, `prmDefectDetail` (info unless `atGate`), `prmClarificationOrigin`, `prmDelivery`; `releaseLineFindings(releases)` checks a product's releases together — `prmVersion`, `prmBase`, `prmLineInWork` (`releaseLineOf`). `spec_change_items.dart`: the change-item forms (`kChangeItemPattern`, `SpecChangeItemRef`, `kReleaseVersionPattern`) and `changesProblem`, what `changesMalformed` reports. `spec_change_marks.dart`: the write path of a release in work — `SpecChangeContext`, `SpecChangeWriter`, `specChangeMode` (see *Writing in a release* below). |
 | `spec_backfill.dart` | `backfill` (a part of `spec_document_set.dart`): carries the accepted end state of the Phase 3 documents into the Blueprint as plain values — differing and missing values written, emptied ones cleared, missing elements added after their neighbour, Blueprint-only elements removed — leaving `detailOnly`, `heldHere` conflicts, `subset` additions and cross-document findings with their reasons; refuses a set under review (`setHasMarks`); one revision entry per run that changed anything; idempotent, with a dry run and `pairs` / `path` scoping; its result has every list numbered positionally, so it is the document its YAML reads back as. |
 | `spec_list_order.dart` | Internal, not exported: numbers a document's lists positionally (`<list>-1 … <list>-n`, `seq` = n), every value and stored id travelling along — how `deriveFields` and `backfill` end. |
 | `spec_prefill.dart` | `prefill` (a part of `spec_document_set.dart`): starts a Phase 3 document from the Blueprint — creating it when the set has none — copying every value, element (with its stored id) and headline of each pair outside `detailOnly` as plain values, skipping a pair whose anchor holds anything, leaving the front matter empty; then `deriveFields` (plain) and the document's validation. A second run writes nothing. |
@@ -111,7 +111,7 @@ and how to pin.
 | `spec_document_yaml.dart` | Byte-stable `*.tomspecs.yaml` codec (`SOM §12`); an embedded member's node is the YAML value itself, read into and written from canonical text (`schemas:` finds the key order); a section's heading change ids are the `changes:` key, a YAML list beside `units:` (a scalar reads as the heading value's text). |
 | `spec_document_markdown.dart` | Meta-data-driven Markdown import/export codec (`SOM §11`), with two parts: `spec_document_markdown_linked.dart`, the qualified anchors below a list item and the `linked` marker at each linked place (SOM §11.2, §11.11), and `spec_document_markdown_generated.dart`, the generated tables of the requirement views in `derived` blocks (SOM §11.12); the parser removes all three. |
 | `docspecs_validator.dart` | Schema-free DocSpecs parse, schema loader, and never-fail-fast validator (`SOM §14`); a section type's `content:` block (`format: yaml`) makes its section embedded YAML, checked under the same `embedded…` rules as `tom_doc_specs` (`DocSpecsValidator(schema, schemas:)`). |
-| `spec_review_annotations.dart` | Review annotations (SOM §11.9): comments, questions and their answers (team and individual), inline marks, conflict blocks, change times and attribution (`SpecReviewAnnotations`). |
+| `spec_review_annotations.dart` | Review annotations (SOM §11.9): comments, questions and their answers (team and individual), inline marks, conflict blocks, change times and attribution (`SpecReviewAnnotations`); release change marks (SOM §11.9.3 *Release change marks*: a mark followed by its change-item token `{#CHI-ITEM-3}`), listed as the kind `change` with their `changeItems`, validated (`changeTokenWithoutMark`, `changeTokenMalformed`, `changeItemInvalid`) and never decided in a review; `changeMarkText`, the text level of the release write path. |
 | `spec_review_merge.dart` | Team review (SOM §11.9.8): `mergeReviews` merges the returned copies of a round into one document with votes, individual answers and conflict blocks. |
 | `spec_answers.dart` | A review round's answers (SOM §11.9.7): `extractAnswers` and `renderAnswers` (`answers.md`). |
 | `spec_document_assembly.dart` | Fragments of one document assembled into one (`assembleSpecDocuments`, `SpecDocument.assemble`), refusing overlapping values (`SpecAssemblyOverlap`). |
@@ -184,6 +184,62 @@ final entry = doc.embeddedEntry(
   model: model,
 );
 ```
+
+### Writing in a release
+
+Once a release is in work, every change a writer makes to its documents is a
+release change mark naming the change items it serves (SOM §11.9.3, *Release
+change marks*), and the section the changed value belongs to — not its
+parents — collects the items in its heading change ids (SOM §11.2
+`changes`). `SpecChangeWriter` is the one write path:
+
+```dart
+final release = specReleaseOfPrm(model, prm); // the release's PRM
+final writer = SpecChangeWriter.forRelease(
+  doc,
+  release,
+  const SpecChangeContext(['CHI-ITEM-3'], author: 'agent_spec_author'),
+  model: model,
+); // null: the release writes plain
+writer?.setContent('SBP/SCOPE', 'Sessions expire after 15 minutes.');
+// Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author …}{#CHI-ITEM-3} minutes.
+```
+
+- **When it marks** (`specChangeMode`): a release `inWork`, its kind not
+  `initial`, with a change set. The initial development, a planned release
+  and one without a change set write plain (`forRelease` answers null); a
+  `released` or `withdrawn` one refuses every write (`releasedFolder`)
+  unless `allowReleased`. A context without items is refused
+  (`noActiveChangeItems`), an item of neither form too
+  (`changeItemInvalid`).
+- **A value** (`setValue`, `setContent`, `setFormField`, `setHeadline`;
+  typed values like text) is marked against its round original — its
+  release change marks rejected — with `changeMarkText`: a second edit of a
+  passage updates its mark, never nests one; a mark overlapping an earlier
+  item's names both; an unchanged mark keeps its tokens. A reviewer's
+  proposal (a mark without a token) stays a mark of its own; a write that
+  would change the passage it holds is refused (`reviewMarkInTheWay`).
+- **Structure**: a new list item gets the items in its own heading's change
+  ids and its values are written plain; a removed one puts them on its
+  list's heading; a moved or renamed item keeps its ids and gets the items;
+  `clearSection` marks every value deleted (all or nothing).
+- **Embedded values** (`setEmbedded`): the prose fields of an entry — a
+  string whose schema declares `contentMediaType: text/markdown` — are
+  marked inside the string; every other changed key is recorded only
+  through the heading change ids of the embedded section; a new entry is
+  plain.
+- **Whole operations** run plain on the release's view of a document
+  (`releaseView`: its release change marks accepted) and hand the result to
+  `adopt`, which writes it as release change marks (all or nothing; items
+  matched by stored id, else by path). `deriveFields`, `backfill`,
+  `prefill` and `renameId` take `changes:` (a `SpecChangeContext`) and do
+  this; `SpecEditor(changes:)`, `SpecReviewAnnotations(changeWriter:)`,
+  `SpecStripMerge.merge(changes:)` and `AnswerImporter(changes:)` write
+  through the same writer.
+
+A release change mark is never decided in a review (accept all and reject
+all report it as skipped, `changeMark`; an explicit decision is refused);
+`removeAllAnnotations` at a round's end removes it and keeps its change.
 
 ### Serializing
 

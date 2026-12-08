@@ -2,6 +2,48 @@
 
 ## Unreleased
 
+- Release change marks (SOM §11.9.3 *Release change marks*, SOM §11.9.5):
+  `SpecReviewAnnotations` reads the change-item token `{#CHI-ITEM-3,…}`
+  after a mark (and its attribution token): `SpecMarkEntry`,
+  `SpecReviewAnnotation` and `ReviewMark` gain `releaseChange` and
+  `changeItems`, and their JSON lists such a mark as the kind `change`;
+  `validate` reports `changeTokenWithoutMark`, `changeTokenMalformed` and
+  `changeItemInvalid` (new `SpecValidationCode`s; `{#n1}` of the reading
+  notation is no token). A review never decides one: `acceptAllMarks`,
+  `rejectAllMarks` and `decideAllMarksText` leave it and report it in
+  `SpecMarkReport.skipped` (`SpecMarkSkip`, `changeMark`); an explicit
+  decision (`decideMarks`, `applyMark`) is refused; `removeAllAnnotations`
+  and `stripAnnotationsText` accept it, keeping its change; the readable
+  renditions take its tokens with it. `applyInlineMarksText` still reads
+  every mark (`skipReleaseChanges: true` decides as a review does;
+  `:spec-accept-marks` uses it). Text helpers: `hasReleaseChangeMarks`,
+  `acceptReleaseChangesText`, `rejectReleaseChangesText`,
+  `releaseCleanText`, `changeTokenProblem`, `formatChangeToken`,
+  `removeAnnotationBlocksText`, `replaceAnnotationBlocksText`.
+- The write path of a release in work, `lib/src/release/spec_change_marks.dart`:
+  `changeMarkText` (a value written as release change marks against its
+  round original, the items of every release change mark a mark overlaps
+  merged in, a reviewer's proposal kept as a mark of its own or the write
+  refused), `SpecChangeContext(changeItems, author:, at:)`,
+  `SpecChangeWriter(document, context, model:, schemas:)` — `setValue`,
+  `setContent`, `setFormField`, `setHeadline`, `markAgainst`, `setEmbedded`
+  (prose fields marked, other keys recorded on the heading), `addListItem`,
+  `removeListItem`, `moveListItem`, `setItemSectionId`, `clearSection`,
+  `recordChange`, `releaseView`, `adopt` — `specChangeMode(release,
+  allowReleased:)` (`SpecChangeMode`), `specReleaseOfPrm`,
+  `specChangeSectionOf`, and `SpecChangeRefusal`
+  (`SpecChangeRefusalCode`: `releasedFolder`, `noActiveChangeItems`,
+  `changeItemInvalid`, `reviewMarkInTheWay`).
+- The writers on it: `SpecEditor(changes:)` (and its new `moveListItem`),
+  `SpecReviewAnnotations(changeWriter:)` for `setMarked` / `markAgainst`
+  (without a writer, a proposal on a value holding release change marks
+  keeps them), `deriveFields`, `backfill`, `prefill` and `renameId`
+  (`changes:` a `SpecChangeContext`), `SpecStripMerge.merge(changes:)` and
+  `AnswerImporter(changes:)`. `SpecBackfillResult.renamed`;
+  `MarksInPlaceResult.changeMarks`.
+- `spec_json_schema.dart`: `contentMediaType` is an annotation keyword;
+  `SpecSchemaView.contentMediaType` / `isProse` (`kSpecProseMediaType`,
+  `text/markdown`, TD-20).
 - The release document `PRM` read with its release's Blueprint and checked
   (`tom_specs_model_rules.md` §2.7), `lib/src/release/`: `SpecRelease.read`
   (typed views of the release, the change items with their defect details,

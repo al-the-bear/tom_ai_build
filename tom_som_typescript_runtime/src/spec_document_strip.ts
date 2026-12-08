@@ -1236,7 +1236,7 @@ class _Plan {
 
   private _marks(): void {
     for (const m of _findMarks(this.t)) {
-      if (this._allDeleted(m.start, m.end)) {
+      if (this._allDeleted(m.start, m.tokenEnd)) {
         this.marksDropped++;
         continue;
       }
@@ -1265,10 +1265,10 @@ class _Plan {
     const s = m.start;
     if (s > 0 && _space(t[s - 1]) && this.del[s - 1] === null) {
       this.del[s - 1] = 'mark';
-    } else if ((s === 0 || t[s - 1] === '\n') && m.end < t.length && _space(t[m.end])) {
-      this.del[m.end] = 'mark';
+    } else if ((s === 0 || t[s - 1] === '\n') && m.tokenEnd < t.length && _space(t[m.tokenEnd])) {
+      this.del[m.tokenEnd] = 'mark';
     }
-    this._mark(m.start, m.end, 'mark');
+    this._mark(m.start, m.tokenEnd, 'mark');
   }
 
   private _convert(m: _MarkAt, delimiter: string, s: number, e: number): void {
@@ -1628,12 +1628,29 @@ function _myers(a: string[], b: string[]): [number, string][] {
   return rev.reverse();
 }
 
+/**
+ * A review mark in a text: `[start, end)`, its body `[bodyStart, bodyEnd)`
+ * and, for a substitution, the offset of its `~>` (`sep`, else -1).
+ * `tokenEnd` is past a release change mark's tokens (SOM §11.9.3): its
+ * attribution token and its change-item token go with the mark; `end` for any
+ * other mark.
+ */
 interface _MarkAt {
   start: number;
   end: number;
   bodyStart: number;
   bodyEnd: number;
   sep: number;
+  tokenEnd: number;
+}
+
+/** The end of the token `{<sigil>…}` at `at` in `t`, closed on its line, or `at` when none stands there. */
+function _tokenAt(t: string, at: number, sigil: string): number {
+  if (!t.startsWith(`{${sigil}`, at)) return at;
+  const close = t.indexOf('}', at + 2);
+  const lineEnd = t.indexOf('\n', at);
+  if (close < 0 || (lineEnd >= 0 && close > lineEnd)) return at;
+  return close + 1;
 }
 
 const _MARK_CLOSE: Record<string, string> = {
@@ -1698,8 +1715,16 @@ function _findMarks(t: string): _MarkAt[] {
         continue;
       }
     }
-    out.push({ start: i, end: close + 3, bodyStart: i + 3, bodyEnd: close, sep });
-    i = close + 3;
+    // A release change mark's tokens go with it (SOM §11.9.3); a review
+    // mark's attribution token alone is left as before.
+    let tokenEnd = close + 3;
+    if (opener === '{++' || opener === '{--' || opener === '{~~') {
+      const attributed = _tokenAt(t, close + 3, '@');
+      const changed = _tokenAt(t, attributed, '#');
+      if (changed > attributed) tokenEnd = changed;
+    }
+    out.push({ start: i, end: close + 3, bodyStart: i + 3, bodyEnd: close, sep, tokenEnd });
+    i = tokenEnd;
   }
   return out;
 }
