@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2
+
+- Bundles the todo schema 1.1 beside 1.0: the item type `dependency-change`
+  with its id `DEP-<n>`, and change items naming the `PRM`'s item id
+  (`<product>@<version>#CHI-ITEM-<n>`). A schema that refers to the 1.1
+  `$id`, such as tom_specs_model's `dependency-change`, resolves offline.
+
 ## 0.5.1
 
 - The embedded YAML tests run from the published archive. `dart pub publish`

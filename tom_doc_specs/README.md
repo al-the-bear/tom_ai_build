@@ -319,7 +319,7 @@ the first match winning:
    first; a file counts only when its own `$id` is the one asked for;
 2. the schemas a consumer registered;
 3. the bundled copies — today the workspace todo schema at its published
-   `$id`.
+   `$id`, every published version (`todo` 1.0 and 1.1).
 
 A `$ref` between schemas resolves through the same lookup, and each schema is
 read in the dialect its `$schema` declares (draft-07 and 2020-12; a 2020-12
@@ -499,5 +499,5 @@ lets the package be used on any structured markdown at all.
 
 ## Status
 
-Version **0.5.1**, the release on pub.dev, with embedded YAML sections.
+Version **0.5.2**, the release on pub.dev, with embedded YAML sections.
 Requires Dart 3.13. **382 tests**, all passing.
