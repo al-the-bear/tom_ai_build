@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.3
+
+- No API change: a doc comment of `CsViewModel` names `tom_flutter_ui` as
+  `TomObservingWidget`'s package. Released with the TomSpecs set at model
+  1.18.0.
+
 ## 0.19.2
 
 - No code change. `buildkit.yaml` records the project's identity

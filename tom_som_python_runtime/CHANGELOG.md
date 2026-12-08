@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.18.0
+
+- The meta's content-type record carries the embedded content type's four
+  fields (`mediaType`, `schema`, `shape`, `itemKey`, SOM §11.3); the bridge
+  reads them and the meta diff compares them.
+- Released with the TomSpecs set at model 1.18.0: the release document `PRM`
+  (`D14ProductReleaseManagement`), its embedded dependency changes, the
+  examples-and-criteria facet, the shared sections register, the change-marks
+  notation and the deprecated release fields of the Blueprint; the document-set
+  conformance count is 133 pairs.
+- Reads a form field's `deprecated` key and does not act on it yet.
+
 ## 1.13.9
 
 - `som_write_stamp(generated, document_version, keep_stamp=False)`: the

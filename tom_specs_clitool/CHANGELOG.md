@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.21.0
+
+- Built on tom_specs_model, tom_som_dart_runtime and tom_som_dart_v0 1.18.0
+  and tom_specs_core 0.5.8; the model stamp records model 1.18.0.
+- The fifteenth root `PRM` in the outliner, the static validator (projection
+  invariants concern projections only, `REFERS-TO` counts a root's
+  `checkedWith` documents, the invariant `TEST-FACET`) and the generators.
+- The embedded content type: checked by the static validator, carried by the
+  meta, the schema generator and the nine meta emitters; the
+  `dependency-change` schema bundled in the binary.
+- `Field.deprecated` in the meta, the model JSON and the Dart, TypeScript and
+  JavaScript meta emitters; `:spec-validate` reports filled deprecated fields
+  as warnings (`WARNING [deprecatedField]`, the JSON's `warnings`).
+- `:spec-prm-migrate`: the Blueprint's deprecated release fields moved into a
+  release document, with the texts a person moves listed.
+- `tom_doc_specs` ^0.5.2.
+
 ## 0.20.5
 
 - Built on tom_som_dart_runtime and tom_som_dart_v0 1.13.9; the model stamp
