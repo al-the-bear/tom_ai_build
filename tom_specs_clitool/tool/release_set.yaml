@@ -110,7 +110,7 @@ unpublished_drift: {}
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
   tom_doc_scanner: {version: '0.3.2', commit: '5fae638f'}
-  tom_doc_specs: {version: '0.5.1', commit: '92763f50'}
+  tom_doc_specs: {version: '0.5.3', commit: 'ca4cc2b7'}
   tom_som_dart_runtime: {version: '1.18.0', commit: 'e19a08c5'}
   tom_som_dart_v0: {version: '1.18.0', commit: 'e19a08c5'}
   tom_specs_model: {version: '1.18.0', commit: 'e19a08c5'}
