@@ -356,6 +356,69 @@ void main() {
       expect(proseContentTypes, {'text', 'description'});
     });
 
+    test('SOM §13: an embedded member gets format yaml and the content: '
+        'block (media type, schema, shape, item key)', () {
+      final model = {
+        'EmbedDoc': ModelClass(
+          name: 'EmbedDoc',
+          annotations: [
+            _a('Document', {'name': 'Embed Doc'}),
+            _a('SectionId', {'id': 'ED'}),
+          ],
+          fields: [
+            ModelField(
+              name: 'changes',
+              typeName: 'String',
+              annotations: [
+                _a('SectionId', {'id': 'ED-CHG'}),
+                _a('ContentType', {
+                  'type': 'Embedded',
+                  'description': 'x',
+                  'mediaType': 'application/vnd.tom.test+yaml',
+                  'schema': 'https://example.org/test/1.0/test.schema.json',
+                  'shape': 'list',
+                  'itemKey': 'id',
+                }),
+              ],
+            ),
+            ModelField(
+              name: 'value',
+              typeName: 'String',
+              annotations: [
+                _a('SectionId', {'id': 'ED-VAL'}),
+                _a('ContentType', {
+                  'type': 'Embedded',
+                  'description': 'x',
+                  'mediaType': 'application/vnd.tom.value+yaml',
+                  'schema': 'value.schema.json',
+                }),
+              ],
+            ),
+          ],
+        ),
+      };
+      final schema = DocSpecsSchemaGenerator(model).generateFor('EmbedDoc');
+      final list = schema.sectionTypes['ed-chg']!;
+      expect(list.format, 'yaml');
+      expect(list.content!.mediaType, 'application/vnd.tom.test+yaml');
+      expect(
+        list.content!.schema,
+        'https://example.org/test/1.0/test.schema.json',
+      );
+      expect(list.content!.shape, EmbeddedShape.list);
+      expect(list.content!.itemKey, 'id');
+      final value = schema.sectionTypes['ed-val']!;
+      expect(value.format, 'yaml');
+      expect(value.content!.shape, EmbeddedShape.value);
+      expect(value.content!.itemKey, isNull);
+      // Written back as tom_doc_specs' content: block.
+      final yaml = DocSpecsSchemaGenerator.toYamlString(schema);
+      expect(yaml, contains('format: yaml'));
+      expect(yaml, contains('media-type: application/vnd.tom.test+yaml'));
+      expect(yaml, contains('shape: list'));
+      expect(yaml, contains('item-key: id'));
+    });
+
     test('SOM §13: @Form sections get format <type>-form; fields keep model '
         'field names with required/description/pattern-check', () {
       final schema = gen.generateFor('DemoDoc');

@@ -54,6 +54,19 @@ static void set_str(char **slot, const char *v) {
   *slot = som_strdup(v);
 }
 
+/* The annotation's argument `name` as an owned copy when it is a string,
+ * NULL when the annotation or the argument is absent or not a string. */
+static char *bridge_opt_str(const SpecAnnotation *ann, const char *name) {
+  if (ann == NULL) {
+    return NULL;
+  }
+  const SomJson *v = spec_annotation_argument(ann, name);
+  if (v == NULL || v->type != SOM_JSON_STR) {
+    return NULL;
+  }
+  return som_strdup(v->as.str);
+}
+
 /* Coerces an annotation argument value to its string form ("" for absent /
  * non-integral floats / other types, matching the other ports). Owned. */
 static char *bridge_str(const SomJson *v) {
@@ -206,6 +219,11 @@ static SomMetaNode *bridge_field_node(const SpecModel *model,
     node->content_type->description =
         ct_ann != NULL ? bridge_str(spec_annotation_argument(ct_ann, "description"))
                        : som_strdup("");
+    /* The embedded arguments (SOM §11.3): only string ones, else NULL. */
+    node->content_type->media_type = bridge_opt_str(ct_ann, "mediaType");
+    node->content_type->schema = bridge_opt_str(ct_ann, "schema");
+    node->content_type->shape = bridge_opt_str(ct_ann, "shape");
+    node->content_type->item_key = bridge_opt_str(ct_ann, "itemKey");
   }
 
   const SpecAnnotation *comment_ann = ann_named(&field->annotations, "Comment");

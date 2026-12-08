@@ -20,7 +20,7 @@ import (
 // Version is the semantic version of this generated facade module, matching the
 // object-model version it was generated against (vMAJOR.MINOR.PATCH). It is the
 // in-source counterpart of the VCS tag used to pin the module (SOM §4.2).
-const Version = "v1.14.0"
+const Version = "v1.15.0"
 
 // ActionTriggerKind is the generated named type for `ActionTriggerKind` values. Its underlying type is
 // `string` and its value IS the stored token, byte-identical across every
@@ -12021,7 +12021,7 @@ type D00SolutionBlueprint struct {
 
 // D00SolutionBlueprintModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D00SolutionBlueprintModelVersion = "1.14"
+const D00SolutionBlueprintModelVersion = "1.15"
 
 // NewD00SolutionBlueprint creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12171,7 +12171,7 @@ type D01CurrentLandscapeAssessment struct {
 
 // D01CurrentLandscapeAssessmentModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D01CurrentLandscapeAssessmentModelVersion = "1.14"
+const D01CurrentLandscapeAssessmentModelVersion = "1.15"
 
 // NewD01CurrentLandscapeAssessment creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12312,7 +12312,7 @@ type D02TargetOperatingModel struct {
 
 // D02TargetOperatingModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D02TargetOperatingModelModelVersion = "1.14"
+const D02TargetOperatingModelModelVersion = "1.15"
 
 // NewD02TargetOperatingModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12466,7 +12466,7 @@ type D03InformationModel struct {
 
 // D03InformationModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D03InformationModelModelVersion = "1.14"
+const D03InformationModelModelVersion = "1.15"
 
 // NewD03InformationModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12686,7 +12686,7 @@ type D04RequirementsSpecification struct {
 
 // D04RequirementsSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D04RequirementsSpecificationModelVersion = "1.14"
+const D04RequirementsSpecificationModelVersion = "1.15"
 
 // NewD04RequirementsSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12830,7 +12830,7 @@ type D05InteractionScenarios struct {
 
 // D05InteractionScenariosModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D05InteractionScenariosModelVersion = "1.14"
+const D05InteractionScenariosModelVersion = "1.15"
 
 // NewD05InteractionScenarios creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12967,7 +12967,7 @@ type D06ArchitectureTechnologySpecification struct {
 
 // D06ArchitectureTechnologySpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D06ArchitectureTechnologySpecificationModelVersion = "1.14"
+const D06ArchitectureTechnologySpecificationModelVersion = "1.15"
 
 // NewD06ArchitectureTechnologySpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13126,7 +13126,7 @@ type D07IntegrationInterfaceSpecification struct {
 
 // D07IntegrationInterfaceSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D07IntegrationInterfaceSpecificationModelVersion = "1.14"
+const D07IntegrationInterfaceSpecificationModelVersion = "1.15"
 
 // NewD07IntegrationInterfaceSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13282,7 +13282,7 @@ type D08SecurityAccessSpecification struct {
 
 // D08SecurityAccessSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D08SecurityAccessSpecificationModelVersion = "1.14"
+const D08SecurityAccessSpecificationModelVersion = "1.15"
 
 // NewD08SecurityAccessSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13434,7 +13434,7 @@ type D09ExperienceDesignSpecification struct {
 
 // D09ExperienceDesignSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D09ExperienceDesignSpecificationModelVersion = "1.14"
+const D09ExperienceDesignSpecificationModelVersion = "1.15"
 
 // NewD09ExperienceDesignSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13599,7 +13599,7 @@ type D10QualityAcceptancePlan struct {
 
 // D10QualityAcceptancePlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D10QualityAcceptancePlanModelVersion = "1.14"
+const D10QualityAcceptancePlanModelVersion = "1.15"
 
 // NewD10QualityAcceptancePlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13794,7 +13794,7 @@ type D11DeliveryRoadmap struct {
 
 // D11DeliveryRoadmapModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D11DeliveryRoadmapModelVersion = "1.14"
+const D11DeliveryRoadmapModelVersion = "1.15"
 
 // NewD11DeliveryRoadmap creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13941,7 +13941,7 @@ type D12TransitionRolloutPlan struct {
 
 // D12TransitionRolloutPlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D12TransitionRolloutPlanModelVersion = "1.14"
+const D12TransitionRolloutPlanModelVersion = "1.15"
 
 // NewD12TransitionRolloutPlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14116,7 +14116,7 @@ type D13CodeSpecsProjection struct {
 
 // D13CodeSpecsProjectionModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D13CodeSpecsProjectionModelVersion = "1.14"
+const D13CodeSpecsProjectionModelVersion = "1.15"
 
 // NewD13CodeSpecsProjection creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14383,7 +14383,7 @@ type D14ProductReleaseManagement struct {
 
 // D14ProductReleaseManagementModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D14ProductReleaseManagementModelVersion = "1.14"
+const D14ProductReleaseManagementModelVersion = "1.15"
 
 // NewD14ProductReleaseManagement creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14497,6 +14497,11 @@ func (x *D14ProductReleaseManagement) SynchronizationPoints() *som.SomList[*Sync
 	return som.NewSomList(x.Doc(), x.Path()+"/SYNPOI-SYNC-LST", func(d *som.SpecDocument, p string) *SyncPointEntry {
 		return NewSyncPointEntry(d, p)
 	}, "SYNPOI-SYNC-xxx")
+}
+
+// The changes this release needs from its providers, as todos.
+func (x *D14ProductReleaseManagement) DependencyChanges() *DependencyChanges {
+	return NewDependencyChanges(x.Doc(), x.Path()+"/dependencyChanges")
 }
 
 // The impact set of the change set.
@@ -17466,6 +17471,40 @@ func (x *DependenciesAndIntegrations) Integrations() *Integrations {
 // 1.1.3.5. Integration Health Summary.
 func (x *DependenciesAndIntegrations) HealthSummary() *IntegrationHealthSummary {
 	return NewIntegrationHealthSummary(x.Doc(), x.Path()+"/healthSummary")
+}
+
+// DEPCH The dependency changes of the release (embedded YAML).
+//
+// A YAML list, one entry per change this release needs from a provider:
+// each a todo of the todo schema of item type `dependency-change`, its id
+// `DEP-<n>` the entry's key, the specification's fields under `spec`
+// (provider, form, interface, needed by, change items, the generated
+// todos). One entry is addressed `DEPCH#DEP-<n>`. The value is written
+// canonically through the runtimes' `setEmbedded` (SOM §11.3).
+type DependencyChanges struct {
+	som.SomNode
+}
+
+// NewDependencyChanges binds a DependencyChanges facade to a document and a path.
+func NewDependencyChanges(doc *som.SpecDocument, path string) *DependencyChanges {
+	return &DependencyChanges{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this section type declares the standard `content`
+// text leaf (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *DependencyChanges) CanHaveContent() bool {
+	return true
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *DependencyChanges) Content() string {
+	return x.Doc().ContentOr(x.Path() + "/content")
+}
+
+func (x *DependencyChanges) SetContent(value string) {
+	x.Doc().SetContent(x.Path()+"/content", value)
 }
 
 // Dependency health monitoring.

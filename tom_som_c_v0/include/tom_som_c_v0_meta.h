@@ -345,6 +345,7 @@ typedef struct { SomMetaRef ref; } som_nav_delivery_scope;
 typedef struct { SomMetaRef ref; } som_nav_delivery_scope_and_acceptance;
 typedef struct { SomMetaRef ref; } som_nav_delivery_transition_and_rollout;
 typedef struct { SomMetaRef ref; } som_nav_dependencies_and_integrations;
+typedef struct { SomMetaRef ref; } som_nav_dependency_changes;
 typedef struct { SomMetaRef ref; } som_nav_dependency_health_monitoring;
 typedef struct { SomMetaRef ref; } som_nav_dependency_injection_structure;
 typedef struct { SomMetaRef ref; } som_nav_dependency_management;
@@ -3086,6 +3087,7 @@ som_nav_release_definition d14_product_release_management_nav_release(som_nav_d1
 SomListMetaRef d14_product_release_management_nav_change_set(som_nav_d14_product_release_management x);
 SomListMetaRef d14_product_release_management_nav_providers(som_nav_d14_product_release_management x);
 SomListMetaRef d14_product_release_management_nav_synchronization_points(som_nav_d14_product_release_management x);
+som_nav_dependency_changes d14_product_release_management_nav_dependency_changes(som_nav_d14_product_release_management x);
 som_nav_impact_set_reference d14_product_release_management_nav_impact_set(som_nav_d14_product_release_management x);
 som_nav_delivery_record d14_product_release_management_nav_delivery_record(som_nav_d14_product_release_management x);
 SomMetaRef dashboard_entry_nav_content(som_nav_dashboard_entry x);
@@ -3380,6 +3382,7 @@ som_nav_external_service_dependencies dependencies_and_integrations_nav_external
 som_nav_shared_infrastructure_dependencies dependencies_and_integrations_nav_shared_infrastructure_dependencies(som_nav_dependencies_and_integrations x);
 som_nav_integrations dependencies_and_integrations_nav_integrations(som_nav_dependencies_and_integrations x);
 som_nav_integration_health_summary dependencies_and_integrations_nav_health_summary(som_nav_dependencies_and_integrations x);
+SomMetaRef dependency_changes_nav_content(som_nav_dependency_changes x);
 SomMetaRef dependency_health_monitoring_nav_content(som_nav_dependency_health_monitoring x);
 SomMetaRef dependency_health_monitoring_nav_cache(som_nav_dependency_health_monitoring x);
 SomMetaRef dependency_health_monitoring_nav_queue(som_nav_dependency_health_monitoring x);

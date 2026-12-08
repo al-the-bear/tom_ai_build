@@ -350,6 +350,7 @@ struct NavDeliveryScope { som::SomMetaRef ref; };
 struct NavDeliveryScopeAndAcceptance { som::SomMetaRef ref; };
 struct NavDeliveryTransitionAndRollout { som::SomMetaRef ref; };
 struct NavDependenciesAndIntegrations { som::SomMetaRef ref; };
+struct NavDependencyChanges { som::SomMetaRef ref; };
 struct NavDependencyHealthMonitoring { som::SomMetaRef ref; };
 struct NavDependencyInjectionStructure { som::SomMetaRef ref; };
 struct NavDependencyManagement { som::SomMetaRef ref; };
@@ -3091,6 +3092,7 @@ NavReleaseDefinition navD14ProductReleaseManagement_release(NavD14ProductRelease
 som::SomListMetaRef navD14ProductReleaseManagement_changeSet(NavD14ProductReleaseManagement x);
 som::SomListMetaRef navD14ProductReleaseManagement_providers(NavD14ProductReleaseManagement x);
 som::SomListMetaRef navD14ProductReleaseManagement_synchronizationPoints(NavD14ProductReleaseManagement x);
+NavDependencyChanges navD14ProductReleaseManagement_dependencyChanges(NavD14ProductReleaseManagement x);
 NavImpactSetReference navD14ProductReleaseManagement_impactSet(NavD14ProductReleaseManagement x);
 NavDeliveryRecord navD14ProductReleaseManagement_deliveryRecord(NavD14ProductReleaseManagement x);
 som::SomMetaRef navDashboardEntry_content(NavDashboardEntry x);
@@ -3385,6 +3387,7 @@ NavExternalServiceDependencies navDependenciesAndIntegrations_externalServiceDep
 NavSharedInfrastructureDependencies navDependenciesAndIntegrations_sharedInfrastructureDependencies(NavDependenciesAndIntegrations x);
 NavIntegrations navDependenciesAndIntegrations_integrations(NavDependenciesAndIntegrations x);
 NavIntegrationHealthSummary navDependenciesAndIntegrations_healthSummary(NavDependenciesAndIntegrations x);
+som::SomMetaRef navDependencyChanges_content(NavDependencyChanges x);
 som::SomMetaRef navDependencyHealthMonitoring_content(NavDependencyHealthMonitoring x);
 som::SomMetaRef navDependencyHealthMonitoring_cache(NavDependencyHealthMonitoring x);
 som::SomMetaRef navDependencyHealthMonitoring_queue(NavDependencyHealthMonitoring x);

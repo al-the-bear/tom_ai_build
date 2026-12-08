@@ -82,11 +82,43 @@ class MetaContentType {
   /// [MetaNode.toJson] omits the key in that case.
   final String description;
 
+  /// With [type] `Embedded` (SOM §11.3): the media type of the YAML value.
+  final String? mediaType;
+
+  /// With [type] `Embedded`: the JSON Schema the value satisfies, by `$id` or
+  /// a path relative to the DocSpecs schema file.
+  final String? schema;
+
+  /// With [type] `Embedded`: the value's top-level shape (`list`, `map`,
+  /// `value`); null when the annotation names none (`value` then applies).
+  final String? shape;
+
+  /// With [type] `Embedded` and [shape] `list`: the key naming an entry.
+  final String? itemKey;
+
   /// [type] is positional and required because a content type without a
   /// medium says nothing; [description] is optional so that the content
   /// types implied by a section class (which carry no prose) can be built
-  /// with a single argument.
-  const MetaContentType(this.type, [this.description = '']);
+  /// with a single argument. The four named fields describe embedded content
+  /// and are null for every other type.
+  const MetaContentType(this.type, [this.description = ''])
+    : mediaType = null,
+      schema = null,
+      shape = null,
+      itemKey = null;
+
+  /// An embedded content type (`@ContentType('Embedded', …, mediaType:,
+  /// schema:, shape:, itemKey:)`).
+  const MetaContentType.embedded(
+    this.description, {
+    required this.mediaType,
+    required this.schema,
+    this.shape,
+    this.itemKey,
+  }) : type = 'Embedded';
+
+  /// Whether this is embedded content (SOM §11.3).
+  bool get isEmbedded => type == 'Embedded';
 }
 
 /// One `Field(...)` entry of a `@Form([...])` annotation.
@@ -433,6 +465,10 @@ class MetaNode {
         'type': contentType!.type,
         if (contentType!.description.isNotEmpty)
           'description': contentType!.description,
+        if (contentType!.mediaType != null) 'mediaType': contentType!.mediaType,
+        if (contentType!.schema != null) 'schema': contentType!.schema,
+        if (contentType!.shape != null) 'shape': contentType!.shape,
+        if (contentType!.itemKey != null) 'itemKey': contentType!.itemKey,
       },
     if (contentHelp != null) 'contentHelp': contentHelp,
     if (headline != null) 'headline': headline,
@@ -555,6 +591,22 @@ class MetaTreeBuilder {
   /// A node standing for an instance of [cls] (document root, complex field
   /// target, or list element). `fieldAnnotations` / [field] carry the
   /// instantiating field's metadata when there is one.
+  /// The embedded content type of [cls]'s own `content` member: an embedded
+  /// value is the section's whole body (SOM §11.3 rule 7), so the section
+  /// type itself is `format: yaml` with its `content:` block. Other content
+  /// types of the own member stay on the member.
+  MetaContentType? _embeddedOwnContent(ModelClass cls) {
+    for (final f in cls.fields) {
+      if (f.name != 'content') continue;
+      final contentType = _SlotCollector(
+        fieldAnnotations: f.annotations,
+        classAnnotations: const [],
+      ).contentType;
+      return contentType != null && contentType.isEmbedded ? contentType : null;
+    }
+    return null;
+  }
+
   MetaNode _classNode(
     ModelClass cls, {
     required String? memberName,
@@ -597,7 +649,7 @@ class MetaTreeBuilder {
       serializationOrder: slots.serializationOrder,
       min: slots.min,
       unused: slots.unused,
-      contentType: slots.contentType,
+      contentType: slots.contentType ?? _embeddedOwnContent(cls),
       contentHelp: slots.contentHelp,
       headline: slots.headline,
       comment: slots.comment,
@@ -828,10 +880,18 @@ class _SlotCollector {
   MetaContentType? get contentType {
     final a = _first('ContentType');
     if (a == null) return null;
-    return MetaContentType(
-      (a.arguments['type'] as String?) ?? 'text',
-      (a.arguments['description'] as String?) ?? '',
-    );
+    final type = (a.arguments['type'] as String?) ?? 'text';
+    final description = (a.arguments['description'] as String?) ?? '';
+    if (type == 'Embedded') {
+      return MetaContentType.embedded(
+        description,
+        mediaType: a.arguments['mediaType'] as String?,
+        schema: a.arguments['schema'] as String?,
+        shape: a.arguments['shape'] as String?,
+        itemKey: a.arguments['itemKey'] as String?,
+      );
+    }
+    return MetaContentType(type, description);
   }
 
   /// `@ContentHelp(guidance)` — authoring guidance for whoever fills the

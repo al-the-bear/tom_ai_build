@@ -58,13 +58,42 @@ class SomMetaKind(Enum):
 
 
 class SomContentTypeMeta:
-    """The ``@ContentType(type, description)`` annotation captured on a node."""
+    """The ``@ContentType(type, description)`` annotation captured on a node.
 
-    def __init__(self, type: str, description: str) -> None:
+    Both halves are required; the four embedded fields (SOM §11.3) are set
+    only for *type* ``Embedded``, each ``None`` unless the annotation gives
+    it."""
+
+    def __init__(
+        self,
+        type: str,
+        description: str,
+        media_type: Optional[str] = None,
+        schema: Optional[str] = None,
+        shape: Optional[str] = None,
+        item_key: Optional[str] = None,
+    ) -> None:
         #: The declared content type (e.g. ``code``, ``diagram``).
         self.type = type
         #: The human/AI-facing description of the expected content.
         self.description = description
+        #: With *type* ``Embedded``: the media type of the YAML value.
+        self.media_type = media_type
+        #: With *type* ``Embedded``: the JSON Schema the value satisfies, by
+        #: ``$id`` or a path relative to the DocSpecs schema file.
+        self.schema = schema
+        #: With *type* ``Embedded``: the value's top-level shape, ``list``,
+        #: ``map`` or ``value``; ``None`` when the annotation names none
+        #: (``value`` then applies).
+        self.shape = shape
+        #: With *type* ``Embedded`` and *shape* ``list``: the key naming an
+        #: entry.
+        self.item_key = item_key
+
+    @property
+    def is_embedded(self) -> bool:
+        """Whether this is embedded content (SOM §11.3)."""
+        return self.type == "Embedded"
 
 
 class SomFormFieldMeta:

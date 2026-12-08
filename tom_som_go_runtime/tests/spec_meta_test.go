@@ -558,3 +558,87 @@ func TestSpecMetaDiffFormFieldFlags(t *testing.T) {
 		t.Errorf("Code alone must differ")
 	}
 }
+
+// metaEmbeddedModelJSON is a one-class model whose `config` field is
+// `@ContentType(type: 'Embedded', ...)` with all four embedded arguments, and
+// whose `notes` field is plain text content without them.
+const metaEmbeddedModelJSON = `{"modelVersion":1,"modelVersionLabel":"0.1.0+1",` +
+	`"roots":[{"type":"E1","title":"Embedded","sectionId":"E1"}],` +
+	`"classes":{"E1":{"name":"E1","sectionId":"E1",` +
+	`"annotations":[{"name":"Document","arguments":{"title":"Embedded"}},` +
+	`{"name":"SectionId","arguments":{"id":"E1"}}],` +
+	`"fields":[` +
+	`{"name":"config","kind":"content","sectionId":"CFG","contentType":"Embedded",` +
+	`"annotations":[{"name":"ContentType","arguments":{"type":"Embedded",` +
+	`"description":"The rule list.","mediaType":"application/yaml",` +
+	`"schema":"rules.schema.json","shape":"list","itemKey":"id"}}]},` +
+	`{"name":"notes","kind":"content","sectionId":"NTS","contentType":"text",` +
+	`"annotations":[{"name":"ContentType","arguments":{"type":"text",` +
+	`"description":"Free notes."}}]}]}}}`
+
+// TestSpecMetaEmbeddedContentType proves the bridge carries the four embedded
+// @ContentType arguments and the meta diff compares each of them.
+func TestSpecMetaEmbeddedContentType(t *testing.T) {
+	model, err := som.SpecModelFromJSON([]byte(metaEmbeddedModelJSON))
+	if err != nil {
+		t.Fatalf("SpecModelFromJSON: %v", err)
+	}
+	tree, err := som.BuildSomMetaTree(model, "E1")
+	if err != nil {
+		t.Fatalf("BuildSomMetaTree: %v", err)
+	}
+	config := tree.Root.ChildByMember("config")
+	if config == nil || config.ContentType == nil {
+		t.Fatalf("config has no content type")
+	}
+	want := som.SomContentTypeMeta{
+		Type:        "Embedded",
+		Description: "The rule list.",
+		MediaType:   "application/yaml",
+		Schema:      "rules.schema.json",
+		Shape:       "list",
+		ItemKey:     "id",
+	}
+	if *config.ContentType != want {
+		t.Errorf("config content type = %+v, want %+v", *config.ContentType, want)
+	}
+	if !config.ContentType.IsEmbedded() {
+		t.Errorf("config must be embedded")
+	}
+	notes := tree.Root.ChildByMember("notes")
+	if notes == nil || notes.ContentType == nil {
+		t.Fatalf("notes has no content type")
+	}
+	if got := *notes.ContentType; got != (som.SomContentTypeMeta{Type: "text", Description: "Free notes."}) {
+		t.Errorf("notes content type = %+v", got)
+	}
+	if notes.ContentType.IsEmbedded() {
+		t.Errorf("notes must not be embedded")
+	}
+
+	node := func(ct som.SomContentTypeMeta) *som.SomMetaNode {
+		return &som.SomMetaNode{ClassName: "E1", MemberName: "config",
+			Kind: som.SomMetaKindContent, TypeName: "String", ContentType: &ct}
+	}
+	if d := som.SomMetaNodeDiff(node(want), node(want)); d != "" {
+		t.Errorf("equal nodes differ: %s", d)
+	}
+	for field, change := range map[string]func(*som.SomContentTypeMeta){
+		"mediaType": func(c *som.SomContentTypeMeta) { c.MediaType = "text/yaml" },
+		"schema":    func(c *som.SomContentTypeMeta) { c.Schema = "" },
+		"shape":     func(c *som.SomContentTypeMeta) { c.Shape = "map" },
+		"itemKey":   func(c *som.SomContentTypeMeta) { c.ItemKey = "name" },
+	} {
+		other := want
+		change(&other)
+		d := som.SomMetaNodeDiff(node(want), node(other))
+		if !strings.HasPrefix(d, "<root>: contentType."+field+" differs") {
+			t.Errorf("%s: diff = %q", field, d)
+		}
+	}
+	other := want
+	other.Schema = ""
+	if d := som.SomMetaNodeDiff(node(want), node(other)); !strings.HasSuffix(d, "rules.schema.json != null") {
+		t.Errorf("absent schema must print null: %q", d)
+	}
+}

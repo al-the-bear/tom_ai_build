@@ -38,6 +38,22 @@ String? somMetaNodeDiff(SomMetaNode a, SomMetaNode b, {String at = '<root>'}) {
       a.contentType?.description,
       b.contentType?.description,
     ),
+    () => diff(
+      'contentType.mediaType',
+      a.contentType?.mediaType,
+      b.contentType?.mediaType,
+    ),
+    () => diff(
+      'contentType.schema',
+      a.contentType?.schema,
+      b.contentType?.schema,
+    ),
+    () => diff('contentType.shape', a.contentType?.shape, b.contentType?.shape),
+    () => diff(
+      'contentType.itemKey',
+      a.contentType?.itemKey,
+      b.contentType?.itemKey,
+    ),
     () => diff('contentHelp', a.contentHelp, b.contentHelp),
     () => diff('headline', a.headline, b.headline),
     () => diff('comment', a.comment, b.comment),

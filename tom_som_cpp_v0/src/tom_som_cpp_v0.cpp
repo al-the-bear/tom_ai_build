@@ -6147,6 +6147,9 @@ som::SomList D14ProductReleaseManagement::providers() const {
 som::SomList D14ProductReleaseManagement::synchronizationPoints() const {
   return som::SomList(doc(), som::joinPath(path(), "SYNPOI-SYNC-LST"), "SYNPOI-SYNC-xxx");
 }
+DependencyChanges D14ProductReleaseManagement::dependencyChanges() const {
+  return DependencyChanges(doc(), som::joinPath(path(), "dependencyChanges"));
+}
 ImpactSetReference D14ProductReleaseManagement::impactSet() const {
   return ImpactSetReference(doc(), som::joinPath(path(), "impactSet"));
 }
@@ -7289,6 +7292,15 @@ Integrations DependenciesAndIntegrations::integrations() const {
 }
 IntegrationHealthSummary DependenciesAndIntegrations::healthSummary() const {
   return IntegrationHealthSummary(doc(), som::joinPath(path(), "healthSummary"));
+}
+
+DependencyChanges::DependencyChanges(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string DependencyChanges::content() const {
+  return doc().content(som::joinPath(path(), "content"));
+}
+void DependencyChanges::setContent(const std::string& value) {
+  doc().setContent(som::joinPath(path(), "content"), value);
 }
 
 DependencyHealthMonitoring::DependencyHealthMonitoring(som::SpecDocument& doc, std::string path)

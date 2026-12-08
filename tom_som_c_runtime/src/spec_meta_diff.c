@@ -66,6 +66,25 @@ static MetaValue content_type_field(const SomContentTypeMeta *ct,
   return mv_str(want_type ? ct->type : ct->description);
 }
 
+/* The embedded fields of a content type (SOM §11.3): nil content type or an
+ * absent argument → MV_NULL, else the string. */
+static MetaValue content_type_opt(const SomContentTypeMeta *ct,
+                                  const char *(*get)(const SomContentTypeMeta *)) {
+  if (ct == NULL) {
+    return mv_null();
+  }
+  const char *v = get(ct);
+  return v != NULL ? mv_str(v) : mv_null();
+}
+static const char *ct_media_type(const SomContentTypeMeta *ct) {
+  return ct->media_type;
+}
+static const char *ct_schema(const SomContentTypeMeta *ct) { return ct->schema; }
+static const char *ct_shape(const SomContentTypeMeta *ct) { return ct->shape; }
+static const char *ct_item_key(const SomContentTypeMeta *ct) {
+  return ct->item_key;
+}
+
 /* metaValueEq for the scalar MetaValue shapes. Numbers compare by value (only
  * MV_INT appears here); across kinds nothing is equal except the matching
  * branch. Mirrors Go's metaValueEq for scalars (asFloat covers ints; the
@@ -577,6 +596,18 @@ static char *diff_at(const SomMetaNode *a, const SomMetaNode *b,
   CHECK(diff_field(at, "contentType.description",
                    content_type_field(a->content_type, 0),
                    content_type_field(b->content_type, 0)));
+  CHECK(diff_field(at, "contentType.mediaType",
+                   content_type_opt(a->content_type, ct_media_type),
+                   content_type_opt(b->content_type, ct_media_type)));
+  CHECK(diff_field(at, "contentType.schema",
+                   content_type_opt(a->content_type, ct_schema),
+                   content_type_opt(b->content_type, ct_schema)));
+  CHECK(diff_field(at, "contentType.shape",
+                   content_type_opt(a->content_type, ct_shape),
+                   content_type_opt(b->content_type, ct_shape)));
+  CHECK(diff_field(at, "contentType.itemKey",
+                   content_type_opt(a->content_type, ct_item_key),
+                   content_type_opt(b->content_type, ct_item_key)));
   CHECK(diff_field(at, "contentHelp", mv_str(a->content_help),
                    mv_str(b->content_help)));
   CHECK(diff_field(at, "headline", mv_str(a->headline), mv_str(b->headline)));

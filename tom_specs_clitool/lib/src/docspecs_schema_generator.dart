@@ -681,6 +681,22 @@ class _SchemaBuilder {
     return result;
   }
 
+  /// The `content:` block of an embedded section type from its
+  /// `@ContentType('Embedded', …)`; the static validator has already made sure
+  /// `mediaType` and `schema` are there and `shape` is one of the three.
+  EmbeddedContentDef _embeddedContent(MetaContentType contentType) {
+    final shape = contentType.shape;
+    return EmbeddedContentDef(
+      mediaType: contentType.mediaType!,
+      schema: contentType.schema!,
+      shape: shape == null
+          ? EmbeddedShape.value
+          : EmbeddedShape.fromName(shape)!,
+      shapeGiven: shape != null,
+      itemKey: contentType.itemKey,
+    );
+  }
+
   /// Inserts or enriches a section-type. Shared classes surface the same id
   /// at several tree positions; slots merge first-non-null and subsections
   /// union.
@@ -700,13 +716,20 @@ class _SchemaBuilder {
     // format: @Form → <type-name>-form; code/diagram @ContentType → the
     // content type (a `format` makes the validator demand a fenced code
     // block, so plain text sections get none).
+    // Embedded content (SOM §11.3/§13) is `format: yaml` plus the `content:`
+    // block saying what the YAML must be.
     String? format;
+    EmbeddedContentDef? embedded;
     if (node.form != null) {
       format = _registerFormType(typeName, node);
     } else {
-      final contentType = node.contentType?.type;
-      if (contentType != null && !proseContentTypes.contains(contentType)) {
-        format = contentType;
+      final contentType = node.contentType;
+      if (contentType != null && contentType.isEmbedded) {
+        format = 'yaml';
+        embedded = _embeddedContent(contentType);
+      } else if (contentType != null &&
+          !proseContentTypes.contains(contentType.type)) {
+        format = contentType.type;
       }
     }
 
@@ -740,6 +763,7 @@ class _SchemaBuilder {
       prefix: prefix,
       description: description ?? existing?.description,
       format: format ?? existing?.format,
+      content: embedded ?? existing?.content,
       textRequired: textRequired ?? existing?.textRequired,
       minTextLength:
           _extraInt(node, 'MinLength', 'length') ?? existing?.minTextLength,

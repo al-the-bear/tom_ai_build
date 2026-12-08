@@ -40,6 +40,8 @@ import {
   SomMetaNode,
   SomMetaTree,
   FormFieldSpec,
+  SpecModel,
+  buildSomMetaTree,
   somMetaNodeDiff,
 } from '../src/index';
 
@@ -588,7 +590,78 @@ function testDiffFormFieldFlags(): void {
   _check('diffFlags.multiParagraph', mpDiff === '<root>: form field rule differs', String(mpDiff));
 }
 
+/** A model with one `Embedded` content field: its `@ContentType` carries the
+ *  four embedded arguments (SOM §11.3). */
+function _embeddedModel(shape: string): SpecModel {
+  return SpecModel.fromJson({
+    modelVersion: 1,
+    roots: [{ type: 'Emb', title: 'Emb', sectionId: 'E00' }],
+    classes: {
+      Emb: {
+        name: 'Emb',
+        sectionId: 'E00',
+        fields: [
+          {
+            name: 'payload',
+            kind: 'content',
+            sectionId: 'PAY',
+            contentType: 'Embedded',
+            annotations: [
+              {
+                name: 'ContentType',
+                arguments: {
+                  type: 'Embedded',
+                  description: 'The payload.',
+                  mediaType: 'application/yaml',
+                  schema: 'payload.schema.json',
+                  shape,
+                  itemKey: 'id',
+                },
+              },
+            ],
+          },
+          { name: 'note', kind: 'content', sectionId: 'NOTE', contentType: 'text' },
+        ],
+      },
+    },
+  });
+}
+
+function testEmbeddedContentType(): void {
+  const tree = buildSomMetaTree(_embeddedModel('list'));
+  const ct = tree.byPath('E00/PAY')!.contentType!;
+  _check('embedded.type', ct.type === 'Embedded');
+  _check('embedded.isEmbedded', ct.isEmbedded === true);
+  _check('embedded.description', ct.description === 'The payload.');
+  _check('embedded.mediaType', ct.mediaType === 'application/yaml');
+  _check('embedded.schema', ct.schema === 'payload.schema.json');
+  _check('embedded.shape', ct.shape === 'list');
+  _check('embedded.itemKey', ct.itemKey === 'id');
+  const plain = tree.byPath('E00/NOTE')!.contentType!;
+  _check(
+    'embedded.absent',
+    plain.mediaType === null &&
+      plain.schema === null &&
+      plain.shape === null &&
+      plain.itemKey === null &&
+      plain.isEmbedded === false,
+  );
+  const direct = new SomContentTypeMeta('code', 'Code.');
+  _check('embedded.ctorDefault', direct.mediaType === null && direct.itemKey === null);
+
+  const same = buildSomMetaTree(_embeddedModel('list'));
+  _check('embedded.diff.same', somMetaNodeDiff(tree.root, same.root) === null);
+  const other = buildSomMetaTree(_embeddedModel('map'));
+  const d = somMetaNodeDiff(tree.root, other.root);
+  _check(
+    'embedded.diff.shape',
+    d !== null && d.includes('contentType.shape differs'),
+    String(d),
+  );
+}
+
 function main(): number {
+  testEmbeddedContentType();
   testWiring();
   testMetadataSlots();
   testById();

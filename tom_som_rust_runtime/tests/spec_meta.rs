@@ -167,6 +167,7 @@ fn meta_fixture_tree() -> SomMetaTree {
                         content_type: Some(SomContentTypeMeta {
                             type_: "diagram".to_string(),
                             description: "A mermaid context diagram.".to_string(),
+                            ..SomContentTypeMeta::default()
                         }),
                         doc_comment: "What the system covers.".to_string(),
                         ..SomMetaNode::new()
@@ -798,4 +799,66 @@ fn spec_meta_diff_form_field_flags() {
         differs(form_node(true, false), form_node(false, false)),
         "code alone must differ"
     );
+}
+
+/// Embedded content (SOM §11.3): a bridged field whose `@ContentType` is
+/// `Embedded` carries the four arguments the annotation gives, a plain one
+/// none, and the meta diff reports a difference in any of them.
+#[test]
+fn spec_meta_embedded_content_type() {
+    use tom_som_rust_runtime::{build_som_meta_tree, som_meta_node_diff, SpecModel};
+    let model = SpecModel::from_json_str(
+        r#"{"roots":[{"type":"EmbDoc","title":"Emb Doc","sectionId":"EMB"}],
+        "classes":{"EmbDoc":{"name":"EmbDoc","sectionId":"EMB",
+        "annotations":[{"name":"Document"},
+        {"name":"SectionId","arguments":{"id":"EMB"}}],
+        "fields":[
+        {"name":"stages","kind":"content","type":"String","contentType":"Embedded",
+         "annotations":[{"name":"ContentType","arguments":{"type":"Embedded",
+         "description":"The stages.","mediaType":"application/yaml",
+         "schema":"stages.schema.json","shape":"list","itemKey":"id"}}]},
+        {"name":"notes","kind":"content","type":"String","contentType":"text",
+         "annotations":[{"name":"ContentType","arguments":{"type":"text",
+         "description":"Notes."}}]}]}}}"#,
+    )
+    .expect("model");
+    let tree = build_som_meta_tree(&model, "EmbDoc").expect("tree");
+    let stages = tree.by_path("EMB/stages").expect("stages node");
+    let ct = stages.content_type.clone().expect("content type");
+    assert!(ct.is_embedded());
+    assert_eq!(ct.description, "The stages.");
+    assert_eq!(ct.media_type.as_deref(), Some("application/yaml"));
+    assert_eq!(ct.schema.as_deref(), Some("stages.schema.json"));
+    assert_eq!(ct.shape.as_deref(), Some("list"));
+    assert_eq!(ct.item_key.as_deref(), Some("id"));
+
+    let notes = tree.by_path("EMB/notes").expect("notes node");
+    let plain = notes.content_type.clone().expect("content type");
+    assert!(!plain.is_embedded());
+    assert_eq!(
+        (plain.media_type, plain.schema, plain.shape, plain.item_key),
+        (None, None, None, None)
+    );
+
+    let with_ct = |ct: SomContentTypeMeta| SomMetaNode {
+        class_name: "EmbDoc".to_string(),
+        member_name: "stages".to_string(),
+        kind: SOM_META_KIND_CONTENT.to_string(),
+        type_name: "String".to_string(),
+        content_type: Some(ct),
+        ..SomMetaNode::new()
+    };
+    assert!(som_meta_node_diff(&with_ct(ct.clone()), &with_ct(ct.clone())).is_none());
+    let reshaped = SomContentTypeMeta {
+        shape: Some("map".to_string()),
+        ..ct.clone()
+    };
+    let d = som_meta_node_diff(&with_ct(ct.clone()), &with_ct(reshaped)).expect("diff");
+    assert!(d.contains("contentType.shape"), "{d}");
+    let keyless = SomContentTypeMeta {
+        item_key: None,
+        ..ct.clone()
+    };
+    let d = som_meta_node_diff(&with_ct(ct), &with_ct(keyless)).expect("diff");
+    assert!(d.contains("contentType.itemKey"), "{d}");
 }

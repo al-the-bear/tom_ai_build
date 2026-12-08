@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * Structural comparison of two {@link SomMetaNode} subtrees — a faithful port
@@ -80,23 +81,17 @@ public final class SpecMetaDiff {
     if (!d.isEmpty()) {
       return d;
     }
-    d =
-        diff(
-            at,
-            "contentType.type",
-            contentTypeField(a.contentType, true),
-            contentTypeField(b.contentType, true));
-    if (!d.isEmpty()) {
-      return d;
-    }
-    d =
-        diff(
-            at,
-            "contentType.description",
-            contentTypeField(a.contentType, false),
-            contentTypeField(b.contentType, false));
-    if (!d.isEmpty()) {
-      return d;
+    for (Map.Entry<String, Function<SomContentTypeMeta, String>> f :
+        CONTENT_TYPE_FIELDS.entrySet()) {
+      d =
+          diff(
+              at,
+              "contentType." + f.getKey(),
+              contentTypeField(a.contentType, f.getValue()),
+              contentTypeField(b.contentType, f.getValue()));
+      if (!d.isEmpty()) {
+        return d;
+      }
     }
     d = diff(at, "contentHelp", a.contentHelp, b.contentHelp);
     if (!d.isEmpty()) {
@@ -195,11 +190,23 @@ public final class SpecMetaDiff {
     return names;
   }
 
-  private static Object contentTypeField(SomContentTypeMeta ct, boolean wantType) {
-    if (ct == null) {
-      return null;
-    }
-    return wantType ? ct.type : ct.description;
+  /** The {@link SomContentTypeMeta} fields the diff compares, in order. */
+  private static final Map<String, Function<SomContentTypeMeta, String>> CONTENT_TYPE_FIELDS =
+      new LinkedHashMap<>();
+
+  static {
+    CONTENT_TYPE_FIELDS.put("type", ct -> ct.type);
+    CONTENT_TYPE_FIELDS.put("description", ct -> ct.description);
+    CONTENT_TYPE_FIELDS.put("mediaType", ct -> ct.mediaType);
+    CONTENT_TYPE_FIELDS.put("schema", ct -> ct.schema);
+    CONTENT_TYPE_FIELDS.put("shape", ct -> ct.shape);
+    CONTENT_TYPE_FIELDS.put("itemKey", ct -> ct.itemKey);
+  }
+
+  /** {@code get(ct)}, null when the node has no {@code @ContentType}. */
+  private static Object contentTypeField(
+      SomContentTypeMeta ct, Function<SomContentTypeMeta, String> get) {
+    return ct == null ? null : get.apply(ct);
   }
 
   private static String metaFormDiff(String at, SomFormMeta a, SomFormMeta b) {

@@ -47,6 +47,17 @@ MetaValue contentTypeField(const std::optional<SomContentTypeMeta>& ct,
   return mvStr(wantType ? ct->type : ct->description);
 }
 
+/* The embedded fields of a content type (SOM §11.3): absent content type or
+ * absent argument → Null, else the string. */
+MetaValue contentTypeOpt(
+    const std::optional<SomContentTypeMeta>& ct,
+    std::optional<std::string> SomContentTypeMeta::*member) {
+  if (!ct.has_value() || !((*ct).*member).has_value()) {
+    return mvNull();
+  }
+  return mvStr(*((*ct).*member));
+}
+
 /* metaValueEq for the scalar MetaValue shapes. Numbers compare by value (only
  * Int appears here); across kinds nothing is equal except the matching
  * branch. */
@@ -398,6 +409,18 @@ std::string diffAt(const SomMetaNode& a, const SomMetaNode& b,
   CHECK(diffField(at, "contentType.description",
                   contentTypeField(a.contentType, false),
                   contentTypeField(b.contentType, false)));
+  CHECK(diffField(at, "contentType.mediaType",
+                  contentTypeOpt(a.contentType, &SomContentTypeMeta::mediaType),
+                  contentTypeOpt(b.contentType, &SomContentTypeMeta::mediaType)));
+  CHECK(diffField(at, "contentType.schema",
+                  contentTypeOpt(a.contentType, &SomContentTypeMeta::schema),
+                  contentTypeOpt(b.contentType, &SomContentTypeMeta::schema)));
+  CHECK(diffField(at, "contentType.shape",
+                  contentTypeOpt(a.contentType, &SomContentTypeMeta::shape),
+                  contentTypeOpt(b.contentType, &SomContentTypeMeta::shape)));
+  CHECK(diffField(at, "contentType.itemKey",
+                  contentTypeOpt(a.contentType, &SomContentTypeMeta::itemKey),
+                  contentTypeOpt(b.contentType, &SomContentTypeMeta::itemKey)));
   CHECK(diffField(at, "contentHelp", mvStr(a.contentHelp),
                   mvStr(b.contentHelp)));
   CHECK(diffField(at, "headline", mvStr(a.headline), mvStr(b.headline)));

@@ -68,13 +68,33 @@ func somMetaNodeDiffAt(a, b *SomMetaNode, at string) string {
 		func() string { return diff("unused", a.Unused, b.Unused) },
 		func() string {
 			return diff("contentType.type",
-				contentTypeField(a.ContentType, true),
-				contentTypeField(b.ContentType, true))
+				contentTypeField(a.ContentType, ctType),
+				contentTypeField(b.ContentType, ctType))
 		},
 		func() string {
 			return diff("contentType.description",
-				contentTypeField(a.ContentType, false),
-				contentTypeField(b.ContentType, false))
+				contentTypeField(a.ContentType, ctDescription),
+				contentTypeField(b.ContentType, ctDescription))
+		},
+		func() string {
+			return diff("contentType.mediaType",
+				contentTypeOptField(a.ContentType, ctMediaType),
+				contentTypeOptField(b.ContentType, ctMediaType))
+		},
+		func() string {
+			return diff("contentType.schema",
+				contentTypeOptField(a.ContentType, ctSchema),
+				contentTypeOptField(b.ContentType, ctSchema))
+		},
+		func() string {
+			return diff("contentType.shape",
+				contentTypeOptField(a.ContentType, ctShape),
+				contentTypeOptField(b.ContentType, ctShape))
+		},
+		func() string {
+			return diff("contentType.itemKey",
+				contentTypeOptField(a.ContentType, ctItemKey),
+				contentTypeOptField(b.ContentType, ctItemKey))
 		},
 		func() string { return diff("contentHelp", a.ContentHelp, b.ContentHelp) },
 		func() string { return diff("headline", a.Headline, b.Headline) },
@@ -131,14 +151,30 @@ func memberNames(nodes []*SomMetaNode) []string {
 	return names
 }
 
-func contentTypeField(ct *SomContentTypeMeta, wantType bool) interface{} {
+// The SomContentTypeMeta field readers the diff compares.
+func ctType(ct *SomContentTypeMeta) string        { return ct.Type }
+func ctDescription(ct *SomContentTypeMeta) string { return ct.Description }
+func ctMediaType(ct *SomContentTypeMeta) string   { return ct.MediaType }
+func ctSchema(ct *SomContentTypeMeta) string      { return ct.Schema }
+func ctShape(ct *SomContentTypeMeta) string       { return ct.Shape }
+func ctItemKey(ct *SomContentTypeMeta) string     { return ct.ItemKey }
+
+// contentTypeField is get(ct), nil when the node has no @ContentType.
+func contentTypeField(ct *SomContentTypeMeta, get func(*SomContentTypeMeta) string) interface{} {
 	if ct == nil {
 		return nil
 	}
-	if wantType {
-		return ct.Type
+	return get(ct)
+}
+
+// contentTypeOptField is contentTypeField for an optional (embedded) field:
+// "" (absent) reads as nil too, so a message prints `null` for it as the
+// sibling ports do for an absent argument.
+func contentTypeOptField(ct *SomContentTypeMeta, get func(*SomContentTypeMeta) string) interface{} {
+	if ct == nil || get(ct) == "" {
+		return nil
 	}
-	return ct.Description
+	return get(ct)
 }
 
 func optIntRepr(v *int) interface{} {

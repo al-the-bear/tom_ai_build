@@ -36,6 +36,26 @@ Map<String, dynamic> _fixtureJson() => {
           'doc': 'Why the system exists.',
         },
         {
+          // Embedded content (SOM §11.3) with all four embedded arguments
+          // but `schema`, so the record carries the present ones only.
+          'name': 'rules',
+          'kind': 'content',
+          'sectionId': 'rules',
+          'contentType': 'Embedded',
+          'annotations': [
+            {
+              'name': 'ContentType',
+              'arguments': {
+                'type': 'Embedded',
+                'description': 'The rule list.',
+                'mediaType': 'application/yaml',
+                'shape': 'list',
+                'itemKey': 'id',
+              },
+            },
+          ],
+        },
+        {
           'name': 'owner',
           'kind': 'form',
           'sectionId': 'owner',
@@ -117,6 +137,17 @@ Map<String, dynamic> _fixtureJson() => {
 };
 
 SpecModel _fixtureModel() => SpecModel.fromJson(_fixtureJson());
+
+/// [_fixtureJson] with the `rules` field's `schema` argument given too.
+Map<String, dynamic> _withSchemaJson() {
+  final json = _fixtureJson();
+  final classes = json['classes'] as Map<String, dynamic>;
+  final fields = classes['SolutionBlueprint']['fields'] as List;
+  final rules = fields.firstWhere((f) => f['name'] == 'rules') as Map;
+  final ann = (rules['annotations'] as List).single as Map;
+  (ann['arguments'] as Map)['schema'] = 'rules.schema.json';
+  return json;
+}
 
 /// [_fixtureJson] plus a **second** document root, so an assertion about the
 /// generated root registry (SOM §8) proves it carries one entry *per root*
@@ -405,6 +436,33 @@ void main() {
         dir.deleteSync(recursive: true);
       }
     }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('the content-type record carries the embedded arguments the '
+        'annotation gives (SOM §11.3)', () {
+      expect(
+        source,
+        contains(
+          '&som.SomContentTypeMeta{Type: "Embedded", '
+          'Description: "The rule list.", MediaType: "application/yaml", '
+          'Shape: "list", ItemKey: "id"}',
+        ),
+      );
+      expect(source, isNot(contains('Schema:')));
+      expect(
+        source,
+        contains('&som.SomContentTypeMeta{Type: "text", Description: ""}'),
+      );
+      final all = SomGoMetaEmitter(
+        SpecModel.fromJson(_withSchemaJson()),
+      ).generateLibrary();
+      expect(
+        all,
+        contains(
+          'MediaType: "application/yaml", Schema: "rules.schema.json", '
+          'Shape: "list", ItemKey: "id"}',
+        ),
+      );
+    });
 
     test('the emitted module is gofmt-stable by construction', () {
       final go = findGoToolchain();

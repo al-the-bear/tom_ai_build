@@ -279,6 +279,8 @@ export 'src/serialization_order.dart'
 export 'src/validator.dart'
     show
         validateModel,
+        checkEmbeddedContentType,
+        embeddedContentTypeArguments,
         validateStructuralInvariants,
         sectionIdCoverageGaps,
         unreachableClasses;

@@ -356,12 +356,19 @@ class SomTypeScriptMetaEmitter {
     if (f.min != null) add('min', '${f.min}');
     if (f.annotation('Unused') != null) add('unused', 'true');
     if (f.contentType != null) {
-      final desc =
-          '${f.annotation('ContentType')?.argument('description') ?? ''}';
+      final ct = f.annotation('ContentType');
+      final desc = '${ct?.argument('description') ?? ''}';
+      // The embedded arguments (SOM §11.3), only those the annotation gives.
+      final embedded = [
+        for (final name in const ['mediaType', 'schema', 'shape', 'itemKey'])
+          if (ct?.argument(name) is String)
+            '$name: ${_str(ct!.argument(name) as String)}',
+      ];
       add(
         'contentType',
         'new SomContentTypeMeta(${_str(f.contentType!)}, '
-            '${_str(desc)})',
+            '${_str(desc)}'
+            '${embedded.isEmpty ? '' : ', { ${embedded.join(', ')} }'})',
       );
     }
     if (f.help != null) add('contentHelp', _str(f.help!));

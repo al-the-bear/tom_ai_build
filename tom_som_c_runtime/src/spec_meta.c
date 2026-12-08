@@ -64,6 +64,10 @@ SomMetaNode *som_meta_node_new(void) {
   return n;
 }
 
+int som_content_type_is_embedded(const SomContentTypeMeta *ct) {
+  return ct != NULL && ct->type != NULL && strcmp(ct->type, "Embedded") == 0;
+}
+
 static void free_node_contents(SomMetaNode *n) {
   free(n->class_name);
   free(n->member_name);
@@ -82,6 +86,10 @@ static void free_node_contents(SomMetaNode *n) {
   if (n->content_type != NULL) {
     free(n->content_type->type);
     free(n->content_type->description);
+    free(n->content_type->media_type);
+    free(n->content_type->schema);
+    free(n->content_type->shape);
+    free(n->content_type->item_key);
     free(n->content_type);
   }
   if (n->form != NULL) {

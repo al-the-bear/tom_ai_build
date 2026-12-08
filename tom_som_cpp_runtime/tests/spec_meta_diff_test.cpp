@@ -38,7 +38,15 @@ const char* kModel =
     "\"fields\":[{\"name\":\"control\",\"kind\":\"form\","
     "\"sectionId\":\"DIF-CTL\",\"formFields\":["
     "{\"name\":\"notes\",\"type\":\"String\",\"multiParagraph\":true},"
-    "{\"name\":\"pattern\",\"type\":\"String\",\"code\":true}]}]}}}";
+    "{\"name\":\"pattern\",\"type\":\"String\",\"code\":true}]},"
+    "{\"name\":\"stages\",\"kind\":\"content\",\"type\":\"String\","
+    "\"contentType\":\"Embedded\",\"annotations\":[{\"name\":\"ContentType\","
+    "\"arguments\":{\"type\":\"Embedded\",\"description\":\"The stages.\","
+    "\"mediaType\":\"application/yaml\",\"schema\":\"stages.schema.json\","
+    "\"shape\":\"list\",\"itemKey\":\"id\"}}]},"
+    "{\"name\":\"notes\",\"kind\":\"content\",\"type\":\"String\","
+    "\"contentType\":\"text\",\"annotations\":[{\"name\":\"ContentType\","
+    "\"arguments\":{\"type\":\"text\",\"description\":\"Notes.\"}}]}]}}}";
 
 std::unique_ptr<som::SomMetaTree> build(const som::SpecModel& model) {
   std::string err;
@@ -93,6 +101,38 @@ int main() {
   std::string d2 = som::somMetaNodeDiff(*a->root(), *b->root());
   check("MD3: a form field differing only in code is reported",
         d2.find("form field pattern differs") != std::string::npos, d2);
+  if (pattern != nullptr) pattern->code = true;
+
+  // Embedded content (SOM §11.3): the bridge carries the four arguments.
+  som::SomMetaNode* stages = b->byPath("DIF/stages");
+  som::SomContentTypeMeta* ct =
+      stages != nullptr && stages->contentType.has_value()
+          ? &*stages->contentType
+          : nullptr;
+  check("EC1: an Embedded @ContentType carries its four arguments",
+        ct != nullptr && ct->isEmbedded() &&
+            ct->description == "The stages." &&
+            ct->mediaType == std::optional<std::string>("application/yaml") &&
+            ct->schema == std::optional<std::string>("stages.schema.json") &&
+            ct->shape == std::optional<std::string>("list") &&
+            ct->itemKey == std::optional<std::string>("id"));
+  som::SomMetaNode* plain = b->byPath("DIF/notes");
+  check("EC2: a plain @ContentType leaves the four arguments absent",
+        plain != nullptr && plain->contentType.has_value() &&
+            !plain->contentType->isEmbedded() &&
+            !plain->contentType->mediaType && !plain->contentType->schema &&
+            !plain->contentType->shape && !plain->contentType->itemKey);
+  if (ct != nullptr) {
+    ct->shape = "map";
+    std::string d3 = som::somMetaNodeDiff(*a->root(), *b->root());
+    check("EC3: a content type differing only in shape is reported",
+          d3.find("contentType.shape") != std::string::npos, d3);
+    ct->shape = "list";
+    ct->itemKey = std::nullopt;
+    std::string d4 = som::somMetaNodeDiff(*a->root(), *b->root());
+    check("EC4: a content type missing its itemKey is reported",
+          d4.find("contentType.itemKey") != std::string::npos, d4);
+  }
 
   if (g_failures == 0) {
     std::printf("spec_meta_diff_test: %d checks passed\n", g_checks);

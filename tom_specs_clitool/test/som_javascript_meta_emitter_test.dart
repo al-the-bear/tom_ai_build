@@ -90,6 +90,27 @@ Map<String, dynamic> _fixtureJson() => {
           'enumValues': ['low', 'medium', 'high'],
         },
         {
+          // Embedded content (SOM §11.3): the @ContentType annotation carries
+          // the embedded arguments; `schema` is left out to show that only
+          // the arguments present are emitted.
+          'name': 'payload',
+          'kind': 'content',
+          'sectionId': 'payload',
+          'contentType': 'Embedded',
+          'annotations': [
+            {
+              'name': 'ContentType',
+              'arguments': {
+                'type': 'Embedded',
+                'description': 'The structured payload.',
+                'mediaType': 'application/yaml',
+                'shape': 'list',
+                'itemKey': 'id',
+              },
+            },
+          ],
+        },
+        {
           // Recursive: Risk inside Risk — becomes a terminal re-entry.
           'name': 'mitigation',
           'kind': 'complex',
@@ -206,6 +227,12 @@ if (solutionBlueprint.vision.meta !==
 }
 expectEq(solutionBlueprint.vision.meta.sectionId, 'vision', 'vision id');
 expectEq(solutionBlueprint.risks.meta.min, 2, 'risks @Min');
+// The embedded @ContentType arguments reach the generated node (SOM §11.3).
+const payloadCt = solutionBlueprint.risks.item(0).payload.meta.contentType;
+expectEq(payloadCt.mediaType, 'application/yaml', 'payload mediaType');
+expectEq(payloadCt.schema, null, 'payload schema (absent)');
+expectEq(payloadCt.shape, 'list', 'payload shape');
+expectEq(payloadCt.itemKey, 'id', 'payload itemKey');
 expectEq(
     solutionBlueprint.risks.meta.sectionIdPattern,
     'RISK-ITEM-xxx',
@@ -388,6 +415,19 @@ void main() {
         dir.deleteSync(recursive: true);
       }
     }, timeout: const Timeout(Duration(minutes: 2)));
+
+    test('an Embedded content type carries the embedded arguments the '
+        'annotation gives (SOM §11.3)', () {
+      expect(
+        source,
+        contains(
+          'new SomContentTypeMeta("Embedded", "The structured payload.", '
+          '{ mediaType: "application/yaml", shape: "list", itemKey: "id" })',
+        ),
+      );
+      // A plain content type stays two-argument.
+      expect(source, isNot(contains('"text", "", {')));
+    });
 
     test('a reserved member name in the model is rejected loudly', () {
       final bad = SpecModel.fromJson({

@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-07T19:58:08.012703 by tom_d4rt_generator 1.72.0
+// Generated: 2026-12-08T09:24:57.611406 by tom_d4rt_generator 1.72.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -359,6 +359,7 @@ class SomV0Bridge {
       _createDeliveryScopeAndAcceptanceBridge(),
       _createDeliveryTransitionAndRolloutBridge(),
       _createDependenciesAndIntegrationsBridge(),
+      _createDependencyChangesBridge(),
       _createDependencyHealthMonitoringBridge(),
       _createDependencyInjectionStructureBridge(),
       _createDependencyManagementBridge(),
@@ -4512,6 +4513,7 @@ class SomV0Bridge {
       _createDeliveryScopeAndAcceptance$NavBridge(),
       _createDeliveryTransitionAndRollout$NavBridge(),
       _createDependenciesAndIntegrations$NavBridge(),
+      _createDependencyChanges$NavBridge(),
       _createDependencyHealthMonitoring$NavBridge(),
       _createDependencyInjectionStructure$NavBridge(),
       _createDependencyManagement$NavBridge(),
@@ -6389,6 +6391,7 @@ class SomV0Bridge {
       'DeliveryScopeAndAcceptance': _createDeliveryScopeAndAcceptanceBridge,
       'DeliveryTransitionAndRollout': _createDeliveryTransitionAndRolloutBridge,
       'DependenciesAndIntegrations': _createDependenciesAndIntegrationsBridge,
+      'DependencyChanges': _createDependencyChangesBridge,
       'DependencyHealthMonitoring': _createDependencyHealthMonitoringBridge,
       'DependencyInjectionStructure': _createDependencyInjectionStructureBridge,
       'DependencyManagement': _createDependencyManagementBridge,
@@ -13054,6 +13057,7 @@ class SomV0Bridge {
           _createDeliveryTransitionAndRollout$NavBridge,
       'DependenciesAndIntegrations\$Nav':
           _createDependenciesAndIntegrations$NavBridge,
+      'DependencyChanges\$Nav': _createDependencyChanges$NavBridge,
       'DependencyHealthMonitoring\$Nav':
           _createDependencyHealthMonitoring$NavBridge,
       'DependencyInjectionStructure\$Nav':
@@ -15366,6 +15370,7 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.DeliveryTransitionAndRollout,
       'DependenciesAndIntegrations':
           $tom_som_dart_v0_1.DependenciesAndIntegrations,
+      'DependencyChanges': $tom_som_dart_v0_1.DependencyChanges,
       'DependencyHealthMonitoring':
           $tom_som_dart_v0_1.DependencyHealthMonitoring,
       'DependencyInjectionStructure':
@@ -22550,6 +22555,7 @@ class SomV0Bridge {
           $tom_som_dart_v0_2.DeliveryTransitionAndRollout$Nav,
       'DependenciesAndIntegrations\$Nav':
           $tom_som_dart_v0_2.DependenciesAndIntegrations$Nav,
+      'DependencyChanges\$Nav': $tom_som_dart_v0_2.DependencyChanges$Nav,
       'DependencyHealthMonitoring\$Nav':
           $tom_som_dart_v0_2.DependencyHealthMonitoring$Nav,
       'DependencyInjectionStructure\$Nav':
@@ -25188,6 +25194,7 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DependenciesAndIntegrations':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'DependencyChanges': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DependencyHealthMonitoring':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'DependencyInjectionStructure':
@@ -32707,6 +32714,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DependenciesAndIntegrations\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'DependencyChanges\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DependencyHealthMonitoring\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'DependencyInjectionStructure\$Nav':
@@ -35925,6 +35934,7 @@ class SomV0Bridge {
       'DeliveryScopeAndAcceptance': ['SomNode'],
       'DeliveryTransitionAndRollout': ['SomNode'],
       'DependenciesAndIntegrations': ['SomNode'],
+      'DependencyChanges': ['SomNode'],
       'DependencyHealthMonitoring': ['SomNode'],
       'DependencyInjectionStructure': ['SomNode'],
       'DependencyManagement': ['SomNode'],
@@ -40085,6 +40095,7 @@ class SomV0Bridge {
       'DeliveryScopeAndAcceptance\$Nav': ['SomMetaRef'],
       'DeliveryTransitionAndRollout\$Nav': ['SomMetaRef'],
       'DependenciesAndIntegrations\$Nav': ['SomMetaRef'],
+      'DependencyChanges\$Nav': ['SomMetaRef'],
       'DependencyHealthMonitoring\$Nav': ['SomMetaRef'],
       'DependencyInjectionStructure\$Nav': ['SomMetaRef'],
       'DependencyManagement\$Nav': ['SomMetaRef'],
@@ -89843,6 +89854,12 @@ BridgedClass _createD14ProductReleaseManagementBridge() {
             'D14ProductReleaseManagement',
           )
           .synchronizationPoints,
+      'dependencyChanges': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
+            target,
+            'D14ProductReleaseManagement',
+          )
+          .dependencyChanges,
       'impactSet': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.D14ProductReleaseManagement>(
             target,
@@ -90003,6 +90020,7 @@ BridgedClass _createD14ProductReleaseManagementBridge() {
       'providers': 'SomList<ProviderEntry> get providers',
       'synchronizationPoints':
           'SomList<SyncPointEntry> get synchronizationPoints',
+      'dependencyChanges': 'DependencyChanges get dependencyChanges',
       'impactSet': 'ImpactSetReference get impactSet',
       'deliveryRecord': 'DeliveryRecord get deliveryRecord',
       'doc': 'SpecDocument get doc',
@@ -102183,6 +102201,166 @@ BridgedClass _createDependenciesAndIntegrationsBridge() {
     setterSignatures: {
       'content': 'set content(String value)',
       'dependencyDiagram': 'set dependencyDiagram(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// DependencyChanges Bridge
+// =============================================================================
+
+BridgedClass _createDependencyChangesBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.DependencyChanges,
+    name: 'DependencyChanges',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.DependencyChanges,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'DependencyChanges');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'DependencyChanges',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'DependencyChanges',
+        );
+        return $tom_som_dart_v0_1.DependencyChanges(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+            target,
+            'DependencyChanges',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+            target,
+            'DependencyChanges',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+            target,
+            'DependencyChanges',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+            target,
+            'DependencyChanges',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+            target,
+            'DependencyChanges',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+            target,
+            'DependencyChanges',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+            target,
+            'DependencyChanges',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+            target,
+            'DependencyChanges',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+            target,
+            'DependencyChanges',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+                target,
+                'DependencyChanges',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+                target,
+                'DependencyChanges',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+                target,
+                'DependencyChanges',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+                target,
+                'DependencyChanges',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.DependencyChanges>(
+                target,
+                'DependencyChanges',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'DependencyChanges(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -937289,6 +937467,12 @@ BridgedClass _createD14ProductReleaseManagement$NavBridge() {
             'D14ProductReleaseManagement\$Nav',
           )
           .synchronizationPoints,
+      'dependencyChanges': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
+            target,
+            'D14ProductReleaseManagement\$Nav',
+          )
+          .dependencyChanges,
       'impactSet': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Nav>(
             target,
@@ -937334,6 +937518,7 @@ BridgedClass _createD14ProductReleaseManagement$NavBridge() {
       'providers': 'SomListMetaRef<ProviderEntry\$Nav> get providers',
       'synchronizationPoints':
           'SomListMetaRef<SyncPointEntry\$Nav> get synchronizationPoints',
+      'dependencyChanges': 'DependencyChanges\$Nav get dependencyChanges',
       'impactSet': 'ImpactSetReference\$Nav get impactSet',
       'deliveryRecord': 'DeliveryRecord\$Nav get deliveryRecord',
       'tree': 'SomMetaTree get tree',
@@ -943553,6 +943738,72 @@ BridgedClass _createDependenciesAndIntegrations$NavBridge() {
           'SharedInfrastructureDependencies\$Nav get sharedInfrastructureDependencies',
       'integrations': 'Integrations\$Nav get integrations',
       'healthSummary': 'IntegrationHealthSummary\$Nav get healthSummary',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// DependencyChanges$Nav Bridge
+// =============================================================================
+
+BridgedClass _createDependencyChanges$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.DependencyChanges$Nav,
+    name: 'DependencyChanges\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.DependencyChanges$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'DependencyChanges\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'DependencyChanges\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'DependencyChanges\$Nav',
+        );
+        return $tom_som_dart_v0_2.DependencyChanges$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DependencyChanges$Nav>(
+            target,
+            'DependencyChanges\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DependencyChanges$Nav>(
+            target,
+            'DependencyChanges\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DependencyChanges$Nav>(
+            target,
+            'DependencyChanges\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.DependencyChanges$Nav>(
+            target,
+            'DependencyChanges\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'DependencyChanges\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',

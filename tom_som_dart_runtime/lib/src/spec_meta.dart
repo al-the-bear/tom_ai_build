@@ -60,11 +60,36 @@ class SomContentTypeMeta {
   /// The human/AI-facing description of the expected content.
   final String description;
 
+  /// With [type] `Embedded` (SOM §11.3): the media type of the YAML value.
+  final String? mediaType;
+
+  /// With [type] `Embedded`: the JSON Schema the value satisfies, by `$id` or
+  /// a path relative to the DocSpecs schema file.
+  final String? schema;
+
+  /// With [type] `Embedded`: the value's top-level shape, `list`, `map` or
+  /// `value`; null when the annotation names none (`value` then applies).
+  final String? shape;
+
+  /// With [type] `Embedded` and [shape] `list`: the key naming an entry.
+  final String? itemKey;
+
   /// Both halves of `@ContentType` are required. The [type] alone tells a
   /// generic editor which content lane a leaf is in, but the [description] is
   /// what an authoring agent is actually shown, so an annotation that carried
-  /// only the type would leave that prompt with nothing to say.
-  const SomContentTypeMeta({required this.type, required this.description});
+  /// only the type would leave that prompt with nothing to say. The four
+  /// embedded fields are set only for [type] `Embedded`.
+  const SomContentTypeMeta({
+    required this.type,
+    required this.description,
+    this.mediaType,
+    this.schema,
+    this.shape,
+    this.itemKey,
+  });
+
+  /// Whether this is embedded content (SOM §11.3).
+  bool get isEmbedded => type == 'Embedded';
 }
 
 /// One field of a `@Form` section (SOM §7.1 `FormMeta.fields`).

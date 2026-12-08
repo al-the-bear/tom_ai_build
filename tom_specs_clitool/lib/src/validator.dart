@@ -246,6 +246,20 @@ const String _sectionIdSlot = '@sectionId';
     }
   }
 
+  // `tom_specs_model_rules.md` §5.6 — embedded content (`@ContentType`
+  // `'Embedded'`): its four named arguments, on any member that carries it.
+  for (final className in reachable) {
+    final cls = classes[className];
+    if (cls == null) continue;
+    for (final field in cls.fields) {
+      final anno = field.getAnnotation('ContentType');
+      if (anno == null) continue;
+      errors.addAll(
+        checkEmbeddedContentType('$className.${field.name}', anno.arguments),
+      );
+    }
+  }
+
   // `tom_specs_model_rules.md` §5.7 — cycle detection
   final cycleError = _detectCycles(classes, rootTypeName);
   if (cycleError != null) {
@@ -258,6 +272,55 @@ const String _sectionIdSlot = '@sectionId';
   _validateStructuralInvariants(classes, errors, warnings);
 
   return (errors: errors, warnings: warnings);
+}
+
+/// The named arguments of `@ContentType` that describe embedded content.
+const embeddedContentTypeArguments = [
+  'mediaType',
+  'schema',
+  'shape',
+  'itemKey',
+];
+
+/// The errors of one `@ContentType` annotation's [arguments] at [where]
+/// (`Class.member`), by `tom_specs_model_rules.md` §5.6: with `'Embedded'`,
+/// `mediaType` and `schema` are required, `shape` is `list`, `map` or `value`,
+/// and `itemKey` needs `shape: list`; with any other type none of the four
+/// embedded arguments may be given.
+List<String> checkEmbeddedContentType(
+  String where,
+  Map<String, Object?> arguments,
+) {
+  final type = arguments['type'] as String? ?? 'Form';
+  final given = [
+    for (final name in embeddedContentTypeArguments)
+      if (arguments[name] != null) name,
+  ];
+  if (type != 'Embedded') {
+    return [
+      if (given.isNotEmpty)
+        '$where: @ContentType("$type") — ${given.join(', ')} '
+            '${given.length == 1 ? 'is' : 'are'} allowed only with '
+            '@ContentType("Embedded")',
+    ];
+  }
+  bool blank(String name) {
+    final value = arguments[name];
+    return value is! String || value.trim().isEmpty;
+  }
+
+  final shape = arguments['shape'] as String?;
+  return [
+    for (final name in const ['mediaType', 'schema'])
+      if (blank(name))
+        '$where: @ContentType("Embedded") requires a non-empty "$name"',
+    if (shape != null && !const {'list', 'map', 'value'}.contains(shape))
+      '$where: @ContentType("Embedded") shape "$shape" is not one of '
+          'list, map, value',
+    if (arguments['itemKey'] != null && shape != 'list')
+      '$where: @ContentType("Embedded") itemKey is allowed only with '
+          'shape "list"',
+  ];
 }
 
 // ---------------------------------------------------------------------------

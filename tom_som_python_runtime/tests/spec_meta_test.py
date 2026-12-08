@@ -44,6 +44,8 @@ from tom_som_runtime import (  # noqa: E402
     SomMetaKind,
     SomMetaNode,
     SomMetaTree,
+    SpecModel,
+    build_som_meta_tree,
     som_meta_node_diff,
 )
 
@@ -621,7 +623,88 @@ def test_form_field_flags() -> None:
     )
 
 
+def _embedded_model(shape: str) -> SpecModel:
+    """A model with one ``Embedded`` content field: its ``@ContentType``
+    carries the four embedded arguments (SOM §11.3)."""
+    return SpecModel.from_json(
+        {
+            "modelVersion": 1,
+            "roots": [{"type": "Emb", "title": "Emb", "sectionId": "E00"}],
+            "classes": {
+                "Emb": {
+                    "name": "Emb",
+                    "sectionId": "E00",
+                    "fields": [
+                        {
+                            "name": "payload",
+                            "kind": "content",
+                            "sectionId": "PAY",
+                            "contentType": "Embedded",
+                            "annotations": [
+                                {
+                                    "name": "ContentType",
+                                    "arguments": {
+                                        "type": "Embedded",
+                                        "description": "The payload.",
+                                        "mediaType": "application/yaml",
+                                        "schema": "payload.schema.json",
+                                        "shape": shape,
+                                        "itemKey": "id",
+                                    },
+                                }
+                            ],
+                        },
+                        {
+                            "name": "note",
+                            "kind": "content",
+                            "sectionId": "NOTE",
+                            "contentType": "text",
+                        },
+                    ],
+                }
+            },
+        }
+    )
+
+
+def test_embedded_content_type() -> None:
+    tree = build_som_meta_tree(_embedded_model("list"))
+    ct = tree.by_path("E00/PAY").content_type
+    _check("embedded.type", ct.type == "Embedded")
+    _check("embedded.isEmbedded", ct.is_embedded is True)
+    _check("embedded.description", ct.description == "The payload.")
+    _check("embedded.mediaType", ct.media_type == "application/yaml")
+    _check("embedded.schema", ct.schema == "payload.schema.json")
+    _check("embedded.shape", ct.shape == "list")
+    _check("embedded.itemKey", ct.item_key == "id")
+    plain = tree.by_path("E00/NOTE").content_type
+    _check(
+        "embedded.absent",
+        plain.media_type is None
+        and plain.schema is None
+        and plain.shape is None
+        and plain.item_key is None
+        and plain.is_embedded is False,
+    )
+    direct = SomContentTypeMeta(type="code", description="Code.")
+    _check(
+        "embedded.ctorDefault",
+        direct.media_type is None and direct.item_key is None,
+    )
+
+    same = build_som_meta_tree(_embedded_model("list"))
+    _check("embedded.diff.same", som_meta_node_diff(tree.root, same.root) is None)
+    other = build_som_meta_tree(_embedded_model("map"))
+    d = som_meta_node_diff(tree.root, other.root)
+    _check(
+        "embedded.diff.shape",
+        d is not None and "contentType.shape differs" in d,
+        str(d),
+    )
+
+
 def main() -> int:
+    test_embedded_content_type()
     test_form_field_flags()
     test_wiring()
     test_metadata_slots()

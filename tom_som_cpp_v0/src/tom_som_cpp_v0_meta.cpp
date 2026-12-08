@@ -369,6 +369,7 @@ void buildDeliveryScopeChildren(som::SomMetaNode& parent, std::vector<std::strin
 void buildDeliveryScopeAndAcceptanceChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDeliveryTransitionAndRolloutChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDependenciesAndIntegrationsChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildDependencyChangesChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDependencyHealthMonitoringChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDependencyInjectionStructureChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildDependencyManagementChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -23798,6 +23799,22 @@ void buildD14ProductReleaseManagementChildren(som::SomMetaNode& parent, std::vec
     parent.addChild(std::move(ln));
   }
   {
+    auto n = metaCx("DependencyChanges", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "DependencyChanges";
+        n.memberName = "dependencyChanges";
+        n.classSectionId = "DEPCH";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "DependencyChanges";
+        n.hasSerializationOrder = true;
+        n.serializationOrder = 8;
+        n.docComment = "The changes this release needs from its providers, as todos.";
+        n.classDocComment = "DEPCH The dependency changes of the release (embedded YAML).\n\nA YAML list, one entry per change this release needs from a provider:\neach a todo of the todo schema of item type `dependency-change`, its id\n`DEP-<n>` the entry's key, the specification's fields under `spec`\n(provider, form, interface, needed by, change items, the generated\ntodos). One entry is addressed `DEPCH#DEP-<n>`. The value is written\ncanonically through the runtimes' `setEmbedded` (SOM §11.3).";
+      },
+      buildDependencyChangesChildren);
+    parent.addChild(std::move(n));
+  }
+  {
     auto n = metaCx("ImpactSetReference", stack,
       [](som::SomMetaNode& n) {
         n.className = "ImpactSetReference";
@@ -23806,7 +23823,7 @@ void buildD14ProductReleaseManagementChildren(som::SomMetaNode& parent, std::vec
         n.kind = som::kSomMetaKindComplex;
         n.typeName = "ImpactSetReference";
         n.hasSerializationOrder = true;
-        n.serializationOrder = 8;
+        n.serializationOrder = 9;
         n.docComment = "The impact set of the change set.";
         n.classDocComment = "IMPSET The impact set of the change set (form).";
       },
@@ -23822,7 +23839,7 @@ void buildD14ProductReleaseManagementChildren(som::SomMetaNode& parent, std::vec
         n.kind = som::kSomMetaKindComplex;
         n.typeName = "DeliveryRecord";
         n.hasSerializationOrder = true;
-        n.serializationOrder = 9;
+        n.serializationOrder = 10;
         n.docComment = "What the release delivered, written at the release.";
         n.classDocComment = "DLR The delivery record, written at the release (form).";
       },
@@ -29229,6 +29246,26 @@ void buildDependenciesAndIntegrationsChildren(som::SomMetaNode& parent, std::vec
         n.classDocComment = "1.1.3.5. Integration Health Summary.\n\nExecutive summary of overall integration landscape health and risk areas.";
       },
       buildIntegrationHealthSummaryChildren);
+    parent.addChild(std::move(n));
+  }
+}
+
+void buildDependencyChangesChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "DependencyChanges";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindContent;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).contentType = som::SomContentTypeMeta{"Embedded", "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec."};
+    (*n).contentType->mediaType = "application/vnd.tom.tomspecs.dependency-changes+yaml";
+    (*n).contentType->schema = "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json";
+    (*n).contentType->shape = "list";
+    (*n).contentType->itemKey = "id";
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
     parent.addChild(std::move(n));
   }
 }
@@ -104738,6 +104775,9 @@ som::SomListMetaRef navD14ProductReleaseManagement_providers(NavD14ProductReleas
 som::SomListMetaRef navD14ProductReleaseManagement_synchronizationPoints(NavD14ProductReleaseManagement x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SYNPOI-SYNC-LST"), metaNavFactorySyncPointEntry);
 }
+NavDependencyChanges navD14ProductReleaseManagement_dependencyChanges(NavD14ProductReleaseManagement x) {
+  return NavDependencyChanges{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "dependencyChanges"))};
+}
 NavImpactSetReference navD14ProductReleaseManagement_impactSet(NavD14ProductReleaseManagement x) {
   return NavImpactSetReference{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "impactSet"))};
 }
@@ -105619,6 +105659,9 @@ NavIntegrations navDependenciesAndIntegrations_integrations(NavDependenciesAndIn
 }
 NavIntegrationHealthSummary navDependenciesAndIntegrations_healthSummary(NavDependenciesAndIntegrations x) {
   return NavIntegrationHealthSummary{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "healthSummary"))};
+}
+som::SomMetaRef navDependencyChanges_content(NavDependencyChanges x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
 som::SomMetaRef navDependencyHealthMonitoring_content(NavDependencyHealthMonitoring x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));

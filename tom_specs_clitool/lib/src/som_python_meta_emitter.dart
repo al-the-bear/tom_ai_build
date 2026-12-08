@@ -304,12 +304,24 @@ class SomPythonMetaEmitter {
     if (f.min != null) add('min', '${f.min}');
     if (f.annotation('Unused') != null) add('unused', 'True');
     if (f.contentType != null) {
-      final desc =
-          '${f.annotation('ContentType')?.argument('description') ?? ''}';
+      final ct = f.annotation('ContentType');
+      final desc = '${ct?.argument('description') ?? ''}';
+      // The embedded arguments (SOM §11.3), only those the annotation gives.
+      const embeddedArgs = {
+        'mediaType': 'media_type',
+        'schema': 'schema',
+        'shape': 'shape',
+        'itemKey': 'item_key',
+      };
+      final embedded = [
+        for (final e in embeddedArgs.entries)
+          if (ct?.argument(e.key) is String)
+            ', ${e.value}=${_str(ct!.argument(e.key) as String)}',
+      ].join();
       add(
         'content_type',
         'SomContentTypeMeta(type=${_str(f.contentType!)}, '
-            'description=${_str(desc)})',
+            'description=${_str(desc)}$embedded)',
       );
     }
     if (f.help != null) add('content_help', _str(f.help!));

@@ -55,6 +55,30 @@ function somMetaNodeDiff(a, b, at = '<root>') {
         a.contentType ? a.contentType.description : null,
         b.contentType ? b.contentType.description : null,
       ),
+    () =>
+      diff(
+        'contentType.mediaType',
+        a.contentType ? a.contentType.mediaType : null,
+        b.contentType ? b.contentType.mediaType : null,
+      ),
+    () =>
+      diff(
+        'contentType.schema',
+        a.contentType ? a.contentType.schema : null,
+        b.contentType ? b.contentType.schema : null,
+      ),
+    () =>
+      diff(
+        'contentType.shape',
+        a.contentType ? a.contentType.shape : null,
+        b.contentType ? b.contentType.shape : null,
+      ),
+    () =>
+      diff(
+        'contentType.itemKey',
+        a.contentType ? a.contentType.itemKey : null,
+        b.contentType ? b.contentType.itemKey : null,
+      ),
     () => diff('contentHelp', a.contentHelp, b.contentHelp),
     () => diff('headline', a.headline, b.headline),
     () => diff('comment', a.comment, b.comment),

@@ -374,6 +374,7 @@ export {
 } from './spec_meta';
 export type {
   SomMetaKindValue,
+  SomContentTypeEmbeddedInit,
   SomFormFieldMetaInit,
   SomDocMetaInit,
   SomMetaNodeInit,

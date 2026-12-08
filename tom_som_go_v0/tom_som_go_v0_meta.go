@@ -4128,11 +4128,14 @@ func metaChildrenD14ProductReleaseManagement(s map[string]bool) []*som.SomMetaNo
 			})
 			return n
 		}(),
+		metaCx("DependencyChanges", s, metaChildrenDependencyChanges, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+			return &som.SomMetaNode{ClassName: "DependencyChanges", MemberName: "dependencyChanges", ClassSectionID: "DEPCH", Kind: som.SomMetaKindComplex, TypeName: "DependencyChanges", SerializationOrder: metaIntPtr(8), DocComment: "The changes this release needs from its providers, as todos.", ClassDocComment: "DEPCH The dependency changes of the release (embedded YAML).\n\nA YAML list, one entry per change this release needs from a provider:\neach a todo of the todo schema of item type `dependency-change`, its id\n`DEP-<n>` the entry's key, the specification's fields under `spec`\n(provider, form, interface, needed by, change items, the generated\ntodos). One entry is addressed `DEPCH#DEP-<n>`. The value is written\ncanonically through the runtimes' `setEmbedded` (SOM §11.3).", Recursive: r, Children: c}
+		}),
 		metaCx("ImpactSetReference", s, metaChildrenImpactSetReference, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
-			return &som.SomMetaNode{ClassName: "ImpactSetReference", MemberName: "impactSet", ClassSectionID: "IMPSET", Kind: som.SomMetaKindComplex, TypeName: "ImpactSetReference", SerializationOrder: metaIntPtr(8), DocComment: "The impact set of the change set.", ClassDocComment: "IMPSET The impact set of the change set (form).", Recursive: r, Children: c}
+			return &som.SomMetaNode{ClassName: "ImpactSetReference", MemberName: "impactSet", ClassSectionID: "IMPSET", Kind: som.SomMetaKindComplex, TypeName: "ImpactSetReference", SerializationOrder: metaIntPtr(9), DocComment: "The impact set of the change set.", ClassDocComment: "IMPSET The impact set of the change set (form).", Recursive: r, Children: c}
 		}),
 		metaCx("DeliveryRecord", s, metaChildrenDeliveryRecord, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
-			return &som.SomMetaNode{ClassName: "DeliveryRecord", MemberName: "deliveryRecord", ClassSectionID: "DLR", Kind: som.SomMetaKindComplex, TypeName: "DeliveryRecord", SerializationOrder: metaIntPtr(9), DocComment: "What the release delivered, written at the release.", ClassDocComment: "DLR The delivery record, written at the release (form).", Recursive: r, Children: c}
+			return &som.SomMetaNode{ClassName: "DeliveryRecord", MemberName: "deliveryRecord", ClassSectionID: "DLR", Kind: som.SomMetaKindComplex, TypeName: "DeliveryRecord", SerializationOrder: metaIntPtr(10), DocComment: "What the release delivered, written at the release.", ClassDocComment: "DLR The delivery record, written at the release (form).", Recursive: r, Children: c}
 		}),
 	}
 }
@@ -5050,6 +5053,12 @@ func metaChildrenDependenciesAndIntegrations(s map[string]bool) []*som.SomMetaNo
 		metaCx("IntegrationHealthSummary", s, metaChildrenIntegrationHealthSummary, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
 			return &som.SomMetaNode{ClassName: "IntegrationHealthSummary", MemberName: "healthSummary", ClassSectionID: "INHESU", Kind: som.SomMetaKindComplex, TypeName: "IntegrationHealthSummary", SerializationOrder: metaIntPtr(6), Comment: "Overall assessment of integration landscape health", DocComment: "1.1.3.5. Integration Health Summary.", ClassDocComment: "1.1.3.5. Integration Health Summary.\n\nExecutive summary of overall integration landscape health and risk areas.", Recursive: r, Children: c}
 		}),
+	}
+}
+
+func metaChildrenDependencyChanges(s map[string]bool) []*som.SomMetaNode {
+	return []*som.SomMetaNode{
+		{ClassName: "DependencyChanges", MemberName: "content", Kind: som.SomMetaKindContent, TypeName: "String", SerializationOrder: metaIntPtr(0), ContentType: &som.SomContentTypeMeta{Type: "Embedded", Description: "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.", MediaType: "application/vnd.tom.tomspecs.dependency-changes+yaml", Schema: "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json", Shape: "list", ItemKey: "id"}, DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`."},
 	}
 }
 
@@ -26070,6 +26079,10 @@ func (x *D14ProductReleaseManagementNav) SynchronizationPoints() *som.SomListMet
 	})
 }
 
+func (x *D14ProductReleaseManagementNav) DependencyChanges() *DependencyChangesNav {
+	return newDependencyChangesNav(x.Tree, x.Path+"/dependencyChanges")
+}
+
 func (x *D14ProductReleaseManagementNav) ImpactSet() *ImpactSetReferenceNav {
 	return newImpactSetReferenceNav(x.Tree, x.Path+"/impactSet")
 }
@@ -28290,6 +28303,24 @@ func (x *DependenciesAndIntegrationsNav) Integrations() *IntegrationsNav {
 
 func (x *DependenciesAndIntegrationsNav) HealthSummary() *IntegrationHealthSummaryNav {
 	return newIntegrationHealthSummaryNav(x.Tree, x.Path+"/healthSummary")
+}
+
+// DependencyChangesNav holds the dot-notation accessors of `DependencyChanges` (SOM §8).
+// Every method is one navigable position: `.Path` is the absolute document
+// path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
+// remain valid document positions while `.Meta()` returns an error (the
+// metadata tree ends there).
+type DependencyChangesNav struct {
+	som.SomMetaRef
+}
+
+// newDependencyChangesNav binds a DependencyChangesNav accessor to a tree and a path.
+func newDependencyChangesNav(tree *som.SomMetaTree, path string) *DependencyChangesNav {
+	return &DependencyChangesNav{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+func (x *DependencyChangesNav) Content() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
 }
 
 // DependencyHealthMonitoringNav holds the dot-notation accessors of `DependencyHealthMonitoring` (SOM §8).

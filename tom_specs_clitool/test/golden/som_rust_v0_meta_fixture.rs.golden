@@ -40,13 +40,13 @@ fn meta_cx(
 
 fn meta_children_current_landscape_assessment(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
-        Rc::new(som::SomMetaNode { class_name: "CurrentLandscapeAssessment".to_string(), member_name: "summary".to_string(), section_id: "summary".to_string(), kind: som::SOM_META_KIND_CONTENT.to_string(), type_name: "String".to_string(), content_type: Some(som::SomContentTypeMeta { type_: "text".to_string(), description: "".to_string() }), ..som::SomMetaNode::default() }),
+        Rc::new(som::SomMetaNode { class_name: "CurrentLandscapeAssessment".to_string(), member_name: "summary".to_string(), section_id: "summary".to_string(), kind: som::SOM_META_KIND_CONTENT.to_string(), type_name: "String".to_string(), content_type: Some(som::SomContentTypeMeta { type_: "text".to_string(), description: "".to_string(), ..som::SomContentTypeMeta::default() }), ..som::SomMetaNode::default() }),
     ]
 }
 
 fn meta_children_risk(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
-        Rc::new(som::SomMetaNode { class_name: "Risk".to_string(), member_name: "title".to_string(), section_id: "title".to_string(), kind: som::SOM_META_KIND_CONTENT.to_string(), type_name: "String".to_string(), content_type: Some(som::SomContentTypeMeta { type_: "text".to_string(), description: "".to_string() }), ..som::SomMetaNode::default() }),
+        Rc::new(som::SomMetaNode { class_name: "Risk".to_string(), member_name: "title".to_string(), section_id: "title".to_string(), kind: som::SOM_META_KIND_CONTENT.to_string(), type_name: "String".to_string(), content_type: Some(som::SomContentTypeMeta { type_: "text".to_string(), description: "".to_string(), ..som::SomContentTypeMeta::default() }), ..som::SomMetaNode::default() }),
         Rc::new(som::SomMetaNode { class_name: "Risk".to_string(), member_name: "probability".to_string(), section_id: "prob".to_string(), kind: som::SOM_META_KIND_ENUM_VALUE.to_string(), type_name: "Probability".to_string(), ..som::SomMetaNode::default() }),
         meta_cx("Risk", s, meta_children_risk, |r, c| som::SomMetaNode {
             class_name: "Risk".to_string(), member_name: "mitigation".to_string(), section_id: "mitigation".to_string(), class_section_id: "RISK".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "Risk".to_string(),
@@ -57,7 +57,7 @@ fn meta_children_risk(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
 
 fn meta_children_solution_blueprint(s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
-        Rc::new(som::SomMetaNode { class_name: "SolutionBlueprint".to_string(), member_name: "vision".to_string(), section_id: "vision".to_string(), kind: som::SOM_META_KIND_CONTENT.to_string(), type_name: "String".to_string(), content_type: Some(som::SomContentTypeMeta { type_: "text".to_string(), description: "".to_string() }), doc_comment: "Why the system exists.".to_string(), ..som::SomMetaNode::default() }),
+        Rc::new(som::SomMetaNode { class_name: "SolutionBlueprint".to_string(), member_name: "vision".to_string(), section_id: "vision".to_string(), kind: som::SOM_META_KIND_CONTENT.to_string(), type_name: "String".to_string(), content_type: Some(som::SomContentTypeMeta { type_: "text".to_string(), description: "".to_string(), ..som::SomContentTypeMeta::default() }), doc_comment: "Why the system exists.".to_string(), ..som::SomMetaNode::default() }),
         Rc::new(som::SomMetaNode { class_name: "SolutionBlueprint".to_string(), member_name: "owner".to_string(), section_id: "owner".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "name".to_string(), type_name: "String".to_string(), description: "Name".to_string(), required: false, hint: "".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "role".to_string(), type_name: "String".to_string(), description: "Role".to_string(), required: false, hint: "".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
         {
             let mut n = som::SomMetaNode { class_name: "SolutionBlueprint".to_string(), member_name: "risks".to_string(), section_id: "risks".to_string(), section_id_pattern: "RISK-ITEM-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "Risk".to_string(), min: Some(2), ..som::SomMetaNode::default() };

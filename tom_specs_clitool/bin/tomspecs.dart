@@ -25,6 +25,7 @@ import 'dart:io';
 
 import 'package:args/args.dart' hide OptionType;
 import 'package:tom_build_base/tom_build_base_v2.dart';
+import 'package:tom_specs_clitool/src/bundled_schemas.dart';
 import 'package:tom_specs_clitool/src/spec_checks_cli.dart';
 import 'package:tom_specs_clitool/src/md_links_cli.dart';
 import 'package:tom_specs_clitool/src/spec_sync_cli.dart';
@@ -778,6 +779,9 @@ Future<int> runTomspecs(
   StringSink? err,
   Map<String, Future<int> Function(List<String>)>? runOverrides,
 }) async {
+  // The schemas TomSpecs owns, so an embedded section naming one by its
+  // `$id` is checked offline (SOM §11.3).
+  registerBundledSchemas();
   final runner = ToolRunner(
     tool: tomspecsTool,
     executors: {

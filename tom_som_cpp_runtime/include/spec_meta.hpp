@@ -49,10 +49,26 @@ inline constexpr const char* kSomMetaKindScalar = "scalar";
 
 class SomMetaTree;
 
-/* @ContentType(type, description) captured on a node. */
+/* @ContentType(type, description) captured on a node. The four embedded
+ * fields are set only for type "Embedded" (SOM §11.3) and only when the
+ * annotation gives them; they default to absent, so `{type, description}`
+ * still initialises the record. */
 struct SomContentTypeMeta {
   std::string type;         // the declared content type ("code", "diagram")
   std::string description;  // description of the expected content
+  // Embedded: the media type of the YAML value.
+  std::optional<std::string> mediaType = std::nullopt;
+  // Embedded: the JSON Schema the value satisfies, by $id or a path relative
+  // to the DocSpecs schema file.
+  std::optional<std::string> schema = std::nullopt;
+  // Embedded: the top-level shape, "list", "map" or "value"; absent when the
+  // annotation names none ("value" then applies).
+  std::optional<std::string> shape = std::nullopt;
+  // Embedded with shape "list": the key naming an entry.
+  std::optional<std::string> itemKey = std::nullopt;
+
+  // Whether this is embedded content (SOM §11.3).
+  bool isEmbedded() const { return type == "Embedded"; }
 };
 
 /* One field of a @Form section (SOM §7.1 FormMeta.fields). */

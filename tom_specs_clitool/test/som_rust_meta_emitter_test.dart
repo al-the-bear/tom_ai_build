@@ -270,6 +270,63 @@ fn main() {
 }
 ''';
 
+/// A one-root model with an `Embedded` content field whose `@ContentType`
+/// carries all four embedded arguments (SOM §11.3), beside a plain one.
+Map<String, dynamic> _embeddedJson() => {
+  'modelVersion': 0,
+  'roots': [
+    {'type': 'EmbDoc', 'title': 'Emb Doc', 'sectionId': 'EMB'},
+  ],
+  'classes': {
+    'EmbDoc': {
+      'name': 'EmbDoc',
+      'sectionId': 'EMB',
+      'annotations': [
+        {'name': 'Document'},
+        {
+          'name': 'SectionId',
+          'arguments': {'id': 'EMB'},
+        },
+      ],
+      'fields': [
+        {
+          'name': 'stages',
+          'kind': 'content',
+          'type': 'String',
+          'sectionId': 'stages',
+          'contentType': 'Embedded',
+          'annotations': [
+            {
+              'name': 'ContentType',
+              'arguments': {
+                'type': 'Embedded',
+                'description': 'The stages.',
+                'mediaType': 'application/yaml',
+                'schema': 'stages.schema.json',
+                'shape': 'list',
+                'itemKey': 'id',
+              },
+            },
+          ],
+        },
+        {
+          'name': 'notes',
+          'kind': 'content',
+          'type': 'String',
+          'sectionId': 'notes',
+          'contentType': 'text',
+          'annotations': [
+            {
+              'name': 'ContentType',
+              'arguments': {'type': 'text', 'description': 'Notes.'},
+            },
+          ],
+        },
+      ],
+    },
+  },
+};
+
 void main() {
   final goldenPath = p.join(
     Directory.current.path,
@@ -532,6 +589,34 @@ void main() {
         documentRoots: ['SolutionBlueprint'],
       ).generateLibrary();
       expect(subset, isNot(contains('type_name: "Aux"')));
+    });
+
+    test('an Embedded content type carries the embedded arguments the '
+        'annotation gives (SOM §11.3)', () {
+      final source = SomRustMetaEmitter(
+        SpecModel.fromJson(_embeddedJson()),
+      ).generateLibrary();
+      expect(
+        source,
+        contains(
+          'Some(som::SomContentTypeMeta { type_: "Embedded".to_string(), '
+          'description: "The stages.".to_string(), '
+          'media_type: Some("application/yaml".to_string()), '
+          'schema: Some("stages.schema.json".to_string()), '
+          'shape: Some("list".to_string()), '
+          'item_key: Some("id".to_string()), '
+          '..som::SomContentTypeMeta::default() })',
+        ),
+      );
+      // A plain content type leaves them to the struct update.
+      expect(
+        source,
+        contains(
+          'Some(som::SomContentTypeMeta { type_: "text".to_string(), '
+          'description: "Notes.".to_string(), '
+          '..som::SomContentTypeMeta::default() })',
+        ),
+      );
     });
   });
 }

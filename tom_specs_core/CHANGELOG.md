@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.6
+
+- `@ContentType` gains the named arguments `mediaType`, `schema`, `shape`
+  (`list`, `map`, `value`) and `itemKey`, used with `type: 'Embedded'`: the
+  section's content is a YAML value checked against a JSON Schema (SOM §11.3).
+  The model's static validator allows them only there and requires
+  `mediaType` and `schema`. `ContentType.embedded` and
+  `ContentType.embeddedShapes` name the type and the shapes.
+
 ## 0.5.5
 
 - `NoArtifactReason.release`: a section of the record of one release, the

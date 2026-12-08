@@ -438,11 +438,22 @@ class SomJavaMetaEmitter {
     if (f.min != null) add('min', '${f.min}');
     if (f.annotation('Unused') != null) add('unused', 'true');
     if (f.contentType != null) {
-      final desc =
-          '${f.annotation('ContentType')?.argument('description') ?? ''}';
+      final ct = f.annotation('ContentType');
+      final desc = '${ct?.argument('description') ?? ''}';
+      // The embedded arguments (SOM §11.3), only those the annotation gives:
+      // the six-argument constructor (null for an absent one) when any is.
+      final embedded = [
+        for (final arg in const ['mediaType', 'schema', 'shape', 'itemKey'])
+          ct?.argument(arg) is String
+              ? _str(ct!.argument(arg) as String)
+              : null,
+      ];
+      final tail = embedded.every((e) => e == null)
+          ? ''
+          : ', ${embedded.map((e) => e ?? 'null').join(', ')}';
       add(
         'contentType',
-        'new SomContentTypeMeta(${_str(f.contentType!)}, ${_str(desc)})',
+        'new SomContentTypeMeta(${_str(f.contentType!)}, ${_str(desc)}$tail)',
       );
     }
     if (f.help != null) add('contentHelp', _str(f.help!));

@@ -22,7 +22,7 @@ gather observations for further development of tom_specs_model.
 documents, and the shape of those documents is fixed by a single Dart source
 model — the **Specification Object Model (SOM)**, in
 [`tom_specs_model`](../tom_specs_model). That model is over a thousand classes
-across fourteen document roots, and it is developed by *reading* it, one
+across fifteen document roots, and it is developed by *reading* it, one
 subtree at a time. This app is how that reading is done and how it produces
 something durable.
 
@@ -69,7 +69,7 @@ test rather than by discipline.
 
 ### Documents
 
-The model has 14 document roots (`@Document`), listed in the left rail:
+The model has 15 document roots (`@Document`), listed in the left rail:
 
 | Id | Document |
 | --- | --- |
@@ -87,8 +87,9 @@ The model has 14 document roots (`@Document`), listed in the left rail:
 | DRM | Delivery Roadmap |
 | TRP | Transition & Rollout Plan |
 | CGP | CodeSpecs Generation Projection |
+| PRM | Product and Release Management |
 
-**CGP is a projection, not a fourteenth authored document** — it is marked as
+**CGP is a projection, not an authored document** — it is marked as
 such in the rail. It re-reaches the `@CodeSpecKind`-tagged subtrees that already
 live under the other roots, regrouped by the shared / client / server locus they
 generate into. So a class seen under CGP is the *same* class seen elsewhere, and
@@ -161,7 +162,7 @@ flutter run        # or: flutter build bundle | web | linux | macos
 ```
 
 `flutter run` opens on the start page: the model stamp bar across the top, the
-14 document roots in the left rail, and the tree for whichever root is selected.
+15 document roots in the left rail, and the tree for whichever root is selected.
 
 ## Usage
 
@@ -195,10 +196,10 @@ Expected stamp after a clean refresh:
 
 | Key | Value |
 | --- | --- |
-| `modelVersion` / `modelVersionLabel` | `1` / `1.13.0+42.dbd44da4` |
+| `modelVersion` / `modelVersionLabel` | `1` / `1.15.0+53.440e9b23` |
 | `metaSchemaVersion` | `1` |
-| `classCount` | 1274 |
-| `rootCount` | 14 |
+| `classCount` | 1290 |
+| `rootCount` | 15 |
 | `containerRoot` | `DocSpecsProject` |
 
 `modelVersion` is the **major** of `modelVersionLabel` — the two are one fact in
@@ -220,7 +221,7 @@ differently sized model fails the suite until the table is updated with it.
 
 1. Pick a root in the left rail. Leave the two cut toggles on — they stop the
    tree at `@MapsTo` / `@DetailedIn` hand-offs, which is what makes one root
-   readable without the other thirteen.
+   readable without the other roots.
 2. Expand to the node the judgement is about. Chips on the row carry what the
    model already declares: its routing verdicts, its hand-offs, its closed
    choices.

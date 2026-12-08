@@ -164,11 +164,20 @@ def _field_node(
     content_type = None
     if field.content_type is not None:
         ct_ann = field.annotation("ContentType")
+
+        def ct_arg(name: str) -> Optional[str]:
+            v = ct_ann.argument(name) if ct_ann else None
+            return v if isinstance(v, str) else None
+
         content_type = SomContentTypeMeta(
             type=field.content_type,
             description=str(
                 (ct_ann.argument("description") if ct_ann else None) or ""
             ),
+            media_type=ct_arg("mediaType"),
+            schema=ct_arg("schema"),
+            shape=ct_arg("shape"),
+            item_key=ct_arg("itemKey"),
         )
 
     comment_ann = field.annotation("Comment")

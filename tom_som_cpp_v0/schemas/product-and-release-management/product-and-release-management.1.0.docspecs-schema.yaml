@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: product-and-release-management/1.14
+# Schema: product-and-release-management/1.15
 
 title-format: "# <!--[PRM]--> Product and Release Management"
 section-types:
@@ -210,6 +210,15 @@ section-types:
       rvmem-memb-lst:
         max-count: 1
     description: This document's own review team; when it has members it replaces the
+  depch:
+    prefix: DEPCH
+    format: yaml
+    content:
+      media-type: application/vnd.tom.tomspecs.dependency-changes+yaml
+      schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json
+      shape: list
+      item-key: id
+    description: "The changes this release needs from its providers, as todos."
   dochd:
     prefix: DOCHD
     description: Standard TomSpecs document header.
@@ -251,6 +260,9 @@ document:
       optional: true
     synpoi-sync-lst:
       section-type: synpoi-sync-lst
+      optional: true
+    depch:
+      section-type: depch
       optional: true
     impset:
       section-type: impset

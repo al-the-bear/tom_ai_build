@@ -226,7 +226,15 @@ public final class SomMetaBridge {
       if (ctAnn != null) {
         description = str(ctAnn.argument("description"));
       }
-      contentType = new SomContentTypeMeta(field.contentType, description);
+      // The embedded arguments (SOM §11.3): strings only, null when absent.
+      contentType =
+          new SomContentTypeMeta(
+              field.contentType,
+              description,
+              optStr(ctAnn, "mediaType"),
+              optStr(ctAnn, "schema"),
+              optStr(ctAnn, "shape"),
+              optStr(ctAnn, "itemKey"));
     }
 
     String comment = null;
@@ -311,5 +319,14 @@ public final class SomMetaBridge {
       out.add(new SomMetaExtra(a.name, args));
     }
     return out;
+  }
+
+  /** The string argument {@code name} of {@code ann}, null when absent or no string. */
+  private static String optStr(SpecAnnotation ann, String name) {
+    if (ann == null) {
+      return null;
+    }
+    Object v = ann.argument(name);
+    return v instanceof String ? (String) v : null;
   }
 }

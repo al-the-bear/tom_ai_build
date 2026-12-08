@@ -222,14 +222,23 @@ fn bridge_field_node(
     let content_type = if field.content_type.is_empty() {
         None
     } else {
-        let description = field
-            .annotation("ContentType")
+        let ct = field.annotation("ContentType");
+        let description = ct
             .and_then(|a| a.argument("description"))
             .map(bridge_str)
             .unwrap_or_default();
+        // The embedded arguments (SOM §11.3): only string ones, else None.
+        let opt = |name: &str| match ct.and_then(|a| a.argument(name)) {
+            Some(Json::Str(s)) => Some(s.clone()),
+            _ => None,
+        };
         Some(SomContentTypeMeta {
             type_: field.content_type.clone(),
             description,
+            media_type: opt("mediaType"),
+            schema: opt("schema"),
+            shape: opt("shape"),
+            item_key: opt("itemKey"),
         })
     };
 

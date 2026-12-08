@@ -98,6 +98,21 @@ fn diff_at(a: &SomMetaNode, b: &SomMetaNode, at: &str) -> String {
     if a_ct_desc != b_ct_desc {
         return str_diff(at, "contentType.description", &a_ct_desc, &b_ct_desc);
     }
+    let a_embedded = content_type_embedded(&a.content_type);
+    let b_embedded = content_type_embedded(&b.content_type);
+    for (i, name) in [
+        "contentType.mediaType",
+        "contentType.schema",
+        "contentType.shape",
+        "contentType.itemKey",
+    ]
+    .iter()
+    .enumerate()
+    {
+        if a_embedded[i] != b_embedded[i] {
+            return str_diff(at, name, &a_embedded[i], &b_embedded[i]);
+        }
+    }
     if a.content_help != b.content_help {
         return str_diff(at, "contentHelp", &a.content_help, &b.content_help);
     }
@@ -195,6 +210,22 @@ fn content_type_fields(ct: &Option<SomContentTypeMeta>) -> (String, String) {
     match ct {
         None => ("null".to_string(), "null".to_string()),
         Some(c) => (c.type_.clone(), c.description.clone()),
+    }
+}
+
+/// Renders the four embedded fields of an optional `@ContentType` (SOM
+/// §11.3) — media type, schema, shape, item key — `null` for an absent
+/// annotation or an absent argument.
+fn content_type_embedded(ct: &Option<SomContentTypeMeta>) -> [String; 4] {
+    let repr = |v: Option<&String>| v.cloned().unwrap_or_else(|| "null".to_string());
+    match ct {
+        None => std::array::from_fn(|_| "null".to_string()),
+        Some(c) => [
+            repr(c.media_type.as_ref()),
+            repr(c.schema.as_ref()),
+            repr(c.shape.as_ref()),
+            repr(c.item_key.as_ref()),
+        ],
     }
 }
 

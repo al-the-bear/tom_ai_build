@@ -94,6 +94,12 @@ reflectable.dart
 # `tom_specs_clitool/bin/spec_ops.dart` (build.dart step 2) keeps it fresh.
 !tom_specs_model/lib/src/generated/spec_ops.g.dart
 
+# Exception: the JSON Schemas TomSpecs owns, bundled in the `tomspecs` binary.
+# Committed source for the same reason — the clitool imports it, and nothing
+# regenerates it on `pub get`; `tool/bundle_schemas.dart` writes it and
+# test/bundled_schemas_test.dart holds it level with tom_specs_model/schemas.
+!tom_specs_clitool/lib/src/bundled_schemas.g.dart
+
 # Flutter build
 **/Flutter/ephemeral/
 **/Flutter/App.framework

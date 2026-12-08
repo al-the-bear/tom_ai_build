@@ -179,9 +179,19 @@ function _fieldNode(model, owner, field, stack) {
   let contentType = null;
   if (field.contentType !== null && field.contentType !== undefined) {
     const ctAnn = field.annotation('ContentType');
+    const ctArg = (name) => {
+      const v = ctAnn !== null ? ctAnn.argument(name) : null;
+      return typeof v === 'string' ? v : null;
+    };
     contentType = new SomContentTypeMeta(
       field.contentType,
       String((ctAnn !== null ? ctAnn.argument('description') : null) || ''),
+      {
+        mediaType: ctArg('mediaType'),
+        schema: ctArg('schema'),
+        shape: ctArg('shape'),
+        itemKey: ctArg('itemKey'),
+      },
     );
   }
 

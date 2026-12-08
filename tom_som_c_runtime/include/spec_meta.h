@@ -56,11 +56,24 @@ typedef struct SomMetaNode SomMetaNode;
 typedef struct SomMetaTree SomMetaTree;
 
 /* SomContentTypeMeta is the @ContentType(type, description) annotation
- * captured on a node. */
+ * captured on a node. The four embedded fields are set only for type
+ * "Embedded" (SOM §11.3) and only when the annotation gives them; NULL
+ * otherwise. Every string is owned by the record. */
 typedef struct {
   char *type;        /* the declared content type ("code", "diagram") */
   char *description; /* human/AI-facing description of the expected content */
+  char *media_type;  /* Embedded: the media type of the YAML value, or NULL */
+  char *schema;      /* Embedded: the JSON Schema the value satisfies, by $id
+                        or a path relative to the DocSpecs schema file, or
+                        NULL */
+  char *shape;       /* Embedded: the top-level shape, "list", "map" or
+                        "value"; NULL when none is named ("value" applies) */
+  char *item_key;    /* Embedded with shape "list": the key naming an entry,
+                        or NULL */
 } SomContentTypeMeta;
+
+/* Whether the content type is embedded content (SOM §11.3). */
+int som_content_type_is_embedded(const SomContentTypeMeta *ct);
 
 /* SomFormFieldMeta is one field of a @Form section (SOM §7.1
  * FormMeta.fields). */

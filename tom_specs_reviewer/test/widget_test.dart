@@ -1970,12 +1970,13 @@ entries:
       // Not a mirrored enum: the model closes this vocabulary itself, so a
       // copy could only ever drift from it. Every reason parses and has a
       // label of its own.
-      expect(NoArtifactReason.values, hasLength(4));
+      expect(NoArtifactReason.values, hasLength(5));
       for (final reason in NoArtifactReason.values) {
         expect(parseNoArtifactReason(reason.name), reason);
         expect(noArtifactReasonLabel(reason), isNot('Undecided'));
       }
       expect(noArtifactReasonLabel(NoArtifactReason.generation), 'Generation');
+      expect(noArtifactReasonLabel(NoArtifactReason.release), 'Release');
     });
 
     test('parsing accepts both the bare and the prefixed token form', () {

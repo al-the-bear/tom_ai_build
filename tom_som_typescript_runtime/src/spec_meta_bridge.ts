@@ -193,9 +193,19 @@ function _fieldNode(
   let contentType: SomContentTypeMeta | null = null;
   if (field.contentType !== null && field.contentType !== undefined) {
     const ctAnn = field.annotation('ContentType');
+    const ctArg = (name: string): string | null => {
+      const v = ctAnn !== null ? ctAnn.argument(name) : null;
+      return typeof v === 'string' ? v : null;
+    };
     contentType = new SomContentTypeMeta(
       field.contentType,
       String((ctAnn !== null ? ctAnn.argument('description') : null) || ''),
+      {
+        mediaType: ctArg('mediaType'),
+        schema: ctArg('schema'),
+        shape: ctArg('shape'),
+        itemKey: ctArg('itemKey'),
+      },
     );
   }
 

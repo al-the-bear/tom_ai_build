@@ -64,6 +64,20 @@ std::string bridgeStr(const JsonRef& v) {
   }
 }
 
+/* The annotation's argument `name` when it is a string, absent when the
+ * annotation or the argument is absent or not a string. */
+std::optional<std::string> bridgeOptStr(const SpecAnnotation* ann,
+                                        const std::string& name) {
+  if (ann == nullptr) {
+    return std::nullopt;
+  }
+  JsonRef v = ann->argument(name);
+  if (!v || v->type != JsonType::Str) {
+    return std::nullopt;
+  }
+  return v->str;
+}
+
 void bridgeExtras(const std::vector<SpecAnnotation>& annotations,
                   SomMetaNode* node) {
   for (const auto& a : annotations) {
@@ -201,6 +215,11 @@ std::unique_ptr<SomMetaNode> bridgeFieldNode(const SpecModel& model,
     const SpecAnnotation* ctAnn = annNamed(field.annotations, "ContentType");
     ct.description =
         ctAnn != nullptr ? bridgeStr(ctAnn->argument("description")) : "";
+    // The embedded arguments (SOM §11.3): only string ones, else absent.
+    ct.mediaType = bridgeOptStr(ctAnn, "mediaType");
+    ct.schema = bridgeOptStr(ctAnn, "schema");
+    ct.shape = bridgeOptStr(ctAnn, "shape");
+    ct.itemKey = bridgeOptStr(ctAnn, "itemKey");
     node->contentType = std::move(ct);
   }
 

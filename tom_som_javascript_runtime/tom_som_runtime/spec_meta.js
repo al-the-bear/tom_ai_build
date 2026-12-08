@@ -55,13 +55,37 @@ const SomMetaKind = Object.freeze({
   SCALAR: 'scalar',
 });
 
-/** The `@ContentType(type, description)` annotation captured on a node. */
+/**
+ * The `@ContentType(type, description)` annotation captured on a node.
+ *
+ * Both halves are required; the four embedded fields (SOM §11.3) are set only
+ * for `type` `Embedded`, each null unless the annotation gives it.
+ */
 class SomContentTypeMeta {
-  constructor(type, description) {
+  constructor(
+    type,
+    description,
+    { mediaType = null, schema = null, shape = null, itemKey = null } = {},
+  ) {
     /** The declared content type (e.g. `code`, `diagram`). */
     this.type = type;
     /** The human/AI-facing description of the expected content. */
     this.description = description;
+    /** With `type` `Embedded`: the media type of the YAML value. */
+    this.mediaType = mediaType;
+    /** With `type` `Embedded`: the JSON Schema the value satisfies, by `$id`
+     *  or a path relative to the DocSpecs schema file. */
+    this.schema = schema;
+    /** With `type` `Embedded`: the value's top-level shape, `list`, `map` or
+     *  `value`; null when the annotation names none (`value` then applies). */
+    this.shape = shape;
+    /** With `type` `Embedded` and `shape` `list`: the key naming an entry. */
+    this.itemKey = itemKey;
+  }
+
+  /** Whether this is embedded content (SOM §11.3). */
+  get isEmbedded() {
+    return this.type === 'Embedded';
   }
 }
 

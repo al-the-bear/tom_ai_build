@@ -213,6 +213,28 @@ for lists, `formFields` for forms, `contentType` for sections/content plus
 tells a consumer whether `elementType` names a model class to resolve or a scalar
 to render directly, without it having to look the name up.
 
+**Embedded content.** A `content` field whose `contentType` is `Embedded`
+(`tom_specs_model_rules.md` §5.6, SOM §11.3 rule 7) carries the four
+arguments of its `@ContentType` in an `embedded` object, only those the
+annotation gives:
+
+```json
+"contentType": "Embedded",
+"embedded": {
+  "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+  "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+  "shape": "list",
+  "itemKey": "id"
+}
+```
+
+`validateSpecModelMeta` holds it: `embedded` is present exactly when the
+`contentType` is `Embedded`, `mediaType` and `schema` are non-empty strings,
+`shape` is `list`, `map` or `value`, `itemKey` stands only with `shape: list`,
+and no other key appears. Each language's content-type meta record
+(`SomContentTypeMeta`) carries the same four fields, read from the
+`ContentType` annotation, and the meta diff compares them.
+
 A field also carries its own lossless `annotations` block (omitted when empty),
 plus curated `sectionId` / `sectionIdPattern` / `headline` / `help` /
 `standardReferences` when present. `sectionId` and `sectionIdPattern` are
@@ -354,7 +376,9 @@ in order:
    `generatedAt` is `String`, `roots` is `List`, `classes` is `Map`);
 4. a present `modelHash` is a `String` equal to `specModelContentHash` of the
    file, so a hand-edited or partly regenerated meta is refused;
-5. `metaSchemaVersion` is not **newer** than `specModelMetaSchemaVersion`.
+5. every field entry's `embedded` object follows the embedded content rules
+   (`fields[]` entry, *Embedded content*);
+6. `metaSchemaVersion` is not **newer** than `specModelMetaSchemaVersion`.
 
 Both `validateSpecModelMeta`, `specModelMetaSchemaVersion`, and
 `requiredSpecModelMetaKeys` are exported from `package:tom_specs_clitool`.

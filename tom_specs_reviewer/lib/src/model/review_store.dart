@@ -134,6 +134,8 @@ String noArtifactReasonLabel(NoArtifactReason? reason) {
       return 'View';
     case NoArtifactReason.generation:
       return 'Generation';
+    case NoArtifactReason.release:
+      return 'Release';
   }
 }
 

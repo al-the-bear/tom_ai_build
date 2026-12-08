@@ -233,11 +233,19 @@ func bridgeFieldNode(
 
 	var contentType *SomContentTypeMeta
 	if field.ContentType != "" {
-		description := ""
+		contentType = &SomContentTypeMeta{Type: field.ContentType}
 		if ctAnn := field.Annotation("ContentType"); ctAnn != nil {
-			description = bridgeStr(ctAnn.Argument("description"))
+			contentType.Description = bridgeStr(ctAnn.Argument("description"))
+			// The embedded arguments (SOM §11.3): strings only, "" when absent.
+			argStr := func(name string) string {
+				v, _ := ctAnn.Argument(name).(string)
+				return v
+			}
+			contentType.MediaType = argStr("mediaType")
+			contentType.Schema = argStr("schema")
+			contentType.Shape = argStr("shape")
+			contentType.ItemKey = argStr("itemKey")
 		}
-		contentType = &SomContentTypeMeta{Type: field.ContentType, Description: description}
 	}
 
 	commentText := ""

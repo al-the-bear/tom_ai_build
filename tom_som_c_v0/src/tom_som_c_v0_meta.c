@@ -391,6 +391,7 @@ static SomMetaNode **meta_children_delivery_scope(SomStrList *stack, size_t *len
 static SomMetaNode **meta_children_delivery_scope_and_acceptance(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_delivery_transition_and_rollout(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_dependencies_and_integrations(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_dependency_changes(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_dependency_health_monitoring(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_dependency_injection_structure(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_dependency_management(SomStrList *stack, size_t *len);
@@ -2721,6 +2722,7 @@ static void meta_build_d14_product_release_management_providers(SomMetaNode *n);
 static void meta_build_d14_product_release_management_providers_elem(SomMetaNode *n);
 static void meta_build_d14_product_release_management_synchronization_points(SomMetaNode *n);
 static void meta_build_d14_product_release_management_synchronization_points_elem(SomMetaNode *n);
+static void meta_build_d14_product_release_management_dependency_changes(SomMetaNode *n);
 static void meta_build_d14_product_release_management_impact_set(SomMetaNode *n);
 static void meta_build_d14_product_release_management_delivery_record(SomMetaNode *n);
 static void meta_build_dashboard_entry_content(SomMetaNode *n);
@@ -3048,6 +3050,7 @@ static void meta_build_dependencies_and_integrations_external_service_dependenci
 static void meta_build_dependencies_and_integrations_shared_infrastructure_dependencies(SomMetaNode *n);
 static void meta_build_dependencies_and_integrations_integrations(SomMetaNode *n);
 static void meta_build_dependencies_and_integrations_health_summary(SomMetaNode *n);
+static void meta_build_dependency_changes_content(SomMetaNode *n);
 static void meta_build_dependency_health_monitoring_content(SomMetaNode *n);
 static void meta_build_dependency_health_monitoring_cache(SomMetaNode *n);
 static void meta_build_dependency_health_monitoring_queue(SomMetaNode *n);
@@ -45402,6 +45405,17 @@ static void meta_build_d14_product_release_management_synchronization_points_ele
   meta_set(&n->doc_comment, "One synchronization point with a partner product (form).");
   meta_set(&n->class_doc_comment, "One synchronization point with a partner product (form).");
 }
+static void meta_build_d14_product_release_management_dependency_changes(SomMetaNode *n) {
+  meta_set(&n->class_name, "DependencyChanges");
+  meta_set(&n->member_name, "dependencyChanges");
+  meta_set(&n->class_section_id, "DEPCH");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "DependencyChanges");
+  n->has_serialization_order = 1;
+  n->serialization_order = 8;
+  meta_set(&n->doc_comment, "The changes this release needs from its providers, as todos.");
+  meta_set(&n->class_doc_comment, "DEPCH The dependency changes of the release (embedded YAML).\n\nA YAML list, one entry per change this release needs from a provider:\neach a todo of the todo schema of item type `dependency-change`, its id\n`DEP-<n>` the entry's key, the specification's fields under `spec`\n(provider, form, interface, needed by, change items, the generated\ntodos). One entry is addressed `DEPCH#DEP-<n>`. The value is written\ncanonically through the runtimes' `setEmbedded` (SOM §11.3).");
+}
 static void meta_build_d14_product_release_management_impact_set(SomMetaNode *n) {
   meta_set(&n->class_name, "ImpactSetReference");
   meta_set(&n->member_name, "impactSet");
@@ -45409,7 +45423,7 @@ static void meta_build_d14_product_release_management_impact_set(SomMetaNode *n)
   n->kind = SOM_META_KIND_COMPLEX;
   meta_set(&n->type_name, "ImpactSetReference");
   n->has_serialization_order = 1;
-  n->serialization_order = 8;
+  n->serialization_order = 9;
   meta_set(&n->doc_comment, "The impact set of the change set.");
   meta_set(&n->class_doc_comment, "IMPSET The impact set of the change set (form).");
 }
@@ -45420,7 +45434,7 @@ static void meta_build_d14_product_release_management_delivery_record(SomMetaNod
   n->kind = SOM_META_KIND_COMPLEX;
   meta_set(&n->type_name, "DeliveryRecord");
   n->has_serialization_order = 1;
-  n->serialization_order = 9;
+  n->serialization_order = 10;
   meta_set(&n->doc_comment, "What the release delivered, written at the release.");
   meta_set(&n->class_doc_comment, "DLR The delivery record, written at the release (form).");
 }
@@ -54557,6 +54571,22 @@ static void meta_build_dependencies_and_integrations_health_summary(SomMetaNode 
   meta_set(&n->comment, "Overall assessment of integration landscape health");
   meta_set(&n->doc_comment, "1.1.3.5. Integration Health Summary.");
   meta_set(&n->class_doc_comment, "1.1.3.5. Integration Health Summary.\n\nExecutive summary of overall integration landscape health and risk areas.");
+}
+static void meta_build_dependency_changes_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "DependencyChanges");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_CONTENT;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  n->content_type = (SomContentTypeMeta *)calloc(1, sizeof(SomContentTypeMeta));
+  n->content_type->type = som_strdup("Embedded");
+  n->content_type->description = som_strdup("The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.");
+  n->content_type->media_type = som_strdup("application/vnd.tom.tomspecs.dependency-changes+yaml");
+  n->content_type->schema = som_strdup("https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json");
+  n->content_type->shape = som_strdup("list");
+  n->content_type->item_key = som_strdup("id");
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
 }
 static void meta_build_dependency_health_monitoring_content(SomMetaNode *n) {
   meta_set(&n->class_name, "DependencyHealthMonitoring");
@@ -173854,6 +173884,7 @@ static SomMetaNode **meta_children_d14_product_release_management(SomStrList *st
     ln->element_node = meta_cx("SyncPointEntry", stack, meta_children_sync_point_entry, meta_build_d14_product_release_management_synchronization_points_elem);
     meta_push(&arr, len, &cap, ln);
   }
+  meta_push(&arr, len, &cap, meta_cx("DependencyChanges", stack, meta_children_dependency_changes, meta_build_d14_product_release_management_dependency_changes));
   meta_push(&arr, len, &cap, meta_cx("ImpactSetReference", stack, meta_children_impact_set_reference, meta_build_d14_product_release_management_impact_set));
   meta_push(&arr, len, &cap, meta_cx("DeliveryRecord", stack, meta_children_delivery_record, meta_build_d14_product_release_management_delivery_record));
   return arr;
@@ -175727,6 +175758,19 @@ static SomMetaNode **meta_children_dependencies_and_integrations(SomStrList *sta
   meta_push(&arr, len, &cap, meta_cx("SharedInfrastructureDependencies", stack, meta_children_shared_infrastructure_dependencies, meta_build_dependencies_and_integrations_shared_infrastructure_dependencies));
   meta_push(&arr, len, &cap, meta_cx("Integrations", stack, meta_children_integrations, meta_build_dependencies_and_integrations_integrations));
   meta_push(&arr, len, &cap, meta_cx("IntegrationHealthSummary", stack, meta_children_integration_health_summary, meta_build_dependencies_and_integrations_health_summary));
+  return arr;
+}
+
+static SomMetaNode **meta_children_dependency_changes(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_dependency_changes_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
   return arr;
 }
 
@@ -209181,6 +209225,13 @@ SomListMetaRef d14_product_release_management_nav_synchronization_points(som_nav
   free(path);
   return out;
 }
+som_nav_dependency_changes d14_product_release_management_nav_dependency_changes(som_nav_d14_product_release_management x) {
+  som_nav_dependency_changes out;
+  char *path = spec_path_join(x.ref.path, "dependencyChanges");
+  som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
 som_nav_impact_set_reference d14_product_release_management_nav_impact_set(som_nav_d14_product_release_management x) {
   som_nav_impact_set_reference out;
   char *path = spec_path_join(x.ref.path, "impactSet");
@@ -211236,6 +211287,13 @@ som_nav_integration_health_summary dependencies_and_integrations_nav_health_summ
   som_nav_integration_health_summary out;
   char *path = spec_path_join(x.ref.path, "healthSummary");
   som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef dependency_changes_nav_content(som_nav_dependency_changes x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
   free(path);
   return out;
 }

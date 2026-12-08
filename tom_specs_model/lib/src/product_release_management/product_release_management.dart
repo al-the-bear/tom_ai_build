@@ -315,12 +315,16 @@ class D14ProductReleaseManagement extends DocSpecsSection {
   @SerializationOrder(7)
   List<SyncPointEntry> synchronizationPoints = [];
 
-  /// The impact set of the change set.
+  /// The changes this release needs from its providers, as todos.
   @SerializationOrder(8)
+  DependencyChanges dependencyChanges = DependencyChanges();
+
+  /// The impact set of the change set.
+  @SerializationOrder(9)
   ImpactSetReference impactSet = ImpactSetReference();
 
   /// What the release delivered, written at the release.
-  @SerializationOrder(9)
+  @SerializationOrder(10)
   DeliveryRecord deliveryRecord = DeliveryRecord();
 }
 
@@ -792,6 +796,42 @@ class SyncPointEntry extends DocSpecsSection {
       multiParagraph: true,
     ),
   ])
+  @override
+  @SerializationOrder(0)
+  String? content;
+}
+
+// ─── Dependency changes ─────────────────────────────────────────────────────
+
+/// The `$id` of the schema the dependency changes satisfy (owner:
+/// tom_specs_model, `schemas/dependency-change/`).
+const dependencyChangeSchemaId =
+    'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/'
+    'dependency-change/1.0/dependency-change.schema.json';
+
+/// DEPCH The dependency changes of the release (embedded YAML).
+///
+/// A YAML list, one entry per change this release needs from a provider:
+/// each a todo of the todo schema of item type `dependency-change`, its id
+/// `DEP-<n>` the entry's key, the specification's fields under `spec`
+/// (provider, form, interface, needed by, change items, the generated
+/// todos). One entry is addressed `DEPCH#DEP-<n>`. The value is written
+/// canonically through the runtimes' `setEmbedded` (SOM §11.3).
+@NoArtifact(
+  NoArtifactReason.release,
+  note: 'what the release needs from its providers, filed as their todos',
+)
+@SectionId('DEPCH')
+class DependencyChanges extends DocSpecsSection {
+  @ContentType(
+    'Embedded',
+    'The dependency changes of this release: one todo per change needed '
+        'from a provider, its id DEP-<n>, the specification fields under spec.',
+    mediaType: 'application/vnd.tom.tomspecs.dependency-changes+yaml',
+    schema: dependencyChangeSchemaId,
+    shape: 'list',
+    itemKey: 'id',
+  )
   @override
   @SerializationOrder(0)
   String? content;

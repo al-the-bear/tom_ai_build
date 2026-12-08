@@ -285,15 +285,37 @@ Annotates the `content` field to declare the format of the content text.
 ##### Constructors
 
 ```dart
-const ContentType(this.type, this.description);
+const ContentType(
+  this.type,
+  this.description, {
+  this.mediaType,
+  this.schema,
+  this.shape,
+  this.itemKey,
+});
 ```
+
+With `type: 'Embedded'` the content is a YAML value checked against a JSON
+Schema (SOM §11.3): `mediaType` and `schema` are then required; the four named
+arguments are allowed only there.
 
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
-| `type` | `String` | The content format token (e.g. `text`, `code-sql`, `mermaid-er`). |
+| --- | --- | --- |
+| `type` | `String` | The content format token (e.g. `text`, `code-sql`, `mermaid-er`, `Embedded`). |
 | `description` | `String` | Human-readable description of the format, carried into the schema. |
+| `mediaType` | `String?` | With `Embedded`: the media type of the YAML value. |
+| `schema` | `String?` | With `Embedded`: the JSON Schema the value satisfies, by `$id` or a path relative to the DocSpecs schema file. |
+| `shape` | `String?` | With `Embedded`: `list`, `map` or `value` (`value` when absent). |
+| `itemKey` | `String?` | With `Embedded` and shape `list`: the key naming an entry. |
+
+##### Constants
+
+| Constant | Value |
+| --- | --- |
+| `ContentType.embedded` | `'Embedded'` |
+| `ContentType.embeddedShapes` | `{'list', 'map', 'value'}` |
 
 #### Form
 

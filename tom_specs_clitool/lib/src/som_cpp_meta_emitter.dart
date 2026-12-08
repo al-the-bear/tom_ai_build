@@ -787,12 +787,20 @@ class SomCppMetaEmitter {
       b.writeln('$indent$recv.unused = true;');
     }
     if (f.contentType != null) {
-      final desc =
-          '${f.annotation('ContentType')?.argument('description') ?? ''}';
+      final ct = f.annotation('ContentType');
+      final desc = '${ct?.argument('description') ?? ''}';
       b.writeln(
         '$indent$recv.contentType = som::SomContentTypeMeta{'
         '"${_cppStr(f.contentType!)}", "${_cppStr(desc)}"};',
       );
+      // The embedded arguments (SOM §11.3), only those the annotation gives;
+      // the others stay absent.
+      for (final name in const ['mediaType', 'schema', 'shape', 'itemKey']) {
+        final value = ct?.argument(name);
+        if (value is String) {
+          b.writeln('$indent$recv.contentType->$name = "${_cppStr(value)}";');
+        }
+      }
     }
     if (f.help != null) set('contentHelp', f.help!);
     final headline = f.headline ?? target?.headline;

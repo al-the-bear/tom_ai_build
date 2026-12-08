@@ -11358,6 +11358,12 @@ void registerSpecOps() {
             sectionId: 'SYNPOI-SYNC-LST',
           ),
           SpecSlot.node(
+            () => n.dependencyChanges,
+            (v) => n.dependencyChanges = v as DependencyChanges,
+            label: 'dependencyChanges',
+            sectionId: 'DEPCH',
+          ),
+          SpecSlot.node(
             () => n.impactSet,
             (v) => n.impactSet = v as ImpactSetReference,
             label: 'impactSet',
@@ -11382,6 +11388,7 @@ void registerSpecOps() {
           ..changeSet = n.changeSet
           ..providers = n.providers
           ..synchronizationPoints = n.synchronizationPoints
+          ..dependencyChanges = n.dependencyChanges
           ..impactSet = n.impactSet
           ..deliveryRecord = n.deliveryRecord;
       },
@@ -13984,6 +13991,17 @@ void registerSpecOps() {
           ..healthSummary = n.healthSummary;
       },
       yamlScalar: (o) => (o as DependenciesAndIntegrations).content,
+    ),
+  );
+  SpecRegistry.register(
+    DependencyChanges,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as DependencyChanges;
+        return DependencyChanges()..content = n.content;
+      },
+      yamlScalar: (o) => (o as DependencyChanges).content,
     ),
   );
   SpecRegistry.register(

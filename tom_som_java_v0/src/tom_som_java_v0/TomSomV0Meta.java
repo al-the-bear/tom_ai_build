@@ -25514,11 +25514,22 @@ public final class TomSomV0Meta {
         });
         out.add(n);
       }
+      out.add(metaCx("DependencyChanges", s, DependencyChangesNav::metaChildren, (r, c) -> {
+        SomMetaNode n = new SomMetaNode("DependencyChanges", SomMetaKind.COMPLEX, "DependencyChanges");
+        n.memberName = "dependencyChanges";
+        n.classSectionId = "DEPCH";
+        n.serializationOrder = 8;
+        n.docComment = "The changes this release needs from its providers, as todos.";
+        n.classDocComment = "DEPCH The dependency changes of the release (embedded YAML).\n\nA YAML list, one entry per change this release needs from a provider:\neach a todo of the todo schema of item type `dependency-change`, its id\n`DEP-<n>` the entry's key, the specification's fields under `spec`\n(provider, form, interface, needed by, change items, the generated\ntodos). One entry is addressed `DEPCH#DEP-<n>`. The value is written\ncanonically through the runtimes' `setEmbedded` (SOM §11.3).";
+        n.recursive = r;
+        n.children = c;
+        return n;
+      }));
       out.add(metaCx("ImpactSetReference", s, ImpactSetReferenceNav::metaChildren, (r, c) -> {
         SomMetaNode n = new SomMetaNode("ImpactSetReference", SomMetaKind.COMPLEX, "ImpactSetReference");
         n.memberName = "impactSet";
         n.classSectionId = "IMPSET";
-        n.serializationOrder = 8;
+        n.serializationOrder = 9;
         n.docComment = "The impact set of the change set.";
         n.classDocComment = "IMPSET The impact set of the change set (form).";
         n.recursive = r;
@@ -25529,7 +25540,7 @@ public final class TomSomV0Meta {
         SomMetaNode n = new SomMetaNode("DeliveryRecord", SomMetaKind.COMPLEX, "DeliveryRecord");
         n.memberName = "deliveryRecord";
         n.classSectionId = "DLR";
-        n.serializationOrder = 9;
+        n.serializationOrder = 10;
         n.docComment = "What the release delivered, written at the release.";
         n.classDocComment = "DLR The delivery record, written at the release (form).";
         n.recursive = r;
@@ -25569,6 +25580,10 @@ public final class TomSomV0Meta {
 
     public SomListMetaRef<SyncPointEntryNav> synchronizationPoints() {
       return new SomListMetaRef<>(tree, path + "/SYNPOI-SYNC-LST", (t, p) -> new SyncPointEntryNav(t, p));
+    }
+
+    public DependencyChangesNav dependencyChanges() {
+      return new DependencyChangesNav(tree, path + "/dependencyChanges");
     }
 
     public ImpactSetReferenceNav impactSet() {
@@ -31832,6 +31847,35 @@ public final class TomSomV0Meta {
 
     public IntegrationHealthSummaryNav healthSummary() {
       return new IntegrationHealthSummaryNav(tree, path + "/healthSummary");
+    }
+  }
+
+  // DependencyChangesNav holds the dot-notation accessors of `DependencyChanges` (SOM §8).
+  // Every method is one navigable position: `.path` is the absolute document
+  // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
+  // remain valid document positions while `.meta()` throws (the metadata tree
+  // ends there).
+  public static final class DependencyChangesNav extends SomMetaRef {
+    public DependencyChangesNav(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+
+    // The metadata children of `DependencyChanges` (SOM §7.2), bridge-identical.
+    static List<SomMetaNode> metaChildren(Set<String> s) {
+      List<SomMetaNode> out = new ArrayList<>();
+      {
+        SomMetaNode n = new SomMetaNode("DependencyChanges", SomMetaKind.CONTENT, "String");
+        n.memberName = "content";
+        n.serializationOrder = 0;
+        n.contentType = new SomContentTypeMeta("Embedded", "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.", "application/vnd.tom.tomspecs.dependency-changes+yaml", "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json", "list", "id");
+        n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+        out.add(n);
+      }
+      return out;
+    }
+
+    public SomMetaRef content() {
+      return new SomMetaRef(tree, path + "/content");
     }
   }
 

@@ -52,7 +52,7 @@ dependencies:
   # Co-developed release-set siblings, resolved by path locally via
   # pubspec_overrides.yaml (excluded from publish); the published package uses
   # these hosted constraints.
-  tom_doc_specs: ^0.5.0
+  tom_doc_specs: ^0.5.2
   # The generic SOM runtime the Dart emitter targets — the emitter drives its
   # SpecModel and the generated code extends its SomNode/SomList facade base.
   tom_som_dart_runtime: ^1.13.9
@@ -68,6 +68,9 @@ dependencies:
 dev_dependencies:
   json_schema: ^5.2.2
   lints: ^6.0.0
+  # The engine tom_doc_specs checks embedded YAML with: the bundled
+  # dependency-change schema is tested through it.
+  schema_engine: ^1.0.0
   test: ^1.25.6
   # Used only by the schema-generator test to scan a known-good markdown export
   # without going through DocSpecs' on-disk schema resolver.

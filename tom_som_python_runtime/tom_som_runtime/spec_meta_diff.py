@@ -59,6 +59,26 @@ def som_meta_node_diff(
             a.content_type.description if a.content_type else None,
             b.content_type.description if b.content_type else None,
         ),
+        lambda: diff(
+            "contentType.mediaType",
+            a.content_type.media_type if a.content_type else None,
+            b.content_type.media_type if b.content_type else None,
+        ),
+        lambda: diff(
+            "contentType.schema",
+            a.content_type.schema if a.content_type else None,
+            b.content_type.schema if b.content_type else None,
+        ),
+        lambda: diff(
+            "contentType.shape",
+            a.content_type.shape if a.content_type else None,
+            b.content_type.shape if b.content_type else None,
+        ),
+        lambda: diff(
+            "contentType.itemKey",
+            a.content_type.item_key if a.content_type else None,
+            b.content_type.item_key if b.content_type else None,
+        ),
         lambda: diff("contentHelp", a.content_help, b.content_help),
         lambda: diff("headline", a.headline, b.headline),
         lambda: diff("comment", a.comment, b.comment),

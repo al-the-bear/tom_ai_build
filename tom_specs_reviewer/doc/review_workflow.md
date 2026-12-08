@@ -30,7 +30,7 @@ and what can be recorded is the [README](../README.md).
 
 The reviewer is **not a specification editor.** It never changes a document; it
 changes nothing at all except the review file. The thing it browses is the
-*model* — the ~1250 classes and 14 document roots that decide what a
+*model* — the ~1290 classes and 15 document roots that decide what a
 specification may contain — and the thing it produces is a list of judgements
 about that model.
 
@@ -59,7 +59,7 @@ The snapshot is **committed**, so a fresh clone runs immediately — refreshing 
 is a separate step and only needed when the stamp bar says so.
 
 `flutter run` opens on the start page: the model stamp bar across the top, the
-fourteen document roots in the left rail, and the tree for whichever root is
+fifteen document roots in the left rail, and the tree for whichever root is
 selected.
 
 ## Core Components
@@ -67,9 +67,9 @@ selected.
 | What you see | What it is |
 |--------------|------------|
 | The **stamp bar** | The snapshot's export time, class and root counts, and container root. Turns into a warning when the snapshot is stale |
-| The **root rail** | The fourteen `@Document` roots. `D00SolutionBlueprint` is the master; the other thirteen are projections over the same sections |
+| The **root rail** | The fifteen `@Document` roots. `D00SolutionBlueprint` is the master; thirteen are projections over the same sections, and `D14ProductReleaseManagement` is the release document, a document of its own |
 | The **tree** | One row per model member, with the model's own annotations rendered as chips |
-| The **two cut toggles** | Stop the tree at `@MapsTo` / `@DetailedIn` hand-offs — what makes one root readable without the other thirteen |
+| The **two cut toggles** | Stop the tree at `@MapsTo` / `@DetailedIn` hand-offs — what makes one root readable without the other roots |
 | The **review controls** | The judgement form for the selected node |
 
 ## Step 1 — refresh the model snapshot
@@ -115,7 +115,7 @@ Pick a root in the left rail. Which one depends on the question:
 
 **Leave the two cut toggles on.** They stop the tree at `@MapsTo` /
 `@DetailedIn` hand-offs, which is what makes one root readable without dragging
-in the other thirteen. Turning them off is for the rare case where the question
+in the other roots. Turning them off is for the rare case where the question
 is about the hand-off itself.
 
 ## Step 3 — walk the tree
@@ -232,7 +232,7 @@ stamp bar and the review-file path are both surfaced rather than buried.
 - **Always use `--target reviewer`.** The ad-hoc export writes the file with the
   wrong stamp, which disables the staleness warning.
 - **Leave the cut toggles on.** Without them one root drags in the other
-  thirteen and the tree stops being readable.
+  roots and the tree stops being readable.
 - **Read the chips before judging.** Half of what looks like a finding is the
   model already declaring the thing you were about to propose.
 - **Write a comment whenever a checkbox is not the whole story.** The structured

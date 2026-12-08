@@ -427,12 +427,25 @@ class SomRustMetaEmitter {
     if (f.min != null) add('min', 'Some(${f.min})');
     if (f.annotation('Unused') != null) add('unused', 'true');
     if (f.contentType != null) {
-      final desc =
-          '${f.annotation('ContentType')?.argument('description') ?? ''}';
+      final ct = f.annotation('ContentType');
+      final desc = '${ct?.argument('description') ?? ''}';
+      // The embedded arguments (SOM §11.3), only those the annotation gives;
+      // the others stay `None` through the struct update.
+      final embedded = [
+        for (final (name, member) in const [
+          ('mediaType', 'media_type'),
+          ('schema', 'schema'),
+          ('shape', 'shape'),
+          ('itemKey', 'item_key'),
+        ])
+          if (ct?.argument(name) is String)
+            ', $member: Some(${_strLit(ct!.argument(name) as String)})',
+      ].join();
       add(
         'content_type',
         'Some(som::SomContentTypeMeta { type_: ${_strLit(f.contentType!)}, '
-            'description: ${_strLit(desc)} })',
+            'description: ${_strLit(desc)}$embedded, '
+            '..som::SomContentTypeMeta::default() })',
       );
     }
     if (f.help != null) add('content_help', _strLit(f.help!));

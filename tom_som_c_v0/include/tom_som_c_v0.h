@@ -1501,35 +1501,35 @@ char *parse_translation_review_status(const char *token);
 char *parse_user_attribute_placement(const char *token);
 
 // D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version the D00SolutionBlueprint object model was generated against (SOM §4.2).
-#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.14"
+#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.15"
 // D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version the D01CurrentLandscapeAssessment object model was generated against (SOM §4.2).
-#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.14"
+#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.15"
 // D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version the D02TargetOperatingModel object model was generated against (SOM §4.2).
-#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.14"
+#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.15"
 // D03_INFORMATION_MODEL_MODEL_VERSION is the model version the D03InformationModel object model was generated against (SOM §4.2).
-#define D03_INFORMATION_MODEL_MODEL_VERSION "1.14"
+#define D03_INFORMATION_MODEL_MODEL_VERSION "1.15"
 // D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version the D04RequirementsSpecification object model was generated against (SOM §4.2).
-#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.14"
+#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.15"
 // D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version the D05InteractionScenarios object model was generated against (SOM §4.2).
-#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.14"
+#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.15"
 // D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version the D06ArchitectureTechnologySpecification object model was generated against (SOM §4.2).
-#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.14"
+#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.15"
 // D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version the D07IntegrationInterfaceSpecification object model was generated against (SOM §4.2).
-#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.14"
+#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.15"
 // D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version the D08SecurityAccessSpecification object model was generated against (SOM §4.2).
-#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.14"
+#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.15"
 // D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version the D09ExperienceDesignSpecification object model was generated against (SOM §4.2).
-#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.14"
+#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.15"
 // D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version the D10QualityAcceptancePlan object model was generated against (SOM §4.2).
-#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.14"
+#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.15"
 // D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version the D11DeliveryRoadmap object model was generated against (SOM §4.2).
-#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.14"
+#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.15"
 // D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version the D12TransitionRolloutPlan object model was generated against (SOM §4.2).
-#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.14"
+#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.15"
 // D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version the D13CodeSpecsProjection object model was generated against (SOM §4.2).
-#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.14"
+#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.15"
 // D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version the D14ProductReleaseManagement object model was generated against (SOM §4.2).
-#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.14"
+#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.15"
 
 // Typed facade structs — each binds a node (document + path).
 typedef struct { SomNode node; } AcceptanceCriteriaList;
@@ -1865,6 +1865,7 @@ typedef struct { SomNode node; } DeliveryScope;
 typedef struct { SomNode node; } DeliveryScopeAndAcceptance;
 typedef struct { SomNode node; } DeliveryTransitionAndRollout;
 typedef struct { SomNode node; } DependenciesAndIntegrations;
+typedef struct { SomNode node; } DependencyChanges;
 typedef struct { SomNode node; } DependencyHealthMonitoring;
 typedef struct { SomNode node; } DependencyInjectionStructure;
 typedef struct { SomNode node; } DependencyManagement;
@@ -12092,6 +12093,8 @@ SomList d14_product_release_management_providers(const D14ProductReleaseManageme
 // the sections they share.
 // Returns the list view; element type: SyncPointEntry (construct from item paths).
 SomList d14_product_release_management_synchronization_points(const D14ProductReleaseManagement *self);
+// The changes this release needs from its providers, as todos.
+DependencyChanges d14_product_release_management_dependency_changes(const D14ProductReleaseManagement *self);
 // The impact set of the change set.
 ImpactSetReference d14_product_release_management_impact_set(const D14ProductReleaseManagement *self);
 // What the release delivered, written at the release.
@@ -13740,6 +13743,25 @@ SharedInfrastructureDependencies dependencies_and_integrations_shared_infrastruc
 Integrations dependencies_and_integrations_integrations(const DependenciesAndIntegrations *self);
 // 1.1.3.5. Integration Health Summary.
 IntegrationHealthSummary dependencies_and_integrations_health_summary(const DependenciesAndIntegrations *self);
+
+// DEPCH The dependency changes of the release (embedded YAML).
+//
+// A YAML list, one entry per change this release needs from a provider:
+// each a todo of the todo schema of item type `dependency-change`, its id
+// `DEP-<n>` the entry's key, the specification's fields under `spec`
+// (provider, form, interface, needed by, change items, the generated
+// todos). One entry is addressed `DEPCH#DEP-<n>`. The value is written
+// canonically through the runtimes' `setEmbedded` (SOM §11.3).
+// Binds a DependencyChanges facade to a document and a path (path copied).
+void dependency_changes_init(DependencyChanges *self, SpecDocument *doc, const char *path);
+void dependency_changes_free(DependencyChanges *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int dependency_changes_can_have_content(const DependencyChanges *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+char *dependency_changes_content(const DependencyChanges *self);
+void dependency_changes_set_content(DependencyChanges *self, const char *value);
 
 // Dependency health monitoring.
 // Binds a DependencyHealthMonitoring facade to a document and a path (path copied).

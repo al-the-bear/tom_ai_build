@@ -2,15 +2,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import tom_som_runtime.Json;
 import tom_som_runtime.SomContentTypeMeta;
 import tom_som_runtime.SomDocMeta;
 import tom_som_runtime.SomFormFieldMeta;
 import tom_som_runtime.SomFormMeta;
+import tom_som_runtime.SomMetaBridge;
 import tom_som_runtime.SomMetaExtra;
 import tom_som_runtime.SomMetaKind;
 import tom_som_runtime.SomMetaNode;
 import tom_som_runtime.SomMetaTree;
 import tom_som_runtime.SpecMetaDiff;
+import tom_som_runtime.SpecModel;
 
 /**
  * Metadata-core tests — a port of
@@ -516,8 +519,93 @@ public final class SpecMetaTest {
     check("flags.code.diff", code.contains("form field notes differs"), code);
   }
 
+
+  /**
+   * A one-class model whose {@code config} field is
+   * {@code @ContentType(type: 'Embedded', ...)} with all four embedded
+   * arguments, and whose {@code notes} field is plain text content.
+   */
+  private static final String EMBEDDED_MODEL_JSON =
+      "{\"modelVersion\":1,\"modelVersionLabel\":\"0.1.0+1\","
+          + "\"roots\":[{\"type\":\"E1\",\"title\":\"Embedded\",\"sectionId\":\"E1\"}],"
+          + "\"classes\":{\"E1\":{\"name\":\"E1\",\"sectionId\":\"E1\","
+          + "\"annotations\":[{\"name\":\"Document\",\"arguments\":{\"title\":\"Embedded\"}},"
+          + "{\"name\":\"SectionId\",\"arguments\":{\"id\":\"E1\"}}],"
+          + "\"fields\":["
+          + "{\"name\":\"config\",\"kind\":\"content\",\"sectionId\":\"CFG\","
+          + "\"contentType\":\"Embedded\","
+          + "\"annotations\":[{\"name\":\"ContentType\",\"arguments\":{\"type\":\"Embedded\","
+          + "\"description\":\"The rule list.\",\"mediaType\":\"application/yaml\","
+          + "\"schema\":\"rules.schema.json\",\"shape\":\"list\",\"itemKey\":\"id\"}}]},"
+          + "{\"name\":\"notes\",\"kind\":\"content\",\"sectionId\":\"NTS\","
+          + "\"contentType\":\"text\","
+          + "\"annotations\":[{\"name\":\"ContentType\",\"arguments\":{\"type\":\"text\","
+          + "\"description\":\"Free notes.\"}}]}]}}}";
+
+  private static SomMetaNode embeddedNode(SomContentTypeMeta ct) {
+    SomMetaNode n = node("E1", "config", SomMetaKind.CONTENT, "String");
+    n.contentType = ct;
+    return n;
+  }
+
+  /** The bridge carries the four embedded arguments; the diff compares each. */
+  @SuppressWarnings("unchecked")
+  private static void metaTestEmbeddedContentType() {
+    SpecModel model = SpecModel.fromJson((Map<String, Object>) Json.parse(EMBEDDED_MODEL_JSON));
+    SomMetaTree tree = SomMetaBridge.buildSomMetaTree(model, "E1");
+    SomContentTypeMeta config = tree.root.childByMember("config").contentType;
+    check("embedded.type", "Embedded".equals(config.type), config.type);
+    check("embedded.description", "The rule list.".equals(config.description), config.description);
+    check("embedded.mediaType", "application/yaml".equals(config.mediaType), "" + config.mediaType);
+    check("embedded.schema", "rules.schema.json".equals(config.schema), "" + config.schema);
+    check("embedded.shape", "list".equals(config.shape), "" + config.shape);
+    check("embedded.itemKey", "id".equals(config.itemKey), "" + config.itemKey);
+    check("embedded.isEmbedded", config.isEmbedded(), "");
+    SomContentTypeMeta notes = tree.root.childByMember("notes").contentType;
+    check(
+        "embedded.notes.absent",
+        notes.mediaType == null && notes.schema == null && notes.shape == null
+            && notes.itemKey == null && !notes.isEmbedded(),
+        "");
+
+    SomContentTypeMeta want =
+        new SomContentTypeMeta(
+            "Embedded", "The rule list.", "application/yaml", "rules.schema.json", "list", "id");
+    check(
+        "embedded.diff.same",
+        SpecMetaDiff.somMetaNodeDiff(embeddedNode(want), embeddedNode(want)).isEmpty(),
+        "");
+    Map<String, SomContentTypeMeta> changed = new java.util.LinkedHashMap<>();
+    changed.put(
+        "mediaType",
+        new SomContentTypeMeta(
+            "Embedded", "The rule list.", "text/yaml", "rules.schema.json", "list", "id"));
+    changed.put(
+        "schema",
+        new SomContentTypeMeta("Embedded", "The rule list.", "application/yaml", null, "list", "id"));
+    changed.put(
+        "shape",
+        new SomContentTypeMeta(
+            "Embedded", "The rule list.", "application/yaml", "rules.schema.json", "map", "id"));
+    changed.put(
+        "itemKey",
+        new SomContentTypeMeta(
+            "Embedded", "The rule list.", "application/yaml", "rules.schema.json", "list", "name"));
+    for (Map.Entry<String, SomContentTypeMeta> e : changed.entrySet()) {
+      String d = SpecMetaDiff.somMetaNodeDiff(embeddedNode(want), embeddedNode(e.getValue()));
+      check(
+          "embedded.diff." + e.getKey(),
+          d.startsWith("<root>: contentType." + e.getKey() + " differs"),
+          d);
+    }
+    String absent =
+        SpecMetaDiff.somMetaNodeDiff(embeddedNode(want), embeddedNode(changed.get("schema")));
+    check("embedded.diff.null", absent.endsWith("rules.schema.json != null"), absent);
+  }
+
   public static void main(String[] args) {
     metaTestFormFieldFlags();
+    metaTestEmbeddedContentType();
     metaTestWiring();
     metaTestMetadataSlots();
     metaTestById();

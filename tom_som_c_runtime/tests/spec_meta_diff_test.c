@@ -35,7 +35,15 @@ static const char *kModel =
     "\"fields\":[{\"name\":\"control\",\"kind\":\"form\","
     "\"sectionId\":\"DIF-CTL\",\"formFields\":["
     "{\"name\":\"notes\",\"type\":\"String\",\"multiParagraph\":true},"
-    "{\"name\":\"pattern\",\"type\":\"String\",\"code\":true}]}]}}}";
+    "{\"name\":\"pattern\",\"type\":\"String\",\"code\":true}]},"
+    "{\"name\":\"stages\",\"kind\":\"content\",\"type\":\"String\","
+    "\"contentType\":\"Embedded\",\"annotations\":[{\"name\":\"ContentType\","
+    "\"arguments\":{\"type\":\"Embedded\",\"description\":\"The stages.\","
+    "\"mediaType\":\"application/yaml\",\"schema\":\"stages.schema.json\","
+    "\"shape\":\"list\",\"itemKey\":\"id\"}}]},"
+    "{\"name\":\"notes\",\"kind\":\"content\",\"type\":\"String\","
+    "\"contentType\":\"text\",\"annotations\":[{\"name\":\"ContentType\","
+    "\"arguments\":{\"type\":\"text\",\"description\":\"Notes.\"}}]}]}}}";
 
 static SomMetaTree *build(SpecModel *model) {
   char *err = NULL;
@@ -88,6 +96,44 @@ int main(void) {
   check("MD3: a form field differing only in code is reported",
         strstr(d2, "form field pattern differs") != NULL, d2);
   free(d2);
+  if (pattern != NULL) pattern->code = 1;
+
+  /* Embedded content (SOM §11.3): the bridge carries the four arguments. */
+  SomMetaNode *stages = som_meta_tree_by_path(b, "DIF/stages");
+  SomContentTypeMeta *ct = stages != NULL ? stages->content_type : NULL;
+  check("EC1: an Embedded @ContentType carries its four arguments",
+        ct != NULL && som_content_type_is_embedded(ct) &&
+            strcmp(ct->description, "The stages.") == 0 &&
+            ct->media_type != NULL &&
+            strcmp(ct->media_type, "application/yaml") == 0 &&
+            ct->schema != NULL &&
+            strcmp(ct->schema, "stages.schema.json") == 0 &&
+            ct->shape != NULL && strcmp(ct->shape, "list") == 0 &&
+            ct->item_key != NULL && strcmp(ct->item_key, "id") == 0,
+        NULL);
+  SomMetaNode *plain = som_meta_tree_by_path(b, "DIF/notes");
+  SomContentTypeMeta *pct = plain != NULL ? plain->content_type : NULL;
+  check("EC2: a plain @ContentType leaves the four arguments NULL",
+        pct != NULL && !som_content_type_is_embedded(pct) &&
+            pct->media_type == NULL && pct->schema == NULL &&
+            pct->shape == NULL && pct->item_key == NULL,
+        NULL);
+  if (ct != NULL) {
+    free(ct->shape);
+    ct->shape = som_strdup("map");
+    char *d3 = som_meta_node_diff(a->root, b->root);
+    check("EC3: a content type differing only in shape is reported",
+          strstr(d3, "contentType.shape") != NULL, d3);
+    free(d3);
+    free(ct->item_key);
+    ct->item_key = NULL;
+    free(ct->shape);
+    ct->shape = som_strdup("list");
+    char *d4 = som_meta_node_diff(a->root, b->root);
+    check("EC4: a content type missing its itemKey is reported",
+          strstr(d4, "contentType.itemKey") != NULL, d4);
+    free(d4);
+  }
 
   som_meta_tree_free(a);
   som_meta_tree_free(b);

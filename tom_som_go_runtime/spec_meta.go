@@ -57,12 +57,30 @@ const (
 )
 
 // SomContentTypeMeta is the @ContentType(type, description) annotation captured
-// on a node.
+// on a node. The four embedded fields (MediaType, Schema, Shape, ItemKey) are
+// set only for Type "Embedded"; "" means the annotation does not give them.
 type SomContentTypeMeta struct {
 	// Type is the declared content type (e.g. "code", "diagram").
 	Type string
 	// Description is the human/AI-facing description of the expected content.
 	Description string
+	// MediaType is, with Type "Embedded" (SOM §11.3), the media type of the
+	// YAML value; "" when the annotation names none.
+	MediaType string
+	// Schema is, with Type "Embedded", the JSON Schema the value satisfies, by
+	// `$id` or a path relative to the DocSpecs schema file; "" when none.
+	Schema string
+	// Shape is, with Type "Embedded", the value's top-level shape: "list",
+	// "map" or "value"; "" when the annotation names none ("value" applies).
+	Shape string
+	// ItemKey is, with Type "Embedded" and Shape "list", the key naming an
+	// entry; "" when none.
+	ItemKey string
+}
+
+// IsEmbedded reports whether this is embedded content (SOM §11.3).
+func (c *SomContentTypeMeta) IsEmbedded() bool {
+	return c != nil && c.Type == "Embedded"
 }
 
 // SomFormFieldMeta is one field of a @Form section (SOM §7.1 FormMeta.fields).

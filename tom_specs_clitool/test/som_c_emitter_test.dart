@@ -376,6 +376,77 @@ String _metaHeaderFor(String source) {
   return b.toString();
 }
 
+/// A one-root model with an `Embedded` content field whose `@ContentType`
+/// carries all four embedded arguments (SOM §11.3), beside a plain one inside
+/// a section (the section keeps the generated `meta_cx` helper in use, so the
+/// module compiles under `-Werror`).
+Map<String, dynamic> _embeddedJson() => {
+  'modelVersion': 0,
+  'roots': [
+    {'type': 'EmbDoc', 'title': 'Emb Doc', 'sectionId': 'EMB'},
+  ],
+  'classes': {
+    'EmbDoc': {
+      'name': 'EmbDoc',
+      'sectionId': 'EMB',
+      'annotations': [
+        {'name': 'Document'},
+        {
+          'name': 'SectionId',
+          'arguments': {'id': 'EMB'},
+        },
+      ],
+      'fields': [
+        {
+          'name': 'stages',
+          'kind': 'content',
+          'type': 'String',
+          'sectionId': 'stages',
+          'contentType': 'Embedded',
+          'annotations': [
+            {
+              'name': 'ContentType',
+              'arguments': {
+                'type': 'Embedded',
+                'description': 'The stages.',
+                'mediaType': 'application/yaml',
+                'schema': 'stages.schema.json',
+                'shape': 'list',
+                'itemKey': 'id',
+              },
+            },
+          ],
+        },
+        {
+          'name': 'details',
+          'kind': 'section',
+          'type': 'EmbDetails',
+          'sectionId': 'DET',
+        },
+      ],
+    },
+    'EmbDetails': {
+      'name': 'EmbDetails',
+      'sectionId': 'DET',
+      'fields': [
+        {
+          'name': 'notes',
+          'kind': 'content',
+          'type': 'String',
+          'sectionId': 'notes',
+          'contentType': 'text',
+          'annotations': [
+            {
+              'name': 'ContentType',
+              'arguments': {'type': 'text', 'description': 'Notes.'},
+            },
+          ],
+        },
+      ],
+    },
+  },
+};
+
 void main() {
   final goldenDir = p.join(Directory.current.path, 'test', 'golden');
   final headerGolden = p.join(goldenDir, 'som_c_v0_fixture.h.golden');
@@ -708,6 +779,29 @@ void main() {
         documentRoots: ['SolutionBlueprint'],
       ).generateSource();
       expect(subset, isNot(contains('out[i].type = "Aux";')));
+    });
+
+    test('an Embedded content type carries the embedded arguments the '
+        'annotation gives (SOM §11.3)', () {
+      final model = SpecModel.fromJson(_embeddedJson());
+      final source = SomCMetaEmitter(model).generateSource();
+      for (final line in const [
+        'n->content_type->type = som_strdup("Embedded");',
+        'n->content_type->media_type = som_strdup("application/yaml");',
+        'n->content_type->schema = som_strdup("stages.schema.json");',
+        'n->content_type->shape = som_strdup("list");',
+        'n->content_type->item_key = som_strdup("id");',
+      ]) {
+        expect(source, contains(line));
+      }
+      // The plain content type sets none of them (calloc leaves them NULL).
+      expect('media_type'.allMatches(source).length, 1);
+      final emitter = SomCEmitter(model);
+      _expectCBuilds(
+        emitter.generateHeader(),
+        emitter.generateSource(),
+        metaEmitter: SomCMetaEmitter(model),
+      );
     });
   });
 }

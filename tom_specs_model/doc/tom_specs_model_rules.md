@@ -227,6 +227,7 @@ so no artifact is generated from it (§10.2 `ROUTE-TOTAL`).
 | `ChangeItemEntry.defectDetail` | `DefectDetail` (`DEFDET`) | On a category F item: the root cause (`f1TestNotDerived` … `f5ProviderBehavesOtherwise`), the clarifications, the regression tests and the escape note; the red-green evidence (`EvidenceRun`, `EVIRUN`: side, commit, date, result, its path under `evidence/<change item>/`) and every other place with the same gap (`GapClosure`, `GAPCLO`: the place and the change item that closes it). |
 | `providers` (`PRV-PROV-LST`) | `ProviderEntry` (`PRV`) | One entry per provider, its headline the provider's name: kind (`internalTomSpecs`, `internalOther`, `openSource`, `externalInfluenceable`, `externalProduct`), quest, repository, fork or organisation, product folder, and the process its dependency todos run through. |
 | `synchronizationPoints` (`SYNPOI-SYNC-LST`) | `SyncPointEntry` (`SYNPOI`) | Partner (a provider of this document) and partner release, position (`beforePhase4`, `beforeRelease`), state (`open`, `differences`, `agreed`, `decided`), the agreed date and the decision. |
+| `dependencyChanges` | `DependencyChanges` (`DEPCH`) | The changes this release needs from its providers, as embedded YAML (§5.6): a list keyed by `id`, media type `application/vnd.tom.tomspecs.dependency-changes+yaml`, schema `dependency-change` 1.0 (`schemas/dependency-change/1.0/`). Each entry is a todo of the todo schema of item type `dependency-change`: its id `DEP-<n>`, its title, description, status and the other todo fields, `notes` for remarks, and under `spec` the provider (`PRV-PROV-<n>`), the form (`change`, `candidate`, `negotiation`, `fork`, `product`), the interface (a document path), what needs it (`neededBy`: change items, features, stages, `byContract` and `byImplementation` phases), the change items it changed for in this release, and the todos the dependency update generated (`generated`: todo, flow, flow status, status). |
 | `impactSet` | `ImpactSetReference` (`IMPSET`) | The path of the impact set file in the release folder, `impact/impact_set.yaml`. |
 | `deliveryRecord` | `DeliveryRecord` (`DLR`) | Written at the release: the stages delivered and the path of the exported release change report; per change item (`DeliveredItem`, `DELITE`) delivered or not with its five conditions; the features switched off after a late slip (`SwitchedOffFeature`, `SWOFEA`). |
 
@@ -621,6 +622,25 @@ ContentType constraints:
   class **must not** have other scalar fields — the content occupies the full
   text. Complex children are still allowed but uncommon (diagrams and code are
   usually leaves).
+- **Embedded content (`@ContentType('Embedded', …)`):** the content is a YAML
+  value checked against a JSON Schema, written as a fenced `yaml` block in the
+  rendition and as YAML structure in the `*.tomspecs.yaml` (SOM §11.3 rule 7,
+  §12.3). Four named arguments say what the value must be, and the static
+  validator holds them:
+  - `mediaType` (the value's media type) and `schema` (the JSON Schema, by its
+    `$id` or a path relative to the DocSpecs schema file) are **required**;
+  - `shape` is `list`, `map` or `value` (`value` when absent);
+  - `itemKey` names the key that identifies a list entry, and is allowed only
+    with `shape: 'list'`; one entry is then addressed `<SECTION-ID>#<key>`
+    (`DEPCH#DEP-3`);
+  - the four arguments are allowed **only** with `'Embedded'`.
+
+  The arguments reach the meta (`tom_specs_model_meta_schema.md`, the field's
+  `embedded` block) and the emitted DocSpecs schema (`format: yaml` with its
+  `content:` block, SOM §13). The schemas the model's own embedded sections
+  name are owned by this package (`schemas/<id>/<version>/<id>.schema.json`),
+  bundled in the `tomspecs` binary and published into `tom_binaries` with the
+  model release.
 
 ### 5.7 Reachability and cycles
 

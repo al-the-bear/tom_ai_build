@@ -254,9 +254,21 @@ class ModelJsonExporter {
         out['sectionType'] = f.typeName.replaceAll('?', '');
         break;
       case 'content':
-        out['contentType'] =
-            (f.getAnnotation('ContentType')?.arguments['type'] as String?) ??
-            'text';
+        final contentType = f.getAnnotation('ContentType')?.arguments;
+        out['contentType'] = (contentType?['type'] as String?) ?? 'text';
+        // Embedded content (SOM §11.3) carries the four arguments that say
+        // what its YAML must be, so a consumer needs no annotation lookup.
+        if (contentType?['type'] == 'Embedded') {
+          out['embedded'] = {
+            for (final name in const [
+              'mediaType',
+              'schema',
+              'shape',
+              'itemKey',
+            ])
+              if (contentType![name] != null) name: contentType[name],
+          };
+        }
         break;
       case 'enum':
         out['enumType'] = f.typeName.replaceAll('?', '');

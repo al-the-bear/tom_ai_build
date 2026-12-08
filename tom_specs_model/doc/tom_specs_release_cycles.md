@@ -752,11 +752,12 @@ by something.
 
 ### RCY-DEP-ENT Dependency Changes Are Todos in the `PRM`
 
-The dependency changes are an **embedded YAML section** of the `PRM`: a list
-whose entries are checked against a schema, each entry holding the
-specification's fields beside **a todo in the todo model's own format**. The
-same structure lives in the specification and in the todo system, with no
-translation between them. Every todo carries a `spec:` link back to the entry it
+The dependency changes are an **embedded YAML section** of the `PRM`
+(`DEPCH`): a list whose entries are checked against the schema
+`dependency-change`, each entry **a todo in the todo model's own format** of
+item type `dependency-change`, its id `DEP-<n>` the entry's key and the
+specification's fields under its `spec:` key. The same structure lives in the
+specification and in the todo system, with no translation between them. Every todo carries a `spec:` link back to the entry it
 came from, and the entry lists the todos it was filed as, with their state.
 
 A dependency todo carries an **interface extract** as its body: the interface

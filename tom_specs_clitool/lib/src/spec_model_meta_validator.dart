@@ -75,6 +75,19 @@ List<String> validateSpecModelMeta(Object? meta) {
     );
   }
 
+  final classes = meta['classes'];
+  if (classes is Map) {
+    for (final MapEntry(key: className, value: cls) in classes.entries) {
+      final fields = cls is Map ? cls['fields'] : null;
+      if (fields is! List) continue;
+      for (final field in fields.whereType<Map>()) {
+        errors.addAll(
+          _embeddedFieldErrors('$className.${field['name']}', field),
+        );
+      }
+    }
+  }
+
   final schemaVersion = meta['metaSchemaVersion'];
   if (schemaVersion is int && schemaVersion > specModelMetaSchemaVersion) {
     errors.add(
@@ -94,4 +107,34 @@ void _expectType<T>(Map meta, String key, List<String> errors) {
   if (value is! T) {
     errors.add('key "$key" must be a $T, got ${value.runtimeType}');
   }
+}
+
+/// The errors of a field entry's `embedded` block (SOM §11.3): present exactly
+/// when the field's `contentType` is `Embedded`, with string `mediaType` and
+/// `schema`, a `shape` of `list`, `map` or `value`, and an `itemKey` only with
+/// `shape: list`.
+List<String> _embeddedFieldErrors(String where, Map field) {
+  final embedded = field['embedded'];
+  if (field['contentType'] != 'Embedded') {
+    return [
+      if (embedded != null)
+        'field $where: "embedded" is allowed only with contentType "Embedded"',
+    ];
+  }
+  if (embedded is! Map) {
+    return ['field $where: contentType "Embedded" needs an "embedded" object'];
+  }
+  final shape = embedded['shape'];
+  return [
+    for (final key in const ['mediaType', 'schema'])
+      if (embedded[key] is! String || (embedded[key] as String).isEmpty)
+        'field $where: embedded "$key" must be a non-empty string',
+    if (shape != null && !const {'list', 'map', 'value'}.contains(shape))
+      'field $where: embedded "shape" must be list, map or value, got $shape',
+    if (embedded['itemKey'] != null && shape != 'list')
+      'field $where: embedded "itemKey" is allowed only with shape "list"',
+    for (final key in embedded.keys)
+      if (!const {'mediaType', 'schema', 'shape', 'itemKey'}.contains(key))
+        'field $where: unknown embedded key "$key"',
+  ];
 }

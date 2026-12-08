@@ -10329,7 +10329,7 @@ class D00SolutionBlueprint(SomNode):
     per the public-standards order of the `@StandardReferences` below.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SBP")
@@ -10456,7 +10456,7 @@ class D01CurrentLandscapeAssessment(SomNode):
     and the inventory / migration plan for the systems being replaced.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CLA")
@@ -10570,7 +10570,7 @@ class D02TargetOperatingModel(SomNode):
     cross-process analysis, exception handling, and KPIs.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TOM")
@@ -10695,7 +10695,7 @@ class D03InformationModel(SomNode):
     integrity constraints.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IFM")
@@ -10884,7 +10884,7 @@ class D04RequirementsSpecification(SomNode):
     and coverage analysis.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "RSP")
@@ -11001,7 +11001,7 @@ class D05InteractionScenarios(SomNode):
     and traceability.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ISC")
@@ -11111,7 +11111,7 @@ class D06ArchitectureTechnologySpecification(SomNode):
     and translation handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ATS")
@@ -11245,7 +11245,7 @@ class D07IntegrationInterfaceSpecification(SomNode):
     migration, operational concerns, and cross-boundary error handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IIS")
@@ -11370,7 +11370,7 @@ class D08SecurityAccessSpecification(SomNode):
     compliance framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SAS")
@@ -11497,7 +11497,7 @@ class D09ExperienceDesignSpecification(SomNode):
     mockups.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "XDS")
@@ -11637,7 +11637,7 @@ class D10QualityAcceptancePlan(SomNode):
     Full quality plan combining quality goals and the acceptance plan.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "QAP")
@@ -11807,7 +11807,7 @@ class D11DeliveryRoadmap(SomNode):
     framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "DRM")
@@ -11927,7 +11927,7 @@ class D12TransitionRolloutPlan(SomNode):
     transfer, and warranty/support.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TRP")
@@ -12077,7 +12077,7 @@ class D13CodeSpecsProjection(SomNode):
     models, the process-step interactions, and the client-side experience seed.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CGP")
@@ -12321,7 +12321,7 @@ class D14ProductReleaseManagement(SomNode):
     delivery record.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.14'
+    model_version = '1.15'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "PRM")
@@ -12408,6 +12408,11 @@ class D14ProductReleaseManagement(SomNode):
     @property
     def synchronizationPoints(self):
         return SomList(self.doc, f"{self.path}/SYNPOI-SYNC-LST", lambda d, p: SyncPointEntry(d, p), pattern="SYNPOI-SYNC-xxx")
+
+    # The changes this release needs from its providers, as todos.
+    @property
+    def dependencyChanges(self):
+        return DependencyChanges(self.doc, f"{self.path}/dependencyChanges")
 
     # The impact set of the change set.
     @property
@@ -14975,6 +14980,34 @@ class DependenciesAndIntegrations(SomNode):
     @property
     def healthSummary(self):
         return IntegrationHealthSummary(self.doc, f"{self.path}/healthSummary")
+
+class DependencyChanges(SomNode):
+    """DEPCH The dependency changes of the release (embedded YAML).
+    
+    A YAML list, one entry per change this release needs from a provider:
+    each a todo of the todo schema of item type `dependency-change`, its id
+    `DEP-<n>` the entry's key, the specification's fields under `spec`
+    (provider, form, interface, needed by, change items, the generated
+    todos). One entry is addressed `DEPCH#DEP-<n>`. The value is written
+    canonically through the runtimes' `setEmbedded` (SOM §11.3).
+    """
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    @property
+    def can_have_content(self):
+        return True
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return self.doc.content(f"{self.path}/content") or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(f"{self.path}/content", value)
 
 class DependencyHealthMonitoring(SomNode):
     """Dependency health monitoring."""

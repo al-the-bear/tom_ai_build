@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 36 files
-// Generated: 2026-12-07T19:58:00.411290 by tom_d4rt_generator 1.72.0
+// Generated: 2026-12-08T09:24:44.027283 by tom_d4rt_generator 1.72.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -19558,9 +19558,17 @@ BridgedClass _createSomContentTypeMetaBridge() {
           'description',
           'SomContentTypeMeta',
         );
+        final mediaType = D4.getOptionalNamedArg<String?>(named, 'mediaType');
+        final schema = D4.getOptionalNamedArg<String?>(named, 'schema');
+        final shape = D4.getOptionalNamedArg<String?>(named, 'shape');
+        final itemKey = D4.getOptionalNamedArg<String?>(named, 'itemKey');
         return $tom_som_dart_runtime_19.SomContentTypeMeta(
           type: type,
           description: description,
+          mediaType: mediaType,
+          schema: schema,
+          shape: shape,
+          itemKey: itemKey,
         );
       },
     },
@@ -19577,13 +19585,48 @@ BridgedClass _createSomContentTypeMetaBridge() {
             'SomContentTypeMeta',
           )
           .description,
+      'mediaType': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_19.SomContentTypeMeta>(
+            target,
+            'SomContentTypeMeta',
+          )
+          .mediaType,
+      'schema': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_19.SomContentTypeMeta>(
+            target,
+            'SomContentTypeMeta',
+          )
+          .schema,
+      'shape': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_19.SomContentTypeMeta>(
+            target,
+            'SomContentTypeMeta',
+          )
+          .shape,
+      'itemKey': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_19.SomContentTypeMeta>(
+            target,
+            'SomContentTypeMeta',
+          )
+          .itemKey,
+      'isEmbedded': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_19.SomContentTypeMeta>(
+            target,
+            'SomContentTypeMeta',
+          )
+          .isEmbedded,
     },
     constructorSignatures: {
-      '': 'const SomContentTypeMeta({required String type, required String description})',
+      '': 'const SomContentTypeMeta({required String type, required String description, String? mediaType, String? schema, String? shape, String? itemKey})',
     },
     getterSignatures: {
       'type': 'String get type',
       'description': 'String get description',
+      'mediaType': 'String? get mediaType',
+      'schema': 'String? get schema',
+      'shape': 'String? get shape',
+      'itemKey': 'String? get itemKey',
+      'isEmbedded': 'bool get isEmbedded',
     },
   );
 }

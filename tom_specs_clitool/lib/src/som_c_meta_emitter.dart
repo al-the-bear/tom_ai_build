@@ -854,8 +854,8 @@ class SomCMetaEmitter {
     }
     if (f.annotation('Unused') != null) b.writeln('\tn->unused = 1;');
     if (f.contentType != null) {
-      final desc =
-          '${f.annotation('ContentType')?.argument('description') ?? ''}';
+      final ct = f.annotation('ContentType');
+      final desc = '${ct?.argument('description') ?? ''}';
       b
         ..writeln(
           '\tn->content_type = (SomContentTypeMeta *)'
@@ -869,6 +869,21 @@ class SomCMetaEmitter {
           '\tn->content_type->description = som_strdup('
           '"${_cStr(desc)}");',
         );
+      // The embedded arguments (SOM §11.3), only those the annotation gives;
+      // the others stay NULL from calloc.
+      for (final (name, member) in const [
+        ('mediaType', 'media_type'),
+        ('schema', 'schema'),
+        ('shape', 'shape'),
+        ('itemKey', 'item_key'),
+      ]) {
+        final value = ct?.argument(name);
+        if (value is String) {
+          b.writeln(
+            '\tn->content_type->$member = som_strdup("${_cStr(value)}");',
+          );
+        }
+      }
     }
     if (f.help != null) {
       b.writeln('\tmeta_set(&n->content_help, "${_cStr(f.help!)}");');

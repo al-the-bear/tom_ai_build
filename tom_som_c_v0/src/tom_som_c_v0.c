@@ -12721,6 +12721,13 @@ SomList d14_product_release_management_synchronization_points(const D14ProductRe
   free(path);
   return out;
 }
+DependencyChanges d14_product_release_management_dependency_changes(const D14ProductReleaseManagement *self) {
+  char *path = spec_path_join(self->node.path, "dependencyChanges");
+  DependencyChanges out;
+  dependency_changes_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
 ImpactSetReference d14_product_release_management_impact_set(const D14ProductReleaseManagement *self) {
   char *path = spec_path_join(self->node.path, "impactSet");
   ImpactSetReference out;
@@ -15607,6 +15614,29 @@ IntegrationHealthSummary dependencies_and_integrations_health_summary(const Depe
   integration_health_summary_init(&out, self->node.doc, path);
   free(path);
   return out;
+}
+
+void dependency_changes_init(DependencyChanges *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void dependency_changes_free(DependencyChanges *self) {
+  som_node_free(&self->node);
+}
+int dependency_changes_can_have_content(const DependencyChanges *self) {
+  (void)self;
+  return 1;
+}
+char *dependency_changes_content(const DependencyChanges *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  const char *v = spec_document_content(self->node.doc, path);
+  char *out = som_strdup(v != NULL ? v : "");
+  free(path);
+  return out;
+}
+void dependency_changes_set_content(DependencyChanges *self, const char *value) {
+  char *path = spec_path_join(self->node.path, "content");
+  spec_document_set_content(self->node.doc, path, value);
+  free(path);
 }
 
 void dependency_health_monitoring_init(DependencyHealthMonitoring *self, SpecDocument *doc, const char *path) {

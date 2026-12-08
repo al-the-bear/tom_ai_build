@@ -165,6 +165,15 @@ SomMetaNode _fieldNode(
             type: field.contentType!,
             description:
                 '${field.annotation('ContentType')?.argument('description') ?? ''}',
+            mediaType:
+                field.annotation('ContentType')?.argument('mediaType')
+                    as String?,
+            schema:
+                field.annotation('ContentType')?.argument('schema') as String?,
+            shape:
+                field.annotation('ContentType')?.argument('shape') as String?,
+            itemKey:
+                field.annotation('ContentType')?.argument('itemKey') as String?,
           ),
     contentHelp: field.help,
     headline: field.headline ?? target?.headline,

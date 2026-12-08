@@ -461,12 +461,23 @@ class SomGoMetaEmitter {
     if (f.min != null) add('Min', 'metaIntPtr(${f.min})');
     if (f.annotation('Unused') != null) add('Unused', 'true');
     if (f.contentType != null) {
-      final desc =
-          '${f.annotation('ContentType')?.argument('description') ?? ''}';
+      final ct = f.annotation('ContentType');
+      final desc = '${ct?.argument('description') ?? ''}';
+      // The embedded arguments (SOM §11.3), only those the annotation gives.
+      final embedded = [
+        for (final (arg, goField) in const [
+          ('mediaType', 'MediaType'),
+          ('schema', 'Schema'),
+          ('shape', 'Shape'),
+          ('itemKey', 'ItemKey'),
+        ])
+          if (ct?.argument(arg) is String)
+            ', $goField: ${_str(ct!.argument(arg) as String)}',
+      ].join();
       add(
         'ContentType',
         '&som.SomContentTypeMeta{Type: ${_str(f.contentType!)}, '
-            'Description: ${_str(desc)}}',
+            'Description: ${_str(desc)}$embedded}',
       );
     }
     if (f.help != null) add('ContentHelp', _str(f.help!));

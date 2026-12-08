@@ -53,12 +53,33 @@ pub const SOM_META_KIND_COMPLEX: &str = "complex";
 pub const SOM_META_KIND_SCALAR: &str = "scalar";
 
 /// The `@ContentType(type, description)` annotation captured on a node.
+///
+/// The four embedded fields are set only for type `Embedded` (SOM §11.3) and
+/// only when the annotation gives them; `None` otherwise. A struct literal
+/// that leaves them out ends in `..SomContentTypeMeta::default()`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SomContentTypeMeta {
     /// The declared content type (e.g. `"code"`, `"diagram"`).
     pub type_: String,
     /// The human/AI-facing description of the expected content.
     pub description: String,
+    /// With type `Embedded`: the media type of the YAML value.
+    pub media_type: Option<String>,
+    /// With type `Embedded`: the JSON Schema the value satisfies, by `$id` or
+    /// a path relative to the DocSpecs schema file.
+    pub schema: Option<String>,
+    /// With type `Embedded`: the value's top-level shape, `list`, `map` or
+    /// `value`; `None` when the annotation names none (`value` then applies).
+    pub shape: Option<String>,
+    /// With type `Embedded` and shape `list`: the key naming an entry.
+    pub item_key: Option<String>,
+}
+
+impl SomContentTypeMeta {
+    /// Whether this is embedded content (SOM §11.3).
+    pub fn is_embedded(&self) -> bool {
+        self.type_ == "Embedded"
+    }
 }
 
 /// One field of a `@Form` section (SOM §7.1 FormMeta.fields).

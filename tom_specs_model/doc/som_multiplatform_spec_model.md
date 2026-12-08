@@ -811,6 +811,19 @@ by path, then the link checks of one document (phases 9 and 10, below):
 | `sameAsMismatch` | 10 | a `@SameAs` copy holding a value its holder does not, or lacking one it holds |
 | `linkValuePending` | 9, 10 | a value a link check reads that holds pending change marks: it is read with every mark rejected (the reviewed state, §11.9.3) and listed, once |
 
+**Embedded content (phase 11).** An embedded member (§11.3 rule 7) is
+parsed and checked against its schema as DocSpecs checks it, under the same
+finding names, after the ten phases above:
+
+| Code | What it reports |
+| --- | --- |
+| `embeddedMissing` | the member holds text that is not one fenced `yaml` block (in the rendition), or none where the schema requires a value |
+| `embeddedParse` | the YAML does not parse; the line is mapped back into the document |
+| `embeddedSchema` | a schema error, one per error, with its JSON path |
+| `embeddedDuplicateKey` | a `shape: list` value with an `itemKey`: an entry without the key, or two entries with one key value (reported at the second) |
+| `embeddedSchemaNotFound` | the schema the member names is neither a readable path nor a known `$id` |
+| `embeddedComments` | a warning: the block holds YAML comments, which the canonical writing drops |
+
 **Phase 8 — generation units.** A *generation-unit entry* is a list item whose
 class carries `@NoArtifact(generation)` and declares a form field `unitId`; a
 *mapping* is a list item whose class carries `@NoArtifact(generation)` and
@@ -1506,6 +1519,52 @@ no anchors:
    table cell; a span may stand in a cell (§11.4). The notation's findings are
    the DocSpecs validator's (§14), and the strip removes its secondary kinds
    (§11.10).
+
+7. **Embedded content.** A member annotated `@ContentType('Embedded', …)`
+   (`tom_specs_model_rules.md` §5.6) holds a YAML value checked against a JSON
+   Schema: its `mediaType`, its `schema` (a `$id` or a path relative to the
+   DocSpecs schema file), its `shape` (`list`, `map` or `value`) and, for a
+   list, its `itemKey`. The release document's dependency changes are one
+   (`DEPCH`, a list of todos keyed by `id`).
+   - **Markdown form.** The content is one fenced `yaml` block directly under
+     the section's heading and nothing else. Rule 4 passes it through
+     verbatim, so nothing in it is escaped.
+
+     ````markdown
+     ### <!--[DEPCH]--> Dependency changes
+
+     ```yaml
+     - id: DEP-1
+       item_types: [dependency-change]
+       title: Tenant export API in tom_core_server
+       description: The export endpoint our tenant export calls.
+       status: not-started
+       spec:
+         provider: PRV-PROV-1
+         form: candidate
+         interface: IIS/externalInterfaces/INTE-LST-4
+         neededBy:
+           changeItems: [CHI-ITEM-1]
+           byContract: phase4
+     ```
+     ````
+
+   - **Canonical writing.** A runtime writes the value (`setEmbedded`) as
+     canonical YAML: the keys of a mapping in the order the schema declares
+     them (a todo's in the todo model's field order), two-space indent, block
+     style only (no flow style), so rewriting an unchanged value changes no
+     byte. Every writer of an embedded value goes through it; none edits the
+     YAML text by hand. `embedded()` answers the parsed value, and the value
+     stays readable as its text.
+   - **Comments.** The canonical writing keeps no YAML comment, so a comment in
+     the block is reported as a warning (`embeddedComments`, as DocSpecs names
+     it) and is lost at the next write.
+   - **Change marks.** Inline marks (§11.9.3), change marks included, may stand
+     inside the text fields of an embedded value — a todo's `summary`,
+     `description`, `notes`, `work_analysis`, `instructions` and `on_done`'s
+     finished prompt — and nowhere else in it: a mark in a key, an id or an
+     enum value would leave the YAML unreadable. The value is parsed with its
+     marks taken as the new text, and checked so.
 
 ### 11.4 Form sections
 
@@ -3456,6 +3515,13 @@ path segment is the bare `introductionAndScope`.
    encoding a preamble on a form that also declares a `content` field is a
    structured error, because that one key would have to carry two values.
 
+8. **Embedded content is YAML structure.** The content node of an embedded
+   member (§11.3 rule 7) is the YAML list or mapping itself — a `shape: list`
+   value a sequence, a `shape: map` value a mapping, a `shape: value` value
+   any node — never YAML inside a string. The rendition's fenced block and
+   this node are the same value: converting between the forms rewrites it
+   canonically, so a value already canonical crosses unchanged.
+
 ### 12.4 Text values
 
 All string values are literal block scalars `|-`/`|2-` indented past their
@@ -3637,6 +3703,26 @@ judged on the assembly only. `tom_specs_clitool`'s `tomspecs :spec-validate` tak
 fragments and assembles them before the three tiers (and `--assembled-out`
 writes the result).
 
+**The fragment media type.** A fragment that travels on its own — the
+interface extract a dependency change carries to its provider as the body of
+its todo — has the media type `application/vnd.tom.tomspecs.fragment+yaml`. It
+is a fragment in the `*.tomspecs.yaml` form with a header:
+
+- **the header**: the source document's file, the section path the extract is
+  of, the model version stamp (§4.2) and the commit it was taken at;
+- **the section's subtree**;
+- **the closure of what it references**, in the same or another document of the
+  set, each as its own subtree with its path — the data entities and their
+  attributes, the error codes, the operations it uses. References are followed
+  one level only: the referenced entries are included, never what they refer
+  to in turn.
+
+A reader assembles it with `SpecDocument.assemble` (the subtrees are fragments
+of the roots they come from) and renders it with the SOM renderer (§11), so the
+extract reads as the specification reads. A stamp newer than the reader's model
+is refused by the §4.2 version rule. Producing an extract is the dependency
+tooling's, not the runtime's.
+
 ## 13. Schema generation (`*.docspecs-schema.yaml`)
 
 One DocSpecs schema per document root, generated from the §7 tree:
@@ -3668,6 +3754,25 @@ One DocSpecs schema per document root, generated from the §7 tree:
 7. Output: each facade's
    `schemas/<schema-id>/<schema-id>.<ver>.docspecs-schema.yaml`; parseable by
    the existing DocSpecs schema consumer (`tom_doc_specs`).
+8. **Embedded content** (`@ContentType('Embedded', …)`, §11.3 rule 7) gets
+   `format: yaml` and the DocSpecs `content:` block saying what the YAML must
+   be — `media-type`, `schema`, `shape` (written only when the annotation
+   names one) and `item-key`:
+
+   ```yaml
+   depch:
+     prefix: DEPCH
+     format: yaml
+     content:
+       media-type: application/vnd.tom.tomspecs.dependency-changes+yaml
+       schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json
+       shape: list
+       item-key: id
+   ```
+
+   The schema named there is found as DocSpecs finds it (`$id`: the workspace
+   override, the registered schemas, the bundled copies; a path: relative to
+   the schema file); the `tomspecs` binary registers the schemas TomSpecs owns.
 
 Because stored ids render in md (`tom_specs_model_rules.md` §7.6), the generated
 `pattern-check-id` compiles `@SectionIdPattern` `xxx` to **`.+`** — a *stem

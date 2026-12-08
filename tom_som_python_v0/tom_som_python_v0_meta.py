@@ -14251,6 +14251,18 @@ def _mc_D14ProductReleaseManagement(s):
             content_help="Add one entry per synchronization point: the partner, its release and the position, before Phase 4 or before the release.",
             doc_comment="The positions at which this release and a partner product must agree on\nthe sections they share.",
             element_node=_cx("SyncPointEntry", s, _mc_SyncPointEntry, lambda r, c: SomMetaNode(class_name="SyncPointEntry", class_section_id="SYNPOI", kind=SomMetaKind.COMPLEX, type_name="SyncPointEntry", doc_comment="One synchronization point with a partner product (form).", class_doc_comment="One synchronization point with a partner product (form).", recursive=r, children=c))),
+         _cx("DependencyChanges", s, _mc_DependencyChanges,
+            lambda r, c: SomMetaNode(
+                class_name="DependencyChanges",
+                member_name="dependencyChanges",
+                class_section_id="DEPCH",
+                kind=SomMetaKind.COMPLEX,
+                type_name="DependencyChanges",
+                serialization_order=8,
+                doc_comment="The changes this release needs from its providers, as todos.",
+                class_doc_comment="DEPCH The dependency changes of the release (embedded YAML).\n\nA YAML list, one entry per change this release needs from a provider:\neach a todo of the todo schema of item type `dependency-change`, its id\n`DEP-<n>` the entry's key, the specification's fields under `spec`\n(provider, form, interface, needed by, change items, the generated\ntodos). One entry is addressed `DEPCH#DEP-<n>`. The value is written\ncanonically through the runtimes' `setEmbedded` (SOM §11.3).",
+                recursive=r,
+                children=c)),
          _cx("ImpactSetReference", s, _mc_ImpactSetReference,
             lambda r, c: SomMetaNode(
                 class_name="ImpactSetReference",
@@ -14258,7 +14270,7 @@ def _mc_D14ProductReleaseManagement(s):
                 class_section_id="IMPSET",
                 kind=SomMetaKind.COMPLEX,
                 type_name="ImpactSetReference",
-                serialization_order=8,
+                serialization_order=9,
                 doc_comment="The impact set of the change set.",
                 class_doc_comment="IMPSET The impact set of the change set (form).",
                 recursive=r,
@@ -14270,7 +14282,7 @@ def _mc_D14ProductReleaseManagement(s):
                 class_section_id="DLR",
                 kind=SomMetaKind.COMPLEX,
                 type_name="DeliveryRecord",
-                serialization_order=9,
+                serialization_order=10,
                 doc_comment="What the release delivered, written at the release.",
                 class_doc_comment="DLR The delivery record, written at the release (form).",
                 recursive=r,
@@ -17549,6 +17561,19 @@ def _mc_DependenciesAndIntegrations(s):
                 class_doc_comment="1.1.3.5. Integration Health Summary.\n\nExecutive summary of overall integration landscape health and risk areas.",
                 recursive=r,
                 children=c)),
+    ]
+
+
+def _mc_DependencyChanges(s):
+    return [
+         SomMetaNode(
+            class_name="DependencyChanges",
+            member_name="content",
+            kind=SomMetaKind.CONTENT,
+            type_name="String",
+            serialization_order=0,
+            content_type=SomContentTypeMeta(type="Embedded", description="The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.", media_type="application/vnd.tom.tomspecs.dependency-changes+yaml", schema="https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json", shape="list", item_key="id"),
+            doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`."),
     ]
 
 
@@ -66341,6 +66366,10 @@ class D14ProductReleaseManagementNav(SomMetaRef):
         return SomListMetaRef(self.tree, f"{self.path}/SYNPOI-SYNC-LST", SyncPointEntryNav)
 
     @property
+    def dependencyChanges(self):
+        return DependencyChangesNav(self.tree, f"{self.path}/dependencyChanges")
+
+    @property
     def impactSet(self):
         return ImpactSetReferenceNav(self.tree, f"{self.path}/impactSet")
 
@@ -68005,6 +68034,17 @@ class DependenciesAndIntegrationsNav(SomMetaRef):
     @property
     def healthSummary(self):
         return IntegrationHealthSummaryNav(self.tree, f"{self.path}/healthSummary")
+
+
+class DependencyChangesNav(SomMetaRef):
+    """Dot-notation accessors of ``DependencyChanges`` (SOM §8). Every getter is
+    one navigable position: ``.path`` is the absolute document path, ``.meta``
+    the metadata node. Past a recursive re-entry ``.path`` chains remain valid
+    document positions while ``.meta`` raises (the metadata tree ends there)."""
+
+    @property
+    def content(self):
+        return SomMetaRef(self.tree, f"{self.path}/content")
 
 
 class DependencyHealthMonitoringNav(SomMetaRef):
