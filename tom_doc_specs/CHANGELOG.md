@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3
+
+- No code change: the archive carries the package's tests again. 0.5.2 was
+  published from a staged copy that leaves `test/` out, so its shipped tests
+  were missing; this release is published from the package itself, with them.
+
 ## 0.5.2
 
 - Bundles the todo schema 1.1 beside 1.0: the item type `dependency-change`
