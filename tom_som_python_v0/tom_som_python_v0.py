@@ -1859,6 +1859,43 @@ def _parse_ServerCallRole(token):
             return v
     return None
 
+class SharedSectionRelation(Enum):
+    """Generated enum for `SharedSectionRelation` values."""
+
+    # The two copies hold the same section.
+    equal = "equal"
+    # Our copy holds only the part we use; an element only on our side is a
+    # finding.
+    subset = "subset"
+
+
+def _parse_SharedSectionRelation(token):
+    """Parses a stored token into a SharedSectionRelation, or None."""
+    if not token:
+        return None
+    for v in SharedSectionRelation:
+        if v.value == token:
+            return v
+    return None
+
+class SharedSectionRole(Enum):
+    """Generated enum for `SharedSectionRole` values."""
+
+    # We hold the interface; consumers declare a share with it.
+    provider = "provider"
+    # We use the partner's interface and declare the share with it.
+    consumer = "consumer"
+
+
+def _parse_SharedSectionRole(token):
+    """Parses a stored token into a SharedSectionRole, or None."""
+    if not token:
+        return None
+    for v in SharedSectionRole:
+        if v.value == token:
+            return v
+    return None
+
 class SpecDocumentType(Enum):
     """Generated enum for `SpecDocumentType` values."""
 
@@ -10358,7 +10395,7 @@ class D00SolutionBlueprint(SomNode):
     per the public-standards order of the `@StandardReferences` below.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SBP")
@@ -10485,7 +10522,7 @@ class D01CurrentLandscapeAssessment(SomNode):
     and the inventory / migration plan for the systems being replaced.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CLA")
@@ -10599,7 +10636,7 @@ class D02TargetOperatingModel(SomNode):
     cross-process analysis, exception handling, and KPIs.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TOM")
@@ -10724,7 +10761,7 @@ class D03InformationModel(SomNode):
     integrity constraints.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IFM")
@@ -10913,7 +10950,7 @@ class D04RequirementsSpecification(SomNode):
     and coverage analysis.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "RSP")
@@ -11030,7 +11067,7 @@ class D05InteractionScenarios(SomNode):
     and traceability.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ISC")
@@ -11140,7 +11177,7 @@ class D06ArchitectureTechnologySpecification(SomNode):
     and translation handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ATS")
@@ -11274,7 +11311,7 @@ class D07IntegrationInterfaceSpecification(SomNode):
     migration, operational concerns, and cross-boundary error handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IIS")
@@ -11390,6 +11427,11 @@ class D07IntegrationInterfaceSpecification(SomNode):
     def crossBoundaryErrorHandling(self):
         return CrossBoundaryErrorHandling(self.doc, f"{self.path}/crossBoundaryErrorHandling")
 
+    # The sections shared with other TomSpecs products.
+    @property
+    def sharedSections(self):
+        return SomList(self.doc, f"{self.path}/SHSEC-SHAR-LST", lambda d, p: SharedSectionEntry(d, p), pattern="SHSEC-SHAR-xxx")
+
 class D08SecurityAccessSpecification(SomNode):
     """SAS00 Security & Access Specification.
     
@@ -11399,7 +11441,7 @@ class D08SecurityAccessSpecification(SomNode):
     compliance framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SAS")
@@ -11526,7 +11568,7 @@ class D09ExperienceDesignSpecification(SomNode):
     mockups.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "XDS")
@@ -11666,7 +11708,7 @@ class D10QualityAcceptancePlan(SomNode):
     Full quality plan combining quality goals and the acceptance plan.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "QAP")
@@ -11836,7 +11878,7 @@ class D11DeliveryRoadmap(SomNode):
     framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "DRM")
@@ -11956,7 +11998,7 @@ class D12TransitionRolloutPlan(SomNode):
     transfer, and warranty/support.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TRP")
@@ -12106,7 +12148,7 @@ class D13CodeSpecsProjection(SomNode):
     models, the process-step interactions, and the client-side experience seed.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CGP")
@@ -12350,7 +12392,7 @@ class D14ProductReleaseManagement(SomNode):
     delivery record.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.16'
+    model_version = '1.17'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "PRM")
@@ -38137,6 +38179,25 @@ class SharedLibraryEntry(SomNode):
     def lifecycle(self):
         return SharedLibraryEntryLifecycleForm(self.doc, f"{self.path}/SLEL")
 
+class SharedSectionEntry(SomNode):
+    """SHSEC One section shared with another TomSpecs product (form).
+    
+    Two products that share an interface each hold it in their own
+    specification; the entry declares the two copies one interface. Values are
+    compared by stored section id (`tom_specs_model_rules.md` §9.7, shared
+    sections between products). The register belongs to the specification and
+    is copied with the documents into every new release folder.
+    """
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return SharedSectionEntryContentForm(self.doc, f"{self.path}/content")
+
 class SignOffProcess(SomNode):
     """14.2.5. Sign-off Process.
     
@@ -40077,6 +40138,13 @@ class SyncPointEntry(SomNode):
     def content(self):
         return SyncPointEntryContentForm(self.doc, f"{self.path}/content")
 
+    # The shared sections the point covers: entries of the specification's
+    # shared sections register (`SHSEC`, in the integration interface
+    # specification and its Blueprint).
+    @property
+    def sharedSections(self):
+        return SyncPointEntrySharedSectionsForm(self.doc, f"{self.path}/SYNPOI-SHAR-REF")
+
 class SystemArchitectureSpec(SomNode):
     """8.9. System Architecture.
     
@@ -40189,6 +40257,13 @@ class SystemBoundaries(SomNode):
     @property
     def crossBoundaryErrorHandling(self):
         return CrossBoundaryErrorHandling(self.doc, f"{self.path}/crossBoundaryErrorHandling")
+
+    # The sections this specification shares with another TomSpecs product:
+    # one interface held in both specifications, declared one interface
+    # (`tom_specs_model_rules.md` §9.7, shared sections between products).
+    @property
+    def sharedSections(self):
+        return SomList(self.doc, f"{self.path}/SHSEC-SHAR-LST", lambda d, p: SharedSectionEntry(d, p), pattern="SHSEC-SHAR-xxx")
 
 class SystemBusinessCriticality(SomNode):
     """Business criticality assessment."""
@@ -164085,6 +164160,71 @@ class SharedLibraryEntryLifecycleForm(SomNode):
     def notes(self, value):
         self.doc.set_form_field(self.path, "notes", value)
 
+class SharedSectionEntryContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def localSection(self) -> str:
+        return self.doc.form_field(self.path, "localSection") or ""
+
+    @localSection.setter
+    def localSection(self, value):
+        self.doc.set_form_field(self.path, "localSection", value)
+
+    @property
+    def partnerProduct(self) -> str:
+        return self.doc.form_field(self.path, "partnerProduct") or ""
+
+    @partnerProduct.setter
+    def partnerProduct(self, value):
+        self.doc.set_form_field(self.path, "partnerProduct", value)
+
+    @property
+    def partnerSection(self) -> str:
+        return self.doc.form_field(self.path, "partnerSection") or ""
+
+    @partnerSection.setter
+    def partnerSection(self, value):
+        self.doc.set_form_field(self.path, "partnerSection", value)
+
+    @property
+    def relation(self) -> "SharedSectionRelation | None":
+        return _parse_SharedSectionRelation(self.doc.form_field(self.path, "relation"))
+
+    @relation.setter
+    def relation(self, value):
+        self.doc.set_form_field(self.path, "relation", "" if value is None else value.value)
+
+    @property
+    def role(self) -> "SharedSectionRole | None":
+        return _parse_SharedSectionRole(self.doc.form_field(self.path, "role"))
+
+    @role.setter
+    def role(self, value):
+        self.doc.set_form_field(self.path, "role", "" if value is None else value.value)
+
+    @property
+    def agreedVersion(self) -> str:
+        return self.doc.form_field(self.path, "agreedVersion") or ""
+
+    @agreedVersion.setter
+    def agreedVersion(self, value):
+        self.doc.set_form_field(self.path, "agreedVersion", value)
+
 class SignOffProcessAcceptanceForm(SomNode):
     """Generated section facade for the `acceptance` @Form section: its own content text followed by one typed member per form field."""
 
@@ -172080,6 +172220,31 @@ class SyncPointEntryContentForm(SomNode):
     @decision.setter
     def decision(self, value):
         self.doc.set_form_field(self.path, "decision", value)
+
+class SyncPointEntrySharedSectionsForm(SomNode):
+    """Generated section facade for the `sharedSections` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def refs(self) -> str:
+        return self.doc.form_field(self.path, "refs") or ""
+
+    @refs.setter
+    def refs(self, value):
+        self.doc.set_form_field(self.path, "refs", value)
 
 class SystemArchitectureSpecDecisionsForm(SomNode):
     """Generated section facade for the `decisions` @Form section: its own content text followed by one typed member per form field."""

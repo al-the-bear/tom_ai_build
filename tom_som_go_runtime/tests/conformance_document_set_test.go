@@ -341,7 +341,7 @@ func testDocumentSet(c *checker, t *testing.T, models *setModels) {
 		return
 	}
 	c.check("set.DSC4.blueprintRoot", real.BlueprintRoot == "D00SolutionBlueprint", real.BlueprintRoot)
-	c.check("set.DSC4.pairs", len(real.Pairs()) == 132, itoa(len(real.Pairs())))
+	c.check("set.DSC4.pairs", len(real.Pairs()) == 133, itoa(len(real.Pairs())))
 }
 
 // --- DeriveFields -----------------------------------------------------------------

@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: integration-interface-specification/1.16
+# Schema: integration-interface-specification/1.17
 
 title-format: "# <!--[IIS]--> Integration & Interface Specification"
 section-types:
@@ -99,6 +99,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: "The members the review round started with, each written out in full."
+  shsec-shar-lst:
+    prefix: SHSEC_SHAR_LST
+    subsection-types:
+      shsec-shar:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: The sections shared with other TomSpecs products.
   cboc-oper-lst:
     prefix: CBOC_OPER_LST
     subsection-types:
@@ -229,6 +237,12 @@ section-types:
       pattern: ^RVWER-TEAM-.+$
       error-message: IDs of this section must match RVWER-TEAM-xxx
     description: "The members the review round started with, each written out in full."
+  shsec-shar:
+    prefix: SHSEC_SHAR_
+    pattern-check-id:
+      pattern: ^SHSEC-SHAR-.+$
+      error-message: IDs of this section must match SHSEC-SHAR-xxx
+    description: SHSEC One section shared with another TomSpecs product (form).
   cboc-oper:
     prefix: CBOC_OPER_
     pattern-check-id:
@@ -746,4 +760,7 @@ document:
       optional: true
     cbeh:
       section-type: cbeh
+      optional: true
+    shsec-shar-lst:
+      section-type: shsec-shar-lst
       optional: true

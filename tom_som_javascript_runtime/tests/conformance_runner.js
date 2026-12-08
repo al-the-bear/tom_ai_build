@@ -3390,7 +3390,7 @@ function testDocumentSet() {
   // DSC4: the real model pairs every synced class.
   const real = new SpecDocumentSet(_somModel());
   _check('set.DSC4.blueprintRoot', real.blueprintRoot === 'D00SolutionBlueprint', String(real.blueprintRoot));
-  _check('set.DSC4.pairs', real.pairs.length === 132, String(real.pairs.length));
+  _check('set.DSC4.pairs', real.pairs.length === 133, String(real.pairs.length));
 }
 
 // ---------------------------------------------------------------------------

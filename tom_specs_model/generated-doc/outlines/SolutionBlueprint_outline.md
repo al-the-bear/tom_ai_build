@@ -462,6 +462,8 @@
         - content
       - `CrossBoundaryErrorHandling`
         - content
+      - sharedSections: `SharedSectionEntry`[]
+        - content @Form(localSection, partnerProduct, partnerSection, relation, role, agreedVersion)
     - `OperatingEnvironment`
       - content, overview @text, constraintsAndDependencies
       - `OrganizationalEnvironment`

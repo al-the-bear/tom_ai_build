@@ -3743,6 +3743,13 @@ func metaChildrenD07IntegrationInterfaceSpecification(s map[string]bool) []*som.
 		metaCx("CrossBoundaryErrorHandling", s, metaChildrenCrossBoundaryErrorHandling, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
 			return &som.SomMetaNode{ClassName: "CrossBoundaryErrorHandling", MemberName: "crossBoundaryErrorHandling", ClassSectionID: "CBEH", Kind: som.SomMetaKindComplex, TypeName: "CrossBoundaryErrorHandling", SerializationOrder: metaIntPtr(13), DocComment: "Cross-boundary error handling.", ClassDocComment: "4.5.10. Cross-Boundary Error Handling.\n\nFailure-propagation policy that applies across system boundaries.\nDistinct from per-interface error handling.", DetailedIn: "D07IntegrationInterfaceSpecification", Recursive: r, Children: c}
 		}),
+		func() *som.SomMetaNode {
+			n := &som.SomMetaNode{ClassName: "D07IntegrationInterfaceSpecification", MemberName: "sharedSections", SectionID: "SHSEC-SHAR-LST", SectionIDPattern: "SHSEC-SHAR-xxx", Kind: som.SomMetaKindList, TypeName: "SharedSectionEntry", SerializationOrder: metaIntPtr(14), DocComment: "The sections shared with other TomSpecs products."}
+			n.ElementNode = metaCx("SharedSectionEntry", s, metaChildrenSharedSectionEntry, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+				return &som.SomMetaNode{ClassName: "SharedSectionEntry", ClassSectionID: "SHSEC", Kind: som.SomMetaKindComplex, TypeName: "SharedSectionEntry", DocComment: "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.", ClassDocComment: "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.", DetailedIn: "D07IntegrationInterfaceSpecification", Recursive: r, Children: c}
+			})
+			return n
+		}(),
 	}
 }
 
@@ -13926,6 +13933,12 @@ func metaChildrenSharedLibraryEntry(s map[string]bool) []*som.SomMetaNode {
 	}
 }
 
+func metaChildrenSharedSectionEntry(s map[string]bool) []*som.SomMetaNode {
+	return []*som.SomMetaNode{
+		{ClassName: "SharedSectionEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "localSection", TypeName: "String", Description: "Local Section", Required: true, Hint: "The document path of our section, usually an IIS interface entry or the Blueprint's external interface entry (`EIE`).", Order: 0}, {Name: "partnerProduct", TypeName: "String", Description: "Partner Product", Required: true, Hint: "The partner product's id, as the PRM's providers name it.", Order: 1}, {Name: "partnerSection", TypeName: "String", Description: "Partner Section", Required: true, Hint: "The document path of the section in the partner's specification.", Order: 2}, {Name: "relation", TypeName: "SharedSectionRelation", Description: "Relation", Hint: "equal (the default) or subset (our copy holds only the part we use).", Order: 3, EnumValues: []string{"equal", "subset"}}, {Name: "role", TypeName: "SharedSectionRole", Description: "Role", Required: true, Hint: "provider (we hold the interface) or consumer.", Order: 4, EnumValues: []string{"provider", "consumer"}}, {Name: "agreedVersion", TypeName: "String", Description: "Agreed Version", Hint: "The release whose sync/<partner>/<section id>.agreed.tomspecs.yaml holds the last agreed state; empty before the first agreement.", Order: 5}}}},
+	}
+}
+
 func metaChildrenSignOffProcess(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
 		{ClassName: "SignOffProcess", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "signOffAuthority", TypeName: "String", Description: "Sign-Off Authority", Required: true, Hint: "Primary role/body authorized to sign — e.g. Business Acceptance Board, Project Sponsor", Order: 0}, {Name: "technicalSignOff", TypeName: "String", Description: "Technical Sign-Off", Hint: "Role for technical acceptance — e.g. Technical Lead, Solution Architect", Order: 1}, {Name: "businessSignOff", TypeName: "String", Description: "Business Sign-Off", Hint: "Role for business acceptance — e.g. Business Owner, Product Owner", Order: 2}}}},
@@ -14675,6 +14688,7 @@ func metaChildrenSwitchedOffFeature(s map[string]bool) []*som.SomMetaNode {
 func metaChildrenSyncPointEntry(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
 		{ClassName: "SyncPointEntry", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "partnerProduct", TypeName: "String", Description: "Partner Product", Required: true, Hint: "The partner, as a provider of this document names it (PRV-…).", Order: 0, RefersTo: []string{"PRV.@sectionId"}}, {Name: "partnerRelease", TypeName: "String", Description: "Partner Release", Hint: "The partner's release the point syncs with, e.g. \"2.3.0\".", Order: 1}, {Name: "position", TypeName: "SyncPosition", Description: "Position", Required: true, Hint: "beforePhase4 or beforeRelease.", Order: 2, EnumValues: []string{"beforePhase4", "beforeRelease"}}, {Name: "state", TypeName: "SyncPointState", Description: "State", Required: true, Hint: "open, differences, agreed or decided.", Order: 3, EnumValues: []string{"open", "differences", "agreed", "decided"}}, {Name: "agreedDate", TypeName: "String", Description: "Agreed", Hint: "ISO 8601 date it passed.", Order: 4}, {Name: "decision", TypeName: "String", Description: "Decision", Hint: "The decision taken on a difference, and by whom.", Order: 5, MultiParagraph: true}}}},
+		{ClassName: "SyncPointEntry", MemberName: "sharedSections", SectionID: "SYNPOI-SHAR-REF", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(1), DocComment: "The shared sections the point covers: entries of the specification's\nshared sections register (`SHSEC`, in the integration interface\nspecification and its Blueprint).", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "refs", TypeName: "String", Description: "Shared Sections", Hint: "Section ids of the shared section entries (`SHSEC`), comma-separated", Order: 0, RefersTo: []string{"SHSEC.@sectionId"}}}}, Extra: []*som.SomMetaExtra{{Annotation: "Reference", Args: map[string]interface{}{"description": "Shared Sections"}}}},
 	}
 }
 
@@ -14731,6 +14745,13 @@ func metaChildrenSystemBoundaries(s map[string]bool) []*som.SomMetaNode {
 		metaCx("CrossBoundaryErrorHandling", s, metaChildrenCrossBoundaryErrorHandling, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
 			return &som.SomMetaNode{ClassName: "CrossBoundaryErrorHandling", MemberName: "crossBoundaryErrorHandling", ClassSectionID: "CBEH", Kind: som.SomMetaKindComplex, TypeName: "CrossBoundaryErrorHandling", SerializationOrder: metaIntPtr(11), DocComment: "4.5.10. Cross-Boundary Error Handling.", ClassDocComment: "4.5.10. Cross-Boundary Error Handling.\n\nFailure-propagation policy that applies across system boundaries.\nDistinct from per-interface error handling.", DetailedIn: "D07IntegrationInterfaceSpecification", Recursive: r, Children: c}
 		}),
+		func() *som.SomMetaNode {
+			n := &som.SomMetaNode{ClassName: "SystemBoundaries", MemberName: "sharedSections", SectionID: "SHSEC-SHAR-LST", SectionIDPattern: "SHSEC-SHAR-xxx", Kind: som.SomMetaKindList, TypeName: "SharedSectionEntry", SerializationOrder: metaIntPtr(12), ContentHelp: "Add one entry per section shared with another TomSpecs product: our section, the partner product and its section, the relation, our role and the release whose agreed copy holds the last agreed state.", DocComment: "The sections this specification shares with another TomSpecs product:\none interface held in both specifications, declared one interface\n(`tom_specs_model_rules.md` §9.7, shared sections between products)."}
+			n.ElementNode = metaCx("SharedSectionEntry", s, metaChildrenSharedSectionEntry, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+				return &som.SomMetaNode{ClassName: "SharedSectionEntry", ClassSectionID: "SHSEC", Kind: som.SomMetaKindComplex, TypeName: "SharedSectionEntry", DocComment: "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.", ClassDocComment: "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.", DetailedIn: "D07IntegrationInterfaceSpecification", Recursive: r, Children: c}
+			})
+			return n
+		}(),
 	}
 }
 
@@ -25614,6 +25635,12 @@ func (x *D07IntegrationInterfaceSpecificationNav) OperationalConsiderations() *s
 
 func (x *D07IntegrationInterfaceSpecificationNav) CrossBoundaryErrorHandling() *CrossBoundaryErrorHandlingNav {
 	return newCrossBoundaryErrorHandlingNav(x.Tree, x.Path+"/crossBoundaryErrorHandling")
+}
+
+func (x *D07IntegrationInterfaceSpecificationNav) SharedSections() *som.SomListMetaRef[*SharedSectionEntryNav] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/SHSEC-SHAR-LST", func(t *som.SomMetaTree, p string) *SharedSectionEntryNav {
+		return newSharedSectionEntryNav(t, p)
+	})
 }
 
 // D08SecurityAccessSpecificationNav holds the dot-notation accessors of `D08SecurityAccessSpecification` (SOM §8).
@@ -49822,6 +49849,24 @@ func (x *SharedLibraryEntryNav) Lifecycle() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/SLEL"}
 }
 
+// SharedSectionEntryNav holds the dot-notation accessors of `SharedSectionEntry` (SOM §8).
+// Every method is one navigable position: `.Path` is the absolute document
+// path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
+// remain valid document positions while `.Meta()` returns an error (the
+// metadata tree ends there).
+type SharedSectionEntryNav struct {
+	som.SomMetaRef
+}
+
+// newSharedSectionEntryNav binds a SharedSectionEntryNav accessor to a tree and a path.
+func newSharedSectionEntryNav(tree *som.SomMetaTree, path string) *SharedSectionEntryNav {
+	return &SharedSectionEntryNav{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+func (x *SharedSectionEntryNav) Content() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
+}
+
 // SignOffProcessNav holds the dot-notation accessors of `SignOffProcess` (SOM §8).
 // Every method is one navigable position: `.Path` is the absolute document
 // path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
@@ -51638,6 +51683,10 @@ func (x *SyncPointEntryNav) Content() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
 }
 
+func (x *SyncPointEntryNav) SharedSections() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/SYNPOI-SHAR-REF"}
+}
+
 // SystemArchitectureSpecNav holds the dot-notation accessors of `SystemArchitectureSpec` (SOM §8).
 // Every method is one navigable position: `.Path` is the absolute document
 // path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
@@ -51726,6 +51775,12 @@ func (x *SystemBoundariesNav) OperationalConsiderations() *som.SomListMetaRef[*C
 
 func (x *SystemBoundariesNav) CrossBoundaryErrorHandling() *CrossBoundaryErrorHandlingNav {
 	return newCrossBoundaryErrorHandlingNav(x.Tree, x.Path+"/crossBoundaryErrorHandling")
+}
+
+func (x *SystemBoundariesNav) SharedSections() *som.SomListMetaRef[*SharedSectionEntryNav] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/SHSEC-SHAR-LST", func(t *som.SomMetaTree, p string) *SharedSectionEntryNav {
+		return newSharedSectionEntryNav(t, p)
+	})
 }
 
 // SystemBusinessCriticalityNav holds the dot-notation accessors of `SystemBusinessCriticality` (SOM §8).
@@ -60681,6 +60736,12 @@ func (x *D00SolutionBlueprintID) MIIN_MIGR_LST() *som.SomListMetaRef[*MigrationI
 func (x *D00SolutionBlueprintID) CBOC_OPER_LST() *som.SomListMetaRef[*CrossBoundaryOperationalConsiderationsID] {
 	return som.NewSomListMetaRef(x.Tree, x.Path+"/introductionAndScope/systemBoundaries/CBOC-OPER-LST", func(t *som.SomMetaTree, p string) *CrossBoundaryOperationalConsiderationsID {
 		return newCrossBoundaryOperationalConsiderationsID(t, p)
+	})
+}
+
+func (x *D00SolutionBlueprintID) SHSEC_SHAR_LST() *som.SomListMetaRef[*SharedSectionEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/introductionAndScope/systemBoundaries/SHSEC-SHAR-LST", func(t *som.SomMetaTree, p string) *SharedSectionEntryID {
+		return newSharedSectionEntryID(t, p)
 	})
 }
 
@@ -69928,6 +69989,12 @@ func (x *D07IntegrationInterfaceSpecificationID) MIIN_MIGR_LST() *som.SomListMet
 func (x *D07IntegrationInterfaceSpecificationID) CBOC_OPER_LST() *som.SomListMetaRef[*CrossBoundaryOperationalConsiderationsID] {
 	return som.NewSomListMetaRef(x.Tree, x.Path+"/CBOC-OPER-LST", func(t *som.SomMetaTree, p string) *CrossBoundaryOperationalConsiderationsID {
 		return newCrossBoundaryOperationalConsiderationsID(t, p)
+	})
+}
+
+func (x *D07IntegrationInterfaceSpecificationID) SHSEC_SHAR_LST() *som.SomListMetaRef[*SharedSectionEntryID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/SHSEC-SHAR-LST", func(t *som.SomMetaTree, p string) *SharedSectionEntryID {
+		return newSharedSectionEntryID(t, p)
 	})
 }
 
@@ -83147,6 +83214,19 @@ func (x *SharedLibraryEntryID) SLEL() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/SLEL"}
 }
 
+// SharedSectionEntryID holds the ID-tree accessors of `SharedSectionEntry` (SOM §8): methods
+// named by section id (`-` → `_`), hoisted through id-less members so every
+// reachable id is one step. `.Path` and `.Meta()` agree with the dot-notation
+// surface.
+type SharedSectionEntryID struct {
+	som.SomMetaRef
+}
+
+// newSharedSectionEntryID binds a SharedSectionEntryID accessor to a tree and a path.
+func newSharedSectionEntryID(tree *som.SomMetaTree, path string) *SharedSectionEntryID {
+	return &SharedSectionEntryID{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
 // SloEntryID holds the ID-tree accessors of `SloEntry` (SOM §8): methods
 // named by section id (`-` → `_`), hoisted through id-less members so every
 // reachable id is one step. `.Path` and `.Meta()` agree with the dot-notation
@@ -83732,6 +83812,10 @@ type SyncPointEntryID struct {
 // newSyncPointEntryID binds a SyncPointEntryID accessor to a tree and a path.
 func newSyncPointEntryID(tree *som.SomMetaTree, path string) *SyncPointEntryID {
 	return &SyncPointEntryID{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+func (x *SyncPointEntryID) SYNPOI_SHAR_REF() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/SYNPOI-SHAR-REF"}
 }
 
 // SystemBusinessProcessEntryID holds the ID-tree accessors of `SystemBusinessProcessEntry` (SOM §8): methods

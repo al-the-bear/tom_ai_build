@@ -1045,6 +1045,26 @@ std::optional<std::string> ServerCallRole::parse(const std::string& token) {
   return std::nullopt;
 }
 
+std::optional<std::string> SharedSectionRelation::parse(const std::string& token) {
+  if (token == equal) {
+    return token;
+  }
+  if (token == subset) {
+    return token;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::string> SharedSectionRole::parse(const std::string& token) {
+  if (token == provider) {
+    return token;
+  }
+  if (token == consumer) {
+    return token;
+  }
+  return std::nullopt;
+}
+
 std::optional<std::string> SpecDocumentType::parse(const std::string& token) {
   if (token == d01CurrentLandscapeAssessment) {
     return token;
@@ -5603,6 +5623,9 @@ som::SomList D07IntegrationInterfaceSpecification::operationalConsiderations() c
 }
 CrossBoundaryErrorHandling D07IntegrationInterfaceSpecification::crossBoundaryErrorHandling() const {
   return CrossBoundaryErrorHandling(doc(), som::joinPath(path(), "crossBoundaryErrorHandling"));
+}
+som::SomList D07IntegrationInterfaceSpecification::sharedSections() const {
+  return som::SomList(doc(), som::joinPath(path(), "SHSEC-SHAR-LST"), "SHSEC-SHAR-xxx");
 }
 
 D08SecurityAccessSpecification::D08SecurityAccessSpecification(som::SpecDocument& doc, const std::string& documentVersion)
@@ -17744,6 +17767,12 @@ SharedLibraryEntryLifecycleForm SharedLibraryEntry::lifecycle() const {
   return SharedLibraryEntryLifecycleForm(doc(), som::joinPath(path(), "SLEL"));
 }
 
+SharedSectionEntry::SharedSectionEntry(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+SharedSectionEntryContentForm SharedSectionEntry::content() const {
+  return SharedSectionEntryContentForm(doc(), som::joinPath(path(), "content"));
+}
+
 SignOffProcess::SignOffProcess(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 SignOffProcessContentForm SignOffProcess::content() const {
@@ -18649,6 +18678,9 @@ SyncPointEntry::SyncPointEntry(som::SpecDocument& doc, std::string path)
 SyncPointEntryContentForm SyncPointEntry::content() const {
   return SyncPointEntryContentForm(doc(), som::joinPath(path(), "content"));
 }
+SyncPointEntrySharedSectionsForm SyncPointEntry::sharedSections() const {
+  return SyncPointEntrySharedSectionsForm(doc(), som::joinPath(path(), "SYNPOI-SHAR-REF"));
+}
 
 SystemArchitectureSpec::SystemArchitectureSpec(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
@@ -18699,6 +18731,9 @@ som::SomList SystemBoundaries::operationalConsiderations() const {
 }
 CrossBoundaryErrorHandling SystemBoundaries::crossBoundaryErrorHandling() const {
   return CrossBoundaryErrorHandling(doc(), som::joinPath(path(), "crossBoundaryErrorHandling"));
+}
+som::SomList SystemBoundaries::sharedSections() const {
+  return som::SomList(doc(), som::joinPath(path(), "SHSEC-SHAR-LST"), "SHSEC-SHAR-xxx");
 }
 
 SystemBusinessCriticality::SystemBusinessCriticality(som::SpecDocument& doc, std::string path)
@@ -101298,6 +101333,51 @@ void SharedLibraryEntryLifecycleForm::setNotes(const std::string& value) {
   doc().setFormField(path(), "notes", value);
 }
 
+SharedSectionEntryContentForm::SharedSectionEntryContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string SharedSectionEntryContentForm::content() const {
+  return doc().content(path());
+}
+void SharedSectionEntryContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string SharedSectionEntryContentForm::localSection() const {
+  return doc().formField(path(), "localSection");
+}
+void SharedSectionEntryContentForm::setLocalSection(const std::string& value) {
+  doc().setFormField(path(), "localSection", value);
+}
+std::string SharedSectionEntryContentForm::partnerProduct() const {
+  return doc().formField(path(), "partnerProduct");
+}
+void SharedSectionEntryContentForm::setPartnerProduct(const std::string& value) {
+  doc().setFormField(path(), "partnerProduct", value);
+}
+std::string SharedSectionEntryContentForm::partnerSection() const {
+  return doc().formField(path(), "partnerSection");
+}
+void SharedSectionEntryContentForm::setPartnerSection(const std::string& value) {
+  doc().setFormField(path(), "partnerSection", value);
+}
+std::string SharedSectionEntryContentForm::relation() const {
+  return doc().formField(path(), "relation");
+}
+void SharedSectionEntryContentForm::setRelation(const std::string& value) {
+  doc().setFormField(path(), "relation", value);
+}
+std::string SharedSectionEntryContentForm::role() const {
+  return doc().formField(path(), "role");
+}
+void SharedSectionEntryContentForm::setRole(const std::string& value) {
+  doc().setFormField(path(), "role", value);
+}
+std::string SharedSectionEntryContentForm::agreedVersion() const {
+  return doc().formField(path(), "agreedVersion");
+}
+void SharedSectionEntryContentForm::setAgreedVersion(const std::string& value) {
+  doc().setFormField(path(), "agreedVersion", value);
+}
+
 SignOffProcessAcceptanceForm::SignOffProcessAcceptanceForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string SignOffProcessAcceptanceForm::content() const {
@@ -106738,6 +106818,21 @@ std::string SyncPointEntryContentForm::decision() const {
 }
 void SyncPointEntryContentForm::setDecision(const std::string& value) {
   doc().setFormField(path(), "decision", value);
+}
+
+SyncPointEntrySharedSectionsForm::SyncPointEntrySharedSectionsForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string SyncPointEntrySharedSectionsForm::content() const {
+  return doc().content(path());
+}
+void SyncPointEntrySharedSectionsForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string SyncPointEntrySharedSectionsForm::refs() const {
+  return doc().formField(path(), "refs");
+}
+void SyncPointEntrySharedSectionsForm::setRefs(const std::string& value) {
+  doc().setFormField(path(), "refs", value);
 }
 
 SystemArchitectureSpecDecisionsForm::SystemArchitectureSpecDecisionsForm(som::SpecDocument& doc, std::string path)

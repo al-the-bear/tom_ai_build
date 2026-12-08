@@ -464,6 +464,8 @@
           - content
         - `CrossBoundaryErrorHandling`
           - content
+        - sharedSections: `SharedSectionEntry`[]
+          - content @Form(localSection, partnerProduct, partnerSection, relation, role, agreedVersion)
       - `OperatingEnvironment`
         - content, overview @text, constraintsAndDependencies
         - `OrganizationalEnvironment`
@@ -3925,6 +3927,8 @@
       - content
     - `CrossBoundaryErrorHandling`
       - content
+    - sharedSections: `SharedSectionEntry`[]
+      - content @Form(localSection, partnerProduct, partnerSection, relation, role, agreedVersion)
   - currentLandscapeAssessment: `D01CurrentLandscapeAssessment`
     - content
     - header: `DocumentHeader`
@@ -7121,7 +7125,7 @@
     - providers: `ProviderEntry`[]
       - content @Form(kind, quest, repository, forkOrOrganisation, specRoot, flow)
     - synchronizationPoints: `SyncPointEntry`[]
-      - content @Form(partnerProduct, partnerRelease, position, state, agreedDate, decision)
+      - content @Form(partnerProduct, partnerRelease, position, state, agreedDate, decision), sharedSections
     - `DependencyChanges`
       - content @Embedded
     - impactSet: `ImpactSetReference`

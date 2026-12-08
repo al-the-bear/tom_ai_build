@@ -155,7 +155,7 @@ void main() {
             if (pair(f.annotations)) '${c.name}.${f.name}',
         ],
       ].length;
-      expect(pairs, 132, reason: 'the model carries 132 @DetailedIn');
+      expect(pairs, 133, reason: 'the model carries 133 @DetailedIn');
       expect(
         pairs - detailed,
         greaterThanOrEqualTo(6),

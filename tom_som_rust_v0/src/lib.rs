@@ -4734,6 +4734,106 @@ pub fn parse_server_call_role(token: &str) -> String {
     }
 }
 
+/// Generated enum constants for `SharedSectionRelation` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// The two copies hold the same section.
+pub const SHARED_SECTION_RELATION_EQUAL: &str = "equal";
+/// Our copy holds only the part we use; an element only on our side is a
+/// finding.
+pub const SHARED_SECTION_RELATION_SUBSET: &str = "subset";
+
+/// SharedSectionRelation is the generated enum for `SharedSectionRelation` values.
+///
+/// The stored token is what [SharedSectionRelation::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SharedSectionRelation {
+    /// The two copies hold the same section.
+    Equal,
+    /// Our copy holds only the part we use; an element only on our side is a
+    /// finding.
+    Subset,
+}
+
+impl SharedSectionRelation {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            SharedSectionRelation::Equal => "equal",
+            SharedSectionRelation::Subset => "subset",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "equal" => Some(SharedSectionRelation::Equal),
+            "subset" => Some(SharedSectionRelation::Subset),
+            _ => None,
+        }
+    }
+}
+
+/// parse_shared_section_relation returns token when it is a known SharedSectionRelation value, else "".
+pub fn parse_shared_section_relation(token: &str) -> String {
+    match token {
+        SHARED_SECTION_RELATION_EQUAL | SHARED_SECTION_RELATION_SUBSET => token.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// Generated enum constants for `SharedSectionRole` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// We hold the interface; consumers declare a share with it.
+pub const SHARED_SECTION_ROLE_PROVIDER: &str = "provider";
+/// We use the partner's interface and declare the share with it.
+pub const SHARED_SECTION_ROLE_CONSUMER: &str = "consumer";
+
+/// SharedSectionRole is the generated enum for `SharedSectionRole` values.
+///
+/// The stored token is what [SharedSectionRole::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SharedSectionRole {
+    /// We hold the interface; consumers declare a share with it.
+    Provider,
+    /// We use the partner's interface and declare the share with it.
+    Consumer,
+}
+
+impl SharedSectionRole {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            SharedSectionRole::Provider => "provider",
+            SharedSectionRole::Consumer => "consumer",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "provider" => Some(SharedSectionRole::Provider),
+            "consumer" => Some(SharedSectionRole::Consumer),
+            _ => None,
+        }
+    }
+}
+
+/// parse_shared_section_role returns token when it is a known SharedSectionRole value, else "".
+pub fn parse_shared_section_role(token: &str) -> String {
+    match token {
+        SHARED_SECTION_ROLE_PROVIDER | SHARED_SECTION_ROLE_CONSUMER => token.to_string(),
+        _ => String::new(),
+    }
+}
+
 /// Generated enum constants for `SpecDocumentType` values. The stored token is byte-
 /// identical across every language port, so documents stay cross-compatible.
 /// `D01CurrentLandscapeAssessment`.
@@ -17118,7 +17218,7 @@ pub struct D00SolutionBlueprint {
 }
 
 /// D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D00_SOLUTION_BLUEPRINT_MODEL_VERSION: &str = "1.16";
+pub const D00_SOLUTION_BLUEPRINT_MODEL_VERSION: &str = "1.17";
 
 impl D00SolutionBlueprint {
     /// Creates the typed facade at the document root and verifies the
@@ -17263,7 +17363,7 @@ pub struct D01CurrentLandscapeAssessment {
 }
 
 /// D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION: &str = "1.16";
+pub const D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION: &str = "1.17";
 
 impl D01CurrentLandscapeAssessment {
     /// Creates the typed facade at the document root and verifies the
@@ -17405,7 +17505,7 @@ pub struct D02TargetOperatingModel {
 }
 
 /// D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D02_TARGET_OPERATING_MODEL_MODEL_VERSION: &str = "1.16";
+pub const D02_TARGET_OPERATING_MODEL_MODEL_VERSION: &str = "1.17";
 
 impl D02TargetOperatingModel {
     /// Creates the typed facade at the document root and verifies the
@@ -17563,7 +17663,7 @@ pub struct D03InformationModel {
 }
 
 /// D03_INFORMATION_MODEL_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D03_INFORMATION_MODEL_MODEL_VERSION: &str = "1.16";
+pub const D03_INFORMATION_MODEL_MODEL_VERSION: &str = "1.17";
 
 impl D03InformationModel {
     /// Creates the typed facade at the document root and verifies the
@@ -17796,7 +17896,7 @@ pub struct D04RequirementsSpecification {
 }
 
 /// D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION: &str = "1.16";
+pub const D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION: &str = "1.17";
 
 impl D04RequirementsSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -17942,7 +18042,7 @@ pub struct D05InteractionScenarios {
 }
 
 /// D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D05_INTERACTION_SCENARIOS_MODEL_VERSION: &str = "1.16";
+pub const D05_INTERACTION_SCENARIOS_MODEL_VERSION: &str = "1.17";
 
 impl D05InteractionScenarios {
     /// Creates the typed facade at the document root and verifies the
@@ -18080,7 +18180,7 @@ pub struct D06ArchitectureTechnologySpecification {
 }
 
 /// D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION: &str = "1.16";
+pub const D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION: &str = "1.17";
 
 impl D06ArchitectureTechnologySpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18237,7 +18337,7 @@ pub struct D07IntegrationInterfaceSpecification {
 }
 
 /// D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION: &str = "1.16";
+pub const D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION: &str = "1.17";
 
 impl D07IntegrationInterfaceSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18387,6 +18487,16 @@ impl D07IntegrationInterfaceSpecification {
     pub fn cross_boundary_error_handling(&self) -> CrossBoundaryErrorHandling {
         CrossBoundaryErrorHandling::new(self.node.doc(), format!("{}/{}", self.node.path(), "crossBoundaryErrorHandling"))
     }
+
+    /// The sections shared with other TomSpecs products.
+    pub fn shared_sections(&self) -> som::SomList<SharedSectionEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "SHSEC-SHAR-LST"),
+            Box::new(SharedSectionEntry::new),
+            "SHSEC-SHAR-xxx".to_string(),
+        )
+    }
 }
 
 /// SAS00 Security & Access Specification.
@@ -18400,7 +18510,7 @@ pub struct D08SecurityAccessSpecification {
 }
 
 /// D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION: &str = "1.16";
+pub const D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION: &str = "1.17";
 
 impl D08SecurityAccessSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18550,7 +18660,7 @@ pub struct D09ExperienceDesignSpecification {
 }
 
 /// D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION: &str = "1.16";
+pub const D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION: &str = "1.17";
 
 impl D09ExperienceDesignSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18713,7 +18823,7 @@ pub struct D10QualityAcceptancePlan {
 }
 
 /// D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION: &str = "1.16";
+pub const D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION: &str = "1.17";
 
 impl D10QualityAcceptancePlan {
     /// Creates the typed facade at the document root and verifies the
@@ -18906,7 +19016,7 @@ pub struct D11DeliveryRoadmap {
 }
 
 /// D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D11_DELIVERY_ROADMAP_MODEL_VERSION: &str = "1.16";
+pub const D11_DELIVERY_ROADMAP_MODEL_VERSION: &str = "1.17";
 
 impl D11DeliveryRoadmap {
     /// Creates the typed facade at the document root and verifies the
@@ -19054,7 +19164,7 @@ pub struct D12TransitionRolloutPlan {
 }
 
 /// D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION: &str = "1.16";
+pub const D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION: &str = "1.17";
 
 impl D12TransitionRolloutPlan {
     /// Creates the typed facade at the document root and verifies the
@@ -19227,7 +19337,7 @@ pub struct D13CodeSpecsProjection {
 }
 
 /// D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D13_CODE_SPECS_PROJECTION_MODEL_VERSION: &str = "1.16";
+pub const D13_CODE_SPECS_PROJECTION_MODEL_VERSION: &str = "1.17";
 
 impl D13CodeSpecsProjection {
     /// Creates the typed facade at the document root and verifies the
@@ -19489,7 +19599,7 @@ pub struct D14ProductReleaseManagement {
 }
 
 /// D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION: &str = "1.16";
+pub const D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION: &str = "1.17";
 
 impl D14ProductReleaseManagement {
     /// Creates the typed facade at the document root and verifies the
@@ -56528,6 +56638,38 @@ impl SharedLibraryEntry {
     }
 }
 
+/// SHSEC One section shared with another TomSpecs product (form).
+///
+/// Two products that share an interface each hold it in their own
+/// specification; the entry declares the two copies one interface. Values are
+/// compared by stored section id (`tom_specs_model_rules.md` §9.7, shared
+/// sections between products). The register belongs to the specification and
+/// is copied with the documents into every new release folder.
+pub struct SharedSectionEntry {
+    pub node: som::SomNode,
+}
+
+impl SharedSectionEntry {
+    /// Binds a SharedSectionEntry facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> SharedSectionEntry {
+        SharedSectionEntry { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> SharedSectionEntryContentForm {
+        SharedSectionEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
 /// 14.2.5. Sign-off Process.
 ///
 /// Formal sign-off process: who signs off (business acceptance board,
@@ -59290,6 +59432,13 @@ impl SyncPointEntry {
     pub fn content(&self) -> SyncPointEntryContentForm {
         SyncPointEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
     }
+
+    /// The shared sections the point covers: entries of the specification's
+    /// shared sections register (`SHSEC`, in the integration interface
+    /// specification and its Blueprint).
+    pub fn shared_sections(&self) -> SyncPointEntrySharedSectionsForm {
+        SyncPointEntrySharedSectionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SYNPOI-SHAR-REF"))
+    }
 }
 
 /// 8.9. System Architecture.
@@ -59435,6 +59584,18 @@ impl SystemBoundaries {
     /// 4.5.10. Cross-Boundary Error Handling.
     pub fn cross_boundary_error_handling(&self) -> CrossBoundaryErrorHandling {
         CrossBoundaryErrorHandling::new(self.node.doc(), format!("{}/{}", self.node.path(), "crossBoundaryErrorHandling"))
+    }
+
+    /// The sections this specification shares with another TomSpecs product:
+    /// one interface held in both specifications, declared one interface
+    /// (`tom_specs_model_rules.md` §9.7, shared sections between products).
+    pub fn shared_sections(&self) -> som::SomList<SharedSectionEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "SHSEC-SHAR-LST"),
+            Box::new(SharedSectionEntry::new),
+            "SHSEC-SHAR-xxx".to_string(),
+        )
     }
 }
 
@@ -225434,6 +225595,92 @@ impl SharedLibraryEntryLifecycleForm {
     }
 }
 
+/// SharedSectionEntryContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct SharedSectionEntryContentForm {
+    pub node: som::SomNode,
+}
+
+impl SharedSectionEntryContentForm {
+    /// Binds a SharedSectionEntryContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> SharedSectionEntryContentForm {
+        SharedSectionEntryContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn local_section(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "localSection")
+    }
+
+    pub fn set_local_section(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "localSection", value);
+    }
+
+    pub fn partner_product(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "partnerProduct")
+    }
+
+    pub fn set_partner_product(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "partnerProduct", value);
+    }
+
+    pub fn partner_section(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "partnerSection")
+    }
+
+    pub fn set_partner_section(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "partnerSection", value);
+    }
+
+    pub fn relation(&self) -> Option<SharedSectionRelation> {
+        SharedSectionRelation::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "relation"))
+    }
+
+    pub fn set_relation(&self, value: Option<SharedSectionRelation>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "relation", text);
+    }
+
+    pub fn role(&self) -> Option<SharedSectionRole> {
+        SharedSectionRole::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "role"))
+    }
+
+    pub fn set_role(&self, value: Option<SharedSectionRole>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "role", text);
+    }
+
+    pub fn agreed_version(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "agreedVersion")
+    }
+
+    pub fn set_agreed_version(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "agreedVersion", value);
+    }
+}
+
 /// SignOffProcessAcceptanceForm is the generated section facade for the `acceptance` @Form section: its own
 /// content text followed by one typed member per form field.
 pub struct SignOffProcessAcceptanceForm {
@@ -235936,6 +236183,45 @@ impl SyncPointEntryContentForm {
     pub fn set_decision(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "decision", value);
+    }
+}
+
+/// SyncPointEntrySharedSectionsForm is the generated section facade for the `sharedSections` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct SyncPointEntrySharedSectionsForm {
+    pub node: som::SomNode,
+}
+
+impl SyncPointEntrySharedSectionsForm {
+    /// Binds a SyncPointEntrySharedSectionsForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> SyncPointEntrySharedSectionsForm {
+        SyncPointEntrySharedSectionsForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn refs(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "refs")
+    }
+
+    pub fn set_refs(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "refs", value);
     }
 }
 

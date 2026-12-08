@@ -15266,6 +15266,113 @@ class SystemBoundaries extends DocSpecsSection {
   @SerializationOrder(11)
   CrossBoundaryErrorHandling crossBoundaryErrorHandling =
       CrossBoundaryErrorHandling();
+
+  /// The sections this specification shares with another TomSpecs product:
+  /// one interface held in both specifications, declared one interface
+  /// (`tom_specs_model_rules.md` §9.7, shared sections between products).
+  @SectionId('SHSEC-SHAR-LST')
+  @SectionIdPattern('SHSEC-SHAR-xxx')
+  @ContentHelp(
+    'Add one entry per section shared with another TomSpecs product: our '
+    'section, the partner product and its section, the relation, our role '
+    'and the release whose agreed copy holds the last agreed state.',
+  )
+  @SerializationOrder(12)
+  List<SharedSectionEntry> sharedSections = [];
+}
+
+/// How a shared section's copy here relates to the partner's.
+enum SharedSectionRelation {
+  /// The two copies hold the same section.
+  equal,
+
+  /// Our copy holds only the part we use; an element only on our side is a
+  /// finding.
+  subset,
+}
+
+/// Which side of a shared section holds the interface.
+enum SharedSectionRole {
+  /// We hold the interface; consumers declare a share with it.
+  provider,
+
+  /// We use the partner's interface and declare the share with it.
+  consumer,
+}
+
+/// SHSEC One section shared with another TomSpecs product (form).
+///
+/// Two products that share an interface each hold it in their own
+/// specification; the entry declares the two copies one interface. Values are
+/// compared by stored section id (`tom_specs_model_rules.md` §9.7, shared
+/// sections between products). The register belongs to the specification and
+/// is copied with the documents into every new release folder.
+@StandardReferences(
+  ['ISO/IEC/IEEE 42010 — architecture description: interfaces between systems'],
+  'One interface section held in two products\' specifications and declared '
+  'one interface: our section, the partner\'s section, the relation, our role '
+  'and the last agreed version.',
+)
+@SectionId('SHSEC')
+@DetailedIn(D07IntegrationInterfaceSpecification)
+@SyncedWith(D07IntegrationInterfaceSpecification)
+@NoArtifact(
+  NoArtifactReason.release,
+  note:
+      'the cross-product link the release tooling checks at a '
+      'synchronization point; generates nothing',
+)
+class SharedSectionEntry extends DocSpecsSection {
+  @Form([
+    Field(
+      'localSection',
+      String,
+      'Local Section',
+      required: true,
+      hint:
+          'The document path of our section, usually an IIS interface entry or '
+          'the Blueprint\'s external interface entry (`EIE`).',
+    ),
+    Field(
+      'partnerProduct',
+      String,
+      'Partner Product',
+      required: true,
+      hint: 'The partner product\'s id, as the PRM\'s providers name it.',
+    ),
+    Field(
+      'partnerSection',
+      String,
+      'Partner Section',
+      required: true,
+      hint: 'The document path of the section in the partner\'s specification.',
+    ),
+    Field(
+      'relation',
+      SharedSectionRelation,
+      'Relation',
+      hint:
+          'equal (the default) or subset (our copy holds only the part we use).',
+    ),
+    Field(
+      'role',
+      SharedSectionRole,
+      'Role',
+      required: true,
+      hint: 'provider (we hold the interface) or consumer.',
+    ),
+    Field(
+      'agreedVersion',
+      String,
+      'Agreed Version',
+      hint:
+          'The release whose sync/<partner>/<section id>.agreed.tomspecs.yaml '
+          'holds the last agreed state; empty before the first agreement.',
+    ),
+  ])
+  @override
+  @SerializationOrder(0)
+  String? content;
 }
 
 // ---------------------------------------------------------------------------

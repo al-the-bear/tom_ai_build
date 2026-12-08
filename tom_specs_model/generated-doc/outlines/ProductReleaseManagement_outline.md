@@ -30,7 +30,7 @@
   - providers: `ProviderEntry`[]
     - content @Form(kind, quest, repository, forkOrOrganisation, specRoot, flow)
   - synchronizationPoints: `SyncPointEntry`[]
-    - content @Form(partnerProduct, partnerRelease, position, state, agreedDate, decision)
+    - content @Form(partnerProduct, partnerRelease, position, state, agreedDate, decision), sharedSections
   - `DependencyChanges`
     - content @Embedded
   - impactSet: `ImpactSetReference`

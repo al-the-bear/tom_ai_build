@@ -226,7 +226,7 @@ so no artifact is generated from it (§10.2 `ROUTE-TOTAL`).
 | `changeSet` (`CHI-ITEM-LST`) | `ChangeItemEntry` (`CHI`) | One entry per change item, `CHI-ITEM-<n>`, its headline the item's title: category (`aRequest` … `fDefect`, the categories A–F), todo (`<quest>/<id>`), source (`request`, `issue`, `feature`, `stage`, `team`), the Blueprint features (`FPE`), requirements (`FRE`, `TERQ`, `SECRQ`, `ORRQ`) and stages (`STAGE`) it concerns, status (`proposed`, `taken`, `specified`, `realized`, `delivered`, `dropped`, `moved`) with the reason when dropped or moved, `replaces` (`<version>:CHI-ITEM-<n>`), and its intent (intended effect, exclusions, user-visible outcome). An item's id is never reused, even when it is dropped. |
 | `ChangeItemEntry.defectDetail` | `DefectDetail` (`DEFDET`) | On a category F item: the root cause (`f1TestNotDerived` … `f5ProviderBehavesOtherwise`), the clarifications, the regression tests and the escape note; the red-green evidence (`EvidenceRun`, `EVIRUN`: side, commit, date, result, its path under `evidence/<change item>/`) and every other place with the same gap (`GapClosure`, `GAPCLO`: the place and the change item that closes it). |
 | `providers` (`PRV-PROV-LST`) | `ProviderEntry` (`PRV`) | One entry per provider, its headline the provider's name: kind (`internalTomSpecs`, `internalOther`, `openSource`, `externalInfluenceable`, `externalProduct`), quest, repository, fork or organisation, product folder, and the process its dependency todos run through. |
-| `synchronizationPoints` (`SYNPOI-SYNC-LST`) | `SyncPointEntry` (`SYNPOI`) | Partner (a provider of this document) and partner release, position (`beforePhase4`, `beforeRelease`), state (`open`, `differences`, `agreed`, `decided`), the agreed date and the decision. |
+| `synchronizationPoints` (`SYNPOI-SYNC-LST`) | `SyncPointEntry` (`SYNPOI`) | Partner (a provider of this document) and partner release, position (`beforePhase4`, `beforeRelease`), state (`open`, `differences`, `agreed`, `decided`), the agreed date and the decision; the shared sections it covers (`sharedSections`, `SYNPOI-SHAR-REF`, references to the register entries `SHSEC`, §9.7.1). |
 | `dependencyChanges` | `DependencyChanges` (`DEPCH`) | The changes this release needs from its providers, as embedded YAML (§5.6): a list keyed by `id`, media type `application/vnd.tom.tomspecs.dependency-changes+yaml`, schema `dependency-change` 1.0 (`schemas/dependency-change/1.0/`). Each entry is a todo of the todo schema of item type `dependency-change`: its id `DEP-<n>`, its title, description, status and the other todo fields, `notes` for remarks, and under `spec` the provider (`PRV-PROV-<n>`), the form (`change`, `candidate`, `negotiation`, `fork`, `product`), the interface (a document path), what needs it (`neededBy`: change items, features, stages, `byContract` and `byImplementation` phases), the change items it changed for in this release, and the todos the dependency update generated (`generated`: todo, flow, flow status, status). |
 | `impactSet` | `ImpactSetReference` (`IMPSET`) | The path of the impact set file in the release folder, `impact/impact_set.yaml`. |
 | `deliveryRecord` | `DeliveryRecord` (`DLR`) | Written at the release: the stages delivered and the path of the exported release change report; per change item (`DeliveredItem`, `DELITE`) delivered or not with its five conditions; the features switched off after a late slip (`SwitchedOffFeature`, `SWOFEA`). |
@@ -2040,6 +2040,73 @@ generated: invariants `SYNC-PLACE`, `SYNC-ANCHOR`, `SHARED-COVER`,
 `SHARED-ONE-HOLDER`, `SHARED-ANCHOR`, `SUMMARY-LINK`, `DERIVE-SOURCE`,
 `DERIVE-ACYCLIC`, `INVERSE-PAIR`, `EXTRACT-LINK` and `SAME-AS` (§10.2).
 
+#### 9.7.1 Shared sections between products
+
+Two TomSpecs products that share an interface each hold it in their own
+specification. A **shared section** declares the two copies one interface.
+`@SyncedWith` is a type-level link between two documents of one product; a
+shared section is an instance-level link to one section of another product, so
+it is declared by an entry of its own rather than by an annotation.
+
+**The register.** The list `sharedSections` (`SHSEC-SHAR-LST`) of the
+Blueprint's system boundaries (`SystemBoundaries`), mapped at the root of the
+integration interface specification (`IIS`) — the `IIS` is a projection of the
+Blueprint, so the list lives in the Blueprint and the `IIS` reaches it, and
+the release document `PRM`, checked with the Blueprint, resolves references to
+its entries. One entry per shared section, `SharedSectionEntry` (`SHSEC`), its
+headline the share's name:
+
+| Field | Holds |
+| --- | --- |
+| `localSection` | The document path of our section, usually an `IIS` interface entry or the Blueprint's external interface entry (`EIE`) |
+| `partnerProduct` | The partner product's id, as the `PRM`'s providers name it |
+| `partnerSection` | The document path of the section in the partner's specification |
+| `relation` | `equal` (the default) or `subset`: our copy holds only the part we use, and an element only on our side is a finding |
+| `role` | `provider` (we hold the interface) or `consumer` |
+| `agreedVersion` | The release whose `sync/<partner>/<section id>.agreed.tomspecs.yaml` holds the last agreed state; empty before the first agreement |
+
+The register belongs to the specification, not to a release, and is copied
+with the documents into every new release folder. A synchronization point of
+the `PRM` (`SyncPointEntry`, §2.7) names the entries it covers in
+`sharedSections` (`SYNPOI-SHAR-REF`).
+
+**The rules.**
+
+- **By stored section id.** The two copies' values are compared by stored
+  section id. Ids are never changed except by the global rename
+  (`tomspecs :spec-rename-id`, both products' documents); a derived place is
+  never shared.
+- **Pairwise declarations.** The provider holds the interface; each consumer
+  declares a share with it.
+- **The agreed version** is a fragment of the media type
+  `application/vnd.tom.tomspecs.fragment+yaml` (SOM §12.9) at
+  `releases/<version>/sync/<partner>/<section id>.agreed.tomspecs.yaml`; the
+  tools take its path as an argument.
+- **The cross-product check** compares our copy, the partner's copy and the
+  agreed version, and gives one verdict per shared section:
+
+  | Verdict | Means |
+  | --- | --- |
+  | `equal` | Both copies match the agreed version (for `subset`: our copy is contained in the partner's) |
+  | `changedHere` | Only our copy differs from the agreed version |
+  | `changedThere` | Only the partner's copy differs from the agreed version |
+  | `conflict` | Both copies differ from the agreed version, and from each other |
+  | `oneSided` | An element stands on one side only (for `subset`: only on ours) |
+  | `notComparable` | The copies cannot be compared: a path that resolves to no section, or no agreed version where one is needed |
+  | `partnerUnavailable` | The partner's specification cannot be read |
+
+- **The point's states and positions.** A synchronization point stands
+  `beforePhase4` or `beforeRelease` and is `open`, `differences`, `agreed` or
+  `decided` (§2.7). A disagreement is not resolved by a tool: it asks a person,
+  with the answers the dependency gate offers, and a conflict is decided side
+  by side, both copies and the agreed version shown together. The agreed state
+  is then written as the new agreed version and the point recorded `agreed`
+  or `decided`.
+
+The check, the agreed-version writer and the candidate filing for a change the
+partner must make are the release tooling's; the model holds the register and
+the references.
+
 ## 10. Traceability and structural invariants
 
 ### 10.1 Traceability annotations
@@ -2074,7 +2141,7 @@ positions pair by their path (invariant `SHARED-ANCHOR`), and `ACCRSU`'s
 document hold the same values is not stated yet: the link vocabulary has no
 annotation for a section reached twice in one document.
 
-The 132 pairs, by document and by their place in the Blueprint:
+The 133 pairs, by document and by their place in the Blueprint:
 
 | Section | Class | Document | Level in the Blueprint | `detailOnly` |
 | --- | --- | --- | --- | --- |
@@ -2146,6 +2213,7 @@ The 132 pairs, by document and by their place in the Blueprint:
 | `MIIN` | MigrationInteractions | IIS | `introductionAndScope/systemBoundaries/migrationInteractions[]` | — |
 | `CBOC` | CrossBoundaryOperationalConsiderations | IIS | `introductionAndScope/systemBoundaries/operationalConsiderations[]` | — |
 | `OUOFSC` | OutOfScope | IIS | `introductionAndScope/systemBoundaries/outOfScope` | — |
+| `SHSEC` | SharedSectionEntry | IIS | `introductionAndScope/systemBoundaries/sharedSections[]` | — |
 | `SYLAIN` | SystemLandscapeInventory | IIS | `introductionAndScope/systemBoundaries/systemLandscapeInventory` | — |
 | `IDAUT` | IdentificationAndAuthentication | SAS | `securityAndAccessModel/accessControl/authentication` | — |
 | `USAU` | UserAuthorization | SAS | `securityAndAccessModel/accessControl/authorization` | — |
@@ -2448,7 +2516,7 @@ enforceable rather than aspirational.
     on the class or on the form member that carries it. A **warning**, like
     `DETAIL-PRESENT`, so the model generates while the syncs are written: until
     then the warning lists each section whose shared places are not declared
-    yet (132 on the model today).
+    yet (none on the model today: every `@DetailedIn` has its `@SyncedWith`).
 21. **`SHARED-ONE-HOLDER`** — **One holder per place** — a place is an
     instance, found by its path from the document root, and belongs to the
     pair of the nearest synced anchor above it (a nested `@SyncedWith` ends

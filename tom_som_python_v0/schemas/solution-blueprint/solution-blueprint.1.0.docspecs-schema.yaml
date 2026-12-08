@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: solution-blueprint/1.16
+# Schema: solution-blueprint/1.17
 
 title-format: "# <!--[SBP]--> Solution Blueprint"
 section-types:
@@ -2883,6 +2883,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per shared library.
+  shsec-shar-lst:
+    prefix: SHSEC_SHAR_LST
+    subsection-types:
+      shsec-shar:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: "Add one entry per section shared with another TomSpecs product: our section, the partner product and its section, the relation, our role and the release whose agreed copy holds the last agreed state."
   stage-stag-lst:
     prefix: STAGE_STAG_LST
     subsection-types:
@@ -8432,6 +8440,12 @@ section-types:
       pattern: ^SHLCP-SHAR-.+$
       error-message: IDs of this section must match SHLCP-SHAR-xxx
     description: Add one entry per shared library.
+  shsec-shar:
+    prefix: SHSEC_SHAR_
+    pattern-check-id:
+      pattern: ^SHSEC-SHAR-.+$
+      error-message: IDs of this section must match SHSEC-SHAR-xxx
+    description: "Add one entry per section shared with another TomSpecs product: our section, the partner product and its section, the relation, our role and the release whose agreed copy holds the last agreed state."
   stage-stag:
     prefix: STAGE_STAG_
     subsection-types:
@@ -25298,6 +25312,8 @@ section-types:
       cboc-oper-lst:
         max-count: 1
       cbeh:
+        max-count: 1
+      shsec-shar-lst:
         max-count: 1
     description: 4.5. System Boundaries. Seeds → IIS.
   syqg:

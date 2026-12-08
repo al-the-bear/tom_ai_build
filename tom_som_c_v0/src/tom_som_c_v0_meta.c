@@ -1103,6 +1103,7 @@ static SomMetaNode **meta_children_shared_infrastructure_dependencies(SomStrList
 static SomMetaNode **meta_children_shared_infrastructure_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_shared_library_component_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_shared_library_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_shared_section_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_sign_off_process(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_single_sign_on_policy(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_sla_and_slo_monitoring(SomStrList *stack, size_t *len);
@@ -2608,6 +2609,8 @@ static void meta_build_d07_integration_interface_specification_migration_interac
 static void meta_build_d07_integration_interface_specification_operational_considerations(SomMetaNode *n);
 static void meta_build_d07_integration_interface_specification_operational_considerations_elem(SomMetaNode *n);
 static void meta_build_d07_integration_interface_specification_cross_boundary_error_handling(SomMetaNode *n);
+static void meta_build_d07_integration_interface_specification_shared_sections(SomMetaNode *n);
+static void meta_build_d07_integration_interface_specification_shared_sections_elem(SomMetaNode *n);
 static void meta_build_d08_security_access_specification_content(SomMetaNode *n);
 static void meta_build_d08_security_access_specification_header(SomMetaNode *n);
 static void meta_build_d08_security_access_specification_review_team(SomMetaNode *n);
@@ -6042,6 +6045,7 @@ static void meta_build_shared_library_entry_content(SomMetaNode *n);
 static void meta_build_shared_library_entry_description(SomMetaNode *n);
 static void meta_build_shared_library_entry_api(SomMetaNode *n);
 static void meta_build_shared_library_entry_lifecycle(SomMetaNode *n);
+static void meta_build_shared_section_entry_content(SomMetaNode *n);
 static void meta_build_sign_off_process_content(SomMetaNode *n);
 static void meta_build_sign_off_process_governance(SomMetaNode *n);
 static void meta_build_sign_off_process_evidence(SomMetaNode *n);
@@ -6317,6 +6321,7 @@ static void meta_build_supported_locale_entry_formatting(SomMetaNode *n);
 static void meta_build_supported_locale_entry_rollout(SomMetaNode *n);
 static void meta_build_switched_off_feature_content(SomMetaNode *n);
 static void meta_build_sync_point_entry_content(SomMetaNode *n);
+static void meta_build_sync_point_entry_shared_sections(SomMetaNode *n);
 static void meta_build_system_architecture_spec_content(SomMetaNode *n);
 static void meta_build_system_architecture_spec_decisions(SomMetaNode *n);
 static void meta_build_system_boundaries_content(SomMetaNode *n);
@@ -6334,6 +6339,8 @@ static void meta_build_system_boundaries_migration_interactions_elem(SomMetaNode
 static void meta_build_system_boundaries_operational_considerations(SomMetaNode *n);
 static void meta_build_system_boundaries_operational_considerations_elem(SomMetaNode *n);
 static void meta_build_system_boundaries_cross_boundary_error_handling(SomMetaNode *n);
+static void meta_build_system_boundaries_shared_sections(SomMetaNode *n);
+static void meta_build_system_boundaries_shared_sections_elem(SomMetaNode *n);
 static void meta_build_system_business_criticality_content(SomMetaNode *n);
 static void meta_build_system_business_criticality_operations(SomMetaNode *n);
 static void meta_build_system_business_criticality_governance(SomMetaNode *n);
@@ -9377,6 +9384,11 @@ static void *meta_nav_factory_shared_library_entry(const SomMetaTree *tree, cons
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_shared_section_entry(const SomMetaTree *tree, const char *path) {
+  som_nav_shared_section_entry *r = (som_nav_shared_section_entry *)malloc(sizeof(som_nav_shared_section_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_slo_entry(const SomMetaTree *tree, const char *path) {
   som_nav_slo_entry *r = (som_nav_slo_entry *)malloc(sizeof(som_nav_slo_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -12049,6 +12061,11 @@ static void *meta_id_factory_shared_library_component_entry(const SomMetaTree *t
 }
 static void *meta_id_factory_shared_library_entry(const SomMetaTree *tree, const char *path) {
   som_id_shared_library_entry *r = (som_id_shared_library_entry *)malloc(sizeof(som_id_shared_library_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_shared_section_entry(const SomMetaTree *tree, const char *path) {
+  som_id_shared_section_entry *r = (som_id_shared_section_entry *)malloc(sizeof(som_id_shared_section_entry));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -44043,6 +44060,26 @@ static void meta_build_d07_integration_interface_specification_cross_boundary_er
   n->serialization_order = 13;
   meta_set(&n->doc_comment, "Cross-boundary error handling.");
   meta_set(&n->class_doc_comment, "4.5.10. Cross-Boundary Error Handling.\n\nFailure-propagation policy that applies across system boundaries.\nDistinct from per-interface error handling.");
+  meta_set(&n->detailed_in, "D07IntegrationInterfaceSpecification");
+}
+static void meta_build_d07_integration_interface_specification_shared_sections(SomMetaNode *n) {
+  meta_set(&n->class_name, "D07IntegrationInterfaceSpecification");
+  meta_set(&n->member_name, "sharedSections");
+  meta_set(&n->section_id, "SHSEC-SHAR-LST");
+  meta_set(&n->section_id_pattern, "SHSEC-SHAR-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "SharedSectionEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 14;
+  meta_set(&n->doc_comment, "The sections shared with other TomSpecs products.");
+}
+static void meta_build_d07_integration_interface_specification_shared_sections_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "SharedSectionEntry");
+  meta_set(&n->class_section_id, "SHSEC");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "SharedSectionEntry");
+  meta_set(&n->doc_comment, "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.");
+  meta_set(&n->class_doc_comment, "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.");
   meta_set(&n->detailed_in, "D07IntegrationInterfaceSpecification");
 }
 static void meta_build_d08_security_access_specification_content(SomMetaNode *n) {
@@ -136061,6 +136098,62 @@ static void meta_build_shared_library_entry_lifecycle(SomMetaNode *n) {
   n->extra[0].annotation = som_strdup("StandardReferences");
   n->extra[0].args = som_json_parse("{\"standards\":[\"Domain-Driven Design — bounded contexts / modules\",\"ISO/IEC 25010 — maintainability / modularity quality attributes\"],\"connotation\":\"Captures the compatibility, performance, thread-safety, and deprecation lifecycle of a shared library.\"}", NULL);
 }
+static void meta_build_shared_section_entry_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "SharedSectionEntry");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 6;
+  n->form->fields = (SomFormFieldMeta *)calloc(6, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("localSection");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Local Section");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("The document path of our section, usually an IIS interface entry or the Blueprint's external interface entry (`EIE`).");
+  n->form->fields[0].order = 0;
+  n->form->fields[1].name = som_strdup("partnerProduct");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Partner Product");
+  n->form->fields[1].required = 1;
+  n->form->fields[1].hint = som_strdup("The partner product's id, as the PRM's providers name it.");
+  n->form->fields[1].order = 1;
+  n->form->fields[2].name = som_strdup("partnerSection");
+  n->form->fields[2].type_name = som_strdup("String");
+  n->form->fields[2].description = som_strdup("Partner Section");
+  n->form->fields[2].required = 1;
+  n->form->fields[2].hint = som_strdup("The document path of the section in the partner's specification.");
+  n->form->fields[2].order = 2;
+  n->form->fields[3].name = som_strdup("relation");
+  n->form->fields[3].type_name = som_strdup("SharedSectionRelation");
+  n->form->fields[3].description = som_strdup("Relation");
+  n->form->fields[3].required = 0;
+  n->form->fields[3].hint = som_strdup("equal (the default) or subset (our copy holds only the part we use).");
+  n->form->fields[3].order = 3;
+  n->form->fields[3].enum_values_len = 2;
+  n->form->fields[3].enum_values = (char **)calloc(2, sizeof(char *));
+  n->form->fields[3].enum_values[0] = som_strdup("equal");
+  n->form->fields[3].enum_values[1] = som_strdup("subset");
+  n->form->fields[4].name = som_strdup("role");
+  n->form->fields[4].type_name = som_strdup("SharedSectionRole");
+  n->form->fields[4].description = som_strdup("Role");
+  n->form->fields[4].required = 1;
+  n->form->fields[4].hint = som_strdup("provider (we hold the interface) or consumer.");
+  n->form->fields[4].order = 4;
+  n->form->fields[4].enum_values_len = 2;
+  n->form->fields[4].enum_values = (char **)calloc(2, sizeof(char *));
+  n->form->fields[4].enum_values[0] = som_strdup("provider");
+  n->form->fields[4].enum_values[1] = som_strdup("consumer");
+  n->form->fields[5].name = som_strdup("agreedVersion");
+  n->form->fields[5].type_name = som_strdup("String");
+  n->form->fields[5].description = som_strdup("Agreed Version");
+  n->form->fields[5].required = 0;
+  n->form->fields[5].hint = som_strdup("The release whose sync/<partner>/<section id>.agreed.tomspecs.yaml holds the last agreed state; empty before the first agreement.");
+  n->form->fields[5].order = 5;
+}
 static void meta_build_sign_off_process_content(SomMetaNode *n) {
   meta_set(&n->class_name, "SignOffProcess");
   meta_set(&n->member_name, "content");
@@ -144009,6 +144102,32 @@ static void meta_build_sync_point_entry_content(SomMetaNode *n) {
   n->form->fields[5].order = 5;
   n->form->fields[5].multi_paragraph = 1;
 }
+static void meta_build_sync_point_entry_shared_sections(SomMetaNode *n) {
+  meta_set(&n->class_name, "SyncPointEntry");
+  meta_set(&n->member_name, "sharedSections");
+  meta_set(&n->section_id, "SYNPOI-SHAR-REF");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 1;
+  meta_set(&n->doc_comment, "The shared sections the point covers: entries of the specification's\nshared sections register (`SHSEC`, in the integration interface\nspecification and its Blueprint).");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 1;
+  n->form->fields = (SomFormFieldMeta *)calloc(1, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("refs");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Shared Sections");
+  n->form->fields[0].required = 0;
+  n->form->fields[0].hint = som_strdup("Section ids of the shared section entries (`SHSEC`), comma-separated");
+  n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("SHSEC.@sectionId");
+  n->extra_len = 1;
+  n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
+  n->extra[0].annotation = som_strdup("Reference");
+  n->extra[0].args = som_json_parse("{\"description\":\"Shared Sections\"}", NULL);
+}
 static void meta_build_system_architecture_spec_content(SomMetaNode *n) {
   meta_set(&n->class_name, "SystemArchitectureSpec");
   meta_set(&n->member_name, "content");
@@ -144231,6 +144350,27 @@ static void meta_build_system_boundaries_cross_boundary_error_handling(SomMetaNo
   n->serialization_order = 11;
   meta_set(&n->doc_comment, "4.5.10. Cross-Boundary Error Handling.");
   meta_set(&n->class_doc_comment, "4.5.10. Cross-Boundary Error Handling.\n\nFailure-propagation policy that applies across system boundaries.\nDistinct from per-interface error handling.");
+  meta_set(&n->detailed_in, "D07IntegrationInterfaceSpecification");
+}
+static void meta_build_system_boundaries_shared_sections(SomMetaNode *n) {
+  meta_set(&n->class_name, "SystemBoundaries");
+  meta_set(&n->member_name, "sharedSections");
+  meta_set(&n->section_id, "SHSEC-SHAR-LST");
+  meta_set(&n->section_id_pattern, "SHSEC-SHAR-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "SharedSectionEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 12;
+  meta_set(&n->content_help, "Add one entry per section shared with another TomSpecs product: our section, the partner product and its section, the relation, our role and the release whose agreed copy holds the last agreed state.");
+  meta_set(&n->doc_comment, "The sections this specification shares with another TomSpecs product:\none interface held in both specifications, declared one interface\n(`tom_specs_model_rules.md` §9.7, shared sections between products).");
+}
+static void meta_build_system_boundaries_shared_sections_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "SharedSectionEntry");
+  meta_set(&n->class_section_id, "SHSEC");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "SharedSectionEntry");
+  meta_set(&n->doc_comment, "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.");
+  meta_set(&n->class_doc_comment, "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.");
   meta_set(&n->detailed_in, "D07IntegrationInterfaceSpecification");
 }
 static void meta_build_system_business_criticality_content(SomMetaNode *n) {
@@ -174135,6 +174275,12 @@ static SomMetaNode **meta_children_d07_integration_interface_specification(SomSt
     meta_push(&arr, len, &cap, ln);
   }
   meta_push(&arr, len, &cap, meta_cx("CrossBoundaryErrorHandling", stack, meta_children_cross_boundary_error_handling, meta_build_d07_integration_interface_specification_cross_boundary_error_handling));
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_d07_integration_interface_specification_shared_sections(ln);
+    ln->element_node = meta_cx("SharedSectionEntry", stack, meta_children_shared_section_entry, meta_build_d07_integration_interface_specification_shared_sections_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
   return arr;
 }
 
@@ -193873,6 +194019,19 @@ static SomMetaNode **meta_children_shared_library_entry(SomStrList *stack, size_
   return arr;
 }
 
+static SomMetaNode **meta_children_shared_section_entry(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_shared_section_entry_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
 static SomMetaNode **meta_children_sign_off_process(SomStrList *stack, size_t *len) {
   (void)stack;
   SomMetaNode **arr = NULL;
@@ -195440,6 +195599,11 @@ static SomMetaNode **meta_children_sync_point_entry(SomStrList *stack, size_t *l
     meta_build_sync_point_entry_content(n);
     meta_push(&arr, len, &cap, n);
   }
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_sync_point_entry_shared_sections(n);
+    meta_push(&arr, len, &cap, n);
+  }
   return arr;
 }
 
@@ -195500,6 +195664,12 @@ static SomMetaNode **meta_children_system_boundaries(SomStrList *stack, size_t *
     meta_push(&arr, len, &cap, ln);
   }
   meta_push(&arr, len, &cap, meta_cx("CrossBoundaryErrorHandling", stack, meta_children_cross_boundary_error_handling, meta_build_system_boundaries_cross_boundary_error_handling));
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_system_boundaries_shared_sections(ln);
+    ln->element_node = meta_cx("SharedSectionEntry", stack, meta_children_shared_section_entry, meta_build_system_boundaries_shared_sections_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
   return arr;
 }
 
@@ -209044,6 +209214,13 @@ som_nav_cross_boundary_error_handling d07_integration_interface_specification_na
   som_nav_cross_boundary_error_handling out;
   char *path = spec_path_join(x.ref.path, "crossBoundaryErrorHandling");
   som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomListMetaRef d07_integration_interface_specification_nav_shared_sections(som_nav_d07_integration_interface_specification x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SHSEC-SHAR-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_shared_section_entry);
   free(path);
   return out;
 }
@@ -230670,6 +230847,13 @@ SomMetaRef shared_library_entry_nav_lifecycle(som_nav_shared_library_entry x) {
   free(path);
   return out;
 }
+SomMetaRef shared_section_entry_nav_content(som_nav_shared_section_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef sign_off_process_nav_content(som_nav_sign_off_process x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -232385,6 +232569,13 @@ SomMetaRef sync_point_entry_nav_content(som_nav_sync_point_entry x) {
   free(path);
   return out;
 }
+SomMetaRef sync_point_entry_nav_shared_sections(som_nav_sync_point_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SYNPOI-SHAR-REF");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef system_architecture_spec_nav_content(som_nav_system_architecture_spec x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -232480,6 +232671,13 @@ som_nav_cross_boundary_error_handling system_boundaries_nav_cross_boundary_error
   som_nav_cross_boundary_error_handling out;
   char *path = spec_path_join(x.ref.path, "crossBoundaryErrorHandling");
   som_meta_ref_init(&out.ref, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomListMetaRef system_boundaries_nav_shared_sections(som_nav_system_boundaries x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SHSEC-SHAR-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_shared_section_entry);
   free(path);
   return out;
 }
@@ -240503,6 +240701,13 @@ SomListMetaRef d00_solution_blueprint_id_cboc_oper_lst(som_id_d00_solution_bluep
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "introductionAndScope/systemBoundaries/CBOC-OPER-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_cross_boundary_operational_considerations);
+  free(path);
+  return out;
+}
+SomListMetaRef d00_solution_blueprint_id_shsec_shar_lst(som_id_d00_solution_blueprint x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "introductionAndScope/systemBoundaries/SHSEC-SHAR-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_shared_section_entry);
   free(path);
   return out;
 }
@@ -254870,6 +255075,13 @@ SomListMetaRef d07_integration_interface_specification_id_cboc_oper_lst(som_id_d
   free(path);
   return out;
 }
+SomListMetaRef d07_integration_interface_specification_id_shsec_shar_lst(som_id_d07_integration_interface_specification x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SHSEC-SHAR-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_shared_section_entry);
+  free(path);
+  return out;
+}
 SomListMetaRef d08_security_access_specification_id_rvmem_memb_lst(som_id_d08_security_access_specification x) {
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "reviewTeam/RVMEM-MEMB-LST");
@@ -269160,6 +269372,13 @@ SomMetaRef supported_locale_entry_id_slef(som_id_supported_locale_entry x) {
 SomMetaRef supported_locale_entry_id_suloenro(som_id_supported_locale_entry x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "SULOENRO");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
+SomMetaRef sync_point_entry_id_synpoi_shar_ref(som_id_sync_point_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "SYNPOI-SHAR-REF");
   som_meta_ref_init(&out, x.ref.tree, path);
   free(path);
   return out;

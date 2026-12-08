@@ -1549,6 +1549,31 @@ struct ServerCallRole {
   ServerCallRole() = delete;
 };
 
+// Generated enum tokens for `SharedSectionRelation` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct SharedSectionRelation {
+  // The two copies hold the same section.
+  static constexpr const char* equal = "equal";
+  // Our copy holds only the part we use; an element only on our side is a
+  // finding.
+  static constexpr const char* subset = "subset";
+  // Returns the token when it is a known SharedSectionRelation value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  SharedSectionRelation() = delete;
+};
+
+// Generated enum tokens for `SharedSectionRole` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct SharedSectionRole {
+  // We hold the interface; consumers declare a share with it.
+  static constexpr const char* provider = "provider";
+  // We use the partner's interface and declare the share with it.
+  static constexpr const char* consumer = "consumer";
+  // Returns the token when it is a known SharedSectionRole value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  SharedSectionRole() = delete;
+};
+
 // Generated enum tokens for `SpecDocumentType` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 struct SpecDocumentType {
@@ -2738,6 +2763,7 @@ class SharedInfrastructureDependencies;
 class SharedInfrastructureEntry;
 class SharedLibraryComponentEntry;
 class SharedLibraryEntry;
+class SharedSectionEntry;
 class SignOffProcess;
 class SingleSignOnPolicy;
 class SlaAndSloMonitoring;
@@ -5286,6 +5312,7 @@ class SharedLibraryEntryApiForm;
 class SharedLibraryEntryContentForm;
 class SharedLibraryEntryDescriptionForm;
 class SharedLibraryEntryLifecycleForm;
+class SharedSectionEntryContentForm;
 class SignOffProcessAcceptanceForm;
 class SignOffProcessContentForm;
 class SignOffProcessContractualForm;
@@ -5430,6 +5457,7 @@ class SupportedLocaleEntryFormattingForm;
 class SupportedLocaleEntryRolloutForm;
 class SwitchedOffFeatureContentForm;
 class SyncPointEntryContentForm;
+class SyncPointEntrySharedSectionsForm;
 class SystemArchitectureSpecDecisionsForm;
 class SystemBusinessCriticalityContentForm;
 class SystemBusinessCriticalityGovernanceForm;
@@ -11113,7 +11141,7 @@ class CutoverProcedure : public som::SomNode {
 class D00SolutionBlueprint : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11182,7 +11210,7 @@ class D00SolutionBlueprint : public som::SomNode {
 class D01CurrentLandscapeAssessment : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11249,7 +11277,7 @@ class D01CurrentLandscapeAssessment : public som::SomNode {
 class D02TargetOperatingModel : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11322,7 +11350,7 @@ class D02TargetOperatingModel : public som::SomNode {
 class D03InformationModel : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11438,7 +11466,7 @@ class D03InformationModel : public som::SomNode {
 class D04RequirementsSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11508,7 +11536,7 @@ class D04RequirementsSpecification : public som::SomNode {
 class D05InteractionScenarios : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11574,7 +11602,7 @@ class D05InteractionScenarios : public som::SomNode {
 class D06ArchitectureTechnologySpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11648,7 +11676,7 @@ class D06ArchitectureTechnologySpecification : public som::SomNode {
 class D07IntegrationInterfaceSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11707,6 +11735,9 @@ class D07IntegrationInterfaceSpecification : public som::SomNode {
   som::SomList operationalConsiderations() const;
   // Cross-boundary error handling.
   CrossBoundaryErrorHandling crossBoundaryErrorHandling() const;
+  // The sections shared with other TomSpecs products.
+  // Returns the list view; element type: SharedSectionEntry (construct from item paths).
+  som::SomList sharedSections() const;
   // This section type declares the standard `content` text leaf (SOM §21):
   // a structural, document-independent override of the `som::SomNode`
   // `canHaveContent` default (`false`).
@@ -11722,7 +11753,7 @@ class D07IntegrationInterfaceSpecification : public som::SomNode {
 class D08SecurityAccessSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11798,7 +11829,7 @@ class D08SecurityAccessSpecification : public som::SomNode {
 class D09ExperienceDesignSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11875,7 +11906,7 @@ class D09ExperienceDesignSpecification : public som::SomNode {
 class D10QualityAcceptancePlan : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11964,7 +11995,7 @@ class D10QualityAcceptancePlan : public som::SomNode {
 class D11DeliveryRoadmap : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12034,7 +12065,7 @@ class D11DeliveryRoadmap : public som::SomNode {
 class D12TransitionRolloutPlan : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12121,7 +12152,7 @@ class D12TransitionRolloutPlan : public som::SomNode {
 class D13CodeSpecsProjection : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12298,7 +12329,7 @@ class D13CodeSpecsProjection : public som::SomNode {
 class D14ProductReleaseManagement : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.16";
+  static constexpr const char* kModelVersion = "1.17";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -28992,6 +29023,22 @@ class SharedLibraryEntry : public som::SomNode {
   SharedLibraryEntryLifecycleForm lifecycle() const;
 };
 
+// SHSEC One section shared with another TomSpecs product (form).
+//
+// Two products that share an interface each hold it in their own
+// specification; the entry declares the two copies one interface. Values are
+// compared by stored section id (`tom_specs_model_rules.md` §9.7, shared
+// sections between products). The register belongs to the specification and
+// is copied with the documents into every new release folder.
+class SharedSectionEntry : public som::SomNode {
+ public:
+  SharedSectionEntry(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  SharedSectionEntryContentForm content() const;
+};
+
 // 14.2.5. Sign-off Process.
 //
 // Formal sign-off process: who signs off (business acceptance board,
@@ -30188,6 +30235,10 @@ class SyncPointEntry : public som::SomNode {
   // form's **preamble** — the free text before the first field line (SOM
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   SyncPointEntryContentForm content() const;
+  // The shared sections the point covers: entries of the specification's
+  // shared sections register (`SHSEC`, in the integration interface
+  // specification and its Blueprint).
+  SyncPointEntrySharedSectionsForm sharedSections() const;
 };
 
 // 8.9. System Architecture.
@@ -30252,6 +30303,11 @@ class SystemBoundaries : public som::SomNode {
   som::SomList operationalConsiderations() const;
   // 4.5.10. Cross-Boundary Error Handling.
   CrossBoundaryErrorHandling crossBoundaryErrorHandling() const;
+  // The sections this specification shares with another TomSpecs product:
+  // one interface held in both specifications, declared one interface
+  // (`tom_specs_model_rules.md` §9.7, shared sections between products).
+  // Returns the list view; element type: SharedSectionEntry (construct from item paths).
+  som::SomList sharedSections() const;
   // This section type declares the standard `content` text leaf (SOM §21):
   // a structural, document-independent override of the `som::SomNode`
   // `canHaveContent` default (`false`).
@@ -76464,6 +76520,28 @@ class SharedLibraryEntryLifecycleForm : public som::SomNode {
   void setNotes(const std::string& value);
 };
 
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class SharedSectionEntryContentForm : public som::SomNode {
+ public:
+  SharedSectionEntryContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string localSection() const;
+  void setLocalSection(const std::string& value);
+  std::string partnerProduct() const;
+  void setPartnerProduct(const std::string& value);
+  std::string partnerSection() const;
+  void setPartnerSection(const std::string& value);
+  std::string relation() const;
+  void setRelation(const std::string& value);
+  std::string role() const;
+  void setRole(const std::string& value);
+  std::string agreedVersion() const;
+  void setAgreedVersion(const std::string& value);
+};
+
 // Generated section facade for the `acceptance` @Form section: its own `content` text followed by one typed member per form field.
 class SignOffProcessAcceptanceForm : public som::SomNode {
  public:
@@ -79248,6 +79326,18 @@ class SyncPointEntryContentForm : public som::SomNode {
   void setAgreedDate(const std::string& value);
   std::string decision() const;
   void setDecision(const std::string& value);
+};
+
+// Generated section facade for the `sharedSections` @Form section: its own `content` text followed by one typed member per form field.
+class SyncPointEntrySharedSectionsForm : public som::SomNode {
+ public:
+  SyncPointEntrySharedSectionsForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string refs() const;
+  void setRefs(const std::string& value);
 };
 
 // Generated section facade for the `decisions` @Form section: its own `content` text followed by one typed member per form field.

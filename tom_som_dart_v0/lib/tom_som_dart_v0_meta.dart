@@ -12067,6 +12067,16 @@ List<SomMetaNode> _mc$D07IntegrationInterfaceSpecification(Set<String> s) => [
           detailedIn: 'D07IntegrationInterfaceSpecification',
           recursive: r,
           children: c)),
+       SomMetaNode(
+          className: 'D07IntegrationInterfaceSpecification',
+          memberName: 'sharedSections',
+          sectionId: 'SHSEC-SHAR-LST',
+          sectionIdPattern: 'SHSEC-SHAR-xxx',
+          kind: SomMetaKind.list,
+          typeName: 'SharedSectionEntry',
+          serializationOrder: 14,
+          docComment: 'The sections shared with other TomSpecs products.',
+          elementNode: _cx('SharedSectionEntry', s, _mc$SharedSectionEntry, (r, c) => SomMetaNode(className: 'SharedSectionEntry', classSectionId: 'SHSEC', kind: SomMetaKind.complex, typeName: 'SharedSectionEntry', docComment: 'SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.', classDocComment: 'SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.', detailedIn: 'D07IntegrationInterfaceSpecification', recursive: r, children: c))),
     ];
 
 List<SomMetaNode> _mc$D08SecurityAccessSpecification(Set<String> s) => [
@@ -45186,6 +45196,17 @@ List<SomMetaNode> _mc$SharedLibraryEntry(Set<String> s) => [
           extra: [SomMetaExtra(annotation: 'StandardReferences', args: {'standards': ['Domain-Driven Design — bounded contexts / modules', 'ISO/IEC 25010 — maintainability / modularity quality attributes'], 'connotation': 'Captures the compatibility, performance, thread-safety, and deprecation lifecycle of a shared library.'})]),
     ];
 
+List<SomMetaNode> _mc$SharedSectionEntry(Set<String> s) => [
+       SomMetaNode(
+          className: 'SharedSectionEntry',
+          memberName: 'content',
+          kind: SomMetaKind.form,
+          typeName: 'String',
+          serializationOrder: 0,
+          docComment: 'The section\'s body content. For a `@Form`-annotated member this is the\nform\'s **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section\'s `form`.',
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'localSection', typeName: 'String', description: 'Local Section', required: true, hint: 'The document path of our section, usually an IIS interface entry or the Blueprint\'s external interface entry (`EIE`).', order: 0), SomFormFieldMeta(name: 'partnerProduct', typeName: 'String', description: 'Partner Product', required: true, hint: 'The partner product\'s id, as the PRM\'s providers name it.', order: 1), SomFormFieldMeta(name: 'partnerSection', typeName: 'String', description: 'Partner Section', required: true, hint: 'The document path of the section in the partner\'s specification.', order: 2), SomFormFieldMeta(name: 'relation', typeName: 'SharedSectionRelation', description: 'Relation', hint: 'equal (the default) or subset (our copy holds only the part we use).', order: 3, enumValues: ['equal', 'subset']), SomFormFieldMeta(name: 'role', typeName: 'SharedSectionRole', description: 'Role', required: true, hint: 'provider (we hold the interface) or consumer.', order: 4, enumValues: ['provider', 'consumer']), SomFormFieldMeta(name: 'agreedVersion', typeName: 'String', description: 'Agreed Version', hint: 'The release whose sync/<partner>/<section id>.agreed.tomspecs.yaml holds the last agreed state; empty before the first agreement.', order: 5)])),
+    ];
+
 List<SomMetaNode> _mc$SignOffProcess(Set<String> s) => [
        SomMetaNode(
           className: 'SignOffProcess',
@@ -47737,6 +47758,16 @@ List<SomMetaNode> _mc$SyncPointEntry(Set<String> s) => [
           serializationOrder: 0,
           docComment: 'The section\'s body content. For a `@Form`-annotated member this is the\nform\'s **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section\'s `form`.',
           form: SomFormMeta(fields: [SomFormFieldMeta(name: 'partnerProduct', typeName: 'String', description: 'Partner Product', required: true, hint: 'The partner, as a provider of this document names it (PRV-…).', order: 0, refersTo: ['PRV.@sectionId']), SomFormFieldMeta(name: 'partnerRelease', typeName: 'String', description: 'Partner Release', hint: 'The partner\'s release the point syncs with, e.g. "2.3.0".', order: 1), SomFormFieldMeta(name: 'position', typeName: 'SyncPosition', description: 'Position', required: true, hint: 'beforePhase4 or beforeRelease.', order: 2, enumValues: ['beforePhase4', 'beforeRelease']), SomFormFieldMeta(name: 'state', typeName: 'SyncPointState', description: 'State', required: true, hint: 'open, differences, agreed or decided.', order: 3, enumValues: ['open', 'differences', 'agreed', 'decided']), SomFormFieldMeta(name: 'agreedDate', typeName: 'String', description: 'Agreed', hint: 'ISO 8601 date it passed.', order: 4), SomFormFieldMeta(name: 'decision', typeName: 'String', description: 'Decision', hint: 'The decision taken on a difference, and by whom.', order: 5, multiParagraph: true)])),
+       SomMetaNode(
+          className: 'SyncPointEntry',
+          memberName: 'sharedSections',
+          sectionId: 'SYNPOI-SHAR-REF',
+          kind: SomMetaKind.form,
+          typeName: 'String',
+          serializationOrder: 1,
+          docComment: 'The shared sections the point covers: entries of the specification\'s\nshared sections register (`SHSEC`, in the integration interface\nspecification and its Blueprint).',
+          form: SomFormMeta(fields: [SomFormFieldMeta(name: 'refs', typeName: 'String', description: 'Shared Sections', hint: 'Section ids of the shared section entries (`SHSEC`), comma-separated', order: 0, refersTo: ['SHSEC.@sectionId'])]),
+          extra: [SomMetaExtra(annotation: 'Reference', args: {'description': 'Shared Sections'})]),
     ];
 
 List<SomMetaNode> _mc$SystemArchitectureSpec(Set<String> s) => [
@@ -47900,6 +47931,17 @@ List<SomMetaNode> _mc$SystemBoundaries(Set<String> s) => [
           detailedIn: 'D07IntegrationInterfaceSpecification',
           recursive: r,
           children: c)),
+       SomMetaNode(
+          className: 'SystemBoundaries',
+          memberName: 'sharedSections',
+          sectionId: 'SHSEC-SHAR-LST',
+          sectionIdPattern: 'SHSEC-SHAR-xxx',
+          kind: SomMetaKind.list,
+          typeName: 'SharedSectionEntry',
+          serializationOrder: 12,
+          contentHelp: 'Add one entry per section shared with another TomSpecs product: our section, the partner product and its section, the relation, our role and the release whose agreed copy holds the last agreed state.',
+          docComment: 'The sections this specification shares with another TomSpecs product:\none interface held in both specifications, declared one interface\n(`tom_specs_model_rules.md` §9.7, shared sections between products).',
+          elementNode: _cx('SharedSectionEntry', s, _mc$SharedSectionEntry, (r, c) => SomMetaNode(className: 'SharedSectionEntry', classSectionId: 'SHSEC', kind: SomMetaKind.complex, typeName: 'SharedSectionEntry', docComment: 'SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.', classDocComment: 'SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.', detailedIn: 'D07IntegrationInterfaceSpecification', recursive: r, children: c))),
     ];
 
 List<SomMetaNode> _mc$SystemBusinessCriticality(Set<String> s) => [
@@ -59882,6 +59924,7 @@ class D07IntegrationInterfaceSpecification$Nav extends SomMetaRef {
   SomListMetaRef<MigrationInteractions$Nav> get migrationInteractions => SomListMetaRef(tree, '$path/MIIN-MIGR-LST', MigrationInteractions$Nav.new);
   SomListMetaRef<CrossBoundaryOperationalConsiderations$Nav> get operationalConsiderations => SomListMetaRef(tree, '$path/CBOC-OPER-LST', CrossBoundaryOperationalConsiderations$Nav.new);
   CrossBoundaryErrorHandling$Nav get crossBoundaryErrorHandling => CrossBoundaryErrorHandling$Nav(tree, '$path/crossBoundaryErrorHandling');
+  SomListMetaRef<SharedSectionEntry$Nav> get sharedSections => SomListMetaRef(tree, '$path/SHSEC-SHAR-LST', SharedSectionEntry$Nav.new);
 }
 
 /// Dot-notation accessors of `D08SecurityAccessSpecification` (SOM §8). Every getter is one
@@ -69308,6 +69351,15 @@ class SharedLibraryEntry$Nav extends SomMetaRef {
   SomMetaRef get lifecycle => SomMetaRef(tree, '$path/SLEL');
 }
 
+/// Dot-notation accessors of `SharedSectionEntry` (SOM §8). Every getter is one
+/// navigable position: `.path` is the absolute document path, `.meta` the
+/// metadata node. Past a recursive re-entry `.path` chains remain valid
+/// document positions while `.meta` throws (the metadata tree ends there).
+class SharedSectionEntry$Nav extends SomMetaRef {
+  SharedSectionEntry$Nav(super.tree, super.path);
+  SomMetaRef get content => SomMetaRef(tree, '$path/content');
+}
+
 /// Dot-notation accessors of `SignOffProcess` (SOM §8). Every getter is one
 /// navigable position: `.path` is the absolute document path, `.meta` the
 /// metadata node. Past a recursive re-entry `.path` chains remain valid
@@ -69991,6 +70043,7 @@ class SwitchedOffFeature$Nav extends SomMetaRef {
 class SyncPointEntry$Nav extends SomMetaRef {
   SyncPointEntry$Nav(super.tree, super.path);
   SomMetaRef get content => SomMetaRef(tree, '$path/content');
+  SomMetaRef get sharedSections => SomMetaRef(tree, '$path/SYNPOI-SHAR-REF');
 }
 
 /// Dot-notation accessors of `SystemArchitectureSpec` (SOM §8). Every getter is one
@@ -70021,6 +70074,7 @@ class SystemBoundaries$Nav extends SomMetaRef {
   SomListMetaRef<MigrationInteractions$Nav> get migrationInteractions => SomListMetaRef(tree, '$path/MIIN-MIGR-LST', MigrationInteractions$Nav.new);
   SomListMetaRef<CrossBoundaryOperationalConsiderations$Nav> get operationalConsiderations => SomListMetaRef(tree, '$path/CBOC-OPER-LST', CrossBoundaryOperationalConsiderations$Nav.new);
   CrossBoundaryErrorHandling$Nav get crossBoundaryErrorHandling => CrossBoundaryErrorHandling$Nav(tree, '$path/crossBoundaryErrorHandling');
+  SomListMetaRef<SharedSectionEntry$Nav> get sharedSections => SomListMetaRef(tree, '$path/SHSEC-SHAR-LST', SharedSectionEntry$Nav.new);
 }
 
 /// Dot-notation accessors of `SystemBusinessCriticality` (SOM §8). Every getter is one
@@ -73369,6 +73423,7 @@ class D00SolutionBlueprint$Id extends SomMetaRef {
   SomListMetaRef<BoundaryInteractionPatterns$Id> get BOINPA_BOUN_LST => SomListMetaRef(tree, '$path/introductionAndScope/systemBoundaries/BOINPA-BOUN-LST', BoundaryInteractionPatterns$Id.new);
   SomListMetaRef<MigrationInteractions$Id> get MIIN_MIGR_LST => SomListMetaRef(tree, '$path/introductionAndScope/systemBoundaries/MIIN-MIGR-LST', MigrationInteractions$Id.new);
   SomListMetaRef<CrossBoundaryOperationalConsiderations$Id> get CBOC_OPER_LST => SomListMetaRef(tree, '$path/introductionAndScope/systemBoundaries/CBOC-OPER-LST', CrossBoundaryOperationalConsiderations$Id.new);
+  SomListMetaRef<SharedSectionEntry$Id> get SHSEC_SHAR_LST => SomListMetaRef(tree, '$path/introductionAndScope/systemBoundaries/SHSEC-SHAR-LST', SharedSectionEntry$Id.new);
   SomMetaRef get OREN_ORGA => SomMetaRef(tree, '$path/introductionAndScope/operatingEnvironment/organizationalEnvironment/OREN-ORGA');
   SomMetaRef get ORENMA => SomMetaRef(tree, '$path/introductionAndScope/operatingEnvironment/organizationalEnvironment/ORENMA');
   SomMetaRef get OEDM => SomMetaRef(tree, '$path/introductionAndScope/operatingEnvironment/organizationalEnvironment/OEDM');
@@ -75470,6 +75525,7 @@ class D07IntegrationInterfaceSpecification$Id extends SomMetaRef {
   SomListMetaRef<BoundaryInteractionPatterns$Id> get BOINPA_INTE_LST => SomListMetaRef(tree, '$path/BOINPA-INTE-LST', BoundaryInteractionPatterns$Id.new);
   SomListMetaRef<MigrationInteractions$Id> get MIIN_MIGR_LST => SomListMetaRef(tree, '$path/MIIN-MIGR-LST', MigrationInteractions$Id.new);
   SomListMetaRef<CrossBoundaryOperationalConsiderations$Id> get CBOC_OPER_LST => SomListMetaRef(tree, '$path/CBOC-OPER-LST', CrossBoundaryOperationalConsiderations$Id.new);
+  SomListMetaRef<SharedSectionEntry$Id> get SHSEC_SHAR_LST => SomListMetaRef(tree, '$path/SHSEC-SHAR-LST', SharedSectionEntry$Id.new);
 }
 
 /// ID-tree accessors of `D08SecurityAccessSpecification` (SOM §8): getters named by section
@@ -79867,6 +79923,13 @@ class SharedLibraryEntry$Id extends SomMetaRef {
   SomMetaRef get SLEL => SomMetaRef(tree, '$path/SLEL');
 }
 
+/// ID-tree accessors of `SharedSectionEntry` (SOM §8): getters named by section
+/// id (`-` → `_`), hoisted through id-less members so every reachable id is
+/// one step. `.path` and `.meta` agree with the dot-notation surface.
+class SharedSectionEntry$Id extends SomMetaRef {
+  SharedSectionEntry$Id(super.tree, super.path);
+}
+
 /// ID-tree accessors of `SloEntry` (SOM §8): getters named by section
 /// id (`-` → `_`), hoisted through id-less members so every reachable id is
 /// one step. `.path` and `.meta` agree with the dot-notation surface.
@@ -80109,6 +80172,7 @@ class SwitchedOffFeature$Id extends SomMetaRef {
 /// one step. `.path` and `.meta` agree with the dot-notation surface.
 class SyncPointEntry$Id extends SomMetaRef {
   SyncPointEntry$Id(super.tree, super.path);
+  SomMetaRef get SYNPOI_SHAR_REF => SomMetaRef(tree, '$path/SYNPOI-SHAR-REF');
 }
 
 /// ID-tree accessors of `SystemBusinessProcessEntry` (SOM §8): getters named by section

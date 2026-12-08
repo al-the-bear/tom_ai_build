@@ -4473,7 +4473,7 @@ public final class ConformanceRunner {
       SpecDocumentSet real = new SpecDocumentSet(realModel());
       check("set.DSC4.blueprintRoot", "D00SolutionBlueprint".equals(real.blueprintRoot),
           String.valueOf(real.blueprintRoot));
-      check("set.DSC4.pairs", real.pairs().size() == 132, String.valueOf(real.pairs().size()));
+      check("set.DSC4.pairs", real.pairs().size() == 133, String.valueOf(real.pairs().size()));
     } catch (SpecDocumentSetError e) {
       check("set.DSC4.blueprintRoot", false, e.toString());
       check("set.DSC4.pairs", false, e.toString());

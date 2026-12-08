@@ -1393,6 +1393,25 @@ char *parse_screen_presentation_mode(const char *token);
 // parse_server_call_role returns the token (owned) when it is a known ServerCallRole value, else "".
 char *parse_server_call_role(const char *token);
 
+// Generated enum tokens for `SharedSectionRelation` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// The two copies hold the same section.
+#define SHARED_SECTION_RELATION_EQUAL "equal"
+// Our copy holds only the part we use; an element only on our side is a
+// finding.
+#define SHARED_SECTION_RELATION_SUBSET "subset"
+// parse_shared_section_relation returns the token (owned) when it is a known SharedSectionRelation value, else "".
+char *parse_shared_section_relation(const char *token);
+
+// Generated enum tokens for `SharedSectionRole` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// We hold the interface; consumers declare a share with it.
+#define SHARED_SECTION_ROLE_PROVIDER "provider"
+// We use the partner's interface and declare the share with it.
+#define SHARED_SECTION_ROLE_CONSUMER "consumer"
+// parse_shared_section_role returns the token (owned) when it is a known SharedSectionRole value, else "".
+char *parse_shared_section_role(const char *token);
+
 // Generated enum tokens for `SpecDocumentType` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 // `D01CurrentLandscapeAssessment`.
@@ -1516,35 +1535,35 @@ char *parse_translation_review_status(const char *token);
 char *parse_user_attribute_placement(const char *token);
 
 // D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version the D00SolutionBlueprint object model was generated against (SOM §4.2).
-#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.16"
+#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.17"
 // D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version the D01CurrentLandscapeAssessment object model was generated against (SOM §4.2).
-#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.16"
+#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.17"
 // D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version the D02TargetOperatingModel object model was generated against (SOM §4.2).
-#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.16"
+#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.17"
 // D03_INFORMATION_MODEL_MODEL_VERSION is the model version the D03InformationModel object model was generated against (SOM §4.2).
-#define D03_INFORMATION_MODEL_MODEL_VERSION "1.16"
+#define D03_INFORMATION_MODEL_MODEL_VERSION "1.17"
 // D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version the D04RequirementsSpecification object model was generated against (SOM §4.2).
-#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.16"
+#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.17"
 // D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version the D05InteractionScenarios object model was generated against (SOM §4.2).
-#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.16"
+#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.17"
 // D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version the D06ArchitectureTechnologySpecification object model was generated against (SOM §4.2).
-#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.16"
+#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.17"
 // D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version the D07IntegrationInterfaceSpecification object model was generated against (SOM §4.2).
-#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.16"
+#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.17"
 // D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version the D08SecurityAccessSpecification object model was generated against (SOM §4.2).
-#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.16"
+#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.17"
 // D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version the D09ExperienceDesignSpecification object model was generated against (SOM §4.2).
-#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.16"
+#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.17"
 // D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version the D10QualityAcceptancePlan object model was generated against (SOM §4.2).
-#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.16"
+#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.17"
 // D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version the D11DeliveryRoadmap object model was generated against (SOM §4.2).
-#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.16"
+#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.17"
 // D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version the D12TransitionRolloutPlan object model was generated against (SOM §4.2).
-#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.16"
+#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.17"
 // D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version the D13CodeSpecsProjection object model was generated against (SOM §4.2).
-#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.16"
+#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.17"
 // D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version the D14ProductReleaseManagement object model was generated against (SOM §4.2).
-#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.16"
+#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.17"
 
 // Typed facade structs — each binds a node (document + path).
 typedef struct { SomNode node; } AcceptanceCriteriaList;
@@ -2592,6 +2611,7 @@ typedef struct { SomNode node; } SharedInfrastructureDependencies;
 typedef struct { SomNode node; } SharedInfrastructureEntry;
 typedef struct { SomNode node; } SharedLibraryComponentEntry;
 typedef struct { SomNode node; } SharedLibraryEntry;
+typedef struct { SomNode node; } SharedSectionEntry;
 typedef struct { SomNode node; } SignOffProcess;
 typedef struct { SomNode node; } SingleSignOnPolicy;
 typedef struct { SomNode node; } SlaAndSloMonitoring;
@@ -5140,6 +5160,7 @@ typedef struct { SomNode node; } SharedLibraryEntryApiForm;
 typedef struct { SomNode node; } SharedLibraryEntryContentForm;
 typedef struct { SomNode node; } SharedLibraryEntryDescriptionForm;
 typedef struct { SomNode node; } SharedLibraryEntryLifecycleForm;
+typedef struct { SomNode node; } SharedSectionEntryContentForm;
 typedef struct { SomNode node; } SignOffProcessAcceptanceForm;
 typedef struct { SomNode node; } SignOffProcessContentForm;
 typedef struct { SomNode node; } SignOffProcessContractualForm;
@@ -5284,6 +5305,7 @@ typedef struct { SomNode node; } SupportedLocaleEntryFormattingForm;
 typedef struct { SomNode node; } SupportedLocaleEntryRolloutForm;
 typedef struct { SomNode node; } SwitchedOffFeatureContentForm;
 typedef struct { SomNode node; } SyncPointEntryContentForm;
+typedef struct { SomNode node; } SyncPointEntrySharedSectionsForm;
 typedef struct { SomNode node; } SystemArchitectureSpecDecisionsForm;
 typedef struct { SomNode node; } SystemBusinessCriticalityContentForm;
 typedef struct { SomNode node; } SystemBusinessCriticalityGovernanceForm;
@@ -11498,6 +11520,9 @@ SomList d07_integration_interface_specification_migration_interactions(const D07
 SomList d07_integration_interface_specification_operational_considerations(const D07IntegrationInterfaceSpecification *self);
 // Cross-boundary error handling.
 CrossBoundaryErrorHandling d07_integration_interface_specification_cross_boundary_error_handling(const D07IntegrationInterfaceSpecification *self);
+// The sections shared with other TomSpecs products.
+// Returns the list view; element type: SharedSectionEntry (construct from item paths).
+SomList d07_integration_interface_specification_shared_sections(const D07IntegrationInterfaceSpecification *self);
 
 // SAS00 Security & Access Specification.
 //
@@ -28531,6 +28556,23 @@ SharedLibraryEntryApiForm shared_library_entry_api(const SharedLibraryEntry *sel
 // Constraints and lifecycle.
 SharedLibraryEntryLifecycleForm shared_library_entry_lifecycle(const SharedLibraryEntry *self);
 
+// SHSEC One section shared with another TomSpecs product (form).
+//
+// Two products that share an interface each hold it in their own
+// specification; the entry declares the two copies one interface. Values are
+// compared by stored section id (`tom_specs_model_rules.md` §9.7, shared
+// sections between products). The register belongs to the specification and
+// is copied with the documents into every new release folder.
+// Binds a SharedSectionEntry facade to a document and a path (path copied).
+void shared_section_entry_init(SharedSectionEntry *self, SpecDocument *doc, const char *path);
+void shared_section_entry_free(SharedSectionEntry *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int shared_section_entry_can_have_content(const SharedSectionEntry *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+SharedSectionEntryContentForm shared_section_entry_content(const SharedSectionEntry *self);
+
 // 14.2.5. Sign-off Process.
 //
 // Formal sign-off process: who signs off (business acceptance board,
@@ -29719,6 +29761,10 @@ int sync_point_entry_can_have_content(const SyncPointEntry *self);
 // form's **preamble** — the free text before the first field line (SOM
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 SyncPointEntryContentForm sync_point_entry_content(const SyncPointEntry *self);
+// The shared sections the point covers: entries of the specification's
+// shared sections register (`SHSEC`, in the integration interface
+// specification and its Blueprint).
+SyncPointEntrySharedSectionsForm sync_point_entry_shared_sections(const SyncPointEntry *self);
 
 // 8.9. System Architecture.
 //
@@ -29781,6 +29827,11 @@ SomList system_boundaries_migration_interactions(const SystemBoundaries *self);
 SomList system_boundaries_operational_considerations(const SystemBoundaries *self);
 // 4.5.10. Cross-Boundary Error Handling.
 CrossBoundaryErrorHandling system_boundaries_cross_boundary_error_handling(const SystemBoundaries *self);
+// The sections this specification shares with another TomSpecs product:
+// one interface held in both specifications, declared one interface
+// (`tom_specs_model_rules.md` §9.7, shared sections between products).
+// Returns the list view; element type: SharedSectionEntry (construct from item paths).
+SomList system_boundaries_shared_sections(const SystemBoundaries *self);
 
 // Business criticality assessment.
 // Binds a SystemBusinessCriticality facade to a document and a path (path copied).
@@ -68995,6 +69046,25 @@ void shared_library_entry_lifecycle_form_set_changelog_location(SharedLibraryEnt
 char *shared_library_entry_lifecycle_form_notes(const SharedLibraryEntryLifecycleForm *self);
 void shared_library_entry_lifecycle_form_set_notes(SharedLibraryEntryLifecycleForm *self, const char *value);
 
+// SharedSectionEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void shared_section_entry_content_form_init(SharedSectionEntryContentForm *self, SpecDocument *doc, const char *path);
+void shared_section_entry_content_form_free(SharedSectionEntryContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *shared_section_entry_content_form_content(const SharedSectionEntryContentForm *self);
+void shared_section_entry_content_form_set_content(SharedSectionEntryContentForm *self, const char *value);
+char *shared_section_entry_content_form_local_section(const SharedSectionEntryContentForm *self);
+void shared_section_entry_content_form_set_local_section(SharedSectionEntryContentForm *self, const char *value);
+char *shared_section_entry_content_form_partner_product(const SharedSectionEntryContentForm *self);
+void shared_section_entry_content_form_set_partner_product(SharedSectionEntryContentForm *self, const char *value);
+char *shared_section_entry_content_form_partner_section(const SharedSectionEntryContentForm *self);
+void shared_section_entry_content_form_set_partner_section(SharedSectionEntryContentForm *self, const char *value);
+char *shared_section_entry_content_form_relation(const SharedSectionEntryContentForm *self);
+void shared_section_entry_content_form_set_relation(SharedSectionEntryContentForm *self, const char *value);
+char *shared_section_entry_content_form_role(const SharedSectionEntryContentForm *self);
+void shared_section_entry_content_form_set_role(SharedSectionEntryContentForm *self, const char *value);
+char *shared_section_entry_content_form_agreed_version(const SharedSectionEntryContentForm *self);
+void shared_section_entry_content_form_set_agreed_version(SharedSectionEntryContentForm *self, const char *value);
+
 // SignOffProcessAcceptanceForm is the generated section facade for the `acceptance` @Form section: its own `content` text followed by one typed member per form field.
 void sign_off_process_acceptance_form_init(SignOffProcessAcceptanceForm *self, SpecDocument *doc, const char *path);
 void sign_off_process_acceptance_form_free(SignOffProcessAcceptanceForm *self);
@@ -71348,6 +71418,15 @@ char *sync_point_entry_content_form_agreed_date(const SyncPointEntryContentForm 
 void sync_point_entry_content_form_set_agreed_date(SyncPointEntryContentForm *self, const char *value);
 char *sync_point_entry_content_form_decision(const SyncPointEntryContentForm *self);
 void sync_point_entry_content_form_set_decision(SyncPointEntryContentForm *self, const char *value);
+
+// SyncPointEntrySharedSectionsForm is the generated section facade for the `sharedSections` @Form section: its own `content` text followed by one typed member per form field.
+void sync_point_entry_shared_sections_form_init(SyncPointEntrySharedSectionsForm *self, SpecDocument *doc, const char *path);
+void sync_point_entry_shared_sections_form_free(SyncPointEntrySharedSectionsForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *sync_point_entry_shared_sections_form_content(const SyncPointEntrySharedSectionsForm *self);
+void sync_point_entry_shared_sections_form_set_content(SyncPointEntrySharedSectionsForm *self, const char *value);
+char *sync_point_entry_shared_sections_form_refs(const SyncPointEntrySharedSectionsForm *self);
+void sync_point_entry_shared_sections_form_set_refs(SyncPointEntrySharedSectionsForm *self, const char *value);
 
 // SystemArchitectureSpecDecisionsForm is the generated section facade for the `decisions` @Form section: its own `content` text followed by one typed member per form field.
 void system_architecture_spec_decisions_form_init(SystemArchitectureSpecDecisionsForm *self, SpecDocument *doc, const char *path);

@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, unused_import, document_ignores
 
 /// The generated typed object model for the TomSpecs specification documents
-/// (`v0`), model version `1.16`.
+/// (`v0`), model version `1.17`.
 ///
 /// **Generated — do not edit.** Regenerate with `tomspecs :som-generate`; a hand
 /// edit is overwritten by the next run. The generator is
@@ -2040,6 +2040,43 @@ enum ServerCallRole {
 ServerCallRole? _parseServerCallRole(String? token) {
   if (token == null || token.isEmpty) return null;
   for (final v in ServerCallRole.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `SharedSectionRelation` values.
+enum SharedSectionRelation {
+  /// The two copies hold the same section.
+  equal,
+
+  /// Our copy holds only the part we use; an element only on our side is a
+  /// finding.
+  subset;
+}
+
+/// Parses a stored token into a [SharedSectionRelation], or `null`.
+SharedSectionRelation? _parseSharedSectionRelation(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in SharedSectionRelation.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `SharedSectionRole` values.
+enum SharedSectionRole {
+  /// We hold the interface; consumers declare a share with it.
+  provider,
+
+  /// We use the partner's interface and declare the share with it.
+  consumer;
+}
+
+/// Parses a stored token into a [SharedSectionRole], or `null`.
+SharedSectionRole? _parseSharedSectionRole(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in SharedSectionRole.values) {
     if (v.name == token) return v;
   }
   return null;
@@ -10709,7 +10746,7 @@ class CutoverProcedure extends SomNode {
 /// per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10802,7 +10839,7 @@ class D00SolutionBlueprint extends SomNode {
 /// and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10892,7 +10929,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 /// cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10989,7 +11026,7 @@ class D02TargetOperatingModel extends SomNode {
 /// integrity constraints.
 class D03InformationModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11134,7 +11171,7 @@ class D03InformationModel extends SomNode {
 /// and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11226,7 +11263,7 @@ class D04RequirementsSpecification extends SomNode {
 /// and traceability.
 class D05InteractionScenarios extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11314,7 +11351,7 @@ class D05InteractionScenarios extends SomNode {
 /// and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11416,7 +11453,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 /// migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11503,6 +11540,9 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 
   /// Cross-boundary error handling.
   CrossBoundaryErrorHandling get crossBoundaryErrorHandling => CrossBoundaryErrorHandling(doc, '$path/crossBoundaryErrorHandling');
+
+  /// The sections shared with other TomSpecs products.
+  SomList<SharedSectionEntry> get sharedSections => SomList<SharedSectionEntry>(doc, '$path/SHSEC-SHAR-LST', (d, p) => SharedSectionEntry(d, p), pattern: 'SHSEC-SHAR-xxx');
 }
 
 /// SAS00 Security & Access Specification.
@@ -11513,7 +11553,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 /// compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11614,7 +11654,7 @@ class D08SecurityAccessSpecification extends SomNode {
 /// mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11720,7 +11760,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 /// Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11844,7 +11884,7 @@ class D10QualityAcceptancePlan extends SomNode {
 /// framework.
 class D11DeliveryRoadmap extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11938,7 +11978,7 @@ class D11DeliveryRoadmap extends SomNode {
 /// transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12054,7 +12094,7 @@ class D12TransitionRolloutPlan extends SomNode {
 /// models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12260,7 +12300,7 @@ class D13CodeSpecsProjection extends SomNode {
 /// delivery record.
 class D14ProductReleaseManagement extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.16';
+  static const String modelVersion = '1.17';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -38102,6 +38142,27 @@ class SharedLibraryEntry extends SomNode {
   SharedLibraryEntryLifecycleForm get lifecycle => SharedLibraryEntryLifecycleForm(doc, '$path/SLEL');
 }
 
+/// SHSEC One section shared with another TomSpecs product (form).
+/// 
+/// Two products that share an interface each hold it in their own
+/// specification; the entry declares the two copies one interface. Values are
+/// compared by stored section id (`tom_specs_model_rules.md` §9.7, shared
+/// sections between products). The register belongs to the specification and
+/// is copied with the documents into every new release folder.
+class SharedSectionEntry extends SomNode {
+  /// Names the `SharedSectionEntry` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  SharedSectionEntry(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  SharedSectionEntryContentForm get content => SharedSectionEntryContentForm(doc, '$path/content');
+}
+
 /// 14.2.5. Sign-off Process.
 /// 
 /// Formal sign-off process: who signs off (business acceptance board,
@@ -39973,6 +40034,11 @@ class SyncPointEntry extends SomNode {
   /// form's **preamble** — the free text before the first field line (SOM
   /// §11.4 rule 7); the field values themselves live in the section's `form`.
   SyncPointEntryContentForm get content => SyncPointEntryContentForm(doc, '$path/content');
+
+  /// The shared sections the point covers: entries of the specification's
+  /// shared sections register (`SHSEC`, in the integration interface
+  /// specification and its Blueprint).
+  SyncPointEntrySharedSectionsForm get sharedSections => SyncPointEntrySharedSectionsForm(doc, '$path/SYNPOI-SHAR-REF');
 }
 
 /// 8.9. System Architecture.
@@ -40081,6 +40147,13 @@ class SystemBoundaries extends SomNode {
 
   /// 4.5.10. Cross-Boundary Error Handling.
   CrossBoundaryErrorHandling get crossBoundaryErrorHandling => CrossBoundaryErrorHandling(doc, '$path/crossBoundaryErrorHandling');
+
+  /// The sections this specification shares with another TomSpecs product:
+  /// one interface held in both specifications, declared one interface
+  /// (`tom_specs_model_rules.md` §9.7, shared sections between products).
+  ///
+  /// **Authoring guidance.** Add one entry per section shared with another TomSpecs product: our section, the partner product and its section, the relation, our role and the release whose agreed copy holds the last agreed state.
+  SomList<SharedSectionEntry> get sharedSections => SomList<SharedSectionEntry>(doc, '$path/SHSEC-SHAR-LST', (d, p) => SharedSectionEntry(d, p), pattern: 'SHSEC-SHAR-xxx');
 }
 
 /// Business criticality assessment.
@@ -136892,6 +136965,68 @@ class SharedLibraryEntryLifecycleForm extends SomNode {
   set notes(String value) => doc.setFormField(path, 'notes', value);
 }
 
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class SharedSectionEntryContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  SharedSectionEntryContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Local Section.
+  ///
+  /// The document path of our section, usually an IIS interface entry or the Blueprint's external interface entry (`EIE`).
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get localSection => doc.formField(path, 'localSection') ?? '';
+  set localSection(String value) => doc.setFormField(path, 'localSection', value);
+
+  /// Partner Product.
+  ///
+  /// The partner product's id, as the PRM's providers name it.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get partnerProduct => doc.formField(path, 'partnerProduct') ?? '';
+  set partnerProduct(String value) => doc.setFormField(path, 'partnerProduct', value);
+
+  /// Partner Section.
+  ///
+  /// The document path of the section in the partner's specification.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get partnerSection => doc.formField(path, 'partnerSection') ?? '';
+  set partnerSection(String value) => doc.setFormField(path, 'partnerSection', value);
+
+  /// Relation.
+  ///
+  /// equal (the default) or subset (our copy holds only the part we use).
+  ///
+  /// Stored as one of: `equal`, `subset`.
+  SharedSectionRelation? get relation => _parseSharedSectionRelation(doc.formField(path, 'relation'));
+  set relation(SharedSectionRelation? value) => doc.setFormField(path, 'relation', value?.name ?? '');
+
+  /// Role.
+  ///
+  /// provider (we hold the interface) or consumer.
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  ///
+  /// Stored as one of: `provider`, `consumer`.
+  SharedSectionRole? get role => _parseSharedSectionRole(doc.formField(path, 'role'));
+  set role(SharedSectionRole? value) => doc.setFormField(path, 'role', value?.name ?? '');
+
+  /// Agreed Version.
+  ///
+  /// The release whose sync/<partner>/<section id>.agreed.tomspecs.yaml holds the last agreed state; empty before the first agreement.
+  String get agreedVersion => doc.formField(path, 'agreedVersion') ?? '';
+  set agreedVersion(String value) => doc.setFormField(path, 'agreedVersion', value);
+}
+
 /// Generated section facade for the `acceptance` `@Form` section:
 /// its own `content` text followed by one typed member per form field.
 class SignOffProcessAcceptanceForm extends SomNode {
@@ -143018,6 +143153,26 @@ class SyncPointEntryContentForm extends SomNode {
   /// The decision taken on a difference, and by whom.
   String get decision => doc.formField(path, 'decision') ?? '';
   set decision(String value) => doc.setFormField(path, 'decision', value);
+}
+
+/// Generated section facade for the `sharedSections` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class SyncPointEntrySharedSectionsForm extends SomNode {
+  /// Names the `sharedSections` form section at [path] inside [doc].
+  SyncPointEntrySharedSectionsForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Shared Sections.
+  ///
+  /// Section ids of the shared section entries (`SHSEC`), comma-separated
+  String get refs => doc.formField(path, 'refs') ?? '';
+  set refs(String value) => doc.setFormField(path, 'refs', value);
 }
 
 /// Generated section facade for the `decisions` `@Form` section:

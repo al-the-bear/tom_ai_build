@@ -4126,6 +4126,14 @@ fn meta_children_d07_integration_interface_specification(s: &mut HashSet<String>
             class_name: "CrossBoundaryErrorHandling".to_string(), member_name: "crossBoundaryErrorHandling".to_string(), class_section_id: "CBEH".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "CrossBoundaryErrorHandling".to_string(), serialization_order: Some(13), doc_comment: "Cross-boundary error handling.".to_string(), class_doc_comment: "4.5.10. Cross-Boundary Error Handling.\n\nFailure-propagation policy that applies across system boundaries.\nDistinct from per-interface error handling.".to_string(), detailed_in: "D07IntegrationInterfaceSpecification".to_string(),
             recursive: r, children: c, ..som::SomMetaNode::default()
         }),
+        {
+            let mut n = som::SomMetaNode { class_name: "D07IntegrationInterfaceSpecification".to_string(), member_name: "sharedSections".to_string(), section_id: "SHSEC-SHAR-LST".to_string(), section_id_pattern: "SHSEC-SHAR-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "SharedSectionEntry".to_string(), serialization_order: Some(14), doc_comment: "The sections shared with other TomSpecs products.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("SharedSectionEntry", s, meta_children_shared_section_entry, |r, c| som::SomMetaNode {
+                class_name: "SharedSectionEntry".to_string(), class_section_id: "SHSEC".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "SharedSectionEntry".to_string(), doc_comment: "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.".to_string(), class_doc_comment: "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.".to_string(), detailed_in: "D07IntegrationInterfaceSpecification".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
     ]
 }
 
@@ -15182,6 +15190,12 @@ fn meta_children_shared_library_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::S
     ]
 }
 
+fn meta_children_shared_section_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "SharedSectionEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "localSection".to_string(), type_name: "String".to_string(), description: "Local Section".to_string(), required: true, hint: "The document path of our section, usually an IIS interface entry or the Blueprint's external interface entry (`EIE`).".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "partnerProduct".to_string(), type_name: "String".to_string(), description: "Partner Product".to_string(), required: true, hint: "The partner product's id, as the PRM's providers name it.".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "partnerSection".to_string(), type_name: "String".to_string(), description: "Partner Section".to_string(), required: true, hint: "The document path of the section in the partner's specification.".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "relation".to_string(), type_name: "SharedSectionRelation".to_string(), description: "Relation".to_string(), required: false, hint: "equal (the default) or subset (our copy holds only the part we use).".to_string(), order: 3, enum_values: vec!["equal".to_string(), "subset".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "role".to_string(), type_name: "SharedSectionRole".to_string(), description: "Role".to_string(), required: true, hint: "provider (we hold the interface) or consumer.".to_string(), order: 4, enum_values: vec!["provider".to_string(), "consumer".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "agreedVersion".to_string(), type_name: "String".to_string(), description: "Agreed Version".to_string(), required: false, hint: "The release whose sync/<partner>/<section id>.agreed.tomspecs.yaml holds the last agreed state; empty before the first agreement.".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+    ]
+}
+
 fn meta_children_sign_off_process(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "SignOffProcess".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "signOffAuthority".to_string(), type_name: "String".to_string(), description: "Sign-Off Authority".to_string(), required: true, hint: "Primary role/body authorized to sign — e.g. Business Acceptance Board, Project Sponsor".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "technicalSignOff".to_string(), type_name: "String".to_string(), description: "Technical Sign-Off".to_string(), required: false, hint: "Role for technical acceptance — e.g. Technical Lead, Solution Architect".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "businessSignOff".to_string(), type_name: "String".to_string(), description: "Business Sign-Off".to_string(), required: false, hint: "Role for business acceptance — e.g. Business Owner, Product Owner".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
@@ -15987,6 +16001,7 @@ fn meta_children_switched_off_feature(_s: &mut HashSet<String>) -> Vec<Rc<som::S
 fn meta_children_sync_point_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "SyncPointEntry".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "partnerProduct".to_string(), type_name: "String".to_string(), description: "Partner Product".to_string(), required: true, hint: "The partner, as a provider of this document names it (PRV-…).".to_string(), order: 0, enum_values: vec![], refers_to: vec!["PRV.@sectionId".to_string()], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "partnerRelease".to_string(), type_name: "String".to_string(), description: "Partner Release".to_string(), required: false, hint: "The partner's release the point syncs with, e.g. \"2.3.0\".".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "position".to_string(), type_name: "SyncPosition".to_string(), description: "Position".to_string(), required: true, hint: "beforePhase4 or beforeRelease.".to_string(), order: 2, enum_values: vec!["beforePhase4".to_string(), "beforeRelease".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "state".to_string(), type_name: "SyncPointState".to_string(), description: "State".to_string(), required: true, hint: "open, differences, agreed or decided.".to_string(), order: 3, enum_values: vec!["open".to_string(), "differences".to_string(), "agreed".to_string(), "decided".to_string()], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "agreedDate".to_string(), type_name: "String".to_string(), description: "Agreed".to_string(), required: false, hint: "ISO 8601 date it passed.".to_string(), order: 4, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "decision".to_string(), type_name: "String".to_string(), description: "Decision".to_string(), required: false, hint: "The decision taken on a difference, and by whom.".to_string(), order: 5, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: true }] }), ..som::SomMetaNode::default() }),
+        Rc::new(som::SomMetaNode { class_name: "SyncPointEntry".to_string(), member_name: "sharedSections".to_string(), section_id: "SYNPOI-SHAR-REF".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(1), doc_comment: "The shared sections the point covers: entries of the specification's\nshared sections register (`SHSEC`, in the integration interface\nspecification and its Blueprint).".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "refs".to_string(), type_name: "String".to_string(), description: "Shared Sections".to_string(), required: false, hint: "Section ids of the shared section entries (`SHSEC`), comma-separated".to_string(), order: 0, enum_values: vec![], refers_to: vec!["SHSEC.@sectionId".to_string()], code: false, multi_paragraph: false }] }), extra: vec![som::SomMetaExtra { annotation: "Reference".to_string(), args: vec![("description".to_string(), som::Json::Str("Shared Sections".to_string()))] }], ..som::SomMetaNode::default() }),
     ]
 }
 
@@ -16053,6 +16068,14 @@ fn meta_children_system_boundaries(s: &mut HashSet<String>) -> Vec<Rc<som::SomMe
             class_name: "CrossBoundaryErrorHandling".to_string(), member_name: "crossBoundaryErrorHandling".to_string(), class_section_id: "CBEH".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "CrossBoundaryErrorHandling".to_string(), serialization_order: Some(11), doc_comment: "4.5.10. Cross-Boundary Error Handling.".to_string(), class_doc_comment: "4.5.10. Cross-Boundary Error Handling.\n\nFailure-propagation policy that applies across system boundaries.\nDistinct from per-interface error handling.".to_string(), detailed_in: "D07IntegrationInterfaceSpecification".to_string(),
             recursive: r, children: c, ..som::SomMetaNode::default()
         }),
+        {
+            let mut n = som::SomMetaNode { class_name: "SystemBoundaries".to_string(), member_name: "sharedSections".to_string(), section_id: "SHSEC-SHAR-LST".to_string(), section_id_pattern: "SHSEC-SHAR-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "SharedSectionEntry".to_string(), serialization_order: Some(12), content_help: "Add one entry per section shared with another TomSpecs product: our section, the partner product and its section, the relation, our role and the release whose agreed copy holds the last agreed state.".to_string(), doc_comment: "The sections this specification shares with another TomSpecs product:\none interface held in both specifications, declared one interface\n(`tom_specs_model_rules.md` §9.7, shared sections between products).".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("SharedSectionEntry", s, meta_children_shared_section_entry, |r, c| som::SomMetaNode {
+                class_name: "SharedSectionEntry".to_string(), class_section_id: "SHSEC".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "SharedSectionEntry".to_string(), doc_comment: "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.".to_string(), class_doc_comment: "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.".to_string(), detailed_in: "D07IntegrationInterfaceSpecification".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
     ]
 }
 
@@ -30213,6 +30236,10 @@ impl<'a> D07IntegrationInterfaceSpecificationNav<'a> {
 
     pub fn cross_boundary_error_handling(&self) -> CrossBoundaryErrorHandlingNav<'a> {
         CrossBoundaryErrorHandlingNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "crossBoundaryErrorHandling"))
+    }
+
+    pub fn shared_sections(&self) -> som::SomListMetaRef<'a, SharedSectionEntryNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SHSEC-SHAR-LST"), SharedSectionEntryNav::new)
     }
 }
 
@@ -63962,6 +63989,37 @@ impl<'a> SharedLibraryEntryNav<'a> {
     }
 }
 
+/// SharedSectionEntryNav holds the dot-notation accessors of `SharedSectionEntry` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct SharedSectionEntryNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> SharedSectionEntryNav<'a> {
+    /// Binds a SharedSectionEntryNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> SharedSectionEntryNav<'a> {
+        SharedSectionEntryNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+}
+
 /// SignOffProcessNav holds the dot-notation accessors of `SignOffProcess` (SOM §8).
 /// Every method is one navigable position: `.path()` is the absolute document
 /// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
@@ -66425,6 +66483,10 @@ impl<'a> SyncPointEntryNav<'a> {
     pub fn content(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
     }
+
+    pub fn shared_sections(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SYNPOI-SHAR-REF"))
+    }
 }
 
 /// SystemArchitectureSpecNav holds the dot-notation accessors of `SystemArchitectureSpec` (SOM §8).
@@ -66534,6 +66596,10 @@ impl<'a> SystemBoundariesNav<'a> {
 
     pub fn cross_boundary_error_handling(&self) -> CrossBoundaryErrorHandlingNav<'a> {
         CrossBoundaryErrorHandlingNav::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "crossBoundaryErrorHandling"))
+    }
+
+    pub fn shared_sections(&self) -> som::SomListMetaRef<'a, SharedSectionEntryNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SHSEC-SHAR-LST"), SharedSectionEntryNav::new)
     }
 }
 
@@ -78775,6 +78841,10 @@ impl<'a> D00SolutionBlueprintId<'a> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "introductionAndScope/systemBoundaries/CBOC-OPER-LST"), CrossBoundaryOperationalConsiderationsId::new)
     }
 
+    pub fn SHSEC_SHAR_LST(&self) -> som::SomListMetaRef<'a, SharedSectionEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "introductionAndScope/systemBoundaries/SHSEC-SHAR-LST"), SharedSectionEntryId::new)
+    }
+
     pub fn OREN_ORGA(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "introductionAndScope/operatingEnvironment/organizationalEnvironment/OREN-ORGA"))
     }
@@ -87163,6 +87233,10 @@ impl<'a> D07IntegrationInterfaceSpecificationId<'a> {
 
     pub fn CBOC_OPER_LST(&self) -> som::SomListMetaRef<'a, CrossBoundaryOperationalConsiderationsId<'a>> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "CBOC-OPER-LST"), CrossBoundaryOperationalConsiderationsId::new)
+    }
+
+    pub fn SHSEC_SHAR_LST(&self) -> som::SomListMetaRef<'a, SharedSectionEntryId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SHSEC-SHAR-LST"), SharedSectionEntryId::new)
     }
 }
 
@@ -104058,6 +104132,32 @@ impl<'a> SharedLibraryEntryId<'a> {
     }
 }
 
+/// SharedSectionEntryId holds the ID-tree accessors of `SharedSectionEntry` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct SharedSectionEntryId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> SharedSectionEntryId<'a> {
+    /// Binds a SharedSectionEntryId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> SharedSectionEntryId<'a> {
+        SharedSectionEntryId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+}
+
 /// SloEntryId holds the ID-tree accessors of `SloEntry` (SOM §8):
 /// methods named by section id (`-` → `_`), hoisted through id-less members
 /// so every reachable id is one step. `.path` and `.meta()` agree with the
@@ -104977,6 +105077,10 @@ impl<'a> SyncPointEntryId<'a> {
     /// The metadata node at this position (an error past a recursive re-entry).
     pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
         self.meta_ref.meta()
+    }
+
+    pub fn SYNPOI_SHAR_REF(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "SYNPOI-SHAR-REF"))
     }
 }
 

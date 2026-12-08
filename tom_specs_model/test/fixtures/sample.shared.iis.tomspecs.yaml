@@ -1,0 +1,37 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+document:
+  IIS D07IntegrationInterfaceSpecification:
+    content: |2-
+      The interfaces of Tom UAM, with the sections it shares with Tom Core.
+    SHSEC-SHAR-LST sharedSections:
+      SHSEC-SHAR-1:
+        headline: |2-
+          Tenant export API
+        content:
+          localSection: |2-
+            IIS/externalInterfaces/EIE-INTE-LST-1
+          partnerProduct: |2-
+            tom_core
+          partnerSection: |2-
+            IIS/externalInterfaces/EIE-INTE-LST-4
+          relation: |2-
+            equal
+          role: |2-
+            consumer
+          agreedVersion: |2-
+            1.0.0
+      SHSEC-SHAR-2:
+        headline: |2-
+          User entity, the fields we read
+        content:
+          localSection: |2-
+            IIS/externalInterfaces/EIE-INTE-LST-2
+          partnerProduct: |2-
+            tom_core
+          partnerSection: |2-
+            IFM/dataEntities/DAENT-ENTI-LST-7
+          relation: |2-
+            subset
+          role: |2-
+            consumer

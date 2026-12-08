@@ -112,22 +112,25 @@ unpublished_drift:
     schema, shape, itemKey); the markers @TestBasis and @TestFacet. Published
     with the model release.
   tom_som_dart_runtime: >-
-    1.16.0: the manifest version kept in step with the model by
+    1.17.0: the manifest version kept in step with the model by
     :som-generate's packaging hook; the content-type meta record carries the
     four embedded fields (bridge and diff). Published with the model release.
   tom_som_dart_v0: >-
-    1.16.0: regenerated for the release document PRM
+    1.17.0: regenerated for the release document PRM
     (D14ProductReleaseManagement) with its schema product-and-release-management
     and its embedded dependency changes (DEPCH), and for the
-    examples-and-criteria facet; the sample tools decode and validate each
+    examples-and-criteria facet and the shared sections register; the sample
+    tools decode and validate each
     sample against its own root. Published with the model release.
   tom_specs_model: >-
-    1.14.0 to 1.16.0: the release document PRM and its classes, the
+    1.14.0 to 1.17.0: the release document PRM and its classes, the
     container's fifteenth root, its sample and tests, the dependency changes
     (DEPCH) with the schema schemas/dependency-change/1.0; the
     examples-and-criteria facet (ExamplesAndCriteria, the test cases of every
     requirement kind, an operation's pre- and postconditions, an error code's
-    raisedBy, origin) with its sample; the release cycles authority with its
+    raisedBy, origin) with its sample; the shared sections register and the
+    synchronization points' references to it, with their samples; the release
+    cycles authority with its
     images. Published with the next model release.
   tom_specs_clitool: >-
     Since 0.20.5: README (the release procedure publishes the release set's

@@ -2869,6 +2869,69 @@ public final class TomSomV0 {
     }
   }
 
+  // Generated enum for `SharedSectionRelation` values.
+  public enum SharedSectionRelation {
+    /**
+     * The two copies hold the same section.
+     */
+    equal("equal"),
+    /**
+     * Our copy holds only the part we use; an element only on our side is a
+     * finding.
+     */
+    subset("subset");
+
+    public final String token;
+
+    SharedSectionRelation(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a SharedSectionRelation, or null.
+    public static SharedSectionRelation parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (SharedSectionRelation v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
+  // Generated enum for `SharedSectionRole` values.
+  public enum SharedSectionRole {
+    /**
+     * We hold the interface; consumers declare a share with it.
+     */
+    provider("provider"),
+    /**
+     * We use the partner's interface and declare the share with it.
+     */
+    consumer("consumer");
+
+    public final String token;
+
+    SharedSectionRole(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a SharedSectionRole, or null.
+    public static SharedSectionRole parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (SharedSectionRole v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
   // Generated enum for `SpecDocumentType` values.
   public enum SpecDocumentType {
     /**
@@ -11879,7 +11942,7 @@ public final class TomSomV0 {
   // per the public-standards order of the `@StandardReferences` below.
   public static final class D00SolutionBlueprint extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12017,7 +12080,7 @@ public final class TomSomV0 {
   // and the inventory / migration plan for the systems being replaced.
   public static final class D01CurrentLandscapeAssessment extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12142,7 +12205,7 @@ public final class TomSomV0 {
   // cross-process analysis, exception handling, and KPIs.
   public static final class D02TargetOperatingModel extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12278,7 +12341,7 @@ public final class TomSomV0 {
   // integrity constraints.
   public static final class D03InformationModel extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12474,7 +12537,7 @@ public final class TomSomV0 {
   // and coverage analysis.
   public static final class D04RequirementsSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12603,7 +12666,7 @@ public final class TomSomV0 {
   // and traceability.
   public static final class D05InteractionScenarios extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12724,7 +12787,7 @@ public final class TomSomV0 {
   // and translation handling.
   public static final class D06ArchitectureTechnologySpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12869,7 +12932,7 @@ public final class TomSomV0 {
   // migration, operational concerns, and cross-boundary error handling.
   public static final class D07IntegrationInterfaceSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12995,6 +13058,11 @@ public final class TomSomV0 {
     public CrossBoundaryErrorHandling crossBoundaryErrorHandling() {
       return new CrossBoundaryErrorHandling(doc, path + "/crossBoundaryErrorHandling");
     }
+
+    // The sections shared with other TomSpecs products.
+    public SomList<SharedSectionEntry> sharedSections() {
+      return new SomList<>(doc, path + "/SHSEC-SHAR-LST", (d, p) -> new SharedSectionEntry(d, p), "SHSEC-SHAR-xxx");
+    }
   }
 
   // SAS00 Security & Access Specification.
@@ -13005,7 +13073,7 @@ public final class TomSomV0 {
   // compliance framework.
   public static final class D08SecurityAccessSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13143,7 +13211,7 @@ public final class TomSomV0 {
   // mockups.
   public static final class D09ExperienceDesignSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13294,7 +13362,7 @@ public final class TomSomV0 {
   // Full quality plan combining quality goals and the acceptance plan.
   public static final class D10QualityAcceptancePlan extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13475,7 +13543,7 @@ public final class TomSomV0 {
   // framework.
   public static final class D11DeliveryRoadmap extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13606,7 +13674,7 @@ public final class TomSomV0 {
   // transfer, and warranty/support.
   public static final class D12TransitionRolloutPlan extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13767,7 +13835,7 @@ public final class TomSomV0 {
   // models, the process-step interactions, and the client-side experience seed.
   public static final class D13CodeSpecsProjection extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -14022,7 +14090,7 @@ public final class TomSomV0 {
   // delivery record.
   public static final class D14ProductReleaseManagement extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.16";
+    public static final String MODEL_VERSION = "1.17";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -41138,6 +41206,26 @@ public final class TomSomV0 {
     }
   }
 
+  // SHSEC One section shared with another TomSpecs product (form).
+  //
+  // Two products that share an interface each hold it in their own
+  // specification; the entry declares the two copies one interface. Values are
+  // compared by stored section id (`tom_specs_model_rules.md` §9.7, shared
+  // sections between products). The register belongs to the specification and
+  // is copied with the documents into every new release folder.
+  public static final class SharedSectionEntry extends SomNode {
+    public SharedSectionEntry(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public SharedSectionEntryContentForm content() {
+      return new SharedSectionEntryContentForm(doc, path + "/content");
+    }
+  }
+
   // 14.2.5. Sign-off Process.
   //
   // Formal sign-off process: who signs off (business acceptance board,
@@ -43155,6 +43243,13 @@ public final class TomSomV0 {
     public SyncPointEntryContentForm content() {
       return new SyncPointEntryContentForm(doc, path + "/content");
     }
+
+    // The shared sections the point covers: entries of the specification's
+    // shared sections register (`SHSEC`, in the integration interface
+    // specification and its Blueprint).
+    public SyncPointEntrySharedSectionsForm sharedSections() {
+      return new SyncPointEntrySharedSectionsForm(doc, path + "/SYNPOI-SHAR-REF");
+    }
   }
 
   // 8.9. System Architecture.
@@ -43271,6 +43366,13 @@ public final class TomSomV0 {
     // 4.5.10. Cross-Boundary Error Handling.
     public CrossBoundaryErrorHandling crossBoundaryErrorHandling() {
       return new CrossBoundaryErrorHandling(doc, path + "/crossBoundaryErrorHandling");
+    }
+
+    // The sections this specification shares with another TomSpecs product:
+    // one interface held in both specifications, declared one interface
+    // (`tom_specs_model_rules.md` §9.7, shared sections between products).
+    public SomList<SharedSectionEntry> sharedSections() {
+      return new SomList<>(doc, path + "/SHSEC-SHAR-LST", (d, p) -> new SharedSectionEntry(d, p), "SHSEC-SHAR-xxx");
     }
   }
 
@@ -187344,6 +187446,80 @@ public final class TomSomV0 {
     }
   }
 
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class SharedSectionEntryContentForm extends SomNode {
+    public SharedSectionEntryContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String localSection() {
+      String v = doc.formField(path, "localSection");
+      return v == null ? "" : v;
+    }
+
+    public void localSection(String value) {
+      doc.setFormField(path, "localSection", value);
+    }
+
+    public String partnerProduct() {
+      String v = doc.formField(path, "partnerProduct");
+      return v == null ? "" : v;
+    }
+
+    public void partnerProduct(String value) {
+      doc.setFormField(path, "partnerProduct", value);
+    }
+
+    public String partnerSection() {
+      String v = doc.formField(path, "partnerSection");
+      return v == null ? "" : v;
+    }
+
+    public void partnerSection(String value) {
+      doc.setFormField(path, "partnerSection", value);
+    }
+
+    public SharedSectionRelation relation() {
+      return SharedSectionRelation.parse(doc.formField(path, "relation"));
+    }
+
+    public void setRelation(SharedSectionRelation value) {
+      doc.setFormField(path, "relation", value == null ? "" : value.token);
+    }
+
+    public SharedSectionRole role() {
+      return SharedSectionRole.parse(doc.formField(path, "role"));
+    }
+
+    public void setRole(SharedSectionRole value) {
+      doc.setFormField(path, "role", value == null ? "" : value.token);
+    }
+
+    public String agreedVersion() {
+      String v = doc.formField(path, "agreedVersion");
+      return v == null ? "" : v;
+    }
+
+    public void agreedVersion(String value) {
+      doc.setFormField(path, "agreedVersion", value);
+    }
+  }
+
   // Generated section facade for the `acceptance` @Form section: its own content
   // text followed by one typed member per form field.
   public static final class SignOffProcessAcceptanceForm extends SomNode {
@@ -196600,6 +196776,37 @@ public final class TomSomV0 {
 
     public void decision(String value) {
       doc.setFormField(path, "decision", value);
+    }
+  }
+
+  // Generated section facade for the `sharedSections` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class SyncPointEntrySharedSectionsForm extends SomNode {
+    public SyncPointEntrySharedSectionsForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String refs() {
+      String v = doc.formField(path, "refs");
+      return v == null ? "" : v;
+    }
+
+    public void refs(String value) {
+      doc.setFormField(path, "refs", value);
     }
   }
 

@@ -3222,7 +3222,7 @@ def test_document_set() -> None:
         real.blueprint_root == "D00SolutionBlueprint",
         str(real.blueprint_root),
     )
-    _check("set.DSC4.pairs", len(real.pairs) == 132, str(len(real.pairs)))
+    _check("set.DSC4.pairs", len(real.pairs) == 133, str(len(real.pairs)))
 
 
 # ---------------------------------------------------------------------------

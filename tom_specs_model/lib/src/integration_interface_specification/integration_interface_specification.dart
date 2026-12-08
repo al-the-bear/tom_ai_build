@@ -108,4 +108,10 @@ class D07IntegrationInterfaceSpecification extends DocSpecsSection {
   @SerializationOrder(13)
   CrossBoundaryErrorHandling crossBoundaryErrorHandling =
       CrossBoundaryErrorHandling();
+
+  /// The sections shared with other TomSpecs products.
+  @SectionId('SHSEC-SHAR-LST')
+  @SectionIdPattern('SHSEC-SHAR-xxx')
+  @SerializationOrder(14)
+  List<SharedSectionEntry> sharedSections = [];
 }

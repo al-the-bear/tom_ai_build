@@ -592,6 +592,22 @@ char *parse_server_call_role(const char *token) {
   return som_strdup("");
 }
 
+char *parse_shared_section_relation(const char *token) {
+  if (strcmp(token, SHARED_SECTION_RELATION_EQUAL) == 0 ||
+      strcmp(token, SHARED_SECTION_RELATION_SUBSET) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
+char *parse_shared_section_role(const char *token) {
+  if (strcmp(token, SHARED_SECTION_ROLE_PROVIDER) == 0 ||
+      strcmp(token, SHARED_SECTION_ROLE_CONSUMER) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
 char *parse_spec_document_type(const char *token) {
   if (strcmp(token, SPEC_DOCUMENT_TYPE_D01_CURRENT_LANDSCAPE_ASSESSMENT) == 0 ||
       strcmp(token, SPEC_DOCUMENT_TYPE_D02_TARGET_OPERATING_MODEL) == 0 ||
@@ -11602,6 +11618,13 @@ CrossBoundaryErrorHandling d07_integration_interface_specification_cross_boundar
   char *path = spec_path_join(self->node.path, "crossBoundaryErrorHandling");
   CrossBoundaryErrorHandling out;
   cross_boundary_error_handling_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+SomList d07_integration_interface_specification_shared_sections(const D07IntegrationInterfaceSpecification *self) {
+  char *path = spec_path_join(self->node.path, "SHSEC-SHAR-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "SHSEC-SHAR-xxx");
   free(path);
   return out;
 }
@@ -42308,6 +42331,24 @@ SharedLibraryEntryLifecycleForm shared_library_entry_lifecycle(const SharedLibra
   return out;
 }
 
+void shared_section_entry_init(SharedSectionEntry *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void shared_section_entry_free(SharedSectionEntry *self) {
+  som_node_free(&self->node);
+}
+int shared_section_entry_can_have_content(const SharedSectionEntry *self) {
+  (void)self;
+  return 0;
+}
+SharedSectionEntryContentForm shared_section_entry_content(const SharedSectionEntry *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  SharedSectionEntryContentForm out;
+  shared_section_entry_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
 void sign_off_process_init(SignOffProcess *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -44597,6 +44638,13 @@ SyncPointEntryContentForm sync_point_entry_content(const SyncPointEntry *self) {
   free(path);
   return out;
 }
+SyncPointEntrySharedSectionsForm sync_point_entry_shared_sections(const SyncPointEntry *self) {
+  char *path = spec_path_join(self->node.path, "SYNPOI-SHAR-REF");
+  SyncPointEntrySharedSectionsForm out;
+  sync_point_entry_shared_sections_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
 
 void system_architecture_spec_init(SystemArchitectureSpec *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
@@ -44717,6 +44765,13 @@ CrossBoundaryErrorHandling system_boundaries_cross_boundary_error_handling(const
   char *path = spec_path_join(self->node.path, "crossBoundaryErrorHandling");
   CrossBoundaryErrorHandling out;
   cross_boundary_error_handling_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+SomList system_boundaries_shared_sections(const SystemBoundaries *self) {
+  char *path = spec_path_join(self->node.path, "SHSEC-SHAR-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "SHSEC-SHAR-xxx");
   free(path);
   return out;
 }
@@ -151931,6 +151986,62 @@ void shared_library_entry_lifecycle_form_set_notes(SharedLibraryEntryLifecycleFo
   spec_document_set_form_field(self->node.doc, self->node.path, "notes", value);
 }
 
+void shared_section_entry_content_form_init(SharedSectionEntryContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void shared_section_entry_content_form_free(SharedSectionEntryContentForm *self) {
+  som_node_free(&self->node);
+}
+char *shared_section_entry_content_form_content(const SharedSectionEntryContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void shared_section_entry_content_form_set_content(SharedSectionEntryContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *shared_section_entry_content_form_local_section(const SharedSectionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "localSection");
+  return som_strdup(v != NULL ? v : "");
+}
+void shared_section_entry_content_form_set_local_section(SharedSectionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "localSection", value);
+}
+char *shared_section_entry_content_form_partner_product(const SharedSectionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "partnerProduct");
+  return som_strdup(v != NULL ? v : "");
+}
+void shared_section_entry_content_form_set_partner_product(SharedSectionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "partnerProduct", value);
+}
+char *shared_section_entry_content_form_partner_section(const SharedSectionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "partnerSection");
+  return som_strdup(v != NULL ? v : "");
+}
+void shared_section_entry_content_form_set_partner_section(SharedSectionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "partnerSection", value);
+}
+char *shared_section_entry_content_form_relation(const SharedSectionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "relation");
+  return som_strdup(v != NULL ? v : "");
+}
+void shared_section_entry_content_form_set_relation(SharedSectionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "relation", value);
+}
+char *shared_section_entry_content_form_role(const SharedSectionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "role");
+  return som_strdup(v != NULL ? v : "");
+}
+void shared_section_entry_content_form_set_role(SharedSectionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "role", value);
+}
+char *shared_section_entry_content_form_agreed_version(const SharedSectionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "agreedVersion");
+  return som_strdup(v != NULL ? v : "");
+}
+void shared_section_entry_content_form_set_agreed_version(SharedSectionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "agreedVersion", value);
+}
+
 void sign_off_process_acceptance_form_init(SignOffProcessAcceptanceForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -158700,6 +158811,27 @@ char *sync_point_entry_content_form_decision(const SyncPointEntryContentForm *se
 }
 void sync_point_entry_content_form_set_decision(SyncPointEntryContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "decision", value);
+}
+
+void sync_point_entry_shared_sections_form_init(SyncPointEntrySharedSectionsForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void sync_point_entry_shared_sections_form_free(SyncPointEntrySharedSectionsForm *self) {
+  som_node_free(&self->node);
+}
+char *sync_point_entry_shared_sections_form_content(const SyncPointEntrySharedSectionsForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void sync_point_entry_shared_sections_form_set_content(SyncPointEntrySharedSectionsForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *sync_point_entry_shared_sections_form_refs(const SyncPointEntrySharedSectionsForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "refs");
+  return som_strdup(v != NULL ? v : "");
+}
+void sync_point_entry_shared_sections_form_set_refs(SyncPointEntrySharedSectionsForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "refs", value);
 }
 
 void system_architecture_spec_decisions_form_init(SystemArchitectureSpecDecisionsForm *self, SpecDocument *doc, const char *path) {

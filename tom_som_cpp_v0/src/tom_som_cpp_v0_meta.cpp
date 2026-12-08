@@ -1081,6 +1081,7 @@ void buildSharedInfrastructureDependenciesChildren(som::SomMetaNode& parent, std
 void buildSharedInfrastructureEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildSharedLibraryComponentEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildSharedLibraryEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildSharedSectionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildSignOffProcessChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildSingleSignOnPolicyChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildSlaAndSloMonitoringChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -21876,6 +21877,30 @@ void buildD07IntegrationInterfaceSpecificationChildren(som::SomMetaNode& parent,
       },
       buildCrossBoundaryErrorHandlingChildren);
     parent.addChild(std::move(n));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "D07IntegrationInterfaceSpecification";
+    (*ln).memberName = "sharedSections";
+    (*ln).sectionId = "SHSEC-SHAR-LST";
+    (*ln).sectionIdPattern = "SHSEC-SHAR-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "SharedSectionEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 14;
+    (*ln).docComment = "The sections shared with other TomSpecs products.";
+    ln->elementNode = metaCx("SharedSectionEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "SharedSectionEntry";
+        n.classSectionId = "SHSEC";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "SharedSectionEntry";
+        n.docComment = "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.";
+        n.classDocComment = "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.";
+        n.detailedIn = "D07IntegrationInterfaceSpecification";
+      },
+      buildSharedSectionEntryChildren);
+    parent.addChild(std::move(ln));
   }
 }
 
@@ -78598,6 +78623,28 @@ void buildSharedLibraryEntryChildren(som::SomMetaNode& parent, std::vector<std::
   }
 }
 
+void buildSharedSectionEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "SharedSectionEntry";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"localSection", "String", "Local Section", true, "The document path of our section, usually an IIS interface entry or the Blueprint's external interface entry (`EIE`).", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"partnerProduct", "String", "Partner Product", true, "The partner product's id, as the PRM's providers name it.", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"partnerSection", "String", "Partner Section", true, "The document path of the section in the partner's specification.", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"relation", "SharedSectionRelation", "Relation", false, "equal (the default) or subset (our copy holds only the part we use).", 3, std::vector<std::string>{"equal", "subset"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"role", "SharedSectionRole", "Role", true, "provider (we hold the interface) or consumer.", 4, std::vector<std::string>{"provider", "consumer"}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"agreedVersion", "String", "Agreed Version", false, "The release whose sync/<partner>/<section id>.agreed.tomspecs.yaml holds the last agreed state; empty before the first agreement.", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+}
+
 void buildSignOffProcessChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
   (void)stack;
   {
@@ -83141,6 +83188,21 @@ void buildSyncPointEntryChildren(som::SomMetaNode& parent, std::vector<std::stri
     (*n).form->fields.push_back(som::SomFormFieldMeta{"decision", "String", "Decision", false, "The decision taken on a difference, and by whom.", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, true});
     parent.addChild(std::move(n));
   }
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "SyncPointEntry";
+    (*n).memberName = "sharedSections";
+    (*n).sectionId = "SYNPOI-SHAR-REF";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 1;
+    (*n).docComment = "The shared sections the point covers: entries of the specification's\nshared sections register (`SHSEC`, in the integration interface\nspecification and its Blueprint).";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"refs", "String", "Shared Sections", false, "Section ids of the shared section entries (`SHSEC`), comma-separated", 0, std::vector<std::string>{}, std::vector<std::string>{"SHSEC.@sectionId"}, false, false});
+    (*n).extra.push_back(som::SomMetaExtra{"Reference", som::jsonParse("{\"description\":\"Shared Sections\"}", nullptr)});
+    parent.addChild(std::move(n));
+  }
 }
 
 void buildSystemArchitectureSpecChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
@@ -83398,6 +83460,31 @@ void buildSystemBoundariesChildren(som::SomMetaNode& parent, std::vector<std::st
       },
       buildCrossBoundaryErrorHandlingChildren);
     parent.addChild(std::move(n));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "SystemBoundaries";
+    (*ln).memberName = "sharedSections";
+    (*ln).sectionId = "SHSEC-SHAR-LST";
+    (*ln).sectionIdPattern = "SHSEC-SHAR-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "SharedSectionEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 12;
+    (*ln).contentHelp = "Add one entry per section shared with another TomSpecs product: our section, the partner product and its section, the relation, our role and the release whose agreed copy holds the last agreed state.";
+    (*ln).docComment = "The sections this specification shares with another TomSpecs product:\none interface held in both specifications, declared one interface\n(`tom_specs_model_rules.md` §9.7, shared sections between products).";
+    ln->elementNode = metaCx("SharedSectionEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "SharedSectionEntry";
+        n.classSectionId = "SHSEC";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "SharedSectionEntry";
+        n.docComment = "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.";
+        n.classDocComment = "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.";
+        n.detailedIn = "D07IntegrationInterfaceSpecification";
+      },
+      buildSharedSectionEntryChildren);
+    parent.addChild(std::move(ln));
   }
 }
 
@@ -99127,6 +99214,9 @@ void* metaNavFactorySharedLibraryComponentEntry(const som::SomMetaTree* tree, co
 void* metaNavFactorySharedLibraryEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavSharedLibraryEntry{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactorySharedSectionEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavSharedSectionEntry{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactorySloEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavSloEntry{som::SomMetaRef(tree, path)};
 }
@@ -100731,6 +100821,9 @@ void* metaIdFactorySharedLibraryComponentEntry(const som::SomMetaTree* tree, con
 }
 void* metaIdFactorySharedLibraryEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdSharedLibraryEntry{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactorySharedSectionEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdSharedSectionEntry{som::SomMetaRef(tree, path)};
 }
 void* metaIdFactorySloEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdSloEntry{som::SomMetaRef(tree, path)};
@@ -104854,6 +104947,9 @@ som::SomListMetaRef navD07IntegrationInterfaceSpecification_operationalConsidera
 }
 NavCrossBoundaryErrorHandling navD07IntegrationInterfaceSpecification_crossBoundaryErrorHandling(NavD07IntegrationInterfaceSpecification x) {
   return NavCrossBoundaryErrorHandling{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "crossBoundaryErrorHandling"))};
+}
+som::SomListMetaRef navD07IntegrationInterfaceSpecification_sharedSections(NavD07IntegrationInterfaceSpecification x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SHSEC-SHAR-LST"), metaNavFactorySharedSectionEntry);
 }
 som::SomMetaRef navD08SecurityAccessSpecification_content(NavD08SecurityAccessSpecification x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -114122,6 +114218,9 @@ som::SomMetaRef navSharedLibraryEntry_api(NavSharedLibraryEntry x) {
 som::SomMetaRef navSharedLibraryEntry_lifecycle(NavSharedLibraryEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SLEL"));
 }
+som::SomMetaRef navSharedSectionEntry_content(NavSharedSectionEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
 som::SomMetaRef navSignOffProcess_content(NavSignOffProcess x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -114857,6 +114956,9 @@ som::SomMetaRef navSwitchedOffFeature_content(NavSwitchedOffFeature x) {
 som::SomMetaRef navSyncPointEntry_content(NavSyncPointEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
+som::SomMetaRef navSyncPointEntry_sharedSections(NavSyncPointEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SYNPOI-SHAR-REF"));
+}
 som::SomMetaRef navSystemArchitectureSpec_content(NavSystemArchitectureSpec x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -114898,6 +115000,9 @@ som::SomListMetaRef navSystemBoundaries_operationalConsiderations(NavSystemBound
 }
 NavCrossBoundaryErrorHandling navSystemBoundaries_crossBoundaryErrorHandling(NavSystemBoundaries x) {
   return NavCrossBoundaryErrorHandling{som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "crossBoundaryErrorHandling"))};
+}
+som::SomListMetaRef navSystemBoundaries_sharedSections(NavSystemBoundaries x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SHSEC-SHAR-LST"), metaNavFactorySharedSectionEntry);
 }
 som::SomMetaRef navSystemBusinessCriticality_content(NavSystemBusinessCriticality x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -118337,6 +118442,9 @@ som::SomListMetaRef idD00SolutionBlueprint_MIIN_MIGR_LST(IdD00SolutionBlueprint 
 }
 som::SomListMetaRef idD00SolutionBlueprint_CBOC_OPER_LST(IdD00SolutionBlueprint x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "introductionAndScope/systemBoundaries/CBOC-OPER-LST"), metaIdFactoryCrossBoundaryOperationalConsiderations);
+}
+som::SomListMetaRef idD00SolutionBlueprint_SHSEC_SHAR_LST(IdD00SolutionBlueprint x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "introductionAndScope/systemBoundaries/SHSEC-SHAR-LST"), metaIdFactorySharedSectionEntry);
 }
 som::SomMetaRef idD00SolutionBlueprint_OREN_ORGA(IdD00SolutionBlueprint x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "introductionAndScope/operatingEnvironment/organizationalEnvironment/OREN-ORGA"));
@@ -124494,6 +124602,9 @@ som::SomListMetaRef idD07IntegrationInterfaceSpecification_MIIN_MIGR_LST(IdD07In
 som::SomListMetaRef idD07IntegrationInterfaceSpecification_CBOC_OPER_LST(IdD07IntegrationInterfaceSpecification x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "CBOC-OPER-LST"), metaIdFactoryCrossBoundaryOperationalConsiderations);
 }
+som::SomListMetaRef idD07IntegrationInterfaceSpecification_SHSEC_SHAR_LST(IdD07IntegrationInterfaceSpecification x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SHSEC-SHAR-LST"), metaIdFactorySharedSectionEntry);
+}
 som::SomListMetaRef idD08SecurityAccessSpecification_RVMEM_MEMB_LST(IdD08SecurityAccessSpecification x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "reviewTeam/RVMEM-MEMB-LST"), metaIdFactoryReviewTeamMember);
 }
@@ -130619,6 +130730,9 @@ som::SomMetaRef idSupportedLocaleEntry_SLEF(IdSupportedLocaleEntry x) {
 }
 som::SomMetaRef idSupportedLocaleEntry_SULOENRO(IdSupportedLocaleEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SULOENRO"));
+}
+som::SomMetaRef idSyncPointEntry_SYNPOI_SHAR_REF(IdSyncPointEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SYNPOI-SHAR-REF"));
 }
 som::SomMetaRef idSystemDependencyEntry_SDEM(IdSystemDependencyEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "SDEM"));

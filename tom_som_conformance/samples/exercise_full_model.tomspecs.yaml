@@ -1321,6 +1321,14 @@ document:
             content: Exercise text.
         CBEH crossBoundaryErrorHandling:
           content: Exercise text.
+        SHSEC-SHAR-LST sharedSections:
+          SHSEC-SHAR-1:
+            content:
+              content: Exercise form preamble.
+              localSection: "Exercise value."
+              partnerProduct: "Exercise value."
+              partnerSection: "Exercise value."
+              role: "provider"
       OPEN operatingEnvironment:
         content: Exercise text.
         overview:

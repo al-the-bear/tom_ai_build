@@ -930,7 +930,7 @@ void main() {
       );
       final set = SpecDocumentSet(real, const {});
       expect(set.blueprintRoot, 'D00SolutionBlueprint');
-      expect(set.pairs, hasLength(132));
+      expect(set.pairs, hasLength(133));
     });
   });
 

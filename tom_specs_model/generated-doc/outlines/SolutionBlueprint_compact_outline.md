@@ -252,6 +252,7 @@
       - migrationInteractions: `MigrationInteractions`[] → IIS
       - operationalConsiderations: `CrossBoundaryOperationalConsiderations`[] → IIS
       - `CrossBoundaryErrorHandling` → IIS
+      - sharedSections: `SharedSectionEntry`[] → IIS
     - `OperatingEnvironment`
       - content, overview @text, constraintsAndDependencies
       - `OrganizationalEnvironment`

@@ -196,9 +196,9 @@ Expected stamp after a clean refresh:
 
 | Key | Value |
 | --- | --- |
-| `modelVersion` / `modelVersionLabel` | `1` / `1.16.0+53.440e9b23` |
+| `modelVersion` / `modelVersionLabel` | `1` / `1.17.0+53.440e9b23` |
 | `metaSchemaVersion` | `1` |
-| `classCount` | 1294 |
+| `classCount` | 1295 |
 | `rootCount` | 15 |
 | `containerRoot` | `DocSpecsProject` |
 

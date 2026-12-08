@@ -298,7 +298,7 @@ static void test_document_set(Checker& c) {
     const som::SpecDocumentSet real(ds_real_model());
     c.check("set.DSC4.blueprintRoot", real.blueprintRoot() == "D00SolutionBlueprint",
             real.blueprintRoot());
-    c.check("set.DSC4.pairs", real.pairs().size() == 132,
+    c.check("set.DSC4.pairs", real.pairs().size() == 133,
             std::to_string(real.pairs().size()));
   } catch (const som::SpecDocumentSetError& e) {
     c.check("set.DSC4.blueprintRoot", false, e.what());

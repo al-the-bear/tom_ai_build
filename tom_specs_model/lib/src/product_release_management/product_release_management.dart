@@ -799,6 +799,25 @@ class SyncPointEntry extends DocSpecsSection {
   @override
   @SerializationOrder(0)
   String? content;
+
+  /// The shared sections the point covers: entries of the specification's
+  /// shared sections register (`SHSEC`, in the integration interface
+  /// specification and its Blueprint).
+  @SectionId('SYNPOI-SHAR-REF')
+  @Reference('Shared Sections')
+  @Form([
+    Field(
+      'refs',
+      String,
+      'Shared Sections',
+      hint:
+          'Section ids of the shared section entries (`SHSEC`), comma-separated',
+      refersTo: ['SHSEC.@sectionId'],
+      multiple: true,
+    ),
+  ])
+  @SerializationOrder(1)
+  DocSpecsSection? sharedSections;
 }
 
 // ─── Dependency changes ─────────────────────────────────────────────────────

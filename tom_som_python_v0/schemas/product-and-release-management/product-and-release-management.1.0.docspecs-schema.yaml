@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: product-and-release-management/1.16
+# Schema: product-and-release-management/1.17
 
 title-format: "# <!--[PRM]--> Product and Release Management"
 section-types:
@@ -43,6 +43,10 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per feature switched off for this release because a dependency missed its deadline.
+  synpoi-shar-ref:
+    prefix: SYNPOI_SHAR_REF
+    format: synpoi-shar-ref-form
+    description: "The shared sections the point covers: entries of the specification's"
   synpoi-sync-lst:
     prefix: SYNPOI_SYNC_LST
     subsection-types:
@@ -139,6 +143,9 @@ section-types:
     description: Add one entry per feature switched off for this release because a dependency missed its deadline.
   synpoi-sync:
     prefix: SYNPOI_SYNC_
+    subsection-types:
+      synpoi-shar-ref:
+        max-count: 1
     pattern-check-id:
       pattern: ^SYNPOI-SYNC-.+$
       error-message: IDs of this section must match SYNPOI-SYNC-xxx
@@ -238,6 +245,11 @@ section-types:
       reprel-repl-lst:
         max-count: 1
     description: The release this document records.
+form-types:
+  synpoi-shar-ref-form:
+    fields:
+      - fieldname: refs
+        description: "Section ids of the shared section entries (`SHSEC`), comma-separated"
 document:
   sections:
     dochd:

@@ -10281,6 +10281,12 @@ void registerSpecOps() {
             label: 'crossBoundaryErrorHandling',
             sectionId: 'CBEH',
           ),
+          SpecSlot.list(
+            () => n.sharedSections,
+            (v) => n.sharedSections = v.cast<SharedSectionEntry>(),
+            label: 'sharedSections',
+            sectionId: 'SHSEC-SHAR-LST',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -10299,7 +10305,8 @@ void registerSpecOps() {
           ..dependencyAnalysis = n.dependencyAnalysis
           ..migrationInteractions = n.migrationInteractions
           ..operationalConsiderations = n.operationalConsiderations
-          ..crossBoundaryErrorHandling = n.crossBoundaryErrorHandling;
+          ..crossBoundaryErrorHandling = n.crossBoundaryErrorHandling
+          ..sharedSections = n.sharedSections;
       },
       yamlScalar: (o) => (o as D07IntegrationInterfaceSpecification).content,
       connect: (o, s) {
@@ -10326,6 +10333,8 @@ void registerSpecOps() {
             b.introductionAndScope.systemBoundaries.operationalConsiderations;
         n.crossBoundaryErrorHandling =
             b.introductionAndScope.systemBoundaries.crossBoundaryErrorHandling;
+        n.sharedSections =
+            b.introductionAndScope.systemBoundaries.sharedSections;
       },
     ),
   );
@@ -38309,6 +38318,17 @@ void registerSpecOps() {
     ),
   );
   SpecRegistry.register(
+    SharedSectionEntry,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as SharedSectionEntry;
+        return SharedSectionEntry()..content = n.content;
+      },
+      yamlScalar: (o) => (o as SharedSectionEntry).content,
+    ),
+  );
+  SpecRegistry.register(
     SignOffProcess,
     SpecClassOps(
       slots: (o) {
@@ -40419,10 +40439,22 @@ void registerSpecOps() {
   SpecRegistry.register(
     SyncPointEntry,
     SpecClassOps(
-      slots: (o) => const [],
+      slots: (o) {
+        final n = o as SyncPointEntry;
+        return [
+          SpecSlot.node(
+            () => n.sharedSections,
+            (v) => n.sharedSections = v as DocSpecsSection?,
+            label: 'sharedSections',
+            sectionId: 'SYNPOI-SHAR-REF',
+          ),
+        ];
+      },
       cloneShallow: (o) {
         final n = o as SyncPointEntry;
-        return SyncPointEntry()..content = n.content;
+        return SyncPointEntry()
+          ..content = n.content
+          ..sharedSections = n.sharedSections;
       },
       yamlScalar: (o) => (o as SyncPointEntry).content,
     ),
@@ -40526,6 +40558,12 @@ void registerSpecOps() {
             label: 'crossBoundaryErrorHandling',
             sectionId: 'CBEH',
           ),
+          SpecSlot.list(
+            () => n.sharedSections,
+            (v) => n.sharedSections = v.cast<SharedSectionEntry>(),
+            label: 'sharedSections',
+            sectionId: 'SHSEC-SHAR-LST',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -40542,7 +40580,8 @@ void registerSpecOps() {
           ..interactionDependencyAnalysis = n.interactionDependencyAnalysis
           ..migrationInteractions = n.migrationInteractions
           ..operationalConsiderations = n.operationalConsiderations
-          ..crossBoundaryErrorHandling = n.crossBoundaryErrorHandling;
+          ..crossBoundaryErrorHandling = n.crossBoundaryErrorHandling
+          ..sharedSections = n.sharedSections;
       },
       yamlScalar: (o) => (o as SystemBoundaries).content,
     ),

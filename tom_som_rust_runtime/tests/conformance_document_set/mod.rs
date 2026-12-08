@@ -346,7 +346,7 @@ pub fn test_document_set(c: &mut Checker) {
             );
             c.check(
                 "set.DSC4.pairs",
-                real.pairs().len() == 132,
+                real.pairs().len() == 133,
                 &real.pairs().len().to_string(),
             );
         }

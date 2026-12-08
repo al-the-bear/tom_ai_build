@@ -380,7 +380,7 @@ static void test_document_set(Checker *c) {
           real.blueprint_root);
     char count[32];
     snprintf(count, sizeof(count), "%zu", real.pairs_len);
-    check(c, "set.DSC4.pairs", real.pairs_len == 132, count);
+    check(c, "set.DSC4.pairs", real.pairs_len == 133, count);
     spec_document_set_free(&real);
   }
   spec_document_set_error_free(&err);

@@ -1,0 +1,47 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+document:
+  PRM D14ProductReleaseManagement:
+    content: |2-
+      Tom UAM 1.1.0, synchronised with Tom Core 2.3.0.
+    REL release:
+      content:
+        product: |2-
+          tom_uam
+        version: |2-
+          1.1.0
+        kind: |2-
+          minor
+        path: |2-
+          full
+        status: |2-
+          inWork
+        base: |2-
+          1.0.0
+    PRV-PROV-LST providers:
+      PRV-PROV-1:
+        headline: |2-
+          Tom Core
+        content:
+          kind: |2-
+            internalTomSpecs
+          quest: |2-
+            tom_core
+          flow: |2-
+            candidate
+    SYNPOI-SYNC-LST synchronizationPoints:
+      SYNPOI-SYNC-1:
+        headline: |2-
+          The shared interfaces before Phase 4
+        content:
+          partnerProduct: |2-
+            PRV-PROV-1
+          partnerRelease: |2-
+            2.3.0
+          position: |2-
+            beforePhase4
+          state: |2-
+            open
+        SYNPOI-SHAR-REF sharedSections:
+          refs: |2-
+            SHSEC-SHAR-1, SHSEC-SHAR-2

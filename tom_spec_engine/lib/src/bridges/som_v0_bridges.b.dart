@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-08T10:40:38.554782 by tom_d4rt_generator 1.72.0
+// Generated: 2026-12-08T10:55:15.809951 by tom_d4rt_generator 1.72.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -1071,6 +1071,7 @@ class SomV0Bridge {
       _createSharedInfrastructureEntryBridge(),
       _createSharedLibraryComponentEntryBridge(),
       _createSharedLibraryEntryBridge(),
+      _createSharedSectionEntryBridge(),
       _createSignOffProcessBridge(),
       _createSingleSignOnPolicyBridge(),
       _createSlaAndSloMonitoringBridge(),
@@ -3619,6 +3620,7 @@ class SomV0Bridge {
       _createSharedLibraryEntryContentFormBridge(),
       _createSharedLibraryEntryDescriptionFormBridge(),
       _createSharedLibraryEntryLifecycleFormBridge(),
+      _createSharedSectionEntryContentFormBridge(),
       _createSignOffProcessAcceptanceFormBridge(),
       _createSignOffProcessContentFormBridge(),
       _createSignOffProcessContractualFormBridge(),
@@ -3763,6 +3765,7 @@ class SomV0Bridge {
       _createSupportedLocaleEntryRolloutFormBridge(),
       _createSwitchedOffFeatureContentFormBridge(),
       _createSyncPointEntryContentFormBridge(),
+      _createSyncPointEntrySharedSectionsFormBridge(),
       _createSystemArchitectureSpecDecisionsFormBridge(),
       _createSystemBusinessCriticalityContentFormBridge(),
       _createSystemBusinessCriticalityGovernanceFormBridge(),
@@ -5233,6 +5236,7 @@ class SomV0Bridge {
       _createSharedInfrastructureEntry$NavBridge(),
       _createSharedLibraryComponentEntry$NavBridge(),
       _createSharedLibraryEntry$NavBridge(),
+      _createSharedSectionEntry$NavBridge(),
       _createSignOffProcess$NavBridge(),
       _createSingleSignOnPolicy$NavBridge(),
       _createSlaAndSloMonitoring$NavBridge(),
@@ -5928,6 +5932,7 @@ class SomV0Bridge {
       _createSharedInfrastructureEntry$IdBridge(),
       _createSharedLibraryComponentEntry$IdBridge(),
       _createSharedLibraryEntry$IdBridge(),
+      _createSharedSectionEntry$IdBridge(),
       _createSloEntry$IdBridge(),
       _createSoftwareLayerEntry$IdBridge(),
       _createSpecializedEquipmentEntry$IdBridge(),
@@ -7171,6 +7176,7 @@ class SomV0Bridge {
       'SharedInfrastructureEntry': _createSharedInfrastructureEntryBridge,
       'SharedLibraryComponentEntry': _createSharedLibraryComponentEntryBridge,
       'SharedLibraryEntry': _createSharedLibraryEntryBridge,
+      'SharedSectionEntry': _createSharedSectionEntryBridge,
       'SignOffProcess': _createSignOffProcessBridge,
       'SingleSignOnPolicy': _createSingleSignOnPolicyBridge,
       'SlaAndSloMonitoring': _createSlaAndSloMonitoringBridge,
@@ -11654,6 +11660,8 @@ class SomV0Bridge {
           _createSharedLibraryEntryDescriptionFormBridge,
       'SharedLibraryEntryLifecycleForm':
           _createSharedLibraryEntryLifecycleFormBridge,
+      'SharedSectionEntryContentForm':
+          _createSharedSectionEntryContentFormBridge,
       'SignOffProcessAcceptanceForm': _createSignOffProcessAcceptanceFormBridge,
       'SignOffProcessContentForm': _createSignOffProcessContentFormBridge,
       'SignOffProcessContractualForm':
@@ -11875,6 +11883,8 @@ class SomV0Bridge {
       'SwitchedOffFeatureContentForm':
           _createSwitchedOffFeatureContentFormBridge,
       'SyncPointEntryContentForm': _createSyncPointEntryContentFormBridge,
+      'SyncPointEntrySharedSectionsForm':
+          _createSyncPointEntrySharedSectionsFormBridge,
       'SystemArchitectureSpecDecisionsForm':
           _createSystemArchitectureSpecDecisionsFormBridge,
       'SystemBusinessCriticalityContentForm':
@@ -14001,6 +14011,7 @@ class SomV0Bridge {
       'SharedLibraryComponentEntry\$Nav':
           _createSharedLibraryComponentEntry$NavBridge,
       'SharedLibraryEntry\$Nav': _createSharedLibraryEntry$NavBridge,
+      'SharedSectionEntry\$Nav': _createSharedSectionEntry$NavBridge,
       'SignOffProcess\$Nav': _createSignOffProcess$NavBridge,
       'SingleSignOnPolicy\$Nav': _createSingleSignOnPolicy$NavBridge,
       'SlaAndSloMonitoring\$Nav': _createSlaAndSloMonitoring$NavBridge,
@@ -14864,6 +14875,7 @@ class SomV0Bridge {
       'SharedLibraryComponentEntry\$Id':
           _createSharedLibraryComponentEntry$IdBridge,
       'SharedLibraryEntry\$Id': _createSharedLibraryEntry$IdBridge,
+      'SharedSectionEntry\$Id': _createSharedSectionEntry$IdBridge,
       'SloEntry\$Id': _createSloEntry$IdBridge,
       'SoftwareLayerEntry\$Id': _createSoftwareLayerEntry$IdBridge,
       'SpecializedEquipmentEntry\$Id':
@@ -16246,6 +16258,7 @@ class SomV0Bridge {
       'SharedLibraryComponentEntry':
           $tom_som_dart_v0_1.SharedLibraryComponentEntry,
       'SharedLibraryEntry': $tom_som_dart_v0_1.SharedLibraryEntry,
+      'SharedSectionEntry': $tom_som_dart_v0_1.SharedSectionEntry,
       'SignOffProcess': $tom_som_dart_v0_1.SignOffProcess,
       'SingleSignOnPolicy': $tom_som_dart_v0_1.SingleSignOnPolicy,
       'SlaAndSloMonitoring': $tom_som_dart_v0_1.SlaAndSloMonitoring,
@@ -21005,6 +21018,8 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.SharedLibraryEntryDescriptionForm,
       'SharedLibraryEntryLifecycleForm':
           $tom_som_dart_v0_1.SharedLibraryEntryLifecycleForm,
+      'SharedSectionEntryContentForm':
+          $tom_som_dart_v0_1.SharedSectionEntryContentForm,
       'SignOffProcessAcceptanceForm':
           $tom_som_dart_v0_1.SignOffProcessAcceptanceForm,
       'SignOffProcessContentForm': $tom_som_dart_v0_1.SignOffProcessContentForm,
@@ -21258,6 +21273,8 @@ class SomV0Bridge {
       'SwitchedOffFeatureContentForm':
           $tom_som_dart_v0_1.SwitchedOffFeatureContentForm,
       'SyncPointEntryContentForm': $tom_som_dart_v0_1.SyncPointEntryContentForm,
+      'SyncPointEntrySharedSectionsForm':
+          $tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm,
       'SystemArchitectureSpecDecisionsForm':
           $tom_som_dart_v0_1.SystemArchitectureSpecDecisionsForm,
       'SystemBusinessCriticalityContentForm':
@@ -23653,6 +23670,7 @@ class SomV0Bridge {
       'SharedLibraryComponentEntry\$Nav':
           $tom_som_dart_v0_2.SharedLibraryComponentEntry$Nav,
       'SharedLibraryEntry\$Nav': $tom_som_dart_v0_2.SharedLibraryEntry$Nav,
+      'SharedSectionEntry\$Nav': $tom_som_dart_v0_2.SharedSectionEntry$Nav,
       'SignOffProcess\$Nav': $tom_som_dart_v0_2.SignOffProcess$Nav,
       'SingleSignOnPolicy\$Nav': $tom_som_dart_v0_2.SingleSignOnPolicy$Nav,
       'SlaAndSloMonitoring\$Nav': $tom_som_dart_v0_2.SlaAndSloMonitoring$Nav,
@@ -24646,6 +24664,7 @@ class SomV0Bridge {
       'SharedLibraryComponentEntry\$Id':
           $tom_som_dart_v0_2.SharedLibraryComponentEntry$Id,
       'SharedLibraryEntry\$Id': $tom_som_dart_v0_2.SharedLibraryEntry$Id,
+      'SharedSectionEntry\$Id': $tom_som_dart_v0_2.SharedSectionEntry$Id,
       'SloEntry\$Id': $tom_som_dart_v0_2.SloEntry$Id,
       'SoftwareLayerEntry\$Id': $tom_som_dart_v0_2.SoftwareLayerEntry$Id,
       'SpecializedEquipmentEntry\$Id':
@@ -26161,6 +26180,7 @@ class SomV0Bridge {
       'SharedLibraryComponentEntry':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SharedLibraryEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'SharedSectionEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SignOffProcess': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SingleSignOnPolicy': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SlaAndSloMonitoring': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -31025,6 +31045,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SharedLibraryEntryLifecycleForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'SharedSectionEntryContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SignOffProcessAcceptanceForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SignOffProcessContentForm':
@@ -31296,6 +31318,8 @@ class SomV0Bridge {
       'SwitchedOffFeatureContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SyncPointEntryContentForm':
+          'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'SyncPointEntrySharedSectionsForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SystemArchitectureSpecDecisionsForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -34139,6 +34163,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SharedLibraryEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'SharedSectionEntry\$Nav':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SignOffProcess\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SingleSignOnPolicy\$Nav':
@@ -35465,6 +35491,8 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SharedLibraryEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'SharedSectionEntry\$Id':
+          'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SloEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'SoftwareLayerEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -36717,6 +36745,7 @@ class SomV0Bridge {
       'SharedInfrastructureEntry': ['SomNode'],
       'SharedLibraryComponentEntry': ['SomNode'],
       'SharedLibraryEntry': ['SomNode'],
+      'SharedSectionEntry': ['SomNode'],
       'SignOffProcess': ['SomNode'],
       'SingleSignOnPolicy': ['SomNode'],
       'SlaAndSloMonitoring': ['SomNode'],
@@ -39273,6 +39302,7 @@ class SomV0Bridge {
       'SharedLibraryEntryContentForm': ['SomNode'],
       'SharedLibraryEntryDescriptionForm': ['SomNode'],
       'SharedLibraryEntryLifecycleForm': ['SomNode'],
+      'SharedSectionEntryContentForm': ['SomNode'],
       'SignOffProcessAcceptanceForm': ['SomNode'],
       'SignOffProcessContentForm': ['SomNode'],
       'SignOffProcessContractualForm': ['SomNode'],
@@ -39417,6 +39447,7 @@ class SomV0Bridge {
       'SupportedLocaleEntryRolloutForm': ['SomNode'],
       'SwitchedOffFeatureContentForm': ['SomNode'],
       'SyncPointEntryContentForm': ['SomNode'],
+      'SyncPointEntrySharedSectionsForm': ['SomNode'],
       'SystemArchitectureSpecDecisionsForm': ['SomNode'],
       'SystemBusinessCriticalityContentForm': ['SomNode'],
       'SystemBusinessCriticalityGovernanceForm': ['SomNode'],
@@ -40886,6 +40917,7 @@ class SomV0Bridge {
       'SharedInfrastructureEntry\$Nav': ['SomMetaRef'],
       'SharedLibraryComponentEntry\$Nav': ['SomMetaRef'],
       'SharedLibraryEntry\$Nav': ['SomMetaRef'],
+      'SharedSectionEntry\$Nav': ['SomMetaRef'],
       'SignOffProcess\$Nav': ['SomMetaRef'],
       'SingleSignOnPolicy\$Nav': ['SomMetaRef'],
       'SlaAndSloMonitoring\$Nav': ['SomMetaRef'],
@@ -41581,6 +41613,7 @@ class SomV0Bridge {
       'SharedInfrastructureEntry\$Id': ['SomMetaRef'],
       'SharedLibraryComponentEntry\$Id': ['SomMetaRef'],
       'SharedLibraryEntry\$Id': ['SomMetaRef'],
+      'SharedSectionEntry\$Id': ['SomMetaRef'],
       'SloEntry\$Id': ['SomMetaRef'],
       'SoftwareLayerEntry\$Id': ['SomMetaRef'],
       'SpecializedEquipmentEntry\$Id': ['SomMetaRef'],
@@ -41918,6 +41951,14 @@ class SomV0Bridge {
         name: 'ServerCallRole',
         values: $tom_som_dart_v0_1.ServerCallRole.values,
       ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.SharedSectionRelation>(
+        name: 'SharedSectionRelation',
+        values: $tom_som_dart_v0_1.SharedSectionRelation.values,
+      ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.SharedSectionRole>(
+        name: 'SharedSectionRole',
+        values: $tom_som_dart_v0_1.SharedSectionRole.values,
+      ),
       BridgedEnumDefinition<$tom_som_dart_v0_1.SpecDocumentType>(
         name: 'SpecDocumentType',
         values: $tom_som_dart_v0_1.SpecDocumentType.values,
@@ -42009,6 +42050,8 @@ class SomV0Bridge {
       'ScreenFlowOutcome': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ScreenPresentationMode': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ServerCallRole': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'SharedSectionRelation': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'SharedSectionRole': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'SpecDocumentType': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'Status': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'StepUpRequirement': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -42887,6 +42930,8 @@ class SomV0Bridge {
     'ScreenFlowOutcome',
     'ScreenPresentationMode',
     'ServerCallRole',
+    'SharedSectionRelation',
+    'SharedSectionRole',
     'SpecDocumentType',
     'Status',
     'StepUpRequirement',
@@ -87729,6 +87774,11 @@ BridgedClass _createD07IntegrationInterfaceSpecificationBridge() {
             $tom_som_dart_v0_1.D07IntegrationInterfaceSpecification
           >(target, 'D07IntegrationInterfaceSpecification')
           .crossBoundaryErrorHandling,
+      'sharedSections': (visitor, target) => D4
+          .validateTarget<
+            $tom_som_dart_v0_1.D07IntegrationInterfaceSpecification
+          >(target, 'D07IntegrationInterfaceSpecification')
+          .sharedSections,
       'doc': (visitor, target) => D4
           .validateTarget<
             $tom_som_dart_v0_1.D07IntegrationInterfaceSpecification
@@ -87880,6 +87930,7 @@ BridgedClass _createD07IntegrationInterfaceSpecificationBridge() {
           'SomList<CrossBoundaryOperationalConsiderations> get operationalConsiderations',
       'crossBoundaryErrorHandling':
           'CrossBoundaryErrorHandling get crossBoundaryErrorHandling',
+      'sharedSections': 'SomList<SharedSectionEntry> get sharedSections',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -222712,6 +222763,155 @@ BridgedClass _createSharedLibraryEntryBridge() {
 }
 
 // =============================================================================
+// SharedSectionEntry Bridge
+// =============================================================================
+
+BridgedClass _createSharedSectionEntryBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.SharedSectionEntry,
+    name: 'SharedSectionEntry',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.SharedSectionEntry,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SharedSectionEntry');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'SharedSectionEntry',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SharedSectionEntry',
+        );
+        return $tom_som_dart_v0_1.SharedSectionEntry(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+            target,
+            'SharedSectionEntry',
+          )
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+            target,
+            'SharedSectionEntry',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+            target,
+            'SharedSectionEntry',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+            target,
+            'SharedSectionEntry',
+          )
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+            target,
+            'SharedSectionEntry',
+          )
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+            target,
+            'SharedSectionEntry',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+            target,
+            'SharedSectionEntry',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+            target,
+            'SharedSectionEntry',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+            target,
+            'SharedSectionEntry',
+          )
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+                target,
+                'SharedSectionEntry',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+                target,
+                'SharedSectionEntry',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+                target,
+                'SharedSectionEntry',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntry>(
+                target,
+                'SharedSectionEntry',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'SharedSectionEntry(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'SharedSectionEntryContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // SignOffProcess Bridge
 // =============================================================================
 
@@ -232091,6 +232291,12 @@ BridgedClass _createSyncPointEntryBridge() {
             'SyncPointEntry',
           )
           .content,
+      'sharedSections': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
+            target,
+            'SyncPointEntry',
+          )
+          .sharedSections,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.SyncPointEntry>(
             target,
@@ -232187,6 +232393,7 @@ BridgedClass _createSyncPointEntryBridge() {
     },
     getterSignatures: {
       'content': 'SyncPointEntryContentForm get content',
+      'sharedSections': 'SyncPointEntrySharedSectionsForm get sharedSections',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -232473,6 +232680,12 @@ BridgedClass _createSystemBoundariesBridge() {
             'SystemBoundaries',
           )
           .crossBoundaryErrorHandling,
+      'sharedSections': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SystemBoundaries>(
+            target,
+            'SystemBoundaries',
+          )
+          .sharedSections,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.SystemBoundaries>(
             target,
@@ -232591,6 +232804,7 @@ BridgedClass _createSystemBoundariesBridge() {
           'SomList<CrossBoundaryOperationalConsiderations> get operationalConsiderations',
       'crossBoundaryErrorHandling':
           'CrossBoundaryErrorHandling get crossBoundaryErrorHandling',
+      'sharedSections': 'SomList<SharedSectionEntry> get sharedSections',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -783591,6 +783805,275 @@ BridgedClass _createSharedLibraryEntryLifecycleFormBridge() {
 }
 
 // =============================================================================
+// SharedSectionEntryContentForm Bridge
+// =============================================================================
+
+BridgedClass _createSharedSectionEntryContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.SharedSectionEntryContentForm,
+    name: 'SharedSectionEntryContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.SharedSectionEntryContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SharedSectionEntryContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'SharedSectionEntryContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SharedSectionEntryContentForm',
+        );
+        return $tom_som_dart_v0_1.SharedSectionEntryContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .content,
+      'localSection': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .localSection,
+      'partnerProduct': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .partnerProduct,
+      'partnerSection': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .partnerSection,
+      'relation': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .relation,
+      'role': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .role,
+      'agreedVersion': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .agreedVersion,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+            target,
+            'SharedSectionEntryContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+                target,
+                'SharedSectionEntryContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'localSection': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+                target,
+                'SharedSectionEntryContentForm',
+              )
+              .localSection = D4.extractBridgedArg<String>(
+            value,
+            'localSection',
+          ),
+      'partnerProduct': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+                target,
+                'SharedSectionEntryContentForm',
+              )
+              .partnerProduct = D4.extractBridgedArg<String>(
+            value,
+            'partnerProduct',
+          ),
+      'partnerSection': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+                target,
+                'SharedSectionEntryContentForm',
+              )
+              .partnerSection = D4.extractBridgedArg<String>(
+            value,
+            'partnerSection',
+          ),
+      'relation': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+                target,
+                'SharedSectionEntryContentForm',
+              )
+              .relation = D4
+              .extractBridgedArgOrNull<
+                $tom_som_dart_v0_1.SharedSectionRelation
+              >(value, 'relation'),
+      'role': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+                target,
+                'SharedSectionEntryContentForm',
+              )
+              .role = D4
+              .extractBridgedArgOrNull<$tom_som_dart_v0_1.SharedSectionRole>(
+                value,
+                'role',
+              ),
+      'agreedVersion': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+                target,
+                'SharedSectionEntryContentForm',
+              )
+              .agreedVersion = D4.extractBridgedArg<String>(
+            value,
+            'agreedVersion',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+                target,
+                'SharedSectionEntryContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+                target,
+                'SharedSectionEntryContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+                target,
+                'SharedSectionEntryContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.SharedSectionEntryContentForm>(
+                target,
+                'SharedSectionEntryContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'SharedSectionEntryContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'localSection': 'String get localSection',
+      'partnerProduct': 'String get partnerProduct',
+      'partnerSection': 'String get partnerSection',
+      'relation': 'SharedSectionRelation? get relation',
+      'role': 'SharedSectionRole? get role',
+      'agreedVersion': 'String get agreedVersion',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'localSection': 'set localSection(String value)',
+      'partnerProduct': 'set partnerProduct(String value)',
+      'partnerSection': 'set partnerSection(String value)',
+      'relation': 'set relation(SharedSectionRelation? value)',
+      'role': 'set role(SharedSectionRole? value)',
+      'agreedVersion': 'set agreedVersion(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // SignOffProcessAcceptanceForm Bridge
 // =============================================================================
 
@@ -817885,6 +818368,179 @@ BridgedClass _createSyncPointEntryContentFormBridge() {
       'state': 'set state(SyncPointState? value)',
       'agreedDate': 'set agreedDate(String value)',
       'decision': 'set decision(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
+// SyncPointEntrySharedSectionsForm Bridge
+// =============================================================================
+
+BridgedClass _createSyncPointEntrySharedSectionsFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm,
+    name: 'SyncPointEntrySharedSectionsForm',
+    isAssignable: (v) =>
+        v is $tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SyncPointEntrySharedSectionsForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'SyncPointEntrySharedSectionsForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SyncPointEntrySharedSectionsForm',
+        );
+        return $tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm>(
+            target,
+            'SyncPointEntrySharedSectionsForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm>(
+            target,
+            'SyncPointEntrySharedSectionsForm',
+          )
+          .content,
+      'refs': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm>(
+            target,
+            'SyncPointEntrySharedSectionsForm',
+          )
+          .refs,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm>(
+            target,
+            'SyncPointEntrySharedSectionsForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm>(
+            target,
+            'SyncPointEntrySharedSectionsForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm>(
+            target,
+            'SyncPointEntrySharedSectionsForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm>(
+            target,
+            'SyncPointEntrySharedSectionsForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm>(
+            target,
+            'SyncPointEntrySharedSectionsForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm>(
+            target,
+            'SyncPointEntrySharedSectionsForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm>(
+            target,
+            'SyncPointEntrySharedSectionsForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm
+              >(target, 'SyncPointEntrySharedSectionsForm')
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'refs': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm
+              >(target, 'SyncPointEntrySharedSectionsForm')
+              .refs = D4.extractBridgedArg<String>(
+            value,
+            'refs',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm
+              >(target, 'SyncPointEntrySharedSectionsForm')
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm
+              >(target, 'SyncPointEntrySharedSectionsForm')
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm
+              >(target, 'SyncPointEntrySharedSectionsForm')
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<
+                $tom_som_dart_v0_1.SyncPointEntrySharedSectionsForm
+              >(target, 'SyncPointEntrySharedSectionsForm')
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'SyncPointEntrySharedSectionsForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'refs': 'String get refs',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'refs': 'set refs(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -937957,6 +938613,11 @@ BridgedClass _createD07IntegrationInterfaceSpecification$NavBridge() {
             $tom_som_dart_v0_2.D07IntegrationInterfaceSpecification$Nav
           >(target, 'D07IntegrationInterfaceSpecification\$Nav')
           .crossBoundaryErrorHandling,
+      'sharedSections': (visitor, target) => D4
+          .validateTarget<
+            $tom_som_dart_v0_2.D07IntegrationInterfaceSpecification$Nav
+          >(target, 'D07IntegrationInterfaceSpecification\$Nav')
+          .sharedSections,
       'tree': (visitor, target) => D4
           .validateTarget<
             $tom_som_dart_v0_2.D07IntegrationInterfaceSpecification$Nav
@@ -937997,6 +938658,8 @@ BridgedClass _createD07IntegrationInterfaceSpecification$NavBridge() {
           'SomListMetaRef<CrossBoundaryOperationalConsiderations\$Nav> get operationalConsiderations',
       'crossBoundaryErrorHandling':
           'CrossBoundaryErrorHandling\$Nav get crossBoundaryErrorHandling',
+      'sharedSections':
+          'SomListMetaRef<SharedSectionEntry\$Nav> get sharedSections',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1006701,6 +1007364,72 @@ BridgedClass _createSharedLibraryEntry$NavBridge() {
 }
 
 // =============================================================================
+// SharedSectionEntry$Nav Bridge
+// =============================================================================
+
+BridgedClass _createSharedSectionEntry$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.SharedSectionEntry$Nav,
+    name: 'SharedSectionEntry\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.SharedSectionEntry$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SharedSectionEntry\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'SharedSectionEntry\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SharedSectionEntry\$Nav',
+        );
+        return $tom_som_dart_v0_2.SharedSectionEntry$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SharedSectionEntry$Nav>(
+            target,
+            'SharedSectionEntry\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SharedSectionEntry$Nav>(
+            target,
+            'SharedSectionEntry\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SharedSectionEntry$Nav>(
+            target,
+            'SharedSectionEntry\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SharedSectionEntry$Nav>(
+            target,
+            'SharedSectionEntry\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'SharedSectionEntry\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // SignOffProcess$Nav Bridge
 // =============================================================================
 
@@ -1011663,6 +1012392,12 @@ BridgedClass _createSyncPointEntry$NavBridge() {
             'SyncPointEntry\$Nav',
           )
           .content,
+      'sharedSections': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SyncPointEntry$Nav>(
+            target,
+            'SyncPointEntry\$Nav',
+          )
+          .sharedSections,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.SyncPointEntry$Nav>(
             target,
@@ -1011687,6 +1012422,7 @@ BridgedClass _createSyncPointEntry$NavBridge() {
     },
     getterSignatures: {
       'content': 'SomMetaRef get content',
+      'sharedSections': 'SomMetaRef get sharedSections',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1011868,6 +1012604,12 @@ BridgedClass _createSystemBoundaries$NavBridge() {
             'SystemBoundaries\$Nav',
           )
           .crossBoundaryErrorHandling,
+      'sharedSections': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SystemBoundaries$Nav>(
+            target,
+            'SystemBoundaries\$Nav',
+          )
+          .sharedSections,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.SystemBoundaries$Nav>(
             target,
@@ -1011910,6 +1012652,8 @@ BridgedClass _createSystemBoundaries$NavBridge() {
           'SomListMetaRef<CrossBoundaryOperationalConsiderations\$Nav> get operationalConsiderations',
       'crossBoundaryErrorHandling':
           'CrossBoundaryErrorHandling\$Nav get crossBoundaryErrorHandling',
+      'sharedSections':
+          'SomListMetaRef<SharedSectionEntry\$Nav> get sharedSections',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1036934,6 +1037678,12 @@ BridgedClass _createD00SolutionBlueprint$IdBridge() {
             'D00SolutionBlueprint\$Id',
           )
           .CBOC_OPER_LST,
+      'SHSEC_SHAR_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(
+            target,
+            'D00SolutionBlueprint\$Id',
+          )
+          .SHSEC_SHAR_LST,
       'OREN_ORGA': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(
             target,
@@ -1044580,6 +1045330,8 @@ BridgedClass _createD00SolutionBlueprint$IdBridge() {
           'SomListMetaRef<MigrationInteractions\$Id> get MIIN_MIGR_LST',
       'CBOC_OPER_LST':
           'SomListMetaRef<CrossBoundaryOperationalConsiderations\$Id> get CBOC_OPER_LST',
+      'SHSEC_SHAR_LST':
+          'SomListMetaRef<SharedSectionEntry\$Id> get SHSEC_SHAR_LST',
       'OREN_ORGA': 'SomMetaRef get OREN_ORGA',
       'ORENMA': 'SomMetaRef get ORENMA',
       'OEDM': 'SomMetaRef get OEDM',
@@ -1051545,6 +1052297,11 @@ BridgedClass _createD07IntegrationInterfaceSpecification$IdBridge() {
             $tom_som_dart_v0_2.D07IntegrationInterfaceSpecification$Id
           >(target, 'D07IntegrationInterfaceSpecification\$Id')
           .CBOC_OPER_LST,
+      'SHSEC_SHAR_LST': (visitor, target) => D4
+          .validateTarget<
+            $tom_som_dart_v0_2.D07IntegrationInterfaceSpecification$Id
+          >(target, 'D07IntegrationInterfaceSpecification\$Id')
+          .SHSEC_SHAR_LST,
       'tree': (visitor, target) => D4
           .validateTarget<
             $tom_som_dart_v0_2.D07IntegrationInterfaceSpecification$Id
@@ -1051580,6 +1052337,8 @@ BridgedClass _createD07IntegrationInterfaceSpecification$IdBridge() {
           'SomListMetaRef<MigrationInteractions\$Id> get MIIN_MIGR_LST',
       'CBOC_OPER_LST':
           'SomListMetaRef<CrossBoundaryOperationalConsiderations\$Id> get CBOC_OPER_LST',
+      'SHSEC_SHAR_LST':
+          'SomListMetaRef<SharedSectionEntry\$Id> get SHSEC_SHAR_LST',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1086005,6 +1086764,65 @@ BridgedClass _createSharedLibraryEntry$IdBridge() {
 }
 
 // =============================================================================
+// SharedSectionEntry$Id Bridge
+// =============================================================================
+
+BridgedClass _createSharedSectionEntry$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.SharedSectionEntry$Id,
+    name: 'SharedSectionEntry\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.SharedSectionEntry$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SharedSectionEntry\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'SharedSectionEntry\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'SharedSectionEntry\$Id',
+        );
+        return $tom_som_dart_v0_2.SharedSectionEntry$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SharedSectionEntry$Id>(
+            target,
+            'SharedSectionEntry\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SharedSectionEntry$Id>(
+            target,
+            'SharedSectionEntry\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SharedSectionEntry$Id>(
+            target,
+            'SharedSectionEntry\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'SharedSectionEntry\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // SloEntry$Id Bridge
 // =============================================================================
 
@@ -1087957,6 +1088775,12 @@ BridgedClass _createSyncPointEntry$IdBridge() {
       },
     },
     getters: {
+      'SYNPOI_SHAR_REF': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.SyncPointEntry$Id>(
+            target,
+            'SyncPointEntry\$Id',
+          )
+          .SYNPOI_SHAR_REF,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.SyncPointEntry$Id>(
             target,
@@ -1087980,6 +1088804,7 @@ BridgedClass _createSyncPointEntry$IdBridge() {
       '': 'SyncPointEntry\$Id(SomMetaTree tree, String path)',
     },
     getterSignatures: {
+      'SYNPOI_SHAR_REF': 'SomMetaRef get SYNPOI_SHAR_REF',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
