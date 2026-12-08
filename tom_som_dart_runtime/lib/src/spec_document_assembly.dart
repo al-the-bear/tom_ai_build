@@ -67,7 +67,13 @@ class SpecDocumentAssembly {
 }
 
 /// The stores whose entries are a single value at a path.
-const List<String> _pathStores = ['content', 'headlines', 'codeSpecs', 'units'];
+const List<String> _pathStores = [
+  'content',
+  'headlines',
+  'codeSpecs',
+  'units',
+  'changes',
+];
 
 /// The fixed order overlaps are reported in.
 const List<String> _storeOrder = [
@@ -77,6 +83,7 @@ const List<String> _storeOrder = [
   'headlines',
   'codeSpecs',
   'units',
+  'changes',
 ];
 
 /// Merges [fragments] — name → document, in order — into one document. See

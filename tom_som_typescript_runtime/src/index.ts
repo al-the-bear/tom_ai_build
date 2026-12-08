@@ -558,3 +558,62 @@ export type {
   DocSpecsSectionTypeInit,
   DocSpecsFormFieldInit,
 } from './docspecs_validator';
+
+// releases: the release document PRM read with its Blueprint, its checks
+// (tom_specs_model_rules.md §2.7) and the heading change ids (SOM §11.2)
+export {
+  K_RELEASE_VERSION_SOURCE,
+  K_RELEASE_VERSION_PATTERN,
+  K_CHANGE_ITEM_ID_PATTERN,
+  K_CHANGE_ITEM_PATTERN,
+  SpecChangeItemRef,
+  changesProblem,
+} from './release/spec_change_items';
+export {
+  K_PRM_ROOT_SECTION_ID,
+  K_BLUEPRINT_ROOT_SECTION_ID,
+  SpecReleasePart,
+  SpecTakenInRelease,
+  SpecReplayedRelease,
+  SpecChangeItem,
+  SpecDefectDetail,
+  SpecEvidenceRun,
+  SpecGapClosure,
+  SpecProvider,
+  SpecGeneratedTodo,
+  SpecDependencyChange,
+  SpecSyncPoint,
+  SpecDeliveredItem,
+  SpecSwitchedOffFeature,
+  SpecFeatureStatus,
+  SpecDeliveryRecord,
+  SpecRelease,
+  splitReleaseList,
+} from './release/spec_release';
+export type { SpecReleaseInit } from './release/spec_release';
+export {
+  SpecReleaseFindingCode,
+  SpecReleaseSeverity,
+  SpecReleaseFinding,
+  K_RELEASE_KINDS,
+  K_CHANGE_CATEGORIES,
+  K_RELEASE_CATEGORY_TABLE,
+  releaseCategoryCondition,
+  K_CHANGED_ITEM_STATUSES,
+  K_LEFT_ITEM_STATUSES,
+  K_CODE_ONLY_ROOT_CAUSES,
+  K_FEATURE_REGISTRY,
+  K_REQUIREMENT_REGISTRIES,
+  K_STAGE_REGISTRY,
+  K_SHARED_SECTION_REGISTRY,
+  releaseChecks,
+  releaseFindings,
+  sortReleaseFindings,
+  releaseLineFindings,
+  releaseLineOf,
+  dependencyChangeAvailable,
+} from './release/spec_release_checks';
+export type {
+  SpecReleaseFindingCodeValue,
+  SpecReleaseSeverityValue,
+} from './release/spec_release_checks';

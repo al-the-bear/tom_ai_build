@@ -89,6 +89,7 @@ class SpecDocument {
     _migrate(_headline, normalizer);
     _migrate(_codeSpec, normalizer);
     _migrate(_units, normalizer);
+    _migrate(_changes, normalizer);
     // List item paths are keys in their own right, so they move with their list.
     _migrate(_listItems, normalizer);
     for (final items in _listItems.values) {
@@ -143,6 +144,12 @@ class SpecDocument {
   /// and its subtree. Sparse like [_codeSpec]: unset means the default (every
   /// unit with a mapping for the section's area).
   final Map<String, String> _units = {};
+
+  /// The heading change ids of a release (SOM §11.2 `changes`): any section
+  /// path → the comma-joined list of change items whose release change marks
+  /// changed a value of the section (`CHI-ITEM-3`, `1.4.1:CHI-ITEM-2`), kept
+  /// as written. Sparse like [_units]: unset means none.
+  final Map<String, String> _changes = {};
 
   /// The authoring object-model version (`major.minor`) this document was loaded
   /// from, or `null` for a brand-new / unstamped document. Retained here by
@@ -223,7 +230,8 @@ class SpecDocument {
   /// Applies a parsed Markdown import as a **full overwrite** of the roots it
   /// covers (SOM §11.7): every value under each of
   /// [SpecMarkdownResult.rootPrefixes] is removed, then the parsed content,
-  /// forms, lists, headlines, codeSpecs and units are written. Other roots are left
+  /// forms, lists, headlines, codeSpecs, units and heading change ids are
+  /// written. Other roots are left
   /// as they are.
   ///
   /// A result with rejections is refused with a [StateError] unless
@@ -296,6 +304,7 @@ class SpecDocument {
       'headlines': store('headlines')..addAll(keyed(result.headlines)),
       'codeSpecs': store('codeSpecs')..addAll(keyed(result.codeSpecs)),
       'units': store('units')..addAll(keyed(result.units)),
+      'changes': store('changes')..addAll(keyed(result.changes)),
     });
   }
 
@@ -434,6 +443,27 @@ class SpecDocument {
   /// All section paths currently carrying stored generation units (unordered
   /// snapshot).
   Iterable<String> get unitsPaths => _units.keys;
+
+  /// The heading change ids at [path] (SOM §11.2 `changes`): the change
+  /// items as written, in first-written order, or `null` when the section
+  /// carries none. A qualified item (`1.4.1:CHI-ITEM-2`) is kept as it is.
+  List<String>? changes(String path) => _changes[_key(path)]?.split(',');
+
+  /// Sets the heading change ids at [path] to [value], the change items in
+  /// order (an item holds no comma). An empty list clears them (SOM §11.2).
+  void setChanges(String path, List<String> value) {
+    _dropValueIndex();
+    final key = _key(path);
+    if (value.isEmpty) {
+      _changes.remove(key);
+    } else {
+      _changes[key] = value.join(',');
+    }
+  }
+
+  /// All section paths currently carrying heading change ids (unordered
+  /// snapshot).
+  Iterable<String> get changesPaths => _changes.keys;
 
   /// The value of form [field] at [path], or `null` if unset.
   String? formField(String path, String field) => _form[_key(path)]?[field];
@@ -664,6 +694,7 @@ class SpecDocument {
     final headline = rekey(_headline);
     final codeSpec = rekey(_codeSpec);
     final units = rekey(_units);
+    final changes = rekey(_changes);
     final ids = rekey(_itemSectionId);
     for (final MapEntry(key: old, value: id) in pinned.entries) {
       ids[remap(old)] = id;
@@ -696,6 +727,9 @@ class SpecDocument {
     _units
       ..clear()
       ..addAll(units);
+    _changes
+      ..clear()
+      ..addAll(changes);
     _itemSectionId
       ..clear()
       ..addAll(ids);
@@ -755,6 +789,7 @@ class SpecDocument {
     _headline.removeWhere((k, _) => isUnder(k));
     _codeSpec.removeWhere((k, _) => isUnder(k));
     _units.removeWhere((k, _) => isUnder(k));
+    _changes.removeWhere((k, _) => isUnder(k));
   }
 
   /// Drops every value at [prefix] or nested beneath it — content, form
@@ -774,7 +809,8 @@ class SpecDocument {
       _listItems.isEmpty &&
       _headline.isEmpty &&
       _codeSpec.isEmpty &&
-      _units.isEmpty;
+      _units.isEmpty &&
+      _changes.isEmpty;
 
   /// Whether any value exists at [prefix] or nested beneath it — the structural
   /// "empty = no value" test (tom_specs_editor_specification.md §13.1, D4).
@@ -811,6 +847,7 @@ class SpecDocument {
       _headline.keys,
       _codeSpec.keys,
       _units.keys,
+      _changes.keys,
     ]) {
       for (final key in keys) {
         index.add(key);
@@ -856,6 +893,7 @@ class SpecDocument {
   ///   headlines: { "<path>": "<stored headline>", ... },
   ///   codeSpecs: { "<path>": "<comma-joined code locations>", ... },
   ///   units:     { "<path>": "<comma-joined generation-unit ids>", ... },
+  ///   changes:   { "<path>": ["<change item>", ...], ... },
   /// }
   /// ```
   ///
@@ -891,6 +929,10 @@ class SpecDocument {
         'codeSpecs': {for (final k in sorted(_codeSpec.keys)) k: _codeSpec[k]},
       if (_units.isNotEmpty)
         'units': {for (final k in sorted(_units.keys)) k: _units[k]},
+      if (_changes.isNotEmpty)
+        'changes': {
+          for (final k in sorted(_changes.keys)) k: _changes[k]!.split(','),
+        },
     };
   }
 
@@ -909,6 +951,7 @@ class SpecDocument {
     _headline.clear();
     _codeSpec.clear();
     _units.clear();
+    _changes.clear();
 
     final content = json['content'];
     if (content is Map) {
@@ -978,6 +1021,15 @@ class SpecDocument {
         if (v != null && '$v'.isNotEmpty) _units['$k'] = '$v';
       });
     }
+
+    // A list of items, or (a Markdown parse's staging) the comma-joined text.
+    final changes = json['changes'];
+    if (changes is Map) {
+      changes.forEach((k, v) {
+        final text = v is List ? v.map((e) => '$e').join(',') : '${v ?? ''}';
+        if (text.isNotEmpty) _changes['$k'] = text;
+      });
+    }
   }
 
   /// A deep-copied snapshot of the whole document, for the undo stack
@@ -994,6 +1046,7 @@ class SpecDocument {
     headline: Map.of(_headline),
     codeSpec: Map.of(_codeSpec),
     units: Map.of(_units),
+    changes: Map.of(_changes),
   );
 
   /// Replaces the document's contents with a previously [captureState]d
@@ -1028,6 +1081,9 @@ class SpecDocument {
     _units
       ..clear()
       ..addAll(state._units);
+    _changes
+      ..clear()
+      ..addAll(state._changes);
   }
 }
 
@@ -1067,6 +1123,7 @@ class SpecDocumentState {
   final Map<String, String> _headline;
   final Map<String, String> _codeSpec;
   final Map<String, String> _units;
+  final Map<String, String> _changes;
 
   SpecDocumentState._({
     required Map<String, String> content,
@@ -1077,6 +1134,7 @@ class SpecDocumentState {
     required Map<String, String> headline,
     required Map<String, String> codeSpec,
     required Map<String, String> units,
+    required Map<String, String> changes,
   }) : _content = content,
        _form = form,
        _listItems = listItems,
@@ -1084,7 +1142,8 @@ class SpecDocumentState {
        _itemSectionId = itemSectionId,
        _headline = headline,
        _codeSpec = codeSpec,
-       _units = units;
+       _units = units,
+       _changes = changes;
 
   /// The content value at [path] as of this snapshot (the review's base pane).
   String? contentAt(String path) => _content[path];
@@ -1115,6 +1174,7 @@ class SpecDocumentState {
       enc(_headline),
       enc(_codeSpec),
       enc(_units),
+      enc(_changes),
     ].join('\u0002');
   }
 }

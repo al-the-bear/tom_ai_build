@@ -714,6 +714,7 @@ class _Encoder {
   private _headlines: Map<string, string> = new Map();
   private _codeSpecs: Map<string, string> = new Map();
   private _units: Map<string, string> = new Map();
+  private _changes: Map<string, string[]> = new Map();
   private readonly _schemasGiven: SpecSchemaResolver | null;
   private _schemasMade: SpecSchemaResolver | null = null;
 
@@ -746,6 +747,17 @@ class _Encoder {
       const u = doc.units(p);
       this._units.set(p, u !== null ? u : '');
     }
+    for (const p of doc.changesPaths) {
+      this._changes.set(p, doc.changes(p) ?? []);
+    }
+  }
+
+  /** The heading change ids at `path`, consumed; `null` when none. */
+  private _takeChanges(path: string): string[] | null {
+    const v = this._changes.get(path);
+    if (v === undefined) return null;
+    this._changes.delete(path);
+    return v;
   }
 
   writeDocumentPass(b: _Buffer): void {
@@ -813,6 +825,19 @@ class _Encoder {
       this._writeText(b, indent, 'units', ownUnits);
     }
 
+    // The node's own heading change ids — the literal `changes` key, a YAML
+    // list right after `units` (SOM §12.3 rule 6).
+    const ownChanges = this._takeChanges(path);
+    if (ownChanges !== null) {
+      if (node.children.some((c) => nodeKey(c) === 'changes')) {
+        throw new SpecYamlFormatException(
+          `cannot emit the stored changes at \`${path}\`: a child of ` +
+            `${node.debugName} also serializes as key \`changes\``,
+        );
+      }
+      this._writeChanges(b, indent, ownChanges);
+    }
+
     // The node's own body text — the literal `content` key (SOM §12.2).
     if (this._content.has(path)) {
       const own = this._content.get(path) as string;
@@ -842,11 +867,12 @@ class _Encoder {
         const hasU = this._units.has(childPath);
         const u = hasU ? (this._units.get(childPath) as string) : null;
         this._units.delete(childPath);
+        const ch = this._takeChanges(childPath);
         const embedded = SpecEmbeddedContent.ofMeta(child.contentType);
         if (embedded !== null) {
-          this._writeEmbeddedNode(b, indent, key, h, cs, u, v, embedded, childPath);
-        } else if (hasH || hasCs || hasU) {
-          this._writeScalarWithMeta(b, indent, key, h, cs, u, v, true);
+          this._writeEmbeddedNode(b, indent, key, h, cs, u, ch, v, embedded, childPath);
+        } else if (hasH || hasCs || hasU || ch !== null) {
+          this._writeScalarWithMeta(b, indent, key, h, cs, u, ch, v, true);
         } else if (hasV) {
           this._writeText(b, indent, key, v as string);
         }
@@ -866,8 +892,9 @@ class _Encoder {
         const hasU = this._units.has(childPath);
         const u = hasU ? (this._units.get(childPath) as string) : null;
         this._units.delete(childPath);
-        if (hasH || hasCs || hasU) {
-          this._writeScalarWithMeta(b, indent, key, h, cs, u, v, false);
+        const ch = this._takeChanges(childPath);
+        if (hasH || hasCs || hasU || ch !== null) {
+          this._writeScalarWithMeta(b, indent, key, h, cs, u, ch, v, false);
         } else if (hasV) {
           this._writeValue(b, indent, key, v as string);
         }
@@ -906,11 +933,12 @@ class _Encoder {
     headline: string | null,
     codeSpec: string | null,
     units: string | null,
+    changes: string[] | null,
     value: string | null,
     content: SpecEmbeddedContent,
     path: string,
   ): void {
-    if (headline === null && codeSpec === null && units === null) {
+    if (headline === null && codeSpec === null && units === null && changes === null) {
       if (value !== null) this._writeEmbedded(b, indent, key, value, content, path);
       return;
     }
@@ -918,6 +946,7 @@ class _Encoder {
     if (headline !== null) this._writeText(b, indent + 2, 'headline', headline);
     if (codeSpec !== null) this._writeText(b, indent + 2, 'codeSpec', codeSpec);
     if (units !== null) this._writeText(b, indent + 2, 'units', units);
+    if (changes !== null) this._writeChanges(b, indent + 2, changes);
     if (value !== null) this._writeEmbedded(b, indent + 2, 'content', value, content, path);
   }
 
@@ -969,6 +998,7 @@ class _Encoder {
     headline: string | null,
     codeSpec: string | null,
     units: string | null,
+    changes: string[] | null,
     value: string | null,
     text: boolean,
   ): void {
@@ -982,6 +1012,7 @@ class _Encoder {
     if (units !== null && units !== undefined) {
       this._writeText(b, indent + 2, 'units', units);
     }
+    if (changes !== null) this._writeChanges(b, indent + 2, changes);
     if (value !== null && value !== undefined) {
       if (text) {
         this._writeText(b, indent + 2, 'content', value);
@@ -1009,6 +1040,7 @@ class _Encoder {
     const hasUnits = this._units.has(path);
     const units = hasUnits ? (this._units.get(path) as string) : null;
     this._units.delete(path);
+    const changes = this._takeChanges(path);
     // The form's preamble — the free text before its first field (SOM §11.4
     // rule 7, the DocSpecs `${text[]}` region) — rides in the same mapping
     // under the literal `content` key, exactly as a section's body does.
@@ -1020,6 +1052,7 @@ class _Encoder {
       !hasHeadline &&
       !hasCodeSpec &&
       !hasUnits &&
+      changes === null &&
       !hasContent
     ) {
       return;
@@ -1053,6 +1086,12 @@ class _Encoder {
           'field literally named `units`',
       );
     }
+    if (changes !== null && meta.fieldNamed('changes') !== null) {
+      throw new SpecYamlFormatException(
+        `cannot emit the stored changes at \`${path}\`: the form declares a ` +
+          'field literally named `changes`',
+      );
+    }
     if (hasContent && meta.fieldNamed('content') !== null) {
       throw new SpecYamlFormatException(
         `cannot emit the preamble content at \`${path}\`: the form declares a ` +
@@ -1069,6 +1108,7 @@ class _Encoder {
     if (hasUnits) {
       this._writeText(b, indent + 2, 'units', units as string);
     }
+    if (changes !== null) this._writeChanges(b, indent + 2, changes);
     if (hasContent) {
       this._writeText(b, indent + 2, 'content', content as string);
     }
@@ -1102,8 +1142,9 @@ class _Encoder {
     const hasUnits = this._units.has(path);
     const units = hasUnits ? (this._units.get(path) as string) : null;
     this._units.delete(path);
+    const changes = this._takeChanges(path);
     const items = this.doc.listItems(path);
-    if (items.length === 0 && !hasHeadline && !hasCodeSpec && !hasUnits) {
+    if (items.length === 0 && !hasHeadline && !hasCodeSpec && !hasUnits && changes === null) {
       return;
     }
     b.writeln(`${' '.repeat(indent)}${plainKey(key)}:`);
@@ -1116,7 +1157,8 @@ class _Encoder {
     if (hasUnits) {
       this._writeText(b, indent + 2, 'units', units as string);
     }
-    const used = new Set<string>(['headline', 'codeSpec', 'units']);
+    if (changes !== null) this._writeChanges(b, indent + 2, changes);
+    const used = new Set<string>(['headline', 'codeSpec', 'units', 'changes']);
     let pos = 0;
     for (const itemPath of items) {
       pos += 1;
@@ -1155,9 +1197,10 @@ class _Encoder {
         const hasIu = this._units.has(itemPath);
         const iu = hasIu ? (this._units.get(itemPath) as string) : null;
         this._units.delete(itemPath);
-        if (hasIh || hasIcs || hasIu) {
+        const ich = this._takeChanges(itemPath);
+        if (hasIh || hasIcs || hasIu || ich !== null) {
           this._writeScalarWithMeta(
-            b, indent + 2, itemKey, ih, ics, iu, v, false,
+            b, indent + 2, itemKey, ih, ics, iu, ich, v, false,
           );
         } else {
           this._writeValue(b, indent + 2, itemKey, hasV ? (v as string) : '');
@@ -1171,6 +1214,18 @@ class _Encoder {
           b.write(sub);
         }
       }
+    }
+  }
+
+  /**
+   * The heading change ids as the literal `changes` key: a block YAML list,
+   * one item per line, each a plain scalar when it self-verifies, else
+   * JSON-quoted (SOM §12.3 rule 6).
+   */
+  private _writeChanges(b: _Buffer, indent: number, items: string[]): void {
+    b.writeln(`${' '.repeat(indent)}changes:`);
+    for (const item of items) {
+      b.writeln(`${' '.repeat(indent + 2)}- ${_plainScalar(item) ?? JSON.stringify(item)}`);
     }
   }
 
@@ -1200,6 +1255,7 @@ class _Encoder {
       ...Array.from(this._headlines.keys()).map((p) => `headline at \`${p}\``),
       ...Array.from(this._codeSpecs.keys()).map((p) => `codeSpec at \`${p}\``),
       ...Array.from(this._units.keys()).map((p) => `units at \`${p}\``),
+      ...Array.from(this._changes.keys()).map((p) => `changes at \`${p}\``),
     ].sort();
     if (leftovers.length > 0) {
       throw new SpecYamlFormatException(
@@ -1395,6 +1451,10 @@ class _Decoder {
         this.doc.setUnits(path, _Decoder._scalarOf(value, `${path} (units)`));
         continue;
       }
+      if (key === 'changes') {
+        this.doc.setChanges(path, _Decoder._changesOf(value, path));
+        continue;
+      }
       const expected = _Decoder._expectedKeys(node).join(', ');
       throw new SpecYamlFormatException(
         `key \`${key}\` under \`${path}\` matches no member of ` +
@@ -1410,7 +1470,7 @@ class _Decoder {
   private static _expectedKeys(node: SomMetaNode): string[] {
     return node.children
       .map((c) => `\`${nodeKey(c)}\``)
-      .concat(['`content`', '`headline`', '`codeSpec`', '`units`']);
+      .concat(['`content`', '`headline`', '`codeSpec`', '`units`', '`changes`']);
   }
 
   private _loadChild(
@@ -1467,6 +1527,10 @@ class _Decoder {
           }
           if (name === 'units') {
             this.doc.setUnits(path, _Decoder._scalarOf(v, `${path} (units)`));
+            continue;
+          }
+          if (name === 'changes') {
+            this.doc.setChanges(path, _Decoder._changesOf(v, path));
             continue;
           }
           if (name === 'content') {
@@ -1530,7 +1594,7 @@ class _Decoder {
         `embedded value \`${key}\` at \`${path}\`: its node was not found`,
       );
     }
-    const reserved = new Set(['headline', 'codeSpec', 'units', 'content']);
+    const reserved = new Set(['headline', 'codeSpec', 'units', 'changes', 'content']);
     let node: yaml.YamlNode = full;
     if (
       full.kind === 'map' &&
@@ -1547,6 +1611,8 @@ class _Decoder {
           this.doc.setCodeSpec(path, _Decoder._scalarOf(v, `${path} (codeSpec)`));
         } else if (k === 'units') {
           this.doc.setUnits(path, _Decoder._scalarOf(v, `${path} (units)`));
+        } else if (k === 'changes') {
+          this.doc.setChanges(path, _Decoder._changesOf(v, path));
         } else {
           node = e.value;
         }
@@ -1592,6 +1658,11 @@ class _Decoder {
       if (key === 'units') {
         // The list container's own generation units (SOM §11.2), not an item.
         this.doc.setUnits(path, _Decoder._scalarOf(value, `${path} (units)`));
+        continue;
+      }
+      if (key === 'changes') {
+        // The list container's own heading change ids (SOM §11.2).
+        this.doc.setChanges(path, _Decoder._changesOf(value, path));
         continue;
       }
       const itemPath = this.doc.addListItem(
@@ -1653,16 +1724,34 @@ class _Decoder {
         );
       } else if (name === 'units') {
         this.doc.setUnits(path, _Decoder._scalarOf(v, `${path} (units)`));
+      } else if (name === 'changes') {
+        this.doc.setChanges(path, _Decoder._changesOf(v, path));
       } else if (name === 'content') {
         this.doc.setContent(path, _Decoder._scalarOf(v, `${path}/content`));
       } else {
         throw new SpecYamlFormatException(
           `scalar node \`${key}\` at \`${path}\` may only hold ` +
-            `\`headline\`/\`codeSpec\`/\`units\`/\`content\` keys when written as a ` +
-            `mapping, found \`${name}\``,
+            `\`headline\`/\`codeSpec\`/\`units\`/\`changes\`/\`content\` keys when written ` +
+            `as a mapping, found \`${name}\``,
         );
       }
     }
+  }
+
+  /**
+   * The heading change ids of a `changes:` key (SOM §12.3 rule 6): a YAML
+   * list of scalars, each kept as written; a scalar is read as the text of a
+   * heading's `changes` value (the validator reports what is not a list of
+   * change items, `changesMalformed`). A mapping, or a list item that is not
+   * a scalar, does not read.
+   */
+  private static _changesOf(value: any, path: string): string[] {
+    if (value === null || value === undefined) return [];
+    if (Array.isArray(value)) {
+      return value.map((item) => _Decoder._scalarOf(item, `${path} (changes)`));
+    }
+    const text = _Decoder._scalarOf(value, `${path} (changes)`);
+    return text === '' ? [] : text.split(',');
   }
 
   /**

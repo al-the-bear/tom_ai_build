@@ -155,6 +155,7 @@ class SpecMarkdownResult {
     this.headlines = const {},
     this.codeSpecs = const {},
     this.units = const {},
+    this.changes = const {},
     this.keptContent = const {},
     this.readableHeader,
   });
@@ -200,6 +201,11 @@ class SpecMarkdownResult {
   /// generation-unit ids parsed from the `units="…"` key in the heading
   /// comment. Staged whenever present (absent means the default).
   final Map<String, String> units;
+
+  /// Stored heading change ids (SOM §11.2): path → the comma-joined list of
+  /// change items parsed from the `changes="…"` key in the heading comment,
+  /// as written. Staged whenever present.
+  final Map<String, String> changes;
 
   /// Every rejected block, in source order.
   final List<SpecMarkdownRejection> rejections;
@@ -918,7 +924,8 @@ class SpecDocumentMarkdown {
 
   bool _hasKeys(String path) =>
       (document.codeSpec(path)?.isNotEmpty ?? false) ||
-      (document.units(path)?.isNotEmpty ?? false);
+      (document.units(path)?.isNotEmpty ?? false) ||
+      document.changes(path) != null;
 
   /// The id of item [pos] (1-based) of [node] at [itemPath], as its heading
   /// carries it.
@@ -956,6 +963,12 @@ class SpecDocumentMarkdown {
       return false;
     if (_under(_sorted('units', document.unitsPaths), itemPath).isNotEmpty)
       return false;
+    if (_under(
+      _sorted('changes', document.changesPaths),
+      itemPath,
+    ).isNotEmpty) {
+      return false;
+    }
     if (_under(
       _sorted('forms', document.formPaths),
       itemPath,
@@ -1022,6 +1035,10 @@ class SpecDocumentMarkdown {
           ).isNotEmpty ||
           _under(_sorted('lists', document.listPaths), itemPath).isNotEmpty ||
           _under(_sorted('units', document.unitsPaths), itemPath).isNotEmpty ||
+          _under(
+            _sorted('changes', document.changesPaths),
+            itemPath,
+          ).isNotEmpty ||
           _under(
             _sorted('headlines', document.headlinePaths),
             itemPath,
@@ -1491,6 +1508,9 @@ class SpecDocumentMarkdown {
       code.write(' codeSpec="$codeSpec"');
     }
     if (units != null && units.isNotEmpty) code.write(' units="$units"');
+    // SOM §11.2: the heading change ids follow codeSpec and units.
+    final changeIds = document.changes(path);
+    if (changeIds != null) code.write(' changes="${changeIds.join(',')}"');
     // A heading is one line: a stored headline's line breaks travel as `<br>`.
     // Reading view (DI-3): the section id as an HTML anchor after the id
     // comment and its keys, so `#<ID>` links jump in every viewer.
@@ -1690,6 +1710,7 @@ class SpecDocumentMarkdown {
       headlines: p.headlines,
       codeSpecs: p.codeSpecs,
       units: p.units,
+      changes: p.changes,
       keptContent: p.keptContent,
       readableHeader: p.readableHeader,
     );
@@ -1749,6 +1770,21 @@ class SpecDocumentMarkdown {
 
   static final RegExp _unitsPattern = RegExp(
     r'''(?:^|\s)units=(?:"([^"]*)"|'([^']*)'|([^,\s>]+))''',
+  );
+
+  /// Extracts the `changes="…"` value — the heading change ids of a release
+  /// (SOM §11.2) — from a heading-comment key=value region, with the quoting
+  /// rules of [unitsOf]. Returns the empty string when the region carries no
+  /// `changes` key. The value is returned as written; whether it is a list of
+  /// change items is the validator's (`changesMalformed`).
+  static String changesOf(String region) {
+    final m = _changesPattern.firstMatch(region);
+    if (m == null) return '';
+    return (m.group(1) ?? m.group(2) ?? m.group(3) ?? '').trim();
+  }
+
+  static final RegExp _changesPattern = RegExp(
+    r'''(?:^|\s)changes=(?:"([^"]*)"|'([^']*)'|([^,\s>]+))''',
   );
 
   /// Matches the SOM §11.1 declaration line `<!-- docspec: <id>/<version> -->`.
@@ -1984,6 +2020,7 @@ class _Parser {
   final headlines = <String, String>{};
   final codeSpecs = <String, String>{};
   final units = <String, String>{};
+  final changes = <String, String>{};
   final rejections = <SpecMarkdownRejection>[];
   final rootPrefixes = <String>{};
   final keptContent = <String, String>{};
@@ -2219,6 +2256,7 @@ class _Parser {
     final id = m.group(1)!;
     final codeSpec = SpecDocumentMarkdown.codeSpecOf(m.group(2)!);
     final unitIds = SpecDocumentMarkdown.unitsOf(m.group(2)!);
+    final changeIds = SpecDocumentMarkdown.changesOf(m.group(2)!);
     // Reading view (DI-3): an anchor equal to the section id after the id
     // comment, or to its qualified form (SOM §11.2), is the renderer's, not
     // part of the title.
@@ -2235,7 +2273,7 @@ class _Parser {
     final title = titleWith(id);
 
     if (_stack.isEmpty) {
-      _openRoot(level, id, title, codeSpec, unitIds, lineNo);
+      _openRoot(level, id, title, codeSpec, unitIds, lineNo, changeIds);
       return;
     }
 
@@ -2288,6 +2326,7 @@ class _Parser {
         codeSpec,
         unitIds,
         lineNo,
+        changeIds: changeIds,
       );
       _stack.last
         ..anchorScope = scope
@@ -2324,6 +2363,8 @@ class _Parser {
         if (codeSpec.isNotEmpty) codeSpecs[path] = codeSpec;
         // SOM §11.2: `units` is staged exactly like codeSpec.
         if (unitIds.isNotEmpty) units[path] = unitIds;
+        // SOM §11.2: `changes` is staged exactly like units.
+        if (changeIds.isNotEmpty) changes[path] = changeIds;
         _stack.add(
           _Frame(level: level, node: c, path: path, line: lineNo)
             ..anchorScope = scope
@@ -2362,8 +2403,9 @@ class _Parser {
     String title,
     String codeSpec,
     String unitIds,
-    int lineNo,
-  ) {
+    int lineNo, {
+    String changeIds = '',
+  }) {
     final (n, storedId) = _itemIdentity(listNode, id);
     _openItem(
       level,
@@ -2375,6 +2417,7 @@ class _Parser {
       codeSpec,
       unitIds,
       lineNo,
+      changeIds: changeIds,
     );
   }
 
@@ -2401,6 +2444,7 @@ class _Parser {
     String codeSpec,
     String unitIds,
     int lineNo,
+    String changeIds,
   ) {
     for (final root in codec.model.roots) {
       final seg = root.sectionId ?? root.type;
@@ -2418,6 +2462,8 @@ class _Parser {
         if (codeSpec.isNotEmpty) codeSpecs[seg] = codeSpec;
         // SOM §11.2: `units` is staged exactly like codeSpec.
         if (unitIds.isNotEmpty) units[seg] = unitIds;
+        // SOM §11.2: `changes` is staged exactly like units.
+        if (changeIds.isNotEmpty) changes[seg] = changeIds;
         final frame = _Frame(
           level: level,
           node: tree.root,
@@ -2464,6 +2510,7 @@ class _Parser {
     String unitIds,
     int lineNo, {
     bool push = true,
+    String changeIds = '',
   }) {
     final state = lists.putIfAbsent(listPath, _ListState.new);
     // An item carrying a stored id is the next item, whatever number its id
@@ -2484,6 +2531,8 @@ class _Parser {
     if (codeSpec.isNotEmpty) codeSpecs[itemPath] = codeSpec;
     // SOM §11.2: `units` is staged exactly like codeSpec.
     if (unitIds.isNotEmpty) units[itemPath] = unitIds;
+    // SOM §11.2: `changes` is staged exactly like units.
+    if (changeIds.isNotEmpty) changes[itemPath] = changeIds;
     if (push) {
       _stack.add(
         _Frame(level: level, node: element, path: itemPath, line: lineNo),

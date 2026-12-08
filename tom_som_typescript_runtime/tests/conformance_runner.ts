@@ -39,7 +39,12 @@
  *     canonical writing, the checks, the codecs, the DocSpecs tier, schema
  *     resolution and a bound document's writers, with the log
  *     `golden/embedded/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_EMBEDDED=1` rewrites `typescript.log`).
+ *     (`UPDATE_EMBEDDED=1` rewrites `typescript.log`);
+ *   * releases (`release_check_cases.json`, `tom_specs_model_rules.md` §2.7,
+ *     SOM §11.2 `changes`): the `PRM` read with its Blueprint, its checks, the
+ *     line checks, the category table and the heading change ids, with the
+ *     log `golden/release/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_RELEASE=1` rewrites `typescript.log`).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -168,6 +173,7 @@ import {
 } from '../src/index';
 import type { SpecNodeKindValue, SpecStateFilterValue } from '../src/index';
 import { runEmbeddedTier } from './embedded_case_runner';
+import { runReleaseTier } from './release_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4430,6 +4436,10 @@ export function main(): number {
   // Embedded sections (SOM §11.3 rule 7): embedded_cases.json, and the log
   // golden/embedded/typescript.log, byte-equal to golden/embedded/dart.log.
   runEmbeddedTier(_check);
+  // The release document PRM and its checks (tom_specs_model_rules.md §2.7)
+  // and the heading change ids (SOM §11.2): release_check_cases.json, and the
+  // log golden/release/typescript.log, byte-equal to golden/release/dart.log.
+  runReleaseTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

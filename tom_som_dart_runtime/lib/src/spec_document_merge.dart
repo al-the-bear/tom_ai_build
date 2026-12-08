@@ -748,6 +748,11 @@ abstract final class SpecStripMerge {
         (SpecDocument d, String p) => d.units(p),
         (SpecDocument d) => d.unitsPaths,
       ),
+      (
+        'changes',
+        (SpecDocument d, String p) => d.changes(p)?.join(','),
+        (SpecDocument d) => d.changesPaths,
+      ),
     ]) {
       final all = {...paths(bDoc), ...paths(eDoc)}.where(inRoot).toList()
         ..sort();

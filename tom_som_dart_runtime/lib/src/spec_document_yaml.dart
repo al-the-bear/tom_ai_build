@@ -15,14 +15,16 @@
 /// link, a comma-joined list of code locations) uses the literal key
 /// `codeSpec`, a node's **stored units** (SOM §11.2, the comma-joined
 /// generation-unit ids) uses the literal key `units` right after `codeSpec`,
-/// and form fields use their bare field names (no class fallback
+/// a node's **heading change ids** (SOM §11.2) use the literal key `changes`,
+/// a YAML list of change items, right after `units`, and form fields use their bare field names (no class fallback
 /// for content/form/list/scalar/enum keys). A `@Form` node's mapping carries
 /// its own preamble text — the free text before the first field (SOM §11.4
 /// rule 7) — under the same literal `content` key, so a form section stores its
 /// body exactly as every other section does. A scalar-valued node
 /// (content/scalar/enum leaf or scalar list item) that carries a stored
-/// headline, codeSpec and/or units is emitted as a `{headline: …, codeSpec: …,
-/// units: …, content: …}` mapping instead of a direct scalar. The former flat two-level
+/// headline, codeSpec, units and/or changes is emitted as a `{headline: …,
+/// codeSpec: …, units: …, changes: […], content: …}` mapping instead of a
+/// direct scalar. The former flat two-level
 /// path-map format (`document: {content: {"A/b": …}}`) is **retired**; readers
 /// reject `version: 1` files with a clear error (no compatibility path).
 ///
@@ -527,6 +529,7 @@ class _Encoder {
   final Map<String, String> _headlines;
   final Map<String, String> _codeSpecs;
   final Map<String, String> _units;
+  final Map<String, List<String>> _changes;
   final SpecSchemaResolver _schemas;
 
   _Encoder(this.doc, this.tree, this._schemas)
@@ -538,7 +541,8 @@ class _Encoder {
       _lists = doc.listPaths.toSet(),
       _headlines = {for (final p in doc.headlinePaths) p: doc.headline(p)!},
       _codeSpecs = {for (final p in doc.codeSpecPaths) p: doc.codeSpec(p)!},
-      _units = {for (final p in doc.unitsPaths) p: doc.units(p)!};
+      _units = {for (final p in doc.unitsPaths) p: doc.units(p)!},
+      _changes = {for (final p in doc.changesPaths) p: doc.changes(p)!};
 
   void writeDocumentPass(StringBuffer b) {
     final root = tree.root;
@@ -606,6 +610,19 @@ class _Encoder {
       _writeText(b, indent, 'units', ownUnits);
     }
 
+    // The node's own heading change ids — the literal `changes` key, a YAML
+    // list right after `units` (SOM §12.3 rule 6).
+    final ownChanges = _changes.remove(path);
+    if (ownChanges != null) {
+      if (node.children.any((c) => SpecDocumentYaml.nodeKey(c) == 'changes')) {
+        throw SpecYamlFormatException(
+          'cannot emit the stored changes at `$path`: a child of '
+          '${node.debugName} also serializes as key `changes`',
+        );
+      }
+      _writeChanges(b, indent, ownChanges);
+    }
+
     // The node's own body text — the literal `content` key (SOM §12.2).
     final own = _content.remove(path);
     if (own != null) {
@@ -627,6 +644,7 @@ class _Encoder {
           final h = _headlines.remove(childPath);
           final cs = _codeSpecs.remove(childPath);
           final u = _units.remove(childPath);
+          final ch = _changes.remove(childPath);
           final embedded = SpecEmbeddedContent.ofMeta(child.contentType);
           if (embedded != null) {
             _writeEmbeddedNode(
@@ -636,12 +654,13 @@ class _Encoder {
               h,
               cs,
               u,
+              ch,
               v,
               embedded,
               childPath,
             );
-          } else if (h != null || cs != null || u != null) {
-            _writeScalarWithMeta(b, indent, key, h, cs, u, v, text: true);
+          } else if (h != null || cs != null || u != null || ch != null) {
+            _writeScalarWithMeta(b, indent, key, h, cs, u, ch, v, text: true);
           } else if (v != null) {
             _writeText(b, indent, key, v);
           }
@@ -651,8 +670,9 @@ class _Encoder {
           final h = _headlines.remove(childPath);
           final cs = _codeSpecs.remove(childPath);
           final u = _units.remove(childPath);
-          if (h != null || cs != null || u != null) {
-            _writeScalarWithMeta(b, indent, key, h, cs, u, v, text: false);
+          final ch = _changes.remove(childPath);
+          if (h != null || cs != null || u != null || ch != null) {
+            _writeScalarWithMeta(b, indent, key, h, cs, u, ch, v, text: false);
           } else if (v != null) {
             _writeValue(b, indent, key, v);
           }
@@ -684,6 +704,7 @@ class _Encoder {
     String? headline,
     String? codeSpec,
     String? units,
+    List<String>? changes,
     String? value, {
     required bool text,
   }) {
@@ -691,6 +712,7 @@ class _Encoder {
     if (headline != null) _writeText(b, indent + 2, 'headline', headline);
     if (codeSpec != null) _writeText(b, indent + 2, 'codeSpec', codeSpec);
     if (units != null) _writeText(b, indent + 2, 'units', units);
+    if (changes != null) _writeChanges(b, indent + 2, changes);
     if (value != null) {
       if (text) {
         _writeText(b, indent + 2, 'content', value);
@@ -710,11 +732,15 @@ class _Encoder {
     String? headline,
     String? codeSpec,
     String? units,
+    List<String>? changes,
     String? value,
     SpecEmbeddedContent content,
     String path,
   ) {
-    if (headline == null && codeSpec == null && units == null) {
+    if (headline == null &&
+        codeSpec == null &&
+        units == null &&
+        changes == null) {
       if (value != null) _writeEmbedded(b, indent, key, value, content, path);
       return;
     }
@@ -722,6 +748,7 @@ class _Encoder {
     if (headline != null) _writeText(b, indent + 2, 'headline', headline);
     if (codeSpec != null) _writeText(b, indent + 2, 'codeSpec', codeSpec);
     if (units != null) _writeText(b, indent + 2, 'units', units);
+    if (changes != null) _writeChanges(b, indent + 2, changes);
     if (value != null) {
       _writeEmbedded(b, indent + 2, 'content', value, content, path);
     }
@@ -778,6 +805,7 @@ class _Encoder {
     final headline = _headlines.remove(path);
     final codeSpec = _codeSpecs.remove(path);
     final units = _units.remove(path);
+    final changes = _changes.remove(path);
     // The form's preamble — the free text before its first field (SOM §11.4
     // rule 7, the DocSpecs `${text[]}` region) — rides in the same mapping
     // under the literal `content` key, exactly as a section's body does.
@@ -786,6 +814,7 @@ class _Encoder {
         headline == null &&
         codeSpec == null &&
         units == null &&
+        changes == null &&
         content == null) {
       return;
     }
@@ -816,6 +845,12 @@ class _Encoder {
         'field literally named `units`',
       );
     }
+    if (changes != null && meta.fieldNamed('changes') != null) {
+      throw SpecYamlFormatException(
+        'cannot emit the stored changes at `$path`: the form declares a '
+        'field literally named `changes`',
+      );
+    }
     if (content != null && meta.fieldNamed('content') != null) {
       throw SpecYamlFormatException(
         'cannot emit the preamble content at `$path`: the form declares a '
@@ -826,6 +861,7 @@ class _Encoder {
     if (headline != null) _writeText(b, indent + 2, 'headline', headline);
     if (codeSpec != null) _writeText(b, indent + 2, 'codeSpec', codeSpec);
     if (units != null) _writeText(b, indent + 2, 'units', units);
+    if (changes != null) _writeChanges(b, indent + 2, changes);
     if (content != null) _writeText(b, indent + 2, 'content', content);
     for (final f in meta.fields) {
       final v = fields[f.name];
@@ -849,18 +885,21 @@ class _Encoder {
     final headline = _headlines.remove(path);
     final codeSpec = _codeSpecs.remove(path);
     final units = _units.remove(path);
+    final changes = _changes.remove(path);
     final items = doc.listItems(path);
     if (items.isEmpty &&
         headline == null &&
         codeSpec == null &&
-        units == null) {
+        units == null &&
+        changes == null) {
       return;
     }
     b.writeln('${' ' * indent}${SpecDocumentYaml.plainKey(key)}:');
     if (headline != null) _writeText(b, indent + 2, 'headline', headline);
     if (codeSpec != null) _writeText(b, indent + 2, 'codeSpec', codeSpec);
     if (units != null) _writeText(b, indent + 2, 'units', units);
-    final used = <String>{'headline', 'codeSpec', 'units'};
+    if (changes != null) _writeChanges(b, indent + 2, changes);
+    final used = <String>{'headline', 'codeSpec', 'units', 'changes'};
     var pos = 0;
     for (final itemPath in items) {
       pos++;
@@ -889,7 +928,8 @@ class _Encoder {
         final ih = _headlines.remove(itemPath);
         final ics = _codeSpecs.remove(itemPath);
         final iu = _units.remove(itemPath);
-        if (ih != null || ics != null || iu != null) {
+        final ich = _changes.remove(itemPath);
+        if (ih != null || ics != null || iu != null || ich != null) {
           _writeScalarWithMeta(
             b,
             indent + 2,
@@ -897,6 +937,7 @@ class _Encoder {
             ih,
             ics,
             iu,
+            ich,
             v,
             text: false,
           );
@@ -917,6 +958,19 @@ class _Encoder {
           b.write(sub);
         }
       }
+    }
+  }
+
+  /// The heading change ids as the literal `changes` key: a block YAML list,
+  /// one item per line, each a plain scalar when it self-verifies, else
+  /// JSON-quoted (SOM §12.3 rule 6).
+  void _writeChanges(StringBuffer b, int indent, List<String> items) {
+    b.writeln('${' ' * indent}changes:');
+    for (final item in items) {
+      b.writeln(
+        '${' ' * (indent + 2)}- '
+        '${SpecDocumentYaml._plainScalar(item) ?? jsonEncode(item)}',
+      );
     }
   }
 
@@ -955,6 +1009,7 @@ class _Encoder {
       ..._headlines.keys.map((p) => 'headline at `$p`'),
       ..._codeSpecs.keys.map((p) => 'codeSpec at `$p`'),
       ..._units.keys.map((p) => 'units at `$p`'),
+      ..._changes.keys.map((p) => 'changes at `$p`'),
     ]..sort();
     if (leftovers.isNotEmpty) {
       throw SpecYamlFormatException(
@@ -1000,6 +1055,10 @@ class _Decoder {
         doc.setUnits(path, _scalarOf(value, '$path (units)'));
         return;
       }
+      if (key == 'changes') {
+        doc.setChanges(path, _changesOf(value, path));
+        return;
+      }
       throw SpecYamlFormatException(
         'key `$key` under `$path` matches no member of ${node.debugName} '
         '(expected one of: ${_expectedKeys(node).join(', ')})',
@@ -1020,6 +1079,7 @@ class _Decoder {
     '`headline`',
     '`codeSpec`',
     '`units`',
+    '`changes`',
   ];
 
   void _loadChild(SomMetaNode child, String path, String key, Object? value) {
@@ -1059,6 +1119,10 @@ class _Decoder {
               doc.setUnits(path, _scalarOf(v, '$path (units)'));
               return;
             }
+            if (name == 'changes') {
+              doc.setChanges(path, _changesOf(v, path));
+              return;
+            }
             if (name == 'content') {
               // The form's preamble (SOM §11.4 rule 7 / SOM §12.2).
               doc.setContent(path, _scalarOf(v, '$path/content'));
@@ -1095,7 +1159,7 @@ class _Decoder {
   /// `units`, and no other key, is the extended form of a member that
   /// carries them; its `content` is the value.
   void _loadEmbedded(SomMetaNode child, String path, String key, Object? node) {
-    const reserved = {'headline', 'codeSpec', 'units', 'content'};
+    const reserved = {'headline', 'codeSpec', 'units', 'changes', 'content'};
     var value = node;
     if (node is Map &&
         node.containsKey('content') &&
@@ -1109,6 +1173,8 @@ class _Decoder {
             doc.setCodeSpec(path, _scalarOf(v, '$path (codeSpec)'));
           case 'units':
             doc.setUnits(path, _scalarOf(v, '$path (units)'));
+          case 'changes':
+            doc.setChanges(path, _changesOf(v, path));
         }
       });
       value = node['content'];
@@ -1157,6 +1223,11 @@ class _Decoder {
         doc.setUnits(path, _scalarOf(value, '$path (units)'));
         return;
       }
+      if (key == 'changes') {
+        // The list container's own heading change ids (SOM §11.2).
+        doc.setChanges(path, _changesOf(value, path));
+        return;
+      }
       final itemPath = doc.addListItem(
         path,
         sectionId: anonymous.hasMatch(key) ? null : key,
@@ -1201,16 +1272,33 @@ class _Decoder {
         doc.setCodeSpec(path, _scalarOf(v, '$path (codeSpec)'));
       } else if (name == 'units') {
         doc.setUnits(path, _scalarOf(v, '$path (units)'));
+      } else if (name == 'changes') {
+        doc.setChanges(path, _changesOf(v, path));
       } else if (name == 'content') {
         doc.setContent(path, _scalarOf(v, '$path/content'));
       } else {
         throw SpecYamlFormatException(
           'scalar node `$key` at `$path` may only hold '
-          '`headline`/`codeSpec`/`units`/`content` keys when written as a mapping, '
+          '`headline`/`codeSpec`/`units`/`changes`/`content` keys when written '
+          'as a mapping, '
           'found `$name`',
         );
       }
     });
+  }
+
+  /// The heading change ids of a `changes:` key (SOM §12.3 rule 6): a YAML
+  /// list of scalars, each kept as written; a scalar is read as the text of a
+  /// heading's `changes` value (the validator reports what is not a list of
+  /// change items, `changesMalformed`). A mapping, or a list item that is
+  /// not a scalar, does not read.
+  List<String> _changesOf(Object? value, String path) {
+    if (value == null) return const [];
+    if (value is List) {
+      return [for (final item in value) _scalarOf(item, '$path (changes)')];
+    }
+    final text = _scalarOf(value, '$path (changes)');
+    return text.isEmpty ? const [] : text.split(',');
   }
 
   String _scalarOf(Object? value, String where) {

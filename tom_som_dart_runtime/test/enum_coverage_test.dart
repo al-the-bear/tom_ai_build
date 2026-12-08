@@ -194,6 +194,18 @@ Set<String> _embeddedCodes(dynamic corpus) => {
       (f as Map)['code'] as String,
 };
 
+/// The values of [field] over the findings of `release_check_cases.json`'s
+/// `checks` and `line` cases.
+Set<String> Function(dynamic) _releaseFindingField(String field) =>
+    (corpus) => {
+      for (final k
+          in ((corpus as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        if (k['kind'] == 'checks' || k['kind'] == 'line')
+          for (final f in ((k['expect'] as Map)['findings'] as List))
+            (f as Map)[field] as String,
+    };
+
 /// Builds a `constant name → corpus token` map from an enum's values, applying
 /// [aliases] where the wire spelling differs from the Dart constant.
 Map<String, String> _wire(
@@ -207,6 +219,24 @@ Map<String, String> _wire(
 
 /// Every enum diffed against a corpus table. **Adding one is one entry.**
 final List<CorpusGuardedEnum> _guarded = [
+  CorpusGuardedEnum(
+    enumName: 'SpecReleaseFindingCode',
+    declared: _wire(SpecReleaseFindingCode.values),
+    corpusFile: 'release_check_cases.json',
+    exercised: _releaseFindingField('code'),
+    why:
+        'the release checks of the PRM (`tom_specs_model_rules.md` §2.7): '
+        'every finding code is produced by a checks or line case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecReleaseSeverity',
+    declared: _wire(SpecReleaseSeverity.values),
+    corpusFile: 'release_check_cases.json',
+    exercised: _releaseFindingField('severity'),
+    why:
+        'a release finding is a finding or an info entry; a port that '
+        'weighs one wrong lets an invalid PRM pass',
+  ),
   CorpusGuardedEnum(
     enumName: 'SpecImpactRowKind',
     // The walk writes a row's kind by its JSON spelling.
@@ -342,6 +372,15 @@ final List<CorpusGuardedEnum> _guarded = [
             (u as Map)['code'] as String,
       },
       'embedded_cases.json': _embeddedCodes,
+      // The heading change ids' `changesMalformed` (SOM §11.9.5).
+      'release_check_cases.json': (c) => {
+        for (final k
+            in ((c as Map<String, dynamic>)['cases'] as List)
+                .cast<Map<String, dynamic>>())
+          if (k['kind'] == 'validate')
+            for (final e in ((k['expect'] as Map)['errors'] as List))
+              (e as Map)['code'] as String,
+      },
       'link_validation_cases.json': (c) => {
         for (final k
             in ((c as Map<String, dynamic>)['cases'] as List)

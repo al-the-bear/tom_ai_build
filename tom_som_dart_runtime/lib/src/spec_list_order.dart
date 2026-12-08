@@ -144,6 +144,7 @@ Map<String, String> specRenumberLists(
       'headlines',
       'codeSpecs',
       'units',
+      'changes',
     ]) {
       final m = current[store] as Map?;
       if (m == null || map.isEmpty) continue;

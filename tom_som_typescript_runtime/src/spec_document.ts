@@ -73,6 +73,7 @@ export interface DocumentJson {
   headlines?: Record<string, string>;
   codeSpecs?: Record<string, string>;
   units?: Record<string, string>;
+  changes?: Record<string, string[]>;
 }
 
 export class SpecDocument {
@@ -98,6 +99,14 @@ export class SpecDocument {
    * unit with a mapping for the section's area).
    */
   private _units: Map<string, string> = new Map();
+
+  /**
+   * The heading change ids of a release (SOM §11.2 `changes`): any section
+   * path → the comma-joined list of change items whose release change marks
+   * changed a value of the section (`CHI-ITEM-3`, `1.4.1:CHI-ITEM-2`), kept
+   * as written. Sparse like `_units`: unset means none.
+   */
+  private _changes: Map<string, string> = new Map();
 
   /**
    * The authoring object-model version (`major.minor`) this document was loaded
@@ -242,7 +251,8 @@ export class SpecDocument {
    * Applies a parsed Markdown import as a **full overwrite** of the roots it
    * covers (SOM §11.7): every value under each of
    * {@link SpecMarkdownResult.rootPrefixes} is removed, then the parsed
-   * content, forms, lists, headlines, codeSpecs and units are written. Other
+   * content, forms, lists, headlines, codeSpecs, units and heading change ids
+   * are written. Other
    * roots are left as they are.
    *
    * A result with rejections is refused with an {@link Error} — and the
@@ -312,6 +322,9 @@ export class SpecDocument {
       headlines: { ...(held.headlines || {}), ...result.headlines },
       codeSpecs: { ...(held.codeSpecs || {}), ...result.codeSpecs },
       units: { ...(held.units || {}), ...result.units },
+      // A list per path held, the comma-joined text per path parsed; loadJson
+      // reads both.
+      changes: { ...(held.changes || {}), ...result.changes },
     });
   }
 
@@ -519,6 +532,36 @@ export class SpecDocument {
   /** Every path carrying stored generation units. */
   get unitsPaths(): Iterable<string> {
     return this._units.keys();
+  }
+
+  // --- heading change ids (SOM §11.2 `changes`) ---------------------------
+
+  /**
+   * The heading change ids at `path` (SOM §11.2 `changes`): the change items
+   * as written, in first-written order, or `null` when the section carries
+   * none. A qualified item (`1.4.1:CHI-ITEM-2`) is kept as it is.
+   */
+  changes(path: string): string[] | null {
+    const v = this._changes.get(path);
+    return v === undefined ? null : v.split(',');
+  }
+
+  /**
+   * Sets the heading change ids at `path` to `value`, the change items in
+   * order (an item holds no comma). An empty list clears them (SOM §11.2).
+   */
+  setChanges(path: string, value: readonly string[]): void {
+    this._dropValueIndex();
+    if (value.length === 0) {
+      this._changes.delete(path);
+    } else {
+      this._changes.set(path, value.join(','));
+    }
+  }
+
+  /** Every section path carrying heading change ids. */
+  get changesPaths(): Iterable<string> {
+    return this._changes.keys();
   }
 
   // --- lists --------------------------------------------------------------
@@ -771,6 +814,7 @@ export class SpecDocument {
     const headline = rekey(this._headline);
     const codeSpec = rekey(this._codeSpec);
     const units = rekey(this._units);
+    const changes = rekey(this._changes);
     const ids = rekey(this._itemSectionId);
     for (const [old, id] of pinned) ids.set(remap(old), id);
     const seq = rekey(this._listSeq);
@@ -793,6 +837,7 @@ export class SpecDocument {
     _replaceWith(this._headline, headline);
     _replaceWith(this._codeSpec, codeSpec);
     _replaceWith(this._units, units);
+    _replaceWith(this._changes, changes);
     _replaceWith(this._itemSectionId, ids);
     _replaceWith(this._listSeq, seq);
     _replaceWith(this._listItems, lists);
@@ -844,6 +889,7 @@ export class SpecDocument {
       this._headline,
       this._codeSpec,
       this._units,
+      this._changes,
     ];
     for (const store of stores) {
       for (const key of Array.from(store.keys())) {
@@ -877,7 +923,8 @@ export class SpecDocument {
       this._listItems.size === 0 &&
       this._headline.size === 0 &&
       this._codeSpec.size === 0 &&
-      this._units.size === 0
+      this._units.size === 0 &&
+      this._changes.size === 0
     );
   }
 
@@ -914,6 +961,7 @@ export class SpecDocument {
       this._headline,
       this._codeSpec,
       this._units,
+      this._changes,
     ];
     for (const store of stores) {
       for (const key of store.keys()) {
@@ -1028,6 +1076,13 @@ export class SpecDocument {
       }
       out.units = units;
     }
+    if (this._changes.size > 0) {
+      const changes: Record<string, string[]> = {};
+      for (const k of Array.from(this._changes.keys()).sort()) {
+        changes[k] = (this._changes.get(k) as string).split(',');
+      }
+      out.changes = changes;
+    }
     return out;
   }
 
@@ -1045,6 +1100,7 @@ export class SpecDocument {
     this._headline.clear();
     this._codeSpec.clear();
     this._units.clear();
+    this._changes.clear();
 
     const content = json ? json.content : null;
     if (content && typeof content === 'object') {
@@ -1129,6 +1185,19 @@ export class SpecDocument {
         if (v !== null && v !== undefined && String(v) !== '') {
           this._units.set(String(k), String(v));
         }
+      }
+    }
+
+    // A list of items, or (a Markdown parse's staging) the comma-joined text.
+    const changes = json ? json.changes : null;
+    if (changes && typeof changes === 'object') {
+      for (const [k, v] of Object.entries(changes)) {
+        const text = Array.isArray(v)
+          ? v.map((e) => String(e)).join(',')
+          : v === null || v === undefined
+            ? ''
+            : String(v);
+        if (text !== '') this._changes.set(String(k), text);
       }
     }
   }

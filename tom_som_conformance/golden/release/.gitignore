@@ -1,0 +1,4 @@
+# The release-checks golden logs are committed: the Dart conformance test
+# compares its log with dart.log, and the TypeScript log must equal it. The
+# root .gitignore ignores *.log.
+!*.log

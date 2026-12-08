@@ -279,3 +279,725 @@ exceptions:
       API, the schema resolver and checker, and the instance-tier findings —
       exist in the Dart and TypeScript runtimes only (04_rcy1). The other planes
       port them in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: atGate
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: changesMalformed
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: dependencyChangesError
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: fixSized
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: kReleaseCategoryTable
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: notBlocked
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmBase
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmBlockedFeature
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmCategory
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmClarificationOrigin
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmDefectDetail
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmDelivery
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmLineInWork
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmReference
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmUnchangedItem
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmUnnamedChange
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmVersion
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: releaseChecks
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: releaseLineFindings
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: releasePath
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: setChanges
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: syncPoints
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the release document `PRM` read with its Blueprint and checked
+      (`tom_specs_model_rules.md` §2.7: `SpecRelease`, `releaseChecks`,
+      `releaseLineFindings`, the category table, the finding codes) and the
+      heading change ids (SOM §11.2 `changes`, `changesMalformed`) exist in
+      the Dart runtime only (04_rcy2). The TypeScript runtime ports them next,
+      replaying `corpus/release_check_cases.json`; the other planes port them in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: acceptancePassed
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: actualRelease
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: actualStart
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: agreedDate
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: aRequest
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: bInternal
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: cFeature
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: changeReport
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: changeSet
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: closedBy
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: defectDetail
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: deliveryRecord
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: dependenciesInProduction
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: dependencyChanges
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: dFix
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: documentationUpdated
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: eCoreIdea
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: enabledForUsers
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: escapeNote
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: fDefect
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: featureStatus
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: flowStatus
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: forkOrOrganisation
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: impactSet
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: intendedEffect
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: inWork
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: nextReview
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: partnerProduct
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: partnerRelease
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: plannedRelease
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: plannedStart
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: regressionTests
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: sameGapElsewhere
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: sharedSections
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: stagesDelivered
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: statusReason
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: switchedOff
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: synchronizationPoints
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: takenIn
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.
+
+  - token: userVisibleOutcome
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a member, field or enum value of the release document
+      `PRM` (`D14ProductReleaseManagement`: its release, change items, defect
+      details, providers, synchronization points, delivery record; a
+      dependency change's `spec.generated` fields), which reached the
+      vocabulary as DOCUMENT CONTENT through the release-checks corpus
+      (`corpus/release_check_cases.json`, its documents under
+      `corpus/release/`). It matched a Dart identifier of the same name by
+      shape, not by meaning.

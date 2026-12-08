@@ -31,6 +31,7 @@ package folder does the same.
 | `:spec-authorization` | `<sbp.tomspecs.yaml>` | Operations, the role matrix, screens and use cases agree. |
 | `:spec-coverage` | `<sample.tomspecs.yaml> <sbp.tomspecs.yaml> [<old.tomspecs.yaml>] [--tsv <out.tsv>]` | How much of the model the document fills, per configured row, and the class of every empty section. |
 | `:spec-fill-frem` | `<doc.tomspecs.yaml> [--dry-run] [--rendition <doc.tomspecs.md>]` | Fills every functional requirement's `FREM` (version, last modified, modified by) from the document's git history; see [Filling FREM from git](#filling-frem-from-git). |
+| `:spec-sync-report` | `<doc.tomspecs.yaml>… [--pairs <ids>] [--at-gate] [--json]` | The document-set validation; a set holding a release document `PRM` is checked with its Blueprint too; see [Checking a release document with its Blueprint](#checking-a-release-document-with-its-blueprint). |
 | `:spec-prm-migrate` | `--blueprint <sbp.tomspecs.yaml> [--detail <doc.tomspecs.yaml>…] --prm <prm.tomspecs.yaml> [--expected-revision <rev>] [--stage-folder <dir>] [--dry-run] [--json]` | Moves the Blueprint's deprecated release fields into a release document (`PRM`) and lists the texts a person moves; see [Moving the release fields into the PRM](#moving-the-release-fields-into-the-prm). |
 
 Exit codes: `0` clean, `1` findings, `2` usage error (or a refused import).
@@ -354,6 +355,40 @@ everything and writes nothing.
 
 Exit codes: `0` done (or nothing to move), `1` conflicts, `2` usage or a
 refusal.
+
+## Checking a release document with its Blueprint
+
+A release's `PRM` is loaded into one model with the release's copy of the
+Solution Blueprint and checked with it (`tom_specs_model_rules.md` §2.7, *the
+seven checks*; `tom_specs_release_cycles.md` §RCY-PRM-CHK). Give both to
+`:spec-sync-report` with the rest of the release's documents:
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-sync-report \
+  releases/1.1.0/tom_uam.sbp.tomspecs.yaml \
+  releases/1.1.0/tom_uam.prm.tomspecs.yaml --at-gate
+```
+
+Each finding is a `RELEASE FINDING` (or `RELEASE INFO`) line with its code,
+the `PRM` path, the field and what it concerns; `--json` lists them under
+`releaseFindings` and counts them in `countsByCode`. A finding makes the run
+exit `1`; an info entry does not.
+
+| Code | What it says |
+| --- | --- |
+| `prmReference` | A reference does not resolve: a feature (`FPE`), requirement (`FRE`, `TERQ`, `SECRQ`, `ORRQ`) or stage (`STAGE`) in the set's documents, a provider of the `PRM`, an interface path of a dependency change, a shared section (`SHSEC`), a change item, an item a change item `replaces` of a replayed release, the base release's version (its form only: other releases are not loaded). Without a Blueprint in the set, the references into it are not checked (info). |
+| `prmCategory` | A change item's category is not one the release kind takes (`tom_specs_release_cycles.md` §RCY-MOD-KND): the initial development takes none, an emergency only D and F, a patch A, D and F, a minor A to D and F, a major A to F. An emergency's D and F items (urgent only) and a patch's A items (fix-sized only) are info: a person confirms them in the planning review. Dropped and moved items are not checked. |
+| `prmBlockedFeature` | A category C item names a feature a dependency change needs (`spec.neededBy.features`) while it is still unavailable: not every todo it filed (`spec.generated`, at least one) is `completed`, and its `due` is absent or later than the release's planned release date. |
+| `prmUnnamedChange` | A heading change id (`changes`, in any document of the set) names no item of the change set, or a qualified item of a release that is not taken in. |
+| `prmUnchangedItem` | An item `specified`, `realized` or `delivered` that no heading names, except a category F item of root cause F1 or F2, which may change only code. |
+| `prmDefectDetail` | A category F item lacks its root cause, clarification, regression test, red-green evidence (a base run that fails, a release run that passes) or escape note: info before a gate, a finding with `--at-gate`. |
+| `prmClarificationOrigin` | A clarification's `origin` names this release (`<version>:CHI-ITEM-<n>`) but no category F item of its change set. |
+| `prmDelivery` | An item is `delivered` without a delivery record entry holding all five conditions, or a `released` release lacks its delivery record or the path of its change report. |
+
+The model rules' check 6 — the version unique in the product, the base
+released, one release that is not an emergency in work per line — needs the
+product's other releases; the runtime's `releaseLineFindings` runs it over a
+list of releases.
 
 ## The project's data: `<spec-root>/checks/`
 

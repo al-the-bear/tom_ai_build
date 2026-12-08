@@ -24,6 +24,7 @@ import 'embedded_case_runner.dart';
 import 'notation_docspecs_cases.dart';
 import 'reading_view_docspecs_cases.dart';
 import 'reading_view_markdown_import_cases.dart';
+import 'release_case_runner.dart';
 import 'strip_case_runner.dart';
 
 void main() {
@@ -2117,12 +2118,137 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_EMBEDDED'] == '1',
   );
+
+  // `UPDATE_RELEASE=1` rewrites this tier's files alone.
+  _releaseGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_RELEASE'] == '1',
+  );
 }
 
 /// `embedded_cases.json` (SOM §11.3 rule 7): the corpus files the builder
 /// writes (`UPDATE_CORPUS=1`), every case replayed to its `expect`, and the
 /// log equal to `golden/embedded/dart.log` (the TypeScript runtime writes
 /// `typescript.log`, which must equal it).
+/// `release_check_cases.json` (the release document `PRM` and its checks,
+/// `tom_specs_model_rules.md` §2.7; the heading change ids, SOM §11.2): the
+/// corpus files the builder writes (`UPDATE_CORPUS=1`, or `UPDATE_RELEASE=1`
+/// for this tier alone) with their test fixture copies, every case replayed
+/// to its `expect`, and the log equal to `golden/release/dart.log` (the
+/// TypeScript runtime writes `typescript.log`, which must equal it).
+void _releaseGroup(Directory corpusDir, bool update) {
+  group('release_check_cases.json (the release document PRM, '
+      '`tom_specs_model_rules.md` §2.7)', () {
+    final corpus = corpusDir.path;
+    final golden = File('$corpus/../golden/release/dart.log');
+    final fixtures = '${Directory.current.path}/test/fixtures/release';
+
+    setUpAll(() {
+      if (!update) return;
+      for (final MapEntry(key: path, value: text)
+          in releaseCorpusFiles().entries) {
+        File('$corpus/$path')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(text);
+        File('$fixtures/${path.split('/').last}')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(text);
+      }
+      final ctx = ReleaseCaseContext(
+        corpus,
+        SpecModel.fromJson(
+          jsonDecode(File('$corpus/release.meta.json').readAsStringSync())
+              as Map<String, dynamic>,
+        ),
+      );
+      final cases = buildReleaseCases(ctx);
+      File(
+        '$corpus/release_check_cases.json',
+      ).writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          releaseLog((cases['cases'] as List).cast<Map<String, dynamic>>()),
+        );
+    });
+
+    Map<String, dynamic> onDisk() =>
+        jsonDecode(File('$corpus/release_check_cases.json').readAsStringSync())
+            as Map<String, dynamic>;
+
+    test('the model and the documents are the builder\'s', () {
+      for (final MapEntry(key: path, value: text)
+          in releaseCorpusFiles().entries) {
+        expect(File('$corpus/$path').readAsStringSync(), text, reason: path);
+      }
+    });
+
+    test('the case inputs and the category table are the builder\'s', () {
+      final file = onDisk();
+      final inputs = [
+        for (final c in (file['cases'] as List).cast<Map<String, dynamic>>())
+          {...c}..remove('expect'),
+      ];
+      expect(inputs, jsonDecode(jsonEncode(releaseCaseInputs())));
+      expect(
+        file['categoryTable'],
+        jsonDecode(jsonEncode(kReleaseCategoryTable)),
+      );
+    });
+
+    test('every case replays to its expect', () {
+      final file = onDisk();
+      final ctx = ReleaseCaseContext(
+        corpus,
+        SpecModel.fromJson(
+          jsonDecode(File('$corpus/${file['model']}').readAsStringSync())
+              as Map<String, dynamic>,
+        ),
+      );
+      for (final c in (file['cases'] as List).cast<Map<String, dynamic>>()) {
+        expect(
+          jsonDecode(jsonEncode(runReleaseCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every check has a failing and a passing case', () {
+      final cases = (onDisk()['cases'] as List).cast<Map<String, dynamic>>();
+      final failing = {
+        for (final c in cases)
+          if (c['kind'] == 'checks' || c['kind'] == 'line')
+            for (final f
+                in ((c['expect'] as Map)['findings'] as List).cast<Map>())
+              if (f['severity'] == 'finding') f['code'],
+      };
+      expect(failing, {for (final v in SpecReleaseFindingCode.values) v.name});
+      expect(
+        cases.where(
+          (c) =>
+              c['kind'] == 'checks' &&
+              ((c['expect'] as Map)['findings'] as List).isEmpty,
+        ),
+        isNotEmpty,
+      );
+      expect(
+        cases.where(
+          (c) =>
+              c['kind'] == 'line' &&
+              ((c['expect'] as Map)['findings'] as List).isEmpty,
+        ),
+        isNotEmpty,
+      );
+    });
+
+    test('the log equals golden/release/dart.log', () {
+      final cases = (onDisk()['cases'] as List).cast<Map<String, dynamic>>();
+      expect(releaseLog(cases), golden.readAsStringSync());
+    });
+  });
+}
+
 void _embeddedGroup(Directory corpusDir, bool update) {
   group('embedded_cases.json (embedded sections, SOM §11.3 rule 7)', () {
     final corpus = corpusDir.path;

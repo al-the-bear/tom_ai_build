@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- The release document `PRM` read with its release's Blueprint and checked
+  (`tom_specs_model_rules.md` §2.7), `lib/src/release/`: `SpecRelease.read`
+  (typed views of the release, the change items with their defect details,
+  the providers, the dependency changes through `embedded()`, the
+  synchronization points, the impact set and the delivery record),
+  `releaseChecks(set, atGate:)` (`SpecReleaseFinding`:
+  `prmReference`, `prmCategory`, `prmBlockedFeature`, `prmUnnamedChange`,
+  `prmUnchangedItem`, `prmDefectDetail`, `prmClarificationOrigin`,
+  `prmDelivery`; severity finding or info), `releaseLineFindings`
+  (`prmVersion`, `prmBase`, `prmLineInWork`), the category table
+  `kReleaseCategoryTable` and the change-item forms (`SpecChangeItemRef`,
+  `kChangeItemPattern`, `changesProblem`).
+- The heading change ids of a release (SOM §11.2 `changes`, SOM §12.3 rule 6):
+  `SpecDocument.changes(path)`, `setChanges(path, items)`, `changesPaths`;
+  the Markdown codec reads and writes `changes="…"` after `codeSpec` and
+  `units` (`SpecDocumentMarkdown.changesOf`, `SpecMarkdownResult.changes`),
+  the YAML codec a `changes:` list beside `units:` (in the collision guard);
+  the snapshot, undo state, list moves, purge, assembly, review merge and
+  strip merge carry them as they carry `units`. `validateDocument` reports
+  `changesMalformed` (SOM §11.9.5).
 - Embedded sections (SOM §11.3 rule 7, §12.3 rule 8), `spec_embedded.dart`:
   `SpecDocument.embedded`, `setEmbedded` (canonical YAML, refusing a value its
   schema does not accept and a stored block that does not parse) and

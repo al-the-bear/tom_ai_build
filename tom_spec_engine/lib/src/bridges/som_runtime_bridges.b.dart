@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
-// Sources: 39 files
-// Generated: 2026-12-08T16:35:51.930668 by tom_d4rt_generator 1.72.0
+// Sources: 42 files
+// Generated: 2026-12-08T19:18:56.161178 by tom_d4rt_generator 1.72.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -47,13 +47,13 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_19;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_20;
-import 'package:tom_som_dart_runtime/src/spec_links_validator.dart'
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_21;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_22;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_23;
-import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+import 'package:tom_som_dart_runtime/src/spec_links_validator.dart'
     as $tom_som_dart_runtime_24;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_25;
@@ -69,13 +69,13 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_30;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_31;
-import 'package:tom_som_dart_runtime/src/spec_review_annotations.dart'
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_32;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_33;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_34;
-import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+import 'package:tom_som_dart_runtime/src/spec_review_annotations.dart'
     as $tom_som_dart_runtime_35;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_36;
@@ -85,6 +85,12 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_38;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     as $tom_som_dart_runtime_39;
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+    as $tom_som_dart_runtime_40;
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+    as $tom_som_dart_runtime_41;
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+    as $tom_som_dart_runtime_42;
 
 /// Bridge class for som_runtime module.
 class SomRuntimeBridge {
@@ -281,6 +287,24 @@ class SomRuntimeBridge {
       _createSpecPlaceFilterBridge(),
       _createSpecSameAsBindingBridge(),
       _createSpecSectionPositionBridge(),
+      _createSpecChangeItemRefBridge(),
+      _createSpecReleasePartBridge(),
+      _createSpecTakenInReleaseBridge(),
+      _createSpecReplayedReleaseBridge(),
+      _createSpecChangeItemBridge(),
+      _createSpecDefectDetailBridge(),
+      _createSpecEvidenceRunBridge(),
+      _createSpecGapClosureBridge(),
+      _createSpecProviderBridge(),
+      _createSpecGeneratedTodoBridge(),
+      _createSpecDependencyChangeBridge(),
+      _createSpecSyncPointBridge(),
+      _createSpecDeliveredItemBridge(),
+      _createSpecSwitchedOffFeatureBridge(),
+      _createSpecFeatureStatusBridge(),
+      _createSpecDeliveryRecordBridge(),
+      _createSpecReleaseBridge(),
+      _createSpecReleaseFindingBridge(),
       _createSpecNodeProjectionBridge(),
       _createSpecQueryMatchBridge(),
       _createSpecQueryBridge(),
@@ -490,6 +514,24 @@ class SomRuntimeBridge {
       'SpecPlaceFilter': _createSpecPlaceFilterBridge,
       'SpecSameAsBinding': _createSpecSameAsBindingBridge,
       'SpecSectionPosition': _createSpecSectionPositionBridge,
+      'SpecChangeItemRef': _createSpecChangeItemRefBridge,
+      'SpecReleasePart': _createSpecReleasePartBridge,
+      'SpecTakenInRelease': _createSpecTakenInReleaseBridge,
+      'SpecReplayedRelease': _createSpecReplayedReleaseBridge,
+      'SpecChangeItem': _createSpecChangeItemBridge,
+      'SpecDefectDetail': _createSpecDefectDetailBridge,
+      'SpecEvidenceRun': _createSpecEvidenceRunBridge,
+      'SpecGapClosure': _createSpecGapClosureBridge,
+      'SpecProvider': _createSpecProviderBridge,
+      'SpecGeneratedTodo': _createSpecGeneratedTodoBridge,
+      'SpecDependencyChange': _createSpecDependencyChangeBridge,
+      'SpecSyncPoint': _createSpecSyncPointBridge,
+      'SpecDeliveredItem': _createSpecDeliveredItemBridge,
+      'SpecSwitchedOffFeature': _createSpecSwitchedOffFeatureBridge,
+      'SpecFeatureStatus': _createSpecFeatureStatusBridge,
+      'SpecDeliveryRecord': _createSpecDeliveryRecordBridge,
+      'SpecRelease': _createSpecReleaseBridge,
+      'SpecReleaseFinding': _createSpecReleaseFindingBridge,
       'SpecNodeProjection': _createSpecNodeProjectionBridge,
       'SpecQueryMatch': _createSpecQueryMatchBridge,
       'SpecQuery': _createSpecQueryBridge,
@@ -524,205 +566,223 @@ class SomRuntimeBridge {
           $tom_som_dart_runtime_1.DocSpecsDocumentSection,
       'DocSpecsSchema': $tom_som_dart_runtime_1.DocSpecsSchema,
       'DocSpecsValidator': $tom_som_dart_runtime_1.DocSpecsValidator,
-      'SpecAnswerEntry': $tom_som_dart_runtime_4.SpecAnswerEntry,
-      'SpecAnswerCounts': $tom_som_dart_runtime_4.SpecAnswerCounts,
-      'SpecAnswerExtract': $tom_som_dart_runtime_4.SpecAnswerExtract,
+      'SpecAnswerEntry': $tom_som_dart_runtime_7.SpecAnswerEntry,
+      'SpecAnswerCounts': $tom_som_dart_runtime_7.SpecAnswerCounts,
+      'SpecAnswerExtract': $tom_som_dart_runtime_7.SpecAnswerExtract,
       'SpecAnswerRenderOptions':
-          $tom_som_dart_runtime_4.SpecAnswerRenderOptions,
-      'SpecParagraph': $tom_som_dart_runtime_32.SpecParagraph,
-      'SpecQuestionOption': $tom_som_dart_runtime_32.SpecQuestionOption,
-      'SpecMarkVote': $tom_som_dart_runtime_32.SpecMarkVote,
-      'SpecIndividualAnswer': $tom_som_dart_runtime_32.SpecIndividualAnswer,
+          $tom_som_dart_runtime_7.SpecAnswerRenderOptions,
+      'SpecParagraph': $tom_som_dart_runtime_35.SpecParagraph,
+      'SpecQuestionOption': $tom_som_dart_runtime_35.SpecQuestionOption,
+      'SpecMarkVote': $tom_som_dart_runtime_35.SpecMarkVote,
+      'SpecIndividualAnswer': $tom_som_dart_runtime_35.SpecIndividualAnswer,
       'SpecConflictAlternative':
-          $tom_som_dart_runtime_32.SpecConflictAlternative,
-      'SpecReviewAnnotation': $tom_som_dart_runtime_32.SpecReviewAnnotation,
+          $tom_som_dart_runtime_35.SpecConflictAlternative,
+      'SpecReviewAnnotation': $tom_som_dart_runtime_35.SpecReviewAnnotation,
       'SpecReviewAnnotationCounts':
-          $tom_som_dart_runtime_32.SpecReviewAnnotationCounts,
-      'SpecQuestionDraft': $tom_som_dart_runtime_32.SpecQuestionDraft,
-      'SpecMarkEntry': $tom_som_dart_runtime_32.SpecMarkEntry,
-      'SpecMarkOutcome': $tom_som_dart_runtime_32.SpecMarkOutcome,
-      'SpecMarkIssue': $tom_som_dart_runtime_32.SpecMarkIssue,
-      'SpecConflictOutcome': $tom_som_dart_runtime_32.SpecConflictOutcome,
-      'SpecMarkReport': $tom_som_dart_runtime_32.SpecMarkReport,
-      'SpecMarkRefusal': $tom_som_dart_runtime_32.SpecMarkRefusal,
+          $tom_som_dart_runtime_35.SpecReviewAnnotationCounts,
+      'SpecQuestionDraft': $tom_som_dart_runtime_35.SpecQuestionDraft,
+      'SpecMarkEntry': $tom_som_dart_runtime_35.SpecMarkEntry,
+      'SpecMarkOutcome': $tom_som_dart_runtime_35.SpecMarkOutcome,
+      'SpecMarkIssue': $tom_som_dart_runtime_35.SpecMarkIssue,
+      'SpecConflictOutcome': $tom_som_dart_runtime_35.SpecConflictOutcome,
+      'SpecMarkReport': $tom_som_dart_runtime_35.SpecMarkReport,
+      'SpecMarkRefusal': $tom_som_dart_runtime_35.SpecMarkRefusal,
       'SpecReviewAnnotationError':
-          $tom_som_dart_runtime_32.SpecReviewAnnotationError,
-      'SpecReviewAnnotations': $tom_som_dart_runtime_32.SpecReviewAnnotations,
-      'SpecMarkedChange': $tom_som_dart_runtime_32.SpecMarkedChange,
-      'SpecReviewMember': $tom_som_dart_runtime_33.SpecReviewMember,
-      'SpecReviewedCopy': $tom_som_dart_runtime_33.SpecReviewedCopy,
-      'SpecReviewMergeOptions': $tom_som_dart_runtime_33.SpecReviewMergeOptions,
-      'SpecReviewMergeError': $tom_som_dart_runtime_33.SpecReviewMergeError,
-      'SpecMergeReviewer': $tom_som_dart_runtime_33.SpecMergeReviewer,
-      'SpecMergeConflict': $tom_som_dart_runtime_33.SpecMergeConflict,
-      'SpecMergeVotes': $tom_som_dart_runtime_33.SpecMergeVotes,
-      'SpecMergeUnanimous': $tom_som_dart_runtime_33.SpecMergeUnanimous,
-      'SpecMergeAnswers': $tom_som_dart_runtime_33.SpecMergeAnswers,
-      'SpecMergeComment': $tom_som_dart_runtime_33.SpecMergeComment,
-      'SpecMergeAddition': $tom_som_dart_runtime_33.SpecMergeAddition,
-      'SpecMergeGuestQuestion': $tom_som_dart_runtime_33.SpecMergeGuestQuestion,
-      'SpecMergeRevision': $tom_som_dart_runtime_33.SpecMergeRevision,
-      'SpecReviewMergeReport': $tom_som_dart_runtime_33.SpecReviewMergeReport,
-      'SpecReviewMergeResult': $tom_som_dart_runtime_33.SpecReviewMergeResult,
-      'SpecChip': $tom_som_dart_runtime_3.SpecChip,
-      'SpecRowExtras': $tom_som_dart_runtime_3.SpecRowExtras,
-      'CodeSpecsRouting': $tom_som_dart_runtime_6.CodeSpecsRouting,
-      'CodeSpecsExtractEntry': $tom_som_dart_runtime_6.CodeSpecsExtractEntry,
-      'CodeSpecsSlice': $tom_som_dart_runtime_6.CodeSpecsSlice,
-      'CodeSpecsStep': $tom_som_dart_runtime_6.CodeSpecsStep,
-      'CodeSpecsFieldRef': $tom_som_dart_runtime_6.CodeSpecsFieldRef,
+          $tom_som_dart_runtime_35.SpecReviewAnnotationError,
+      'SpecReviewAnnotations': $tom_som_dart_runtime_35.SpecReviewAnnotations,
+      'SpecMarkedChange': $tom_som_dart_runtime_35.SpecMarkedChange,
+      'SpecReviewMember': $tom_som_dart_runtime_36.SpecReviewMember,
+      'SpecReviewedCopy': $tom_som_dart_runtime_36.SpecReviewedCopy,
+      'SpecReviewMergeOptions': $tom_som_dart_runtime_36.SpecReviewMergeOptions,
+      'SpecReviewMergeError': $tom_som_dart_runtime_36.SpecReviewMergeError,
+      'SpecMergeReviewer': $tom_som_dart_runtime_36.SpecMergeReviewer,
+      'SpecMergeConflict': $tom_som_dart_runtime_36.SpecMergeConflict,
+      'SpecMergeVotes': $tom_som_dart_runtime_36.SpecMergeVotes,
+      'SpecMergeUnanimous': $tom_som_dart_runtime_36.SpecMergeUnanimous,
+      'SpecMergeAnswers': $tom_som_dart_runtime_36.SpecMergeAnswers,
+      'SpecMergeComment': $tom_som_dart_runtime_36.SpecMergeComment,
+      'SpecMergeAddition': $tom_som_dart_runtime_36.SpecMergeAddition,
+      'SpecMergeGuestQuestion': $tom_som_dart_runtime_36.SpecMergeGuestQuestion,
+      'SpecMergeRevision': $tom_som_dart_runtime_36.SpecMergeRevision,
+      'SpecReviewMergeReport': $tom_som_dart_runtime_36.SpecReviewMergeReport,
+      'SpecReviewMergeResult': $tom_som_dart_runtime_36.SpecReviewMergeResult,
+      'SpecChip': $tom_som_dart_runtime_6.SpecChip,
+      'SpecRowExtras': $tom_som_dart_runtime_6.SpecRowExtras,
+      'CodeSpecsRouting': $tom_som_dart_runtime_9.CodeSpecsRouting,
+      'CodeSpecsExtractEntry': $tom_som_dart_runtime_9.CodeSpecsExtractEntry,
+      'CodeSpecsSlice': $tom_som_dart_runtime_9.CodeSpecsSlice,
+      'CodeSpecsStep': $tom_som_dart_runtime_9.CodeSpecsStep,
+      'CodeSpecsFieldRef': $tom_som_dart_runtime_9.CodeSpecsFieldRef,
       'CodeSpecsRequiredArgument':
-          $tom_som_dart_runtime_6.CodeSpecsRequiredArgument,
-      'CodeSpecsCarrier': $tom_som_dart_runtime_6.CodeSpecsCarrier,
-      'CodeSpecsArea': $tom_som_dart_runtime_6.CodeSpecsArea,
-      'CodeSpecsAreaCatalog': $tom_som_dart_runtime_6.CodeSpecsAreaCatalog,
-      'CodeSpecsExtract': $tom_som_dart_runtime_6.CodeSpecsExtract,
-      'CodeSpecsExtractError': $tom_som_dart_runtime_6.CodeSpecsExtractError,
-      'CodeSpecsExtractor': $tom_som_dart_runtime_6.CodeSpecsExtractor,
+          $tom_som_dart_runtime_9.CodeSpecsRequiredArgument,
+      'CodeSpecsCarrier': $tom_som_dart_runtime_9.CodeSpecsCarrier,
+      'CodeSpecsArea': $tom_som_dart_runtime_9.CodeSpecsArea,
+      'CodeSpecsAreaCatalog': $tom_som_dart_runtime_9.CodeSpecsAreaCatalog,
+      'CodeSpecsExtract': $tom_som_dart_runtime_9.CodeSpecsExtract,
+      'CodeSpecsExtractError': $tom_som_dart_runtime_9.CodeSpecsExtractError,
+      'CodeSpecsExtractor': $tom_som_dart_runtime_9.CodeSpecsExtractor,
       'SpecGenerationUnitMapping':
-          $tom_som_dart_runtime_18.SpecGenerationUnitMapping,
-      'SpecGenerationUnit': $tom_som_dart_runtime_18.SpecGenerationUnit,
-      'SpecImpactRow': $tom_som_dart_runtime_19.SpecImpactRow,
-      'SpecImpactRootWalk': $tom_som_dart_runtime_19.SpecImpactRootWalk,
-      'SpecImpactFolder': $tom_som_dart_runtime_19.SpecImpactFolder,
+          $tom_som_dart_runtime_21.SpecGenerationUnitMapping,
+      'SpecGenerationUnit': $tom_som_dart_runtime_21.SpecGenerationUnit,
+      'SpecImpactRow': $tom_som_dart_runtime_22.SpecImpactRow,
+      'SpecImpactRootWalk': $tom_som_dart_runtime_22.SpecImpactRootWalk,
+      'SpecImpactFolder': $tom_som_dart_runtime_22.SpecImpactFolder,
       'SpecImpactLevelDocument':
-          $tom_som_dart_runtime_19.SpecImpactLevelDocument,
-      'SpecImpactLevel': $tom_som_dart_runtime_19.SpecImpactLevel,
-      'CodeSpecsGateFinding': $tom_som_dart_runtime_7.CodeSpecsGateFinding,
+          $tom_som_dart_runtime_22.SpecImpactLevelDocument,
+      'SpecImpactLevel': $tom_som_dart_runtime_22.SpecImpactLevel,
+      'CodeSpecsGateFinding': $tom_som_dart_runtime_10.CodeSpecsGateFinding,
       'CodeSpecsGateCheckResult':
-          $tom_som_dart_runtime_7.CodeSpecsGateCheckResult,
-      'CodeSpecsGateReport': $tom_som_dart_runtime_7.CodeSpecsGateReport,
-      'CodeSpecsGate': $tom_som_dart_runtime_7.CodeSpecsGate,
-      'CodeSpecsRecordError': $tom_som_dart_runtime_8.CodeSpecsRecordError,
-      'CodeSpecsGateGap': $tom_som_dart_runtime_8.CodeSpecsGateGap,
-      'CodeSpecsGateEntry': $tom_som_dart_runtime_8.CodeSpecsGateEntry,
-      'CodeSpecsGateRecord': $tom_som_dart_runtime_8.CodeSpecsGateRecord,
-      'CodeSpecsExcludedArea': $tom_som_dart_runtime_8.CodeSpecsExcludedArea,
-      'CodeSpecsExtractSet': $tom_som_dart_runtime_8.CodeSpecsExtractSet,
-      'SomNode': $tom_som_dart_runtime_2.SomNode,
-      'SomScalar': $tom_som_dart_runtime_2.SomScalar,
-      'SomList': $tom_som_dart_runtime_2.SomList,
-      'SomVersionException': $tom_som_dart_runtime_2.SomVersionException,
-      'SpecDocument': $tom_som_dart_runtime_9.SpecDocument,
-      'SpecListItemMove': $tom_som_dart_runtime_9.SpecListItemMove,
-      'SpecDocumentState': $tom_som_dart_runtime_9.SpecDocumentState,
-      'SpecAssemblyOverlap': $tom_som_dart_runtime_10.SpecAssemblyOverlap,
-      'SpecDocumentAssembly': $tom_som_dart_runtime_10.SpecDocumentAssembly,
-      'SpecMarkdownRejection': $tom_som_dart_runtime_11.SpecMarkdownRejection,
-      'SpecMarkdownResult': $tom_som_dart_runtime_11.SpecMarkdownResult,
-      'SpecMarkdownImport': $tom_som_dart_runtime_11.SpecMarkdownImport,
-      'SpecDocumentMarkdown': $tom_som_dart_runtime_11.SpecDocumentMarkdown,
-      'MarkdownFenceTracker': $tom_som_dart_runtime_11.MarkdownFenceTracker,
-      'SpecMarkdownRendition': $tom_som_dart_runtime_11.SpecMarkdownRendition,
-      'SpecSetRenditionMember': $tom_som_dart_runtime_13.SpecSetRenditionMember,
-      'SpecDocumentSetError': $tom_som_dart_runtime_12.SpecDocumentSetError,
-      'SpecSyncPair': $tom_som_dart_runtime_12.SpecSyncPair,
-      'SpecDocumentSet': $tom_som_dart_runtime_12.SpecDocumentSet,
-      'SpecSyncPlace': $tom_som_dart_runtime_12.SpecSyncPlace,
-      'SpecSyncFinding': $tom_som_dart_runtime_12.SpecSyncFinding,
-      'SpecSyncReport': $tom_som_dart_runtime_12.SpecSyncReport,
-      'SpecRenameError': $tom_som_dart_runtime_12.SpecRenameError,
-      'SpecRenameChange': $tom_som_dart_runtime_12.SpecRenameChange,
-      'SpecBackfillError': $tom_som_dart_runtime_12.SpecBackfillError,
-      'SpecBackfillChange': $tom_som_dart_runtime_12.SpecBackfillChange,
-      'SpecBackfillLeft': $tom_som_dart_runtime_12.SpecBackfillLeft,
-      'SpecBackfillResult': $tom_som_dart_runtime_12.SpecBackfillResult,
-      'SpecPrefillError': $tom_som_dart_runtime_12.SpecPrefillError,
-      'SpecPrefillResult': $tom_som_dart_runtime_12.SpecPrefillResult,
-      'SpecStripUsageError': $tom_som_dart_runtime_14.SpecStripUsageError,
-      'SpecStripOptions': $tom_som_dart_runtime_14.SpecStripOptions,
-      'SpecReadableSource': $tom_som_dart_runtime_14.SpecReadableSource,
-      'SpecReadableHeader': $tom_som_dart_runtime_14.SpecReadableHeader,
-      'SpecStripPiece': $tom_som_dart_runtime_14.SpecStripPiece,
-      'SpecAppendixEntry': $tom_som_dart_runtime_14.SpecAppendixEntry,
-      'SpecStripTextResult': $tom_som_dart_runtime_14.SpecStripTextResult,
-      'SpecStripValueRef': $tom_som_dart_runtime_14.SpecStripValueRef,
-      'SpecStrippedValue': $tom_som_dart_runtime_14.SpecStrippedValue,
-      'SpecStripKept': $tom_som_dart_runtime_14.SpecStripKept,
-      'SpecStripFinding': $tom_som_dart_runtime_14.SpecStripFinding,
-      'SpecStripResult': $tom_som_dart_runtime_14.SpecStripResult,
-      'SpecDocumentStrip': $tom_som_dart_runtime_14.SpecDocumentStrip,
-      'SpecStripMergePlaced': $tom_som_dart_runtime_14.SpecStripMergePlaced,
-      'SpecStripMergeConflict': $tom_som_dart_runtime_14.SpecStripMergeConflict,
-      'SpecStripValueMerge': $tom_som_dart_runtime_14.SpecStripValueMerge,
-      'SpecStripMergedValue': $tom_som_dart_runtime_14.SpecStripMergedValue,
-      'SpecStripMergeRefusal': $tom_som_dart_runtime_14.SpecStripMergeRefusal,
-      'SpecStripMergeResult': $tom_som_dart_runtime_14.SpecStripMergeResult,
-      'SpecStripMerge': $tom_som_dart_runtime_14.SpecStripMerge,
+          $tom_som_dart_runtime_10.CodeSpecsGateCheckResult,
+      'CodeSpecsGateReport': $tom_som_dart_runtime_10.CodeSpecsGateReport,
+      'CodeSpecsGate': $tom_som_dart_runtime_10.CodeSpecsGate,
+      'CodeSpecsRecordError': $tom_som_dart_runtime_11.CodeSpecsRecordError,
+      'CodeSpecsGateGap': $tom_som_dart_runtime_11.CodeSpecsGateGap,
+      'CodeSpecsGateEntry': $tom_som_dart_runtime_11.CodeSpecsGateEntry,
+      'CodeSpecsGateRecord': $tom_som_dart_runtime_11.CodeSpecsGateRecord,
+      'CodeSpecsExcludedArea': $tom_som_dart_runtime_11.CodeSpecsExcludedArea,
+      'CodeSpecsExtractSet': $tom_som_dart_runtime_11.CodeSpecsExtractSet,
+      'SomNode': $tom_som_dart_runtime_5.SomNode,
+      'SomScalar': $tom_som_dart_runtime_5.SomScalar,
+      'SomList': $tom_som_dart_runtime_5.SomList,
+      'SomVersionException': $tom_som_dart_runtime_5.SomVersionException,
+      'SpecDocument': $tom_som_dart_runtime_12.SpecDocument,
+      'SpecListItemMove': $tom_som_dart_runtime_12.SpecListItemMove,
+      'SpecDocumentState': $tom_som_dart_runtime_12.SpecDocumentState,
+      'SpecAssemblyOverlap': $tom_som_dart_runtime_13.SpecAssemblyOverlap,
+      'SpecDocumentAssembly': $tom_som_dart_runtime_13.SpecDocumentAssembly,
+      'SpecMarkdownRejection': $tom_som_dart_runtime_14.SpecMarkdownRejection,
+      'SpecMarkdownResult': $tom_som_dart_runtime_14.SpecMarkdownResult,
+      'SpecMarkdownImport': $tom_som_dart_runtime_14.SpecMarkdownImport,
+      'SpecDocumentMarkdown': $tom_som_dart_runtime_14.SpecDocumentMarkdown,
+      'MarkdownFenceTracker': $tom_som_dart_runtime_14.MarkdownFenceTracker,
+      'SpecMarkdownRendition': $tom_som_dart_runtime_14.SpecMarkdownRendition,
+      'SpecSetRenditionMember': $tom_som_dart_runtime_16.SpecSetRenditionMember,
+      'SpecDocumentSetError': $tom_som_dart_runtime_15.SpecDocumentSetError,
+      'SpecSyncPair': $tom_som_dart_runtime_15.SpecSyncPair,
+      'SpecDocumentSet': $tom_som_dart_runtime_15.SpecDocumentSet,
+      'SpecSyncPlace': $tom_som_dart_runtime_15.SpecSyncPlace,
+      'SpecSyncFinding': $tom_som_dart_runtime_15.SpecSyncFinding,
+      'SpecSyncReport': $tom_som_dart_runtime_15.SpecSyncReport,
+      'SpecRenameError': $tom_som_dart_runtime_15.SpecRenameError,
+      'SpecRenameChange': $tom_som_dart_runtime_15.SpecRenameChange,
+      'SpecBackfillError': $tom_som_dart_runtime_15.SpecBackfillError,
+      'SpecBackfillChange': $tom_som_dart_runtime_15.SpecBackfillChange,
+      'SpecBackfillLeft': $tom_som_dart_runtime_15.SpecBackfillLeft,
+      'SpecBackfillResult': $tom_som_dart_runtime_15.SpecBackfillResult,
+      'SpecPrefillError': $tom_som_dart_runtime_15.SpecPrefillError,
+      'SpecPrefillResult': $tom_som_dart_runtime_15.SpecPrefillResult,
+      'SpecStripUsageError': $tom_som_dart_runtime_17.SpecStripUsageError,
+      'SpecStripOptions': $tom_som_dart_runtime_17.SpecStripOptions,
+      'SpecReadableSource': $tom_som_dart_runtime_17.SpecReadableSource,
+      'SpecReadableHeader': $tom_som_dart_runtime_17.SpecReadableHeader,
+      'SpecStripPiece': $tom_som_dart_runtime_17.SpecStripPiece,
+      'SpecAppendixEntry': $tom_som_dart_runtime_17.SpecAppendixEntry,
+      'SpecStripTextResult': $tom_som_dart_runtime_17.SpecStripTextResult,
+      'SpecStripValueRef': $tom_som_dart_runtime_17.SpecStripValueRef,
+      'SpecStrippedValue': $tom_som_dart_runtime_17.SpecStrippedValue,
+      'SpecStripKept': $tom_som_dart_runtime_17.SpecStripKept,
+      'SpecStripFinding': $tom_som_dart_runtime_17.SpecStripFinding,
+      'SpecStripResult': $tom_som_dart_runtime_17.SpecStripResult,
+      'SpecDocumentStrip': $tom_som_dart_runtime_17.SpecDocumentStrip,
+      'SpecStripMergePlaced': $tom_som_dart_runtime_17.SpecStripMergePlaced,
+      'SpecStripMergeConflict': $tom_som_dart_runtime_17.SpecStripMergeConflict,
+      'SpecStripValueMerge': $tom_som_dart_runtime_17.SpecStripValueMerge,
+      'SpecStripMergedValue': $tom_som_dart_runtime_17.SpecStripMergedValue,
+      'SpecStripMergeRefusal': $tom_som_dart_runtime_17.SpecStripMergeRefusal,
+      'SpecStripMergeResult': $tom_som_dart_runtime_17.SpecStripMergeResult,
+      'SpecStripMerge': $tom_som_dart_runtime_17.SpecStripMerge,
       'SpecYamlFormatException':
-          $tom_som_dart_runtime_15.SpecYamlFormatException,
-      'SpecYamlContents': $tom_som_dart_runtime_15.SpecYamlContents,
-      'SpecDocumentYaml': $tom_som_dart_runtime_15.SpecDocumentYaml,
-      'SpecEditor': $tom_som_dart_runtime_16.SpecEditor,
-      'SpecEmbeddedContent': $tom_som_dart_runtime_17.SpecEmbeddedContent,
-      'SpecEmbeddedBlock': $tom_som_dart_runtime_17.SpecEmbeddedBlock,
-      'SpecEmbeddedParse': $tom_som_dart_runtime_17.SpecEmbeddedParse,
-      'SpecEmbeddedFinding': $tom_som_dart_runtime_17.SpecEmbeddedFinding,
-      'SpecEmbeddedException': $tom_som_dart_runtime_17.SpecEmbeddedException,
-      'SpecEmbeddedBinding': $tom_som_dart_runtime_17.SpecEmbeddedBinding,
-      'SpecResolvedSchema': $tom_som_dart_runtime_20.SpecResolvedSchema,
-      'SpecSchemaResolver': $tom_som_dart_runtime_20.SpecSchemaResolver,
-      'SpecJsonSchemaError': $tom_som_dart_runtime_20.SpecJsonSchemaError,
+          $tom_som_dart_runtime_18.SpecYamlFormatException,
+      'SpecYamlContents': $tom_som_dart_runtime_18.SpecYamlContents,
+      'SpecDocumentYaml': $tom_som_dart_runtime_18.SpecDocumentYaml,
+      'SpecEditor': $tom_som_dart_runtime_19.SpecEditor,
+      'SpecEmbeddedContent': $tom_som_dart_runtime_20.SpecEmbeddedContent,
+      'SpecEmbeddedBlock': $tom_som_dart_runtime_20.SpecEmbeddedBlock,
+      'SpecEmbeddedParse': $tom_som_dart_runtime_20.SpecEmbeddedParse,
+      'SpecEmbeddedFinding': $tom_som_dart_runtime_20.SpecEmbeddedFinding,
+      'SpecEmbeddedException': $tom_som_dart_runtime_20.SpecEmbeddedException,
+      'SpecEmbeddedBinding': $tom_som_dart_runtime_20.SpecEmbeddedBinding,
+      'SpecResolvedSchema': $tom_som_dart_runtime_23.SpecResolvedSchema,
+      'SpecSchemaResolver': $tom_som_dart_runtime_23.SpecSchemaResolver,
+      'SpecJsonSchemaError': $tom_som_dart_runtime_23.SpecJsonSchemaError,
       'SpecJsonSchemaUnsupported':
-          $tom_som_dart_runtime_20.SpecJsonSchemaUnsupported,
-      'SpecJsonSchemaResult': $tom_som_dart_runtime_20.SpecJsonSchemaResult,
-      'SpecJsonSchemaChecker': $tom_som_dart_runtime_20.SpecJsonSchemaChecker,
-      'SpecSchemaView': $tom_som_dart_runtime_20.SpecSchemaView,
-      'SomContentTypeMeta': $tom_som_dart_runtime_22.SomContentTypeMeta,
-      'SomFormFieldMeta': $tom_som_dart_runtime_22.SomFormFieldMeta,
-      'SomFormMeta': $tom_som_dart_runtime_22.SomFormMeta,
-      'SomDocMeta': $tom_som_dart_runtime_22.SomDocMeta,
-      'SomMetaExtra': $tom_som_dart_runtime_22.SomMetaExtra,
-      'SomMetaNode': $tom_som_dart_runtime_22.SomMetaNode,
-      'SomMetaTree': $tom_som_dart_runtime_22.SomMetaTree,
-      'SomMetaRef': $tom_som_dart_runtime_22.SomMetaRef,
-      'SomListMetaRef': $tom_som_dart_runtime_22.SomListMetaRef,
-      'SpecAnnotation': $tom_som_dart_runtime_25.SpecAnnotation,
-      'FormFieldSpec': $tom_som_dart_runtime_25.FormFieldSpec,
-      'KindLink': $tom_som_dart_runtime_25.KindLink,
-      'NoArtifactLink': $tom_som_dart_runtime_25.NoArtifactLink,
-      'SpecListRelation': $tom_som_dart_runtime_25.SpecListRelation,
-      'SpecSync': $tom_som_dart_runtime_25.SpecSync,
-      'SpecSummaryOf': $tom_som_dart_runtime_25.SpecSummaryOf,
-      'SpecDerivation': $tom_som_dart_runtime_25.SpecDerivation,
-      'SpecInverseOf': $tom_som_dart_runtime_25.SpecInverseOf,
-      'SpecExtractsLinks': $tom_som_dart_runtime_25.SpecExtractsLinks,
-      'SpecSameAs': $tom_som_dart_runtime_25.SpecSameAs,
-      'StandardReferences': $tom_som_dart_runtime_25.StandardReferences,
-      'SpecField': $tom_som_dart_runtime_25.SpecField,
-      'OneOfGroup': $tom_som_dart_runtime_25.OneOfGroup,
-      'SpecClass': $tom_som_dart_runtime_25.SpecClass,
-      'SpecRoot': $tom_som_dart_runtime_25.SpecRoot,
-      'SpecModelStampCheck': $tom_som_dart_runtime_25.SpecModelStampCheck,
-      'SpecModel': $tom_som_dart_runtime_25.SpecModel,
-      'AnnotatedSpecNode': $tom_som_dart_runtime_25.AnnotatedSpecNode,
-      'NotationElement': $tom_som_dart_runtime_27.NotationElement,
-      'NotationFinding': $tom_som_dart_runtime_27.NotationFinding,
-      'NotationScan': $tom_som_dart_runtime_27.NotationScan,
-      'SpecCreationError': $tom_som_dart_runtime_26.SpecCreationError,
-      'SpecNodeCreator': $tom_som_dart_runtime_26.SpecNodeCreator,
-      'SpecDeriveChange': $tom_som_dart_runtime_21.SpecDeriveChange,
-      'SpecDeriveResult': $tom_som_dart_runtime_21.SpecDeriveResult,
-      'SpecPlaceException': $tom_som_dart_runtime_29.SpecPlaceException,
-      'SpecPlace': $tom_som_dart_runtime_29.SpecPlace,
-      'SpecPlaceResolution': $tom_som_dart_runtime_29.SpecPlaceResolution,
-      'SpecPlaceFilter': $tom_som_dart_runtime_29.SpecPlaceFilter,
-      'SpecSameAsBinding': $tom_som_dart_runtime_29.SpecSameAsBinding,
-      'SpecSectionPosition': $tom_som_dart_runtime_29.SpecSectionPosition,
-      'SpecNodeProjection': $tom_som_dart_runtime_30.SpecNodeProjection,
-      'SpecQueryMatch': $tom_som_dart_runtime_30.SpecQueryMatch,
-      'SpecQuery': $tom_som_dart_runtime_30.SpecQuery,
-      'SpecQueryEngine': $tom_som_dart_runtime_30.SpecQueryEngine,
-      'SpecQueryCursor': $tom_som_dart_runtime_30.SpecQueryCursor,
-      'SpecSectionIdCollision': $tom_som_dart_runtime_35.SpecSectionIdCollision,
-      'SpecResolution': $tom_som_dart_runtime_31.SpecResolution,
-      'SpecReflection': $tom_som_dart_runtime_31.SpecReflection,
-      'SpecSerializationOrder': $tom_som_dart_runtime_36.SpecSerializationOrder,
-      'SpecMatchSpan': $tom_som_dart_runtime_37.SpecMatchSpan,
-      'SomPatternError': $tom_som_dart_runtime_37.SomPatternError,
-      'SomTextPattern': $tom_som_dart_runtime_37.SomTextPattern,
-      'SpecValidationError': $tom_som_dart_runtime_39.SpecValidationError,
-      'SpecDeprecatedField': $tom_som_dart_runtime_39.SpecDeprecatedField,
+          $tom_som_dart_runtime_23.SpecJsonSchemaUnsupported,
+      'SpecJsonSchemaResult': $tom_som_dart_runtime_23.SpecJsonSchemaResult,
+      'SpecJsonSchemaChecker': $tom_som_dart_runtime_23.SpecJsonSchemaChecker,
+      'SpecSchemaView': $tom_som_dart_runtime_23.SpecSchemaView,
+      'SomContentTypeMeta': $tom_som_dart_runtime_25.SomContentTypeMeta,
+      'SomFormFieldMeta': $tom_som_dart_runtime_25.SomFormFieldMeta,
+      'SomFormMeta': $tom_som_dart_runtime_25.SomFormMeta,
+      'SomDocMeta': $tom_som_dart_runtime_25.SomDocMeta,
+      'SomMetaExtra': $tom_som_dart_runtime_25.SomMetaExtra,
+      'SomMetaNode': $tom_som_dart_runtime_25.SomMetaNode,
+      'SomMetaTree': $tom_som_dart_runtime_25.SomMetaTree,
+      'SomMetaRef': $tom_som_dart_runtime_25.SomMetaRef,
+      'SomListMetaRef': $tom_som_dart_runtime_25.SomListMetaRef,
+      'SpecAnnotation': $tom_som_dart_runtime_28.SpecAnnotation,
+      'FormFieldSpec': $tom_som_dart_runtime_28.FormFieldSpec,
+      'KindLink': $tom_som_dart_runtime_28.KindLink,
+      'NoArtifactLink': $tom_som_dart_runtime_28.NoArtifactLink,
+      'SpecListRelation': $tom_som_dart_runtime_28.SpecListRelation,
+      'SpecSync': $tom_som_dart_runtime_28.SpecSync,
+      'SpecSummaryOf': $tom_som_dart_runtime_28.SpecSummaryOf,
+      'SpecDerivation': $tom_som_dart_runtime_28.SpecDerivation,
+      'SpecInverseOf': $tom_som_dart_runtime_28.SpecInverseOf,
+      'SpecExtractsLinks': $tom_som_dart_runtime_28.SpecExtractsLinks,
+      'SpecSameAs': $tom_som_dart_runtime_28.SpecSameAs,
+      'StandardReferences': $tom_som_dart_runtime_28.StandardReferences,
+      'SpecField': $tom_som_dart_runtime_28.SpecField,
+      'OneOfGroup': $tom_som_dart_runtime_28.OneOfGroup,
+      'SpecClass': $tom_som_dart_runtime_28.SpecClass,
+      'SpecRoot': $tom_som_dart_runtime_28.SpecRoot,
+      'SpecModelStampCheck': $tom_som_dart_runtime_28.SpecModelStampCheck,
+      'SpecModel': $tom_som_dart_runtime_28.SpecModel,
+      'AnnotatedSpecNode': $tom_som_dart_runtime_28.AnnotatedSpecNode,
+      'NotationElement': $tom_som_dart_runtime_30.NotationElement,
+      'NotationFinding': $tom_som_dart_runtime_30.NotationFinding,
+      'NotationScan': $tom_som_dart_runtime_30.NotationScan,
+      'SpecCreationError': $tom_som_dart_runtime_29.SpecCreationError,
+      'SpecNodeCreator': $tom_som_dart_runtime_29.SpecNodeCreator,
+      'SpecDeriveChange': $tom_som_dart_runtime_24.SpecDeriveChange,
+      'SpecDeriveResult': $tom_som_dart_runtime_24.SpecDeriveResult,
+      'SpecPlaceException': $tom_som_dart_runtime_32.SpecPlaceException,
+      'SpecPlace': $tom_som_dart_runtime_32.SpecPlace,
+      'SpecPlaceResolution': $tom_som_dart_runtime_32.SpecPlaceResolution,
+      'SpecPlaceFilter': $tom_som_dart_runtime_32.SpecPlaceFilter,
+      'SpecSameAsBinding': $tom_som_dart_runtime_32.SpecSameAsBinding,
+      'SpecSectionPosition': $tom_som_dart_runtime_32.SpecSectionPosition,
+      'SpecChangeItemRef': $tom_som_dart_runtime_2.SpecChangeItemRef,
+      'SpecReleasePart': $tom_som_dart_runtime_3.SpecReleasePart,
+      'SpecTakenInRelease': $tom_som_dart_runtime_3.SpecTakenInRelease,
+      'SpecReplayedRelease': $tom_som_dart_runtime_3.SpecReplayedRelease,
+      'SpecChangeItem': $tom_som_dart_runtime_3.SpecChangeItem,
+      'SpecDefectDetail': $tom_som_dart_runtime_3.SpecDefectDetail,
+      'SpecEvidenceRun': $tom_som_dart_runtime_3.SpecEvidenceRun,
+      'SpecGapClosure': $tom_som_dart_runtime_3.SpecGapClosure,
+      'SpecProvider': $tom_som_dart_runtime_3.SpecProvider,
+      'SpecGeneratedTodo': $tom_som_dart_runtime_3.SpecGeneratedTodo,
+      'SpecDependencyChange': $tom_som_dart_runtime_3.SpecDependencyChange,
+      'SpecSyncPoint': $tom_som_dart_runtime_3.SpecSyncPoint,
+      'SpecDeliveredItem': $tom_som_dart_runtime_3.SpecDeliveredItem,
+      'SpecSwitchedOffFeature': $tom_som_dart_runtime_3.SpecSwitchedOffFeature,
+      'SpecFeatureStatus': $tom_som_dart_runtime_3.SpecFeatureStatus,
+      'SpecDeliveryRecord': $tom_som_dart_runtime_3.SpecDeliveryRecord,
+      'SpecRelease': $tom_som_dart_runtime_3.SpecRelease,
+      'SpecReleaseFinding': $tom_som_dart_runtime_4.SpecReleaseFinding,
+      'SpecNodeProjection': $tom_som_dart_runtime_33.SpecNodeProjection,
+      'SpecQueryMatch': $tom_som_dart_runtime_33.SpecQueryMatch,
+      'SpecQuery': $tom_som_dart_runtime_33.SpecQuery,
+      'SpecQueryEngine': $tom_som_dart_runtime_33.SpecQueryEngine,
+      'SpecQueryCursor': $tom_som_dart_runtime_33.SpecQueryCursor,
+      'SpecSectionIdCollision': $tom_som_dart_runtime_38.SpecSectionIdCollision,
+      'SpecResolution': $tom_som_dart_runtime_34.SpecResolution,
+      'SpecReflection': $tom_som_dart_runtime_34.SpecReflection,
+      'SpecSerializationOrder': $tom_som_dart_runtime_39.SpecSerializationOrder,
+      'SpecMatchSpan': $tom_som_dart_runtime_40.SpecMatchSpan,
+      'SomPatternError': $tom_som_dart_runtime_40.SomPatternError,
+      'SomTextPattern': $tom_som_dart_runtime_40.SomTextPattern,
+      'SpecValidationError': $tom_som_dart_runtime_42.SpecValidationError,
+      'SpecDeprecatedField': $tom_som_dart_runtime_42.SpecDeprecatedField,
     };
   }
 
@@ -1055,6 +1115,42 @@ class SomRuntimeBridge {
       'SpecPlaceFilter': 'package:tom_som_dart_runtime/src/spec_place.dart',
       'SpecSameAsBinding': 'package:tom_som_dart_runtime/src/spec_place.dart',
       'SpecSectionPosition': 'package:tom_som_dart_runtime/src/spec_place.dart',
+      'SpecChangeItemRef':
+          'package:tom_som_dart_runtime/src/release/spec_change_items.dart',
+      'SpecReleasePart':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecTakenInRelease':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecReplayedRelease':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecChangeItem':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecDefectDetail':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecEvidenceRun':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecGapClosure':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecProvider':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecGeneratedTodo':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecDependencyChange':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecSyncPoint':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecDeliveredItem':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecSwitchedOffFeature':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecFeatureStatus':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecDeliveryRecord':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecRelease':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'SpecReleaseFinding':
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
       'SpecNodeProjection': 'package:tom_som_dart_runtime/src/spec_query.dart',
       'SpecQueryMatch': 'package:tom_som_dart_runtime/src/spec_query.dart',
       'SpecQuery': 'package:tom_som_dart_runtime/src/spec_query.dart',
@@ -1142,147 +1238,155 @@ class SomRuntimeBridge {
         name: 'DocSpecsViolationRule',
         values: $tom_som_dart_runtime_1.DocSpecsViolationRule.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_4.SpecAnswerKind>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_7.SpecAnswerKind>(
         name: 'SpecAnswerKind',
-        values: $tom_som_dart_runtime_4.SpecAnswerKind.values,
+        values: $tom_som_dart_runtime_7.SpecAnswerKind.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_32.SpecReviewAnnotationKind>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_35.SpecReviewAnnotationKind>(
         name: 'SpecReviewAnnotationKind',
-        values: $tom_som_dart_runtime_32.SpecReviewAnnotationKind.values,
+        values: $tom_som_dart_runtime_35.SpecReviewAnnotationKind.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_32.SpecMarkKind>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_35.SpecMarkKind>(
         name: 'SpecMarkKind',
-        values: $tom_som_dart_runtime_32.SpecMarkKind.values,
+        values: $tom_som_dart_runtime_35.SpecMarkKind.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_32.SpecVote>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_35.SpecVote>(
         name: 'SpecVote',
-        values: $tom_som_dart_runtime_32.SpecVote.values,
+        values: $tom_som_dart_runtime_35.SpecVote.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_32.SpecMarkDecision>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_35.SpecMarkDecision>(
         name: 'SpecMarkDecision',
-        values: $tom_som_dart_runtime_32.SpecMarkDecision.values,
+        values: $tom_som_dart_runtime_35.SpecMarkDecision.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_3.SpecChipRole>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_6.SpecChipRole>(
         name: 'SpecChipRole',
-        values: $tom_som_dart_runtime_3.SpecChipRole.values,
+        values: $tom_som_dart_runtime_6.SpecChipRole.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_6.CodeSpecsRoutingVerdict>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_9.CodeSpecsRoutingVerdict>(
         name: 'CodeSpecsRoutingVerdict',
-        values: $tom_som_dart_runtime_6.CodeSpecsRoutingVerdict.values,
+        values: $tom_som_dart_runtime_9.CodeSpecsRoutingVerdict.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_19.SpecImpactRowKind>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_22.SpecImpactRowKind>(
         name: 'SpecImpactRowKind',
-        values: $tom_som_dart_runtime_19.SpecImpactRowKind.values,
+        values: $tom_som_dart_runtime_22.SpecImpactRowKind.values,
         getters: {
           'value': (visitor, target) =>
-              (target as $tom_som_dart_runtime_19.SpecImpactRowKind).value,
+              (target as $tom_som_dart_runtime_22.SpecImpactRowKind).value,
         },
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_7.CodeSpecsGateCheck>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_10.CodeSpecsGateCheck>(
         name: 'CodeSpecsGateCheck',
-        values: $tom_som_dart_runtime_7.CodeSpecsGateCheck.values,
+        values: $tom_som_dart_runtime_10.CodeSpecsGateCheck.values,
         getters: {
           'label': (visitor, target) =>
-              (target as $tom_som_dart_runtime_7.CodeSpecsGateCheck).label,
+              (target as $tom_som_dart_runtime_10.CodeSpecsGateCheck).label,
         },
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_8.CodeSpecsGateVerdict>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_11.CodeSpecsGateVerdict>(
         name: 'CodeSpecsGateVerdict',
-        values: $tom_som_dart_runtime_8.CodeSpecsGateVerdict.values,
+        values: $tom_som_dart_runtime_11.CodeSpecsGateVerdict.values,
         getters: {
           'word': (visitor, target) =>
-              (target as $tom_som_dart_runtime_8.CodeSpecsGateVerdict).word,
+              (target as $tom_som_dart_runtime_11.CodeSpecsGateVerdict).word,
         },
         staticMethods: {
           'parse': (visitor, positional, named, typeArgs) {
             return Function.apply(
-              $tom_som_dart_runtime_8.CodeSpecsGateVerdict.parse,
+              $tom_som_dart_runtime_11.CodeSpecsGateVerdict.parse,
               positional,
               named.map((k, v) => MapEntry(Symbol(k), v)),
             );
           },
         },
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_2.SomEditability>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_5.SomEditability>(
         name: 'SomEditability',
-        values: $tom_som_dart_runtime_2.SomEditability.values,
+        values: $tom_som_dart_runtime_5.SomEditability.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_11.SpecMarkdownRejectReason>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_14.SpecMarkdownRejectReason>(
         name: 'SpecMarkdownRejectReason',
-        values: $tom_som_dart_runtime_11.SpecMarkdownRejectReason.values,
+        values: $tom_som_dart_runtime_14.SpecMarkdownRejectReason.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_12.SpecSyncCode>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_15.SpecSyncCode>(
         name: 'SpecSyncCode',
-        values: $tom_som_dart_runtime_12.SpecSyncCode.values,
+        values: $tom_som_dart_runtime_15.SpecSyncCode.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_12.SpecSyncResolution>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_15.SpecSyncResolution>(
         name: 'SpecSyncResolution',
-        values: $tom_som_dart_runtime_12.SpecSyncResolution.values,
+        values: $tom_som_dart_runtime_15.SpecSyncResolution.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_12.SpecSyncHolder>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_15.SpecSyncHolder>(
         name: 'SpecSyncHolder',
-        values: $tom_som_dart_runtime_12.SpecSyncHolder.values,
+        values: $tom_som_dart_runtime_15.SpecSyncHolder.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_12.SpecDocumentSetRefusal>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_15.SpecDocumentSetRefusal>(
         name: 'SpecDocumentSetRefusal',
-        values: $tom_som_dart_runtime_12.SpecDocumentSetRefusal.values,
+        values: $tom_som_dart_runtime_15.SpecDocumentSetRefusal.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_22.SomMetaKind>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_25.SomMetaKind>(
         name: 'SomMetaKind',
-        values: $tom_som_dart_runtime_22.SomMetaKind.values,
+        values: $tom_som_dart_runtime_25.SomMetaKind.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_25.SpecFieldKind>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_28.SpecFieldKind>(
         name: 'SpecFieldKind',
-        values: $tom_som_dart_runtime_25.SpecFieldKind.values,
+        values: $tom_som_dart_runtime_28.SpecFieldKind.values,
         staticMethods: {
           'parse': (visitor, positional, named, typeArgs) {
             return Function.apply(
-              $tom_som_dart_runtime_25.SpecFieldKind.parse,
+              $tom_som_dart_runtime_28.SpecFieldKind.parse,
               positional,
               named.map((k, v) => MapEntry(Symbol(k), v)),
             );
           },
         },
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_27.NotationElementType>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_30.NotationElementType>(
         name: 'NotationElementType',
-        values: $tom_som_dart_runtime_27.NotationElementType.values,
+        values: $tom_som_dart_runtime_30.NotationElementType.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_27.NotationSeverity>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_30.NotationSeverity>(
         name: 'NotationSeverity',
-        values: $tom_som_dart_runtime_27.NotationSeverity.values,
+        values: $tom_som_dart_runtime_30.NotationSeverity.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_27.NotationFindingCode>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_30.NotationFindingCode>(
         name: 'NotationFindingCode',
-        values: $tom_som_dart_runtime_27.NotationFindingCode.values,
+        values: $tom_som_dart_runtime_30.NotationFindingCode.values,
         getters: {
           'severity': (visitor, target) =>
-              (target as $tom_som_dart_runtime_27.NotationFindingCode).severity,
+              (target as $tom_som_dart_runtime_30.NotationFindingCode).severity,
         },
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_26.SpecCreationCode>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_29.SpecCreationCode>(
         name: 'SpecCreationCode',
-        values: $tom_som_dart_runtime_26.SpecCreationCode.values,
+        values: $tom_som_dart_runtime_29.SpecCreationCode.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_29.SpecPlaceKind>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_32.SpecPlaceKind>(
         name: 'SpecPlaceKind',
-        values: $tom_som_dart_runtime_29.SpecPlaceKind.values,
+        values: $tom_som_dart_runtime_32.SpecPlaceKind.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_29.SpecPlaceProblem>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_32.SpecPlaceProblem>(
         name: 'SpecPlaceProblem',
-        values: $tom_som_dart_runtime_29.SpecPlaceProblem.values,
+        values: $tom_som_dart_runtime_32.SpecPlaceProblem.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_30.SpecStateFilter>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_4.SpecReleaseFindingCode>(
+        name: 'SpecReleaseFindingCode',
+        values: $tom_som_dart_runtime_4.SpecReleaseFindingCode.values,
+      ),
+      BridgedEnumDefinition<$tom_som_dart_runtime_4.SpecReleaseSeverity>(
+        name: 'SpecReleaseSeverity',
+        values: $tom_som_dart_runtime_4.SpecReleaseSeverity.values,
+      ),
+      BridgedEnumDefinition<$tom_som_dart_runtime_33.SpecStateFilter>(
         name: 'SpecStateFilter',
-        values: $tom_som_dart_runtime_30.SpecStateFilter.values,
+        values: $tom_som_dart_runtime_33.SpecStateFilter.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_31.SpecNodeKind>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_34.SpecNodeKind>(
         name: 'SpecNodeKind',
-        values: $tom_som_dart_runtime_31.SpecNodeKind.values,
+        values: $tom_som_dart_runtime_34.SpecNodeKind.values,
       ),
-      BridgedEnumDefinition<$tom_som_dart_runtime_39.SpecValidationCode>(
+      BridgedEnumDefinition<$tom_som_dart_runtime_42.SpecValidationCode>(
         name: 'SpecValidationCode',
-        values: $tom_som_dart_runtime_39.SpecValidationCode.values,
+        values: $tom_som_dart_runtime_42.SpecValidationCode.values,
       ),
     ];
   }
@@ -1335,6 +1439,10 @@ class SomRuntimeBridge {
           'package:tom_som_dart_runtime/src/spec_node_creation.dart',
       'SpecPlaceKind': 'package:tom_som_dart_runtime/src/spec_place.dart',
       'SpecPlaceProblem': 'package:tom_som_dart_runtime/src/spec_place.dart',
+      'SpecReleaseFindingCode':
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+      'SpecReleaseSeverity':
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
       'SpecStateFilter': 'package:tom_som_dart_runtime/src/spec_query.dart',
       'SpecNodeKind': 'package:tom_som_dart_runtime/src/spec_reflection.dart',
       'SpecValidationCode':
@@ -1350,7 +1458,7 @@ class SomRuntimeBridge {
         onTypeName: 'SpecDocument',
         methods: {
           'embedded': (visitor, target, positional, named, typeArgs) {
-            final t = target as $tom_som_dart_runtime_9.SpecDocument;
+            final t = target as $tom_som_dart_runtime_12.SpecDocument;
             return Function.apply(
               t.embedded,
               positional,
@@ -1358,7 +1466,7 @@ class SomRuntimeBridge {
             );
           },
           'setEmbedded': (visitor, target, positional, named, typeArgs) {
-            final t = target as $tom_som_dart_runtime_9.SpecDocument;
+            final t = target as $tom_som_dart_runtime_12.SpecDocument;
             return Function.apply(
               t.setEmbedded,
               positional,
@@ -1366,7 +1474,7 @@ class SomRuntimeBridge {
             );
           },
           'embeddedEntry': (visitor, target, positional, named, typeArgs) {
-            final t = target as $tom_som_dart_runtime_9.SpecDocument;
+            final t = target as $tom_som_dart_runtime_12.SpecDocument;
             return Function.apply(
               t.embeddedEntry,
               positional,
@@ -1601,6 +1709,26 @@ class SomRuntimeBridge {
       ),
       (
         source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart',
+        target:
+            'package:tom_som_dart_runtime/src/release/spec_change_items.dart',
+        show: null,
+        hide: null,
+      ),
+      (
+        source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart',
+        target: 'package:tom_som_dart_runtime/src/release/spec_release.dart',
+        show: null,
+        hide: null,
+      ),
+      (
+        source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart',
+        target:
+            'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        show: null,
+        hide: null,
+      ),
+      (
+        source: 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart',
         target: 'package:tom_som_dart_runtime/src/spec_query.dart',
         show: null,
         hide: null,
@@ -1768,7 +1896,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kSpecHeadlineField',
-          $tom_som_dart_runtime_32.kSpecHeadlineField,
+          $tom_som_dart_runtime_35.kSpecHeadlineField,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_review_annotations.dart',
@@ -1784,7 +1912,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kListItemSegment',
-          $tom_som_dart_runtime_3.kListItemSegment,
+          $tom_som_dart_runtime_6.kListItemSegment,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1800,7 +1928,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kSectionContentSegment',
-          $tom_som_dart_runtime_3.kSectionContentSegment,
+          $tom_som_dart_runtime_6.kSectionContentSegment,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1816,7 +1944,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kOneOfSegment',
-          $tom_som_dart_runtime_3.kOneOfSegment,
+          $tom_som_dart_runtime_6.kOneOfSegment,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1832,7 +1960,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kProjectionLabel',
-          $tom_som_dart_runtime_3.kProjectionLabel,
+          $tom_som_dart_runtime_6.kProjectionLabel,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1848,7 +1976,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kProjectionExplanation',
-          $tom_som_dart_runtime_3.kProjectionExplanation,
+          $tom_som_dart_runtime_6.kProjectionExplanation,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1864,7 +1992,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kUnusedChipLabel',
-          $tom_som_dart_runtime_3.kUnusedChipLabel,
+          $tom_som_dart_runtime_6.kUnusedChipLabel,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1880,7 +2008,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kReferencesChipLabel',
-          $tom_som_dart_runtime_3.kReferencesChipLabel,
+          $tom_som_dart_runtime_6.kReferencesChipLabel,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1896,7 +2024,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kMultiParagraphChipLabel',
-          $tom_som_dart_runtime_3.kMultiParagraphChipLabel,
+          $tom_som_dart_runtime_6.kMultiParagraphChipLabel,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1914,7 +2042,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kSerializationOrderToggleLabel',
-          $tom_som_dart_runtime_3.kSerializationOrderToggleLabel,
+          $tom_som_dart_runtime_6.kSerializationOrderToggleLabel,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1932,7 +2060,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kRenderedAnnotations',
-          $tom_som_dart_runtime_3.kRenderedAnnotations,
+          $tom_som_dart_runtime_6.kRenderedAnnotations,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1948,7 +2076,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'projectionChip',
-          $tom_som_dart_runtime_3.projectionChip,
+          $tom_som_dart_runtime_6.projectionChip,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1964,7 +2092,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'unusedChip',
-          $tom_som_dart_runtime_3.unusedChip,
+          $tom_som_dart_runtime_6.unusedChip,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1980,7 +2108,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'referencesChip',
-          $tom_som_dart_runtime_3.referencesChip,
+          $tom_som_dart_runtime_6.referencesChip,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -1996,7 +2124,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'multiParagraphChip',
-          $tom_som_dart_runtime_3.multiParagraphChip,
+          $tom_som_dart_runtime_6.multiParagraphChip,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -2012,7 +2140,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kCodeSpecsExtractFormat',
-          $tom_som_dart_runtime_6.kCodeSpecsExtractFormat,
+          $tom_som_dart_runtime_9.kCodeSpecsExtractFormat,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_codespecs_extract.dart',
@@ -2028,7 +2156,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kCodeSpecKindAnnotation',
-          $tom_som_dart_runtime_6.kCodeSpecKindAnnotation,
+          $tom_som_dart_runtime_9.kCodeSpecKindAnnotation,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_codespecs_extract.dart',
@@ -2044,7 +2172,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kFollowUpKindAnnotation',
-          $tom_som_dart_runtime_6.kFollowUpKindAnnotation,
+          $tom_som_dart_runtime_9.kFollowUpKindAnnotation,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_codespecs_extract.dart',
@@ -2060,7 +2188,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kNoArtifactAnnotation',
-          $tom_som_dart_runtime_6.kNoArtifactAnnotation,
+          $tom_som_dart_runtime_9.kNoArtifactAnnotation,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_codespecs_extract.dart',
@@ -2076,7 +2204,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kSpecStandardEmitters',
-          $tom_som_dart_runtime_18.kSpecStandardEmitters,
+          $tom_som_dart_runtime_21.kSpecStandardEmitters,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_generation_units.dart',
@@ -2092,7 +2220,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kCodeSpecsGateRecordFile',
-          $tom_som_dart_runtime_8.kCodeSpecsGateRecordFile,
+          $tom_som_dart_runtime_11.kCodeSpecsGateRecordFile,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_codespecs_records.dart',
@@ -2110,7 +2238,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kCodeSpecsGateRecordFormat',
-          $tom_som_dart_runtime_8.kCodeSpecsGateRecordFormat,
+          $tom_som_dart_runtime_11.kCodeSpecsGateRecordFormat,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_codespecs_records.dart',
@@ -2128,7 +2256,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kCodeSpecsExtractFileSuffix',
-          $tom_som_dart_runtime_8.kCodeSpecsExtractFileSuffix,
+          $tom_som_dart_runtime_11.kCodeSpecsExtractFileSuffix,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_codespecs_records.dart',
@@ -2146,7 +2274,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kCodeSpecsGateDescoped',
-          $tom_som_dart_runtime_8.kCodeSpecsGateDescoped,
+          $tom_som_dart_runtime_11.kCodeSpecsGateDescoped,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_codespecs_records.dart',
@@ -2160,7 +2288,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'specStripKindNames',
-          $tom_som_dart_runtime_14.specStripKindNames,
+          $tom_som_dart_runtime_17.specStripKindNames,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_document_strip.dart',
@@ -2174,7 +2302,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'specStripNotationKinds',
-          $tom_som_dart_runtime_14.specStripNotationKinds,
+          $tom_som_dart_runtime_17.specStripNotationKinds,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_document_strip.dart',
@@ -2190,7 +2318,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'specBundledJsonSchemas',
-          $tom_som_dart_runtime_5.specBundledJsonSchemas,
+          $tom_som_dart_runtime_8.specBundledJsonSchemas,
           importPath,
           sourceUri:
               'package:tom_som_dart_runtime/src/spec_bundled_schemas.g.dart',
@@ -2204,7 +2332,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'defaultMaxSnapshotAge',
-          $tom_som_dart_runtime_25.defaultMaxSnapshotAge,
+          $tom_som_dart_runtime_28.defaultMaxSnapshotAge,
           importPath,
           sourceUri: 'package:tom_som_dart_runtime/src/spec_model.dart',
         );
@@ -2217,7 +2345,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'registeredNotationKinds',
-          $tom_som_dart_runtime_27.registeredNotationKinds,
+          $tom_som_dart_runtime_30.registeredNotationKinds,
           importPath,
           sourceUri: 'package:tom_som_dart_runtime/src/spec_notation.dart',
         );
@@ -2230,7 +2358,7 @@ class SomRuntimeBridge {
       try {
         interpreter.registerGlobalVariable(
           'kSpecPathSeparator',
-          $tom_som_dart_runtime_28.kSpecPathSeparator,
+          $tom_som_dart_runtime_31.kSpecPathSeparator,
           importPath,
           sourceUri: 'package:tom_som_dart_runtime/src/spec_paths.dart',
         );
@@ -2239,11 +2367,263 @@ class SomRuntimeBridge {
       }
     }
     if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_change_items.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kReleaseVersionSource',
+          $tom_som_dart_runtime_2.kReleaseVersionSource,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_change_items.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kReleaseVersionSource": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_change_items.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kReleaseVersionPattern',
+          $tom_som_dart_runtime_2.kReleaseVersionPattern,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_change_items.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kReleaseVersionPattern": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_change_items.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kChangeItemIdPattern',
+          $tom_som_dart_runtime_2.kChangeItemIdPattern,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_change_items.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kChangeItemIdPattern": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_change_items.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kChangeItemPattern',
+          $tom_som_dart_runtime_2.kChangeItemPattern,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_change_items.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kChangeItemPattern": $e');
+      }
+    }
+    if (include == null ||
+        include('package:tom_som_dart_runtime/src/release/spec_release.dart')) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kPrmRootSectionId',
+          $tom_som_dart_runtime_3.kPrmRootSectionId,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_release.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kPrmRootSectionId": $e');
+      }
+    }
+    if (include == null ||
+        include('package:tom_som_dart_runtime/src/release/spec_release.dart')) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kBlueprintRootSectionId',
+          $tom_som_dart_runtime_3.kBlueprintRootSectionId,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_release.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kBlueprintRootSectionId": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kReleaseKinds',
+          $tom_som_dart_runtime_4.kReleaseKinds,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kReleaseKinds": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kChangeCategories',
+          $tom_som_dart_runtime_4.kChangeCategories,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kChangeCategories": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kReleaseCategoryTable',
+          $tom_som_dart_runtime_4.kReleaseCategoryTable,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kReleaseCategoryTable": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kChangedItemStatuses',
+          $tom_som_dart_runtime_4.kChangedItemStatuses,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kChangedItemStatuses": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kLeftItemStatuses',
+          $tom_som_dart_runtime_4.kLeftItemStatuses,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kLeftItemStatuses": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kCodeOnlyRootCauses',
+          $tom_som_dart_runtime_4.kCodeOnlyRootCauses,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kCodeOnlyRootCauses": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kFeatureRegistry',
+          $tom_som_dart_runtime_4.kFeatureRegistry,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kFeatureRegistry": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kRequirementRegistries',
+          $tom_som_dart_runtime_4.kRequirementRegistries,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kRequirementRegistries": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kStageRegistry',
+          $tom_som_dart_runtime_4.kStageRegistry,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kStageRegistry": $e');
+      }
+    }
+    if (include == null ||
+        include(
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        )) {
+      try {
+        interpreter.registerGlobalVariable(
+          'kSharedSectionRegistry',
+          $tom_som_dart_runtime_4.kSharedSectionRegistry,
+          importPath,
+          sourceUri:
+              'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+        );
+      } catch (e) {
+        errors.add('Failed to register variable "kSharedSectionRegistry": $e');
+      }
+    }
+    if (include == null ||
         include('package:tom_som_dart_runtime/src/spec_section_id.dart')) {
       try {
         interpreter.registerGlobalVariable(
           'kSectionIdSlot',
-          $tom_som_dart_runtime_35.kSectionIdSlot,
+          $tom_som_dart_runtime_38.kSectionIdSlot,
           importPath,
           sourceUri: 'package:tom_som_dart_runtime/src/spec_section_id.dart',
         );
@@ -2274,14 +2654,14 @@ class SomRuntimeBridge {
       },
       'bindDocSpecsMarkdown': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 3, 'bindDocSpecsMarkdown');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'bindDocSpecsMarkdown',
         );
         final document = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
               positional,
               1,
               'document',
@@ -2301,13 +2681,13 @@ class SomRuntimeBridge {
       },
       'extractAnswers': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'extractAnswers');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'extractAnswers',
         );
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           1,
           'doc',
@@ -2319,7 +2699,7 @@ class SomRuntimeBridge {
           'extractAnswers',
         );
         final path = D4.getOptionalNamedArg<String?>(named, 'path');
-        return $tom_som_dart_runtime_4.extractAnswers(
+        return $tom_som_dart_runtime_7.extractAnswers(
           model,
           doc,
           label: label,
@@ -2329,7 +2709,7 @@ class SomRuntimeBridge {
       'renderAnswers': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'renderAnswers');
         final extracts = D4
-            .getRequiredArg<List<$tom_som_dart_runtime_4.SpecAnswerExtract>>(
+            .getRequiredArg<List<$tom_som_dart_runtime_7.SpecAnswerExtract>>(
               positional,
               0,
               'extracts',
@@ -2337,13 +2717,13 @@ class SomRuntimeBridge {
             );
         final options = D4
             .getNamedArgWithDefault<
-              $tom_som_dart_runtime_4.SpecAnswerRenderOptions
+              $tom_som_dart_runtime_7.SpecAnswerRenderOptions
             >(
               named,
               'options',
-              const $tom_som_dart_runtime_4.SpecAnswerRenderOptions(),
+              const $tom_som_dart_runtime_7.SpecAnswerRenderOptions(),
             );
-        return $tom_som_dart_runtime_4.renderAnswers(
+        return $tom_som_dart_runtime_7.renderAnswers(
           extracts,
           options: options,
         );
@@ -2356,12 +2736,12 @@ class SomRuntimeBridge {
           's',
           'isReviewMemberId',
         );
-        return $tom_som_dart_runtime_32.isReviewMemberId(s);
+        return $tom_som_dart_runtime_35.isReviewMemberId(s);
       },
       'isReviewTime': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'isReviewTime');
         final s = D4.getRequiredArg<String>(positional, 0, 's', 'isReviewTime');
-        return $tom_som_dart_runtime_32.isReviewTime(s);
+        return $tom_som_dart_runtime_35.isReviewTime(s);
       },
       'normalizeReviewTime': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'normalizeReviewTime');
@@ -2371,11 +2751,11 @@ class SomRuntimeBridge {
           'at',
           'normalizeReviewTime',
         );
-        return $tom_som_dart_runtime_32.normalizeReviewTime(at);
+        return $tom_som_dart_runtime_35.normalizeReviewTime(at);
       },
       'systemReviewTime': (visitor, positional, named, typeArgs) {
         final now = positional.isNotEmpty ? positional[0] as DateTime? : null;
-        return $tom_som_dart_runtime_32.systemReviewTime(now);
+        return $tom_som_dart_runtime_35.systemReviewTime(now);
       },
       'formatCommentBlock': (visitor, positional, named, typeArgs) {
         final id = D4.getRequiredNamedArg<String>(
@@ -2390,7 +2770,7 @@ class SomRuntimeBridge {
         );
         final author = D4.getOptionalNamedArg<String?>(named, 'author');
         final changedAt = D4.getOptionalNamedArg<String?>(named, 'changedAt');
-        return $tom_som_dart_runtime_32.formatCommentBlock(
+        return $tom_som_dart_runtime_35.formatCommentBlock(
           id: id,
           text: text,
           author: author,
@@ -2399,14 +2779,14 @@ class SomRuntimeBridge {
       },
       'formatQuestionBlock': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'formatQuestionBlock');
-        final q = D4.getRequiredArg<$tom_som_dart_runtime_32.SpecQuestionDraft>(
+        final q = D4.getRequiredArg<$tom_som_dart_runtime_35.SpecQuestionDraft>(
           positional,
           0,
           'q',
           'formatQuestionBlock',
         );
         final changedAt = D4.getOptionalNamedArg<String?>(named, 'changedAt');
-        return $tom_som_dart_runtime_32.formatQuestionBlock(
+        return $tom_som_dart_runtime_35.formatQuestionBlock(
           q,
           changedAt: changedAt,
         );
@@ -2424,7 +2804,7 @@ class SomRuntimeBridge {
           'accept',
           'applyInlineMarksText',
         );
-        return $tom_som_dart_runtime_32.applyInlineMarksText(
+        return $tom_som_dart_runtime_35.applyInlineMarksText(
           value,
           accept: accept,
         );
@@ -2442,7 +2822,7 @@ class SomRuntimeBridge {
           'accept',
           'decideAllMarksText',
         );
-        return $tom_som_dart_runtime_32.decideAllMarksText(
+        return $tom_som_dart_runtime_35.decideAllMarksText(
           value,
           accept: accept,
         );
@@ -2455,7 +2835,7 @@ class SomRuntimeBridge {
           'value',
           'countAnnotationsText',
         );
-        return $tom_som_dart_runtime_32.countAnnotationsText(value);
+        return $tom_som_dart_runtime_35.countAnnotationsText(value);
       },
       'annotationIssuesText': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'annotationIssuesText');
@@ -2465,7 +2845,7 @@ class SomRuntimeBridge {
           'value',
           'annotationIssuesText',
         );
-        return $tom_som_dart_runtime_32.annotationIssuesText(value);
+        return $tom_som_dart_runtime_35.annotationIssuesText(value);
       },
       'stripAnnotationsText': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'stripAnnotationsText');
@@ -2475,7 +2855,7 @@ class SomRuntimeBridge {
           'value',
           'stripAnnotationsText',
         );
-        return $tom_som_dart_runtime_32.stripAnnotationsText(value);
+        return $tom_som_dart_runtime_35.stripAnnotationsText(value);
       },
       'markChangeText': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'markChangeText');
@@ -2491,7 +2871,7 @@ class SomRuntimeBridge {
           'newValue',
           'markChangeText',
         );
-        return $tom_som_dart_runtime_32.markChangeText(oldValue, newValue);
+        return $tom_som_dart_runtime_35.markChangeText(oldValue, newValue);
       },
       'mergeReviews': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 3, 'mergeReviews');
@@ -2503,16 +2883,16 @@ class SomRuntimeBridge {
         );
         final copies = D4
             .getRequiredArg<
-              List<$tom_som_dart_runtime_33.SpecReviewedCopy<dynamic>>
+              List<$tom_som_dart_runtime_36.SpecReviewedCopy<dynamic>>
             >(positional, 1, 'copies', 'mergeReviews');
         final options = D4
-            .getRequiredArg<$tom_som_dart_runtime_33.SpecReviewMergeOptions>(
+            .getRequiredArg<$tom_som_dart_runtime_36.SpecReviewMergeOptions>(
               positional,
               2,
               'options',
               'mergeReviews',
             );
-        return $tom_som_dart_runtime_33.mergeReviews<dynamic>(
+        return $tom_som_dart_runtime_36.mergeReviews<dynamic>(
           base,
           copies,
           options,
@@ -2520,36 +2900,36 @@ class SomRuntimeBridge {
       },
       'formFieldChips': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'formFieldChips');
-        final field = D4.getRequiredArg<$tom_som_dart_runtime_25.FormFieldSpec>(
+        final field = D4.getRequiredArg<$tom_som_dart_runtime_28.FormFieldSpec>(
           positional,
           0,
           'field',
           'formFieldChips',
         );
-        return $tom_som_dart_runtime_3.formFieldChips(field);
+        return $tom_som_dart_runtime_6.formFieldChips(field);
       },
       'kindChips': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 3, 'kindChips');
-        final codeSpec = D4.getRequiredArg<$tom_som_dart_runtime_25.KindLink?>(
+        final codeSpec = D4.getRequiredArg<$tom_som_dart_runtime_28.KindLink?>(
           positional,
           0,
           'codeSpec',
           'kindChips',
         );
-        final followUp = D4.getRequiredArg<$tom_som_dart_runtime_25.KindLink?>(
+        final followUp = D4.getRequiredArg<$tom_som_dart_runtime_28.KindLink?>(
           positional,
           1,
           'followUp',
           'kindChips',
         );
         final noArtifact = D4
-            .getRequiredArg<$tom_som_dart_runtime_25.NoArtifactLink?>(
+            .getRequiredArg<$tom_som_dart_runtime_28.NoArtifactLink?>(
               positional,
               2,
               'noArtifact',
               'kindChips',
             );
-        return $tom_som_dart_runtime_3.kindChips(
+        return $tom_som_dart_runtime_6.kindChips(
           codeSpec,
           followUp,
           noArtifact,
@@ -2557,7 +2937,7 @@ class SomRuntimeBridge {
       },
       'codeSpecKindChips': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'codeSpecKindChips');
-        final link = D4.getRequiredArg<$tom_som_dart_runtime_25.KindLink?>(
+        final link = D4.getRequiredArg<$tom_som_dart_runtime_28.KindLink?>(
           positional,
           0,
           'link',
@@ -2568,76 +2948,76 @@ class SomRuntimeBridge {
           'suppressUnmapped',
           false,
         );
-        return $tom_som_dart_runtime_3.codeSpecKindChips(
+        return $tom_som_dart_runtime_6.codeSpecKindChips(
           link,
           suppressUnmapped: suppressUnmapped,
         );
       },
       'followUpKindChips': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'followUpKindChips');
-        final link = D4.getRequiredArg<$tom_som_dart_runtime_25.KindLink?>(
+        final link = D4.getRequiredArg<$tom_som_dart_runtime_28.KindLink?>(
           positional,
           0,
           'link',
           'followUpKindChips',
         );
-        return $tom_som_dart_runtime_3.followUpKindChips(link);
+        return $tom_som_dart_runtime_6.followUpKindChips(link);
       },
       'noArtifactChips': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'noArtifactChips');
         final link = D4
-            .getRequiredArg<$tom_som_dart_runtime_25.NoArtifactLink?>(
+            .getRequiredArg<$tom_som_dart_runtime_28.NoArtifactLink?>(
               positional,
               0,
               'link',
               'noArtifactChips',
             );
-        return $tom_som_dart_runtime_3.noArtifactChips(link);
+        return $tom_som_dart_runtime_6.noArtifactChips(link);
       },
       'caseChips': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'caseChips');
-        final field = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecField>(
+        final field = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecField>(
           positional,
           0,
           'field',
           'caseChips',
         );
-        return $tom_som_dart_runtime_3.caseChips(field);
+        return $tom_som_dart_runtime_6.caseChips(field);
       },
       'fieldChips': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'fieldChips');
-        final field = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecField>(
+        final field = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecField>(
           positional,
           0,
           'field',
           'fieldChips',
         );
-        return $tom_som_dart_runtime_3.fieldChips(field);
+        return $tom_som_dart_runtime_6.fieldChips(field);
       },
       'linkChips': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'linkChips');
         final node = D4
-            .getRequiredArg<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+            .getRequiredArg<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
               positional,
               0,
               'node',
               'linkChips',
             );
-        return $tom_som_dart_runtime_3.linkChips(node);
+        return $tom_som_dart_runtime_6.linkChips(node);
       },
       'oneOfChips': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'oneOfChips');
-        final group = D4.getRequiredArg<$tom_som_dart_runtime_25.OneOfGroup>(
+        final group = D4.getRequiredArg<$tom_som_dart_runtime_28.OneOfGroup>(
           positional,
           0,
           'group',
           'oneOfChips',
         );
-        return $tom_som_dart_runtime_3.oneOfChips(group);
+        return $tom_som_dart_runtime_6.oneOfChips(group);
       },
       'isHandoffAway': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'isHandoffAway');
-        final cls = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecClass>(
+        final cls = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecClass>(
           positional,
           0,
           'cls',
@@ -2659,7 +3039,7 @@ class SomRuntimeBridge {
           'cutAtMaps',
           'isHandoffAway',
         );
-        return $tom_som_dart_runtime_3.isHandoffAway(
+        return $tom_som_dart_runtime_6.isHandoffAway(
           cls,
           rootType,
           cutAtDetails: cutAtDetails,
@@ -2668,7 +3048,7 @@ class SomRuntimeBridge {
       },
       'pathToType': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 3, 'pathToType');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
@@ -2686,11 +3066,11 @@ class SomRuntimeBridge {
           'targetType',
           'pathToType',
         );
-        return $tom_som_dart_runtime_3.pathToType(model, rootType, targetType);
+        return $tom_som_dart_runtime_6.pathToType(model, rootType, targetType);
       },
       'codeSpecsClassRouting': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'codeSpecsClassRouting');
-        final cls = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecClass>(
+        final cls = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecClass>(
           positional,
           0,
           'cls',
@@ -2702,23 +3082,23 @@ class SomRuntimeBridge {
           'path',
           'codeSpecsClassRouting',
         );
-        return $tom_som_dart_runtime_6.codeSpecsClassRouting(cls, path);
+        return $tom_som_dart_runtime_9.codeSpecsClassRouting(cls, path);
       },
       'codeSpecsFieldRouting': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'codeSpecsFieldRouting');
-        final cls = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecClass>(
+        final cls = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecClass>(
           positional,
           0,
           'cls',
           'codeSpecsFieldRouting',
         );
-        final field = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecField>(
+        final field = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecField>(
           positional,
           1,
           'field',
           'codeSpecsFieldRouting',
         );
-        return $tom_som_dart_runtime_6.codeSpecsFieldRouting(cls, field);
+        return $tom_som_dart_runtime_9.codeSpecsFieldRouting(cls, field);
       },
       'codeSpecsYamlString': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'codeSpecsYamlString');
@@ -2728,28 +3108,28 @@ class SomRuntimeBridge {
           'value',
           'codeSpecsYamlString',
         );
-        return $tom_som_dart_runtime_6.codeSpecsYamlString(value);
+        return $tom_som_dart_runtime_9.codeSpecsYamlString(value);
       },
       'specGenerationUnits': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'specGenerationUnits');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'specGenerationUnits',
         );
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           1,
           'doc',
           'specGenerationUnits',
         );
-        return $tom_som_dart_runtime_18.specGenerationUnits(model, doc);
+        return $tom_som_dart_runtime_21.specGenerationUnits(model, doc);
       },
       'specDefaultUnits': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'specDefaultUnits');
         final units = D4
-            .getRequiredArg<List<$tom_som_dart_runtime_18.SpecGenerationUnit>>(
+            .getRequiredArg<List<$tom_som_dart_runtime_21.SpecGenerationUnit>>(
               positional,
               0,
               'units',
@@ -2761,35 +3141,35 @@ class SomRuntimeBridge {
           'areaCode',
           'specDefaultUnits',
         );
-        return $tom_som_dart_runtime_18.specDefaultUnits(units, areaCode);
+        return $tom_som_dart_runtime_21.specDefaultUnits(units, areaCode);
       },
       'specImpactWalk': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'specImpactWalk');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'specImpactWalk',
         );
         final documents = D4
-            .getRequiredArg<Map<String, $tom_som_dart_runtime_9.SpecDocument>>(
+            .getRequiredArg<Map<String, $tom_som_dart_runtime_12.SpecDocument>>(
               positional,
               1,
               'documents',
               'specImpactWalk',
             );
-        return $tom_som_dart_runtime_19.specImpactWalk(model, documents);
+        return $tom_som_dart_runtime_22.specImpactWalk(model, documents);
       },
       'specImpactLevel': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 5, 'specImpactLevel');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'specImpactLevel',
         );
         final walk = D4
-            .getRequiredArg<List<$tom_som_dart_runtime_19.SpecImpactRootWalk>>(
+            .getRequiredArg<List<$tom_som_dart_runtime_22.SpecImpactRootWalk>>(
               positional,
               1,
               'walk',
@@ -2802,20 +3182,20 @@ class SomRuntimeBridge {
           'specImpactLevel',
         );
         final tests = D4
-            .getRequiredArg<List<$tom_som_dart_runtime_19.SpecImpactFolder>?>(
+            .getRequiredArg<List<$tom_som_dart_runtime_22.SpecImpactFolder>?>(
               positional,
               3,
               'tests',
               'specImpactLevel',
             );
         final code = D4
-            .getRequiredArg<List<$tom_som_dart_runtime_19.SpecImpactFolder>?>(
+            .getRequiredArg<List<$tom_som_dart_runtime_22.SpecImpactFolder>?>(
               positional,
               4,
               'code',
               'specImpactLevel',
             );
-        return $tom_som_dart_runtime_19.specImpactLevel(
+        return $tom_som_dart_runtime_22.specImpactLevel(
           model,
           walk,
           listing,
@@ -2831,25 +3211,25 @@ class SomRuntimeBridge {
           'listing',
           'specImpactDocumentFiles',
         );
-        return $tom_som_dart_runtime_19.specImpactDocumentFiles(listing);
+        return $tom_som_dart_runtime_22.specImpactDocumentFiles(listing);
       },
       'specImpactWalkMarkdown': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'specImpactWalkMarkdown');
         final walk = D4
-            .getRequiredArg<List<$tom_som_dart_runtime_19.SpecImpactRootWalk>>(
+            .getRequiredArg<List<$tom_som_dart_runtime_22.SpecImpactRootWalk>>(
               positional,
               0,
               'walk',
               'specImpactWalkMarkdown',
             );
         final level = D4
-            .getRequiredArg<$tom_som_dart_runtime_19.SpecImpactLevel?>(
+            .getRequiredArg<$tom_som_dart_runtime_22.SpecImpactLevel?>(
               positional,
               1,
               'level',
               'specImpactWalkMarkdown',
             );
-        return $tom_som_dart_runtime_19.specImpactWalkMarkdown(walk, level);
+        return $tom_som_dart_runtime_22.specImpactWalkMarkdown(walk, level);
       },
       'parseCodeSpecsExtractYaml': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'parseCodeSpecsExtractYaml');
@@ -2860,7 +3240,7 @@ class SomRuntimeBridge {
           'parseCodeSpecsExtractYaml',
         );
         final source = D4.getNamedArgWithDefault<String>(named, 'source', '');
-        return $tom_som_dart_runtime_8.parseCodeSpecsExtractYaml(
+        return $tom_som_dart_runtime_11.parseCodeSpecsExtractYaml(
           text,
           source: source,
         );
@@ -2879,7 +3259,7 @@ class SomRuntimeBridge {
           'documentVersion',
           'somEditabilityFor',
         );
-        return $tom_som_dart_runtime_2.somEditabilityFor(
+        return $tom_som_dart_runtime_5.somEditabilityFor(
           generated,
           documentVersion,
         );
@@ -2903,7 +3283,7 @@ class SomRuntimeBridge {
           'keepStamp',
           false,
         );
-        return $tom_som_dart_runtime_2.somWriteStamp(
+        return $tom_som_dart_runtime_5.somWriteStamp(
           generated,
           documentVersion,
           keepStamp: keepStamp,
@@ -2923,7 +3303,7 @@ class SomRuntimeBridge {
           'documentVersion',
           'checkSomModelVersion',
         );
-        return $tom_som_dart_runtime_2.checkSomModelVersion(
+        return $tom_som_dart_runtime_5.checkSomModelVersion(
           generated,
           documentVersion,
         );
@@ -2931,13 +3311,13 @@ class SomRuntimeBridge {
       'assembleSpecDocuments': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'assembleSpecDocuments');
         final fragments = D4
-            .getRequiredArg<Map<String, $tom_som_dart_runtime_9.SpecDocument>>(
+            .getRequiredArg<Map<String, $tom_som_dart_runtime_12.SpecDocument>>(
               positional,
               0,
               'fragments',
               'assembleSpecDocuments',
             );
-        return $tom_som_dart_runtime_10.assembleSpecDocuments(fragments);
+        return $tom_som_dart_runtime_13.assembleSpecDocuments(fragments);
       },
       'specRenditionAnchors': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'specRenditionAnchors');
@@ -2947,11 +3327,11 @@ class SomRuntimeBridge {
           'markdown',
           'specRenditionAnchors',
         );
-        return $tom_som_dart_runtime_13.specRenditionAnchors(markdown);
+        return $tom_som_dart_runtime_16.specRenditionAnchors(markdown);
       },
       'renderSpecDocumentSet': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'renderSpecDocumentSet');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
@@ -2959,7 +3339,7 @@ class SomRuntimeBridge {
         );
         final members = D4
             .getRequiredArg<
-              List<$tom_som_dart_runtime_13.SpecSetRenditionMember>
+              List<$tom_som_dart_runtime_16.SpecSetRenditionMember>
             >(positional, 1, 'members', 'renderSpecDocumentSet');
         final render = D4.getOptionalNamedArg<Set<String>?>(named, 'render');
         final linkedMarkers = D4.getNamedArgWithDefault<bool>(
@@ -2977,7 +3357,7 @@ class SomRuntimeBridge {
           'headingDivs',
           false,
         );
-        return $tom_som_dart_runtime_13.renderSpecDocumentSet(
+        return $tom_som_dart_runtime_16.renderSpecDocumentSet(
           model,
           members,
           render: render,
@@ -2988,18 +3368,18 @@ class SomRuntimeBridge {
       },
       'syncReport': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'syncReport');
-        final set = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocumentSet>(
+        final set = D4.getRequiredArg<$tom_som_dart_runtime_15.SpecDocumentSet>(
           positional,
           0,
           'set',
           'syncReport',
         );
         final pairs = D4.getOptionalNamedArg<Set<String>?>(named, 'pairs');
-        return $tom_som_dart_runtime_12.syncReport(set, pairs: pairs);
+        return $tom_som_dart_runtime_15.syncReport(set, pairs: pairs);
       },
       'renameId': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 3, 'renameId');
-        final set = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocumentSet>(
+        final set = D4.getRequiredArg<$tom_som_dart_runtime_15.SpecDocumentSet>(
           positional,
           0,
           'set',
@@ -3012,11 +3392,11 @@ class SomRuntimeBridge {
           'renameId',
         );
         final to = D4.getRequiredArg<String>(positional, 2, 'to', 'renameId');
-        return $tom_som_dart_runtime_12.renameId(set, from, to);
+        return $tom_som_dart_runtime_15.renameId(set, from, to);
       },
       'backfill': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'backfill');
-        final set = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocumentSet>(
+        final set = D4.getRequiredArg<$tom_som_dart_runtime_15.SpecDocumentSet>(
           positional,
           0,
           'set',
@@ -3027,7 +3407,7 @@ class SomRuntimeBridge {
         final dryRun = D4.getNamedArgWithDefault<bool>(named, 'dryRun', false);
         final author = D4.getOptionalNamedArg<String?>(named, 'author');
         final date = D4.getOptionalNamedArg<String?>(named, 'date');
-        return $tom_som_dart_runtime_12.backfill(
+        return $tom_som_dart_runtime_15.backfill(
           set,
           pairs: pairs,
           path: path,
@@ -3038,7 +3418,7 @@ class SomRuntimeBridge {
       },
       'prefill': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'prefill');
-        final set = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocumentSet>(
+        final set = D4.getRequiredArg<$tom_som_dart_runtime_15.SpecDocumentSet>(
           positional,
           0,
           'set',
@@ -3053,7 +3433,7 @@ class SomRuntimeBridge {
         final name = D4.getOptionalNamedArg<String?>(named, 'name');
         final pairs = D4.getOptionalNamedArg<Set<String>?>(named, 'pairs');
         final date = D4.getOptionalNamedArg<String?>(named, 'date');
-        return $tom_som_dart_runtime_12.prefill(
+        return $tom_som_dart_runtime_15.prefill(
           set,
           rootType,
           name: name,
@@ -3070,24 +3450,24 @@ class SomRuntimeBridge {
           'stripNotationText',
         );
         final options = D4
-            .getRequiredArg<$tom_som_dart_runtime_14.SpecStripOptions>(
+            .getRequiredArg<$tom_som_dart_runtime_17.SpecStripOptions>(
               positional,
               1,
               'options',
               'stripNotationText',
             );
-        return $tom_som_dart_runtime_14.stripNotationText(value, options);
+        return $tom_som_dart_runtime_17.stripNotationText(value, options);
       },
       'specStripMergeLabel': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'specStripMergeLabel');
         final ref = D4
-            .getRequiredArg<$tom_som_dart_runtime_14.SpecStripValueRef>(
+            .getRequiredArg<$tom_som_dart_runtime_17.SpecStripValueRef>(
               positional,
               0,
               'ref',
               'specStripMergeLabel',
             );
-        return $tom_som_dart_runtime_14.specStripMergeLabel(ref);
+        return $tom_som_dart_runtime_17.specStripMergeLabel(ref);
       },
       'mergeStrippedValue': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 4, 'mergeStrippedValue');
@@ -3110,13 +3490,13 @@ class SomRuntimeBridge {
           'mergeStrippedValue',
         );
         final pieces = D4
-            .getRequiredArg<List<$tom_som_dart_runtime_14.SpecStripPiece>>(
+            .getRequiredArg<List<$tom_som_dart_runtime_17.SpecStripPiece>>(
               positional,
               3,
               'pieces',
               'mergeStrippedValue',
             );
-        return $tom_som_dart_runtime_14.mergeStrippedValue(o, b, e, pieces);
+        return $tom_som_dart_runtime_17.mergeStrippedValue(o, b, e, pieces);
       },
       'isPlainYamlScalar': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'isPlainYamlScalar');
@@ -3126,11 +3506,11 @@ class SomRuntimeBridge {
           'value',
           'isPlainYamlScalar',
         );
-        return $tom_som_dart_runtime_15.isPlainYamlScalar(value);
+        return $tom_som_dart_runtime_18.isPlainYamlScalar(value);
       },
       'specEmbeddedContentAt': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'specEmbeddedContentAt');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
@@ -3142,7 +3522,7 @@ class SomRuntimeBridge {
           'path',
           'specEmbeddedContentAt',
         );
-        return $tom_som_dart_runtime_17.specEmbeddedContentAt(model, path);
+        return $tom_som_dart_runtime_20.specEmbeddedContentAt(model, path);
       },
       'findEmbeddedYamlBlock': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'findEmbeddedYamlBlock');
@@ -3153,7 +3533,7 @@ class SomRuntimeBridge {
           'findEmbeddedYamlBlock',
         );
         final firstLine = D4.getNamedArgWithDefault<int>(named, 'firstLine', 1);
-        return $tom_som_dart_runtime_17.findEmbeddedYamlBlock(
+        return $tom_som_dart_runtime_20.findEmbeddedYamlBlock(
           lines,
           firstLine: firstLine,
         );
@@ -3166,7 +3546,7 @@ class SomRuntimeBridge {
           'text',
           'isEmbeddedRenditionText',
         );
-        return $tom_som_dart_runtime_17.isEmbeddedRenditionText(text);
+        return $tom_som_dart_runtime_20.isEmbeddedRenditionText(text);
       },
       'embeddedYamlFence': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'embeddedYamlFence');
@@ -3176,7 +3556,7 @@ class SomRuntimeBridge {
           'text',
           'embeddedYamlFence',
         );
-        return $tom_som_dart_runtime_17.embeddedYamlFence(text);
+        return $tom_som_dart_runtime_20.embeddedYamlFence(text);
       },
       'embeddedTextOfRendition': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'embeddedTextOfRendition');
@@ -3186,7 +3566,7 @@ class SomRuntimeBridge {
           'value',
           'embeddedTextOfRendition',
         );
-        return $tom_som_dart_runtime_17.embeddedTextOfRendition(value);
+        return $tom_som_dart_runtime_20.embeddedTextOfRendition(value);
       },
       'parseEmbeddedYaml': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'parseEmbeddedYaml');
@@ -3196,7 +3576,7 @@ class SomRuntimeBridge {
           'text',
           'parseEmbeddedYaml',
         );
-        return $tom_som_dart_runtime_17.parseEmbeddedYaml(text);
+        return $tom_som_dart_runtime_20.parseEmbeddedYaml(text);
       },
       'toEmbeddedJson': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'toEmbeddedJson');
@@ -3206,25 +3586,25 @@ class SomRuntimeBridge {
           'value',
           'toEmbeddedJson',
         );
-        return $tom_som_dart_runtime_17.toEmbeddedJson(value);
+        return $tom_som_dart_runtime_20.toEmbeddedJson(value);
       },
       'embeddedSchemaView': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'embeddedSchemaView');
         final content = D4
-            .getRequiredArg<$tom_som_dart_runtime_17.SpecEmbeddedContent?>(
+            .getRequiredArg<$tom_som_dart_runtime_20.SpecEmbeddedContent?>(
               positional,
               0,
               'content',
               'embeddedSchemaView',
             );
         final resolver = D4
-            .getRequiredArg<$tom_som_dart_runtime_20.SpecSchemaResolver>(
+            .getRequiredArg<$tom_som_dart_runtime_23.SpecSchemaResolver>(
               positional,
               1,
               'resolver',
               'embeddedSchemaView',
             );
-        return $tom_som_dart_runtime_17.embeddedSchemaView(content, resolver);
+        return $tom_som_dart_runtime_20.embeddedSchemaView(content, resolver);
       },
       'writeEmbeddedYaml': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'writeEmbeddedYaml');
@@ -3235,11 +3615,11 @@ class SomRuntimeBridge {
           'writeEmbeddedYaml',
         );
         final schema = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_20.SpecSchemaView?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_23.SpecSchemaView?>(
               named,
               'schema',
             );
-        return $tom_som_dart_runtime_17.writeEmbeddedYaml(
+        return $tom_som_dart_runtime_20.writeEmbeddedYaml(
           value,
           schema: schema,
         );
@@ -3253,9 +3633,9 @@ class SomRuntimeBridge {
           'embeddedYamlLines',
         );
         final schema = positional.length > 1
-            ? positional[1] as $tom_som_dart_runtime_20.SpecSchemaView?
+            ? positional[1] as $tom_som_dart_runtime_23.SpecSchemaView?
             : null;
-        return $tom_som_dart_runtime_17.embeddedYamlLines(value, schema);
+        return $tom_som_dart_runtime_20.embeddedYamlLines(value, schema);
       },
       'isEmbeddedBlockString': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'isEmbeddedBlockString');
@@ -3265,7 +3645,7 @@ class SomRuntimeBridge {
           's',
           'isEmbeddedBlockString',
         );
-        return $tom_som_dart_runtime_17.isEmbeddedBlockString(s);
+        return $tom_som_dart_runtime_20.isEmbeddedBlockString(s);
       },
       'embeddedDoubleQuoted': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'embeddedDoubleQuoted');
@@ -3275,7 +3655,7 @@ class SomRuntimeBridge {
           's',
           'embeddedDoubleQuoted',
         );
-        return $tom_som_dart_runtime_17.embeddedDoubleQuoted(s);
+        return $tom_som_dart_runtime_20.embeddedDoubleQuoted(s);
       },
       'checkEmbeddedYaml': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'checkEmbeddedYaml');
@@ -3286,14 +3666,14 @@ class SomRuntimeBridge {
           'checkEmbeddedYaml',
         );
         final content = D4
-            .getRequiredArg<$tom_som_dart_runtime_17.SpecEmbeddedContent>(
+            .getRequiredArg<$tom_som_dart_runtime_20.SpecEmbeddedContent>(
               positional,
               1,
               'content',
               'checkEmbeddedYaml',
             );
         final resolver = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver>(
               named,
               'resolver',
               'checkEmbeddedYaml',
@@ -3304,7 +3684,7 @@ class SomRuntimeBridge {
           'checkEmbeddedYaml',
         );
         final firstLine = D4.getNamedArgWithDefault<int>(named, 'firstLine', 1);
-        return $tom_som_dart_runtime_17.checkEmbeddedYaml(
+        return $tom_som_dart_runtime_20.checkEmbeddedYaml(
           text,
           content,
           resolver: resolver,
@@ -3321,14 +3701,14 @@ class SomRuntimeBridge {
           'checkEmbeddedValue',
         );
         final content = D4
-            .getRequiredArg<$tom_som_dart_runtime_17.SpecEmbeddedContent>(
+            .getRequiredArg<$tom_som_dart_runtime_20.SpecEmbeddedContent>(
               positional,
               1,
               'content',
               'checkEmbeddedValue',
             );
         final resolver = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver>(
               named,
               'resolver',
               'checkEmbeddedValue',
@@ -3346,7 +3726,7 @@ class SomRuntimeBridge {
                         as int?;
                   })
                   as int? Function(String);
-        return $tom_som_dart_runtime_17.checkEmbeddedValue(
+        return $tom_som_dart_runtime_20.checkEmbeddedValue(
           value,
           content,
           resolver: resolver,
@@ -3363,14 +3743,14 @@ class SomRuntimeBridge {
           'checkEmbeddedStored',
         );
         final content = D4
-            .getRequiredArg<$tom_som_dart_runtime_17.SpecEmbeddedContent>(
+            .getRequiredArg<$tom_som_dart_runtime_20.SpecEmbeddedContent>(
               positional,
               1,
               'content',
               'checkEmbeddedStored',
             );
         final resolver = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver>(
               named,
               'resolver',
               'checkEmbeddedStored',
@@ -3380,7 +3760,7 @@ class SomRuntimeBridge {
           'sectionId',
           'checkEmbeddedStored',
         );
-        return $tom_som_dart_runtime_17.checkEmbeddedStored(
+        return $tom_som_dart_runtime_20.checkEmbeddedStored(
           text,
           content,
           resolver: resolver,
@@ -3389,13 +3769,13 @@ class SomRuntimeBridge {
       },
       'specEmbeddedSectionId': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 3, 'specEmbeddedSectionId');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'specEmbeddedSectionId',
         );
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           1,
           'doc',
@@ -3407,11 +3787,11 @@ class SomRuntimeBridge {
           'path',
           'specEmbeddedSectionId',
         );
-        return $tom_som_dart_runtime_17.specEmbeddedSectionId(model, doc, path);
+        return $tom_som_dart_runtime_20.specEmbeddedSectionId(model, doc, path);
       },
       'embeddedCanonicalText': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 3, 'embeddedCanonicalText');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
@@ -3430,11 +3810,11 @@ class SomRuntimeBridge {
           'embeddedCanonicalText',
         );
         final schemas = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver?>(
               named,
               'schemas',
             );
-        return $tom_som_dart_runtime_17.embeddedCanonicalText(
+        return $tom_som_dart_runtime_20.embeddedCanonicalText(
           model,
           path,
           text,
@@ -3455,38 +3835,38 @@ class SomRuntimeBridge {
           'value',
           'specJsonPath',
         );
-        return $tom_som_dart_runtime_20.specJsonPath(pointer, value);
+        return $tom_som_dart_runtime_23.specJsonPath(pointer, value);
       },
       'buildSomMetaTree': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'buildSomMetaTree');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'buildSomMetaTree',
         );
         final rootType = D4.getOptionalNamedArg<String?>(named, 'rootType');
-        return $tom_som_dart_runtime_23.buildSomMetaTree(
+        return $tom_som_dart_runtime_26.buildSomMetaTree(
           model,
           rootType: rootType,
         );
       },
       'somMetaNodeDiff': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'somMetaNodeDiff');
-        final a = D4.getRequiredArg<$tom_som_dart_runtime_22.SomMetaNode>(
+        final a = D4.getRequiredArg<$tom_som_dart_runtime_25.SomMetaNode>(
           positional,
           0,
           'a',
           'somMetaNodeDiff',
         );
-        final b = D4.getRequiredArg<$tom_som_dart_runtime_22.SomMetaNode>(
+        final b = D4.getRequiredArg<$tom_som_dart_runtime_25.SomMetaNode>(
           positional,
           1,
           'b',
           'somMetaNodeDiff',
         );
         final at = D4.getNamedArgWithDefault<String>(named, 'at', '<root>');
-        return $tom_som_dart_runtime_24.somMetaNodeDiff(a, b, at: at);
+        return $tom_som_dart_runtime_27.somMetaNodeDiff(a, b, at: at);
       },
       'somModelVersionString': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'somModelVersionString');
@@ -3502,7 +3882,7 @@ class SomRuntimeBridge {
           'label',
           'somModelVersionString',
         );
-        return $tom_som_dart_runtime_25.somModelVersionString(major, label);
+        return $tom_som_dart_runtime_28.somModelVersionString(major, label);
       },
       'parseStampTimestamp': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'parseStampTimestamp');
@@ -3512,7 +3892,7 @@ class SomRuntimeBridge {
           'raw',
           'parseStampTimestamp',
         );
-        return $tom_som_dart_runtime_25.parseStampTimestamp(raw);
+        return $tom_som_dart_runtime_28.parseStampTimestamp(raw);
       },
       'scanNotation': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'scanNotation');
@@ -3527,18 +3907,18 @@ class SomRuntimeBridge {
           'tomSpecs',
           false,
         );
-        return $tom_som_dart_runtime_27.scanNotation(text, tomSpecs: tomSpecs);
+        return $tom_som_dart_runtime_30.scanNotation(text, tomSpecs: tomSpecs);
       },
       'checkAddNode': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 4, 'checkAddNode');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'checkAddNode',
         );
         final document = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
               positional,
               1,
               'document',
@@ -3557,7 +3937,7 @@ class SomRuntimeBridge {
           'checkAddNode',
         );
         final itemId = D4.getOptionalNamedArg<String?>(named, 'itemId');
-        return $tom_som_dart_runtime_26.checkAddNode(
+        return $tom_som_dart_runtime_29.checkAddNode(
           model,
           document,
           parentPath,
@@ -3579,7 +3959,7 @@ class SomRuntimeBridge {
           'segment',
           'specPathJoin',
         );
-        return $tom_som_dart_runtime_28.specPathJoin(parent, segment);
+        return $tom_som_dart_runtime_31.specPathJoin(parent, segment);
       },
       'specPathSegments': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'specPathSegments');
@@ -3589,7 +3969,7 @@ class SomRuntimeBridge {
           'path',
           'specPathSegments',
         );
-        return $tom_som_dart_runtime_28.specPathSegments(path);
+        return $tom_som_dart_runtime_31.specPathSegments(path);
       },
       'specParentPath': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'specParentPath');
@@ -3599,7 +3979,7 @@ class SomRuntimeBridge {
           'path',
           'specParentPath',
         );
-        return $tom_som_dart_runtime_28.specParentPath(path);
+        return $tom_som_dart_runtime_31.specParentPath(path);
       },
       'listItemPath': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'listItemPath');
@@ -3615,7 +3995,7 @@ class SomRuntimeBridge {
           'seq',
           'listItemPath',
         );
-        return $tom_som_dart_runtime_28.listItemPath(listPath, seq);
+        return $tom_som_dart_runtime_31.listItemPath(listPath, seq);
       },
       'splitListItemSegment': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'splitListItemSegment');
@@ -3625,33 +4005,33 @@ class SomRuntimeBridge {
           'segment',
           'splitListItemSegment',
         );
-        return $tom_som_dart_runtime_28.splitListItemSegment(segment);
+        return $tom_som_dart_runtime_31.splitListItemSegment(segment);
       },
       'validateLinks': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'validateLinks');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'validateLinks',
         );
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           1,
           'doc',
           'validateLinks',
         );
-        return $tom_som_dart_runtime_21.validateLinks(model, doc);
+        return $tom_som_dart_runtime_24.validateLinks(model, doc);
       },
       'deriveFields': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'deriveFields');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'deriveFields',
         );
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           1,
           'doc',
@@ -3667,12 +4047,12 @@ class SomRuntimeBridge {
           true,
         );
         final baseline = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_9.SpecDocument?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_12.SpecDocument?>(
               named,
               'baseline',
             );
         final scope = D4.coerceListOrNull<String>(named['scope'], 'scope');
-        return $tom_som_dart_runtime_21.deriveFields(
+        return $tom_som_dart_runtime_24.deriveFields(
           model,
           doc,
           marked: marked,
@@ -3686,7 +4066,7 @@ class SomRuntimeBridge {
       },
       'specSameAsBindings': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'specSameAsBindings');
-        final refl = D4.getRequiredArg<$tom_som_dart_runtime_31.SpecReflection>(
+        final refl = D4.getRequiredArg<$tom_som_dart_runtime_34.SpecReflection>(
           positional,
           0,
           'refl',
@@ -3698,11 +4078,11 @@ class SomRuntimeBridge {
           'rootType',
           'specSameAsBindings',
         );
-        return $tom_som_dart_runtime_29.specSameAsBindings(refl, rootType);
+        return $tom_som_dart_runtime_32.specSameAsBindings(refl, rootType);
       },
       'specSectionPositions': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'specSectionPositions');
-        final refl = D4.getRequiredArg<$tom_som_dart_runtime_31.SpecReflection>(
+        final refl = D4.getRequiredArg<$tom_som_dart_runtime_34.SpecReflection>(
           positional,
           0,
           'refl',
@@ -3714,7 +4094,115 @@ class SomRuntimeBridge {
           'rootType',
           'specSectionPositions',
         );
-        return $tom_som_dart_runtime_29.specSectionPositions(refl, rootType);
+        return $tom_som_dart_runtime_32.specSectionPositions(refl, rootType);
+      },
+      'changesProblem': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'changesProblem');
+        final items = D4.getRequiredArg<List<String>>(
+          positional,
+          0,
+          'items',
+          'changesProblem',
+        );
+        return $tom_som_dart_runtime_2.changesProblem(items);
+      },
+      'splitReleaseList': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'splitReleaseList');
+        final value = D4.getRequiredArg<String?>(
+          positional,
+          0,
+          'value',
+          'splitReleaseList',
+        );
+        return $tom_som_dart_runtime_3.splitReleaseList(value);
+      },
+      'releaseCategoryCondition': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 2, 'releaseCategoryCondition');
+        final kind = D4.getRequiredArg<String>(
+          positional,
+          0,
+          'kind',
+          'releaseCategoryCondition',
+        );
+        final category = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'category',
+          'releaseCategoryCondition',
+        );
+        return $tom_som_dart_runtime_4.releaseCategoryCondition(kind, category);
+      },
+      'releaseChecks': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'releaseChecks');
+        final set = D4.getRequiredArg<$tom_som_dart_runtime_15.SpecDocumentSet>(
+          positional,
+          0,
+          'set',
+          'releaseChecks',
+        );
+        final atGate = D4.getNamedArgWithDefault<bool>(named, 'atGate', false);
+        return $tom_som_dart_runtime_4.releaseChecks(set, atGate: atGate);
+      },
+      'releaseFindings': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'releaseFindings');
+        final release = D4.getRequiredArg<$tom_som_dart_runtime_3.SpecRelease>(
+          positional,
+          0,
+          'release',
+          'releaseFindings',
+        );
+        final atGate = D4.getNamedArgWithDefault<bool>(named, 'atGate', false);
+        return $tom_som_dart_runtime_4.releaseFindings(release, atGate: atGate);
+      },
+      'sortReleaseFindings': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'sortReleaseFindings');
+        final findings = D4
+            .getRequiredArg<
+              Iterable<$tom_som_dart_runtime_4.SpecReleaseFinding>
+            >(positional, 0, 'findings', 'sortReleaseFindings');
+        return $tom_som_dart_runtime_4.sortReleaseFindings(findings);
+      },
+      'releaseLineFindings': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'releaseLineFindings');
+        final releases = D4
+            .getRequiredArg<List<$tom_som_dart_runtime_3.SpecRelease>>(
+              positional,
+              0,
+              'releases',
+              'releaseLineFindings',
+            );
+        return $tom_som_dart_runtime_4.releaseLineFindings(releases);
+      },
+      'releaseLineOf': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'releaseLineOf');
+        final release = D4
+            .getRequiredArg<$tom_som_dart_runtime_3.SpecReleasePart>(
+              positional,
+              0,
+              'release',
+              'releaseLineOf',
+            );
+        return $tom_som_dart_runtime_4.releaseLineOf(release);
+      },
+      'dependencyChangeAvailable': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 2, 'dependencyChangeAvailable');
+        final d = D4
+            .getRequiredArg<$tom_som_dart_runtime_3.SpecDependencyChange>(
+              positional,
+              0,
+              'd',
+              'dependencyChangeAvailable',
+            );
+        final plannedRelease = D4.getRequiredArg<String?>(
+          positional,
+          1,
+          'plannedRelease',
+          'dependencyChangeAvailable',
+        );
+        return $tom_som_dart_runtime_4.dependencyChangeAvailable(
+          d,
+          plannedRelease,
+        );
       },
       'encodeTwoLetterDate': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'encodeTwoLetterDate');
@@ -3724,7 +4212,7 @@ class SomRuntimeBridge {
           'date',
           'encodeTwoLetterDate',
         );
-        return $tom_som_dart_runtime_35.encodeTwoLetterDate(date);
+        return $tom_som_dart_runtime_38.encodeTwoLetterDate(date);
       },
       'sectionIdPatternPrefix': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'sectionIdPatternPrefix');
@@ -3734,7 +4222,7 @@ class SomRuntimeBridge {
           'pattern',
           'sectionIdPatternPrefix',
         );
-        return $tom_som_dart_runtime_35.sectionIdPatternPrefix(pattern);
+        return $tom_som_dart_runtime_38.sectionIdPatternPrefix(pattern);
       },
       'effectiveListItemSectionId': (visitor, positional, named, typeArgs) {
         final storedId = D4.getRequiredNamedArg<String?>(
@@ -3757,7 +4245,7 @@ class SomRuntimeBridge {
           'fallbackStem',
           'effectiveListItemSectionId',
         );
-        return $tom_som_dart_runtime_35.effectiveListItemSectionId(
+        return $tom_som_dart_runtime_38.effectiveListItemSectionId(
           storedId: storedId,
           pattern: pattern,
           position: position,
@@ -3784,7 +4272,7 @@ class SomRuntimeBridge {
           'existingIds',
           'generateListItemSectionId',
         );
-        return $tom_som_dart_runtime_35.generateListItemSectionId(
+        return $tom_som_dart_runtime_38.generateListItemSectionId(
           pattern,
           date,
           existingIds,
@@ -3792,14 +4280,14 @@ class SomRuntimeBridge {
       },
       'validateSpecDocument': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 3, 'validateSpecDocument');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'validateSpecDocument',
         );
         final document = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
               positional,
               1,
               'document',
@@ -3814,11 +4302,11 @@ class SomRuntimeBridge {
             );
         final rootType = D4.getOptionalNamedArg<String?>(named, 'rootType');
         final schemas = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver?>(
               named,
               'schemas',
             );
-        return $tom_som_dart_runtime_34.validateSpecDocument(
+        return $tom_som_dart_runtime_37.validateSpecDocument(
           model,
           document,
           schema,
@@ -3834,7 +4322,7 @@ class SomRuntimeBridge {
           'raw',
           'somTypedReading',
         );
-        return $tom_som_dart_runtime_38.somTypedReading(raw);
+        return $tom_som_dart_runtime_41.somTypedReading(raw);
       },
       'somParseInt': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'somParseInt');
@@ -3844,7 +4332,7 @@ class SomRuntimeBridge {
           'raw',
           'somParseInt',
         );
-        return $tom_som_dart_runtime_38.somParseInt(raw);
+        return $tom_som_dart_runtime_41.somParseInt(raw);
       },
       'somFormatInt': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'somFormatInt');
@@ -3854,7 +4342,7 @@ class SomRuntimeBridge {
           'value',
           'somFormatInt',
         );
-        return $tom_som_dart_runtime_38.somFormatInt(value);
+        return $tom_som_dart_runtime_41.somFormatInt(value);
       },
       'somParseDouble': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'somParseDouble');
@@ -3864,7 +4352,7 @@ class SomRuntimeBridge {
           'raw',
           'somParseDouble',
         );
-        return $tom_som_dart_runtime_38.somParseDouble(raw);
+        return $tom_som_dart_runtime_41.somParseDouble(raw);
       },
       'somFormatDouble': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'somFormatDouble');
@@ -3874,7 +4362,7 @@ class SomRuntimeBridge {
           'value',
           'somFormatDouble',
         );
-        return $tom_som_dart_runtime_38.somFormatDouble(value);
+        return $tom_som_dart_runtime_41.somFormatDouble(value);
       },
       'somParseNum': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'somParseNum');
@@ -3884,7 +4372,7 @@ class SomRuntimeBridge {
           'raw',
           'somParseNum',
         );
-        return $tom_som_dart_runtime_38.somParseNum(raw);
+        return $tom_som_dart_runtime_41.somParseNum(raw);
       },
       'somFormatNum': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'somFormatNum');
@@ -3894,7 +4382,7 @@ class SomRuntimeBridge {
           'value',
           'somFormatNum',
         );
-        return $tom_som_dart_runtime_38.somFormatNum(value);
+        return $tom_som_dart_runtime_41.somFormatNum(value);
       },
       'somParseBool': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'somParseBool');
@@ -3904,7 +4392,7 @@ class SomRuntimeBridge {
           'raw',
           'somParseBool',
         );
-        return $tom_som_dart_runtime_38.somParseBool(raw);
+        return $tom_som_dart_runtime_41.somParseBool(raw);
       },
       'somFormatBool': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'somFormatBool');
@@ -3914,7 +4402,7 @@ class SomRuntimeBridge {
           'value',
           'somFormatBool',
         );
-        return $tom_som_dart_runtime_38.somFormatBool(value);
+        return $tom_som_dart_runtime_41.somFormatBool(value);
       },
       'somParseEnumName': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'somParseEnumName');
@@ -3930,7 +4418,7 @@ class SomRuntimeBridge {
           'values',
           'somParseEnumName',
         );
-        return $tom_som_dart_runtime_38.somParseEnumName(raw, values);
+        return $tom_som_dart_runtime_41.somParseEnumName(raw, values);
       },
       'somFormatEnumName': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'somFormatEnumName');
@@ -3946,7 +4434,7 @@ class SomRuntimeBridge {
           'values',
           'somFormatEnumName',
         );
-        return $tom_som_dart_runtime_38.somFormatEnumName(name, values);
+        return $tom_som_dart_runtime_41.somFormatEnumName(name, values);
       },
       'somScalarBase': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'somScalarBase');
@@ -3956,7 +4444,7 @@ class SomRuntimeBridge {
           'typeName',
           'somScalarBase',
         );
-        return $tom_som_dart_runtime_38.somScalarBase(typeName);
+        return $tom_som_dart_runtime_41.somScalarBase(typeName);
       },
       'somTypedTextReadable': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'somTypedTextReadable');
@@ -3972,7 +4460,7 @@ class SomRuntimeBridge {
           'raw',
           'somTypedTextReadable',
         );
-        return $tom_som_dart_runtime_38.somTypedTextReadable(typeName, raw);
+        return $tom_som_dart_runtime_41.somTypedTextReadable(typeName, raw);
       },
       'somIsTypedField': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'somIsTypedField');
@@ -3988,28 +4476,28 @@ class SomRuntimeBridge {
           'enumValues',
           'somIsTypedField',
         );
-        return $tom_som_dart_runtime_38.somIsTypedField(typeName, enumValues);
+        return $tom_som_dart_runtime_41.somIsTypedField(typeName, enumValues);
       },
       'validateDocument': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'validateDocument');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'validateDocument',
         );
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           1,
           'doc',
           'validateDocument',
         );
         final schemas = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver?>(
               named,
               'schemas',
             );
-        return $tom_som_dart_runtime_39.validateDocument(
+        return $tom_som_dart_runtime_42.validateDocument(
           model,
           doc,
           schemas: schemas,
@@ -4017,13 +4505,13 @@ class SomRuntimeBridge {
       },
       'specDerivedNumbers': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'specDerivedNumbers');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'specDerivedNumbers',
         );
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           1,
           'doc',
@@ -4034,7 +4522,7 @@ class SomRuntimeBridge {
           'readProposed',
           false,
         );
-        return $tom_som_dart_runtime_39.specDerivedNumbers(
+        return $tom_som_dart_runtime_42.specDerivedNumbers(
           model,
           doc,
           readProposed: readProposed,
@@ -4042,19 +4530,19 @@ class SomRuntimeBridge {
       },
       'deprecatedFieldFindings': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'deprecatedFieldFindings');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'deprecatedFieldFindings',
         );
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           1,
           'doc',
           'deprecatedFieldFindings',
         );
-        return $tom_som_dart_runtime_39.deprecatedFieldFindings(model, doc);
+        return $tom_som_dart_runtime_42.deprecatedFieldFindings(model, doc);
       },
     };
   }
@@ -4216,6 +4704,24 @@ class SomRuntimeBridge {
       'specSameAsBindings': 'package:tom_som_dart_runtime/src/spec_place.dart',
       'specSectionPositions':
           'package:tom_som_dart_runtime/src/spec_place.dart',
+      'changesProblem':
+          'package:tom_som_dart_runtime/src/release/spec_change_items.dart',
+      'splitReleaseList':
+          'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'releaseCategoryCondition':
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+      'releaseChecks':
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+      'releaseFindings':
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+      'sortReleaseFindings':
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+      'releaseLineFindings':
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+      'releaseLineOf':
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
+      'dependencyChangeAvailable':
+          'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
       'encodeTwoLetterDate':
           'package:tom_som_dart_runtime/src/spec_section_id.dart',
       'sectionIdPatternPrefix':
@@ -4401,6 +4907,21 @@ class SomRuntimeBridge {
           'List<SpecSameAsBinding> specSameAsBindings(SpecReflection refl, String rootType)',
       'specSectionPositions':
           'List<SpecSectionPosition> specSectionPositions(SpecReflection refl, String rootType)',
+      'changesProblem': 'String? changesProblem(List<String> items)',
+      'splitReleaseList': 'List<String> splitReleaseList(String? value)',
+      'releaseCategoryCondition':
+          'String? releaseCategoryCondition(String kind, String category)',
+      'releaseChecks':
+          'List<SpecReleaseFinding> releaseChecks(SpecDocumentSet set, {bool atGate = false})',
+      'releaseFindings':
+          'List<SpecReleaseFinding> releaseFindings(SpecRelease release, {bool atGate = false})',
+      'sortReleaseFindings':
+          'List<SpecReleaseFinding> sortReleaseFindings(Iterable<SpecReleaseFinding> findings)',
+      'releaseLineFindings':
+          'List<SpecReleaseFinding> releaseLineFindings(List<SpecRelease> releases)',
+      'releaseLineOf': 'String releaseLineOf(SpecReleasePart release)',
+      'dependencyChangeAvailable':
+          'bool dependencyChangeAvailable(SpecDependencyChange d, String? plannedRelease)',
       'encodeTwoLetterDate': 'String encodeTwoLetterDate(DateTime date)',
       'sectionIdPatternPrefix': 'String sectionIdPatternPrefix(String pattern)',
       'effectiveListItemSectionId':
@@ -4444,6 +4965,9 @@ class SomRuntimeBridge {
   static List<String> sourceLibraries() {
     return [
       'package:tom_som_dart_runtime/src/docspecs_validator.dart',
+      'package:tom_som_dart_runtime/src/release/spec_change_items.dart',
+      'package:tom_som_dart_runtime/src/release/spec_release.dart',
+      'package:tom_som_dart_runtime/src/release/spec_release_checks.dart',
       'package:tom_som_dart_runtime/src/som_facade.dart',
       'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
       'package:tom_som_dart_runtime/src/spec_answers.dart',
@@ -4530,6 +5054,8 @@ class SomRuntimeBridge {
     'SpecCreationCode',
     'SpecPlaceKind',
     'SpecPlaceProblem',
+    'SpecReleaseFindingCode',
+    'SpecReleaseSeverity',
     'SpecStateFilter',
     'SpecNodeKind',
     'SpecValidationCode',
@@ -5033,7 +5559,7 @@ BridgedClass _createDocSpecsSectionTypeBridge() {
           'validationPrompt',
         );
         final content = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_17.SpecEmbeddedContent?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_20.SpecEmbeddedContent?>(
               named,
               'content',
             );
@@ -5508,7 +6034,7 @@ BridgedClass _createDocSpecsValidatorBridge() {
           false,
         );
         final schemas = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver?>(
               named,
               'schemas',
             );
@@ -5606,13 +6132,13 @@ BridgedClass _createDocSpecsValidatorBridge() {
 
 BridgedClass _createSpecAnswerEntryBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_4.SpecAnswerEntry,
+    nativeType: $tom_som_dart_runtime_7.SpecAnswerEntry,
     name: 'SpecAnswerEntry',
-    isAssignable: (v) => v is $tom_som_dart_runtime_4.SpecAnswerEntry,
+    isAssignable: (v) => v is $tom_som_dart_runtime_7.SpecAnswerEntry,
     constructors: {
       '': (visitor, positional, named) {
         final kind = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_4.SpecAnswerKind>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_7.SpecAnswerKind>(
               named,
               'kind',
               'SpecAnswerEntry',
@@ -5644,14 +6170,14 @@ BridgedClass _createSpecAnswerEntryBridge() {
         final answer = D4.getNamedArgWithDefault<String>(named, 'answer', '');
         final author = D4.getOptionalNamedArg<String?>(named, 'author');
         final markKind = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_32.SpecMarkKind?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_35.SpecMarkKind?>(
               named,
               'markKind',
             );
         final oldText = D4.getOptionalNamedArg<String?>(named, 'oldText');
         final newText = D4.getOptionalNamedArg<String?>(named, 'newText');
         final comment = D4.getOptionalNamedArg<String?>(named, 'comment');
-        return $tom_som_dart_runtime_4.SpecAnswerEntry(
+        return $tom_som_dart_runtime_7.SpecAnswerEntry(
           kind: kind,
           id: id,
           section: section,
@@ -5672,91 +6198,91 @@ BridgedClass _createSpecAnswerEntryBridge() {
     },
     getters: {
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .kind,
       'id': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .id,
       'section': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .section,
       'line': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .line,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .field,
       'topic': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .topic,
       'combined': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .combined,
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .text,
       'answer': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .answer,
       'author': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .author,
       'markKind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .markKind,
       'oldText': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .oldText,
       'newText': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
           .newText,
       'comment': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
             target,
             'SpecAnswerEntry',
           )
@@ -5764,7 +6290,7 @@ BridgedClass _createSpecAnswerEntryBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_7.SpecAnswerEntry>(
           target,
           'SpecAnswerEntry',
         );
@@ -5801,16 +6327,16 @@ BridgedClass _createSpecAnswerEntryBridge() {
 
 BridgedClass _createSpecAnswerCountsBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_4.SpecAnswerCounts,
+    nativeType: $tom_som_dart_runtime_7.SpecAnswerCounts,
     name: 'SpecAnswerCounts',
-    isAssignable: (v) => v is $tom_som_dart_runtime_4.SpecAnswerCounts,
+    isAssignable: (v) => v is $tom_som_dart_runtime_7.SpecAnswerCounts,
     constructors: {
       '': (visitor, positional, named) {
         final answered = D4.getNamedArgWithDefault<int>(named, 'answered', 0);
         final open = D4.getNamedArgWithDefault<int>(named, 'open', 0);
         final comments = D4.getNamedArgWithDefault<int>(named, 'comments', 0);
         final marks = D4.getNamedArgWithDefault<int>(named, 'marks', 0);
-        return $tom_som_dart_runtime_4.SpecAnswerCounts(
+        return $tom_som_dart_runtime_7.SpecAnswerCounts(
           answered: answered,
           open: open,
           comments: comments,
@@ -5820,25 +6346,25 @@ BridgedClass _createSpecAnswerCountsBridge() {
     },
     getters: {
       'answered': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerCounts>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerCounts>(
             target,
             'SpecAnswerCounts',
           )
           .answered,
       'open': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerCounts>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerCounts>(
             target,
             'SpecAnswerCounts',
           )
           .open,
       'comments': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerCounts>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerCounts>(
             target,
             'SpecAnswerCounts',
           )
           .comments,
       'marks': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerCounts>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerCounts>(
             target,
             'SpecAnswerCounts',
           )
@@ -5846,19 +6372,19 @@ BridgedClass _createSpecAnswerCountsBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_4.SpecAnswerCounts>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_7.SpecAnswerCounts>(
           target,
           'SpecAnswerCounts',
         );
         return t.toJson();
       },
       '+': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_4.SpecAnswerCounts>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_7.SpecAnswerCounts>(
           target,
           'SpecAnswerCounts',
         );
         final other = D4
-            .getRequiredArg<$tom_som_dart_runtime_4.SpecAnswerCounts>(
+            .getRequiredArg<$tom_som_dart_runtime_7.SpecAnswerCounts>(
               positional,
               0,
               'other',
@@ -5886,9 +6412,9 @@ BridgedClass _createSpecAnswerCountsBridge() {
 
 BridgedClass _createSpecAnswerExtractBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_4.SpecAnswerExtract,
+    nativeType: $tom_som_dart_runtime_7.SpecAnswerExtract,
     name: 'SpecAnswerExtract',
-    isAssignable: (v) => v is $tom_som_dart_runtime_4.SpecAnswerExtract,
+    isAssignable: (v) => v is $tom_som_dart_runtime_7.SpecAnswerExtract,
     constructors: {
       '': (visitor, positional, named) {
         final label = D4.getRequiredNamedArg<String>(
@@ -5906,11 +6432,11 @@ BridgedClass _createSpecAnswerExtractBridge() {
             'SpecAnswerExtract: Missing required named argument "entries"',
           );
         }
-        final entries = D4.coerceList<$tom_som_dart_runtime_4.SpecAnswerEntry>(
+        final entries = D4.coerceList<$tom_som_dart_runtime_7.SpecAnswerEntry>(
           named['entries'],
           'entries',
         );
-        return $tom_som_dart_runtime_4.SpecAnswerExtract(
+        return $tom_som_dart_runtime_7.SpecAnswerExtract(
           label: label,
           qualifier: qualifier,
           entries: entries,
@@ -5919,25 +6445,25 @@ BridgedClass _createSpecAnswerExtractBridge() {
     },
     getters: {
       'label': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerExtract>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerExtract>(
             target,
             'SpecAnswerExtract',
           )
           .label,
       'qualifier': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerExtract>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerExtract>(
             target,
             'SpecAnswerExtract',
           )
           .qualifier,
       'entries': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerExtract>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerExtract>(
             target,
             'SpecAnswerExtract',
           )
           .entries,
       'counts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerExtract>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerExtract>(
             target,
             'SpecAnswerExtract',
           )
@@ -5945,7 +6471,7 @@ BridgedClass _createSpecAnswerExtractBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_4.SpecAnswerExtract>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_7.SpecAnswerExtract>(
           target,
           'SpecAnswerExtract',
         );
@@ -5971,9 +6497,9 @@ BridgedClass _createSpecAnswerExtractBridge() {
 
 BridgedClass _createSpecAnswerRenderOptionsBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_4.SpecAnswerRenderOptions,
+    nativeType: $tom_som_dart_runtime_7.SpecAnswerRenderOptions,
     name: 'SpecAnswerRenderOptions',
-    isAssignable: (v) => v is $tom_som_dart_runtime_4.SpecAnswerRenderOptions,
+    isAssignable: (v) => v is $tom_som_dart_runtime_7.SpecAnswerRenderOptions,
     constructors: {
       '': (visitor, positional, named) {
         final includeOpen = D4.getNamedArgWithDefault<bool>(
@@ -5991,7 +6517,7 @@ BridgedClass _createSpecAnswerRenderOptionsBridge() {
           'title',
           'Answers',
         );
-        return $tom_som_dart_runtime_4.SpecAnswerRenderOptions(
+        return $tom_som_dart_runtime_7.SpecAnswerRenderOptions(
           includeOpen: includeOpen,
           includeMarks: includeMarks,
           title: title,
@@ -6000,19 +6526,19 @@ BridgedClass _createSpecAnswerRenderOptionsBridge() {
     },
     getters: {
       'includeOpen': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerRenderOptions>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerRenderOptions>(
             target,
             'SpecAnswerRenderOptions',
           )
           .includeOpen,
       'includeMarks': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerRenderOptions>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerRenderOptions>(
             target,
             'SpecAnswerRenderOptions',
           )
           .includeMarks,
       'title': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_4.SpecAnswerRenderOptions>(
+          .validateTarget<$tom_som_dart_runtime_7.SpecAnswerRenderOptions>(
             target,
             'SpecAnswerRenderOptions',
           )
@@ -6035,9 +6561,9 @@ BridgedClass _createSpecAnswerRenderOptionsBridge() {
 
 BridgedClass _createSpecParagraphBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecParagraph,
+    nativeType: $tom_som_dart_runtime_35.SpecParagraph,
     name: 'SpecParagraph',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecParagraph,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecParagraph,
     constructors: {
       '': (visitor, positional, named) {
         final index = D4.getRequiredNamedArg<int>(
@@ -6061,7 +6587,7 @@ BridgedClass _createSpecParagraphBridge() {
           'SpecParagraph',
         );
         final annotation = D4.getOptionalNamedArg<String?>(named, 'annotation');
-        return $tom_som_dart_runtime_32.SpecParagraph(
+        return $tom_som_dart_runtime_35.SpecParagraph(
           index: index,
           startLine: startLine,
           endLine: endLine,
@@ -6072,31 +6598,31 @@ BridgedClass _createSpecParagraphBridge() {
     },
     getters: {
       'index': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecParagraph>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecParagraph>(
             target,
             'SpecParagraph',
           )
           .index,
       'startLine': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecParagraph>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecParagraph>(
             target,
             'SpecParagraph',
           )
           .startLine,
       'endLine': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecParagraph>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecParagraph>(
             target,
             'SpecParagraph',
           )
           .endLine,
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecParagraph>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecParagraph>(
             target,
             'SpecParagraph',
           )
           .text,
       'annotation': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecParagraph>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecParagraph>(
             target,
             'SpecParagraph',
           )
@@ -6104,7 +6630,7 @@ BridgedClass _createSpecParagraphBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecParagraph>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_35.SpecParagraph>(
           target,
           'SpecParagraph',
         );
@@ -6131,9 +6657,9 @@ BridgedClass _createSpecParagraphBridge() {
 
 BridgedClass _createSpecQuestionOptionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecQuestionOption,
+    nativeType: $tom_som_dart_runtime_35.SpecQuestionOption,
     name: 'SpecQuestionOption',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecQuestionOption,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecQuestionOption,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecQuestionOption');
@@ -6150,7 +6676,7 @@ BridgedClass _createSpecQuestionOptionBridge() {
           'SpecQuestionOption',
         );
         final bold = D4.getNamedArgWithDefault<bool>(named, 'bold', false);
-        return $tom_som_dart_runtime_32.SpecQuestionOption(
+        return $tom_som_dart_runtime_35.SpecQuestionOption(
           letter,
           text,
           bold: bold,
@@ -6159,19 +6685,19 @@ BridgedClass _createSpecQuestionOptionBridge() {
     },
     getters: {
       'letter': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecQuestionOption>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecQuestionOption>(
             target,
             'SpecQuestionOption',
           )
           .letter,
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecQuestionOption>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecQuestionOption>(
             target,
             'SpecQuestionOption',
           )
           .text,
       'bold': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecQuestionOption>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecQuestionOption>(
             target,
             'SpecQuestionOption',
           )
@@ -6180,7 +6706,7 @@ BridgedClass _createSpecQuestionOptionBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecQuestionOption>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecQuestionOption>(
               target,
               'SpecQuestionOption',
             );
@@ -6205,9 +6731,9 @@ BridgedClass _createSpecQuestionOptionBridge() {
 
 BridgedClass _createSpecMarkVoteBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecMarkVote,
+    nativeType: $tom_som_dart_runtime_35.SpecMarkVote,
     name: 'SpecMarkVote',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecMarkVote,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecMarkVote,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecMarkVote');
@@ -6217,24 +6743,24 @@ BridgedClass _createSpecMarkVoteBridge() {
           'member',
           'SpecMarkVote',
         );
-        final vote = D4.getRequiredArg<$tom_som_dart_runtime_32.SpecVote>(
+        final vote = D4.getRequiredArg<$tom_som_dart_runtime_35.SpecVote>(
           positional,
           1,
           'vote',
           'SpecMarkVote',
         );
-        return $tom_som_dart_runtime_32.SpecMarkVote(member, vote);
+        return $tom_som_dart_runtime_35.SpecMarkVote(member, vote);
       },
     },
     getters: {
       'member': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkVote>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkVote>(
             target,
             'SpecMarkVote',
           )
           .member,
       'vote': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkVote>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkVote>(
             target,
             'SpecMarkVote',
           )
@@ -6242,7 +6768,7 @@ BridgedClass _createSpecMarkVoteBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecMarkVote>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_35.SpecMarkVote>(
           target,
           'SpecMarkVote',
         );
@@ -6266,9 +6792,9 @@ BridgedClass _createSpecMarkVoteBridge() {
 
 BridgedClass _createSpecIndividualAnswerBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecIndividualAnswer,
+    nativeType: $tom_som_dart_runtime_35.SpecIndividualAnswer,
     name: 'SpecIndividualAnswer',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecIndividualAnswer,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecIndividualAnswer,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecIndividualAnswer');
@@ -6285,7 +6811,7 @@ BridgedClass _createSpecIndividualAnswerBridge() {
           'SpecIndividualAnswer',
         );
         final changedAt = D4.getOptionalNamedArg<String?>(named, 'changedAt');
-        return $tom_som_dart_runtime_32.SpecIndividualAnswer(
+        return $tom_som_dart_runtime_35.SpecIndividualAnswer(
           members,
           answer,
           changedAt: changedAt,
@@ -6294,25 +6820,25 @@ BridgedClass _createSpecIndividualAnswerBridge() {
     },
     getters: {
       'members': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecIndividualAnswer>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecIndividualAnswer>(
             target,
             'SpecIndividualAnswer',
           )
           .members,
       'answer': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecIndividualAnswer>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecIndividualAnswer>(
             target,
             'SpecIndividualAnswer',
           )
           .answer,
       'changedAt': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecIndividualAnswer>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecIndividualAnswer>(
             target,
             'SpecIndividualAnswer',
           )
           .changedAt,
       'answerLetter': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecIndividualAnswer>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecIndividualAnswer>(
             target,
             'SpecIndividualAnswer',
           )
@@ -6321,7 +6847,7 @@ BridgedClass _createSpecIndividualAnswerBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecIndividualAnswer>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecIndividualAnswer>(
               target,
               'SpecIndividualAnswer',
             );
@@ -6347,9 +6873,9 @@ BridgedClass _createSpecIndividualAnswerBridge() {
 
 BridgedClass _createSpecConflictAlternativeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecConflictAlternative,
+    nativeType: $tom_som_dart_runtime_35.SpecConflictAlternative,
     name: 'SpecConflictAlternative',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecConflictAlternative,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecConflictAlternative,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 3, 'SpecConflictAlternative');
@@ -6371,7 +6897,7 @@ BridgedClass _createSpecConflictAlternativeBridge() {
           'text',
           'SpecConflictAlternative',
         );
-        return $tom_som_dart_runtime_32.SpecConflictAlternative(
+        return $tom_som_dart_runtime_35.SpecConflictAlternative(
           letter,
           members,
           text,
@@ -6380,19 +6906,19 @@ BridgedClass _createSpecConflictAlternativeBridge() {
     },
     getters: {
       'letter': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecConflictAlternative>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecConflictAlternative>(
             target,
             'SpecConflictAlternative',
           )
           .letter,
       'members': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecConflictAlternative>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecConflictAlternative>(
             target,
             'SpecConflictAlternative',
           )
           .members,
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecConflictAlternative>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecConflictAlternative>(
             target,
             'SpecConflictAlternative',
           )
@@ -6401,7 +6927,7 @@ BridgedClass _createSpecConflictAlternativeBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecConflictAlternative>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecConflictAlternative>(
               target,
               'SpecConflictAlternative',
             );
@@ -6426,14 +6952,14 @@ BridgedClass _createSpecConflictAlternativeBridge() {
 
 BridgedClass _createSpecReviewAnnotationBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecReviewAnnotation,
+    nativeType: $tom_som_dart_runtime_35.SpecReviewAnnotation,
     name: 'SpecReviewAnnotation',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecReviewAnnotation,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecReviewAnnotation,
     constructors: {
       '': (visitor, positional, named) {
         final kind = D4
             .getRequiredNamedArg<
-              $tom_som_dart_runtime_32.SpecReviewAnnotationKind
+              $tom_som_dart_runtime_35.SpecReviewAnnotationKind
             >(named, 'kind', 'SpecReviewAnnotation');
         final path = D4.getRequiredNamedArg<String>(
           named,
@@ -6467,17 +6993,17 @@ BridgedClass _createSpecReviewAnnotationBridge() {
         );
         final answer = D4.getNamedArgWithDefault<String>(named, 'answer', '');
         final options = named.containsKey('options') && named['options'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_32.SpecQuestionOption>(
+            ? D4.coerceList<$tom_som_dart_runtime_35.SpecQuestionOption>(
                 named['options'],
                 'options',
               )
-            : const <$tom_som_dart_runtime_32.SpecQuestionOption>[];
+            : const <$tom_som_dart_runtime_35.SpecQuestionOption>[];
         final recommended = D4.getOptionalNamedArg<String?>(
           named,
           'recommended',
         );
         final markKind = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_32.SpecMarkKind?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_35.SpecMarkKind?>(
               named,
               'markKind',
             );
@@ -6487,31 +7013,31 @@ BridgedClass _createSpecReviewAnnotationBridge() {
             ? D4.coerceList<String>(named['authors'], 'authors')
             : const <String>[];
         final votes = named.containsKey('votes') && named['votes'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_32.SpecMarkVote>(
+            ? D4.coerceList<$tom_som_dart_runtime_35.SpecMarkVote>(
                 named['votes'],
                 'votes',
               )
-            : const <$tom_som_dart_runtime_32.SpecMarkVote>[];
+            : const <$tom_som_dart_runtime_35.SpecMarkVote>[];
         final answers = named.containsKey('answers') && named['answers'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_32.SpecIndividualAnswer>(
+            ? D4.coerceList<$tom_som_dart_runtime_35.SpecIndividualAnswer>(
                 named['answers'],
                 'answers',
               )
-            : const <$tom_som_dart_runtime_32.SpecIndividualAnswer>[];
+            : const <$tom_som_dart_runtime_35.SpecIndividualAnswer>[];
         final base = D4.getNamedArgWithDefault<String>(named, 'base', '');
         final alternatives =
             named.containsKey('alternatives') && named['alternatives'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_32.SpecConflictAlternative>(
+            ? D4.coerceList<$tom_som_dart_runtime_35.SpecConflictAlternative>(
                 named['alternatives'],
                 'alternatives',
               )
-            : const <$tom_som_dart_runtime_32.SpecConflictAlternative>[];
+            : const <$tom_som_dart_runtime_35.SpecConflictAlternative>[];
         final changedAt = D4.getOptionalNamedArg<String?>(named, 'changedAt');
         final answerChangedAt = D4.getOptionalNamedArg<String?>(
           named,
           'answerChangedAt',
         );
-        return $tom_som_dart_runtime_32.SpecReviewAnnotation(
+        return $tom_som_dart_runtime_35.SpecReviewAnnotation(
           kind: kind,
           path: path,
           field: field,
@@ -6542,175 +7068,175 @@ BridgedClass _createSpecReviewAnnotationBridge() {
     },
     getters: {
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .kind,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .field,
       'line': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .line,
       'id': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .id,
       'qualifiedId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .qualifiedId,
       'author': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .author,
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .text,
       'context': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .context,
       'topic': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .topic,
       'starred': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .starred,
       'combined': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .combined,
       'answer': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .answer,
       'options': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .options,
       'recommended': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .recommended,
       'markKind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .markKind,
       'newText': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .newText,
       'comment': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .comment,
       'authors': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .authors,
       'votes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .votes,
       'answers': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .answers,
       'changedAt': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .changedAt,
       'answerChangedAt': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .answerChangedAt,
       'base': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .base,
       'alternatives': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .alternatives,
       'answerLetter': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .answerLetter,
       'decisionLetter': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .decisionLetter,
       'open': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
           .open,
       'unresolved': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
             target,
             'SpecReviewAnnotation',
           )
@@ -6719,7 +7245,7 @@ BridgedClass _createSpecReviewAnnotationBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotation>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotation>(
               target,
               'SpecReviewAnnotation',
             );
@@ -6773,10 +7299,10 @@ BridgedClass _createSpecReviewAnnotationBridge() {
 
 BridgedClass _createSpecReviewAnnotationCountsBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecReviewAnnotationCounts,
+    nativeType: $tom_som_dart_runtime_35.SpecReviewAnnotationCounts,
     name: 'SpecReviewAnnotationCounts',
     isAssignable: (v) =>
-        v is $tom_som_dart_runtime_32.SpecReviewAnnotationCounts,
+        v is $tom_som_dart_runtime_35.SpecReviewAnnotationCounts,
     constructors: {
       '': (visitor, positional, named) {
         final questions = D4.getNamedArgWithDefault<int>(named, 'questions', 0);
@@ -6803,7 +7329,7 @@ BridgedClass _createSpecReviewAnnotationCountsBridge() {
           'openConflicts',
           0,
         );
-        return $tom_som_dart_runtime_32.SpecReviewAnnotationCounts(
+        return $tom_som_dart_runtime_35.SpecReviewAnnotationCounts(
           questions: questions,
           openQuestions: openQuestions,
           answeredQuestions: answeredQuestions,
@@ -6817,49 +7343,49 @@ BridgedClass _createSpecReviewAnnotationCountsBridge() {
     },
     getters: {
       'questions': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotationCounts>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotationCounts>(
             target,
             'SpecReviewAnnotationCounts',
           )
           .questions,
       'openQuestions': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotationCounts>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotationCounts>(
             target,
             'SpecReviewAnnotationCounts',
           )
           .openQuestions,
       'answeredQuestions': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotationCounts>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotationCounts>(
             target,
             'SpecReviewAnnotationCounts',
           )
           .answeredQuestions,
       'comments': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotationCounts>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotationCounts>(
             target,
             'SpecReviewAnnotationCounts',
           )
           .comments,
       'marks': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotationCounts>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotationCounts>(
             target,
             'SpecReviewAnnotationCounts',
           )
           .marks,
       'unresolvedQuestions': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotationCounts>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotationCounts>(
             target,
             'SpecReviewAnnotationCounts',
           )
           .unresolvedQuestions,
       'conflicts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotationCounts>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotationCounts>(
             target,
             'SpecReviewAnnotationCounts',
           )
           .conflicts,
       'openConflicts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotationCounts>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotationCounts>(
             target,
             'SpecReviewAnnotationCounts',
           )
@@ -6869,7 +7395,7 @@ BridgedClass _createSpecReviewAnnotationCountsBridge() {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
             .validateTarget<
-              $tom_som_dart_runtime_32.SpecReviewAnnotationCounts
+              $tom_som_dart_runtime_35.SpecReviewAnnotationCounts
             >(target, 'SpecReviewAnnotationCounts');
         final team = D4.getNamedArgWithDefault<bool>(named, 'team', false);
         return t.toJson(team: team);
@@ -6900,9 +7426,9 @@ BridgedClass _createSpecReviewAnnotationCountsBridge() {
 
 BridgedClass _createSpecQuestionDraftBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecQuestionDraft,
+    nativeType: $tom_som_dart_runtime_35.SpecQuestionDraft,
     name: 'SpecQuestionDraft',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecQuestionDraft,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecQuestionDraft,
     constructors: {
       '': (visitor, positional, named) {
         final id = D4.getRequiredNamedArg<String>(
@@ -6942,7 +7468,7 @@ BridgedClass _createSpecQuestionDraftBridge() {
           named,
           'recommended',
         );
-        return $tom_som_dart_runtime_32.SpecQuestionDraft(
+        return $tom_som_dart_runtime_35.SpecQuestionDraft(
           id: id,
           topic: topic,
           text: text,
@@ -6961,54 +7487,54 @@ BridgedClass _createSpecQuestionDraftBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_32.SpecQuestionDraft.fromJson(j);
+        return $tom_som_dart_runtime_35.SpecQuestionDraft.fromJson(j);
       },
     },
     getters: {
       'id': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecQuestionDraft>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecQuestionDraft>(
             target,
             'SpecQuestionDraft',
           )
           .id,
       'topic': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecQuestionDraft>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecQuestionDraft>(
             target,
             'SpecQuestionDraft',
           )
           .topic,
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecQuestionDraft>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecQuestionDraft>(
             target,
             'SpecQuestionDraft',
           )
           .text,
       'options': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecQuestionDraft>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecQuestionDraft>(
             target,
             'SpecQuestionDraft',
           )
           .options,
       'recommendation': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecQuestionDraft>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecQuestionDraft>(
             target,
             'SpecQuestionDraft',
           )
           .recommendation,
       'assumption': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecQuestionDraft>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecQuestionDraft>(
             target,
             'SpecQuestionDraft',
           )
           .assumption,
       'starred': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecQuestionDraft>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecQuestionDraft>(
             target,
             'SpecQuestionDraft',
           )
           .starred,
       'recommended': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecQuestionDraft>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecQuestionDraft>(
             target,
             'SpecQuestionDraft',
           )
@@ -7037,9 +7563,9 @@ BridgedClass _createSpecQuestionDraftBridge() {
 
 BridgedClass _createSpecMarkEntryBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecMarkEntry,
+    nativeType: $tom_som_dart_runtime_35.SpecMarkEntry,
     name: 'SpecMarkEntry',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecMarkEntry,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecMarkEntry,
     constructors: {
       '': (visitor, positional, named) {
         final id = D4.getRequiredNamedArg<String>(named, 'id', 'SpecMarkEntry');
@@ -7055,7 +7581,7 @@ BridgedClass _createSpecMarkEntryBridge() {
           'SpecMarkEntry',
         );
         final markKind = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_32.SpecMarkKind>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_35.SpecMarkKind>(
               named,
               'markKind',
               'SpecMarkEntry',
@@ -7085,11 +7611,11 @@ BridgedClass _createSpecMarkEntryBridge() {
             ? D4.coerceList<String>(named['authors'], 'authors')
             : const <String>[];
         final votes = named.containsKey('votes') && named['votes'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_32.SpecMarkVote>(
+            ? D4.coerceList<$tom_som_dart_runtime_35.SpecMarkVote>(
                 named['votes'],
                 'votes',
               )
-            : const <$tom_som_dart_runtime_32.SpecMarkVote>[];
+            : const <$tom_som_dart_runtime_35.SpecMarkVote>[];
         final quotedChange = D4.coerceMapOrNull<String, Object?>(
           named['quotedChange'],
           'quotedChange',
@@ -7097,7 +7623,7 @@ BridgedClass _createSpecMarkEntryBridge() {
         final commentId = D4.getOptionalNamedArg<String?>(named, 'commentId');
         final changeId = D4.getOptionalNamedArg<String?>(named, 'changeId');
         final changedAt = D4.getOptionalNamedArg<String?>(named, 'changedAt');
-        return $tom_som_dart_runtime_32.SpecMarkEntry(
+        return $tom_som_dart_runtime_35.SpecMarkEntry(
           id: id,
           path: path,
           field: field,
@@ -7119,97 +7645,97 @@ BridgedClass _createSpecMarkEntryBridge() {
     },
     getters: {
       'id': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .id,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .field,
       'line': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .line,
       'markKind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .markKind,
       'oldText': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .oldText,
       'newText': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .newText,
       'comment': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .comment,
       'markup': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .markup,
       'context': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .context,
       'authors': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .authors,
       'votes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .votes,
       'quotedChange': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .quotedChange,
       'commentId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .commentId,
       'changedAt': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
           .changedAt,
       'changeId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
             target,
             'SpecMarkEntry',
           )
@@ -7217,7 +7743,7 @@ BridgedClass _createSpecMarkEntryBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecMarkEntry>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_35.SpecMarkEntry>(
           target,
           'SpecMarkEntry',
         );
@@ -7258,9 +7784,9 @@ BridgedClass _createSpecMarkEntryBridge() {
 
 BridgedClass _createSpecMarkOutcomeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecMarkOutcome,
+    nativeType: $tom_som_dart_runtime_35.SpecMarkOutcome,
     name: 'SpecMarkOutcome',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecMarkOutcome,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecMarkOutcome,
     constructors: {
       '': (visitor, positional, named) {
         final id = D4.getRequiredNamedArg<String>(
@@ -7280,13 +7806,13 @@ BridgedClass _createSpecMarkOutcomeBridge() {
           'SpecMarkOutcome',
         );
         final markKind = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_32.SpecMarkKind>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_35.SpecMarkKind>(
               named,
               'markKind',
               'SpecMarkOutcome',
             );
         final decision = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_32.SpecMarkDecision>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_35.SpecMarkDecision>(
               named,
               'decision',
               'SpecMarkOutcome',
@@ -7301,7 +7827,7 @@ BridgedClass _createSpecMarkOutcomeBridge() {
           'result',
           'SpecMarkOutcome',
         );
-        return $tom_som_dart_runtime_32.SpecMarkOutcome(
+        return $tom_som_dart_runtime_35.SpecMarkOutcome(
           id: id,
           path: path,
           field: field,
@@ -7315,49 +7841,49 @@ BridgedClass _createSpecMarkOutcomeBridge() {
     },
     getters: {
       'id': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkOutcome>(
             target,
             'SpecMarkOutcome',
           )
           .id,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkOutcome>(
             target,
             'SpecMarkOutcome',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkOutcome>(
             target,
             'SpecMarkOutcome',
           )
           .field,
       'line': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkOutcome>(
             target,
             'SpecMarkOutcome',
           )
           .line,
       'markKind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkOutcome>(
             target,
             'SpecMarkOutcome',
           )
           .markKind,
       'decision': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkOutcome>(
             target,
             'SpecMarkOutcome',
           )
           .decision,
       'markup': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkOutcome>(
             target,
             'SpecMarkOutcome',
           )
           .markup,
       'result': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkOutcome>(
             target,
             'SpecMarkOutcome',
           )
@@ -7365,7 +7891,7 @@ BridgedClass _createSpecMarkOutcomeBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecMarkOutcome>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_35.SpecMarkOutcome>(
           target,
           'SpecMarkOutcome',
         );
@@ -7395,9 +7921,9 @@ BridgedClass _createSpecMarkOutcomeBridge() {
 
 BridgedClass _createSpecMarkIssueBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecMarkIssue,
+    nativeType: $tom_som_dart_runtime_35.SpecMarkIssue,
     name: 'SpecMarkIssue',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecMarkIssue,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecMarkIssue,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -7416,7 +7942,7 @@ BridgedClass _createSpecMarkIssueBridge() {
           'issue',
           'SpecMarkIssue',
         );
-        return $tom_som_dart_runtime_32.SpecMarkIssue(
+        return $tom_som_dart_runtime_35.SpecMarkIssue(
           path: path,
           field: field,
           line: line,
@@ -7426,25 +7952,25 @@ BridgedClass _createSpecMarkIssueBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkIssue>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkIssue>(
             target,
             'SpecMarkIssue',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkIssue>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkIssue>(
             target,
             'SpecMarkIssue',
           )
           .field,
       'line': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkIssue>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkIssue>(
             target,
             'SpecMarkIssue',
           )
           .line,
       'issue': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkIssue>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkIssue>(
             target,
             'SpecMarkIssue',
           )
@@ -7452,7 +7978,7 @@ BridgedClass _createSpecMarkIssueBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecMarkIssue>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_35.SpecMarkIssue>(
           target,
           'SpecMarkIssue',
         );
@@ -7478,9 +8004,9 @@ BridgedClass _createSpecMarkIssueBridge() {
 
 BridgedClass _createSpecConflictOutcomeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecConflictOutcome,
+    nativeType: $tom_som_dart_runtime_35.SpecConflictOutcome,
     name: 'SpecConflictOutcome',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecConflictOutcome,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecConflictOutcome,
     constructors: {
       '': (visitor, positional, named) {
         final id = D4.getRequiredNamedArg<String>(
@@ -7509,7 +8035,7 @@ BridgedClass _createSpecConflictOutcomeBridge() {
           'result',
           'SpecConflictOutcome',
         );
-        return $tom_som_dart_runtime_32.SpecConflictOutcome(
+        return $tom_som_dart_runtime_35.SpecConflictOutcome(
           id: id,
           path: path,
           field: field,
@@ -7521,37 +8047,37 @@ BridgedClass _createSpecConflictOutcomeBridge() {
     },
     getters: {
       'id': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecConflictOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecConflictOutcome>(
             target,
             'SpecConflictOutcome',
           )
           .id,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecConflictOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecConflictOutcome>(
             target,
             'SpecConflictOutcome',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecConflictOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecConflictOutcome>(
             target,
             'SpecConflictOutcome',
           )
           .field,
       'line': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecConflictOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecConflictOutcome>(
             target,
             'SpecConflictOutcome',
           )
           .line,
       'decision': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecConflictOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecConflictOutcome>(
             target,
             'SpecConflictOutcome',
           )
           .decision,
       'result': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecConflictOutcome>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecConflictOutcome>(
             target,
             'SpecConflictOutcome',
           )
@@ -7560,7 +8086,7 @@ BridgedClass _createSpecConflictOutcomeBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecConflictOutcome>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecConflictOutcome>(
               target,
               'SpecConflictOutcome',
             );
@@ -7588,36 +8114,36 @@ BridgedClass _createSpecConflictOutcomeBridge() {
 
 BridgedClass _createSpecMarkReportBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecMarkReport,
+    nativeType: $tom_som_dart_runtime_35.SpecMarkReport,
     name: 'SpecMarkReport',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecMarkReport,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecMarkReport,
     constructors: {
       '': (visitor, positional, named) {
         final applied = named.containsKey('applied') && named['applied'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_32.SpecMarkOutcome>(
+            ? D4.coerceList<$tom_som_dart_runtime_35.SpecMarkOutcome>(
                 named['applied'],
                 'applied',
               )
-            : const <$tom_som_dart_runtime_32.SpecMarkOutcome>[];
+            : const <$tom_som_dart_runtime_35.SpecMarkOutcome>[];
         final malformed =
             named.containsKey('malformed') && named['malformed'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_32.SpecMarkIssue>(
+            ? D4.coerceList<$tom_som_dart_runtime_35.SpecMarkIssue>(
                 named['malformed'],
                 'malformed',
               )
-            : const <$tom_som_dart_runtime_32.SpecMarkIssue>[];
+            : const <$tom_som_dart_runtime_35.SpecMarkIssue>[];
         final conflicts = D4
-            .coerceListOrNull<$tom_som_dart_runtime_32.SpecConflictOutcome>(
+            .coerceListOrNull<$tom_som_dart_runtime_35.SpecConflictOutcome>(
               named['conflicts'],
               'conflicts',
             );
         final refused = named.containsKey('refused') && named['refused'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_32.SpecMarkRefusal>(
+            ? D4.coerceList<$tom_som_dart_runtime_35.SpecMarkRefusal>(
                 named['refused'],
                 'refused',
               )
-            : const <$tom_som_dart_runtime_32.SpecMarkRefusal>[];
-        return $tom_som_dart_runtime_32.SpecMarkReport(
+            : const <$tom_som_dart_runtime_35.SpecMarkRefusal>[];
+        return $tom_som_dart_runtime_35.SpecMarkReport(
           applied: applied,
           malformed: malformed,
           conflicts: conflicts,
@@ -7627,25 +8153,25 @@ BridgedClass _createSpecMarkReportBridge() {
     },
     getters: {
       'applied': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkReport>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkReport>(
             target,
             'SpecMarkReport',
           )
           .applied,
       'malformed': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkReport>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkReport>(
             target,
             'SpecMarkReport',
           )
           .malformed,
       'conflicts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkReport>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkReport>(
             target,
             'SpecMarkReport',
           )
           .conflicts,
       'refused': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkReport>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkReport>(
             target,
             'SpecMarkReport',
           )
@@ -7653,7 +8179,7 @@ BridgedClass _createSpecMarkReportBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecMarkReport>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_35.SpecMarkReport>(
           target,
           'SpecMarkReport',
         );
@@ -7682,9 +8208,9 @@ BridgedClass _createSpecMarkReportBridge() {
 
 BridgedClass _createSpecMarkRefusalBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecMarkRefusal,
+    nativeType: $tom_som_dart_runtime_35.SpecMarkRefusal,
     name: 'SpecMarkRefusal',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecMarkRefusal,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecMarkRefusal,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -7702,7 +8228,7 @@ BridgedClass _createSpecMarkRefusalBridge() {
           'message',
           'SpecMarkRefusal',
         );
-        return $tom_som_dart_runtime_32.SpecMarkRefusal(
+        return $tom_som_dart_runtime_35.SpecMarkRefusal(
           path: path,
           code: code,
           message: message,
@@ -7711,19 +8237,19 @@ BridgedClass _createSpecMarkRefusalBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkRefusal>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkRefusal>(
             target,
             'SpecMarkRefusal',
           )
           .path,
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkRefusal>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkRefusal>(
             target,
             'SpecMarkRefusal',
           )
           .code,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkRefusal>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkRefusal>(
             target,
             'SpecMarkRefusal',
           )
@@ -7731,7 +8257,7 @@ BridgedClass _createSpecMarkRefusalBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecMarkRefusal>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_35.SpecMarkRefusal>(
           target,
           'SpecMarkRefusal',
         );
@@ -7756,10 +8282,10 @@ BridgedClass _createSpecMarkRefusalBridge() {
 
 BridgedClass _createSpecReviewAnnotationErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecReviewAnnotationError,
+    nativeType: $tom_som_dart_runtime_35.SpecReviewAnnotationError,
     name: 'SpecReviewAnnotationError',
     isAssignable: (v) =>
-        v is $tom_som_dart_runtime_32.SpecReviewAnnotationError,
+        v is $tom_som_dart_runtime_35.SpecReviewAnnotationError,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -7770,12 +8296,12 @@ BridgedClass _createSpecReviewAnnotationErrorBridge() {
           'message',
           'SpecReviewAnnotationError',
         );
-        return $tom_som_dart_runtime_32.SpecReviewAnnotationError(message);
+        return $tom_som_dart_runtime_35.SpecReviewAnnotationError(message);
       },
     },
     getters: {
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotationError>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotationError>(
             target,
             'SpecReviewAnnotationError',
           )
@@ -7784,7 +8310,7 @@ BridgedClass _createSpecReviewAnnotationErrorBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotationError>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotationError>(
               target,
               'SpecReviewAnnotationError',
             );
@@ -7803,13 +8329,13 @@ BridgedClass _createSpecReviewAnnotationErrorBridge() {
 
 BridgedClass _createSpecReviewAnnotationsBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecReviewAnnotations,
+    nativeType: $tom_som_dart_runtime_35.SpecReviewAnnotations,
     name: 'SpecReviewAnnotations',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecReviewAnnotations,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecReviewAnnotations,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecReviewAnnotations');
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           0,
           'doc',
@@ -7817,7 +8343,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
         );
         final qualifier = D4.getOptionalNamedArg<String?>(named, 'qualifier');
         final clockRaw = named['clock'];
-        return $tom_som_dart_runtime_32.SpecReviewAnnotations(
+        return $tom_som_dart_runtime_35.SpecReviewAnnotations(
           doc,
           qualifier: qualifier,
           clock: clockRaw == null
@@ -7832,19 +8358,19 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
     },
     getters: {
       'doc': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
             target,
             'SpecReviewAnnotations',
           )
           .doc,
       'qualifier': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
             target,
             'SpecReviewAnnotations',
           )
           .qualifier,
       'clock': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
             target,
             'SpecReviewAnnotations',
           )
@@ -7853,7 +8379,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
     methods: {
       'list': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -7861,7 +8387,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'counts': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -7869,7 +8395,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'nextCommentId': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -7878,7 +8404,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'assignCommentIds': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -7887,7 +8413,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'insertComment': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -7922,7 +8448,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'insertQuestion': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -7938,7 +8464,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
           'insertQuestion',
         );
         final question = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_32.SpecQuestionDraft>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_35.SpecQuestionDraft>(
               named,
               'question',
               'insertQuestion',
@@ -7956,7 +8482,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       'insertQuestionAfterComment':
           (visitor, target, positional, named, typeArgs) {
             final t = D4
-                .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+                .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
                   target,
                   'SpecReviewAnnotations',
                 );
@@ -7968,7 +8494,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
               'insertQuestionAfterComment',
             );
             final question = D4
-                .getRequiredArg<$tom_som_dart_runtime_32.SpecQuestionDraft>(
+                .getRequiredArg<$tom_som_dart_runtime_35.SpecQuestionDraft>(
                   positional,
                   1,
                   'question',
@@ -7980,7 +8506,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
           },
       'setAnswer': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8004,7 +8530,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'editComment': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8027,7 +8553,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'resolve': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8038,7 +8564,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'applyMark': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8051,7 +8577,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'revision': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8059,7 +8585,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'listMarks': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8068,7 +8594,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'decideMarks': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8079,7 +8605,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
           );
         }
         final decisions = D4
-            .coerceMap<String, $tom_som_dart_runtime_32.SpecMarkDecision>(
+            .coerceMap<String, $tom_som_dart_runtime_35.SpecMarkDecision>(
               positional[0],
               'decisions',
             );
@@ -8092,7 +8618,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'acceptAllMarks': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8101,7 +8627,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'rejectAllMarks': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8110,7 +8636,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'commentChange': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8140,7 +8666,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'editMarkComment': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8164,7 +8690,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'removeAllAnnotations': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8172,7 +8698,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'setMarked': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8191,7 +8717,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'markAgainst': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8218,7 +8744,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'paragraphs': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8232,7 +8758,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'stripped': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8240,7 +8766,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
       'validate': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_32.SpecReviewAnnotations>(
+            .validateTarget<$tom_som_dart_runtime_35.SpecReviewAnnotations>(
               target,
               'SpecReviewAnnotations',
             );
@@ -8302,9 +8828,9 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
 
 BridgedClass _createSpecMarkedChangeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_32.SpecMarkedChange,
+    nativeType: $tom_som_dart_runtime_35.SpecMarkedChange,
     name: 'SpecMarkedChange',
-    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecMarkedChange,
+    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecMarkedChange,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecMarkedChange');
@@ -8319,18 +8845,18 @@ BridgedClass _createSpecMarkedChangeBridge() {
           'exact',
           'SpecMarkedChange',
         );
-        return $tom_som_dart_runtime_32.SpecMarkedChange(text, exact: exact);
+        return $tom_som_dart_runtime_35.SpecMarkedChange(text, exact: exact);
       },
     },
     getters: {
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkedChange>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkedChange>(
             target,
             'SpecMarkedChange',
           )
           .text,
       'exact': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_32.SpecMarkedChange>(
+          .validateTarget<$tom_som_dart_runtime_35.SpecMarkedChange>(
             target,
             'SpecMarkedChange',
           )
@@ -8338,7 +8864,7 @@ BridgedClass _createSpecMarkedChangeBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecMarkedChange>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_35.SpecMarkedChange>(
           target,
           'SpecMarkedChange',
         );
@@ -8359,9 +8885,9 @@ BridgedClass _createSpecMarkedChangeBridge() {
 
 BridgedClass _createSpecReviewMemberBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecReviewMember,
+    nativeType: $tom_som_dart_runtime_36.SpecReviewMember,
     name: 'SpecReviewMember',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecReviewMember,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecReviewMember,
     constructors: {
       '': (visitor, positional, named) {
         final memberId = D4.getRequiredNamedArg<String>(
@@ -8379,7 +8905,7 @@ BridgedClass _createSpecReviewMemberBridge() {
           'role',
           'SpecReviewMember',
         );
-        return $tom_som_dart_runtime_33.SpecReviewMember(
+        return $tom_som_dart_runtime_36.SpecReviewMember(
           memberId: memberId,
           displayName: displayName,
           role: role,
@@ -8393,24 +8919,24 @@ BridgedClass _createSpecReviewMemberBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_33.SpecReviewMember.fromJson(j);
+        return $tom_som_dart_runtime_36.SpecReviewMember.fromJson(j);
       },
     },
     getters: {
       'memberId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMember>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMember>(
             target,
             'SpecReviewMember',
           )
           .memberId,
       'displayName': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMember>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMember>(
             target,
             'SpecReviewMember',
           )
           .displayName,
       'role': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMember>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMember>(
             target,
             'SpecReviewMember',
           )
@@ -8434,9 +8960,9 @@ BridgedClass _createSpecReviewMemberBridge() {
 
 BridgedClass _createSpecReviewedCopyBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecReviewedCopy,
+    nativeType: $tom_som_dart_runtime_36.SpecReviewedCopy,
     name: 'SpecReviewedCopy',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecReviewedCopy,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecReviewedCopy,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -8460,7 +8986,7 @@ BridgedClass _createSpecReviewedCopyBridge() {
           'document',
           'SpecReviewedCopy',
         );
-        return $tom_som_dart_runtime_33.SpecReviewedCopy(
+        return $tom_som_dart_runtime_36.SpecReviewedCopy(
           memberId: memberId,
           displayName: displayName,
           role: role,
@@ -8470,25 +8996,25 @@ BridgedClass _createSpecReviewedCopyBridge() {
     },
     getters: {
       'memberId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewedCopy>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewedCopy>(
             target,
             'SpecReviewedCopy',
           )
           .memberId,
       'displayName': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewedCopy>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewedCopy>(
             target,
             'SpecReviewedCopy',
           )
           .displayName,
       'role': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewedCopy>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewedCopy>(
             target,
             'SpecReviewedCopy',
           )
           .role,
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewedCopy>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewedCopy>(
             target,
             'SpecReviewedCopy',
           )
@@ -8512,9 +9038,9 @@ BridgedClass _createSpecReviewedCopyBridge() {
 
 BridgedClass _createSpecReviewMergeOptionsBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecReviewMergeOptions,
+    nativeType: $tom_som_dart_runtime_36.SpecReviewMergeOptions,
     name: 'SpecReviewMergeOptions',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecReviewMergeOptions,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecReviewMergeOptions,
     constructors: {
       '': (visitor, positional, named) {
         if (!named.containsKey('team') || named['team'] == null) {
@@ -8522,7 +9048,7 @@ BridgedClass _createSpecReviewMergeOptionsBridge() {
             'SpecReviewMergeOptions: Missing required named argument "team"',
           );
         }
-        final team = D4.coerceList<$tom_som_dart_runtime_33.SpecReviewMember>(
+        final team = D4.coerceList<$tom_som_dart_runtime_36.SpecReviewMember>(
           named['team'],
           'team',
         );
@@ -8542,11 +9068,11 @@ BridgedClass _createSpecReviewMergeOptionsBridge() {
           'RQ',
         );
         final model = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.SpecModel?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.SpecModel?>(
               named,
               'model',
             );
-        return $tom_som_dart_runtime_33.SpecReviewMergeOptions(
+        return $tom_som_dart_runtime_36.SpecReviewMergeOptions(
           team: team,
           date: date,
           author: author,
@@ -8557,31 +9083,31 @@ BridgedClass _createSpecReviewMergeOptionsBridge() {
     },
     getters: {
       'team': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeOptions>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeOptions>(
             target,
             'SpecReviewMergeOptions',
           )
           .team,
       'date': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeOptions>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeOptions>(
             target,
             'SpecReviewMergeOptions',
           )
           .date,
       'author': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeOptions>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeOptions>(
             target,
             'SpecReviewMergeOptions',
           )
           .author,
       'questionPrefix': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeOptions>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeOptions>(
             target,
             'SpecReviewMergeOptions',
           )
           .questionPrefix,
       'model': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeOptions>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeOptions>(
             target,
             'SpecReviewMergeOptions',
           )
@@ -8606,9 +9132,9 @@ BridgedClass _createSpecReviewMergeOptionsBridge() {
 
 BridgedClass _createSpecReviewMergeErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecReviewMergeError,
+    nativeType: $tom_som_dart_runtime_36.SpecReviewMergeError,
     name: 'SpecReviewMergeError',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecReviewMergeError,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecReviewMergeError,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -8619,12 +9145,12 @@ BridgedClass _createSpecReviewMergeErrorBridge() {
           'message',
           'SpecReviewMergeError',
         );
-        return $tom_som_dart_runtime_33.SpecReviewMergeError(message);
+        return $tom_som_dart_runtime_36.SpecReviewMergeError(message);
       },
     },
     getters: {
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeError>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeError>(
             target,
             'SpecReviewMergeError',
           )
@@ -8633,7 +9159,7 @@ BridgedClass _createSpecReviewMergeErrorBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeError>(
+            .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeError>(
               target,
               'SpecReviewMergeError',
             );
@@ -8652,9 +9178,9 @@ BridgedClass _createSpecReviewMergeErrorBridge() {
 
 BridgedClass _createSpecMergeReviewerBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecMergeReviewer,
+    nativeType: $tom_som_dart_runtime_36.SpecMergeReviewer,
     name: 'SpecMergeReviewer',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecMergeReviewer,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecMergeReviewer,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -8678,7 +9204,7 @@ BridgedClass _createSpecMergeReviewerBridge() {
           'guest',
           'SpecMergeReviewer',
         );
-        return $tom_som_dart_runtime_33.SpecMergeReviewer(
+        return $tom_som_dart_runtime_36.SpecMergeReviewer(
           memberId: memberId,
           displayName: displayName,
           role: role,
@@ -8688,25 +9214,25 @@ BridgedClass _createSpecMergeReviewerBridge() {
     },
     getters: {
       'memberId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeReviewer>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeReviewer>(
             target,
             'SpecMergeReviewer',
           )
           .memberId,
       'displayName': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeReviewer>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeReviewer>(
             target,
             'SpecMergeReviewer',
           )
           .displayName,
       'role': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeReviewer>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeReviewer>(
             target,
             'SpecMergeReviewer',
           )
           .role,
       'guest': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeReviewer>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeReviewer>(
             target,
             'SpecMergeReviewer',
           )
@@ -8714,7 +9240,7 @@ BridgedClass _createSpecMergeReviewerBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecMergeReviewer>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_36.SpecMergeReviewer>(
           target,
           'SpecMergeReviewer',
         );
@@ -8740,9 +9266,9 @@ BridgedClass _createSpecMergeReviewerBridge() {
 
 BridgedClass _createSpecMergeConflictBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecMergeConflict,
+    nativeType: $tom_som_dart_runtime_36.SpecMergeConflict,
     name: 'SpecMergeConflict',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecMergeConflict,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecMergeConflict,
     constructors: {
       '': (visitor, positional, named) {
         final id = D4.getRequiredNamedArg<String>(
@@ -8763,7 +9289,7 @@ BridgedClass _createSpecMergeConflictBridge() {
           );
         }
         final members = D4.coerceList<String>(named['members'], 'members');
-        return $tom_som_dart_runtime_33.SpecMergeConflict(
+        return $tom_som_dart_runtime_36.SpecMergeConflict(
           id: id,
           path: path,
           field: field,
@@ -8774,31 +9300,31 @@ BridgedClass _createSpecMergeConflictBridge() {
     },
     getters: {
       'id': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeConflict>(
             target,
             'SpecMergeConflict',
           )
           .id,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeConflict>(
             target,
             'SpecMergeConflict',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeConflict>(
             target,
             'SpecMergeConflict',
           )
           .field,
       'paragraph': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeConflict>(
             target,
             'SpecMergeConflict',
           )
           .paragraph,
       'members': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeConflict>(
             target,
             'SpecMergeConflict',
           )
@@ -8806,7 +9332,7 @@ BridgedClass _createSpecMergeConflictBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecMergeConflict>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_36.SpecMergeConflict>(
           target,
           'SpecMergeConflict',
         );
@@ -8833,9 +9359,9 @@ BridgedClass _createSpecMergeConflictBridge() {
 
 BridgedClass _createSpecMergeVotesBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecMergeVotes,
+    nativeType: $tom_som_dart_runtime_36.SpecMergeVotes,
     name: 'SpecMergeVotes',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecMergeVotes,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecMergeVotes,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -8854,11 +9380,11 @@ BridgedClass _createSpecMergeVotesBridge() {
             'SpecMergeVotes: Missing required named argument "votes"',
           );
         }
-        final votes = D4.coerceList<$tom_som_dart_runtime_32.SpecMarkVote>(
+        final votes = D4.coerceList<$tom_som_dart_runtime_35.SpecMarkVote>(
           named['votes'],
           'votes',
         );
-        return $tom_som_dart_runtime_33.SpecMergeVotes(
+        return $tom_som_dart_runtime_36.SpecMergeVotes(
           path: path,
           field: field,
           markup: markup,
@@ -8868,25 +9394,25 @@ BridgedClass _createSpecMergeVotesBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeVotes>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeVotes>(
             target,
             'SpecMergeVotes',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeVotes>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeVotes>(
             target,
             'SpecMergeVotes',
           )
           .field,
       'markup': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeVotes>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeVotes>(
             target,
             'SpecMergeVotes',
           )
           .markup,
       'votes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeVotes>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeVotes>(
             target,
             'SpecMergeVotes',
           )
@@ -8894,7 +9420,7 @@ BridgedClass _createSpecMergeVotesBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecMergeVotes>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_36.SpecMergeVotes>(
           target,
           'SpecMergeVotes',
         );
@@ -8920,9 +9446,9 @@ BridgedClass _createSpecMergeVotesBridge() {
 
 BridgedClass _createSpecMergeUnanimousBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecMergeUnanimous,
+    nativeType: $tom_som_dart_runtime_36.SpecMergeUnanimous,
     name: 'SpecMergeUnanimous',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecMergeUnanimous,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecMergeUnanimous,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -8937,7 +9463,7 @@ BridgedClass _createSpecMergeUnanimousBridge() {
           'SpecMergeUnanimous',
         );
         final decision = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_32.SpecVote>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_35.SpecVote>(
               named,
               'decision',
               'SpecMergeUnanimous',
@@ -8947,7 +9473,7 @@ BridgedClass _createSpecMergeUnanimousBridge() {
           'result',
           'SpecMergeUnanimous',
         );
-        return $tom_som_dart_runtime_33.SpecMergeUnanimous(
+        return $tom_som_dart_runtime_36.SpecMergeUnanimous(
           path: path,
           field: field,
           markup: markup,
@@ -8958,31 +9484,31 @@ BridgedClass _createSpecMergeUnanimousBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeUnanimous>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeUnanimous>(
             target,
             'SpecMergeUnanimous',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeUnanimous>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeUnanimous>(
             target,
             'SpecMergeUnanimous',
           )
           .field,
       'markup': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeUnanimous>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeUnanimous>(
             target,
             'SpecMergeUnanimous',
           )
           .markup,
       'decision': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeUnanimous>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeUnanimous>(
             target,
             'SpecMergeUnanimous',
           )
           .decision,
       'result': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeUnanimous>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeUnanimous>(
             target,
             'SpecMergeUnanimous',
           )
@@ -8991,7 +9517,7 @@ BridgedClass _createSpecMergeUnanimousBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_33.SpecMergeUnanimous>(
+            .validateTarget<$tom_som_dart_runtime_36.SpecMergeUnanimous>(
               target,
               'SpecMergeUnanimous',
             );
@@ -9018,9 +9544,9 @@ BridgedClass _createSpecMergeUnanimousBridge() {
 
 BridgedClass _createSpecMergeAnswersBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecMergeAnswers,
+    nativeType: $tom_som_dart_runtime_36.SpecMergeAnswers,
     name: 'SpecMergeAnswers',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecMergeAnswers,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecMergeAnswers,
     constructors: {
       '': (visitor, positional, named) {
         final questionId = D4.getRequiredNamedArg<String>(
@@ -9034,7 +9560,7 @@ BridgedClass _createSpecMergeAnswersBridge() {
           );
         }
         final members = D4.coerceList<String>(named['members'], 'members');
-        return $tom_som_dart_runtime_33.SpecMergeAnswers(
+        return $tom_som_dart_runtime_36.SpecMergeAnswers(
           questionId: questionId,
           members: members,
         );
@@ -9042,13 +9568,13 @@ BridgedClass _createSpecMergeAnswersBridge() {
     },
     getters: {
       'questionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeAnswers>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeAnswers>(
             target,
             'SpecMergeAnswers',
           )
           .questionId,
       'members': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeAnswers>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeAnswers>(
             target,
             'SpecMergeAnswers',
           )
@@ -9056,7 +9582,7 @@ BridgedClass _createSpecMergeAnswersBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecMergeAnswers>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_36.SpecMergeAnswers>(
           target,
           'SpecMergeAnswers',
         );
@@ -9080,9 +9606,9 @@ BridgedClass _createSpecMergeAnswersBridge() {
 
 BridgedClass _createSpecMergeCommentBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecMergeComment,
+    nativeType: $tom_som_dart_runtime_36.SpecMergeComment,
     name: 'SpecMergeComment',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecMergeComment,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecMergeComment,
     constructors: {
       '': (visitor, positional, named) {
         final id = D4.getRequiredNamedArg<String>(
@@ -9101,7 +9627,7 @@ BridgedClass _createSpecMergeCommentBridge() {
           'SpecMergeComment',
         );
         final field = D4.getOptionalNamedArg<String?>(named, 'field');
-        return $tom_som_dart_runtime_33.SpecMergeComment(
+        return $tom_som_dart_runtime_36.SpecMergeComment(
           id: id,
           author: author,
           path: path,
@@ -9111,25 +9637,25 @@ BridgedClass _createSpecMergeCommentBridge() {
     },
     getters: {
       'id': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeComment>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeComment>(
             target,
             'SpecMergeComment',
           )
           .id,
       'author': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeComment>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeComment>(
             target,
             'SpecMergeComment',
           )
           .author,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeComment>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeComment>(
             target,
             'SpecMergeComment',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeComment>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeComment>(
             target,
             'SpecMergeComment',
           )
@@ -9137,7 +9663,7 @@ BridgedClass _createSpecMergeCommentBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecMergeComment>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_36.SpecMergeComment>(
           target,
           'SpecMergeComment',
         );
@@ -9163,9 +9689,9 @@ BridgedClass _createSpecMergeCommentBridge() {
 
 BridgedClass _createSpecMergeAdditionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecMergeAddition,
+    nativeType: $tom_som_dart_runtime_36.SpecMergeAddition,
     name: 'SpecMergeAddition',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecMergeAddition,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecMergeAddition,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -9179,7 +9705,7 @@ BridgedClass _createSpecMergeAdditionBridge() {
           );
         }
         final members = D4.coerceList<String>(named['members'], 'members');
-        return $tom_som_dart_runtime_33.SpecMergeAddition(
+        return $tom_som_dart_runtime_36.SpecMergeAddition(
           path: path,
           members: members,
         );
@@ -9187,13 +9713,13 @@ BridgedClass _createSpecMergeAdditionBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeAddition>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeAddition>(
             target,
             'SpecMergeAddition',
           )
           .path,
       'members': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeAddition>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeAddition>(
             target,
             'SpecMergeAddition',
           )
@@ -9201,7 +9727,7 @@ BridgedClass _createSpecMergeAdditionBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecMergeAddition>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_36.SpecMergeAddition>(
           target,
           'SpecMergeAddition',
         );
@@ -9225,9 +9751,9 @@ BridgedClass _createSpecMergeAdditionBridge() {
 
 BridgedClass _createSpecMergeGuestQuestionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecMergeGuestQuestion,
+    nativeType: $tom_som_dart_runtime_36.SpecMergeGuestQuestion,
     name: 'SpecMergeGuestQuestion',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecMergeGuestQuestion,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecMergeGuestQuestion,
     constructors: {
       '': (visitor, positional, named) {
         final id = D4.getRequiredNamedArg<String>(
@@ -9241,7 +9767,7 @@ BridgedClass _createSpecMergeGuestQuestionBridge() {
           'SpecMergeGuestQuestion',
         );
         final path = D4.getOptionalNamedArg<String?>(named, 'path');
-        return $tom_som_dart_runtime_33.SpecMergeGuestQuestion(
+        return $tom_som_dart_runtime_36.SpecMergeGuestQuestion(
           id: id,
           memberId: memberId,
           path: path,
@@ -9250,19 +9776,19 @@ BridgedClass _createSpecMergeGuestQuestionBridge() {
     },
     getters: {
       'id': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeGuestQuestion>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeGuestQuestion>(
             target,
             'SpecMergeGuestQuestion',
           )
           .id,
       'memberId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeGuestQuestion>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeGuestQuestion>(
             target,
             'SpecMergeGuestQuestion',
           )
           .memberId,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeGuestQuestion>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeGuestQuestion>(
             target,
             'SpecMergeGuestQuestion',
           )
@@ -9271,7 +9797,7 @@ BridgedClass _createSpecMergeGuestQuestionBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_33.SpecMergeGuestQuestion>(
+            .validateTarget<$tom_som_dart_runtime_36.SpecMergeGuestQuestion>(
               target,
               'SpecMergeGuestQuestion',
             );
@@ -9296,9 +9822,9 @@ BridgedClass _createSpecMergeGuestQuestionBridge() {
 
 BridgedClass _createSpecMergeRevisionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecMergeRevision,
+    nativeType: $tom_som_dart_runtime_36.SpecMergeRevision,
     name: 'SpecMergeRevision',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecMergeRevision,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecMergeRevision,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -9311,7 +9837,7 @@ BridgedClass _createSpecMergeRevisionBridge() {
           'version',
           'SpecMergeRevision',
         );
-        return $tom_som_dart_runtime_33.SpecMergeRevision(
+        return $tom_som_dart_runtime_36.SpecMergeRevision(
           path: path,
           version: version,
         );
@@ -9319,13 +9845,13 @@ BridgedClass _createSpecMergeRevisionBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeRevision>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeRevision>(
             target,
             'SpecMergeRevision',
           )
           .path,
       'version': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecMergeRevision>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecMergeRevision>(
             target,
             'SpecMergeRevision',
           )
@@ -9333,7 +9859,7 @@ BridgedClass _createSpecMergeRevisionBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecMergeRevision>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_36.SpecMergeRevision>(
           target,
           'SpecMergeRevision',
         );
@@ -9357,65 +9883,65 @@ BridgedClass _createSpecMergeRevisionBridge() {
 
 BridgedClass _createSpecReviewMergeReportBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecReviewMergeReport,
+    nativeType: $tom_som_dart_runtime_36.SpecReviewMergeReport,
     name: 'SpecReviewMergeReport',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecReviewMergeReport,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecReviewMergeReport,
     constructors: {
       '': (visitor, positional, named) {
-        return $tom_som_dart_runtime_33.SpecReviewMergeReport();
+        return $tom_som_dart_runtime_36.SpecReviewMergeReport();
       },
     },
     getters: {
       'reviewers': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeReport>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeReport>(
             target,
             'SpecReviewMergeReport',
           )
           .reviewers,
       'conflicts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeReport>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeReport>(
             target,
             'SpecReviewMergeReport',
           )
           .conflicts,
       'votes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeReport>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeReport>(
             target,
             'SpecReviewMergeReport',
           )
           .votes,
       'unanimous': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeReport>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeReport>(
             target,
             'SpecReviewMergeReport',
           )
           .unanimous,
       'answers': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeReport>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeReport>(
             target,
             'SpecReviewMergeReport',
           )
           .answers,
       'comments': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeReport>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeReport>(
             target,
             'SpecReviewMergeReport',
           )
           .comments,
       'additions': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeReport>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeReport>(
             target,
             'SpecReviewMergeReport',
           )
           .additions,
       'guestQuestions': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeReport>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeReport>(
             target,
             'SpecReviewMergeReport',
           )
           .guestQuestions,
       'revision': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeReport>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeReport>(
             target,
             'SpecReviewMergeReport',
           )
@@ -9424,19 +9950,19 @@ BridgedClass _createSpecReviewMergeReportBridge() {
     setters: {
       'revision': (visitor, target, value) =>
           D4
-              .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeReport>(
+              .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeReport>(
                 target,
                 'SpecReviewMergeReport',
               )
               .revision = D4
               .extractBridgedArgOrNull<
-                $tom_som_dart_runtime_33.SpecMergeRevision
+                $tom_som_dart_runtime_36.SpecMergeRevision
               >(value, 'revision'),
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeReport>(
+            .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeReport>(
               target,
               'SpecReviewMergeReport',
             );
@@ -9466,9 +9992,9 @@ BridgedClass _createSpecReviewMergeReportBridge() {
 
 BridgedClass _createSpecReviewMergeResultBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_33.SpecReviewMergeResult,
+    nativeType: $tom_som_dart_runtime_36.SpecReviewMergeResult,
     name: 'SpecReviewMergeResult',
-    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecReviewMergeResult,
+    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecReviewMergeResult,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecReviewMergeResult');
@@ -9479,7 +10005,7 @@ BridgedClass _createSpecReviewMergeResultBridge() {
           'SpecReviewMergeResult',
         );
         final report = D4
-            .getRequiredArg<$tom_som_dart_runtime_33.SpecReviewMergeReport>(
+            .getRequiredArg<$tom_som_dart_runtime_36.SpecReviewMergeReport>(
               positional,
               1,
               'report',
@@ -9488,823 +10014,895 @@ BridgedClass _createSpecReviewMergeResultBridge() {
         // GEN-075: Preserve generic type parameter from runtime value
         switch (merged) {
           case double _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<double>(
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<double>(
               merged,
               report,
             );
           case int _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<int>(
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<int>(
               merged,
               report,
             );
           case String _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<String>(
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<String>(
               merged,
               report,
             );
           case bool _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<bool>(
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<bool>(
               merged,
               report,
             );
-          case $tom_som_dart_runtime_6.CodeSpecsExtractError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_6.CodeSpecsExtractError
+          case $tom_som_dart_runtime_9.CodeSpecsExtractError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_9.CodeSpecsExtractError
             >(merged, report);
-          case $tom_som_dart_runtime_8.CodeSpecsRecordError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_8.CodeSpecsRecordError
+          case $tom_som_dart_runtime_11.CodeSpecsRecordError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_11.CodeSpecsRecordError
             >(merged, report);
-          case $tom_som_dart_runtime_22.SomListMetaRef _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_22.SomListMetaRef
+          case $tom_som_dart_runtime_25.SomListMetaRef _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_25.SomListMetaRef
             >(merged, report);
-          case $tom_som_dart_runtime_37.SomPatternError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_37.SomPatternError
+          case $tom_som_dart_runtime_40.SomPatternError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_40.SomPatternError
             >(merged, report);
-          case $tom_som_dart_runtime_2.SomScalar _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_2.SomScalar
+          case $tom_som_dart_runtime_5.SomScalar _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_5.SomScalar
             >(merged, report);
-          case $tom_som_dart_runtime_2.SomVersionException _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_2.SomVersionException
+          case $tom_som_dart_runtime_5.SomVersionException _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_5.SomVersionException
             >(merged, report);
-          case $tom_som_dart_runtime_12.SpecBackfillError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecBackfillError
+          case $tom_som_dart_runtime_15.SpecBackfillError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecBackfillError
             >(merged, report);
-          case $tom_som_dart_runtime_25.SpecClass _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecClass
+          case $tom_som_dart_runtime_28.SpecClass _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecClass
             >(merged, report);
-          case $tom_som_dart_runtime_26.SpecCreationError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_26.SpecCreationError
+          case $tom_som_dart_runtime_29.SpecCreationError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_29.SpecCreationError
             >(merged, report);
-          case $tom_som_dart_runtime_12.SpecDocumentSetError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecDocumentSetError
+          case $tom_som_dart_runtime_15.SpecDocumentSetError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecDocumentSetError
             >(merged, report);
-          case $tom_som_dart_runtime_17.SpecEmbeddedException _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_17.SpecEmbeddedException
+          case $tom_som_dart_runtime_20.SpecEmbeddedException _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_20.SpecEmbeddedException
             >(merged, report);
-          case $tom_som_dart_runtime_25.SpecField _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecField
+          case $tom_som_dart_runtime_28.SpecField _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecField
             >(merged, report);
-          case $tom_som_dart_runtime_33.SpecMergeReviewer _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecMergeReviewer
+          case $tom_som_dart_runtime_36.SpecMergeReviewer _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecMergeReviewer
             >(merged, report);
-          case $tom_som_dart_runtime_29.SpecPlaceException _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_29.SpecPlaceException
+          case $tom_som_dart_runtime_32.SpecPlaceException _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_32.SpecPlaceException
             >(merged, report);
-          case $tom_som_dart_runtime_12.SpecPrefillError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecPrefillError
+          case $tom_som_dart_runtime_15.SpecPrefillError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecPrefillError
             >(merged, report);
-          case $tom_som_dart_runtime_12.SpecRenameError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecRenameError
+          case $tom_som_dart_runtime_15.SpecRenameError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecRenameError
             >(merged, report);
-          case $tom_som_dart_runtime_32.SpecReviewAnnotationError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecReviewAnnotationError
+          case $tom_som_dart_runtime_35.SpecReviewAnnotationError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecReviewAnnotationError
             >(merged, report);
-          case $tom_som_dart_runtime_33.SpecReviewMergeError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecReviewMergeError
+          case $tom_som_dart_runtime_36.SpecReviewMergeError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecReviewMergeError
             >(merged, report);
-          case $tom_som_dart_runtime_33.SpecReviewedCopy _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecReviewedCopy
+          case $tom_som_dart_runtime_36.SpecReviewedCopy _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecReviewedCopy
             >(merged, report);
-          case $tom_som_dart_runtime_35.SpecSectionIdCollision _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_35.SpecSectionIdCollision
+          case $tom_som_dart_runtime_38.SpecSectionIdCollision _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_38.SpecSectionIdCollision
             >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripUsageError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripUsageError
+          case $tom_som_dart_runtime_17.SpecStripUsageError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripUsageError
             >(merged, report);
-          case $tom_som_dart_runtime_15.SpecYamlFormatException _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_15.SpecYamlFormatException
+          case $tom_som_dart_runtime_18.SpecYamlFormatException _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_18.SpecYamlFormatException
             >(merged, report);
-          case $tom_som_dart_runtime_25.AnnotatedSpecNode _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.AnnotatedSpecNode
+          case $tom_som_dart_runtime_28.AnnotatedSpecNode _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.AnnotatedSpecNode
             >(merged, report);
-          case $tom_som_dart_runtime_6.CodeSpecsArea _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_6.CodeSpecsArea
+          case $tom_som_dart_runtime_9.CodeSpecsArea _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_9.CodeSpecsArea
             >(merged, report);
-          case $tom_som_dart_runtime_6.CodeSpecsAreaCatalog _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_6.CodeSpecsAreaCatalog
+          case $tom_som_dart_runtime_9.CodeSpecsAreaCatalog _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_9.CodeSpecsAreaCatalog
             >(merged, report);
-          case $tom_som_dart_runtime_6.CodeSpecsCarrier _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_6.CodeSpecsCarrier
+          case $tom_som_dart_runtime_9.CodeSpecsCarrier _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_9.CodeSpecsCarrier
             >(merged, report);
-          case $tom_som_dart_runtime_8.CodeSpecsExcludedArea _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_8.CodeSpecsExcludedArea
+          case $tom_som_dart_runtime_11.CodeSpecsExcludedArea _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_11.CodeSpecsExcludedArea
             >(merged, report);
-          case $tom_som_dart_runtime_6.CodeSpecsExtract _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_6.CodeSpecsExtract
+          case $tom_som_dart_runtime_9.CodeSpecsExtract _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_9.CodeSpecsExtract
             >(merged, report);
-          case $tom_som_dart_runtime_6.CodeSpecsExtractEntry _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_6.CodeSpecsExtractEntry
+          case $tom_som_dart_runtime_9.CodeSpecsExtractEntry _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_9.CodeSpecsExtractEntry
             >(merged, report);
-          case $tom_som_dart_runtime_8.CodeSpecsExtractSet _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_8.CodeSpecsExtractSet
+          case $tom_som_dart_runtime_11.CodeSpecsExtractSet _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_11.CodeSpecsExtractSet
             >(merged, report);
-          case $tom_som_dart_runtime_6.CodeSpecsExtractor _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_6.CodeSpecsExtractor
+          case $tom_som_dart_runtime_9.CodeSpecsExtractor _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_9.CodeSpecsExtractor
             >(merged, report);
-          case $tom_som_dart_runtime_6.CodeSpecsFieldRef _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_6.CodeSpecsFieldRef
+          case $tom_som_dart_runtime_9.CodeSpecsFieldRef _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_9.CodeSpecsFieldRef
             >(merged, report);
-          case $tom_som_dart_runtime_7.CodeSpecsGate _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_7.CodeSpecsGate
+          case $tom_som_dart_runtime_10.CodeSpecsGate _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_10.CodeSpecsGate
             >(merged, report);
-          case $tom_som_dart_runtime_7.CodeSpecsGateCheckResult _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_7.CodeSpecsGateCheckResult
+          case $tom_som_dart_runtime_10.CodeSpecsGateCheckResult _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_10.CodeSpecsGateCheckResult
             >(merged, report);
-          case $tom_som_dart_runtime_8.CodeSpecsGateEntry _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_8.CodeSpecsGateEntry
+          case $tom_som_dart_runtime_11.CodeSpecsGateEntry _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_11.CodeSpecsGateEntry
             >(merged, report);
-          case $tom_som_dart_runtime_7.CodeSpecsGateFinding _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_7.CodeSpecsGateFinding
+          case $tom_som_dart_runtime_10.CodeSpecsGateFinding _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_10.CodeSpecsGateFinding
             >(merged, report);
-          case $tom_som_dart_runtime_8.CodeSpecsGateGap _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_8.CodeSpecsGateGap
+          case $tom_som_dart_runtime_11.CodeSpecsGateGap _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_11.CodeSpecsGateGap
             >(merged, report);
-          case $tom_som_dart_runtime_8.CodeSpecsGateRecord _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_8.CodeSpecsGateRecord
+          case $tom_som_dart_runtime_11.CodeSpecsGateRecord _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_11.CodeSpecsGateRecord
             >(merged, report);
-          case $tom_som_dart_runtime_7.CodeSpecsGateReport _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_7.CodeSpecsGateReport
+          case $tom_som_dart_runtime_10.CodeSpecsGateReport _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_10.CodeSpecsGateReport
             >(merged, report);
-          case $tom_som_dart_runtime_6.CodeSpecsRequiredArgument _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_6.CodeSpecsRequiredArgument
+          case $tom_som_dart_runtime_9.CodeSpecsRequiredArgument _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_9.CodeSpecsRequiredArgument
             >(merged, report);
-          case $tom_som_dart_runtime_6.CodeSpecsRouting _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_6.CodeSpecsRouting
+          case $tom_som_dart_runtime_9.CodeSpecsRouting _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_9.CodeSpecsRouting
             >(merged, report);
-          case $tom_som_dart_runtime_6.CodeSpecsSlice _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_6.CodeSpecsSlice
+          case $tom_som_dart_runtime_9.CodeSpecsSlice _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_9.CodeSpecsSlice
             >(merged, report);
-          case $tom_som_dart_runtime_6.CodeSpecsStep _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_6.CodeSpecsStep
+          case $tom_som_dart_runtime_9.CodeSpecsStep _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_9.CodeSpecsStep
             >(merged, report);
           case $tom_som_dart_runtime_1.DocSpecsDocument _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
               $tom_som_dart_runtime_1.DocSpecsDocument
             >(merged, report);
           case $tom_som_dart_runtime_1.DocSpecsDocumentSection _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
               $tom_som_dart_runtime_1.DocSpecsDocumentSection
             >(merged, report);
           case $tom_som_dart_runtime_1.DocSpecsFormField _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
               $tom_som_dart_runtime_1.DocSpecsFormField
             >(merged, report);
           case $tom_som_dart_runtime_1.DocSpecsFormType _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
               $tom_som_dart_runtime_1.DocSpecsFormType
             >(merged, report);
           case $tom_som_dart_runtime_1.DocSpecsPatternCheck _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
               $tom_som_dart_runtime_1.DocSpecsPatternCheck
             >(merged, report);
           case $tom_som_dart_runtime_1.DocSpecsSchema _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
               $tom_som_dart_runtime_1.DocSpecsSchema
             >(merged, report);
           case $tom_som_dart_runtime_1.DocSpecsSection _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
               $tom_som_dart_runtime_1.DocSpecsSection
             >(merged, report);
           case $tom_som_dart_runtime_1.DocSpecsSectionType _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
               $tom_som_dart_runtime_1.DocSpecsSectionType
             >(merged, report);
           case $tom_som_dart_runtime_1.DocSpecsSubsectionRule _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
               $tom_som_dart_runtime_1.DocSpecsSubsectionRule
             >(merged, report);
           case $tom_som_dart_runtime_1.DocSpecsValidator _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
               $tom_som_dart_runtime_1.DocSpecsValidator
             >(merged, report);
           case $tom_som_dart_runtime_1.DocSpecsViolation _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
               $tom_som_dart_runtime_1.DocSpecsViolation
             >(merged, report);
-          case $tom_som_dart_runtime_25.FormFieldSpec _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.FormFieldSpec
-            >(merged, report);
-          case $tom_som_dart_runtime_25.KindLink _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.KindLink
-            >(merged, report);
-          case $tom_som_dart_runtime_11.MarkdownFenceTracker _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_11.MarkdownFenceTracker
-            >(merged, report);
-          case $tom_som_dart_runtime_25.NoArtifactLink _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.NoArtifactLink
-            >(merged, report);
-          case $tom_som_dart_runtime_27.NotationElement _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_27.NotationElement
-            >(merged, report);
-          case $tom_som_dart_runtime_27.NotationFinding _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_27.NotationFinding
-            >(merged, report);
-          case $tom_som_dart_runtime_27.NotationScan _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_27.NotationScan
-            >(merged, report);
-          case $tom_som_dart_runtime_25.OneOfGroup _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.OneOfGroup
-            >(merged, report);
-          case $tom_som_dart_runtime_22.SomContentTypeMeta _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_22.SomContentTypeMeta
-            >(merged, report);
-          case $tom_som_dart_runtime_22.SomDocMeta _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_22.SomDocMeta
-            >(merged, report);
-          case $tom_som_dart_runtime_22.SomFormFieldMeta _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_22.SomFormFieldMeta
-            >(merged, report);
-          case $tom_som_dart_runtime_22.SomFormMeta _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_22.SomFormMeta
-            >(merged, report);
-          case $tom_som_dart_runtime_2.SomList _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_2.SomList
-            >(merged, report);
-          case $tom_som_dart_runtime_22.SomMetaExtra _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_22.SomMetaExtra
-            >(merged, report);
-          case $tom_som_dart_runtime_22.SomMetaNode _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_22.SomMetaNode
-            >(merged, report);
-          case $tom_som_dart_runtime_22.SomMetaRef _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_22.SomMetaRef
-            >(merged, report);
-          case $tom_som_dart_runtime_22.SomMetaTree _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_22.SomMetaTree
-            >(merged, report);
-          case $tom_som_dart_runtime_2.SomNode _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_2.SomNode
-            >(merged, report);
-          case $tom_som_dart_runtime_37.SomTextPattern _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_37.SomTextPattern
-            >(merged, report);
-          case $tom_som_dart_runtime_25.SpecAnnotation _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecAnnotation
-            >(merged, report);
-          case $tom_som_dart_runtime_4.SpecAnswerCounts _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_4.SpecAnswerCounts
-            >(merged, report);
-          case $tom_som_dart_runtime_4.SpecAnswerEntry _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_4.SpecAnswerEntry
-            >(merged, report);
-          case $tom_som_dart_runtime_4.SpecAnswerExtract _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_4.SpecAnswerExtract
-            >(merged, report);
-          case $tom_som_dart_runtime_4.SpecAnswerRenderOptions _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_4.SpecAnswerRenderOptions
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecAppendixEntry _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecAppendixEntry
-            >(merged, report);
-          case $tom_som_dart_runtime_10.SpecAssemblyOverlap _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_10.SpecAssemblyOverlap
-            >(merged, report);
-          case $tom_som_dart_runtime_12.SpecBackfillChange _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecBackfillChange
-            >(merged, report);
-          case $tom_som_dart_runtime_12.SpecBackfillLeft _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecBackfillLeft
-            >(merged, report);
-          case $tom_som_dart_runtime_12.SpecBackfillResult _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecBackfillResult
-            >(merged, report);
-          case $tom_som_dart_runtime_3.SpecChip _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_3.SpecChip
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecConflictAlternative _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecConflictAlternative
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecConflictOutcome _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecConflictOutcome
-            >(merged, report);
-          case $tom_som_dart_runtime_39.SpecDeprecatedField _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_39.SpecDeprecatedField
-            >(merged, report);
-          case $tom_som_dart_runtime_25.SpecDerivation _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecDerivation
-            >(merged, report);
-          case $tom_som_dart_runtime_21.SpecDeriveChange _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_21.SpecDeriveChange
-            >(merged, report);
-          case $tom_som_dart_runtime_21.SpecDeriveResult _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_21.SpecDeriveResult
-            >(merged, report);
-          case $tom_som_dart_runtime_9.SpecDocument _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_9.SpecDocument
-            >(merged, report);
-          case $tom_som_dart_runtime_10.SpecDocumentAssembly _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_10.SpecDocumentAssembly
-            >(merged, report);
-          case $tom_som_dart_runtime_11.SpecDocumentMarkdown _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_11.SpecDocumentMarkdown
-            >(merged, report);
-          case $tom_som_dart_runtime_12.SpecDocumentSet _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecDocumentSet
-            >(merged, report);
-          case $tom_som_dart_runtime_9.SpecDocumentState _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_9.SpecDocumentState
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecDocumentStrip _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecDocumentStrip
-            >(merged, report);
-          case $tom_som_dart_runtime_15.SpecDocumentYaml _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_15.SpecDocumentYaml
-            >(merged, report);
-          case $tom_som_dart_runtime_16.SpecEditor _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_16.SpecEditor
-            >(merged, report);
-          case $tom_som_dart_runtime_17.SpecEmbeddedBinding _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_17.SpecEmbeddedBinding
-            >(merged, report);
-          case $tom_som_dart_runtime_17.SpecEmbeddedBlock _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_17.SpecEmbeddedBlock
-            >(merged, report);
-          case $tom_som_dart_runtime_17.SpecEmbeddedContent _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_17.SpecEmbeddedContent
-            >(merged, report);
-          case $tom_som_dart_runtime_17.SpecEmbeddedFinding _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_17.SpecEmbeddedFinding
-            >(merged, report);
-          case $tom_som_dart_runtime_17.SpecEmbeddedParse _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_17.SpecEmbeddedParse
-            >(merged, report);
-          case $tom_som_dart_runtime_25.SpecExtractsLinks _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecExtractsLinks
-            >(merged, report);
-          case $tom_som_dart_runtime_18.SpecGenerationUnit _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_18.SpecGenerationUnit
-            >(merged, report);
-          case $tom_som_dart_runtime_18.SpecGenerationUnitMapping _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_18.SpecGenerationUnitMapping
-            >(merged, report);
-          case $tom_som_dart_runtime_19.SpecImpactFolder _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_19.SpecImpactFolder
-            >(merged, report);
-          case $tom_som_dart_runtime_19.SpecImpactLevel _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_19.SpecImpactLevel
-            >(merged, report);
-          case $tom_som_dart_runtime_19.SpecImpactLevelDocument _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_19.SpecImpactLevelDocument
-            >(merged, report);
-          case $tom_som_dart_runtime_19.SpecImpactRootWalk _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_19.SpecImpactRootWalk
-            >(merged, report);
-          case $tom_som_dart_runtime_19.SpecImpactRow _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_19.SpecImpactRow
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecIndividualAnswer _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecIndividualAnswer
-            >(merged, report);
-          case $tom_som_dart_runtime_25.SpecInverseOf _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecInverseOf
-            >(merged, report);
-          case $tom_som_dart_runtime_20.SpecJsonSchemaChecker _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_20.SpecJsonSchemaChecker
-            >(merged, report);
-          case $tom_som_dart_runtime_20.SpecJsonSchemaError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_20.SpecJsonSchemaError
-            >(merged, report);
-          case $tom_som_dart_runtime_20.SpecJsonSchemaResult _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_20.SpecJsonSchemaResult
-            >(merged, report);
-          case $tom_som_dart_runtime_20.SpecJsonSchemaUnsupported _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_20.SpecJsonSchemaUnsupported
-            >(merged, report);
-          case $tom_som_dart_runtime_9.SpecListItemMove _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_9.SpecListItemMove
-            >(merged, report);
-          case $tom_som_dart_runtime_25.SpecListRelation _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecListRelation
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecMarkEntry _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecMarkEntry
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecMarkIssue _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecMarkIssue
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecMarkOutcome _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecMarkOutcome
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecMarkRefusal _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecMarkRefusal
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecMarkReport _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecMarkReport
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecMarkVote _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecMarkVote
-            >(merged, report);
-          case $tom_som_dart_runtime_11.SpecMarkdownImport _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_11.SpecMarkdownImport
-            >(merged, report);
-          case $tom_som_dart_runtime_11.SpecMarkdownRejection _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_11.SpecMarkdownRejection
-            >(merged, report);
-          case $tom_som_dart_runtime_11.SpecMarkdownRendition _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_11.SpecMarkdownRendition
-            >(merged, report);
-          case $tom_som_dart_runtime_11.SpecMarkdownResult _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_11.SpecMarkdownResult
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecMarkedChange _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecMarkedChange
-            >(merged, report);
-          case $tom_som_dart_runtime_37.SpecMatchSpan _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_37.SpecMatchSpan
-            >(merged, report);
-          case $tom_som_dart_runtime_33.SpecMergeAddition _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecMergeAddition
-            >(merged, report);
-          case $tom_som_dart_runtime_33.SpecMergeAnswers _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecMergeAnswers
-            >(merged, report);
-          case $tom_som_dart_runtime_33.SpecMergeComment _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecMergeComment
-            >(merged, report);
-          case $tom_som_dart_runtime_33.SpecMergeConflict _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecMergeConflict
-            >(merged, report);
-          case $tom_som_dart_runtime_33.SpecMergeGuestQuestion _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecMergeGuestQuestion
-            >(merged, report);
-          case $tom_som_dart_runtime_33.SpecMergeRevision _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecMergeRevision
-            >(merged, report);
-          case $tom_som_dart_runtime_33.SpecMergeUnanimous _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecMergeUnanimous
-            >(merged, report);
-          case $tom_som_dart_runtime_33.SpecMergeVotes _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecMergeVotes
-            >(merged, report);
-          case $tom_som_dart_runtime_25.SpecModel _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecModel
-            >(merged, report);
-          case $tom_som_dart_runtime_25.SpecModelStampCheck _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecModelStampCheck
-            >(merged, report);
-          case $tom_som_dart_runtime_26.SpecNodeCreator _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_26.SpecNodeCreator
-            >(merged, report);
-          case $tom_som_dart_runtime_30.SpecNodeProjection _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_30.SpecNodeProjection
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecParagraph _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecParagraph
-            >(merged, report);
-          case $tom_som_dart_runtime_29.SpecPlace _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_29.SpecPlace
-            >(merged, report);
-          case $tom_som_dart_runtime_29.SpecPlaceFilter _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_29.SpecPlaceFilter
-            >(merged, report);
-          case $tom_som_dart_runtime_29.SpecPlaceResolution _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_29.SpecPlaceResolution
-            >(merged, report);
-          case $tom_som_dart_runtime_12.SpecPrefillResult _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecPrefillResult
-            >(merged, report);
-          case $tom_som_dart_runtime_30.SpecQuery _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_30.SpecQuery
-            >(merged, report);
-          case $tom_som_dart_runtime_30.SpecQueryCursor _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_30.SpecQueryCursor
-            >(merged, report);
-          case $tom_som_dart_runtime_30.SpecQueryEngine _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_30.SpecQueryEngine
-            >(merged, report);
-          case $tom_som_dart_runtime_30.SpecQueryMatch _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_30.SpecQueryMatch
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecQuestionDraft _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecQuestionDraft
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecQuestionOption _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecQuestionOption
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecReadableHeader _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecReadableHeader
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecReadableSource _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecReadableSource
-            >(merged, report);
-          case $tom_som_dart_runtime_31.SpecReflection _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_31.SpecReflection
-            >(merged, report);
-          case $tom_som_dart_runtime_12.SpecRenameChange _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecRenameChange
-            >(merged, report);
-          case $tom_som_dart_runtime_31.SpecResolution _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_31.SpecResolution
-            >(merged, report);
-          case $tom_som_dart_runtime_20.SpecResolvedSchema _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_20.SpecResolvedSchema
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecReviewAnnotation _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecReviewAnnotation
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecReviewAnnotationCounts _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecReviewAnnotationCounts
-            >(merged, report);
-          case $tom_som_dart_runtime_32.SpecReviewAnnotations _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_32.SpecReviewAnnotations
-            >(merged, report);
-          case $tom_som_dart_runtime_33.SpecReviewMember _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecReviewMember
-            >(merged, report);
-          case $tom_som_dart_runtime_33.SpecReviewMergeOptions _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecReviewMergeOptions
-            >(merged, report);
-          case $tom_som_dart_runtime_33.SpecReviewMergeReport _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_33.SpecReviewMergeReport
-            >(merged, report);
-          case $tom_som_dart_runtime_25.SpecRoot _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecRoot
-            >(merged, report);
-          case $tom_som_dart_runtime_3.SpecRowExtras _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_3.SpecRowExtras
-            >(merged, report);
-          case $tom_som_dart_runtime_25.SpecSameAs _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecSameAs
-            >(merged, report);
-          case $tom_som_dart_runtime_29.SpecSameAsBinding _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_29.SpecSameAsBinding
-            >(merged, report);
-          case $tom_som_dart_runtime_20.SpecSchemaResolver _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_20.SpecSchemaResolver
-            >(merged, report);
-          case $tom_som_dart_runtime_20.SpecSchemaView _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_20.SpecSchemaView
-            >(merged, report);
-          case $tom_som_dart_runtime_29.SpecSectionPosition _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_29.SpecSectionPosition
-            >(merged, report);
-          case $tom_som_dart_runtime_36.SpecSerializationOrder _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_36.SpecSerializationOrder
-            >(merged, report);
-          case $tom_som_dart_runtime_13.SpecSetRenditionMember _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_13.SpecSetRenditionMember
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripFinding _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripFinding
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripKept _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripKept
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripMerge _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripMerge
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripMergeConflict _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripMergeConflict
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripMergePlaced _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripMergePlaced
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripMergeRefusal _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripMergeRefusal
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripMergeResult _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripMergeResult
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripMergedValue _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripMergedValue
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripOptions _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripOptions
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripPiece _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripPiece
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripResult _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripResult
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripTextResult _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripTextResult
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripValueMerge _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripValueMerge
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStripValueRef _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStripValueRef
-            >(merged, report);
-          case $tom_som_dart_runtime_14.SpecStrippedValue _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_14.SpecStrippedValue
-            >(merged, report);
-          case $tom_som_dart_runtime_25.SpecSummaryOf _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecSummaryOf
-            >(merged, report);
-          case $tom_som_dart_runtime_25.SpecSync _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.SpecSync
-            >(merged, report);
-          case $tom_som_dart_runtime_12.SpecSyncFinding _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecSyncFinding
-            >(merged, report);
-          case $tom_som_dart_runtime_12.SpecSyncPair _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecSyncPair
-            >(merged, report);
-          case $tom_som_dart_runtime_12.SpecSyncPlace _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecSyncPlace
-            >(merged, report);
-          case $tom_som_dart_runtime_12.SpecSyncReport _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_12.SpecSyncReport
-            >(merged, report);
-          case $tom_som_dart_runtime_39.SpecValidationError _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_39.SpecValidationError
-            >(merged, report);
-          case $tom_som_dart_runtime_15.SpecYamlContents _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_15.SpecYamlContents
-            >(merged, report);
-          case $tom_som_dart_runtime_25.StandardReferences _:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult<
-              $tom_som_dart_runtime_25.StandardReferences
+          case $tom_som_dart_runtime_28.FormFieldSpec _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.FormFieldSpec
+            >(merged, report);
+          case $tom_som_dart_runtime_28.KindLink _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.KindLink
+            >(merged, report);
+          case $tom_som_dart_runtime_14.MarkdownFenceTracker _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_14.MarkdownFenceTracker
+            >(merged, report);
+          case $tom_som_dart_runtime_28.NoArtifactLink _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.NoArtifactLink
+            >(merged, report);
+          case $tom_som_dart_runtime_30.NotationElement _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_30.NotationElement
+            >(merged, report);
+          case $tom_som_dart_runtime_30.NotationFinding _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_30.NotationFinding
+            >(merged, report);
+          case $tom_som_dart_runtime_30.NotationScan _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_30.NotationScan
+            >(merged, report);
+          case $tom_som_dart_runtime_28.OneOfGroup _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.OneOfGroup
+            >(merged, report);
+          case $tom_som_dart_runtime_25.SomContentTypeMeta _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_25.SomContentTypeMeta
+            >(merged, report);
+          case $tom_som_dart_runtime_25.SomDocMeta _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_25.SomDocMeta
+            >(merged, report);
+          case $tom_som_dart_runtime_25.SomFormFieldMeta _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_25.SomFormFieldMeta
+            >(merged, report);
+          case $tom_som_dart_runtime_25.SomFormMeta _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_25.SomFormMeta
+            >(merged, report);
+          case $tom_som_dart_runtime_5.SomList _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_5.SomList
+            >(merged, report);
+          case $tom_som_dart_runtime_25.SomMetaExtra _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_25.SomMetaExtra
+            >(merged, report);
+          case $tom_som_dart_runtime_25.SomMetaNode _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_25.SomMetaNode
+            >(merged, report);
+          case $tom_som_dart_runtime_25.SomMetaRef _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_25.SomMetaRef
+            >(merged, report);
+          case $tom_som_dart_runtime_25.SomMetaTree _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_25.SomMetaTree
+            >(merged, report);
+          case $tom_som_dart_runtime_5.SomNode _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_5.SomNode
+            >(merged, report);
+          case $tom_som_dart_runtime_40.SomTextPattern _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_40.SomTextPattern
+            >(merged, report);
+          case $tom_som_dart_runtime_28.SpecAnnotation _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecAnnotation
+            >(merged, report);
+          case $tom_som_dart_runtime_7.SpecAnswerCounts _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_7.SpecAnswerCounts
+            >(merged, report);
+          case $tom_som_dart_runtime_7.SpecAnswerEntry _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_7.SpecAnswerEntry
+            >(merged, report);
+          case $tom_som_dart_runtime_7.SpecAnswerExtract _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_7.SpecAnswerExtract
+            >(merged, report);
+          case $tom_som_dart_runtime_7.SpecAnswerRenderOptions _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_7.SpecAnswerRenderOptions
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecAppendixEntry _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecAppendixEntry
+            >(merged, report);
+          case $tom_som_dart_runtime_13.SpecAssemblyOverlap _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_13.SpecAssemblyOverlap
+            >(merged, report);
+          case $tom_som_dart_runtime_15.SpecBackfillChange _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecBackfillChange
+            >(merged, report);
+          case $tom_som_dart_runtime_15.SpecBackfillLeft _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecBackfillLeft
+            >(merged, report);
+          case $tom_som_dart_runtime_15.SpecBackfillResult _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecBackfillResult
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecChangeItem _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecChangeItem
+            >(merged, report);
+          case $tom_som_dart_runtime_2.SpecChangeItemRef _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_2.SpecChangeItemRef
+            >(merged, report);
+          case $tom_som_dart_runtime_6.SpecChip _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_6.SpecChip
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecConflictAlternative _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecConflictAlternative
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecConflictOutcome _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecConflictOutcome
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecDefectDetail _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecDefectDetail
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecDeliveredItem _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecDeliveredItem
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecDeliveryRecord _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecDeliveryRecord
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecDependencyChange _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecDependencyChange
+            >(merged, report);
+          case $tom_som_dart_runtime_42.SpecDeprecatedField _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_42.SpecDeprecatedField
+            >(merged, report);
+          case $tom_som_dart_runtime_28.SpecDerivation _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecDerivation
+            >(merged, report);
+          case $tom_som_dart_runtime_24.SpecDeriveChange _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_24.SpecDeriveChange
+            >(merged, report);
+          case $tom_som_dart_runtime_24.SpecDeriveResult _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_24.SpecDeriveResult
+            >(merged, report);
+          case $tom_som_dart_runtime_12.SpecDocument _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_12.SpecDocument
+            >(merged, report);
+          case $tom_som_dart_runtime_13.SpecDocumentAssembly _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_13.SpecDocumentAssembly
+            >(merged, report);
+          case $tom_som_dart_runtime_14.SpecDocumentMarkdown _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_14.SpecDocumentMarkdown
+            >(merged, report);
+          case $tom_som_dart_runtime_15.SpecDocumentSet _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecDocumentSet
+            >(merged, report);
+          case $tom_som_dart_runtime_12.SpecDocumentState _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_12.SpecDocumentState
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecDocumentStrip _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecDocumentStrip
+            >(merged, report);
+          case $tom_som_dart_runtime_18.SpecDocumentYaml _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_18.SpecDocumentYaml
+            >(merged, report);
+          case $tom_som_dart_runtime_19.SpecEditor _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_19.SpecEditor
+            >(merged, report);
+          case $tom_som_dart_runtime_20.SpecEmbeddedBinding _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_20.SpecEmbeddedBinding
+            >(merged, report);
+          case $tom_som_dart_runtime_20.SpecEmbeddedBlock _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_20.SpecEmbeddedBlock
+            >(merged, report);
+          case $tom_som_dart_runtime_20.SpecEmbeddedContent _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_20.SpecEmbeddedContent
+            >(merged, report);
+          case $tom_som_dart_runtime_20.SpecEmbeddedFinding _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_20.SpecEmbeddedFinding
+            >(merged, report);
+          case $tom_som_dart_runtime_20.SpecEmbeddedParse _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_20.SpecEmbeddedParse
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecEvidenceRun _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecEvidenceRun
+            >(merged, report);
+          case $tom_som_dart_runtime_28.SpecExtractsLinks _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecExtractsLinks
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecFeatureStatus _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecFeatureStatus
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecGapClosure _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecGapClosure
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecGeneratedTodo _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecGeneratedTodo
+            >(merged, report);
+          case $tom_som_dart_runtime_21.SpecGenerationUnit _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_21.SpecGenerationUnit
+            >(merged, report);
+          case $tom_som_dart_runtime_21.SpecGenerationUnitMapping _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_21.SpecGenerationUnitMapping
+            >(merged, report);
+          case $tom_som_dart_runtime_22.SpecImpactFolder _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_22.SpecImpactFolder
+            >(merged, report);
+          case $tom_som_dart_runtime_22.SpecImpactLevel _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_22.SpecImpactLevel
+            >(merged, report);
+          case $tom_som_dart_runtime_22.SpecImpactLevelDocument _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_22.SpecImpactLevelDocument
+            >(merged, report);
+          case $tom_som_dart_runtime_22.SpecImpactRootWalk _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_22.SpecImpactRootWalk
+            >(merged, report);
+          case $tom_som_dart_runtime_22.SpecImpactRow _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_22.SpecImpactRow
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecIndividualAnswer _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecIndividualAnswer
+            >(merged, report);
+          case $tom_som_dart_runtime_28.SpecInverseOf _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecInverseOf
+            >(merged, report);
+          case $tom_som_dart_runtime_23.SpecJsonSchemaChecker _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_23.SpecJsonSchemaChecker
+            >(merged, report);
+          case $tom_som_dart_runtime_23.SpecJsonSchemaError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_23.SpecJsonSchemaError
+            >(merged, report);
+          case $tom_som_dart_runtime_23.SpecJsonSchemaResult _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_23.SpecJsonSchemaResult
+            >(merged, report);
+          case $tom_som_dart_runtime_23.SpecJsonSchemaUnsupported _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_23.SpecJsonSchemaUnsupported
+            >(merged, report);
+          case $tom_som_dart_runtime_12.SpecListItemMove _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_12.SpecListItemMove
+            >(merged, report);
+          case $tom_som_dart_runtime_28.SpecListRelation _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecListRelation
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecMarkEntry _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecMarkEntry
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecMarkIssue _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecMarkIssue
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecMarkOutcome _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecMarkOutcome
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecMarkRefusal _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecMarkRefusal
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecMarkReport _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecMarkReport
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecMarkVote _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecMarkVote
+            >(merged, report);
+          case $tom_som_dart_runtime_14.SpecMarkdownImport _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_14.SpecMarkdownImport
+            >(merged, report);
+          case $tom_som_dart_runtime_14.SpecMarkdownRejection _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_14.SpecMarkdownRejection
+            >(merged, report);
+          case $tom_som_dart_runtime_14.SpecMarkdownRendition _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_14.SpecMarkdownRendition
+            >(merged, report);
+          case $tom_som_dart_runtime_14.SpecMarkdownResult _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_14.SpecMarkdownResult
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecMarkedChange _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecMarkedChange
+            >(merged, report);
+          case $tom_som_dart_runtime_40.SpecMatchSpan _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_40.SpecMatchSpan
+            >(merged, report);
+          case $tom_som_dart_runtime_36.SpecMergeAddition _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecMergeAddition
+            >(merged, report);
+          case $tom_som_dart_runtime_36.SpecMergeAnswers _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecMergeAnswers
+            >(merged, report);
+          case $tom_som_dart_runtime_36.SpecMergeComment _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecMergeComment
+            >(merged, report);
+          case $tom_som_dart_runtime_36.SpecMergeConflict _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecMergeConflict
+            >(merged, report);
+          case $tom_som_dart_runtime_36.SpecMergeGuestQuestion _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecMergeGuestQuestion
+            >(merged, report);
+          case $tom_som_dart_runtime_36.SpecMergeRevision _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecMergeRevision
+            >(merged, report);
+          case $tom_som_dart_runtime_36.SpecMergeUnanimous _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecMergeUnanimous
+            >(merged, report);
+          case $tom_som_dart_runtime_36.SpecMergeVotes _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecMergeVotes
+            >(merged, report);
+          case $tom_som_dart_runtime_28.SpecModel _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecModel
+            >(merged, report);
+          case $tom_som_dart_runtime_28.SpecModelStampCheck _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecModelStampCheck
+            >(merged, report);
+          case $tom_som_dart_runtime_29.SpecNodeCreator _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_29.SpecNodeCreator
+            >(merged, report);
+          case $tom_som_dart_runtime_33.SpecNodeProjection _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_33.SpecNodeProjection
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecParagraph _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecParagraph
+            >(merged, report);
+          case $tom_som_dart_runtime_32.SpecPlace _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_32.SpecPlace
+            >(merged, report);
+          case $tom_som_dart_runtime_32.SpecPlaceFilter _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_32.SpecPlaceFilter
+            >(merged, report);
+          case $tom_som_dart_runtime_32.SpecPlaceResolution _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_32.SpecPlaceResolution
+            >(merged, report);
+          case $tom_som_dart_runtime_15.SpecPrefillResult _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecPrefillResult
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecProvider _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecProvider
+            >(merged, report);
+          case $tom_som_dart_runtime_33.SpecQuery _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_33.SpecQuery
+            >(merged, report);
+          case $tom_som_dart_runtime_33.SpecQueryCursor _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_33.SpecQueryCursor
+            >(merged, report);
+          case $tom_som_dart_runtime_33.SpecQueryEngine _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_33.SpecQueryEngine
+            >(merged, report);
+          case $tom_som_dart_runtime_33.SpecQueryMatch _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_33.SpecQueryMatch
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecQuestionDraft _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecQuestionDraft
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecQuestionOption _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecQuestionOption
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecReadableHeader _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecReadableHeader
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecReadableSource _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecReadableSource
+            >(merged, report);
+          case $tom_som_dart_runtime_34.SpecReflection _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_34.SpecReflection
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecRelease _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecRelease
+            >(merged, report);
+          case $tom_som_dart_runtime_4.SpecReleaseFinding _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_4.SpecReleaseFinding
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecReleasePart _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecReleasePart
+            >(merged, report);
+          case $tom_som_dart_runtime_15.SpecRenameChange _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecRenameChange
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecReplayedRelease _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecReplayedRelease
+            >(merged, report);
+          case $tom_som_dart_runtime_34.SpecResolution _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_34.SpecResolution
+            >(merged, report);
+          case $tom_som_dart_runtime_23.SpecResolvedSchema _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_23.SpecResolvedSchema
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecReviewAnnotation _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecReviewAnnotation
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecReviewAnnotationCounts _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecReviewAnnotationCounts
+            >(merged, report);
+          case $tom_som_dart_runtime_35.SpecReviewAnnotations _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_35.SpecReviewAnnotations
+            >(merged, report);
+          case $tom_som_dart_runtime_36.SpecReviewMember _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecReviewMember
+            >(merged, report);
+          case $tom_som_dart_runtime_36.SpecReviewMergeOptions _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecReviewMergeOptions
+            >(merged, report);
+          case $tom_som_dart_runtime_36.SpecReviewMergeReport _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_36.SpecReviewMergeReport
+            >(merged, report);
+          case $tom_som_dart_runtime_28.SpecRoot _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecRoot
+            >(merged, report);
+          case $tom_som_dart_runtime_6.SpecRowExtras _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_6.SpecRowExtras
+            >(merged, report);
+          case $tom_som_dart_runtime_28.SpecSameAs _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecSameAs
+            >(merged, report);
+          case $tom_som_dart_runtime_32.SpecSameAsBinding _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_32.SpecSameAsBinding
+            >(merged, report);
+          case $tom_som_dart_runtime_23.SpecSchemaResolver _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_23.SpecSchemaResolver
+            >(merged, report);
+          case $tom_som_dart_runtime_23.SpecSchemaView _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_23.SpecSchemaView
+            >(merged, report);
+          case $tom_som_dart_runtime_32.SpecSectionPosition _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_32.SpecSectionPosition
+            >(merged, report);
+          case $tom_som_dart_runtime_39.SpecSerializationOrder _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_39.SpecSerializationOrder
+            >(merged, report);
+          case $tom_som_dart_runtime_16.SpecSetRenditionMember _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_16.SpecSetRenditionMember
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripFinding _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripFinding
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripKept _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripKept
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripMerge _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripMerge
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripMergeConflict _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripMergeConflict
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripMergePlaced _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripMergePlaced
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripMergeRefusal _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripMergeRefusal
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripMergeResult _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripMergeResult
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripMergedValue _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripMergedValue
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripOptions _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripOptions
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripPiece _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripPiece
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripResult _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripResult
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripTextResult _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripTextResult
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripValueMerge _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripValueMerge
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStripValueRef _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStripValueRef
+            >(merged, report);
+          case $tom_som_dart_runtime_17.SpecStrippedValue _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_17.SpecStrippedValue
+            >(merged, report);
+          case $tom_som_dart_runtime_28.SpecSummaryOf _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecSummaryOf
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecSwitchedOffFeature _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecSwitchedOffFeature
+            >(merged, report);
+          case $tom_som_dart_runtime_28.SpecSync _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.SpecSync
+            >(merged, report);
+          case $tom_som_dart_runtime_15.SpecSyncFinding _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecSyncFinding
+            >(merged, report);
+          case $tom_som_dart_runtime_15.SpecSyncPair _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecSyncPair
+            >(merged, report);
+          case $tom_som_dart_runtime_15.SpecSyncPlace _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecSyncPlace
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecSyncPoint _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecSyncPoint
+            >(merged, report);
+          case $tom_som_dart_runtime_15.SpecSyncReport _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_15.SpecSyncReport
+            >(merged, report);
+          case $tom_som_dart_runtime_3.SpecTakenInRelease _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_3.SpecTakenInRelease
+            >(merged, report);
+          case $tom_som_dart_runtime_42.SpecValidationError _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_42.SpecValidationError
+            >(merged, report);
+          case $tom_som_dart_runtime_18.SpecYamlContents _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_18.SpecYamlContents
+            >(merged, report);
+          case $tom_som_dart_runtime_28.StandardReferences _:
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult<
+              $tom_som_dart_runtime_28.StandardReferences
             >(merged, report);
           default:
-            return $tom_som_dart_runtime_33.SpecReviewMergeResult(
+            return $tom_som_dart_runtime_36.SpecReviewMergeResult(
               merged,
               report,
             );
@@ -10313,13 +10911,13 @@ BridgedClass _createSpecReviewMergeResultBridge() {
     },
     getters: {
       'merged': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeResult>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeResult>(
             target,
             'SpecReviewMergeResult',
           )
           .merged,
       'report': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_33.SpecReviewMergeResult>(
+          .validateTarget<$tom_som_dart_runtime_36.SpecReviewMergeResult>(
             target,
             'SpecReviewMergeResult',
           )
@@ -10341,9 +10939,9 @@ BridgedClass _createSpecReviewMergeResultBridge() {
 
 BridgedClass _createSpecChipBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_3.SpecChip,
+    nativeType: $tom_som_dart_runtime_6.SpecChip,
     name: 'SpecChip',
-    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecChip,
+    isAssignable: (v) => v is $tom_som_dart_runtime_6.SpecChip,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecChip');
@@ -10353,30 +10951,30 @@ BridgedClass _createSpecChipBridge() {
           'label',
           'SpecChip',
         );
-        final role = D4.getRequiredArg<$tom_som_dart_runtime_3.SpecChipRole>(
+        final role = D4.getRequiredArg<$tom_som_dart_runtime_6.SpecChipRole>(
           positional,
           1,
           'role',
           'SpecChip',
         );
         final tooltip = D4.getOptionalNamedArg<String?>(named, 'tooltip');
-        return $tom_som_dart_runtime_3.SpecChip(label, role, tooltip: tooltip);
+        return $tom_som_dart_runtime_6.SpecChip(label, role, tooltip: tooltip);
       },
     },
     getters: {
       'label': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_3.SpecChip>(target, 'SpecChip')
+          .validateTarget<$tom_som_dart_runtime_6.SpecChip>(target, 'SpecChip')
           .label,
       'role': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_3.SpecChip>(target, 'SpecChip')
+          .validateTarget<$tom_som_dart_runtime_6.SpecChip>(target, 'SpecChip')
           .role,
       'tooltip': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_3.SpecChip>(target, 'SpecChip')
+          .validateTarget<$tom_som_dart_runtime_6.SpecChip>(target, 'SpecChip')
           .tooltip,
     },
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecChip>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_6.SpecChip>(
           target,
           'SpecChip',
         );
@@ -10401,9 +10999,9 @@ BridgedClass _createSpecChipBridge() {
 
 BridgedClass _createSpecRowExtrasBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_3.SpecRowExtras,
+    nativeType: $tom_som_dart_runtime_6.SpecRowExtras,
     name: 'SpecRowExtras',
-    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecRowExtras,
+    isAssignable: (v) => v is $tom_som_dart_runtime_6.SpecRowExtras,
     constructors: {
       '': (visitor, positional, named) {
         final unused = D4.getNamedArgWithDefault<bool>(named, 'unused', false);
@@ -10415,7 +11013,7 @@ BridgedClass _createSpecRowExtrasBridge() {
         );
         final reference = D4.getOptionalNamedArg<String?>(named, 'reference');
         final standardReferences = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.StandardReferences?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.StandardReferences?>(
               named,
               'standardReferences',
             );
@@ -10423,7 +11021,7 @@ BridgedClass _createSpecRowExtrasBridge() {
           named,
           'serializationOrder',
         );
-        return $tom_som_dart_runtime_3.SpecRowExtras(
+        return $tom_som_dart_runtime_6.SpecRowExtras(
           unused: unused,
           comment: comment,
           headline: headline,
@@ -10435,69 +11033,69 @@ BridgedClass _createSpecRowExtrasBridge() {
       },
       'of': (visitor, positional, named) {
         final field = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.SpecField?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.SpecField?>(
               named,
               'field',
             );
-        final cls = D4.getOptionalNamedArg<$tom_som_dart_runtime_25.SpecClass?>(
+        final cls = D4.getOptionalNamedArg<$tom_som_dart_runtime_28.SpecClass?>(
           named,
           'cls',
         );
-        return $tom_som_dart_runtime_3.SpecRowExtras.of(field: field, cls: cls);
+        return $tom_som_dart_runtime_6.SpecRowExtras.of(field: field, cls: cls);
       },
     },
     getters: {
       'unused': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_3.SpecRowExtras>(
+          .validateTarget<$tom_som_dart_runtime_6.SpecRowExtras>(
             target,
             'SpecRowExtras',
           )
           .unused,
       'comment': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_3.SpecRowExtras>(
+          .validateTarget<$tom_som_dart_runtime_6.SpecRowExtras>(
             target,
             'SpecRowExtras',
           )
           .comment,
       'headline': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_3.SpecRowExtras>(
+          .validateTarget<$tom_som_dart_runtime_6.SpecRowExtras>(
             target,
             'SpecRowExtras',
           )
           .headline,
       'sectionIdPattern': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_3.SpecRowExtras>(
+          .validateTarget<$tom_som_dart_runtime_6.SpecRowExtras>(
             target,
             'SpecRowExtras',
           )
           .sectionIdPattern,
       'reference': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_3.SpecRowExtras>(
+          .validateTarget<$tom_som_dart_runtime_6.SpecRowExtras>(
             target,
             'SpecRowExtras',
           )
           .reference,
       'standardReferences': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_3.SpecRowExtras>(
+          .validateTarget<$tom_som_dart_runtime_6.SpecRowExtras>(
             target,
             'SpecRowExtras',
           )
           .standardReferences,
       'serializationOrder': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_3.SpecRowExtras>(
+          .validateTarget<$tom_som_dart_runtime_6.SpecRowExtras>(
             target,
             'SpecRowExtras',
           )
           .serializationOrder,
       'hasReferences': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_3.SpecRowExtras>(
+          .validateTarget<$tom_som_dart_runtime_6.SpecRowExtras>(
             target,
             'SpecRowExtras',
           )
           .hasReferences,
     },
     staticGetters: {
-      'none': (visitor) => $tom_som_dart_runtime_3.SpecRowExtras.none,
+      'none': (visitor) => $tom_som_dart_runtime_6.SpecRowExtras.none,
     },
     constructorSignatures: {
       '': 'const SpecRowExtras({bool unused = false, String? comment, String? headline, String? sectionIdPattern, String? reference, StandardReferences? standardReferences, int? serializationOrder})',
@@ -10523,9 +11121,9 @@ BridgedClass _createSpecRowExtrasBridge() {
 
 BridgedClass _createCodeSpecsRoutingBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_6.CodeSpecsRouting,
+    nativeType: $tom_som_dart_runtime_9.CodeSpecsRouting,
     name: 'CodeSpecsRouting',
-    isAssignable: (v) => v is $tom_som_dart_runtime_6.CodeSpecsRouting,
+    isAssignable: (v) => v is $tom_som_dart_runtime_9.CodeSpecsRouting,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -10540,7 +11138,7 @@ BridgedClass _createCodeSpecsRoutingBridge() {
         );
         final verdict = D4
             .getRequiredNamedArg<
-              $tom_som_dart_runtime_6.CodeSpecsRoutingVerdict
+              $tom_som_dart_runtime_9.CodeSpecsRoutingVerdict
             >(named, 'verdict', 'CodeSpecsRouting');
         final values = named.containsKey('values') && named['values'] != null
             ? D4.coerceList<String>(named['values'], 'values')
@@ -10551,7 +11149,7 @@ BridgedClass _createCodeSpecsRoutingBridge() {
           'declaredAt',
           '',
         );
-        return $tom_som_dart_runtime_6.CodeSpecsRouting(
+        return $tom_som_dart_runtime_9.CodeSpecsRouting(
           path: path,
           className: className,
           verdict: verdict,
@@ -10563,37 +11161,37 @@ BridgedClass _createCodeSpecsRoutingBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRouting>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRouting>(
             target,
             'CodeSpecsRouting',
           )
           .path,
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRouting>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRouting>(
             target,
             'CodeSpecsRouting',
           )
           .className,
       'verdict': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRouting>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRouting>(
             target,
             'CodeSpecsRouting',
           )
           .verdict,
       'values': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRouting>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRouting>(
             target,
             'CodeSpecsRouting',
           )
           .values,
       'note': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRouting>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRouting>(
             target,
             'CodeSpecsRouting',
           )
           .note,
       'declaredAt': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRouting>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRouting>(
             target,
             'CodeSpecsRouting',
           )
@@ -10601,7 +11199,7 @@ BridgedClass _createCodeSpecsRoutingBridge() {
     },
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_6.CodeSpecsRouting>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_9.CodeSpecsRouting>(
           target,
           'CodeSpecsRouting',
         );
@@ -10629,9 +11227,9 @@ BridgedClass _createCodeSpecsRoutingBridge() {
 
 BridgedClass _createCodeSpecsExtractEntryBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_6.CodeSpecsExtractEntry,
+    nativeType: $tom_som_dart_runtime_9.CodeSpecsExtractEntry,
     name: 'CodeSpecsExtractEntry',
-    isAssignable: (v) => v is $tom_som_dart_runtime_6.CodeSpecsExtractEntry,
+    isAssignable: (v) => v is $tom_som_dart_runtime_9.CodeSpecsExtractEntry,
     constructors: {
       '': (visitor, positional, named) {
         final areaCode = D4.getRequiredNamedArg<String>(
@@ -10684,7 +11282,7 @@ BridgedClass _createCodeSpecsExtractEntryBridge() {
         final units = named.containsKey('units') && named['units'] != null
             ? D4.coerceList<String>(named['units'], 'units')
             : const <String>[];
-        return $tom_som_dart_runtime_6.CodeSpecsExtractEntry(
+        return $tom_som_dart_runtime_9.CodeSpecsExtractEntry(
           areaCode: areaCode,
           sectionId: sectionId,
           path: path,
@@ -10703,79 +11301,79 @@ BridgedClass _createCodeSpecsExtractEntryBridge() {
     },
     getters: {
       'areaCode': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
           .areaCode,
       'sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
           .sectionId,
       'headline': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
           .headline,
       'instanceId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
           .instanceId,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
           .path,
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
           .className,
       'fieldName': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
           .fieldName,
       'formField': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
           .formField,
       'routedBy': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
           .routedBy,
       'routedAt': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
           .routedAt,
       'routingNote': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
           .routingNote,
       'units': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
           .units,
       'value': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
             target,
             'CodeSpecsExtractEntry',
           )
@@ -10784,7 +11382,7 @@ BridgedClass _createCodeSpecsExtractEntryBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+            .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
               target,
               'CodeSpecsExtractEntry',
             );
@@ -10819,9 +11417,9 @@ BridgedClass _createCodeSpecsExtractEntryBridge() {
 
 BridgedClass _createCodeSpecsSliceBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_6.CodeSpecsSlice,
+    nativeType: $tom_som_dart_runtime_9.CodeSpecsSlice,
     name: 'CodeSpecsSlice',
-    isAssignable: (v) => v is $tom_som_dart_runtime_6.CodeSpecsSlice,
+    isAssignable: (v) => v is $tom_som_dart_runtime_9.CodeSpecsSlice,
     constructors: {
       '': (visitor, positional, named) {
         final number = D4.getRequiredNamedArg<int>(
@@ -10842,7 +11440,7 @@ BridgedClass _createCodeSpecsSliceBridge() {
         final cites = named.containsKey('cites') && named['cites'] != null
             ? D4.coerceList<int>(named['cites'], 'cites')
             : const <int>[];
-        return $tom_som_dart_runtime_6.CodeSpecsSlice(
+        return $tom_som_dart_runtime_9.CodeSpecsSlice(
           number: number,
           title: title,
           project: project,
@@ -10857,30 +11455,30 @@ BridgedClass _createCodeSpecsSliceBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_6.CodeSpecsSlice.fromJson(j);
+        return $tom_som_dart_runtime_9.CodeSpecsSlice.fromJson(j);
       },
     },
     getters: {
       'number': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsSlice>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsSlice>(
             target,
             'CodeSpecsSlice',
           )
           .number,
       'title': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsSlice>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsSlice>(
             target,
             'CodeSpecsSlice',
           )
           .title,
       'project': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsSlice>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsSlice>(
             target,
             'CodeSpecsSlice',
           )
           .project,
       'cites': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsSlice>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsSlice>(
             target,
             'CodeSpecsSlice',
           )
@@ -10905,9 +11503,9 @@ BridgedClass _createCodeSpecsSliceBridge() {
 
 BridgedClass _createCodeSpecsStepBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_6.CodeSpecsStep,
+    nativeType: $tom_som_dart_runtime_9.CodeSpecsStep,
     name: 'CodeSpecsStep',
-    isAssignable: (v) => v is $tom_som_dart_runtime_6.CodeSpecsStep,
+    isAssignable: (v) => v is $tom_som_dart_runtime_9.CodeSpecsStep,
     constructors: {
       '': (visitor, positional, named) {
         final number = D4.getRequiredNamedArg<int>(
@@ -10930,7 +11528,7 @@ BridgedClass _createCodeSpecsStepBridge() {
             named.containsKey('areaCodes') && named['areaCodes'] != null
             ? D4.coerceList<String>(named['areaCodes'], 'areaCodes')
             : const <String>[];
-        return $tom_som_dart_runtime_6.CodeSpecsStep(
+        return $tom_som_dart_runtime_9.CodeSpecsStep(
           number: number,
           slice: slice,
           title: title,
@@ -10946,36 +11544,36 @@ BridgedClass _createCodeSpecsStepBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_6.CodeSpecsStep.fromJson(j);
+        return $tom_som_dart_runtime_9.CodeSpecsStep.fromJson(j);
       },
     },
     getters: {
       'number': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsStep>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsStep>(
             target,
             'CodeSpecsStep',
           )
           .number,
       'title': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsStep>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsStep>(
             target,
             'CodeSpecsStep',
           )
           .title,
       'slice': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsStep>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsStep>(
             target,
             'CodeSpecsStep',
           )
           .slice,
       'placedBy': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsStep>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsStep>(
             target,
             'CodeSpecsStep',
           )
           .placedBy,
       'areaCodes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsStep>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsStep>(
             target,
             'CodeSpecsStep',
           )
@@ -11001,9 +11599,9 @@ BridgedClass _createCodeSpecsStepBridge() {
 
 BridgedClass _createCodeSpecsFieldRefBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_6.CodeSpecsFieldRef,
+    nativeType: $tom_som_dart_runtime_9.CodeSpecsFieldRef,
     name: 'CodeSpecsFieldRef',
-    isAssignable: (v) => v is $tom_som_dart_runtime_6.CodeSpecsFieldRef,
+    isAssignable: (v) => v is $tom_som_dart_runtime_9.CodeSpecsFieldRef,
     constructors: {
       '': (visitor, positional, named) {
         final className = D4.getRequiredNamedArg<String>(
@@ -11017,7 +11615,7 @@ BridgedClass _createCodeSpecsFieldRefBridge() {
           'CodeSpecsFieldRef',
         );
         final formField = D4.getOptionalNamedArg<String?>(named, 'formField');
-        return $tom_som_dart_runtime_6.CodeSpecsFieldRef(
+        return $tom_som_dart_runtime_9.CodeSpecsFieldRef(
           className: className,
           member: member,
           formField: formField,
@@ -11031,30 +11629,30 @@ BridgedClass _createCodeSpecsFieldRefBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_6.CodeSpecsFieldRef.fromJson(j);
+        return $tom_som_dart_runtime_9.CodeSpecsFieldRef.fromJson(j);
       },
     },
     getters: {
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsFieldRef>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsFieldRef>(
             target,
             'CodeSpecsFieldRef',
           )
           .className,
       'member': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsFieldRef>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsFieldRef>(
             target,
             'CodeSpecsFieldRef',
           )
           .member,
       'formField': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsFieldRef>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsFieldRef>(
             target,
             'CodeSpecsFieldRef',
           )
           .formField,
       'source': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsFieldRef>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsFieldRef>(
             target,
             'CodeSpecsFieldRef',
           )
@@ -11079,9 +11677,9 @@ BridgedClass _createCodeSpecsFieldRefBridge() {
 
 BridgedClass _createCodeSpecsRequiredArgumentBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_6.CodeSpecsRequiredArgument,
+    nativeType: $tom_som_dart_runtime_9.CodeSpecsRequiredArgument,
     name: 'CodeSpecsRequiredArgument',
-    isAssignable: (v) => v is $tom_som_dart_runtime_6.CodeSpecsRequiredArgument,
+    isAssignable: (v) => v is $tom_som_dart_runtime_9.CodeSpecsRequiredArgument,
     constructors: {
       '': (visitor, positional, named) {
         final area = D4.getRequiredNamedArg<String>(
@@ -11100,23 +11698,23 @@ BridgedClass _createCodeSpecsRequiredArgumentBridge() {
           'CodeSpecsRequiredArgument',
         );
         final field = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_6.CodeSpecsFieldRef>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_9.CodeSpecsFieldRef>(
               named,
               'field',
               'CodeSpecsRequiredArgument',
             );
         final resolvesTo = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_6.CodeSpecsFieldRef?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_9.CodeSpecsFieldRef?>(
               named,
               'resolvesTo',
             );
         final when = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_6.CodeSpecsFieldRef?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_9.CodeSpecsFieldRef?>(
               named,
               'when',
             );
         final whenEquals = D4.getOptionalNamedArg<String?>(named, 'whenEquals');
-        return $tom_som_dart_runtime_6.CodeSpecsRequiredArgument(
+        return $tom_som_dart_runtime_9.CodeSpecsRequiredArgument(
           area: area,
           marker: marker,
           argument: argument,
@@ -11134,72 +11732,72 @@ BridgedClass _createCodeSpecsRequiredArgumentBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_6.CodeSpecsRequiredArgument.fromJson(j);
+        return $tom_som_dart_runtime_9.CodeSpecsRequiredArgument.fromJson(j);
       },
     },
     getters: {
       'area': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>(
             target,
             'CodeSpecsRequiredArgument',
           )
           .area,
       'marker': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>(
             target,
             'CodeSpecsRequiredArgument',
           )
           .marker,
       'argument': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>(
             target,
             'CodeSpecsRequiredArgument',
           )
           .argument,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>(
             target,
             'CodeSpecsRequiredArgument',
           )
           .field,
       'resolvesTo': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>(
             target,
             'CodeSpecsRequiredArgument',
           )
           .resolvesTo,
       'when': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>(
             target,
             'CodeSpecsRequiredArgument',
           )
           .when,
       'whenEquals': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>(
             target,
             'CodeSpecsRequiredArgument',
           )
           .whenEquals,
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>(
             target,
             'CodeSpecsRequiredArgument',
           )
           .className,
       'member': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>(
             target,
             'CodeSpecsRequiredArgument',
           )
           .member,
       'formField': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>(
             target,
             'CodeSpecsRequiredArgument',
           )
           .formField,
       'source': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>(
             target,
             'CodeSpecsRequiredArgument',
           )
@@ -11232,13 +11830,13 @@ BridgedClass _createCodeSpecsRequiredArgumentBridge() {
 
 BridgedClass _createCodeSpecsCarrierBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_6.CodeSpecsCarrier,
+    nativeType: $tom_som_dart_runtime_9.CodeSpecsCarrier,
     name: 'CodeSpecsCarrier',
-    isAssignable: (v) => v is $tom_som_dart_runtime_6.CodeSpecsCarrier,
+    isAssignable: (v) => v is $tom_som_dart_runtime_9.CodeSpecsCarrier,
     constructors: {
       '': (visitor, positional, named) {
         final field = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_6.CodeSpecsFieldRef>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_9.CodeSpecsFieldRef>(
               named,
               'field',
               'CodeSpecsCarrier',
@@ -11248,7 +11846,7 @@ BridgedClass _createCodeSpecsCarrierBridge() {
           'introducedBy',
           '',
         );
-        return $tom_som_dart_runtime_6.CodeSpecsCarrier(
+        return $tom_som_dart_runtime_9.CodeSpecsCarrier(
           field: field,
           introducedBy: introducedBy,
         );
@@ -11261,42 +11859,42 @@ BridgedClass _createCodeSpecsCarrierBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_6.CodeSpecsCarrier.fromJson(j);
+        return $tom_som_dart_runtime_9.CodeSpecsCarrier.fromJson(j);
       },
     },
     getters: {
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsCarrier>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsCarrier>(
             target,
             'CodeSpecsCarrier',
           )
           .field,
       'introducedBy': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsCarrier>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsCarrier>(
             target,
             'CodeSpecsCarrier',
           )
           .introducedBy,
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsCarrier>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsCarrier>(
             target,
             'CodeSpecsCarrier',
           )
           .className,
       'member': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsCarrier>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsCarrier>(
             target,
             'CodeSpecsCarrier',
           )
           .member,
       'formField': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsCarrier>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsCarrier>(
             target,
             'CodeSpecsCarrier',
           )
           .formField,
       'source': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsCarrier>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsCarrier>(
             target,
             'CodeSpecsCarrier',
           )
@@ -11323,9 +11921,9 @@ BridgedClass _createCodeSpecsCarrierBridge() {
 
 BridgedClass _createCodeSpecsAreaBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_6.CodeSpecsArea,
+    nativeType: $tom_som_dart_runtime_9.CodeSpecsArea,
     name: 'CodeSpecsArea',
-    isAssignable: (v) => v is $tom_som_dart_runtime_6.CodeSpecsArea,
+    isAssignable: (v) => v is $tom_som_dart_runtime_9.CodeSpecsArea,
     constructors: {
       '': (visitor, positional, named) {
         final code = D4.getRequiredNamedArg<String>(
@@ -11362,7 +11960,7 @@ BridgedClass _createCodeSpecsAreaBridge() {
             ? D4.coerceList<int>(named['authoringSteps'], 'authoringSteps')
             : const <int>[];
         final active = D4.getNamedArgWithDefault<bool>(named, 'active', true);
-        return $tom_som_dart_runtime_6.CodeSpecsArea(
+        return $tom_som_dart_runtime_9.CodeSpecsArea(
           code: code,
           canonicalId: canonicalId,
           part: part,
@@ -11382,66 +11980,66 @@ BridgedClass _createCodeSpecsAreaBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_6.CodeSpecsArea.fromJson(j);
+        return $tom_som_dart_runtime_9.CodeSpecsArea.fromJson(j);
       },
     },
     getters: {
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsArea>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsArea>(
             target,
             'CodeSpecsArea',
           )
           .code,
       'canonicalId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsArea>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsArea>(
             target,
             'CodeSpecsArea',
           )
           .canonicalId,
       'part': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsArea>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsArea>(
             target,
             'CodeSpecsArea',
           )
           .part,
       'annotations': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsArea>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsArea>(
             target,
             'CodeSpecsArea',
           )
           .annotations,
       'builtOn': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsArea>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsArea>(
             target,
             'CodeSpecsArea',
           )
           .builtOn,
       'attributeSurface': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsArea>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsArea>(
             target,
             'CodeSpecsArea',
           )
           .attributeSurface,
       'slices': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsArea>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsArea>(
             target,
             'CodeSpecsArea',
           )
           .slices,
       'authoringSteps': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsArea>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsArea>(
             target,
             'CodeSpecsArea',
           )
           .authoringSteps,
       'active': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsArea>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsArea>(
             target,
             'CodeSpecsArea',
           )
           .active,
       'kindValue': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsArea>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsArea>(
             target,
             'CodeSpecsArea',
           )
@@ -11449,7 +12047,7 @@ BridgedClass _createCodeSpecsAreaBridge() {
     },
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_6.CodeSpecsArea>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_9.CodeSpecsArea>(
           target,
           'CodeSpecsArea',
         );
@@ -11482,51 +12080,51 @@ BridgedClass _createCodeSpecsAreaBridge() {
 
 BridgedClass _createCodeSpecsAreaCatalogBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_6.CodeSpecsAreaCatalog,
+    nativeType: $tom_som_dart_runtime_9.CodeSpecsAreaCatalog,
     name: 'CodeSpecsAreaCatalog',
-    isAssignable: (v) => v is $tom_som_dart_runtime_6.CodeSpecsAreaCatalog,
+    isAssignable: (v) => v is $tom_som_dart_runtime_9.CodeSpecsAreaCatalog,
     constructors: {
       '': (visitor, positional, named) {
         final source = D4.getNamedArgWithDefault<String>(named, 'source', '');
         final slices = named.containsKey('slices') && named['slices'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_6.CodeSpecsSlice>(
+            ? D4.coerceList<$tom_som_dart_runtime_9.CodeSpecsSlice>(
                 named['slices'],
                 'slices',
               )
-            : const <$tom_som_dart_runtime_6.CodeSpecsSlice>[];
+            : const <$tom_som_dart_runtime_9.CodeSpecsSlice>[];
         final areas = named.containsKey('areas') && named['areas'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_6.CodeSpecsArea>(
+            ? D4.coerceList<$tom_som_dart_runtime_9.CodeSpecsArea>(
                 named['areas'],
                 'areas',
               )
-            : const <$tom_som_dart_runtime_6.CodeSpecsArea>[];
+            : const <$tom_som_dart_runtime_9.CodeSpecsArea>[];
         final steps = named.containsKey('steps') && named['steps'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_6.CodeSpecsStep>(
+            ? D4.coerceList<$tom_som_dart_runtime_9.CodeSpecsStep>(
                 named['steps'],
                 'steps',
               )
-            : const <$tom_som_dart_runtime_6.CodeSpecsStep>[];
+            : const <$tom_som_dart_runtime_9.CodeSpecsStep>[];
         final requiredArguments =
             named.containsKey('requiredArguments') &&
                 named['requiredArguments'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>(
+            ? D4.coerceList<$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>(
                 named['requiredArguments'],
                 'requiredArguments',
               )
-            : const <$tom_som_dart_runtime_6.CodeSpecsRequiredArgument>[];
+            : const <$tom_som_dart_runtime_9.CodeSpecsRequiredArgument>[];
         final carriers =
             named.containsKey('carriers') && named['carriers'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_6.CodeSpecsCarrier>(
+            ? D4.coerceList<$tom_som_dart_runtime_9.CodeSpecsCarrier>(
                 named['carriers'],
                 'carriers',
               )
-            : const <$tom_som_dart_runtime_6.CodeSpecsCarrier>[];
+            : const <$tom_som_dart_runtime_9.CodeSpecsCarrier>[];
         final hasGateTables = D4.getNamedArgWithDefault<bool>(
           named,
           'hasGateTables',
           false,
         );
-        return $tom_som_dart_runtime_6.CodeSpecsAreaCatalog(
+        return $tom_som_dart_runtime_9.CodeSpecsAreaCatalog(
           source: source,
           slices: slices,
           areas: areas,
@@ -11544,54 +12142,54 @@ BridgedClass _createCodeSpecsAreaCatalogBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_6.CodeSpecsAreaCatalog.fromJson(j);
+        return $tom_som_dart_runtime_9.CodeSpecsAreaCatalog.fromJson(j);
       },
     },
     getters: {
       'source': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
             target,
             'CodeSpecsAreaCatalog',
           )
           .source,
       'slices': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
             target,
             'CodeSpecsAreaCatalog',
           )
           .slices,
       'areas': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
             target,
             'CodeSpecsAreaCatalog',
           )
           .areas,
       'steps': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
             target,
             'CodeSpecsAreaCatalog',
           )
           .steps,
       'requiredArguments': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
             target,
             'CodeSpecsAreaCatalog',
           )
           .requiredArguments,
       'carriers': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
             target,
             'CodeSpecsAreaCatalog',
           )
           .carriers,
       'hasGateTables': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
             target,
             'CodeSpecsAreaCatalog',
           )
           .hasGateTables,
       'activeAreas': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
             target,
             'CodeSpecsAreaCatalog',
           )
@@ -11600,7 +12198,7 @@ BridgedClass _createCodeSpecsAreaCatalogBridge() {
     methods: {
       'stepNumbered': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+            .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
               target,
               'CodeSpecsAreaCatalog',
             );
@@ -11615,12 +12213,12 @@ BridgedClass _createCodeSpecsAreaCatalogBridge() {
       },
       'stepsFor': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+            .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
               target,
               'CodeSpecsAreaCatalog',
             );
         D4.requireMinArgs(positional, 1, 'stepsFor');
-        final area = D4.getRequiredArg<$tom_som_dart_runtime_6.CodeSpecsArea>(
+        final area = D4.getRequiredArg<$tom_som_dart_runtime_9.CodeSpecsArea>(
           positional,
           0,
           'area',
@@ -11630,7 +12228,7 @@ BridgedClass _createCodeSpecsAreaCatalogBridge() {
       },
       'byCode': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+            .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
               target,
               'CodeSpecsAreaCatalog',
             );
@@ -11640,7 +12238,7 @@ BridgedClass _createCodeSpecsAreaCatalogBridge() {
       },
       'byPart': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+            .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
               target,
               'CodeSpecsAreaCatalog',
             );
@@ -11655,7 +12253,7 @@ BridgedClass _createCodeSpecsAreaCatalogBridge() {
       },
       'sliceNumbered': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+            .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
               target,
               'CodeSpecsAreaCatalog',
             );
@@ -11670,12 +12268,12 @@ BridgedClass _createCodeSpecsAreaCatalogBridge() {
       },
       'projectsFor': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+            .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
               target,
               'CodeSpecsAreaCatalog',
             );
         D4.requireMinArgs(positional, 1, 'projectsFor');
-        final area = D4.getRequiredArg<$tom_som_dart_runtime_6.CodeSpecsArea>(
+        final area = D4.getRequiredArg<$tom_som_dart_runtime_9.CodeSpecsArea>(
           positional,
           0,
           'area',
@@ -11685,12 +12283,12 @@ BridgedClass _createCodeSpecsAreaCatalogBridge() {
       },
       'citableAreaCodes': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+            .validateTarget<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
               target,
               'CodeSpecsAreaCatalog',
             );
         D4.requireMinArgs(positional, 1, 'citableAreaCodes');
-        final area = D4.getRequiredArg<$tom_som_dart_runtime_6.CodeSpecsArea>(
+        final area = D4.getRequiredArg<$tom_som_dart_runtime_9.CodeSpecsArea>(
           positional,
           0,
           'area',
@@ -11733,13 +12331,13 @@ BridgedClass _createCodeSpecsAreaCatalogBridge() {
 
 BridgedClass _createCodeSpecsExtractBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_6.CodeSpecsExtract,
+    nativeType: $tom_som_dart_runtime_9.CodeSpecsExtract,
     name: 'CodeSpecsExtract',
-    isAssignable: (v) => v is $tom_som_dart_runtime_6.CodeSpecsExtract,
+    isAssignable: (v) => v is $tom_som_dart_runtime_9.CodeSpecsExtract,
     constructors: {
       '': (visitor, positional, named) {
         final area = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_6.CodeSpecsArea>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_9.CodeSpecsArea>(
               named,
               'area',
               'CodeSpecsExtract',
@@ -11763,12 +12361,12 @@ BridgedClass _createCodeSpecsExtractBridge() {
             ? D4.coerceList<String>(named['projects'], 'projects')
             : const <String>[];
         final entries = named.containsKey('entries') && named['entries'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_6.CodeSpecsExtractEntry>(
+            ? D4.coerceList<$tom_som_dart_runtime_9.CodeSpecsExtractEntry>(
                 named['entries'],
                 'entries',
               )
-            : const <$tom_som_dart_runtime_6.CodeSpecsExtractEntry>[];
-        return $tom_som_dart_runtime_6.CodeSpecsExtract(
+            : const <$tom_som_dart_runtime_9.CodeSpecsExtractEntry>[];
+        return $tom_som_dart_runtime_9.CodeSpecsExtract(
           area: area,
           documentRoot: documentRoot,
           catalogSource: catalogSource,
@@ -11786,7 +12384,7 @@ BridgedClass _createCodeSpecsExtractBridge() {
           'CodeSpecsExtract',
         );
         final source = D4.getNamedArgWithDefault<String>(named, 'source', '');
-        return $tom_som_dart_runtime_6.CodeSpecsExtract.fromYaml(
+        return $tom_som_dart_runtime_9.CodeSpecsExtract.fromYaml(
           text,
           source: source,
         );
@@ -11794,43 +12392,43 @@ BridgedClass _createCodeSpecsExtractBridge() {
     },
     getters: {
       'area': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtract>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtract>(
             target,
             'CodeSpecsExtract',
           )
           .area,
       'catalogSource': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtract>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtract>(
             target,
             'CodeSpecsExtract',
           )
           .catalogSource,
       'documentRoot': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtract>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtract>(
             target,
             'CodeSpecsExtract',
           )
           .documentRoot,
       'citableParts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtract>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtract>(
             target,
             'CodeSpecsExtract',
           )
           .citableParts,
       'projects': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtract>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtract>(
             target,
             'CodeSpecsExtract',
           )
           .projects,
       'entries': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtract>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtract>(
             target,
             'CodeSpecsExtract',
           )
           .entries,
       'fileStem': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtract>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtract>(
             target,
             'CodeSpecsExtract',
           )
@@ -11838,14 +12436,14 @@ BridgedClass _createCodeSpecsExtractBridge() {
     },
     methods: {
       'toYaml': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtract>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtract>(
           target,
           'CodeSpecsExtract',
         );
         return t.toYaml();
       },
       'toMarkdown': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtract>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtract>(
           target,
           'CodeSpecsExtract',
         );
@@ -11879,9 +12477,9 @@ BridgedClass _createCodeSpecsExtractBridge() {
 
 BridgedClass _createCodeSpecsExtractErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_6.CodeSpecsExtractError,
+    nativeType: $tom_som_dart_runtime_9.CodeSpecsExtractError,
     name: 'CodeSpecsExtractError',
-    isAssignable: (v) => v is $tom_som_dart_runtime_6.CodeSpecsExtractError,
+    isAssignable: (v) => v is $tom_som_dart_runtime_9.CodeSpecsExtractError,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -11900,7 +12498,7 @@ BridgedClass _createCodeSpecsExtractErrorBridge() {
           'className',
           'CodeSpecsExtractError',
         );
-        return $tom_som_dart_runtime_6.CodeSpecsExtractError(
+        return $tom_som_dart_runtime_9.CodeSpecsExtractError(
           message: message,
           path: path,
           className: className,
@@ -11909,19 +12507,19 @@ BridgedClass _createCodeSpecsExtractErrorBridge() {
     },
     getters: {
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractError>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractError>(
             target,
             'CodeSpecsExtractError',
           )
           .message,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractError>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractError>(
             target,
             'CodeSpecsExtractError',
           )
           .path,
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractError>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractError>(
             target,
             'CodeSpecsExtractError',
           )
@@ -11930,7 +12528,7 @@ BridgedClass _createCodeSpecsExtractErrorBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractError>(
+            .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractError>(
               target,
               'CodeSpecsExtractError',
             );
@@ -11955,31 +12553,31 @@ BridgedClass _createCodeSpecsExtractErrorBridge() {
 
 BridgedClass _createCodeSpecsExtractorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_6.CodeSpecsExtractor,
+    nativeType: $tom_som_dart_runtime_9.CodeSpecsExtractor,
     name: 'CodeSpecsExtractor',
-    isAssignable: (v) => v is $tom_som_dart_runtime_6.CodeSpecsExtractor,
+    isAssignable: (v) => v is $tom_som_dart_runtime_9.CodeSpecsExtractor,
     constructors: {
       '': (visitor, positional, named) {
         final model = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_25.SpecModel>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_28.SpecModel>(
               named,
               'model',
               'CodeSpecsExtractor',
             );
         final document = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecDocument>(
               named,
               'document',
               'CodeSpecsExtractor',
             );
         final catalog = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
               named,
               'catalog',
               'CodeSpecsExtractor',
             );
         final rootType = D4.getOptionalNamedArg<String?>(named, 'rootType');
-        return $tom_som_dart_runtime_6.CodeSpecsExtractor(
+        return $tom_som_dart_runtime_9.CodeSpecsExtractor(
           model: model,
           document: document,
           catalog: catalog,
@@ -11989,25 +12587,25 @@ BridgedClass _createCodeSpecsExtractorBridge() {
     },
     getters: {
       'model': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractor>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractor>(
             target,
             'CodeSpecsExtractor',
           )
           .model,
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractor>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractor>(
             target,
             'CodeSpecsExtractor',
           )
           .document,
       'catalog': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractor>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractor>(
             target,
             'CodeSpecsExtractor',
           )
           .catalog,
       'root': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractor>(
+          .validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractor>(
             target,
             'CodeSpecsExtractor',
           )
@@ -12015,21 +12613,21 @@ BridgedClass _createCodeSpecsExtractorBridge() {
     },
     methods: {
       'routings': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractor>(
           target,
           'CodeSpecsExtractor',
         );
         return t.routings();
       },
       'extractAll': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractor>(
           target,
           'CodeSpecsExtractor',
         );
         return t.extractAll();
       },
       'extractFor': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_6.CodeSpecsExtractor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_9.CodeSpecsExtractor>(
           target,
           'CodeSpecsExtractor',
         );
@@ -12066,10 +12664,10 @@ BridgedClass _createCodeSpecsExtractorBridge() {
 
 BridgedClass _createSpecGenerationUnitMappingBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_18.SpecGenerationUnitMapping,
+    nativeType: $tom_som_dart_runtime_21.SpecGenerationUnitMapping,
     name: 'SpecGenerationUnitMapping',
     isAssignable: (v) =>
-        v is $tom_som_dart_runtime_18.SpecGenerationUnitMapping,
+        v is $tom_som_dart_runtime_21.SpecGenerationUnitMapping,
     constructors: {
       '': (visitor, positional, named) {
         final area = D4.getRequiredNamedArg<String>(
@@ -12082,7 +12680,7 @@ BridgedClass _createSpecGenerationUnitMappingBridge() {
           'mapping',
           'SpecGenerationUnitMapping',
         );
-        return $tom_som_dart_runtime_18.SpecGenerationUnitMapping(
+        return $tom_som_dart_runtime_21.SpecGenerationUnitMapping(
           area: area,
           mapping: mapping,
         );
@@ -12090,13 +12688,13 @@ BridgedClass _createSpecGenerationUnitMappingBridge() {
     },
     getters: {
       'area': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_18.SpecGenerationUnitMapping>(
+          .validateTarget<$tom_som_dart_runtime_21.SpecGenerationUnitMapping>(
             target,
             'SpecGenerationUnitMapping',
           )
           .area,
       'mapping': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_18.SpecGenerationUnitMapping>(
+          .validateTarget<$tom_som_dart_runtime_21.SpecGenerationUnitMapping>(
             target,
             'SpecGenerationUnitMapping',
           )
@@ -12118,9 +12716,9 @@ BridgedClass _createSpecGenerationUnitMappingBridge() {
 
 BridgedClass _createSpecGenerationUnitBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_18.SpecGenerationUnit,
+    nativeType: $tom_som_dart_runtime_21.SpecGenerationUnit,
     name: 'SpecGenerationUnit',
-    isAssignable: (v) => v is $tom_som_dart_runtime_18.SpecGenerationUnit,
+    isAssignable: (v) => v is $tom_som_dart_runtime_21.SpecGenerationUnit,
     constructors: {
       '': (visitor, positional, named) {
         final unitId = D4.getRequiredNamedArg<String>(
@@ -12144,7 +12742,7 @@ BridgedClass _createSpecGenerationUnitBridge() {
           );
         }
         final mappings = D4
-            .coerceList<$tom_som_dart_runtime_18.SpecGenerationUnitMapping>(
+            .coerceList<$tom_som_dart_runtime_21.SpecGenerationUnitMapping>(
               named['mappings'],
               'mappings',
             );
@@ -12152,7 +12750,7 @@ BridgedClass _createSpecGenerationUnitBridge() {
             named.containsKey('emitters') && named['emitters'] != null
             ? D4.coerceList<String>(named['emitters'], 'emitters')
             : const <String>[];
-        return $tom_som_dart_runtime_18.SpecGenerationUnit(
+        return $tom_som_dart_runtime_21.SpecGenerationUnit(
           unitId: unitId,
           kind: kind,
           path: path,
@@ -12163,31 +12761,31 @@ BridgedClass _createSpecGenerationUnitBridge() {
     },
     getters: {
       'unitId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_18.SpecGenerationUnit>(
+          .validateTarget<$tom_som_dart_runtime_21.SpecGenerationUnit>(
             target,
             'SpecGenerationUnit',
           )
           .unitId,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_18.SpecGenerationUnit>(
+          .validateTarget<$tom_som_dart_runtime_21.SpecGenerationUnit>(
             target,
             'SpecGenerationUnit',
           )
           .kind,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_18.SpecGenerationUnit>(
+          .validateTarget<$tom_som_dart_runtime_21.SpecGenerationUnit>(
             target,
             'SpecGenerationUnit',
           )
           .path,
       'mappings': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_18.SpecGenerationUnit>(
+          .validateTarget<$tom_som_dart_runtime_21.SpecGenerationUnit>(
             target,
             'SpecGenerationUnit',
           )
           .mappings,
       'emitters': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_18.SpecGenerationUnit>(
+          .validateTarget<$tom_som_dart_runtime_21.SpecGenerationUnit>(
             target,
             'SpecGenerationUnit',
           )
@@ -12196,7 +12794,7 @@ BridgedClass _createSpecGenerationUnitBridge() {
     methods: {
       'maps': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_18.SpecGenerationUnit>(
+            .validateTarget<$tom_som_dart_runtime_21.SpecGenerationUnit>(
               target,
               'SpecGenerationUnit',
             );
@@ -12211,7 +12809,7 @@ BridgedClass _createSpecGenerationUnitBridge() {
       },
       'mappingFor': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_18.SpecGenerationUnit>(
+            .validateTarget<$tom_som_dart_runtime_21.SpecGenerationUnit>(
               target,
               'SpecGenerationUnit',
             );
@@ -12248,9 +12846,9 @@ BridgedClass _createSpecGenerationUnitBridge() {
 
 BridgedClass _createSpecImpactRowBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_19.SpecImpactRow,
+    nativeType: $tom_som_dart_runtime_22.SpecImpactRow,
     name: 'SpecImpactRow',
-    isAssignable: (v) => v is $tom_som_dart_runtime_19.SpecImpactRow,
+    isAssignable: (v) => v is $tom_som_dart_runtime_22.SpecImpactRow,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -12264,7 +12862,7 @@ BridgedClass _createSpecImpactRowBridge() {
           'SpecImpactRow',
         );
         final kind = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_19.SpecImpactRowKind>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_22.SpecImpactRowKind>(
               named,
               'kind',
               'SpecImpactRow',
@@ -12295,12 +12893,12 @@ BridgedClass _createSpecImpactRowBridge() {
           'SpecImpactRow',
         );
         final routing = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_6.CodeSpecsRouting>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_9.CodeSpecsRouting>(
               named,
               'routing',
               'SpecImpactRow',
             );
-        return $tom_som_dart_runtime_19.SpecImpactRow(
+        return $tom_som_dart_runtime_22.SpecImpactRow(
           path: path,
           chain: chain,
           kind: kind,
@@ -12315,67 +12913,67 @@ BridgedClass _createSpecImpactRowBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRow>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRow>(
             target,
             'SpecImpactRow',
           )
           .path,
       'chain': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRow>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRow>(
             target,
             'SpecImpactRow',
           )
           .chain,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRow>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRow>(
             target,
             'SpecImpactRow',
           )
           .kind,
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRow>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRow>(
             target,
             'SpecImpactRow',
           )
           .className,
       'depth': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRow>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRow>(
             target,
             'SpecImpactRow',
           )
           .depth,
       'filled': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRow>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRow>(
             target,
             'SpecImpactRow',
           )
           .filled,
       'values': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRow>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRow>(
             target,
             'SpecImpactRow',
           )
           .values,
       'items': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRow>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRow>(
             target,
             'SpecImpactRow',
           )
           .items,
       'routing': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRow>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRow>(
             target,
             'SpecImpactRow',
           )
           .routing,
       'routingValues': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRow>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRow>(
             target,
             'SpecImpactRow',
           )
           .routingValues,
       'routingDeclaredAt': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRow>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRow>(
             target,
             'SpecImpactRow',
           )
@@ -12383,7 +12981,7 @@ BridgedClass _createSpecImpactRowBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecImpactRow>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_22.SpecImpactRow>(
           target,
           'SpecImpactRow',
         );
@@ -12416,9 +13014,9 @@ BridgedClass _createSpecImpactRowBridge() {
 
 BridgedClass _createSpecImpactRootWalkBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_19.SpecImpactRootWalk,
+    nativeType: $tom_som_dart_runtime_22.SpecImpactRootWalk,
     name: 'SpecImpactRootWalk',
-    isAssignable: (v) => v is $tom_som_dart_runtime_19.SpecImpactRootWalk,
+    isAssignable: (v) => v is $tom_som_dart_runtime_22.SpecImpactRootWalk,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 4, 'SpecImpactRootWalk');
@@ -12445,11 +13043,11 @@ BridgedClass _createSpecImpactRootWalkBridge() {
             'SpecImpactRootWalk: Missing required argument "rows" at position 3',
           );
         }
-        final rows = D4.coerceList<$tom_som_dart_runtime_19.SpecImpactRow>(
+        final rows = D4.coerceList<$tom_som_dart_runtime_22.SpecImpactRow>(
           positional[3],
           'rows',
         );
-        return $tom_som_dart_runtime_19.SpecImpactRootWalk(
+        return $tom_som_dart_runtime_22.SpecImpactRootWalk(
           type,
           sectionId,
           present,
@@ -12459,25 +13057,25 @@ BridgedClass _createSpecImpactRootWalkBridge() {
     },
     getters: {
       'type': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRootWalk>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRootWalk>(
             target,
             'SpecImpactRootWalk',
           )
           .type,
       'sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRootWalk>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRootWalk>(
             target,
             'SpecImpactRootWalk',
           )
           .sectionId,
       'present': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRootWalk>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRootWalk>(
             target,
             'SpecImpactRootWalk',
           )
           .present,
       'rows': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactRootWalk>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactRootWalk>(
             target,
             'SpecImpactRootWalk',
           )
@@ -12486,7 +13084,7 @@ BridgedClass _createSpecImpactRootWalkBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_19.SpecImpactRootWalk>(
+            .validateTarget<$tom_som_dart_runtime_22.SpecImpactRootWalk>(
               target,
               'SpecImpactRootWalk',
             );
@@ -12512,9 +13110,9 @@ BridgedClass _createSpecImpactRootWalkBridge() {
 
 BridgedClass _createSpecImpactFolderBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_19.SpecImpactFolder,
+    nativeType: $tom_som_dart_runtime_22.SpecImpactFolder,
     name: 'SpecImpactFolder',
-    isAssignable: (v) => v is $tom_som_dart_runtime_19.SpecImpactFolder,
+    isAssignable: (v) => v is $tom_som_dart_runtime_22.SpecImpactFolder,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecImpactFolder');
@@ -12530,18 +13128,18 @@ BridgedClass _createSpecImpactFolderBridge() {
           'present',
           'SpecImpactFolder',
         );
-        return $tom_som_dart_runtime_19.SpecImpactFolder(path, present);
+        return $tom_som_dart_runtime_22.SpecImpactFolder(path, present);
       },
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactFolder>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactFolder>(
             target,
             'SpecImpactFolder',
           )
           .path,
       'present': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactFolder>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactFolder>(
             target,
             'SpecImpactFolder',
           )
@@ -12549,7 +13147,7 @@ BridgedClass _createSpecImpactFolderBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecImpactFolder>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_22.SpecImpactFolder>(
           target,
           'SpecImpactFolder',
         );
@@ -12573,9 +13171,9 @@ BridgedClass _createSpecImpactFolderBridge() {
 
 BridgedClass _createSpecImpactLevelDocumentBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_19.SpecImpactLevelDocument,
+    nativeType: $tom_som_dart_runtime_22.SpecImpactLevelDocument,
     name: 'SpecImpactLevelDocument',
-    isAssignable: (v) => v is $tom_som_dart_runtime_19.SpecImpactLevelDocument,
+    isAssignable: (v) => v is $tom_som_dart_runtime_22.SpecImpactLevelDocument,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 3, 'SpecImpactLevelDocument');
@@ -12597,7 +13195,7 @@ BridgedClass _createSpecImpactLevelDocumentBridge() {
           'present',
           'SpecImpactLevelDocument',
         );
-        return $tom_som_dart_runtime_19.SpecImpactLevelDocument(
+        return $tom_som_dart_runtime_22.SpecImpactLevelDocument(
           type,
           sectionId,
           present,
@@ -12606,19 +13204,19 @@ BridgedClass _createSpecImpactLevelDocumentBridge() {
     },
     getters: {
       'type': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevelDocument>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevelDocument>(
             target,
             'SpecImpactLevelDocument',
           )
           .type,
       'sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevelDocument>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevelDocument>(
             target,
             'SpecImpactLevelDocument',
           )
           .sectionId,
       'present': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevelDocument>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevelDocument>(
             target,
             'SpecImpactLevelDocument',
           )
@@ -12627,7 +13225,7 @@ BridgedClass _createSpecImpactLevelDocumentBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevelDocument>(
+            .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevelDocument>(
               target,
               'SpecImpactLevelDocument',
             );
@@ -12652,9 +13250,9 @@ BridgedClass _createSpecImpactLevelDocumentBridge() {
 
 BridgedClass _createSpecImpactLevelBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_19.SpecImpactLevel,
+    nativeType: $tom_som_dart_runtime_22.SpecImpactLevel,
     name: 'SpecImpactLevel',
-    isAssignable: (v) => v is $tom_som_dart_runtime_19.SpecImpactLevel,
+    isAssignable: (v) => v is $tom_som_dart_runtime_22.SpecImpactLevel,
     constructors: {
       '': (visitor, positional, named) {
         if (!named.containsKey('documents') || named['documents'] == null) {
@@ -12663,7 +13261,7 @@ BridgedClass _createSpecImpactLevelBridge() {
           );
         }
         final documents = D4
-            .coerceList<$tom_som_dart_runtime_19.SpecImpactLevelDocument>(
+            .coerceList<$tom_som_dart_runtime_22.SpecImpactLevelDocument>(
               named['documents'],
               'documents',
             );
@@ -12695,7 +13293,7 @@ BridgedClass _createSpecImpactLevelBridge() {
           );
         }
         final tests = D4
-            .coerceListOrNull<$tom_som_dart_runtime_19.SpecImpactFolder>(
+            .coerceListOrNull<$tom_som_dart_runtime_22.SpecImpactFolder>(
               named['tests'],
               'tests',
             );
@@ -12705,7 +13303,7 @@ BridgedClass _createSpecImpactLevelBridge() {
           );
         }
         final code = D4
-            .coerceListOrNull<$tom_som_dart_runtime_19.SpecImpactFolder>(
+            .coerceListOrNull<$tom_som_dart_runtime_22.SpecImpactFolder>(
               named['code'],
               'code',
             );
@@ -12729,7 +13327,7 @@ BridgedClass _createSpecImpactLevelBridge() {
           named['phasesLeftOut'],
           'phasesLeftOut',
         );
-        return $tom_som_dart_runtime_19.SpecImpactLevel(
+        return $tom_som_dart_runtime_22.SpecImpactLevel(
           documents: documents,
           projectIdea: projectIdea,
           extracts: extracts,
@@ -12745,61 +13343,61 @@ BridgedClass _createSpecImpactLevelBridge() {
     },
     getters: {
       'documents': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevel>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevel>(
             target,
             'SpecImpactLevel',
           )
           .documents,
       'projectIdea': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevel>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevel>(
             target,
             'SpecImpactLevel',
           )
           .projectIdea,
       'extracts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevel>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevel>(
             target,
             'SpecImpactLevel',
           )
           .extracts,
       'gateRecord': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevel>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevel>(
             target,
             'SpecImpactLevel',
           )
           .gateRecord,
       'ir': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevel>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevel>(
             target,
             'SpecImpactLevel',
           )
           .ir,
       'gates': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevel>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevel>(
             target,
             'SpecImpactLevel',
           )
           .gates,
       'tests': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevel>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevel>(
             target,
             'SpecImpactLevel',
           )
           .tests,
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevel>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevel>(
             target,
             'SpecImpactLevel',
           )
           .code,
       'phasesReached': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevel>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevel>(
             target,
             'SpecImpactLevel',
           )
           .phasesReached,
       'phasesLeftOut': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_19.SpecImpactLevel>(
+          .validateTarget<$tom_som_dart_runtime_22.SpecImpactLevel>(
             target,
             'SpecImpactLevel',
           )
@@ -12807,7 +13405,7 @@ BridgedClass _createSpecImpactLevelBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecImpactLevel>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_22.SpecImpactLevel>(
           target,
           'SpecImpactLevel',
         );
@@ -12839,13 +13437,13 @@ BridgedClass _createSpecImpactLevelBridge() {
 
 BridgedClass _createCodeSpecsGateFindingBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_7.CodeSpecsGateFinding,
+    nativeType: $tom_som_dart_runtime_10.CodeSpecsGateFinding,
     name: 'CodeSpecsGateFinding',
-    isAssignable: (v) => v is $tom_som_dart_runtime_7.CodeSpecsGateFinding,
+    isAssignable: (v) => v is $tom_som_dart_runtime_10.CodeSpecsGateFinding,
     constructors: {
       '': (visitor, positional, named) {
         final check = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_7.CodeSpecsGateCheck>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_10.CodeSpecsGateCheck>(
               named,
               'check',
               'CodeSpecsGateFinding',
@@ -12865,7 +13463,7 @@ BridgedClass _createCodeSpecsGateFindingBridge() {
           'message',
           'CodeSpecsGateFinding',
         );
-        return $tom_som_dart_runtime_7.CodeSpecsGateFinding(
+        return $tom_som_dart_runtime_10.CodeSpecsGateFinding(
           check: check,
           code: code,
           location: location,
@@ -12875,25 +13473,25 @@ BridgedClass _createCodeSpecsGateFindingBridge() {
     },
     getters: {
       'check': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateFinding>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateFinding>(
             target,
             'CodeSpecsGateFinding',
           )
           .check,
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateFinding>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateFinding>(
             target,
             'CodeSpecsGateFinding',
           )
           .code,
       'location': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateFinding>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateFinding>(
             target,
             'CodeSpecsGateFinding',
           )
           .location,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateFinding>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateFinding>(
             target,
             'CodeSpecsGateFinding',
           )
@@ -12902,7 +13500,7 @@ BridgedClass _createCodeSpecsGateFindingBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateFinding>(
+            .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateFinding>(
               target,
               'CodeSpecsGateFinding',
             );
@@ -12928,13 +13526,13 @@ BridgedClass _createCodeSpecsGateFindingBridge() {
 
 BridgedClass _createCodeSpecsGateCheckResultBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_7.CodeSpecsGateCheckResult,
+    nativeType: $tom_som_dart_runtime_10.CodeSpecsGateCheckResult,
     name: 'CodeSpecsGateCheckResult',
-    isAssignable: (v) => v is $tom_som_dart_runtime_7.CodeSpecsGateCheckResult,
+    isAssignable: (v) => v is $tom_som_dart_runtime_10.CodeSpecsGateCheckResult,
     constructors: {
       '': (visitor, positional, named) {
         final check = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_7.CodeSpecsGateCheck>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_10.CodeSpecsGateCheck>(
               named,
               'check',
               'CodeSpecsGateCheckResult',
@@ -12946,12 +13544,12 @@ BridgedClass _createCodeSpecsGateCheckResultBridge() {
         );
         final findings =
             named.containsKey('findings') && named['findings'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_7.CodeSpecsGateFinding>(
+            ? D4.coerceList<$tom_som_dart_runtime_10.CodeSpecsGateFinding>(
                 named['findings'],
                 'findings',
               )
-            : const <$tom_som_dart_runtime_7.CodeSpecsGateFinding>[];
-        return $tom_som_dart_runtime_7.CodeSpecsGateCheckResult(
+            : const <$tom_som_dart_runtime_10.CodeSpecsGateFinding>[];
+        return $tom_som_dart_runtime_10.CodeSpecsGateCheckResult(
           check: check,
           ran: ran,
           notRunReason: notRunReason,
@@ -12961,31 +13559,31 @@ BridgedClass _createCodeSpecsGateCheckResultBridge() {
     },
     getters: {
       'check': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateCheckResult>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateCheckResult>(
             target,
             'CodeSpecsGateCheckResult',
           )
           .check,
       'ran': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateCheckResult>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateCheckResult>(
             target,
             'CodeSpecsGateCheckResult',
           )
           .ran,
       'notRunReason': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateCheckResult>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateCheckResult>(
             target,
             'CodeSpecsGateCheckResult',
           )
           .notRunReason,
       'findings': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateCheckResult>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateCheckResult>(
             target,
             'CodeSpecsGateCheckResult',
           )
           .findings,
       'passed': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateCheckResult>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateCheckResult>(
             target,
             'CodeSpecsGateCheckResult',
           )
@@ -13010,9 +13608,9 @@ BridgedClass _createCodeSpecsGateCheckResultBridge() {
 
 BridgedClass _createCodeSpecsGateReportBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_7.CodeSpecsGateReport,
+    nativeType: $tom_som_dart_runtime_10.CodeSpecsGateReport,
     name: 'CodeSpecsGateReport',
-    isAssignable: (v) => v is $tom_som_dart_runtime_7.CodeSpecsGateReport,
+    isAssignable: (v) => v is $tom_som_dart_runtime_10.CodeSpecsGateReport,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'CodeSpecsGateReport');
@@ -13022,7 +13620,7 @@ BridgedClass _createCodeSpecsGateReportBridge() {
           );
         }
         final results = D4
-            .coerceList<$tom_som_dart_runtime_7.CodeSpecsGateCheckResult>(
+            .coerceList<$tom_som_dart_runtime_10.CodeSpecsGateCheckResult>(
               positional[0],
               'results',
             );
@@ -13032,34 +13630,34 @@ BridgedClass _createCodeSpecsGateReportBridge() {
           );
         }
         final extracts = D4
-            .coerceListOrNull<$tom_som_dart_runtime_6.CodeSpecsExtract>(
+            .coerceListOrNull<$tom_som_dart_runtime_9.CodeSpecsExtract>(
               positional[1],
               'extracts',
             );
-        return $tom_som_dart_runtime_7.CodeSpecsGateReport(results, extracts);
+        return $tom_som_dart_runtime_10.CodeSpecsGateReport(results, extracts);
       },
     },
     getters: {
       'results': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateReport>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateReport>(
             target,
             'CodeSpecsGateReport',
           )
           .results,
       'extracts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateReport>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateReport>(
             target,
             'CodeSpecsGateReport',
           )
           .extracts,
       'passed': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateReport>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateReport>(
             target,
             'CodeSpecsGateReport',
           )
           .passed,
       'findings': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateReport>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateReport>(
             target,
             'CodeSpecsGateReport',
           )
@@ -13068,12 +13666,12 @@ BridgedClass _createCodeSpecsGateReportBridge() {
     methods: {
       '[]': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGateReport>(
+            .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGateReport>(
               target,
               'CodeSpecsGateReport',
             );
         final index = D4
-            .getRequiredArg<$tom_som_dart_runtime_7.CodeSpecsGateCheck>(
+            .getRequiredArg<$tom_som_dart_runtime_10.CodeSpecsGateCheck>(
               positional,
               0,
               'index',
@@ -13100,25 +13698,25 @@ BridgedClass _createCodeSpecsGateReportBridge() {
 
 BridgedClass _createCodeSpecsGateBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_7.CodeSpecsGate,
+    nativeType: $tom_som_dart_runtime_10.CodeSpecsGate,
     name: 'CodeSpecsGate',
-    isAssignable: (v) => v is $tom_som_dart_runtime_7.CodeSpecsGate,
+    isAssignable: (v) => v is $tom_som_dart_runtime_10.CodeSpecsGate,
     constructors: {
       '': (visitor, positional, named) {
         final model = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_25.SpecModel>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_28.SpecModel>(
               named,
               'model',
               'CodeSpecsGate',
             );
         final document = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecDocument>(
               named,
               'document',
               'CodeSpecsGate',
             );
         final catalog = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
               named,
               'catalog',
               'CodeSpecsGate',
@@ -13129,7 +13727,7 @@ BridgedClass _createCodeSpecsGateBridge() {
               'schema',
             );
         final rootType = D4.getOptionalNamedArg<String?>(named, 'rootType');
-        return $tom_som_dart_runtime_7.CodeSpecsGate(
+        return $tom_som_dart_runtime_10.CodeSpecsGate(
           model: model,
           document: document,
           catalog: catalog,
@@ -13140,31 +13738,31 @@ BridgedClass _createCodeSpecsGateBridge() {
     },
     getters: {
       'model': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGate>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGate>(
             target,
             'CodeSpecsGate',
           )
           .model,
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGate>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGate>(
             target,
             'CodeSpecsGate',
           )
           .document,
       'catalog': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGate>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGate>(
             target,
             'CodeSpecsGate',
           )
           .catalog,
       'schema': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGate>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGate>(
             target,
             'CodeSpecsGate',
           )
           .schema,
       'rootType': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_7.CodeSpecsGate>(
+          .validateTarget<$tom_som_dart_runtime_10.CodeSpecsGate>(
             target,
             'CodeSpecsGate',
           )
@@ -13172,7 +13770,7 @@ BridgedClass _createCodeSpecsGateBridge() {
     },
     methods: {
       'run': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_7.CodeSpecsGate>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_10.CodeSpecsGate>(
           target,
           'CodeSpecsGate',
         );
@@ -13199,9 +13797,9 @@ BridgedClass _createCodeSpecsGateBridge() {
 
 BridgedClass _createCodeSpecsRecordErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_8.CodeSpecsRecordError,
+    nativeType: $tom_som_dart_runtime_11.CodeSpecsRecordError,
     name: 'CodeSpecsRecordError',
-    isAssignable: (v) => v is $tom_som_dart_runtime_8.CodeSpecsRecordError,
+    isAssignable: (v) => v is $tom_som_dart_runtime_11.CodeSpecsRecordError,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -13212,12 +13810,12 @@ BridgedClass _createCodeSpecsRecordErrorBridge() {
           'message',
           'CodeSpecsRecordError',
         );
-        return $tom_som_dart_runtime_8.CodeSpecsRecordError(message);
+        return $tom_som_dart_runtime_11.CodeSpecsRecordError(message);
       },
     },
     getters: {
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsRecordError>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsRecordError>(
             target,
             'CodeSpecsRecordError',
           )
@@ -13226,7 +13824,7 @@ BridgedClass _createCodeSpecsRecordErrorBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_8.CodeSpecsRecordError>(
+            .validateTarget<$tom_som_dart_runtime_11.CodeSpecsRecordError>(
               target,
               'CodeSpecsRecordError',
             );
@@ -13245,9 +13843,9 @@ BridgedClass _createCodeSpecsRecordErrorBridge() {
 
 BridgedClass _createCodeSpecsGateGapBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_8.CodeSpecsGateGap,
+    nativeType: $tom_som_dart_runtime_11.CodeSpecsGateGap,
     name: 'CodeSpecsGateGap',
-    isAssignable: (v) => v is $tom_som_dart_runtime_8.CodeSpecsGateGap,
+    isAssignable: (v) => v is $tom_som_dart_runtime_11.CodeSpecsGateGap,
     constructors: {
       '': (visitor, positional, named) {
         final sectionId = D4.getRequiredNamedArg<String>(
@@ -13265,7 +13863,7 @@ BridgedClass _createCodeSpecsGateGapBridge() {
           'carrier',
           'CodeSpecsGateGap',
         );
-        return $tom_som_dart_runtime_8.CodeSpecsGateGap(
+        return $tom_som_dart_runtime_11.CodeSpecsGateGap(
           sectionId: sectionId,
           required: required,
           carrier: carrier,
@@ -13274,25 +13872,25 @@ BridgedClass _createCodeSpecsGateGapBridge() {
     },
     getters: {
       'sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateGap>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateGap>(
             target,
             'CodeSpecsGateGap',
           )
           .sectionId,
       'required': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateGap>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateGap>(
             target,
             'CodeSpecsGateGap',
           )
           .required,
       'carrier': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateGap>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateGap>(
             target,
             'CodeSpecsGateGap',
           )
           .carrier,
       'line': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateGap>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateGap>(
             target,
             'CodeSpecsGateGap',
           )
@@ -13316,9 +13914,9 @@ BridgedClass _createCodeSpecsGateGapBridge() {
 
 BridgedClass _createCodeSpecsGateEntryBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_8.CodeSpecsGateEntry,
+    nativeType: $tom_som_dart_runtime_11.CodeSpecsGateEntry,
     name: 'CodeSpecsGateEntry',
-    isAssignable: (v) => v is $tom_som_dart_runtime_8.CodeSpecsGateEntry,
+    isAssignable: (v) => v is $tom_som_dart_runtime_11.CodeSpecsGateEntry,
     constructors: {
       '': (visitor, positional, named) {
         final area = D4.getRequiredNamedArg<String>(
@@ -13327,7 +13925,7 @@ BridgedClass _createCodeSpecsGateEntryBridge() {
           'CodeSpecsGateEntry',
         );
         final verdict = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_8.CodeSpecsGateVerdict>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_11.CodeSpecsGateVerdict>(
               named,
               'verdict',
               'CodeSpecsGateEntry',
@@ -13335,12 +13933,12 @@ BridgedClass _createCodeSpecsGateEntryBridge() {
         final resolution = D4.getOptionalNamedArg<String?>(named, 'resolution');
         final note = D4.getOptionalNamedArg<String?>(named, 'note');
         final gaps = named.containsKey('gaps') && named['gaps'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_8.CodeSpecsGateGap>(
+            ? D4.coerceList<$tom_som_dart_runtime_11.CodeSpecsGateGap>(
                 named['gaps'],
                 'gaps',
               )
-            : const <$tom_som_dart_runtime_8.CodeSpecsGateGap>[];
-        return $tom_som_dart_runtime_8.CodeSpecsGateEntry(
+            : const <$tom_som_dart_runtime_11.CodeSpecsGateGap>[];
+        return $tom_som_dart_runtime_11.CodeSpecsGateEntry(
           area: area,
           verdict: verdict,
           resolution: resolution,
@@ -13351,37 +13949,37 @@ BridgedClass _createCodeSpecsGateEntryBridge() {
     },
     getters: {
       'area': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateEntry>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateEntry>(
             target,
             'CodeSpecsGateEntry',
           )
           .area,
       'verdict': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateEntry>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateEntry>(
             target,
             'CodeSpecsGateEntry',
           )
           .verdict,
       'resolution': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateEntry>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateEntry>(
             target,
             'CodeSpecsGateEntry',
           )
           .resolution,
       'note': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateEntry>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateEntry>(
             target,
             'CodeSpecsGateEntry',
           )
           .note,
       'gaps': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateEntry>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateEntry>(
             target,
             'CodeSpecsGateEntry',
           )
           .gaps,
       'descoped': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateEntry>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateEntry>(
             target,
             'CodeSpecsGateEntry',
           )
@@ -13407,9 +14005,9 @@ BridgedClass _createCodeSpecsGateEntryBridge() {
 
 BridgedClass _createCodeSpecsGateRecordBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_8.CodeSpecsGateRecord,
+    nativeType: $tom_som_dart_runtime_11.CodeSpecsGateRecord,
     name: 'CodeSpecsGateRecord',
-    isAssignable: (v) => v is $tom_som_dart_runtime_8.CodeSpecsGateRecord,
+    isAssignable: (v) => v is $tom_som_dart_runtime_11.CodeSpecsGateRecord,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'CodeSpecsGateRecord');
@@ -13419,12 +14017,12 @@ BridgedClass _createCodeSpecsGateRecordBridge() {
           );
         }
         final verdicts = D4
-            .coerceList<$tom_som_dart_runtime_8.CodeSpecsGateEntry>(
+            .coerceList<$tom_som_dart_runtime_11.CodeSpecsGateEntry>(
               positional[0],
               'verdicts',
             );
         if (!named.containsKey('source')) {
-          return $tom_som_dart_runtime_8.CodeSpecsGateRecord(verdicts);
+          return $tom_som_dart_runtime_11.CodeSpecsGateRecord(verdicts);
         }
         if (named.containsKey('source')) {
           final source = D4.getRequiredNamedArg<String>(
@@ -13432,7 +14030,7 @@ BridgedClass _createCodeSpecsGateRecordBridge() {
             'source',
             'CodeSpecsGateRecord',
           );
-          return $tom_som_dart_runtime_8.CodeSpecsGateRecord(
+          return $tom_som_dart_runtime_11.CodeSpecsGateRecord(
             verdicts,
             source: source,
           );
@@ -13450,7 +14048,7 @@ BridgedClass _createCodeSpecsGateRecordBridge() {
           'CodeSpecsGateRecord',
         );
         if (!named.containsKey('source')) {
-          return $tom_som_dart_runtime_8.CodeSpecsGateRecord.fromYaml(text);
+          return $tom_som_dart_runtime_11.CodeSpecsGateRecord.fromYaml(text);
         }
         if (named.containsKey('source')) {
           final source = D4.getRequiredNamedArg<String>(
@@ -13458,7 +14056,7 @@ BridgedClass _createCodeSpecsGateRecordBridge() {
             'source',
             'CodeSpecsGateRecord',
           );
-          return $tom_som_dart_runtime_8.CodeSpecsGateRecord.fromYaml(
+          return $tom_som_dart_runtime_11.CodeSpecsGateRecord.fromYaml(
             text,
             source: source,
           );
@@ -13470,7 +14068,7 @@ BridgedClass _createCodeSpecsGateRecordBridge() {
     },
     getters: {
       'verdicts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateRecord>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateRecord>(
             target,
             'CodeSpecsGateRecord',
           )
@@ -13479,7 +14077,7 @@ BridgedClass _createCodeSpecsGateRecordBridge() {
     methods: {
       'verdictFor': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateRecord>(
+            .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateRecord>(
               target,
               'CodeSpecsGateRecord',
             );
@@ -13494,13 +14092,13 @@ BridgedClass _createCodeSpecsGateRecordBridge() {
       },
       'checkAgainst': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateRecord>(
+            .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateRecord>(
               target,
               'CodeSpecsGateRecord',
             );
         D4.requireMinArgs(positional, 1, 'checkAgainst');
         final catalog = D4
-            .getRequiredArg<$tom_som_dart_runtime_6.CodeSpecsAreaCatalog>(
+            .getRequiredArg<$tom_som_dart_runtime_9.CodeSpecsAreaCatalog>(
               positional,
               0,
               'catalog',
@@ -13525,13 +14123,13 @@ BridgedClass _createCodeSpecsGateRecordBridge() {
       },
       'withVerdict': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateRecord>(
+            .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateRecord>(
               target,
               'CodeSpecsGateRecord',
             );
         D4.requireMinArgs(positional, 1, 'withVerdict');
         final entry = D4
-            .getRequiredArg<$tom_som_dart_runtime_8.CodeSpecsGateEntry>(
+            .getRequiredArg<$tom_som_dart_runtime_11.CodeSpecsGateEntry>(
               positional,
               0,
               'entry',
@@ -13541,7 +14139,7 @@ BridgedClass _createCodeSpecsGateRecordBridge() {
       },
       'toYaml': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_8.CodeSpecsGateRecord>(
+            .validateTarget<$tom_som_dart_runtime_11.CodeSpecsGateRecord>(
               target,
               'CodeSpecsGateRecord',
             );
@@ -13571,9 +14169,9 @@ BridgedClass _createCodeSpecsGateRecordBridge() {
 
 BridgedClass _createCodeSpecsExcludedAreaBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_8.CodeSpecsExcludedArea,
+    nativeType: $tom_som_dart_runtime_11.CodeSpecsExcludedArea,
     name: 'CodeSpecsExcludedArea',
-    isAssignable: (v) => v is $tom_som_dart_runtime_8.CodeSpecsExcludedArea,
+    isAssignable: (v) => v is $tom_som_dart_runtime_11.CodeSpecsExcludedArea,
     constructors: {
       '': (visitor, positional, named) {
         final area = D4.getRequiredNamedArg<String>(
@@ -13582,7 +14180,7 @@ BridgedClass _createCodeSpecsExcludedAreaBridge() {
           'CodeSpecsExcludedArea',
         );
         final verdict = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_8.CodeSpecsGateVerdict>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_11.CodeSpecsGateVerdict>(
               named,
               'verdict',
               'CodeSpecsExcludedArea',
@@ -13598,7 +14196,7 @@ BridgedClass _createCodeSpecsExcludedAreaBridge() {
           0,
         );
         final source = D4.getNamedArgWithDefault<String>(named, 'source', '');
-        return $tom_som_dart_runtime_8.CodeSpecsExcludedArea(
+        return $tom_som_dart_runtime_11.CodeSpecsExcludedArea(
           area: area,
           verdict: verdict,
           descoped: descoped,
@@ -13609,31 +14207,31 @@ BridgedClass _createCodeSpecsExcludedAreaBridge() {
     },
     getters: {
       'area': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsExcludedArea>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsExcludedArea>(
             target,
             'CodeSpecsExcludedArea',
           )
           .area,
       'verdict': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsExcludedArea>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsExcludedArea>(
             target,
             'CodeSpecsExcludedArea',
           )
           .verdict,
       'descoped': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsExcludedArea>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsExcludedArea>(
             target,
             'CodeSpecsExcludedArea',
           )
           .descoped,
       'entryCount': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsExcludedArea>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsExcludedArea>(
             target,
             'CodeSpecsExcludedArea',
           )
           .entryCount,
       'source': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsExcludedArea>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsExcludedArea>(
             target,
             'CodeSpecsExcludedArea',
           )
@@ -13658,9 +14256,9 @@ BridgedClass _createCodeSpecsExcludedAreaBridge() {
 
 BridgedClass _createCodeSpecsExtractSetBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_8.CodeSpecsExtractSet,
+    nativeType: $tom_som_dart_runtime_11.CodeSpecsExtractSet,
     name: 'CodeSpecsExtractSet',
-    isAssignable: (v) => v is $tom_som_dart_runtime_8.CodeSpecsExtractSet,
+    isAssignable: (v) => v is $tom_som_dart_runtime_11.CodeSpecsExtractSet,
     constructors: {
       'fromFiles': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'CodeSpecsExtractSet');
@@ -13670,7 +14268,7 @@ BridgedClass _createCodeSpecsExtractSetBridge() {
           );
         }
         final files = D4.coerceMap<String, String>(positional[0], 'files');
-        return $tom_som_dart_runtime_8.CodeSpecsExtractSet.fromFiles(files);
+        return $tom_som_dart_runtime_11.CodeSpecsExtractSet.fromFiles(files);
       },
       'fromDirectory': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'CodeSpecsExtractSet');
@@ -13680,30 +14278,30 @@ BridgedClass _createCodeSpecsExtractSetBridge() {
           'path',
           'CodeSpecsExtractSet',
         );
-        return $tom_som_dart_runtime_8.CodeSpecsExtractSet.fromDirectory(path);
+        return $tom_som_dart_runtime_11.CodeSpecsExtractSet.fromDirectory(path);
       },
     },
     getters: {
       'extracts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsExtractSet>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsExtractSet>(
             target,
             'CodeSpecsExtractSet',
           )
           .extracts,
       'sources': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsExtractSet>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsExtractSet>(
             target,
             'CodeSpecsExtractSet',
           )
           .sources,
       'excluded': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsExtractSet>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsExtractSet>(
             target,
             'CodeSpecsExtractSet',
           )
           .excluded,
       'gate': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_8.CodeSpecsExtractSet>(
+          .validateTarget<$tom_som_dart_runtime_11.CodeSpecsExtractSet>(
             target,
             'CodeSpecsExtractSet',
           )
@@ -13712,7 +14310,7 @@ BridgedClass _createCodeSpecsExtractSetBridge() {
     methods: {
       'byArea': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_8.CodeSpecsExtractSet>(
+            .validateTarget<$tom_som_dart_runtime_11.CodeSpecsExtractSet>(
               target,
               'CodeSpecsExtractSet',
             );
@@ -13722,7 +14320,7 @@ BridgedClass _createCodeSpecsExtractSetBridge() {
       },
       'entriesForSection': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_8.CodeSpecsExtractSet>(
+            .validateTarget<$tom_som_dart_runtime_11.CodeSpecsExtractSet>(
               target,
               'CodeSpecsExtractSet',
             );
@@ -13737,7 +14335,7 @@ BridgedClass _createCodeSpecsExtractSetBridge() {
       },
       'entriesAtPath': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_8.CodeSpecsExtractSet>(
+            .validateTarget<$tom_som_dart_runtime_11.CodeSpecsExtractSet>(
               target,
               'CodeSpecsExtractSet',
             );
@@ -13777,41 +14375,41 @@ BridgedClass _createCodeSpecsExtractSetBridge() {
 
 BridgedClass _createSomNodeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_2.SomNode,
+    nativeType: $tom_som_dart_runtime_5.SomNode,
     name: 'SomNode',
-    isAssignable: (v) => v is $tom_som_dart_runtime_2.SomNode,
+    isAssignable: (v) => v is $tom_som_dart_runtime_5.SomNode,
     isAbstract: true,
     constructors: {},
     getters: {
       'doc': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomNode>(target, 'SomNode')
+          .validateTarget<$tom_som_dart_runtime_5.SomNode>(target, 'SomNode')
           .doc,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomNode>(target, 'SomNode')
+          .validateTarget<$tom_som_dart_runtime_5.SomNode>(target, 'SomNode')
           .path,
       'isEmpty': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomNode>(target, 'SomNode')
+          .validateTarget<$tom_som_dart_runtime_5.SomNode>(target, 'SomNode')
           .isEmpty,
       'canHaveContent': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomNode>(target, 'SomNode')
+          .validateTarget<$tom_som_dart_runtime_5.SomNode>(target, 'SomNode')
           .canHaveContent,
       '\$sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomNode>(target, 'SomNode')
+          .validateTarget<$tom_som_dart_runtime_5.SomNode>(target, 'SomNode')
           .$sectionId,
       '\$headline': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomNode>(target, 'SomNode')
+          .validateTarget<$tom_som_dart_runtime_5.SomNode>(target, 'SomNode')
           .$headline,
       '\$codeSpec': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomNode>(target, 'SomNode')
+          .validateTarget<$tom_som_dart_runtime_5.SomNode>(target, 'SomNode')
           .$codeSpec,
       '\$units': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomNode>(target, 'SomNode')
+          .validateTarget<$tom_som_dart_runtime_5.SomNode>(target, 'SomNode')
           .$units,
     },
     setters: {
       '\$sectionId': (visitor, target, value) =>
           D4
-              .validateTarget<$tom_som_dart_runtime_2.SomNode>(
+              .validateTarget<$tom_som_dart_runtime_5.SomNode>(
                 target,
                 'SomNode',
               )
@@ -13821,7 +14419,7 @@ BridgedClass _createSomNodeBridge() {
           ),
       '\$headline': (visitor, target, value) =>
           D4
-              .validateTarget<$tom_som_dart_runtime_2.SomNode>(
+              .validateTarget<$tom_som_dart_runtime_5.SomNode>(
                 target,
                 'SomNode',
               )
@@ -13831,7 +14429,7 @@ BridgedClass _createSomNodeBridge() {
           ),
       '\$codeSpec': (visitor, target, value) =>
           D4
-              .validateTarget<$tom_som_dart_runtime_2.SomNode>(
+              .validateTarget<$tom_som_dart_runtime_5.SomNode>(
                 target,
                 'SomNode',
               )
@@ -13841,7 +14439,7 @@ BridgedClass _createSomNodeBridge() {
           ),
       '\$units': (visitor, target, value) =>
           D4
-              .validateTarget<$tom_som_dart_runtime_2.SomNode>(
+              .validateTarget<$tom_som_dart_runtime_5.SomNode>(
                 target,
                 'SomNode',
               )
@@ -13875,14 +14473,14 @@ BridgedClass _createSomNodeBridge() {
 
 BridgedClass _createSomScalarBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_2.SomScalar,
+    nativeType: $tom_som_dart_runtime_5.SomScalar,
     name: 'SomScalar',
-    isAssignable: (v) => v is $tom_som_dart_runtime_2.SomScalar,
+    isAssignable: (v) => v is $tom_som_dart_runtime_5.SomScalar,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SomScalar');
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           0,
           'doc',
@@ -13894,60 +14492,60 @@ BridgedClass _createSomScalarBridge() {
           'path',
           'SomScalar',
         );
-        return $tom_som_dart_runtime_2.SomScalar(doc, path);
+        return $tom_som_dart_runtime_5.SomScalar(doc, path);
       },
     },
     getters: {
       'doc': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+          .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
             target,
             'SomScalar',
           )
           .doc,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+          .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
             target,
             'SomScalar',
           )
           .path,
       'isEmpty': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+          .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
             target,
             'SomScalar',
           )
           .isEmpty,
       'canHaveContent': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+          .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
             target,
             'SomScalar',
           )
           .canHaveContent,
       '\$sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+          .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
             target,
             'SomScalar',
           )
           .$sectionId,
       '\$headline': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+          .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
             target,
             'SomScalar',
           )
           .$headline,
       '\$codeSpec': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+          .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
             target,
             'SomScalar',
           )
           .$codeSpec,
       '\$units': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+          .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
             target,
             'SomScalar',
           )
           .$units,
       'value': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+          .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
             target,
             'SomScalar',
           )
@@ -13956,7 +14554,7 @@ BridgedClass _createSomScalarBridge() {
     setters: {
       '\$sectionId': (visitor, target, value) =>
           D4
-              .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+              .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
                 target,
                 'SomScalar',
               )
@@ -13966,7 +14564,7 @@ BridgedClass _createSomScalarBridge() {
           ),
       '\$headline': (visitor, target, value) =>
           D4
-              .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+              .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
                 target,
                 'SomScalar',
               )
@@ -13976,7 +14574,7 @@ BridgedClass _createSomScalarBridge() {
           ),
       '\$codeSpec': (visitor, target, value) =>
           D4
-              .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+              .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
                 target,
                 'SomScalar',
               )
@@ -13986,7 +14584,7 @@ BridgedClass _createSomScalarBridge() {
           ),
       '\$units': (visitor, target, value) =>
           D4
-              .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+              .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
                 target,
                 'SomScalar',
               )
@@ -13996,7 +14594,7 @@ BridgedClass _createSomScalarBridge() {
           ),
       'value': (visitor, target, value) =>
           D4
-              .validateTarget<$tom_som_dart_runtime_2.SomScalar>(
+              .validateTarget<$tom_som_dart_runtime_5.SomScalar>(
                 target,
                 'SomScalar',
               )
@@ -14033,13 +14631,13 @@ BridgedClass _createSomScalarBridge() {
 
 BridgedClass _createSomListBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_2.SomList,
+    nativeType: $tom_som_dart_runtime_5.SomList,
     name: 'SomList',
-    isAssignable: (v) => v is $tom_som_dart_runtime_2.SomList,
+    isAssignable: (v) => v is $tom_som_dart_runtime_5.SomList,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 3, 'SomList');
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           0,
           'doc',
@@ -14058,8 +14656,8 @@ BridgedClass _createSomListBridge() {
         }
         final factoryRaw = positional[2];
         final pattern = D4.getOptionalNamedArg<String?>(named, 'pattern');
-        return $tom_som_dart_runtime_2.SomList(doc, listPath, (
-          $tom_som_dart_runtime_9.SpecDocument p0,
+        return $tom_som_dart_runtime_5.SomList(doc, listPath, (
+          $tom_som_dart_runtime_12.SpecDocument p0,
           String p1,
         ) {
           return D4.castCallbackResult<dynamic>(
@@ -14070,31 +14668,31 @@ BridgedClass _createSomListBridge() {
     },
     getters: {
       'doc': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomList>(target, 'SomList')
+          .validateTarget<$tom_som_dart_runtime_5.SomList>(target, 'SomList')
           .doc,
       'listPath': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomList>(target, 'SomList')
+          .validateTarget<$tom_som_dart_runtime_5.SomList>(target, 'SomList')
           .listPath,
       'pattern': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomList>(target, 'SomList')
+          .validateTarget<$tom_som_dart_runtime_5.SomList>(target, 'SomList')
           .pattern,
       'length': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomList>(target, 'SomList')
+          .validateTarget<$tom_som_dart_runtime_5.SomList>(target, 'SomList')
           .length,
       'items': (visitor, target) =>
-          (D4.validateTarget<$tom_som_dart_runtime_2.SomList>(target, 'SomList')
+          (D4.validateTarget<$tom_som_dart_runtime_5.SomList>(target, 'SomList')
                   as dynamic)
               .items,
       'sectionIds': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomList>(target, 'SomList')
+          .validateTarget<$tom_som_dart_runtime_5.SomList>(target, 'SomList')
           .sectionIds,
       'contents': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomList>(target, 'SomList')
+          .validateTarget<$tom_som_dart_runtime_5.SomList>(target, 'SomList')
           .contents,
     },
     methods: {
       'add': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_2.SomList>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_5.SomList>(
           target,
           'SomList',
         );
@@ -14103,7 +14701,7 @@ BridgedClass _createSomListBridge() {
         return t.add(sectionId: sectionId, date: date);
       },
       'addContent': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_2.SomList>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_5.SomList>(
           target,
           'SomList',
         );
@@ -14119,7 +14717,7 @@ BridgedClass _createSomListBridge() {
         return t.addContent(content, sectionId: sectionId, date: date);
       },
       'removeAt': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_2.SomList>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_5.SomList>(
           target,
           'SomList',
         );
@@ -14134,7 +14732,7 @@ BridgedClass _createSomListBridge() {
         return null;
       },
       '[]': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_2.SomList>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_5.SomList>(
           target,
           'SomList',
         );
@@ -14174,9 +14772,9 @@ BridgedClass _createSomListBridge() {
 
 BridgedClass _createSomVersionExceptionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_2.SomVersionException,
+    nativeType: $tom_som_dart_runtime_5.SomVersionException,
     name: 'SomVersionException',
-    isAssignable: (v) => v is $tom_som_dart_runtime_2.SomVersionException,
+    isAssignable: (v) => v is $tom_som_dart_runtime_5.SomVersionException,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -14187,12 +14785,12 @@ BridgedClass _createSomVersionExceptionBridge() {
           'message',
           'SomVersionException',
         );
-        return $tom_som_dart_runtime_2.SomVersionException(message);
+        return $tom_som_dart_runtime_5.SomVersionException(message);
       },
     },
     getters: {
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_2.SomVersionException>(
+          .validateTarget<$tom_som_dart_runtime_5.SomVersionException>(
             target,
             'SomVersionException',
           )
@@ -14201,7 +14799,7 @@ BridgedClass _createSomVersionExceptionBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_2.SomVersionException>(
+            .validateTarget<$tom_som_dart_runtime_5.SomVersionException>(
               target,
               'SomVersionException',
             );
@@ -14220,71 +14818,77 @@ BridgedClass _createSomVersionExceptionBridge() {
 
 BridgedClass _createSpecDocumentBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_9.SpecDocument,
+    nativeType: $tom_som_dart_runtime_12.SpecDocument,
     name: 'SpecDocument',
-    isAssignable: (v) => v is $tom_som_dart_runtime_9.SpecDocument,
+    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecDocument,
     constructors: {
       '': (visitor, positional, named) {
-        return $tom_som_dart_runtime_9.SpecDocument();
+        return $tom_som_dart_runtime_12.SpecDocument();
       },
     },
     getters: {
       'modelVersion': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
             target,
             'SpecDocument',
           )
           .modelVersion,
       'embeddedBinding': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
             target,
             'SpecDocument',
           )
           .embeddedBinding,
       'pathNormalizer': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
             target,
             'SpecDocument',
           )
           .pathNormalizer,
       'headlinePaths': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
             target,
             'SpecDocument',
           )
           .headlinePaths,
       'codeSpecPaths': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
             target,
             'SpecDocument',
           )
           .codeSpecPaths,
       'unitsPaths': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
             target,
             'SpecDocument',
           )
           .unitsPaths,
+      'changesPaths': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
+            target,
+            'SpecDocument',
+          )
+          .changesPaths,
       'isEmpty': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
             target,
             'SpecDocument',
           )
           .isEmpty,
       'contentPaths': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
             target,
             'SpecDocument',
           )
           .contentPaths,
       'formPaths': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
             target,
             'SpecDocument',
           )
           .formPaths,
       'listPaths': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
             target,
             'SpecDocument',
           )
@@ -14293,7 +14897,7 @@ BridgedClass _createSpecDocumentBridge() {
     setters: {
       'modelVersion': (visitor, target, value) =>
           D4
-              .validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+              .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
                 target,
                 'SpecDocument',
               )
@@ -14303,18 +14907,18 @@ BridgedClass _createSpecDocumentBridge() {
           ),
       'embeddedBinding': (visitor, target, value) =>
           D4
-              .validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+              .validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
                 target,
                 'SpecDocument',
               )
               .embeddedBinding = D4
               .extractBridgedArgOrNull<
-                $tom_som_dart_runtime_17.SpecEmbeddedBinding
+                $tom_som_dart_runtime_20.SpecEmbeddedBinding
               >(value, 'embeddedBinding'),
     },
     methods: {
       'installPathNormalizer': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14335,12 +14939,12 @@ BridgedClass _createSpecDocumentBridge() {
         return null;
       },
       'toMarkdown': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
         D4.requireMinArgs(positional, 1, 'toMarkdown');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
@@ -14350,12 +14954,12 @@ BridgedClass _createSpecDocumentBridge() {
         return t.toMarkdown(model, rootType: rootType);
       },
       'toMarkdownWithMap': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
         D4.requireMinArgs(positional, 1, 'toMarkdownWithMap');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
@@ -14365,13 +14969,13 @@ BridgedClass _createSpecDocumentBridge() {
         return t.toMarkdownWithMap(model, rootType: rootType);
       },
       'applyMarkdownResult': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
         D4.requireMinArgs(positional, 1, 'applyMarkdownResult');
         final result = D4
-            .getRequiredArg<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+            .getRequiredArg<$tom_som_dart_runtime_14.SpecMarkdownResult>(
               positional,
               0,
               'result',
@@ -14386,12 +14990,12 @@ BridgedClass _createSpecDocumentBridge() {
         return null;
       },
       'rootToExport': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
         D4.requireMinArgs(positional, 1, 'rootToExport');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
@@ -14401,7 +15005,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.rootToExport(model, rootType: rootType);
       },
       'content': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14415,7 +15019,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.content(path);
       },
       'hasContent': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14429,7 +15033,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.hasContent(path);
       },
       'setContent': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14450,7 +15054,7 @@ BridgedClass _createSpecDocumentBridge() {
         return null;
       },
       'headline': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14464,7 +15068,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.headline(path);
       },
       'setHeadline': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14485,7 +15089,7 @@ BridgedClass _createSpecDocumentBridge() {
         return null;
       },
       'codeSpec': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14499,7 +15103,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.codeSpec(path);
       },
       'setCodeSpec': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14520,7 +15124,7 @@ BridgedClass _createSpecDocumentBridge() {
         return null;
       },
       'units': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14529,7 +15133,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.units(path);
       },
       'setUnits': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14549,8 +15153,43 @@ BridgedClass _createSpecDocumentBridge() {
         t.setUnits(path, value);
         return null;
       },
+      'changes': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
+          target,
+          'SpecDocument',
+        );
+        D4.requireMinArgs(positional, 1, 'changes');
+        final path = D4.getRequiredArg<String>(
+          positional,
+          0,
+          'path',
+          'changes',
+        );
+        return t.changes(path);
+      },
+      'setChanges': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
+          target,
+          'SpecDocument',
+        );
+        D4.requireMinArgs(positional, 2, 'setChanges');
+        final path = D4.getRequiredArg<String>(
+          positional,
+          0,
+          'path',
+          'setChanges',
+        );
+        if (positional.length <= 1) {
+          throw ArgumentError(
+            'setChanges: Missing required argument "value" at position 1',
+          );
+        }
+        final value = D4.coerceList<String>(positional[1], 'value');
+        t.setChanges(path, value);
+        return null;
+      },
       'formField': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14570,7 +15209,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.formField(path, field);
       },
       'setFormField': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14597,7 +15236,7 @@ BridgedClass _createSpecDocumentBridge() {
         return null;
       },
       'listItems': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14611,7 +15250,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.listItems(listPath);
       },
       'addListItem': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14626,7 +15265,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.addListItem(listPath, sectionId: sectionId);
       },
       'itemSectionId': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14640,7 +15279,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.itemSectionId(itemPath);
       },
       'setItemSectionId': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14661,7 +15300,7 @@ BridgedClass _createSpecDocumentBridge() {
         return null;
       },
       'listItemSectionIds': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14675,12 +15314,12 @@ BridgedClass _createSpecDocumentBridge() {
         return t.listItemSectionIds(listPath);
       },
       'moveListItem': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
         D4.requireMinArgs(positional, 3, 'moveListItem');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
@@ -14702,7 +15341,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.moveListItem(model, itemPath, toIndex, toList: toList);
       },
       'removeListItem': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14716,7 +15355,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.removeListItem(itemPath);
       },
       'removeValuesUnder': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14731,7 +15370,7 @@ BridgedClass _createSpecDocumentBridge() {
         return null;
       },
       'hasValuesUnder': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14745,7 +15384,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.hasValuesUnder(prefix);
       },
       'formFieldNames': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14759,7 +15398,7 @@ BridgedClass _createSpecDocumentBridge() {
         return t.formFieldNames(path);
       },
       'listItemCount': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14773,14 +15412,14 @@ BridgedClass _createSpecDocumentBridge() {
         return t.listItemCount(listPath);
       },
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
         return t.toJson();
       },
       'loadJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
@@ -14790,20 +15429,20 @@ BridgedClass _createSpecDocumentBridge() {
         return null;
       },
       'captureState': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
         return t.captureState();
       },
       'restoreState': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocument>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocument>(
           target,
           'SpecDocument',
         );
         D4.requireMinArgs(positional, 1, 'restoreState');
         final state = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocumentState>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocumentState>(
               positional,
               0,
               'state',
@@ -14822,13 +15461,13 @@ BridgedClass _createSpecDocumentBridge() {
           'yaml',
           'fromYaml',
         );
-        final tree = D4.getRequiredArg<$tom_som_dart_runtime_22.SomMetaTree>(
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_25.SomMetaTree>(
           positional,
           1,
           'tree',
           'fromYaml',
         );
-        return $tom_som_dart_runtime_9.SpecDocument.fromYaml(yaml, tree);
+        return $tom_som_dart_runtime_12.SpecDocument.fromYaml(yaml, tree);
       },
       'fromFile': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'fromFile');
@@ -14838,13 +15477,13 @@ BridgedClass _createSpecDocumentBridge() {
           'path',
           'fromFile',
         );
-        final tree = D4.getRequiredArg<$tom_som_dart_runtime_22.SomMetaTree>(
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_25.SomMetaTree>(
           positional,
           1,
           'tree',
           'fromFile',
         );
-        return $tom_som_dart_runtime_9.SpecDocument.fromFile(path, tree);
+        return $tom_som_dart_runtime_12.SpecDocument.fromFile(path, tree);
       },
       'assemble': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'assemble');
@@ -14854,11 +15493,11 @@ BridgedClass _createSpecDocumentBridge() {
           );
         }
         final fragments = D4
-            .coerceMap<String, $tom_som_dart_runtime_9.SpecDocument>(
+            .coerceMap<String, $tom_som_dart_runtime_12.SpecDocument>(
               positional[0],
               'fragments',
             );
-        return $tom_som_dart_runtime_9.SpecDocument.assemble(fragments);
+        return $tom_som_dart_runtime_12.SpecDocument.assemble(fragments);
       },
       'fromMarkdown': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'fromMarkdown');
@@ -14868,13 +15507,13 @@ BridgedClass _createSpecDocumentBridge() {
           'text',
           'fromMarkdown',
         );
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           1,
           'model',
           'fromMarkdown',
         );
-        return $tom_som_dart_runtime_9.SpecDocument.fromMarkdown(text, model);
+        return $tom_som_dart_runtime_12.SpecDocument.fromMarkdown(text, model);
       },
     },
     constructorSignatures: {'': 'SpecDocument()'},
@@ -14897,6 +15536,8 @@ BridgedClass _createSpecDocumentBridge() {
       'setCodeSpec': 'void setCodeSpec(String path, String value)',
       'units': 'String? units(String path)',
       'setUnits': 'void setUnits(String path, String value)',
+      'changes': 'List<String>? changes(String path)',
+      'setChanges': 'void setChanges(String path, List<String> value)',
       'formField': 'String? formField(String path, String field)',
       'setFormField':
           'void setFormField(String path, String field, String value)',
@@ -14924,6 +15565,7 @@ BridgedClass _createSpecDocumentBridge() {
       'headlinePaths': 'Iterable<String> get headlinePaths',
       'codeSpecPaths': 'Iterable<String> get codeSpecPaths',
       'unitsPaths': 'Iterable<String> get unitsPaths',
+      'changesPaths': 'Iterable<String> get changesPaths',
       'isEmpty': 'bool get isEmpty',
       'contentPaths': 'Iterable<String> get contentPaths',
       'formPaths': 'Iterable<String> get formPaths',
@@ -14950,9 +15592,9 @@ BridgedClass _createSpecDocumentBridge() {
 
 BridgedClass _createSpecListItemMoveBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_9.SpecListItemMove,
+    nativeType: $tom_som_dart_runtime_12.SpecListItemMove,
     name: 'SpecListItemMove',
-    isAssignable: (v) => v is $tom_som_dart_runtime_9.SpecListItemMove,
+    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecListItemMove,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -14967,7 +15609,7 @@ BridgedClass _createSpecListItemMoveBridge() {
             named.containsKey('pinnedIds') && named['pinnedIds'] != null
             ? D4.coerceMap<String, String>(named['pinnedIds'], 'pinnedIds')
             : const <String, String>{};
-        return $tom_som_dart_runtime_9.SpecListItemMove(
+        return $tom_som_dart_runtime_12.SpecListItemMove(
           path: path,
           renamed: renamed,
           pinnedIds: pinnedIds,
@@ -14976,19 +15618,19 @@ BridgedClass _createSpecListItemMoveBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecListItemMove>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecListItemMove>(
             target,
             'SpecListItemMove',
           )
           .path,
       'renamed': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecListItemMove>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecListItemMove>(
             target,
             'SpecListItemMove',
           )
           .renamed,
       'pinnedIds': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecListItemMove>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecListItemMove>(
             target,
             'SpecListItemMove',
           )
@@ -15011,13 +15653,13 @@ BridgedClass _createSpecListItemMoveBridge() {
 
 BridgedClass _createSpecDocumentStateBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_9.SpecDocumentState,
+    nativeType: $tom_som_dart_runtime_12.SpecDocumentState,
     name: 'SpecDocumentState',
-    isAssignable: (v) => v is $tom_som_dart_runtime_9.SpecDocumentState,
+    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecDocumentState,
     constructors: {},
     getters: {
       'fingerprint': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_9.SpecDocumentState>(
+          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentState>(
             target,
             'SpecDocumentState',
           )
@@ -15025,7 +15667,7 @@ BridgedClass _createSpecDocumentStateBridge() {
     },
     methods: {
       'contentAt': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocumentState>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocumentState>(
           target,
           'SpecDocumentState',
         );
@@ -15039,7 +15681,7 @@ BridgedClass _createSpecDocumentStateBridge() {
         return t.contentAt(path);
       },
       'formFieldAt': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_9.SpecDocumentState>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocumentState>(
           target,
           'SpecDocumentState',
         );
@@ -15073,9 +15715,9 @@ BridgedClass _createSpecDocumentStateBridge() {
 
 BridgedClass _createSpecAssemblyOverlapBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_10.SpecAssemblyOverlap,
+    nativeType: $tom_som_dart_runtime_13.SpecAssemblyOverlap,
     name: 'SpecAssemblyOverlap',
-    isAssignable: (v) => v is $tom_som_dart_runtime_10.SpecAssemblyOverlap,
+    isAssignable: (v) => v is $tom_som_dart_runtime_13.SpecAssemblyOverlap,
     constructors: {
       '': (visitor, positional, named) {
         final store = D4.getRequiredNamedArg<String>(
@@ -15098,7 +15740,7 @@ BridgedClass _createSpecAssemblyOverlapBridge() {
           'fragments',
         );
         final field = D4.getOptionalNamedArg<String?>(named, 'field');
-        return $tom_som_dart_runtime_10.SpecAssemblyOverlap(
+        return $tom_som_dart_runtime_13.SpecAssemblyOverlap(
           store: store,
           path: path,
           fragments: fragments,
@@ -15108,31 +15750,31 @@ BridgedClass _createSpecAssemblyOverlapBridge() {
     },
     getters: {
       'store': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_10.SpecAssemblyOverlap>(
+          .validateTarget<$tom_som_dart_runtime_13.SpecAssemblyOverlap>(
             target,
             'SpecAssemblyOverlap',
           )
           .store,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_10.SpecAssemblyOverlap>(
+          .validateTarget<$tom_som_dart_runtime_13.SpecAssemblyOverlap>(
             target,
             'SpecAssemblyOverlap',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_10.SpecAssemblyOverlap>(
+          .validateTarget<$tom_som_dart_runtime_13.SpecAssemblyOverlap>(
             target,
             'SpecAssemblyOverlap',
           )
           .field,
       'fragments': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_10.SpecAssemblyOverlap>(
+          .validateTarget<$tom_som_dart_runtime_13.SpecAssemblyOverlap>(
             target,
             'SpecAssemblyOverlap',
           )
           .fragments,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_10.SpecAssemblyOverlap>(
+          .validateTarget<$tom_som_dart_runtime_13.SpecAssemblyOverlap>(
             target,
             'SpecAssemblyOverlap',
           )
@@ -15141,7 +15783,7 @@ BridgedClass _createSpecAssemblyOverlapBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_10.SpecAssemblyOverlap>(
+            .validateTarget<$tom_som_dart_runtime_13.SpecAssemblyOverlap>(
               target,
               'SpecAssemblyOverlap',
             );
@@ -15168,24 +15810,24 @@ BridgedClass _createSpecAssemblyOverlapBridge() {
 
 BridgedClass _createSpecDocumentAssemblyBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_10.SpecDocumentAssembly,
+    nativeType: $tom_som_dart_runtime_13.SpecDocumentAssembly,
     name: 'SpecDocumentAssembly',
-    isAssignable: (v) => v is $tom_som_dart_runtime_10.SpecDocumentAssembly,
+    isAssignable: (v) => v is $tom_som_dart_runtime_13.SpecDocumentAssembly,
     constructors: {
       '': (visitor, positional, named) {
         final document = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_9.SpecDocument?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_12.SpecDocument?>(
               named,
               'document',
             );
         final overlaps =
             named.containsKey('overlaps') && named['overlaps'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_10.SpecAssemblyOverlap>(
+            ? D4.coerceList<$tom_som_dart_runtime_13.SpecAssemblyOverlap>(
                 named['overlaps'],
                 'overlaps',
               )
-            : const <$tom_som_dart_runtime_10.SpecAssemblyOverlap>[];
-        return $tom_som_dart_runtime_10.SpecDocumentAssembly(
+            : const <$tom_som_dart_runtime_13.SpecAssemblyOverlap>[];
+        return $tom_som_dart_runtime_13.SpecDocumentAssembly(
           document: document,
           overlaps: overlaps,
         );
@@ -15193,19 +15835,19 @@ BridgedClass _createSpecDocumentAssemblyBridge() {
     },
     getters: {
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_10.SpecDocumentAssembly>(
+          .validateTarget<$tom_som_dart_runtime_13.SpecDocumentAssembly>(
             target,
             'SpecDocumentAssembly',
           )
           .document,
       'overlaps': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_10.SpecDocumentAssembly>(
+          .validateTarget<$tom_som_dart_runtime_13.SpecDocumentAssembly>(
             target,
             'SpecDocumentAssembly',
           )
           .overlaps,
       'ok': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_10.SpecDocumentAssembly>(
+          .validateTarget<$tom_som_dart_runtime_13.SpecDocumentAssembly>(
             target,
             'SpecDocumentAssembly',
           )
@@ -15228,9 +15870,9 @@ BridgedClass _createSpecDocumentAssemblyBridge() {
 
 BridgedClass _createSpecMarkdownRejectionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_11.SpecMarkdownRejection,
+    nativeType: $tom_som_dart_runtime_14.SpecMarkdownRejection,
     name: 'SpecMarkdownRejection',
-    isAssignable: (v) => v is $tom_som_dart_runtime_11.SpecMarkdownRejection,
+    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecMarkdownRejection,
     constructors: {
       '': (visitor, positional, named) {
         final line = D4.getRequiredNamedArg<int>(
@@ -15240,7 +15882,7 @@ BridgedClass _createSpecMarkdownRejectionBridge() {
         );
         final reason = D4
             .getRequiredNamedArg<
-              $tom_som_dart_runtime_11.SpecMarkdownRejectReason
+              $tom_som_dart_runtime_14.SpecMarkdownRejectReason
             >(named, 'reason', 'SpecMarkdownRejection');
         final message = D4.getRequiredNamedArg<String>(
           named,
@@ -15248,7 +15890,7 @@ BridgedClass _createSpecMarkdownRejectionBridge() {
           'SpecMarkdownRejection',
         );
         final anchor = D4.getOptionalNamedArg<String?>(named, 'anchor');
-        return $tom_som_dart_runtime_11.SpecMarkdownRejection(
+        return $tom_som_dart_runtime_14.SpecMarkdownRejection(
           line: line,
           reason: reason,
           message: message,
@@ -15258,25 +15900,25 @@ BridgedClass _createSpecMarkdownRejectionBridge() {
     },
     getters: {
       'line': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownRejection>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownRejection>(
             target,
             'SpecMarkdownRejection',
           )
           .line,
       'reason': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownRejection>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownRejection>(
             target,
             'SpecMarkdownRejection',
           )
           .reason,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownRejection>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownRejection>(
             target,
             'SpecMarkdownRejection',
           )
           .message,
       'anchor': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownRejection>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownRejection>(
             target,
             'SpecMarkdownRejection',
           )
@@ -15285,7 +15927,7 @@ BridgedClass _createSpecMarkdownRejectionBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownRejection>(
+            .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownRejection>(
               target,
               'SpecMarkdownRejection',
             );
@@ -15311,9 +15953,9 @@ BridgedClass _createSpecMarkdownRejectionBridge() {
 
 BridgedClass _createSpecMarkdownResultBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_11.SpecMarkdownResult,
+    nativeType: $tom_som_dart_runtime_14.SpecMarkdownResult,
     name: 'SpecMarkdownResult',
-    isAssignable: (v) => v is $tom_som_dart_runtime_11.SpecMarkdownResult,
+    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecMarkdownResult,
     constructors: {
       '': (visitor, positional, named) {
         if (!named.containsKey('content') || named['content'] == null) {
@@ -15349,7 +15991,7 @@ BridgedClass _createSpecMarkdownResultBridge() {
           );
         }
         final rejections = D4
-            .coerceList<$tom_som_dart_runtime_11.SpecMarkdownRejection>(
+            .coerceList<$tom_som_dart_runtime_14.SpecMarkdownRejection>(
               named['rejections'],
               'rejections',
             );
@@ -15374,6 +16016,9 @@ BridgedClass _createSpecMarkdownResultBridge() {
         final units = named.containsKey('units') && named['units'] != null
             ? D4.coerceMap<String, String>(named['units'], 'units')
             : const <String, String>{};
+        final changes = named.containsKey('changes') && named['changes'] != null
+            ? D4.coerceMap<String, String>(named['changes'], 'changes')
+            : const <String, String>{};
         final keptContent =
             named.containsKey('keptContent') && named['keptContent'] != null
             ? D4.coerceMap<String, String>(named['keptContent'], 'keptContent')
@@ -15382,7 +16027,7 @@ BridgedClass _createSpecMarkdownResultBridge() {
           named,
           'readableHeader',
         );
-        return $tom_som_dart_runtime_11.SpecMarkdownResult(
+        return $tom_som_dart_runtime_14.SpecMarkdownResult(
           content: content,
           forms: forms,
           lists: lists,
@@ -15391,6 +16036,7 @@ BridgedClass _createSpecMarkdownResultBridge() {
           headlines: headlines,
           codeSpecs: codeSpecs,
           units: units,
+          changes: changes,
           keptContent: keptContent,
           readableHeader: readableHeader,
         );
@@ -15398,80 +16044,86 @@ BridgedClass _createSpecMarkdownResultBridge() {
     },
     getters: {
       'readableHeader': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
             target,
             'SpecMarkdownResult',
           )
           .readableHeader,
       'content': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
             target,
             'SpecMarkdownResult',
           )
           .content,
       'keptContent': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
             target,
             'SpecMarkdownResult',
           )
           .keptContent,
       'forms': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
             target,
             'SpecMarkdownResult',
           )
           .forms,
       'lists': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
             target,
             'SpecMarkdownResult',
           )
           .lists,
       'headlines': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
             target,
             'SpecMarkdownResult',
           )
           .headlines,
       'codeSpecs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
             target,
             'SpecMarkdownResult',
           )
           .codeSpecs,
       'units': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
             target,
             'SpecMarkdownResult',
           )
           .units,
+      'changes': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
+            target,
+            'SpecMarkdownResult',
+          )
+          .changes,
       'rejections': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
             target,
             'SpecMarkdownResult',
           )
           .rejections,
       'rootPrefixes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
             target,
             'SpecMarkdownResult',
           )
           .rootPrefixes,
       'isClean': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
             target,
             'SpecMarkdownResult',
           )
           .isClean,
       'appliedCount': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownResult>(
             target,
             'SpecMarkdownResult',
           )
           .appliedCount,
     },
     constructorSignatures: {
-      '': 'SpecMarkdownResult({required Map<String, String> content, required Map<String, Map<String, String>> forms, required Map<String, Map<String, Object?>> lists, required List<SpecMarkdownRejection> rejections, required Set<String> rootPrefixes, Map<String, String> headlines = const {}, Map<String, String> codeSpecs = const {}, Map<String, String> units = const {}, Map<String, String> keptContent = const {}, String? readableHeader})',
+      '': 'SpecMarkdownResult({required Map<String, String> content, required Map<String, Map<String, String>> forms, required Map<String, Map<String, Object?>> lists, required List<SpecMarkdownRejection> rejections, required Set<String> rootPrefixes, Map<String, String> headlines = const {}, Map<String, String> codeSpecs = const {}, Map<String, String> units = const {}, Map<String, String> changes = const {}, Map<String, String> keptContent = const {}, String? readableHeader})',
     },
     getterSignatures: {
       'readableHeader': 'String? get readableHeader',
@@ -15482,6 +16134,7 @@ BridgedClass _createSpecMarkdownResultBridge() {
       'headlines': 'Map<String, String> get headlines',
       'codeSpecs': 'Map<String, String> get codeSpecs',
       'units': 'Map<String, String> get units',
+      'changes': 'Map<String, String> get changes',
       'rejections': 'List<SpecMarkdownRejection> get rejections',
       'rootPrefixes': 'Set<String> get rootPrefixes',
       'isClean': 'bool get isClean',
@@ -15496,24 +16149,24 @@ BridgedClass _createSpecMarkdownResultBridge() {
 
 BridgedClass _createSpecMarkdownImportBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_11.SpecMarkdownImport,
+    nativeType: $tom_som_dart_runtime_14.SpecMarkdownImport,
     name: 'SpecMarkdownImport',
-    isAssignable: (v) => v is $tom_som_dart_runtime_11.SpecMarkdownImport,
+    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecMarkdownImport,
     constructors: {
       '': (visitor, positional, named) {
         final document = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecDocument>(
               named,
               'document',
               'SpecMarkdownImport',
             );
         final result = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_11.SpecMarkdownResult>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_14.SpecMarkdownResult>(
               named,
               'result',
               'SpecMarkdownImport',
             );
-        return $tom_som_dart_runtime_11.SpecMarkdownImport(
+        return $tom_som_dart_runtime_14.SpecMarkdownImport(
           document: document,
           result: result,
         );
@@ -15521,19 +16174,19 @@ BridgedClass _createSpecMarkdownImportBridge() {
     },
     getters: {
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownImport>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownImport>(
             target,
             'SpecMarkdownImport',
           )
           .document,
       'result': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownImport>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownImport>(
             target,
             'SpecMarkdownImport',
           )
           .result,
       'rejections': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownImport>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownImport>(
             target,
             'SpecMarkdownImport',
           )
@@ -15556,20 +16209,20 @@ BridgedClass _createSpecMarkdownImportBridge() {
 
 BridgedClass _createSpecDocumentMarkdownBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_11.SpecDocumentMarkdown,
+    nativeType: $tom_som_dart_runtime_14.SpecDocumentMarkdown,
     name: 'SpecDocumentMarkdown',
-    isAssignable: (v) => v is $tom_som_dart_runtime_11.SpecDocumentMarkdown,
+    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecDocumentMarkdown,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecDocumentMarkdown');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'SpecDocumentMarkdown',
         );
         final document = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
               positional,
               1,
               'document',
@@ -15606,7 +16259,7 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
           named['linkTargets'],
           'linkTargets',
         );
-        return $tom_som_dart_runtime_11.SpecDocumentMarkdown(
+        return $tom_som_dart_runtime_14.SpecDocumentMarkdown(
           model,
           document,
           fileStem: fileStem,
@@ -15621,55 +16274,55 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
     },
     getters: {
       'linkTargets': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecDocumentMarkdown>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecDocumentMarkdown>(
             target,
             'SpecDocumentMarkdown',
           )
           .linkTargets,
       'generatedParts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecDocumentMarkdown>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecDocumentMarkdown>(
             target,
             'SpecDocumentMarkdown',
           )
           .generatedParts,
       'linkedMarkers': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecDocumentMarkdown>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecDocumentMarkdown>(
             target,
             'SpecDocumentMarkdown',
           )
           .linkedMarkers,
       'headingDivs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecDocumentMarkdown>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecDocumentMarkdown>(
             target,
             'SpecDocumentMarkdown',
           )
           .headingDivs,
       'readableHeader': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecDocumentMarkdown>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecDocumentMarkdown>(
             target,
             'SpecDocumentMarkdown',
           )
           .readableHeader,
       'fileStem': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecDocumentMarkdown>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecDocumentMarkdown>(
             target,
             'SpecDocumentMarkdown',
           )
           .fileStem,
       'documentFiles': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecDocumentMarkdown>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecDocumentMarkdown>(
             target,
             'SpecDocumentMarkdown',
           )
           .documentFiles,
       'model': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecDocumentMarkdown>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecDocumentMarkdown>(
             target,
             'SpecDocumentMarkdown',
           )
           .model,
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecDocumentMarkdown>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecDocumentMarkdown>(
             target,
             'SpecDocumentMarkdown',
           )
@@ -15678,12 +16331,12 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
     methods: {
       'exportRoot': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_11.SpecDocumentMarkdown>(
+            .validateTarget<$tom_som_dart_runtime_14.SpecDocumentMarkdown>(
               target,
               'SpecDocumentMarkdown',
             );
         D4.requireMinArgs(positional, 1, 'exportRoot');
-        final root = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecRoot>(
+        final root = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecRoot>(
           positional,
           0,
           'root',
@@ -15693,12 +16346,12 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
       },
       'exportRootWithMap': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_11.SpecDocumentMarkdown>(
+            .validateTarget<$tom_som_dart_runtime_14.SpecDocumentMarkdown>(
               target,
               'SpecDocumentMarkdown',
             );
         D4.requireMinArgs(positional, 1, 'exportRootWithMap');
-        final root = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecRoot>(
+        final root = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecRoot>(
           positional,
           0,
           'root',
@@ -15708,7 +16361,7 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
       },
       'parse': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_11.SpecDocumentMarkdown>(
+            .validateTarget<$tom_som_dart_runtime_14.SpecDocumentMarkdown>(
               target,
               'SpecDocumentMarkdown',
             );
@@ -15719,21 +16372,21 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
     },
     staticGetters: {
       'layoutTableHeader': (visitor) =>
-          $tom_som_dart_runtime_11.SpecDocumentMarkdown.layoutTableHeader,
+          $tom_som_dart_runtime_14.SpecDocumentMarkdown.layoutTableHeader,
       'headingDivStyleStart': (visitor) =>
-          $tom_som_dart_runtime_11.SpecDocumentMarkdown.headingDivStyleStart,
+          $tom_som_dart_runtime_14.SpecDocumentMarkdown.headingDivStyleStart,
       'headingDivLine': (visitor) =>
-          $tom_som_dart_runtime_11.SpecDocumentMarkdown.headingDivLine,
+          $tom_som_dart_runtime_14.SpecDocumentMarkdown.headingDivLine,
       'appendixMarker': (visitor) =>
-          $tom_som_dart_runtime_11.SpecDocumentMarkdown.appendixMarker,
+          $tom_som_dart_runtime_14.SpecDocumentMarkdown.appendixMarker,
       'readableComment': (visitor) =>
-          $tom_som_dart_runtime_11.SpecDocumentMarkdown.readableComment,
+          $tom_som_dart_runtime_14.SpecDocumentMarkdown.readableComment,
       'headingLine': (visitor) =>
-          $tom_som_dart_runtime_11.SpecDocumentMarkdown.headingLine,
+          $tom_som_dart_runtime_14.SpecDocumentMarkdown.headingLine,
       'headlineComment': (visitor) =>
-          $tom_som_dart_runtime_11.SpecDocumentMarkdown.headlineComment,
+          $tom_som_dart_runtime_14.SpecDocumentMarkdown.headlineComment,
       'docspecComment': (visitor) =>
-          $tom_som_dart_runtime_11.SpecDocumentMarkdown.docspecComment,
+          $tom_som_dart_runtime_14.SpecDocumentMarkdown.docspecComment,
     },
     staticMethods: {
       'titleCase': (visitor, positional, named, typeArgs) {
@@ -15744,7 +16397,7 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
           'name',
           'titleCase',
         );
-        return $tom_som_dart_runtime_11.SpecDocumentMarkdown.titleCase(name);
+        return $tom_som_dart_runtime_14.SpecDocumentMarkdown.titleCase(name);
       },
       'kebabCase': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'kebabCase');
@@ -15754,7 +16407,7 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
           'title',
           'kebabCase',
         );
-        return $tom_som_dart_runtime_11.SpecDocumentMarkdown.kebabCase(title);
+        return $tom_som_dart_runtime_14.SpecDocumentMarkdown.kebabCase(title);
       },
       'itemTitleStem': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'itemTitleStem');
@@ -15764,7 +16417,7 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
           'elementClassName',
           'itemTitleStem',
         );
-        return $tom_som_dart_runtime_11.SpecDocumentMarkdown.itemTitleStem(
+        return $tom_som_dart_runtime_14.SpecDocumentMarkdown.itemTitleStem(
           elementClassName,
         );
       },
@@ -15776,7 +16429,7 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
           'fieldName',
           'formLabel',
         );
-        return $tom_som_dart_runtime_11.SpecDocumentMarkdown.formLabel(
+        return $tom_som_dart_runtime_14.SpecDocumentMarkdown.formLabel(
           fieldName,
         );
       },
@@ -15788,7 +16441,7 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
           'value',
           'wrappedParagraphJoined',
         );
-        return $tom_som_dart_runtime_11
+        return $tom_som_dart_runtime_14
             .SpecDocumentMarkdown.wrappedParagraphJoined(value);
       },
       'headingDivIndent': (visitor, positional, named, typeArgs) {
@@ -15799,7 +16452,7 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
           'depth',
           'headingDivIndent',
         );
-        return $tom_som_dart_runtime_11.SpecDocumentMarkdown.headingDivIndent(
+        return $tom_som_dart_runtime_14.SpecDocumentMarkdown.headingDivIndent(
           depth,
         );
       },
@@ -15811,17 +16464,17 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
           'line',
           'headingDiv',
         );
-        return $tom_som_dart_runtime_11.SpecDocumentMarkdown.headingDiv(line);
+        return $tom_som_dart_runtime_14.SpecDocumentMarkdown.headingDiv(line);
       },
       'itemStemOf': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'itemStemOf');
-        final node = D4.getRequiredArg<$tom_som_dart_runtime_22.SomMetaNode>(
+        final node = D4.getRequiredArg<$tom_som_dart_runtime_25.SomMetaNode>(
           positional,
           0,
           'node',
           'itemStemOf',
         );
-        return $tom_som_dart_runtime_11.SpecDocumentMarkdown.itemStemOf(node);
+        return $tom_som_dart_runtime_14.SpecDocumentMarkdown.itemStemOf(node);
       },
       'codeSpecOf': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'codeSpecOf');
@@ -15831,7 +16484,7 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
           'region',
           'codeSpecOf',
         );
-        return $tom_som_dart_runtime_11.SpecDocumentMarkdown.codeSpecOf(region);
+        return $tom_som_dart_runtime_14.SpecDocumentMarkdown.codeSpecOf(region);
       },
       'unitsOf': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'unitsOf');
@@ -15841,7 +16494,17 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
           'region',
           'unitsOf',
         );
-        return $tom_som_dart_runtime_11.SpecDocumentMarkdown.unitsOf(region);
+        return $tom_som_dart_runtime_14.SpecDocumentMarkdown.unitsOf(region);
+      },
+      'changesOf': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'changesOf');
+        final region = D4.getRequiredArg<String>(
+          positional,
+          0,
+          'region',
+          'changesOf',
+        );
+        return $tom_som_dart_runtime_14.SpecDocumentMarkdown.changesOf(region);
       },
     },
     constructorSignatures: {
@@ -15875,6 +16538,7 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
       'itemStemOf': 'String itemStemOf(SomMetaNode node)',
       'codeSpecOf': 'String codeSpecOf(String region)',
       'unitsOf': 'String unitsOf(String region)',
+      'changesOf': 'String changesOf(String region)',
     },
     staticGetterSignatures: {
       'layoutTableHeader': 'RegExp get layoutTableHeader',
@@ -15895,17 +16559,17 @@ BridgedClass _createSpecDocumentMarkdownBridge() {
 
 BridgedClass _createMarkdownFenceTrackerBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_11.MarkdownFenceTracker,
+    nativeType: $tom_som_dart_runtime_14.MarkdownFenceTracker,
     name: 'MarkdownFenceTracker',
-    isAssignable: (v) => v is $tom_som_dart_runtime_11.MarkdownFenceTracker,
+    isAssignable: (v) => v is $tom_som_dart_runtime_14.MarkdownFenceTracker,
     constructors: {
       '': (visitor, positional, named) {
-        return $tom_som_dart_runtime_11.MarkdownFenceTracker();
+        return $tom_som_dart_runtime_14.MarkdownFenceTracker();
       },
     },
     getters: {
       'inFence': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.MarkdownFenceTracker>(
+          .validateTarget<$tom_som_dart_runtime_14.MarkdownFenceTracker>(
             target,
             'MarkdownFenceTracker',
           )
@@ -15914,7 +16578,7 @@ BridgedClass _createMarkdownFenceTrackerBridge() {
     methods: {
       'feed': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_11.MarkdownFenceTracker>(
+            .validateTarget<$tom_som_dart_runtime_14.MarkdownFenceTracker>(
               target,
               'MarkdownFenceTracker',
             );
@@ -15936,9 +16600,9 @@ BridgedClass _createMarkdownFenceTrackerBridge() {
 
 BridgedClass _createSpecMarkdownRenditionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_11.SpecMarkdownRendition,
+    nativeType: $tom_som_dart_runtime_14.SpecMarkdownRendition,
     name: 'SpecMarkdownRendition',
-    isAssignable: (v) => v is $tom_som_dart_runtime_11.SpecMarkdownRendition,
+    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecMarkdownRendition,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecMarkdownRendition');
@@ -15957,7 +16621,7 @@ BridgedClass _createSpecMarkdownRenditionBridge() {
           positional[1],
           'headingPaths',
         );
-        return $tom_som_dart_runtime_11.SpecMarkdownRendition(
+        return $tom_som_dart_runtime_14.SpecMarkdownRendition(
           markdown,
           headingPaths,
         );
@@ -15965,13 +16629,13 @@ BridgedClass _createSpecMarkdownRenditionBridge() {
     },
     getters: {
       'markdown': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownRendition>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownRendition>(
             target,
             'SpecMarkdownRendition',
           )
           .markdown,
       'headingPaths': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownRendition>(
+          .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownRendition>(
             target,
             'SpecMarkdownRendition',
           )
@@ -15980,7 +16644,7 @@ BridgedClass _createSpecMarkdownRenditionBridge() {
     methods: {
       'pathAtLine': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_11.SpecMarkdownRendition>(
+            .validateTarget<$tom_som_dart_runtime_14.SpecMarkdownRendition>(
               target,
               'SpecMarkdownRendition',
             );
@@ -16011,9 +16675,9 @@ BridgedClass _createSpecMarkdownRenditionBridge() {
 
 BridgedClass _createSpecSetRenditionMemberBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_13.SpecSetRenditionMember,
+    nativeType: $tom_som_dart_runtime_16.SpecSetRenditionMember,
     name: 'SpecSetRenditionMember',
-    isAssignable: (v) => v is $tom_som_dart_runtime_13.SpecSetRenditionMember,
+    isAssignable: (v) => v is $tom_som_dart_runtime_16.SpecSetRenditionMember,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 3, 'SpecSetRenditionMember');
@@ -16024,19 +16688,19 @@ BridgedClass _createSpecSetRenditionMemberBridge() {
           'SpecSetRenditionMember',
         );
         final document = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
               positional,
               1,
               'document',
               'SpecSetRenditionMember',
             );
-        final root = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecRoot>(
+        final root = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecRoot>(
           positional,
           2,
           'root',
           'SpecSetRenditionMember',
         );
-        return $tom_som_dart_runtime_13.SpecSetRenditionMember(
+        return $tom_som_dart_runtime_16.SpecSetRenditionMember(
           file,
           document,
           root,
@@ -16045,19 +16709,19 @@ BridgedClass _createSpecSetRenditionMemberBridge() {
     },
     getters: {
       'file': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_13.SpecSetRenditionMember>(
+          .validateTarget<$tom_som_dart_runtime_16.SpecSetRenditionMember>(
             target,
             'SpecSetRenditionMember',
           )
           .file,
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_13.SpecSetRenditionMember>(
+          .validateTarget<$tom_som_dart_runtime_16.SpecSetRenditionMember>(
             target,
             'SpecSetRenditionMember',
           )
           .document,
       'root': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_13.SpecSetRenditionMember>(
+          .validateTarget<$tom_som_dart_runtime_16.SpecSetRenditionMember>(
             target,
             'SpecSetRenditionMember',
           )
@@ -16080,15 +16744,15 @@ BridgedClass _createSpecSetRenditionMemberBridge() {
 
 BridgedClass _createSpecDocumentSetErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecDocumentSetError,
+    nativeType: $tom_som_dart_runtime_15.SpecDocumentSetError,
     name: 'SpecDocumentSetError',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecDocumentSetError,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecDocumentSetError,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 3, 'SpecDocumentSetError');
         final refusal = D4
-            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocumentSetRefusal>(
+            .getRequiredArg<$tom_som_dart_runtime_15.SpecDocumentSetRefusal>(
               positional,
               0,
               'refusal',
@@ -16107,7 +16771,7 @@ BridgedClass _createSpecDocumentSetErrorBridge() {
           'SpecDocumentSetError',
         );
         final className = D4.getOptionalNamedArg<String?>(named, 'className');
-        return $tom_som_dart_runtime_12.SpecDocumentSetError(
+        return $tom_som_dart_runtime_15.SpecDocumentSetError(
           refusal,
           documents,
           message,
@@ -16117,25 +16781,25 @@ BridgedClass _createSpecDocumentSetErrorBridge() {
     },
     getters: {
       'refusal': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSetError>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSetError>(
             target,
             'SpecDocumentSetError',
           )
           .refusal,
       'documents': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSetError>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSetError>(
             target,
             'SpecDocumentSetError',
           )
           .documents,
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSetError>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSetError>(
             target,
             'SpecDocumentSetError',
           )
           .className,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSetError>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSetError>(
             target,
             'SpecDocumentSetError',
           )
@@ -16144,7 +16808,7 @@ BridgedClass _createSpecDocumentSetErrorBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSetError>(
+            .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSetError>(
               target,
               'SpecDocumentSetError',
             );
@@ -16152,7 +16816,7 @@ BridgedClass _createSpecDocumentSetErrorBridge() {
       },
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSetError>(
+            .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSetError>(
               target,
               'SpecDocumentSetError',
             );
@@ -16181,9 +16845,9 @@ BridgedClass _createSpecDocumentSetErrorBridge() {
 
 BridgedClass _createSpecSyncPairBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecSyncPair,
+    nativeType: $tom_som_dart_runtime_15.SpecSyncPair,
     name: 'SpecSyncPair',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecSyncPair,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecSyncPair,
     constructors: {
       '': (visitor, positional, named) {
         final className = D4.getRequiredNamedArg<String>(
@@ -16211,11 +16875,11 @@ BridgedClass _createSpecSyncPairBridge() {
           'detailRoot',
           'SpecSyncPair',
         );
-        final sync = D4.getOptionalNamedArg<$tom_som_dart_runtime_25.SpecSync?>(
+        final sync = D4.getOptionalNamedArg<$tom_som_dart_runtime_28.SpecSync?>(
           named,
           'sync',
         );
-        return $tom_som_dart_runtime_12.SpecSyncPair(
+        return $tom_som_dart_runtime_15.SpecSyncPair(
           className: className,
           sectionId: sectionId,
           blueprintAnchor: blueprintAnchor,
@@ -16227,37 +16891,37 @@ BridgedClass _createSpecSyncPairBridge() {
     },
     getters: {
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncPair>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncPair>(
             target,
             'SpecSyncPair',
           )
           .className,
       'sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncPair>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncPair>(
             target,
             'SpecSyncPair',
           )
           .sectionId,
       'blueprintAnchor': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncPair>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncPair>(
             target,
             'SpecSyncPair',
           )
           .blueprintAnchor,
       'detailAnchor': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncPair>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncPair>(
             target,
             'SpecSyncPair',
           )
           .detailAnchor,
       'detailRoot': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncPair>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncPair>(
             target,
             'SpecSyncPair',
           )
           .detailRoot,
       'sync': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncPair>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncPair>(
             target,
             'SpecSyncPair',
           )
@@ -16265,7 +16929,7 @@ BridgedClass _createSpecSyncPairBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecSyncPair>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecSyncPair>(
           target,
           'SpecSyncPair',
         );
@@ -16293,13 +16957,13 @@ BridgedClass _createSpecSyncPairBridge() {
 
 BridgedClass _createSpecDocumentSetBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecDocumentSet,
+    nativeType: $tom_som_dart_runtime_15.SpecDocumentSet,
     name: 'SpecDocumentSet',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecDocumentSet,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecDocumentSet,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecDocumentSet');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
@@ -16311,58 +16975,58 @@ BridgedClass _createSpecDocumentSetBridge() {
           );
         }
         final documents = D4
-            .coerceMap<String, $tom_som_dart_runtime_9.SpecDocument>(
+            .coerceMap<String, $tom_som_dart_runtime_12.SpecDocument>(
               positional[1],
               'documents',
             );
-        return $tom_som_dart_runtime_12.SpecDocumentSet(model, documents);
+        return $tom_som_dart_runtime_15.SpecDocumentSet(model, documents);
       },
     },
     getters: {
       'model': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
             target,
             'SpecDocumentSet',
           )
           .model,
       'refl': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
             target,
             'SpecDocumentSet',
           )
           .refl,
       'blueprintRoot': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
             target,
             'SpecDocumentSet',
           )
           .blueprintRoot,
       'blueprint': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
             target,
             'SpecDocumentSet',
           )
           .blueprint,
       'roots': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
             target,
             'SpecDocumentSet',
           )
           .roots,
       'names': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
             target,
             'SpecDocumentSet',
           )
           .names,
       'missingRoots': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
             target,
             'SpecDocumentSet',
           )
           .missingRoots,
       'pairs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
             target,
             'SpecDocumentSet',
           )
@@ -16370,7 +17034,7 @@ BridgedClass _createSpecDocumentSetBridge() {
     },
     methods: {
       'document': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
           target,
           'SpecDocumentSet',
         );
@@ -16384,7 +17048,7 @@ BridgedClass _createSpecDocumentSetBridge() {
         return t.document(rootType);
       },
       'nameOf': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
           target,
           'SpecDocumentSet',
         );
@@ -16398,14 +17062,14 @@ BridgedClass _createSpecDocumentSetBridge() {
         return t.nameOf(rootType);
       },
       'put': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
           target,
           'SpecDocumentSet',
         );
         D4.requireMinArgs(positional, 2, 'put');
         final name = D4.getRequiredArg<String>(positional, 0, 'name', 'put');
         final document = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
               positional,
               1,
               'document',
@@ -16415,7 +17079,7 @@ BridgedClass _createSpecDocumentSetBridge() {
         return null;
       },
       'rootOf': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
           target,
           'SpecDocumentSet',
         );
@@ -16424,7 +17088,7 @@ BridgedClass _createSpecDocumentSetBridge() {
         return t.rootOf(name);
       },
       '[]': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecDocumentSet>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecDocumentSet>(
           target,
           'SpecDocumentSet',
         );
@@ -16440,7 +17104,7 @@ BridgedClass _createSpecDocumentSetBridge() {
     staticMethods: {
       'load': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'load');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
@@ -16452,11 +17116,11 @@ BridgedClass _createSpecDocumentSetBridge() {
           );
         }
         final files = D4.coerceList<String>(positional[1], 'files');
-        return $tom_som_dart_runtime_12.SpecDocumentSet.load(model, files);
+        return $tom_som_dart_runtime_15.SpecDocumentSet.load(model, files);
       },
       'fromFragments': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'fromFragments');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
@@ -16468,11 +17132,11 @@ BridgedClass _createSpecDocumentSetBridge() {
           );
         }
         final fragments = D4
-            .coerceMap<String, $tom_som_dart_runtime_9.SpecDocument>(
+            .coerceMap<String, $tom_som_dart_runtime_12.SpecDocument>(
               positional[1],
               'fragments',
             );
-        return $tom_som_dart_runtime_12.SpecDocumentSet.fromFragments(
+        return $tom_som_dart_runtime_15.SpecDocumentSet.fromFragments(
           model,
           fragments,
         );
@@ -16511,9 +17175,9 @@ BridgedClass _createSpecDocumentSetBridge() {
 
 BridgedClass _createSpecSyncPlaceBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecSyncPlace,
+    nativeType: $tom_som_dart_runtime_15.SpecSyncPlace,
     name: 'SpecSyncPlace',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecSyncPlace,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecSyncPlace,
     constructors: {
       '': (visitor, positional, named) {
         final document = D4.getRequiredNamedArg<String?>(
@@ -16538,7 +17202,7 @@ BridgedClass _createSpecSyncPlaceBridge() {
           'pendingMarks',
           false,
         );
-        return $tom_som_dart_runtime_12.SpecSyncPlace(
+        return $tom_som_dart_runtime_15.SpecSyncPlace(
           document: document,
           root: root,
           path: path,
@@ -16550,37 +17214,37 @@ BridgedClass _createSpecSyncPlaceBridge() {
     },
     getters: {
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncPlace>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncPlace>(
             target,
             'SpecSyncPlace',
           )
           .document,
       'root': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncPlace>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncPlace>(
             target,
             'SpecSyncPlace',
           )
           .root,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncPlace>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncPlace>(
             target,
             'SpecSyncPlace',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncPlace>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncPlace>(
             target,
             'SpecSyncPlace',
           )
           .field,
       'value': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncPlace>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncPlace>(
             target,
             'SpecSyncPlace',
           )
           .value,
       'pendingMarks': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncPlace>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncPlace>(
             target,
             'SpecSyncPlace',
           )
@@ -16588,7 +17252,7 @@ BridgedClass _createSpecSyncPlaceBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecSyncPlace>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecSyncPlace>(
           target,
           'SpecSyncPlace',
         );
@@ -16616,13 +17280,13 @@ BridgedClass _createSpecSyncPlaceBridge() {
 
 BridgedClass _createSpecSyncFindingBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecSyncFinding,
+    nativeType: $tom_som_dart_runtime_15.SpecSyncFinding,
     name: 'SpecSyncFinding',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecSyncFinding,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecSyncFinding,
     constructors: {
       '': (visitor, positional, named) {
         final code = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecSyncCode>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_15.SpecSyncCode>(
               named,
               'code',
               'SpecSyncFinding',
@@ -16633,25 +17297,25 @@ BridgedClass _createSpecSyncFindingBridge() {
           'SpecSyncFinding',
         );
         final blueprint = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecSyncPlace>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_15.SpecSyncPlace>(
               named,
               'blueprint',
               'SpecSyncFinding',
             );
         final detail = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecSyncPlace>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_15.SpecSyncPlace>(
               named,
               'detail',
               'SpecSyncFinding',
             );
         final holder = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecSyncHolder>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_15.SpecSyncHolder>(
               named,
               'holder',
               'SpecSyncFinding',
             );
         final resolution = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecSyncResolution>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_15.SpecSyncResolution>(
               named,
               'resolution',
               'SpecSyncFinding',
@@ -16661,7 +17325,7 @@ BridgedClass _createSpecSyncFindingBridge() {
           'message',
           'SpecSyncFinding',
         );
-        return $tom_som_dart_runtime_12.SpecSyncFinding(
+        return $tom_som_dart_runtime_15.SpecSyncFinding(
           code: code,
           pair: pair,
           blueprint: blueprint,
@@ -16674,49 +17338,49 @@ BridgedClass _createSpecSyncFindingBridge() {
     },
     getters: {
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncFinding>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncFinding>(
             target,
             'SpecSyncFinding',
           )
           .code,
       'pair': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncFinding>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncFinding>(
             target,
             'SpecSyncFinding',
           )
           .pair,
       'blueprint': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncFinding>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncFinding>(
             target,
             'SpecSyncFinding',
           )
           .blueprint,
       'detail': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncFinding>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncFinding>(
             target,
             'SpecSyncFinding',
           )
           .detail,
       'holder': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncFinding>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncFinding>(
             target,
             'SpecSyncFinding',
           )
           .holder,
       'resolution': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncFinding>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncFinding>(
             target,
             'SpecSyncFinding',
           )
           .resolution,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncFinding>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncFinding>(
             target,
             'SpecSyncFinding',
           )
           .message,
       'isInfo': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncFinding>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncFinding>(
             target,
             'SpecSyncFinding',
           )
@@ -16724,7 +17388,7 @@ BridgedClass _createSpecSyncFindingBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecSyncFinding>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecSyncFinding>(
           target,
           'SpecSyncFinding',
         );
@@ -16754,9 +17418,9 @@ BridgedClass _createSpecSyncFindingBridge() {
 
 BridgedClass _createSpecSyncReportBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecSyncReport,
+    nativeType: $tom_som_dart_runtime_15.SpecSyncReport,
     name: 'SpecSyncReport',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecSyncReport,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecSyncReport,
     constructors: {
       '': (visitor, positional, named) {
         if (!named.containsKey('findings') || named['findings'] == null) {
@@ -16765,7 +17429,7 @@ BridgedClass _createSpecSyncReportBridge() {
           );
         }
         final findings = D4
-            .coerceList<$tom_som_dart_runtime_12.SpecSyncFinding>(
+            .coerceList<$tom_som_dart_runtime_15.SpecSyncFinding>(
               named['findings'],
               'findings',
             );
@@ -16778,7 +17442,7 @@ BridgedClass _createSpecSyncReportBridge() {
         final documentFindings = D4
             .coerceMap<
               String,
-              List<$tom_som_dart_runtime_39.SpecValidationError>
+              List<$tom_som_dart_runtime_42.SpecValidationError>
             >(named['documentFindings'], 'documentFindings');
         if (!named.containsKey('notStarted') || named['notStarted'] == null) {
           throw ArgumentError(
@@ -16794,7 +17458,7 @@ BridgedClass _createSpecSyncReportBridge() {
                 named['notStartedPairs'] != null
             ? D4.coerceList<String>(named['notStartedPairs'], 'notStartedPairs')
             : const <String>[];
-        return $tom_som_dart_runtime_12.SpecSyncReport(
+        return $tom_som_dart_runtime_15.SpecSyncReport(
           findings: findings,
           documentFindings: documentFindings,
           notStarted: notStarted,
@@ -16804,31 +17468,31 @@ BridgedClass _createSpecSyncReportBridge() {
     },
     getters: {
       'findings': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncReport>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncReport>(
             target,
             'SpecSyncReport',
           )
           .findings,
       'documentFindings': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncReport>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncReport>(
             target,
             'SpecSyncReport',
           )
           .documentFindings,
       'notStarted': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncReport>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncReport>(
             target,
             'SpecSyncReport',
           )
           .notStarted,
       'notStartedPairs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncReport>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncReport>(
             target,
             'SpecSyncReport',
           )
           .notStartedPairs,
       'clean': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecSyncReport>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecSyncReport>(
             target,
             'SpecSyncReport',
           )
@@ -16836,21 +17500,21 @@ BridgedClass _createSpecSyncReportBridge() {
     },
     methods: {
       'countsByCode': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecSyncReport>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecSyncReport>(
           target,
           'SpecSyncReport',
         );
         return t.countsByCode();
       },
       'countsByResolution': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecSyncReport>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecSyncReport>(
           target,
           'SpecSyncReport',
         );
         return t.countsByResolution();
       },
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecSyncReport>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecSyncReport>(
           target,
           'SpecSyncReport',
         );
@@ -16882,9 +17546,9 @@ BridgedClass _createSpecSyncReportBridge() {
 
 BridgedClass _createSpecRenameErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecRenameError,
+    nativeType: $tom_som_dart_runtime_15.SpecRenameError,
     name: 'SpecRenameError',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecRenameError,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecRenameError,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -16901,18 +17565,18 @@ BridgedClass _createSpecRenameErrorBridge() {
           'message',
           'SpecRenameError',
         );
-        return $tom_som_dart_runtime_12.SpecRenameError(documents, message);
+        return $tom_som_dart_runtime_15.SpecRenameError(documents, message);
       },
     },
     getters: {
       'documents': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecRenameError>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecRenameError>(
             target,
             'SpecRenameError',
           )
           .documents,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecRenameError>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecRenameError>(
             target,
             'SpecRenameError',
           )
@@ -16920,7 +17584,7 @@ BridgedClass _createSpecRenameErrorBridge() {
     },
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecRenameError>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecRenameError>(
           target,
           'SpecRenameError',
         );
@@ -16944,9 +17608,9 @@ BridgedClass _createSpecRenameErrorBridge() {
 
 BridgedClass _createSpecRenameChangeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecRenameChange,
+    nativeType: $tom_som_dart_runtime_15.SpecRenameChange,
     name: 'SpecRenameChange',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecRenameChange,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecRenameChange,
     constructors: {
       '': (visitor, positional, named) {
         final document = D4.getRequiredNamedArg<String>(
@@ -16975,7 +17639,7 @@ BridgedClass _createSpecRenameChangeBridge() {
           'SpecRenameChange',
         );
         final field = D4.getOptionalNamedArg<String?>(named, 'field');
-        return $tom_som_dart_runtime_12.SpecRenameChange(
+        return $tom_som_dart_runtime_15.SpecRenameChange(
           document: document,
           path: path,
           kind: kind,
@@ -16987,37 +17651,37 @@ BridgedClass _createSpecRenameChangeBridge() {
     },
     getters: {
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecRenameChange>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecRenameChange>(
             target,
             'SpecRenameChange',
           )
           .document,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecRenameChange>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecRenameChange>(
             target,
             'SpecRenameChange',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecRenameChange>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecRenameChange>(
             target,
             'SpecRenameChange',
           )
           .field,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecRenameChange>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecRenameChange>(
             target,
             'SpecRenameChange',
           )
           .kind,
       'oldValue': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecRenameChange>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecRenameChange>(
             target,
             'SpecRenameChange',
           )
           .oldValue,
       'newValue': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecRenameChange>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecRenameChange>(
             target,
             'SpecRenameChange',
           )
@@ -17025,7 +17689,7 @@ BridgedClass _createSpecRenameChangeBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecRenameChange>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecRenameChange>(
           target,
           'SpecRenameChange',
         );
@@ -17053,9 +17717,9 @@ BridgedClass _createSpecRenameChangeBridge() {
 
 BridgedClass _createSpecBackfillErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecBackfillError,
+    nativeType: $tom_som_dart_runtime_15.SpecBackfillError,
     name: 'SpecBackfillError',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecBackfillError,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecBackfillError,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -17071,7 +17735,7 @@ BridgedClass _createSpecBackfillErrorBridge() {
             'SpecBackfillError: Missing required argument "places" at position 1',
           );
         }
-        final places = D4.coerceList<$tom_som_dart_runtime_12.SpecSyncPlace>(
+        final places = D4.coerceList<$tom_som_dart_runtime_15.SpecSyncPlace>(
           positional[1],
           'places',
         );
@@ -17081,7 +17745,7 @@ BridgedClass _createSpecBackfillErrorBridge() {
           'message',
           'SpecBackfillError',
         );
-        return $tom_som_dart_runtime_12.SpecBackfillError(
+        return $tom_som_dart_runtime_15.SpecBackfillError(
           code,
           places,
           message,
@@ -17090,19 +17754,19 @@ BridgedClass _createSpecBackfillErrorBridge() {
     },
     getters: {
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillError>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillError>(
             target,
             'SpecBackfillError',
           )
           .code,
       'places': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillError>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillError>(
             target,
             'SpecBackfillError',
           )
           .places,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillError>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillError>(
             target,
             'SpecBackfillError',
           )
@@ -17110,14 +17774,14 @@ BridgedClass _createSpecBackfillErrorBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecBackfillError>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecBackfillError>(
           target,
           'SpecBackfillError',
         );
         return t.toJson();
       },
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecBackfillError>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecBackfillError>(
           target,
           'SpecBackfillError',
         );
@@ -17145,9 +17809,9 @@ BridgedClass _createSpecBackfillErrorBridge() {
 
 BridgedClass _createSpecBackfillChangeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecBackfillChange,
+    nativeType: $tom_som_dart_runtime_15.SpecBackfillChange,
     name: 'SpecBackfillChange',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecBackfillChange,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecBackfillChange,
     constructors: {
       '': (visitor, positional, named) {
         final pair = D4.getRequiredNamedArg<String>(
@@ -17176,7 +17840,7 @@ BridgedClass _createSpecBackfillChangeBridge() {
           'newValue',
           '',
         );
-        return $tom_som_dart_runtime_12.SpecBackfillChange(
+        return $tom_som_dart_runtime_15.SpecBackfillChange(
           pair: pair,
           kind: kind,
           path: path,
@@ -17188,37 +17852,37 @@ BridgedClass _createSpecBackfillChangeBridge() {
     },
     getters: {
       'pair': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillChange>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillChange>(
             target,
             'SpecBackfillChange',
           )
           .pair,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillChange>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillChange>(
             target,
             'SpecBackfillChange',
           )
           .kind,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillChange>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillChange>(
             target,
             'SpecBackfillChange',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillChange>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillChange>(
             target,
             'SpecBackfillChange',
           )
           .field,
       'oldValue': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillChange>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillChange>(
             target,
             'SpecBackfillChange',
           )
           .oldValue,
       'newValue': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillChange>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillChange>(
             target,
             'SpecBackfillChange',
           )
@@ -17227,7 +17891,7 @@ BridgedClass _createSpecBackfillChangeBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_12.SpecBackfillChange>(
+            .validateTarget<$tom_som_dart_runtime_15.SpecBackfillChange>(
               target,
               'SpecBackfillChange',
             );
@@ -17255,14 +17919,14 @@ BridgedClass _createSpecBackfillChangeBridge() {
 
 BridgedClass _createSpecBackfillLeftBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecBackfillLeft,
+    nativeType: $tom_som_dart_runtime_15.SpecBackfillLeft,
     name: 'SpecBackfillLeft',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecBackfillLeft,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecBackfillLeft,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecBackfillLeft');
         final finding = D4
-            .getRequiredArg<$tom_som_dart_runtime_12.SpecSyncFinding>(
+            .getRequiredArg<$tom_som_dart_runtime_15.SpecSyncFinding>(
               positional,
               0,
               'finding',
@@ -17274,18 +17938,18 @@ BridgedClass _createSpecBackfillLeftBridge() {
           'reason',
           'SpecBackfillLeft',
         );
-        return $tom_som_dart_runtime_12.SpecBackfillLeft(finding, reason);
+        return $tom_som_dart_runtime_15.SpecBackfillLeft(finding, reason);
       },
     },
     getters: {
       'finding': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillLeft>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillLeft>(
             target,
             'SpecBackfillLeft',
           )
           .finding,
       'reason': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillLeft>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillLeft>(
             target,
             'SpecBackfillLeft',
           )
@@ -17293,7 +17957,7 @@ BridgedClass _createSpecBackfillLeftBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecBackfillLeft>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecBackfillLeft>(
           target,
           'SpecBackfillLeft',
         );
@@ -17317,13 +17981,13 @@ BridgedClass _createSpecBackfillLeftBridge() {
 
 BridgedClass _createSpecBackfillResultBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecBackfillResult,
+    nativeType: $tom_som_dart_runtime_15.SpecBackfillResult,
     name: 'SpecBackfillResult',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecBackfillResult,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecBackfillResult,
     constructors: {
       '': (visitor, positional, named) {
         final blueprint = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecDocument>(
               named,
               'blueprint',
               'SpecBackfillResult',
@@ -17334,7 +17998,7 @@ BridgedClass _createSpecBackfillResultBridge() {
           );
         }
         final changes = D4
-            .coerceList<$tom_som_dart_runtime_12.SpecBackfillChange>(
+            .coerceList<$tom_som_dart_runtime_15.SpecBackfillChange>(
               named['changes'],
               'changes',
             );
@@ -17343,11 +18007,11 @@ BridgedClass _createSpecBackfillResultBridge() {
             'SpecBackfillResult: Missing required named argument "left"',
           );
         }
-        final left = D4.coerceList<$tom_som_dart_runtime_12.SpecBackfillLeft>(
+        final left = D4.coerceList<$tom_som_dart_runtime_15.SpecBackfillLeft>(
           named['left'],
           'left',
         );
-        return $tom_som_dart_runtime_12.SpecBackfillResult(
+        return $tom_som_dart_runtime_15.SpecBackfillResult(
           blueprint: blueprint,
           changes: changes,
           left: left,
@@ -17356,19 +18020,19 @@ BridgedClass _createSpecBackfillResultBridge() {
     },
     getters: {
       'blueprint': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillResult>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillResult>(
             target,
             'SpecBackfillResult',
           )
           .blueprint,
       'changes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillResult>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillResult>(
             target,
             'SpecBackfillResult',
           )
           .changes,
       'left': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecBackfillResult>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecBackfillResult>(
             target,
             'SpecBackfillResult',
           )
@@ -17377,7 +18041,7 @@ BridgedClass _createSpecBackfillResultBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_12.SpecBackfillResult>(
+            .validateTarget<$tom_som_dart_runtime_15.SpecBackfillResult>(
               target,
               'SpecBackfillResult',
             );
@@ -17402,9 +18066,9 @@ BridgedClass _createSpecBackfillResultBridge() {
 
 BridgedClass _createSpecPrefillErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecPrefillError,
+    nativeType: $tom_som_dart_runtime_15.SpecPrefillError,
     name: 'SpecPrefillError',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecPrefillError,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecPrefillError,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -17421,18 +18085,18 @@ BridgedClass _createSpecPrefillErrorBridge() {
           'message',
           'SpecPrefillError',
         );
-        return $tom_som_dart_runtime_12.SpecPrefillError(code, message);
+        return $tom_som_dart_runtime_15.SpecPrefillError(code, message);
       },
     },
     getters: {
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecPrefillError>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecPrefillError>(
             target,
             'SpecPrefillError',
           )
           .code,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecPrefillError>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecPrefillError>(
             target,
             'SpecPrefillError',
           )
@@ -17440,7 +18104,7 @@ BridgedClass _createSpecPrefillErrorBridge() {
     },
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecPrefillError>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecPrefillError>(
           target,
           'SpecPrefillError',
         );
@@ -17464,13 +18128,13 @@ BridgedClass _createSpecPrefillErrorBridge() {
 
 BridgedClass _createSpecPrefillResultBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_12.SpecPrefillResult,
+    nativeType: $tom_som_dart_runtime_15.SpecPrefillResult,
     name: 'SpecPrefillResult',
-    isAssignable: (v) => v is $tom_som_dart_runtime_12.SpecPrefillResult,
+    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecPrefillResult,
     constructors: {
       '': (visitor, positional, named) {
         final document = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecDocument>(
               named,
               'document',
               'SpecPrefillResult',
@@ -17505,7 +18169,7 @@ BridgedClass _createSpecPrefillResultBridge() {
           'skippedPairs',
         );
         final derived = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_21.SpecDeriveResult>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_24.SpecDeriveResult>(
               named,
               'derived',
               'SpecPrefillResult',
@@ -17516,11 +18180,11 @@ BridgedClass _createSpecPrefillResultBridge() {
           );
         }
         final findings = D4
-            .coerceList<$tom_som_dart_runtime_39.SpecValidationError>(
+            .coerceList<$tom_som_dart_runtime_42.SpecValidationError>(
               named['findings'],
               'findings',
             );
-        return $tom_som_dart_runtime_12.SpecPrefillResult(
+        return $tom_som_dart_runtime_15.SpecPrefillResult(
           document: document,
           name: name,
           created: created,
@@ -17533,43 +18197,43 @@ BridgedClass _createSpecPrefillResultBridge() {
     },
     getters: {
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecPrefillResult>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecPrefillResult>(
             target,
             'SpecPrefillResult',
           )
           .document,
       'name': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecPrefillResult>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecPrefillResult>(
             target,
             'SpecPrefillResult',
           )
           .name,
       'created': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecPrefillResult>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecPrefillResult>(
             target,
             'SpecPrefillResult',
           )
           .created,
       'filledPairs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecPrefillResult>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecPrefillResult>(
             target,
             'SpecPrefillResult',
           )
           .filledPairs,
       'skippedPairs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecPrefillResult>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecPrefillResult>(
             target,
             'SpecPrefillResult',
           )
           .skippedPairs,
       'derived': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecPrefillResult>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecPrefillResult>(
             target,
             'SpecPrefillResult',
           )
           .derived,
       'findings': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_12.SpecPrefillResult>(
+          .validateTarget<$tom_som_dart_runtime_15.SpecPrefillResult>(
             target,
             'SpecPrefillResult',
           )
@@ -17577,7 +18241,7 @@ BridgedClass _createSpecPrefillResultBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_12.SpecPrefillResult>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_15.SpecPrefillResult>(
           target,
           'SpecPrefillResult',
         );
@@ -17606,9 +18270,9 @@ BridgedClass _createSpecPrefillResultBridge() {
 
 BridgedClass _createSpecStripUsageErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripUsageError,
+    nativeType: $tom_som_dart_runtime_17.SpecStripUsageError,
     name: 'SpecStripUsageError',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripUsageError,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripUsageError,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -17619,12 +18283,12 @@ BridgedClass _createSpecStripUsageErrorBridge() {
           'message',
           'SpecStripUsageError',
         );
-        return $tom_som_dart_runtime_14.SpecStripUsageError(message);
+        return $tom_som_dart_runtime_17.SpecStripUsageError(message);
       },
     },
     getters: {
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripUsageError>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripUsageError>(
             target,
             'SpecStripUsageError',
           )
@@ -17633,7 +18297,7 @@ BridgedClass _createSpecStripUsageErrorBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_14.SpecStripUsageError>(
+            .validateTarget<$tom_som_dart_runtime_17.SpecStripUsageError>(
               target,
               'SpecStripUsageError',
             );
@@ -17652,9 +18316,9 @@ BridgedClass _createSpecStripUsageErrorBridge() {
 
 BridgedClass _createSpecStripOptionsBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripOptions,
+    nativeType: $tom_som_dart_runtime_17.SpecStripOptions,
     name: 'SpecStripOptions',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripOptions,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripOptions,
     constructors: {
       '': (visitor, positional, named) {
         final drop = named.containsKey('drop') && named['drop'] != null
@@ -17677,7 +18341,7 @@ BridgedClass _createSpecStripOptionsBridge() {
           'headingDivs',
           false,
         );
-        return $tom_som_dart_runtime_14.SpecStripOptions(
+        return $tom_som_dart_runtime_17.SpecStripOptions(
           drop: drop,
           unmark: unmark,
           appendix: appendix,
@@ -17706,7 +18370,7 @@ BridgedClass _createSpecStripOptionsBridge() {
           'headingDivs',
           false,
         );
-        return $tom_som_dart_runtime_14.SpecStripOptions.fromNames(
+        return $tom_som_dart_runtime_17.SpecStripOptions.fromNames(
           drop: drop,
           unmark: unmark,
           appendix: appendix,
@@ -17717,49 +18381,49 @@ BridgedClass _createSpecStripOptionsBridge() {
     },
     getters: {
       'drop': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripOptions>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripOptions>(
             target,
             'SpecStripOptions',
           )
           .drop,
       'unmark': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripOptions>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripOptions>(
             target,
             'SpecStripOptions',
           )
           .unmark,
       'appendix': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripOptions>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripOptions>(
             target,
             'SpecStripOptions',
           )
           .appendix,
       'appendixReferences': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripOptions>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripOptions>(
             target,
             'SpecStripOptions',
           )
           .appendixReferences,
       'headingDivs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripOptions>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripOptions>(
             target,
             'SpecStripOptions',
           )
           .headingDivs,
       'writesNoLinkedMarkers': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripOptions>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripOptions>(
             target,
             'SpecStripOptions',
           )
           .writesNoLinkedMarkers,
       'writesNoGeneratedParts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripOptions>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripOptions>(
             target,
             'SpecStripOptions',
           )
           .writesNoGeneratedParts,
       'keeping': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripOptions>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripOptions>(
             target,
             'SpecStripOptions',
           )
@@ -17774,7 +18438,7 @@ BridgedClass _createSpecStripOptionsBridge() {
           );
         }
         final names = D4.coerceSet<String>(positional[0], 'names');
-        return $tom_som_dart_runtime_14.SpecStripOptions.ordered(names);
+        return $tom_som_dart_runtime_17.SpecStripOptions.ordered(names);
       },
     },
     constructorSignatures: {
@@ -17804,9 +18468,9 @@ BridgedClass _createSpecStripOptionsBridge() {
 
 BridgedClass _createSpecReadableSourceBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecReadableSource,
+    nativeType: $tom_som_dart_runtime_17.SpecReadableSource,
     name: 'SpecReadableSource',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecReadableSource,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecReadableSource,
     constructors: {
       '': (visitor, positional, named) {
         final file = D4.getRequiredNamedArg<String>(
@@ -17817,7 +18481,7 @@ BridgedClass _createSpecReadableSourceBridge() {
         final revision = D4.getOptionalNamedArg<String?>(named, 'revision');
         final commit = D4.getOptionalNamedArg<String?>(named, 'commit');
         final dirty = D4.getNamedArgWithDefault<bool>(named, 'dirty', false);
-        return $tom_som_dart_runtime_14.SpecReadableSource(
+        return $tom_som_dart_runtime_17.SpecReadableSource(
           file: file,
           revision: revision,
           commit: commit,
@@ -17827,25 +18491,25 @@ BridgedClass _createSpecReadableSourceBridge() {
     },
     getters: {
       'file': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecReadableSource>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecReadableSource>(
             target,
             'SpecReadableSource',
           )
           .file,
       'revision': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecReadableSource>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecReadableSource>(
             target,
             'SpecReadableSource',
           )
           .revision,
       'commit': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecReadableSource>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecReadableSource>(
             target,
             'SpecReadableSource',
           )
           .commit,
       'dirty': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecReadableSource>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecReadableSource>(
             target,
             'SpecReadableSource',
           )
@@ -17869,25 +18533,25 @@ BridgedClass _createSpecReadableSourceBridge() {
 
 BridgedClass _createSpecReadableHeaderBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecReadableHeader,
+    nativeType: $tom_som_dart_runtime_17.SpecReadableHeader,
     name: 'SpecReadableHeader',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecReadableHeader,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecReadableHeader,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecReadableHeader');
         final options = D4
-            .getRequiredArg<$tom_som_dart_runtime_14.SpecStripOptions>(
+            .getRequiredArg<$tom_som_dart_runtime_17.SpecStripOptions>(
               positional,
               0,
               'options',
               'SpecReadableHeader',
             );
         final source = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_14.SpecReadableSource?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_17.SpecReadableSource?>(
               named,
               'source',
             );
-        return $tom_som_dart_runtime_14.SpecReadableHeader(
+        return $tom_som_dart_runtime_17.SpecReadableHeader(
           options,
           source: source,
         );
@@ -17895,13 +18559,13 @@ BridgedClass _createSpecReadableHeaderBridge() {
     },
     getters: {
       'options': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecReadableHeader>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecReadableHeader>(
             target,
             'SpecReadableHeader',
           )
           .options,
       'source': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecReadableHeader>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecReadableHeader>(
             target,
             'SpecReadableHeader',
           )
@@ -17910,7 +18574,7 @@ BridgedClass _createSpecReadableHeaderBridge() {
     methods: {
       'format': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_14.SpecReadableHeader>(
+            .validateTarget<$tom_som_dart_runtime_17.SpecReadableHeader>(
               target,
               'SpecReadableHeader',
             );
@@ -17921,7 +18585,7 @@ BridgedClass _createSpecReadableHeaderBridge() {
       'parse': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'parse');
         final line = D4.getRequiredArg<String>(positional, 0, 'line', 'parse');
-        return $tom_som_dart_runtime_14.SpecReadableHeader.parse(line);
+        return $tom_som_dart_runtime_17.SpecReadableHeader.parse(line);
       },
     },
     constructorSignatures: {
@@ -17942,9 +18606,9 @@ BridgedClass _createSpecReadableHeaderBridge() {
 
 BridgedClass _createSpecStripPieceBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripPiece,
+    nativeType: $tom_som_dart_runtime_17.SpecStripPiece,
     name: 'SpecStripPiece',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripPiece,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripPiece,
     constructors: {
       '': (visitor, positional, named) {
         final anchor = D4.getRequiredNamedArg<int>(
@@ -17973,7 +18637,7 @@ BridgedClass _createSpecStripPieceBridge() {
           );
         }
         final labels = D4.coerceList<String>(named['labels'], 'labels');
-        return $tom_som_dart_runtime_14.SpecStripPiece(
+        return $tom_som_dart_runtime_17.SpecStripPiece(
           anchor: anchor,
           origin: origin,
           removed: removed,
@@ -17984,31 +18648,31 @@ BridgedClass _createSpecStripPieceBridge() {
     },
     getters: {
       'anchor': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripPiece>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripPiece>(
             target,
             'SpecStripPiece',
           )
           .anchor,
       'origin': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripPiece>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripPiece>(
             target,
             'SpecStripPiece',
           )
           .origin,
       'removed': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripPiece>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripPiece>(
             target,
             'SpecStripPiece',
           )
           .removed,
       'inserted': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripPiece>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripPiece>(
             target,
             'SpecStripPiece',
           )
           .inserted,
       'labels': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripPiece>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripPiece>(
             target,
             'SpecStripPiece',
           )
@@ -18016,7 +18680,7 @@ BridgedClass _createSpecStripPieceBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_14.SpecStripPiece>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_17.SpecStripPiece>(
           target,
           'SpecStripPiece',
         );
@@ -18043,9 +18707,9 @@ BridgedClass _createSpecStripPieceBridge() {
 
 BridgedClass _createSpecAppendixEntryBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecAppendixEntry,
+    nativeType: $tom_som_dart_runtime_17.SpecAppendixEntry,
     name: 'SpecAppendixEntry',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecAppendixEntry,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecAppendixEntry,
     constructors: {
       '': (visitor, positional, named) {
         final number = D4.getRequiredNamedArg<int>(
@@ -18064,11 +18728,11 @@ BridgedClass _createSpecAppendixEntryBridge() {
           'SpecAppendixEntry',
         );
         final value = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_14.SpecStripValueRef?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_17.SpecStripValueRef?>(
               named,
               'value',
             );
-        return $tom_som_dart_runtime_14.SpecAppendixEntry(
+        return $tom_som_dart_runtime_17.SpecAppendixEntry(
           number: number,
           kind: kind,
           text: text,
@@ -18078,25 +18742,25 @@ BridgedClass _createSpecAppendixEntryBridge() {
     },
     getters: {
       'number': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecAppendixEntry>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecAppendixEntry>(
             target,
             'SpecAppendixEntry',
           )
           .number,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecAppendixEntry>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecAppendixEntry>(
             target,
             'SpecAppendixEntry',
           )
           .kind,
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecAppendixEntry>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecAppendixEntry>(
             target,
             'SpecAppendixEntry',
           )
           .text,
       'value': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecAppendixEntry>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecAppendixEntry>(
             target,
             'SpecAppendixEntry',
           )
@@ -18104,7 +18768,7 @@ BridgedClass _createSpecAppendixEntryBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_14.SpecAppendixEntry>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_17.SpecAppendixEntry>(
           target,
           'SpecAppendixEntry',
         );
@@ -18130,9 +18794,9 @@ BridgedClass _createSpecAppendixEntryBridge() {
 
 BridgedClass _createSpecStripTextResultBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripTextResult,
+    nativeType: $tom_som_dart_runtime_17.SpecStripTextResult,
     name: 'SpecStripTextResult',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripTextResult,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripTextResult,
     constructors: {
       '': (visitor, positional, named) {
         final text = D4.getRequiredNamedArg<String>(
@@ -18145,7 +18809,7 @@ BridgedClass _createSpecStripTextResultBridge() {
             'SpecStripTextResult: Missing required named argument "pieces"',
           );
         }
-        final pieces = D4.coerceList<$tom_som_dart_runtime_14.SpecStripPiece>(
+        final pieces = D4.coerceList<$tom_som_dart_runtime_17.SpecStripPiece>(
           named['pieces'],
           'pieces',
         );
@@ -18184,7 +18848,7 @@ BridgedClass _createSpecStripTextResultBridge() {
           );
         }
         final appendix = D4
-            .coerceList<$tom_som_dart_runtime_14.SpecAppendixEntry>(
+            .coerceList<$tom_som_dart_runtime_17.SpecAppendixEntry>(
               named['appendix'],
               'appendix',
             );
@@ -18194,11 +18858,11 @@ BridgedClass _createSpecStripTextResultBridge() {
           );
         }
         final findings = D4
-            .coerceList<$tom_som_dart_runtime_27.NotationFinding>(
+            .coerceList<$tom_som_dart_runtime_30.NotationFinding>(
               named['findings'],
               'findings',
             );
-        return $tom_som_dart_runtime_14.SpecStripTextResult(
+        return $tom_som_dart_runtime_17.SpecStripTextResult(
           text: text,
           pieces: pieces,
           dropped: dropped,
@@ -18212,55 +18876,55 @@ BridgedClass _createSpecStripTextResultBridge() {
     },
     getters: {
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripTextResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripTextResult>(
             target,
             'SpecStripTextResult',
           )
           .text,
       'pieces': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripTextResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripTextResult>(
             target,
             'SpecStripTextResult',
           )
           .pieces,
       'dropped': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripTextResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripTextResult>(
             target,
             'SpecStripTextResult',
           )
           .dropped,
       'unmarked': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripTextResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripTextResult>(
             target,
             'SpecStripTextResult',
           )
           .unmarked,
       'appended': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripTextResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripTextResult>(
             target,
             'SpecStripTextResult',
           )
           .appended,
       'marksDropped': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripTextResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripTextResult>(
             target,
             'SpecStripTextResult',
           )
           .marksDropped,
       'appendix': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripTextResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripTextResult>(
             target,
             'SpecStripTextResult',
           )
           .appendix,
       'findings': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripTextResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripTextResult>(
             target,
             'SpecStripTextResult',
           )
           .findings,
       'refused': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripTextResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripTextResult>(
             target,
             'SpecStripTextResult',
           )
@@ -18269,7 +18933,7 @@ BridgedClass _createSpecStripTextResultBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_14.SpecStripTextResult>(
+            .validateTarget<$tom_som_dart_runtime_17.SpecStripTextResult>(
               target,
               'SpecStripTextResult',
             );
@@ -18300,9 +18964,9 @@ BridgedClass _createSpecStripTextResultBridge() {
 
 BridgedClass _createSpecStripValueRefBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripValueRef,
+    nativeType: $tom_som_dart_runtime_17.SpecStripValueRef,
     name: 'SpecStripValueRef',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripValueRef,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripValueRef,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecStripValueRef');
@@ -18318,7 +18982,7 @@ BridgedClass _createSpecStripValueRefBridge() {
           'headline',
           false,
         );
-        return $tom_som_dart_runtime_14.SpecStripValueRef(
+        return $tom_som_dart_runtime_17.SpecStripValueRef(
           path,
           field: field,
           headline: headline,
@@ -18327,31 +18991,31 @@ BridgedClass _createSpecStripValueRefBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripValueRef>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripValueRef>(
             target,
             'SpecStripValueRef',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripValueRef>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripValueRef>(
             target,
             'SpecStripValueRef',
           )
           .field,
       'headline': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripValueRef>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripValueRef>(
             target,
             'SpecStripValueRef',
           )
           .headline,
       'label': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripValueRef>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripValueRef>(
             target,
             'SpecStripValueRef',
           )
           .label,
       'hashCode': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripValueRef>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripValueRef>(
             target,
             'SpecStripValueRef',
           )
@@ -18359,12 +19023,12 @@ BridgedClass _createSpecStripValueRefBridge() {
     },
     methods: {
       'read': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_14.SpecStripValueRef>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_17.SpecStripValueRef>(
           target,
           'SpecStripValueRef',
         );
         D4.requireMinArgs(positional, 1, 'read');
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           0,
           'doc',
@@ -18373,12 +19037,12 @@ BridgedClass _createSpecStripValueRefBridge() {
         return t.read(doc);
       },
       'write': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_14.SpecStripValueRef>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_17.SpecStripValueRef>(
           target,
           'SpecStripValueRef',
         );
         D4.requireMinArgs(positional, 2, 'write');
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           0,
           'doc',
@@ -18394,21 +19058,21 @@ BridgedClass _createSpecStripValueRefBridge() {
         return null;
       },
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_14.SpecStripValueRef>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_17.SpecStripValueRef>(
           target,
           'SpecStripValueRef',
         );
         return t.toJson();
       },
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_14.SpecStripValueRef>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_17.SpecStripValueRef>(
           target,
           'SpecStripValueRef',
         );
         return t.toString();
       },
       '==': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_14.SpecStripValueRef>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_17.SpecStripValueRef>(
           target,
           'SpecStripValueRef',
         );
@@ -18448,13 +19112,13 @@ BridgedClass _createSpecStripValueRefBridge() {
 
 BridgedClass _createSpecStrippedValueBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStrippedValue,
+    nativeType: $tom_som_dart_runtime_17.SpecStrippedValue,
     name: 'SpecStrippedValue',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStrippedValue,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStrippedValue,
     constructors: {
       '': (visitor, positional, named) {
         final ref = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_14.SpecStripValueRef>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_17.SpecStripValueRef>(
               named,
               'ref',
               'SpecStrippedValue',
@@ -18474,11 +19138,11 @@ BridgedClass _createSpecStrippedValueBridge() {
             'SpecStrippedValue: Missing required named argument "pieces"',
           );
         }
-        final pieces = D4.coerceList<$tom_som_dart_runtime_14.SpecStripPiece>(
+        final pieces = D4.coerceList<$tom_som_dart_runtime_17.SpecStripPiece>(
           named['pieces'],
           'pieces',
         );
-        return $tom_som_dart_runtime_14.SpecStrippedValue(
+        return $tom_som_dart_runtime_17.SpecStrippedValue(
           ref: ref,
           original: original,
           stripped: stripped,
@@ -18488,25 +19152,25 @@ BridgedClass _createSpecStrippedValueBridge() {
     },
     getters: {
       'ref': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStrippedValue>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStrippedValue>(
             target,
             'SpecStrippedValue',
           )
           .ref,
       'original': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStrippedValue>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStrippedValue>(
             target,
             'SpecStrippedValue',
           )
           .original,
       'stripped': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStrippedValue>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStrippedValue>(
             target,
             'SpecStrippedValue',
           )
           .stripped,
       'pieces': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStrippedValue>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStrippedValue>(
             target,
             'SpecStrippedValue',
           )
@@ -18530,14 +19194,14 @@ BridgedClass _createSpecStrippedValueBridge() {
 
 BridgedClass _createSpecStripKeptBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripKept,
+    nativeType: $tom_som_dart_runtime_17.SpecStripKept,
     name: 'SpecStripKept',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripKept,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripKept,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecStripKept');
         final ref = D4
-            .getRequiredArg<$tom_som_dart_runtime_14.SpecStripValueRef>(
+            .getRequiredArg<$tom_som_dart_runtime_17.SpecStripValueRef>(
               positional,
               0,
               'ref',
@@ -18549,18 +19213,18 @@ BridgedClass _createSpecStripKeptBridge() {
           'finding',
           'SpecStripKept',
         );
-        return $tom_som_dart_runtime_14.SpecStripKept(ref, finding);
+        return $tom_som_dart_runtime_17.SpecStripKept(ref, finding);
       },
     },
     getters: {
       'ref': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripKept>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripKept>(
             target,
             'SpecStripKept',
           )
           .ref,
       'finding': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripKept>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripKept>(
             target,
             'SpecStripKept',
           )
@@ -18568,7 +19232,7 @@ BridgedClass _createSpecStripKeptBridge() {
     },
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_14.SpecStripKept>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_17.SpecStripKept>(
           target,
           'SpecStripKept',
         );
@@ -18592,9 +19256,9 @@ BridgedClass _createSpecStripKeptBridge() {
 
 BridgedClass _createSpecStripFindingBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripFinding,
+    nativeType: $tom_som_dart_runtime_17.SpecStripFinding,
     name: 'SpecStripFinding',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripFinding,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripFinding,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecStripFinding');
@@ -18611,11 +19275,11 @@ BridgedClass _createSpecStripFindingBridge() {
           'SpecStripFinding',
         );
         final ref = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_14.SpecStripValueRef?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_17.SpecStripValueRef?>(
               named,
               'ref',
             );
-        return $tom_som_dart_runtime_14.SpecStripFinding(
+        return $tom_som_dart_runtime_17.SpecStripFinding(
           kind,
           message,
           ref: ref,
@@ -18624,19 +19288,19 @@ BridgedClass _createSpecStripFindingBridge() {
     },
     getters: {
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripFinding>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripFinding>(
             target,
             'SpecStripFinding',
           )
           .kind,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripFinding>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripFinding>(
             target,
             'SpecStripFinding',
           )
           .message,
       'ref': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripFinding>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripFinding>(
             target,
             'SpecStripFinding',
           )
@@ -18644,7 +19308,7 @@ BridgedClass _createSpecStripFindingBridge() {
     },
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_14.SpecStripFinding>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_17.SpecStripFinding>(
           target,
           'SpecStripFinding',
         );
@@ -18669,13 +19333,13 @@ BridgedClass _createSpecStripFindingBridge() {
 
 BridgedClass _createSpecStripResultBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripResult,
+    nativeType: $tom_som_dart_runtime_17.SpecStripResult,
     name: 'SpecStripResult',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripResult,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripResult,
     constructors: {
       '': (visitor, positional, named) {
         final document = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecDocument>(
               named,
               'document',
               'SpecStripResult',
@@ -18686,7 +19350,7 @@ BridgedClass _createSpecStripResultBridge() {
           );
         }
         final values = D4
-            .coerceList<$tom_som_dart_runtime_14.SpecStrippedValue>(
+            .coerceList<$tom_som_dart_runtime_17.SpecStrippedValue>(
               named['values'],
               'values',
             );
@@ -18695,7 +19359,7 @@ BridgedClass _createSpecStripResultBridge() {
             'SpecStripResult: Missing required named argument "kept"',
           );
         }
-        final kept = D4.coerceList<$tom_som_dart_runtime_14.SpecStripKept>(
+        final kept = D4.coerceList<$tom_som_dart_runtime_17.SpecStripKept>(
           named['kept'],
           'kept',
         );
@@ -18715,7 +19379,7 @@ BridgedClass _createSpecStripResultBridge() {
           );
         }
         final appendix = D4
-            .coerceList<$tom_som_dart_runtime_14.SpecAppendixEntry>(
+            .coerceList<$tom_som_dart_runtime_17.SpecAppendixEntry>(
               named['appendix'],
               'appendix',
             );
@@ -18764,11 +19428,11 @@ BridgedClass _createSpecStripResultBridge() {
           );
         }
         final findings = D4
-            .coerceList<$tom_som_dart_runtime_14.SpecStripFinding>(
+            .coerceList<$tom_som_dart_runtime_17.SpecStripFinding>(
               named['findings'],
               'findings',
             );
-        return $tom_som_dart_runtime_14.SpecStripResult(
+        return $tom_som_dart_runtime_17.SpecStripResult(
           document: document,
           values: values,
           kept: kept,
@@ -18786,85 +19450,85 @@ BridgedClass _createSpecStripResultBridge() {
     },
     getters: {
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .document,
       'values': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .values,
       'kept': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .kept,
       'removedItems': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .removedItems,
       'appendix': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .appendix,
       'dropped': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .dropped,
       'unmarked': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .unmarked,
       'appended': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .appended,
       'marksDropped': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .marksDropped,
       'readableHeader': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .readableHeader,
       'readable': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .readable,
       'findings': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .findings,
       'ok': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
           .ok,
       'report': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripResult>(
             target,
             'SpecStripResult',
           )
@@ -18898,30 +19562,30 @@ BridgedClass _createSpecStripResultBridge() {
 
 BridgedClass _createSpecDocumentStripBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecDocumentStrip,
+    nativeType: $tom_som_dart_runtime_17.SpecDocumentStrip,
     name: 'SpecDocumentStrip',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecDocumentStrip,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecDocumentStrip,
     isAbstract: true,
     constructors: {},
     staticMethods: {
       'strip': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'strip');
         final document = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
               positional,
               0,
               'document',
               'strip',
             );
         final options = D4
-            .getRequiredArg<$tom_som_dart_runtime_14.SpecStripOptions>(
+            .getRequiredArg<$tom_som_dart_runtime_17.SpecStripOptions>(
               positional,
               1,
               'options',
               'strip',
             );
         final model = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.SpecModel?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.SpecModel?>(
               named,
               'model',
             );
@@ -18944,11 +19608,11 @@ BridgedClass _createSpecDocumentStripBridge() {
           'linkTargets',
         );
         final source = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_14.SpecReadableSource?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_17.SpecReadableSource?>(
               named,
               'source',
             );
-        return $tom_som_dart_runtime_14.SpecDocumentStrip.strip(
+        return $tom_som_dart_runtime_17.SpecDocumentStrip.strip(
           document,
           options,
           model: model,
@@ -18974,14 +19638,14 @@ BridgedClass _createSpecDocumentStripBridge() {
 
 BridgedClass _createSpecStripMergePlacedBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripMergePlaced,
+    nativeType: $tom_som_dart_runtime_17.SpecStripMergePlaced,
     name: 'SpecStripMergePlaced',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripMergePlaced,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripMergePlaced,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecStripMergePlaced');
         final piece = D4
-            .getRequiredArg<$tom_som_dart_runtime_14.SpecStripPiece>(
+            .getRequiredArg<$tom_som_dart_runtime_17.SpecStripPiece>(
               positional,
               0,
               'piece',
@@ -18993,18 +19657,18 @@ BridgedClass _createSpecStripMergePlacedBridge() {
           'at',
           'SpecStripMergePlaced',
         );
-        return $tom_som_dart_runtime_14.SpecStripMergePlaced(piece, at);
+        return $tom_som_dart_runtime_17.SpecStripMergePlaced(piece, at);
       },
     },
     getters: {
       'piece': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergePlaced>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergePlaced>(
             target,
             'SpecStripMergePlaced',
           )
           .piece,
       'at': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergePlaced>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergePlaced>(
             target,
             'SpecStripMergePlaced',
           )
@@ -19013,7 +19677,7 @@ BridgedClass _createSpecStripMergePlacedBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_14.SpecStripMergePlaced>(
+            .validateTarget<$tom_som_dart_runtime_17.SpecStripMergePlaced>(
               target,
               'SpecStripMergePlaced',
             );
@@ -19034,9 +19698,9 @@ BridgedClass _createSpecStripMergePlacedBridge() {
 
 BridgedClass _createSpecStripMergeConflictBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripMergeConflict,
+    nativeType: $tom_som_dart_runtime_17.SpecStripMergeConflict,
     name: 'SpecStripMergeConflict',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripMergeConflict,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripMergeConflict,
     constructors: {
       '': (visitor, positional, named) {
         final code = D4.getRequiredNamedArg<String>(
@@ -19050,12 +19714,12 @@ BridgedClass _createSpecStripMergeConflictBridge() {
           'SpecStripMergeConflict',
         );
         final ref = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_14.SpecStripValueRef?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_17.SpecStripValueRef?>(
               named,
               'ref',
             );
         final piece = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_14.SpecStripPiece?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_17.SpecStripPiece?>(
               named,
               'piece',
             );
@@ -19074,7 +19738,7 @@ BridgedClass _createSpecStripMergeConflictBridge() {
           'excerptE',
           '',
         );
-        return $tom_som_dart_runtime_14.SpecStripMergeConflict(
+        return $tom_som_dart_runtime_17.SpecStripMergeConflict(
           code: code,
           message: message,
           ref: ref,
@@ -19087,49 +19751,49 @@ BridgedClass _createSpecStripMergeConflictBridge() {
     },
     getters: {
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeConflict>(
             target,
             'SpecStripMergeConflict',
           )
           .code,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeConflict>(
             target,
             'SpecStripMergeConflict',
           )
           .message,
       'ref': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeConflict>(
             target,
             'SpecStripMergeConflict',
           )
           .ref,
       'piece': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeConflict>(
             target,
             'SpecStripMergeConflict',
           )
           .piece,
       'excerptO': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeConflict>(
             target,
             'SpecStripMergeConflict',
           )
           .excerptO,
       'excerptB': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeConflict>(
             target,
             'SpecStripMergeConflict',
           )
           .excerptB,
       'excerptE': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeConflict>(
             target,
             'SpecStripMergeConflict',
           )
           .excerptE,
       'reportLines': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeConflict>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeConflict>(
             target,
             'SpecStripMergeConflict',
           )
@@ -19138,13 +19802,13 @@ BridgedClass _createSpecStripMergeConflictBridge() {
     methods: {
       'about': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeConflict>(
+            .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeConflict>(
               target,
               'SpecStripMergeConflict',
             );
         D4.requireMinArgs(positional, 1, 'about');
         final value = D4
-            .getRequiredArg<$tom_som_dart_runtime_14.SpecStripValueRef>(
+            .getRequiredArg<$tom_som_dart_runtime_17.SpecStripValueRef>(
               positional,
               0,
               'value',
@@ -19154,7 +19818,7 @@ BridgedClass _createSpecStripMergeConflictBridge() {
       },
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeConflict>(
+            .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeConflict>(
               target,
               'SpecStripMergeConflict',
             );
@@ -19187,9 +19851,9 @@ BridgedClass _createSpecStripMergeConflictBridge() {
 
 BridgedClass _createSpecStripValueMergeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripValueMerge,
+    nativeType: $tom_som_dart_runtime_17.SpecStripValueMerge,
     name: 'SpecStripValueMerge',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripValueMerge,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripValueMerge,
     constructors: {
       '': (visitor, positional, named) {
         final text = D4.getRequiredNamedArg<String?>(
@@ -19208,7 +19872,7 @@ BridgedClass _createSpecStripValueMergeBridge() {
           );
         }
         final placed = D4
-            .coerceList<$tom_som_dart_runtime_14.SpecStripMergePlaced>(
+            .coerceList<$tom_som_dart_runtime_17.SpecStripMergePlaced>(
               named['placed'],
               'placed',
             );
@@ -19218,11 +19882,11 @@ BridgedClass _createSpecStripValueMergeBridge() {
           );
         }
         final conflicts = D4
-            .coerceList<$tom_som_dart_runtime_14.SpecStripMergeConflict>(
+            .coerceList<$tom_som_dart_runtime_17.SpecStripMergeConflict>(
               named['conflicts'],
               'conflicts',
             );
-        return $tom_som_dart_runtime_14.SpecStripValueMerge(
+        return $tom_som_dart_runtime_17.SpecStripValueMerge(
           text: text,
           restored: restored,
           placed: placed,
@@ -19232,31 +19896,31 @@ BridgedClass _createSpecStripValueMergeBridge() {
     },
     getters: {
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripValueMerge>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripValueMerge>(
             target,
             'SpecStripValueMerge',
           )
           .text,
       'restored': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripValueMerge>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripValueMerge>(
             target,
             'SpecStripValueMerge',
           )
           .restored,
       'placed': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripValueMerge>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripValueMerge>(
             target,
             'SpecStripValueMerge',
           )
           .placed,
       'conflicts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripValueMerge>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripValueMerge>(
             target,
             'SpecStripValueMerge',
           )
           .conflicts,
       'ok': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripValueMerge>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripValueMerge>(
             target,
             'SpecStripValueMerge',
           )
@@ -19265,7 +19929,7 @@ BridgedClass _createSpecStripValueMergeBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_14.SpecStripValueMerge>(
+            .validateTarget<$tom_som_dart_runtime_17.SpecStripValueMerge>(
               target,
               'SpecStripValueMerge',
             );
@@ -19292,13 +19956,13 @@ BridgedClass _createSpecStripValueMergeBridge() {
 
 BridgedClass _createSpecStripMergedValueBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripMergedValue,
+    nativeType: $tom_som_dart_runtime_17.SpecStripMergedValue,
     name: 'SpecStripMergedValue',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripMergedValue,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripMergedValue,
     constructors: {
       '': (visitor, positional, named) {
         final ref = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_14.SpecStripValueRef>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_17.SpecStripValueRef>(
               named,
               'ref',
               'SpecStripMergedValue',
@@ -19319,11 +19983,11 @@ BridgedClass _createSpecStripMergedValueBridge() {
           );
         }
         final placed = D4
-            .coerceList<$tom_som_dart_runtime_14.SpecStripMergePlaced>(
+            .coerceList<$tom_som_dart_runtime_17.SpecStripMergePlaced>(
               named['placed'],
               'placed',
             );
-        return $tom_som_dart_runtime_14.SpecStripMergedValue(
+        return $tom_som_dart_runtime_17.SpecStripMergedValue(
           ref: ref,
           text: text,
           restored: restored,
@@ -19333,25 +19997,25 @@ BridgedClass _createSpecStripMergedValueBridge() {
     },
     getters: {
       'ref': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergedValue>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergedValue>(
             target,
             'SpecStripMergedValue',
           )
           .ref,
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergedValue>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergedValue>(
             target,
             'SpecStripMergedValue',
           )
           .text,
       'restored': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergedValue>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergedValue>(
             target,
             'SpecStripMergedValue',
           )
           .restored,
       'placed': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergedValue>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergedValue>(
             target,
             'SpecStripMergedValue',
           )
@@ -19375,9 +20039,9 @@ BridgedClass _createSpecStripMergedValueBridge() {
 
 BridgedClass _createSpecStripMergeRefusalBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripMergeRefusal,
+    nativeType: $tom_som_dart_runtime_17.SpecStripMergeRefusal,
     name: 'SpecStripMergeRefusal',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripMergeRefusal,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripMergeRefusal,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 3, 'SpecStripMergeRefusal');
@@ -19399,7 +20063,7 @@ BridgedClass _createSpecStripMergeRefusalBridge() {
           'message',
           'SpecStripMergeRefusal',
         );
-        return $tom_som_dart_runtime_14.SpecStripMergeRefusal(
+        return $tom_som_dart_runtime_17.SpecStripMergeRefusal(
           code,
           path,
           message,
@@ -19408,25 +20072,25 @@ BridgedClass _createSpecStripMergeRefusalBridge() {
     },
     getters: {
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeRefusal>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeRefusal>(
             target,
             'SpecStripMergeRefusal',
           )
           .code,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeRefusal>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeRefusal>(
             target,
             'SpecStripMergeRefusal',
           )
           .path,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeRefusal>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeRefusal>(
             target,
             'SpecStripMergeRefusal',
           )
           .message,
       'reportLine': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeRefusal>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeRefusal>(
             target,
             'SpecStripMergeRefusal',
           )
@@ -19435,7 +20099,7 @@ BridgedClass _createSpecStripMergeRefusalBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeRefusal>(
+            .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeRefusal>(
               target,
               'SpecStripMergeRefusal',
             );
@@ -19461,19 +20125,19 @@ BridgedClass _createSpecStripMergeRefusalBridge() {
 
 BridgedClass _createSpecStripMergeResultBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripMergeResult,
+    nativeType: $tom_som_dart_runtime_17.SpecStripMergeResult,
     name: 'SpecStripMergeResult',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripMergeResult,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripMergeResult,
     constructors: {
       '': (visitor, positional, named) {
         final document = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_9.SpecDocument?>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecDocument?>(
               named,
               'document',
               'SpecStripMergeResult',
             );
         final options = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_14.SpecStripOptions>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_17.SpecStripOptions>(
               named,
               'options',
               'SpecStripMergeResult',
@@ -19489,7 +20153,7 @@ BridgedClass _createSpecStripMergeResultBridge() {
           );
         }
         final merged = D4
-            .coerceList<$tom_som_dart_runtime_14.SpecStripMergedValue>(
+            .coerceList<$tom_som_dart_runtime_17.SpecStripMergedValue>(
               named['merged'],
               'merged',
             );
@@ -19499,7 +20163,7 @@ BridgedClass _createSpecStripMergeResultBridge() {
           );
         }
         final conflicts = D4
-            .coerceList<$tom_som_dart_runtime_14.SpecStripMergeConflict>(
+            .coerceList<$tom_som_dart_runtime_17.SpecStripMergeConflict>(
               named['conflicts'],
               'conflicts',
             );
@@ -19509,11 +20173,11 @@ BridgedClass _createSpecStripMergeResultBridge() {
           );
         }
         final refusals = D4
-            .coerceList<$tom_som_dart_runtime_14.SpecStripMergeRefusal>(
+            .coerceList<$tom_som_dart_runtime_17.SpecStripMergeRefusal>(
               named['refusals'],
               'refusals',
             );
-        return $tom_som_dart_runtime_14.SpecStripMergeResult(
+        return $tom_som_dart_runtime_17.SpecStripMergeResult(
           document: document,
           options: options,
           stale: stale,
@@ -19525,55 +20189,55 @@ BridgedClass _createSpecStripMergeResultBridge() {
     },
     getters: {
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeResult>(
             target,
             'SpecStripMergeResult',
           )
           .document,
       'options': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeResult>(
             target,
             'SpecStripMergeResult',
           )
           .options,
       'stale': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeResult>(
             target,
             'SpecStripMergeResult',
           )
           .stale,
       'merged': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeResult>(
             target,
             'SpecStripMergeResult',
           )
           .merged,
       'conflicts': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeResult>(
             target,
             'SpecStripMergeResult',
           )
           .conflicts,
       'refusals': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeResult>(
             target,
             'SpecStripMergeResult',
           )
           .refusals,
       'ok': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeResult>(
             target,
             'SpecStripMergeResult',
           )
           .ok,
       'exitCode': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeResult>(
             target,
             'SpecStripMergeResult',
           )
           .exitCode,
       'report': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_14.SpecStripMergeResult>(
+          .validateTarget<$tom_som_dart_runtime_17.SpecStripMergeResult>(
             target,
             'SpecStripMergeResult',
           )
@@ -19602,16 +20266,16 @@ BridgedClass _createSpecStripMergeResultBridge() {
 
 BridgedClass _createSpecStripMergeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_14.SpecStripMerge,
+    nativeType: $tom_som_dart_runtime_17.SpecStripMerge,
     name: 'SpecStripMerge',
-    isAssignable: (v) => v is $tom_som_dart_runtime_14.SpecStripMerge,
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecStripMerge,
     isAbstract: true,
     constructors: {},
     staticMethods: {
       'merge': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'merge');
         final original = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
               positional,
               0,
               'original',
@@ -19624,7 +20288,7 @@ BridgedClass _createSpecStripMergeBridge() {
           'merge',
         );
         final model = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_25.SpecModel>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_28.SpecModel>(
               named,
               'model',
               'merge',
@@ -19636,7 +20300,7 @@ BridgedClass _createSpecStripMergeBridge() {
             );
         final rootType = D4.getOptionalNamedArg<String?>(named, 'rootType');
         final options = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_14.SpecStripOptions?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_17.SpecStripOptions?>(
               named,
               'options',
             );
@@ -19645,16 +20309,16 @@ BridgedClass _createSpecStripMergeBridge() {
           'currentRevision',
         );
         final base = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_9.SpecDocument?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_12.SpecDocument?>(
               named,
               'base',
             );
         final loadBaseRaw = named['loadBase'];
         final loadBase = loadBaseRaw == null
             ? null
-            : (($tom_som_dart_runtime_14.SpecReadableSource p0) {
+            : (($tom_som_dart_runtime_17.SpecReadableSource p0) {
                     return D4.extractBridgedArg<
-                          $tom_som_dart_runtime_9.SpecDocument?
+                          $tom_som_dart_runtime_12.SpecDocument?
                         >(
                           D4.callInterpreterCallback(visitor!, loadBaseRaw, [
                             p0,
@@ -19662,10 +20326,10 @@ BridgedClass _createSpecStripMergeBridge() {
                           'callback',
                           visitor,
                         )
-                        as $tom_som_dart_runtime_9.SpecDocument?;
+                        as $tom_som_dart_runtime_12.SpecDocument?;
                   })
-                  as $tom_som_dart_runtime_9.SpecDocument? Function(
-                    $tom_som_dart_runtime_14.SpecReadableSource,
+                  as $tom_som_dart_runtime_12.SpecDocument? Function(
+                    $tom_som_dart_runtime_17.SpecReadableSource,
                   );
         final fileStem = D4.getOptionalNamedArg<String?>(named, 'fileStem');
         final documentFiles =
@@ -19675,7 +20339,7 @@ BridgedClass _createSpecStripMergeBridge() {
                 'documentFiles',
               )
             : const <String, String>{};
-        return $tom_som_dart_runtime_14.SpecStripMerge.merge(
+        return $tom_som_dart_runtime_17.SpecStripMerge.merge(
           original,
           edited,
           model: model,
@@ -19703,7 +20367,7 @@ BridgedClass _createSpecStripMergeBridge() {
           'path',
           'gitShowFile',
         );
-        return $tom_som_dart_runtime_14.SpecStripMerge.gitShowFile(
+        return $tom_som_dart_runtime_17.SpecStripMerge.gitShowFile(
           commit,
           path,
         );
@@ -19723,9 +20387,9 @@ BridgedClass _createSpecStripMergeBridge() {
 
 BridgedClass _createSpecYamlFormatExceptionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_15.SpecYamlFormatException,
+    nativeType: $tom_som_dart_runtime_18.SpecYamlFormatException,
     name: 'SpecYamlFormatException',
-    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecYamlFormatException,
+    isAssignable: (v) => v is $tom_som_dart_runtime_18.SpecYamlFormatException,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -19736,12 +20400,12 @@ BridgedClass _createSpecYamlFormatExceptionBridge() {
           'message',
           'SpecYamlFormatException',
         );
-        return $tom_som_dart_runtime_15.SpecYamlFormatException(message);
+        return $tom_som_dart_runtime_18.SpecYamlFormatException(message);
       },
     },
     getters: {
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_15.SpecYamlFormatException>(
+          .validateTarget<$tom_som_dart_runtime_18.SpecYamlFormatException>(
             target,
             'SpecYamlFormatException',
           )
@@ -19750,7 +20414,7 @@ BridgedClass _createSpecYamlFormatExceptionBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_15.SpecYamlFormatException>(
+            .validateTarget<$tom_som_dart_runtime_18.SpecYamlFormatException>(
               target,
               'SpecYamlFormatException',
             );
@@ -19769,13 +20433,13 @@ BridgedClass _createSpecYamlFormatExceptionBridge() {
 
 BridgedClass _createSpecYamlContentsBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_15.SpecYamlContents,
+    nativeType: $tom_som_dart_runtime_18.SpecYamlContents,
     name: 'SpecYamlContents',
-    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecYamlContents,
+    isAssignable: (v) => v is $tom_som_dart_runtime_18.SpecYamlContents,
     constructors: {
       '': (visitor, positional, named) {
         final document = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecDocument>(
               named,
               'document',
               'SpecYamlContents',
@@ -19785,7 +20449,7 @@ BridgedClass _createSpecYamlContentsBridge() {
           named,
           'modelVersion',
         );
-        return $tom_som_dart_runtime_15.SpecYamlContents(
+        return $tom_som_dart_runtime_18.SpecYamlContents(
           document: document,
           review: review,
           modelVersion: modelVersion,
@@ -19794,19 +20458,19 @@ BridgedClass _createSpecYamlContentsBridge() {
     },
     getters: {
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_15.SpecYamlContents>(
+          .validateTarget<$tom_som_dart_runtime_18.SpecYamlContents>(
             target,
             'SpecYamlContents',
           )
           .document,
       'review': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_15.SpecYamlContents>(
+          .validateTarget<$tom_som_dart_runtime_18.SpecYamlContents>(
             target,
             'SpecYamlContents',
           )
           .review,
       'modelVersion': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_15.SpecYamlContents>(
+          .validateTarget<$tom_som_dart_runtime_18.SpecYamlContents>(
             target,
             'SpecYamlContents',
           )
@@ -19829,28 +20493,28 @@ BridgedClass _createSpecYamlContentsBridge() {
 
 BridgedClass _createSpecDocumentYamlBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_15.SpecDocumentYaml,
+    nativeType: $tom_som_dart_runtime_18.SpecDocumentYaml,
     name: 'SpecDocumentYaml',
-    isAssignable: (v) => v is $tom_som_dart_runtime_15.SpecDocumentYaml,
+    isAssignable: (v) => v is $tom_som_dart_runtime_18.SpecDocumentYaml,
     constructors: {
       '': (visitor, positional, named) {
-        return $tom_som_dart_runtime_15.SpecDocumentYaml();
+        return $tom_som_dart_runtime_18.SpecDocumentYaml();
       },
     },
     staticGetters: {
       'formatVersion': (visitor) =>
-          $tom_som_dart_runtime_15.SpecDocumentYaml.formatVersion,
+          $tom_som_dart_runtime_18.SpecDocumentYaml.formatVersion,
     },
     staticMethods: {
       'encode': (visitor, positional, named, typeArgs) {
         final document = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecDocument>(
               named,
               'document',
               'encode',
             );
         final tree = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_22.SomMetaTree>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_25.SomMetaTree>(
               named,
               'tree',
               'encode',
@@ -19861,11 +20525,11 @@ BridgedClass _createSpecDocumentYamlBridge() {
         );
         final review = D4.getOptionalNamedArg<Map?>(named, 'review');
         final schemas = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver?>(
               named,
               'schemas',
             );
-        return $tom_som_dart_runtime_15.SpecDocumentYaml.encode(
+        return $tom_som_dart_runtime_18.SpecDocumentYaml.encode(
           document: document,
           tree: tree,
           modelVersion: modelVersion,
@@ -19887,7 +20551,7 @@ BridgedClass _createSpecDocumentYamlBridge() {
           'review',
           'writeReviewPass',
         );
-        return $tom_som_dart_runtime_15.SpecDocumentYaml.writeReviewPass(
+        return $tom_som_dart_runtime_18.SpecDocumentYaml.writeReviewPass(
           b,
           review,
         );
@@ -19900,18 +20564,18 @@ BridgedClass _createSpecDocumentYamlBridge() {
           'value',
           'reviewScalar',
         );
-        return $tom_som_dart_runtime_15.SpecDocumentYaml.reviewScalar(value);
+        return $tom_som_dart_runtime_18.SpecDocumentYaml.reviewScalar(value);
       },
       'staleReviewPaths': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 3, 'staleReviewPaths');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'staleReviewPaths',
         );
         final document = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
               positional,
               1,
               'document',
@@ -19923,7 +20587,7 @@ BridgedClass _createSpecDocumentYamlBridge() {
           'review',
           'staleReviewPaths',
         );
-        return $tom_som_dart_runtime_15.SpecDocumentYaml.staleReviewPaths(
+        return $tom_som_dart_runtime_18.SpecDocumentYaml.staleReviewPaths(
           model,
           document,
           review,
@@ -19943,7 +20607,7 @@ BridgedClass _createSpecDocumentYamlBridge() {
           );
         }
         final renamed = D4.coerceMap<String, String>(positional[1], 'renamed');
-        return $tom_som_dart_runtime_15.SpecDocumentYaml.rekeyReview(
+        return $tom_som_dart_runtime_18.SpecDocumentYaml.rekeyReview(
           review,
           renamed,
         );
@@ -19960,20 +20624,20 @@ BridgedClass _createSpecDocumentYamlBridge() {
           named,
           'modelVersion',
         );
-        return $tom_som_dart_runtime_15.SpecDocumentYaml.writeHeader(
+        return $tom_som_dart_runtime_18.SpecDocumentYaml.writeHeader(
           b,
           modelVersion: modelVersion,
         );
       },
       'nodeKey': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'nodeKey');
-        final node = D4.getRequiredArg<$tom_som_dart_runtime_22.SomMetaNode>(
+        final node = D4.getRequiredArg<$tom_som_dart_runtime_25.SomMetaNode>(
           positional,
           0,
           'node',
           'nodeKey',
         );
-        return $tom_som_dart_runtime_15.SpecDocumentYaml.nodeKey(node);
+        return $tom_som_dart_runtime_18.SpecDocumentYaml.nodeKey(node);
       },
       'writeScalar': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 4, 'writeScalar');
@@ -20001,7 +20665,7 @@ BridgedClass _createSpecDocumentYamlBridge() {
           'value',
           'writeScalar',
         );
-        return $tom_som_dart_runtime_15.SpecDocumentYaml.writeScalar(
+        return $tom_som_dart_runtime_18.SpecDocumentYaml.writeScalar(
           b,
           keyIndent,
           key,
@@ -20011,12 +20675,12 @@ BridgedClass _createSpecDocumentYamlBridge() {
       'yamlKey': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'yamlKey');
         final key = D4.getRequiredArg<String>(positional, 0, 'key', 'yamlKey');
-        return $tom_som_dart_runtime_15.SpecDocumentYaml.yamlKey(key);
+        return $tom_som_dart_runtime_18.SpecDocumentYaml.yamlKey(key);
       },
       'plainKey': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'plainKey');
         final key = D4.getRequiredArg<String>(positional, 0, 'key', 'plainKey');
-        return $tom_som_dart_runtime_15.SpecDocumentYaml.plainKey(key);
+        return $tom_som_dart_runtime_18.SpecDocumentYaml.plainKey(key);
       },
       'dedupEmptyLines': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'dedupEmptyLines');
@@ -20026,23 +20690,23 @@ BridgedClass _createSpecDocumentYamlBridge() {
           'value',
           'dedupEmptyLines',
         );
-        return $tom_som_dart_runtime_15.SpecDocumentYaml.dedupEmptyLines(value);
+        return $tom_som_dart_runtime_18.SpecDocumentYaml.dedupEmptyLines(value);
       },
       'decode': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'decode');
         final yaml = D4.getRequiredArg<String>(positional, 0, 'yaml', 'decode');
-        final tree = D4.getRequiredArg<$tom_som_dart_runtime_22.SomMetaTree>(
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_25.SomMetaTree>(
           positional,
           1,
           'tree',
           'decode',
         );
         final schemas = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver?>(
               named,
               'schemas',
             );
-        return $tom_som_dart_runtime_15.SpecDocumentYaml.decode(
+        return $tom_som_dart_runtime_18.SpecDocumentYaml.decode(
           yaml,
           tree,
           schemas: schemas,
@@ -20079,32 +20743,32 @@ BridgedClass _createSpecDocumentYamlBridge() {
 
 BridgedClass _createSpecEditorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_16.SpecEditor,
+    nativeType: $tom_som_dart_runtime_19.SpecEditor,
     name: 'SpecEditor',
-    isAssignable: (v) => v is $tom_som_dart_runtime_16.SpecEditor,
+    isAssignable: (v) => v is $tom_som_dart_runtime_19.SpecEditor,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecEditor');
         final document = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
               positional,
               0,
               'document',
               'SpecEditor',
             );
         final reflection = D4
-            .getRequiredArg<$tom_som_dart_runtime_31.SpecReflection>(
+            .getRequiredArg<$tom_som_dart_runtime_34.SpecReflection>(
               positional,
               1,
               'reflection',
               'SpecEditor',
             );
         final schemas = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver?>(
               named,
               'schemas',
             );
-        return $tom_som_dart_runtime_16.SpecEditor(
+        return $tom_som_dart_runtime_19.SpecEditor(
           document,
           reflection,
           schemas: schemas,
@@ -20113,24 +20777,24 @@ BridgedClass _createSpecEditorBridge() {
       'forModel': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecEditor');
         final document = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
               positional,
               0,
               'document',
               'SpecEditor',
             );
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           1,
           'model',
           'SpecEditor',
         );
         final schemas = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver?>(
               named,
               'schemas',
             );
-        return $tom_som_dart_runtime_16.SpecEditor.forModel(
+        return $tom_som_dart_runtime_19.SpecEditor.forModel(
           document,
           model,
           schemas: schemas,
@@ -20139,19 +20803,19 @@ BridgedClass _createSpecEditorBridge() {
     },
     getters: {
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+          .validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
             target,
             'SpecEditor',
           )
           .document,
       'reflection': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+          .validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
             target,
             'SpecEditor',
           )
           .reflection,
       'schemas': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+          .validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
             target,
             'SpecEditor',
           )
@@ -20159,7 +20823,7 @@ BridgedClass _createSpecEditorBridge() {
     },
     methods: {
       'resolve': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
           target,
           'SpecEditor',
         );
@@ -20173,7 +20837,7 @@ BridgedClass _createSpecEditorBridge() {
         return t.resolve(path);
       },
       'value': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
           target,
           'SpecEditor',
         );
@@ -20182,7 +20846,7 @@ BridgedClass _createSpecEditorBridge() {
         return t.value(path);
       },
       'setValue': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
           target,
           'SpecEditor',
         );
@@ -20198,7 +20862,7 @@ BridgedClass _createSpecEditorBridge() {
         return null;
       },
       'headline': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
           target,
           'SpecEditor',
         );
@@ -20212,7 +20876,7 @@ BridgedClass _createSpecEditorBridge() {
         return t.headline(path);
       },
       'setHeadline': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
           target,
           'SpecEditor',
         );
@@ -20233,7 +20897,7 @@ BridgedClass _createSpecEditorBridge() {
         return null;
       },
       'formValue': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
           target,
           'SpecEditor',
         );
@@ -20253,7 +20917,7 @@ BridgedClass _createSpecEditorBridge() {
         return t.formValue(path, field);
       },
       'setFormValue': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
           target,
           'SpecEditor',
         );
@@ -20280,7 +20944,7 @@ BridgedClass _createSpecEditorBridge() {
         return null;
       },
       'formFields': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
           target,
           'SpecEditor',
         );
@@ -20294,7 +20958,7 @@ BridgedClass _createSpecEditorBridge() {
         return t.formFields(path);
       },
       'addListItem': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
           target,
           'SpecEditor',
         );
@@ -20310,7 +20974,7 @@ BridgedClass _createSpecEditorBridge() {
         return t.addListItem(listPath, sectionId: sectionId, now: now);
       },
       'removeListItem': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
           target,
           'SpecEditor',
         );
@@ -20324,7 +20988,7 @@ BridgedClass _createSpecEditorBridge() {
         return t.removeListItem(itemPath);
       },
       'clearSection': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_16.SpecEditor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_19.SpecEditor>(
           target,
           'SpecEditor',
         );
@@ -20372,9 +21036,9 @@ BridgedClass _createSpecEditorBridge() {
 
 BridgedClass _createSpecEmbeddedContentBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_17.SpecEmbeddedContent,
+    nativeType: $tom_som_dart_runtime_20.SpecEmbeddedContent,
     name: 'SpecEmbeddedContent',
-    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecEmbeddedContent,
+    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecEmbeddedContent,
     constructors: {
       '': (visitor, positional, named) {
         final mediaType = D4.getOptionalNamedArg<String?>(named, 'mediaType');
@@ -20385,7 +21049,7 @@ BridgedClass _createSpecEmbeddedContentBridge() {
           'value',
         );
         final itemKey = D4.getOptionalNamedArg<String?>(named, 'itemKey');
-        return $tom_som_dart_runtime_17.SpecEmbeddedContent(
+        return $tom_som_dart_runtime_20.SpecEmbeddedContent(
           mediaType: mediaType,
           schema: schema,
           shape: shape,
@@ -20406,7 +21070,7 @@ BridgedClass _createSpecEmbeddedContentBridge() {
           'yaml',
           'SpecEmbeddedContent',
         );
-        return $tom_som_dart_runtime_17.SpecEmbeddedContent.fromDocSpecs(
+        return $tom_som_dart_runtime_20.SpecEmbeddedContent.fromDocSpecs(
           typeName,
           yaml,
         );
@@ -20414,25 +21078,25 @@ BridgedClass _createSpecEmbeddedContentBridge() {
     },
     getters: {
       'mediaType': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedContent>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedContent>(
             target,
             'SpecEmbeddedContent',
           )
           .mediaType,
       'schema': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedContent>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedContent>(
             target,
             'SpecEmbeddedContent',
           )
           .schema,
       'shape': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedContent>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedContent>(
             target,
             'SpecEmbeddedContent',
           )
           .shape,
       'itemKey': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedContent>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedContent>(
             target,
             'SpecEmbeddedContent',
           )
@@ -20440,31 +21104,31 @@ BridgedClass _createSpecEmbeddedContentBridge() {
     },
     staticGetters: {
       'shapes': (visitor) =>
-          $tom_som_dart_runtime_17.SpecEmbeddedContent.shapes,
+          $tom_som_dart_runtime_20.SpecEmbeddedContent.shapes,
       'docSpecsKeys': (visitor) =>
-          $tom_som_dart_runtime_17.SpecEmbeddedContent.docSpecsKeys,
+          $tom_som_dart_runtime_20.SpecEmbeddedContent.docSpecsKeys,
     },
     staticMethods: {
       'ofField': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'ofField');
-        final field = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecField?>(
+        final field = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecField?>(
           positional,
           0,
           'field',
           'ofField',
         );
-        return $tom_som_dart_runtime_17.SpecEmbeddedContent.ofField(field);
+        return $tom_som_dart_runtime_20.SpecEmbeddedContent.ofField(field);
       },
       'ofMeta': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'ofMeta');
         final meta = D4
-            .getRequiredArg<$tom_som_dart_runtime_22.SomContentTypeMeta?>(
+            .getRequiredArg<$tom_som_dart_runtime_25.SomContentTypeMeta?>(
               positional,
               0,
               'meta',
               'ofMeta',
             );
-        return $tom_som_dart_runtime_17.SpecEmbeddedContent.ofMeta(meta);
+        return $tom_som_dart_runtime_20.SpecEmbeddedContent.ofMeta(meta);
       },
       'entryAddress': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'entryAddress');
@@ -20480,7 +21144,7 @@ BridgedClass _createSpecEmbeddedContentBridge() {
           'keyValue',
           'entryAddress',
         );
-        return $tom_som_dart_runtime_17.SpecEmbeddedContent.entryAddress(
+        return $tom_som_dart_runtime_20.SpecEmbeddedContent.entryAddress(
           sectionId,
           keyValue,
         );
@@ -20515,25 +21179,25 @@ BridgedClass _createSpecEmbeddedContentBridge() {
 
 BridgedClass _createSpecEmbeddedBlockBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_17.SpecEmbeddedBlock,
+    nativeType: $tom_som_dart_runtime_20.SpecEmbeddedBlock,
     name: 'SpecEmbeddedBlock',
-    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecEmbeddedBlock,
+    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecEmbeddedBlock,
     constructors: {},
     getters: {
       'content': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedBlock>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedBlock>(
             target,
             'SpecEmbeddedBlock',
           )
           .content,
       'contentLine': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedBlock>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedBlock>(
             target,
             'SpecEmbeddedBlock',
           )
           .contentLine,
       'problem': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedBlock>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedBlock>(
             target,
             'SpecEmbeddedBlock',
           )
@@ -20553,37 +21217,37 @@ BridgedClass _createSpecEmbeddedBlockBridge() {
 
 BridgedClass _createSpecEmbeddedParseBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_17.SpecEmbeddedParse,
+    nativeType: $tom_som_dart_runtime_20.SpecEmbeddedParse,
     name: 'SpecEmbeddedParse',
-    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecEmbeddedParse,
+    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecEmbeddedParse,
     constructors: {},
     getters: {
       'value': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedParse>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedParse>(
             target,
             'SpecEmbeddedParse',
           )
           .value,
       'lines': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedParse>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedParse>(
             target,
             'SpecEmbeddedParse',
           )
           .lines,
       'errors': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedParse>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedParse>(
             target,
             'SpecEmbeddedParse',
           )
           .errors,
       'commentLine': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedParse>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedParse>(
             target,
             'SpecEmbeddedParse',
           )
           .commentLine,
       'ok': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedParse>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedParse>(
             target,
             'SpecEmbeddedParse',
           )
@@ -20591,7 +21255,7 @@ BridgedClass _createSpecEmbeddedParseBridge() {
     },
     methods: {
       'lineOf': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedParse>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedParse>(
           target,
           'SpecEmbeddedParse',
         );
@@ -20622,14 +21286,14 @@ BridgedClass _createSpecEmbeddedParseBridge() {
 
 BridgedClass _createSpecEmbeddedFindingBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_17.SpecEmbeddedFinding,
+    nativeType: $tom_som_dart_runtime_20.SpecEmbeddedFinding,
     name: 'SpecEmbeddedFinding',
-    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecEmbeddedFinding,
+    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecEmbeddedFinding,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecEmbeddedFinding');
         final code = D4
-            .getRequiredArg<$tom_som_dart_runtime_39.SpecValidationCode>(
+            .getRequiredArg<$tom_som_dart_runtime_42.SpecValidationCode>(
               positional,
               0,
               'code',
@@ -20642,7 +21306,7 @@ BridgedClass _createSpecEmbeddedFindingBridge() {
           'SpecEmbeddedFinding',
         );
         final line = D4.getOptionalArg<int?>(positional, 2, 'line');
-        return $tom_som_dart_runtime_17.SpecEmbeddedFinding(
+        return $tom_som_dart_runtime_20.SpecEmbeddedFinding(
           code,
           message,
           line,
@@ -20651,25 +21315,25 @@ BridgedClass _createSpecEmbeddedFindingBridge() {
     },
     getters: {
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedFinding>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedFinding>(
             target,
             'SpecEmbeddedFinding',
           )
           .code,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedFinding>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedFinding>(
             target,
             'SpecEmbeddedFinding',
           )
           .message,
       'line': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedFinding>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedFinding>(
             target,
             'SpecEmbeddedFinding',
           )
           .line,
       'isWarning': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedFinding>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedFinding>(
             target,
             'SpecEmbeddedFinding',
           )
@@ -20678,7 +21342,7 @@ BridgedClass _createSpecEmbeddedFindingBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedFinding>(
+            .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedFinding>(
               target,
               'SpecEmbeddedFinding',
             );
@@ -20704,15 +21368,15 @@ BridgedClass _createSpecEmbeddedFindingBridge() {
 
 BridgedClass _createSpecEmbeddedExceptionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_17.SpecEmbeddedException,
+    nativeType: $tom_som_dart_runtime_20.SpecEmbeddedException,
     name: 'SpecEmbeddedException',
-    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecEmbeddedException,
+    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecEmbeddedException,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 3, 'SpecEmbeddedException');
         final code = D4
-            .getRequiredArg<$tom_som_dart_runtime_39.SpecValidationCode>(
+            .getRequiredArg<$tom_som_dart_runtime_42.SpecValidationCode>(
               positional,
               0,
               'code',
@@ -20731,12 +21395,12 @@ BridgedClass _createSpecEmbeddedExceptionBridge() {
           'SpecEmbeddedException',
         );
         final findings = positional.length > 3 && positional[3] != null
-            ? D4.coerceList<$tom_som_dart_runtime_17.SpecEmbeddedFinding>(
+            ? D4.coerceList<$tom_som_dart_runtime_20.SpecEmbeddedFinding>(
                 positional[3],
                 'findings',
               )
-            : const <$tom_som_dart_runtime_17.SpecEmbeddedFinding>[];
-        return $tom_som_dart_runtime_17.SpecEmbeddedException(
+            : const <$tom_som_dart_runtime_20.SpecEmbeddedFinding>[];
+        return $tom_som_dart_runtime_20.SpecEmbeddedException(
           code,
           path,
           message,
@@ -20746,25 +21410,25 @@ BridgedClass _createSpecEmbeddedExceptionBridge() {
     },
     getters: {
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedException>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedException>(
             target,
             'SpecEmbeddedException',
           )
           .code,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedException>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedException>(
             target,
             'SpecEmbeddedException',
           )
           .path,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedException>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedException>(
             target,
             'SpecEmbeddedException',
           )
           .message,
       'findings': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedException>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedException>(
             target,
             'SpecEmbeddedException',
           )
@@ -20773,7 +21437,7 @@ BridgedClass _createSpecEmbeddedExceptionBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedException>(
+            .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedException>(
               target,
               'SpecEmbeddedException',
             );
@@ -20799,42 +21463,42 @@ BridgedClass _createSpecEmbeddedExceptionBridge() {
 
 BridgedClass _createSpecEmbeddedBindingBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_17.SpecEmbeddedBinding,
+    nativeType: $tom_som_dart_runtime_20.SpecEmbeddedBinding,
     name: 'SpecEmbeddedBinding',
-    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecEmbeddedBinding,
+    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecEmbeddedBinding,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecEmbeddedBinding');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'SpecEmbeddedBinding',
         );
         final schemas = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver?>(
               named,
               'schemas',
             );
-        return $tom_som_dart_runtime_17.SpecEmbeddedBinding(
+        return $tom_som_dart_runtime_20.SpecEmbeddedBinding(
           model,
           schemas: schemas,
         );
       },
       'ofTree': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecEmbeddedBinding');
-        final tree = D4.getRequiredArg<$tom_som_dart_runtime_22.SomMetaTree>(
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_25.SomMetaTree>(
           positional,
           0,
           'tree',
           'SpecEmbeddedBinding',
         );
         final schemas = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_20.SpecSchemaResolver?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_23.SpecSchemaResolver?>(
               named,
               'schemas',
             );
-        return $tom_som_dart_runtime_17.SpecEmbeddedBinding.ofTree(
+        return $tom_som_dart_runtime_20.SpecEmbeddedBinding.ofTree(
           tree,
           schemas: schemas,
         );
@@ -20842,19 +21506,19 @@ BridgedClass _createSpecEmbeddedBindingBridge() {
     },
     getters: {
       'model': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedBinding>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedBinding>(
             target,
             'SpecEmbeddedBinding',
           )
           .model,
       'tree': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedBinding>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedBinding>(
             target,
             'SpecEmbeddedBinding',
           )
           .tree,
       'schemas': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedBinding>(
+          .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedBinding>(
             target,
             'SpecEmbeddedBinding',
           )
@@ -20863,7 +21527,7 @@ BridgedClass _createSpecEmbeddedBindingBridge() {
     methods: {
       'contentAt': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedBinding>(
+            .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedBinding>(
               target,
               'SpecEmbeddedBinding',
             );
@@ -20878,12 +21542,12 @@ BridgedClass _createSpecEmbeddedBindingBridge() {
       },
       'sectionIdAt': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedBinding>(
+            .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedBinding>(
               target,
               'SpecEmbeddedBinding',
             );
         D4.requireMinArgs(positional, 2, 'sectionIdAt');
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           0,
           'doc',
@@ -20899,12 +21563,12 @@ BridgedClass _createSpecEmbeddedBindingBridge() {
       },
       'canonical': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_17.SpecEmbeddedBinding>(
+            .validateTarget<$tom_som_dart_runtime_20.SpecEmbeddedBinding>(
               target,
               'SpecEmbeddedBinding',
             );
         D4.requireMinArgs(positional, 3, 'canonical');
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
           positional,
           0,
           'doc',
@@ -20928,13 +21592,13 @@ BridgedClass _createSpecEmbeddedBindingBridge() {
     staticMethods: {
       'treeHasEmbedded': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'treeHasEmbedded');
-        final tree = D4.getRequiredArg<$tom_som_dart_runtime_22.SomMetaTree>(
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_25.SomMetaTree>(
           positional,
           0,
           'tree',
           'treeHasEmbedded',
         );
-        return $tom_som_dart_runtime_17.SpecEmbeddedBinding.treeHasEmbedded(
+        return $tom_som_dart_runtime_20.SpecEmbeddedBinding.treeHasEmbedded(
           tree,
         );
       },
@@ -20967,9 +21631,9 @@ BridgedClass _createSpecEmbeddedBindingBridge() {
 
 BridgedClass _createSpecResolvedSchemaBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_20.SpecResolvedSchema,
+    nativeType: $tom_som_dart_runtime_23.SpecResolvedSchema,
     name: 'SpecResolvedSchema',
-    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecResolvedSchema,
+    isAssignable: (v) => v is $tom_som_dart_runtime_23.SpecResolvedSchema,
     constructors: {
       '': (visitor, positional, named) {
         final schema = D4.getRequiredNamedArg<Object?>(
@@ -20988,7 +21652,7 @@ BridgedClass _createSpecResolvedSchemaBridge() {
           'SpecResolvedSchema',
         );
         final file = D4.getOptionalNamedArg<String?>(named, 'file');
-        return $tom_som_dart_runtime_20.SpecResolvedSchema(
+        return $tom_som_dart_runtime_23.SpecResolvedSchema(
           schema: schema,
           uri: uri,
           source: source,
@@ -20998,25 +21662,25 @@ BridgedClass _createSpecResolvedSchemaBridge() {
     },
     getters: {
       'schema': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecResolvedSchema>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecResolvedSchema>(
             target,
             'SpecResolvedSchema',
           )
           .schema,
       'uri': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecResolvedSchema>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecResolvedSchema>(
             target,
             'SpecResolvedSchema',
           )
           .uri,
       'source': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecResolvedSchema>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecResolvedSchema>(
             target,
             'SpecResolvedSchema',
           )
           .source,
       'file': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecResolvedSchema>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecResolvedSchema>(
             target,
             'SpecResolvedSchema',
           )
@@ -21040,9 +21704,9 @@ BridgedClass _createSpecResolvedSchemaBridge() {
 
 BridgedClass _createSpecSchemaResolverBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_20.SpecSchemaResolver,
+    nativeType: $tom_som_dart_runtime_23.SpecSchemaResolver,
     name: 'SpecSchemaResolver',
-    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecSchemaResolver,
+    isAssignable: (v) => v is $tom_som_dart_runtime_23.SpecSchemaResolver,
     constructors: {
       '': (visitor, positional, named) {
         final overrideDirs =
@@ -21054,7 +21718,7 @@ BridgedClass _createSpecSchemaResolverBridge() {
           named['bundled'],
           'bundled',
         );
-        return $tom_som_dart_runtime_20.SpecSchemaResolver(
+        return $tom_som_dart_runtime_23.SpecSchemaResolver(
           overrideDirs: overrideDirs,
           baseDir: baseDir,
           bundled: bundled,
@@ -21063,19 +21727,19 @@ BridgedClass _createSpecSchemaResolverBridge() {
     },
     getters: {
       'overrideDirs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecSchemaResolver>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecSchemaResolver>(
             target,
             'SpecSchemaResolver',
           )
           .overrideDirs,
       'baseDir': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecSchemaResolver>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecSchemaResolver>(
             target,
             'SpecSchemaResolver',
           )
           .baseDir,
       'bundled': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecSchemaResolver>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecSchemaResolver>(
             target,
             'SpecSchemaResolver',
           )
@@ -21084,7 +21748,7 @@ BridgedClass _createSpecSchemaResolverBridge() {
     methods: {
       'resolve': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_20.SpecSchemaResolver>(
+            .validateTarget<$tom_som_dart_runtime_23.SpecSchemaResolver>(
               target,
               'SpecSchemaResolver',
             );
@@ -21099,7 +21763,7 @@ BridgedClass _createSpecSchemaResolverBridge() {
       },
       'lookupId': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_20.SpecSchemaResolver>(
+            .validateTarget<$tom_som_dart_runtime_23.SpecSchemaResolver>(
               target,
               'SpecSchemaResolver',
             );
@@ -21109,7 +21773,7 @@ BridgedClass _createSpecSchemaResolverBridge() {
       },
       'readFile': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_20.SpecSchemaResolver>(
+            .validateTarget<$tom_som_dart_runtime_23.SpecSchemaResolver>(
               target,
               'SpecSchemaResolver',
             );
@@ -21130,7 +21794,7 @@ BridgedClass _createSpecSchemaResolverBridge() {
     },
     staticGetters: {
       'bundledIds': (visitor) =>
-          $tom_som_dart_runtime_20.SpecSchemaResolver.bundledIds,
+          $tom_som_dart_runtime_23.SpecSchemaResolver.bundledIds,
     },
     staticMethods: {
       'isSchemaId': (visitor, positional, named, typeArgs) {
@@ -21141,7 +21805,7 @@ BridgedClass _createSpecSchemaResolverBridge() {
           'value',
           'isSchemaId',
         );
-        return $tom_som_dart_runtime_20.SpecSchemaResolver.isSchemaId(value);
+        return $tom_som_dart_runtime_23.SpecSchemaResolver.isSchemaId(value);
       },
       'overrideRelativePath': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'overrideRelativePath');
@@ -21151,7 +21815,7 @@ BridgedClass _createSpecSchemaResolverBridge() {
           'id',
           'overrideRelativePath',
         );
-        return $tom_som_dart_runtime_20.SpecSchemaResolver.overrideRelativePath(
+        return $tom_som_dart_runtime_23.SpecSchemaResolver.overrideRelativePath(
           id,
         );
       },
@@ -21163,7 +21827,7 @@ BridgedClass _createSpecSchemaResolverBridge() {
           'uri',
           'withoutFragment',
         );
-        return $tom_som_dart_runtime_20.SpecSchemaResolver.withoutFragment(uri);
+        return $tom_som_dart_runtime_23.SpecSchemaResolver.withoutFragment(uri);
       },
     },
     constructorSignatures: {
@@ -21195,9 +21859,9 @@ BridgedClass _createSpecSchemaResolverBridge() {
 
 BridgedClass _createSpecJsonSchemaErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_20.SpecJsonSchemaError,
+    nativeType: $tom_som_dart_runtime_23.SpecJsonSchemaError,
     name: 'SpecJsonSchemaError',
-    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecJsonSchemaError,
+    isAssignable: (v) => v is $tom_som_dart_runtime_23.SpecJsonSchemaError,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 3, 'SpecJsonSchemaError');
@@ -21219,7 +21883,7 @@ BridgedClass _createSpecJsonSchemaErrorBridge() {
           'message',
           'SpecJsonSchemaError',
         );
-        return $tom_som_dart_runtime_20.SpecJsonSchemaError(
+        return $tom_som_dart_runtime_23.SpecJsonSchemaError(
           pointer,
           path,
           message,
@@ -21228,19 +21892,19 @@ BridgedClass _createSpecJsonSchemaErrorBridge() {
     },
     getters: {
       'pointer': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaError>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaError>(
             target,
             'SpecJsonSchemaError',
           )
           .pointer,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaError>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaError>(
             target,
             'SpecJsonSchemaError',
           )
           .path,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaError>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaError>(
             target,
             'SpecJsonSchemaError',
           )
@@ -21249,7 +21913,7 @@ BridgedClass _createSpecJsonSchemaErrorBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaError>(
+            .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaError>(
               target,
               'SpecJsonSchemaError',
             );
@@ -21274,10 +21938,10 @@ BridgedClass _createSpecJsonSchemaErrorBridge() {
 
 BridgedClass _createSpecJsonSchemaUnsupportedBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_20.SpecJsonSchemaUnsupported,
+    nativeType: $tom_som_dart_runtime_23.SpecJsonSchemaUnsupported,
     name: 'SpecJsonSchemaUnsupported',
     isAssignable: (v) =>
-        v is $tom_som_dart_runtime_20.SpecJsonSchemaUnsupported,
+        v is $tom_som_dart_runtime_23.SpecJsonSchemaUnsupported,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecJsonSchemaUnsupported');
@@ -21293,7 +21957,7 @@ BridgedClass _createSpecJsonSchemaUnsupportedBridge() {
           'location',
           'SpecJsonSchemaUnsupported',
         );
-        return $tom_som_dart_runtime_20.SpecJsonSchemaUnsupported(
+        return $tom_som_dart_runtime_23.SpecJsonSchemaUnsupported(
           keyword,
           location,
         );
@@ -21301,19 +21965,19 @@ BridgedClass _createSpecJsonSchemaUnsupportedBridge() {
     },
     getters: {
       'keyword': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaUnsupported>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaUnsupported>(
             target,
             'SpecJsonSchemaUnsupported',
           )
           .keyword,
       'location': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaUnsupported>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaUnsupported>(
             target,
             'SpecJsonSchemaUnsupported',
           )
           .location,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaUnsupported>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaUnsupported>(
             target,
             'SpecJsonSchemaUnsupported',
           )
@@ -21336,9 +22000,9 @@ BridgedClass _createSpecJsonSchemaUnsupportedBridge() {
 
 BridgedClass _createSpecJsonSchemaResultBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_20.SpecJsonSchemaResult,
+    nativeType: $tom_som_dart_runtime_23.SpecJsonSchemaResult,
     name: 'SpecJsonSchemaResult',
-    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecJsonSchemaResult,
+    isAssignable: (v) => v is $tom_som_dart_runtime_23.SpecJsonSchemaResult,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecJsonSchemaResult');
@@ -21348,7 +22012,7 @@ BridgedClass _createSpecJsonSchemaResultBridge() {
           );
         }
         final errors = D4
-            .coerceList<$tom_som_dart_runtime_20.SpecJsonSchemaError>(
+            .coerceList<$tom_som_dart_runtime_23.SpecJsonSchemaError>(
               positional[0],
               'errors',
             );
@@ -21358,11 +22022,11 @@ BridgedClass _createSpecJsonSchemaResultBridge() {
           );
         }
         final unsupported = D4
-            .coerceList<$tom_som_dart_runtime_20.SpecJsonSchemaUnsupported>(
+            .coerceList<$tom_som_dart_runtime_23.SpecJsonSchemaUnsupported>(
               positional[1],
               'unsupported',
             );
-        return $tom_som_dart_runtime_20.SpecJsonSchemaResult(
+        return $tom_som_dart_runtime_23.SpecJsonSchemaResult(
           errors,
           unsupported,
         );
@@ -21370,19 +22034,19 @@ BridgedClass _createSpecJsonSchemaResultBridge() {
     },
     getters: {
       'errors': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaResult>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaResult>(
             target,
             'SpecJsonSchemaResult',
           )
           .errors,
       'unsupported': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaResult>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaResult>(
             target,
             'SpecJsonSchemaResult',
           )
           .unsupported,
       'passed': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaResult>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaResult>(
             target,
             'SpecJsonSchemaResult',
           )
@@ -21405,25 +22069,25 @@ BridgedClass _createSpecJsonSchemaResultBridge() {
 
 BridgedClass _createSpecJsonSchemaCheckerBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_20.SpecJsonSchemaChecker,
+    nativeType: $tom_som_dart_runtime_23.SpecJsonSchemaChecker,
     name: 'SpecJsonSchemaChecker',
-    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecJsonSchemaChecker,
+    isAssignable: (v) => v is $tom_som_dart_runtime_23.SpecJsonSchemaChecker,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecJsonSchemaChecker');
         final resolver = D4
-            .getRequiredArg<$tom_som_dart_runtime_20.SpecSchemaResolver>(
+            .getRequiredArg<$tom_som_dart_runtime_23.SpecSchemaResolver>(
               positional,
               0,
               'resolver',
               'SpecJsonSchemaChecker',
             );
-        return $tom_som_dart_runtime_20.SpecJsonSchemaChecker(resolver);
+        return $tom_som_dart_runtime_23.SpecJsonSchemaChecker(resolver);
       },
     },
     getters: {
       'resolver': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaChecker>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaChecker>(
             target,
             'SpecJsonSchemaChecker',
           )
@@ -21432,13 +22096,13 @@ BridgedClass _createSpecJsonSchemaCheckerBridge() {
     methods: {
       'missingReference': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaChecker>(
+            .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaChecker>(
               target,
               'SpecJsonSchemaChecker',
             );
         D4.requireMinArgs(positional, 2, 'missingReference');
         final root = D4
-            .getRequiredArg<$tom_som_dart_runtime_20.SpecResolvedSchema>(
+            .getRequiredArg<$tom_som_dart_runtime_23.SpecResolvedSchema>(
               positional,
               0,
               'root',
@@ -21454,7 +22118,7 @@ BridgedClass _createSpecJsonSchemaCheckerBridge() {
       },
       'check': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_20.SpecJsonSchemaChecker>(
+            .validateTarget<$tom_som_dart_runtime_23.SpecJsonSchemaChecker>(
               target,
               'SpecJsonSchemaChecker',
             );
@@ -21466,7 +22130,7 @@ BridgedClass _createSpecJsonSchemaCheckerBridge() {
           'check',
         );
         final root = D4
-            .getRequiredArg<$tom_som_dart_runtime_20.SpecResolvedSchema>(
+            .getRequiredArg<$tom_som_dart_runtime_23.SpecResolvedSchema>(
               positional,
               1,
               'root',
@@ -21478,11 +22142,11 @@ BridgedClass _createSpecJsonSchemaCheckerBridge() {
     },
     staticGetters: {
       'supportedKeywords': (visitor) =>
-          $tom_som_dart_runtime_20.SpecJsonSchemaChecker.supportedKeywords,
+          $tom_som_dart_runtime_23.SpecJsonSchemaChecker.supportedKeywords,
       'annotationKeywords': (visitor) =>
-          $tom_som_dart_runtime_20.SpecJsonSchemaChecker.annotationKeywords,
+          $tom_som_dart_runtime_23.SpecJsonSchemaChecker.annotationKeywords,
       'supportedFormats': (visitor) =>
-          $tom_som_dart_runtime_20.SpecJsonSchemaChecker.supportedFormats,
+          $tom_som_dart_runtime_23.SpecJsonSchemaChecker.supportedFormats,
     },
     constructorSignatures: {
       '': 'SpecJsonSchemaChecker(SpecSchemaResolver resolver)',
@@ -21508,21 +22172,21 @@ BridgedClass _createSpecJsonSchemaCheckerBridge() {
 
 BridgedClass _createSpecSchemaViewBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_20.SpecSchemaView,
+    nativeType: $tom_som_dart_runtime_23.SpecSchemaView,
     name: 'SpecSchemaView',
-    isAssignable: (v) => v is $tom_som_dart_runtime_20.SpecSchemaView,
+    isAssignable: (v) => v is $tom_som_dart_runtime_23.SpecSchemaView,
     constructors: {
       'of': (visitor, positional, named) {
         D4.requireMinArgs(positional, 3, 'SpecSchemaView');
         final resolver = D4
-            .getRequiredArg<$tom_som_dart_runtime_20.SpecSchemaResolver>(
+            .getRequiredArg<$tom_som_dart_runtime_23.SpecSchemaResolver>(
               positional,
               0,
               'resolver',
               'SpecSchemaView',
             );
         final root = D4
-            .getRequiredArg<$tom_som_dart_runtime_20.SpecResolvedSchema>(
+            .getRequiredArg<$tom_som_dart_runtime_23.SpecResolvedSchema>(
               positional,
               1,
               'root',
@@ -21534,18 +22198,18 @@ BridgedClass _createSpecSchemaViewBridge() {
           'name',
           'SpecSchemaView',
         );
-        return $tom_som_dart_runtime_20.SpecSchemaView.of(resolver, root, name);
+        return $tom_som_dart_runtime_23.SpecSchemaView.of(resolver, root, name);
       },
     },
     getters: {
       'propertyOrder': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecSchemaView>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecSchemaView>(
             target,
             'SpecSchemaView',
           )
           .propertyOrder,
       'items': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_20.SpecSchemaView>(
+          .validateTarget<$tom_som_dart_runtime_23.SpecSchemaView>(
             target,
             'SpecSchemaView',
           )
@@ -21553,7 +22217,7 @@ BridgedClass _createSpecSchemaViewBridge() {
     },
     methods: {
       'child': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_20.SpecSchemaView>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_23.SpecSchemaView>(
           target,
           'SpecSchemaView',
         );
@@ -21580,9 +22244,9 @@ BridgedClass _createSpecSchemaViewBridge() {
 
 BridgedClass _createSomContentTypeMetaBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_22.SomContentTypeMeta,
+    nativeType: $tom_som_dart_runtime_25.SomContentTypeMeta,
     name: 'SomContentTypeMeta',
-    isAssignable: (v) => v is $tom_som_dart_runtime_22.SomContentTypeMeta,
+    isAssignable: (v) => v is $tom_som_dart_runtime_25.SomContentTypeMeta,
     constructors: {
       '': (visitor, positional, named) {
         final type = D4.getRequiredNamedArg<String>(
@@ -21599,7 +22263,7 @@ BridgedClass _createSomContentTypeMetaBridge() {
         final schema = D4.getOptionalNamedArg<String?>(named, 'schema');
         final shape = D4.getOptionalNamedArg<String?>(named, 'shape');
         final itemKey = D4.getOptionalNamedArg<String?>(named, 'itemKey');
-        return $tom_som_dart_runtime_22.SomContentTypeMeta(
+        return $tom_som_dart_runtime_25.SomContentTypeMeta(
           type: type,
           description: description,
           mediaType: mediaType,
@@ -21611,43 +22275,43 @@ BridgedClass _createSomContentTypeMetaBridge() {
     },
     getters: {
       'type': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomContentTypeMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomContentTypeMeta>(
             target,
             'SomContentTypeMeta',
           )
           .type,
       'description': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomContentTypeMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomContentTypeMeta>(
             target,
             'SomContentTypeMeta',
           )
           .description,
       'mediaType': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomContentTypeMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomContentTypeMeta>(
             target,
             'SomContentTypeMeta',
           )
           .mediaType,
       'schema': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomContentTypeMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomContentTypeMeta>(
             target,
             'SomContentTypeMeta',
           )
           .schema,
       'shape': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomContentTypeMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomContentTypeMeta>(
             target,
             'SomContentTypeMeta',
           )
           .shape,
       'itemKey': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomContentTypeMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomContentTypeMeta>(
             target,
             'SomContentTypeMeta',
           )
           .itemKey,
       'isEmbedded': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomContentTypeMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomContentTypeMeta>(
             target,
             'SomContentTypeMeta',
           )
@@ -21674,9 +22338,9 @@ BridgedClass _createSomContentTypeMetaBridge() {
 
 BridgedClass _createSomFormFieldMetaBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_22.SomFormFieldMeta,
+    nativeType: $tom_som_dart_runtime_25.SomFormFieldMeta,
     name: 'SomFormFieldMeta',
-    isAssignable: (v) => v is $tom_som_dart_runtime_22.SomFormFieldMeta,
+    isAssignable: (v) => v is $tom_som_dart_runtime_25.SomFormFieldMeta,
     constructors: {
       '': (visitor, positional, named) {
         final name = D4.getRequiredNamedArg<String>(
@@ -21719,7 +22383,7 @@ BridgedClass _createSomFormFieldMetaBridge() {
           false,
         );
         final deprecated = D4.getOptionalNamedArg<String?>(named, 'deprecated');
-        return $tom_som_dart_runtime_22.SomFormFieldMeta(
+        return $tom_som_dart_runtime_25.SomFormFieldMeta(
           name: name,
           typeName: typeName,
           description: description,
@@ -21736,67 +22400,67 @@ BridgedClass _createSomFormFieldMetaBridge() {
     },
     getters: {
       'name': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomFormFieldMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomFormFieldMeta>(
             target,
             'SomFormFieldMeta',
           )
           .name,
       'typeName': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomFormFieldMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomFormFieldMeta>(
             target,
             'SomFormFieldMeta',
           )
           .typeName,
       'description': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomFormFieldMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomFormFieldMeta>(
             target,
             'SomFormFieldMeta',
           )
           .description,
       'required': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomFormFieldMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomFormFieldMeta>(
             target,
             'SomFormFieldMeta',
           )
           .required,
       'hint': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomFormFieldMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomFormFieldMeta>(
             target,
             'SomFormFieldMeta',
           )
           .hint,
       'order': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomFormFieldMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomFormFieldMeta>(
             target,
             'SomFormFieldMeta',
           )
           .order,
       'enumValues': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomFormFieldMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomFormFieldMeta>(
             target,
             'SomFormFieldMeta',
           )
           .enumValues,
       'refersTo': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomFormFieldMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomFormFieldMeta>(
             target,
             'SomFormFieldMeta',
           )
           .refersTo,
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomFormFieldMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomFormFieldMeta>(
             target,
             'SomFormFieldMeta',
           )
           .code,
       'multiParagraph': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomFormFieldMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomFormFieldMeta>(
             target,
             'SomFormFieldMeta',
           )
           .multiParagraph,
       'deprecated': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomFormFieldMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomFormFieldMeta>(
             target,
             'SomFormFieldMeta',
           )
@@ -21827,9 +22491,9 @@ BridgedClass _createSomFormFieldMetaBridge() {
 
 BridgedClass _createSomFormMetaBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_22.SomFormMeta,
+    nativeType: $tom_som_dart_runtime_25.SomFormMeta,
     name: 'SomFormMeta',
-    isAssignable: (v) => v is $tom_som_dart_runtime_22.SomFormMeta,
+    isAssignable: (v) => v is $tom_som_dart_runtime_25.SomFormMeta,
     constructors: {
       '': (visitor, positional, named) {
         if (!named.containsKey('fields') || named['fields'] == null) {
@@ -21837,16 +22501,16 @@ BridgedClass _createSomFormMetaBridge() {
             'SomFormMeta: Missing required named argument "fields"',
           );
         }
-        final fields = D4.coerceList<$tom_som_dart_runtime_22.SomFormFieldMeta>(
+        final fields = D4.coerceList<$tom_som_dart_runtime_25.SomFormFieldMeta>(
           named['fields'],
           'fields',
         );
-        return $tom_som_dart_runtime_22.SomFormMeta(fields: fields);
+        return $tom_som_dart_runtime_25.SomFormMeta(fields: fields);
       },
     },
     getters: {
       'fields': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomFormMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomFormMeta>(
             target,
             'SomFormMeta',
           )
@@ -21854,7 +22518,7 @@ BridgedClass _createSomFormMetaBridge() {
     },
     methods: {
       'fieldNamed': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_22.SomFormMeta>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_25.SomFormMeta>(
           target,
           'SomFormMeta',
         );
@@ -21884,9 +22548,9 @@ BridgedClass _createSomFormMetaBridge() {
 
 BridgedClass _createSomDocMetaBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_22.SomDocMeta,
+    nativeType: $tom_som_dart_runtime_25.SomDocMeta,
     name: 'SomDocMeta',
-    isAssignable: (v) => v is $tom_som_dart_runtime_22.SomDocMeta,
+    isAssignable: (v) => v is $tom_som_dart_runtime_25.SomDocMeta,
     constructors: {
       '': (visitor, positional, named) {
         final name = D4.getRequiredNamedArg<String>(
@@ -21902,7 +22566,7 @@ BridgedClass _createSomDocMetaBridge() {
         final basedOn = named.containsKey('basedOn') && named['basedOn'] != null
             ? D4.coerceList<String>(named['basedOn'], 'basedOn')
             : const <String>[];
-        return $tom_som_dart_runtime_22.SomDocMeta(
+        return $tom_som_dart_runtime_25.SomDocMeta(
           name: name,
           description: description,
           basedOn: basedOn,
@@ -21911,19 +22575,19 @@ BridgedClass _createSomDocMetaBridge() {
     },
     getters: {
       'name': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomDocMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomDocMeta>(
             target,
             'SomDocMeta',
           )
           .name,
       'description': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomDocMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomDocMeta>(
             target,
             'SomDocMeta',
           )
           .description,
       'basedOn': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomDocMeta>(
+          .validateTarget<$tom_som_dart_runtime_25.SomDocMeta>(
             target,
             'SomDocMeta',
           )
@@ -21946,9 +22610,9 @@ BridgedClass _createSomDocMetaBridge() {
 
 BridgedClass _createSomMetaExtraBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_22.SomMetaExtra,
+    nativeType: $tom_som_dart_runtime_25.SomMetaExtra,
     name: 'SomMetaExtra',
-    isAssignable: (v) => v is $tom_som_dart_runtime_22.SomMetaExtra,
+    isAssignable: (v) => v is $tom_som_dart_runtime_25.SomMetaExtra,
     constructors: {
       '': (visitor, positional, named) {
         final annotation = D4.getRequiredNamedArg<String>(
@@ -21959,7 +22623,7 @@ BridgedClass _createSomMetaExtraBridge() {
         final args = named.containsKey('args') && named['args'] != null
             ? D4.coerceMap<String, Object?>(named['args'], 'args')
             : const <String, Object?>{};
-        return $tom_som_dart_runtime_22.SomMetaExtra(
+        return $tom_som_dart_runtime_25.SomMetaExtra(
           annotation: annotation,
           args: args,
         );
@@ -21967,13 +22631,13 @@ BridgedClass _createSomMetaExtraBridge() {
     },
     getters: {
       'annotation': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaExtra>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaExtra>(
             target,
             'SomMetaExtra',
           )
           .annotation,
       'args': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaExtra>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaExtra>(
             target,
             'SomMetaExtra',
           )
@@ -21995,9 +22659,9 @@ BridgedClass _createSomMetaExtraBridge() {
 
 BridgedClass _createSomMetaNodeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_22.SomMetaNode,
+    nativeType: $tom_som_dart_runtime_25.SomMetaNode,
     name: 'SomMetaNode',
-    isAssignable: (v) => v is $tom_som_dart_runtime_22.SomMetaNode,
+    isAssignable: (v) => v is $tom_som_dart_runtime_25.SomMetaNode,
     constructors: {
       '': (visitor, positional, named) {
         final className = D4.getRequiredNamedArg<String>(
@@ -22016,7 +22680,7 @@ BridgedClass _createSomMetaNodeBridge() {
           'sectionIdPattern',
         );
         final kind = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_22.SomMetaKind>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_25.SomMetaKind>(
               named,
               'kind',
               'SomMetaNode',
@@ -22033,7 +22697,7 @@ BridgedClass _createSomMetaNodeBridge() {
         final min = D4.getOptionalNamedArg<int?>(named, 'min');
         final unused = D4.getNamedArgWithDefault<bool>(named, 'unused', false);
         final contentType = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_22.SomContentTypeMeta?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_25.SomContentTypeMeta?>(
               named,
               'contentType',
             );
@@ -22049,23 +22713,23 @@ BridgedClass _createSomMetaNodeBridge() {
           'classDocComment',
         );
         final form = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_22.SomFormMeta?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_25.SomFormMeta?>(
               named,
               'form',
             );
         final document = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_22.SomDocMeta?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_25.SomDocMeta?>(
               named,
               'document',
             );
         final mapsTo = D4.getOptionalNamedArg<String?>(named, 'mapsTo');
         final detailedIn = D4.getOptionalNamedArg<String?>(named, 'detailedIn');
         final extra = named.containsKey('extra') && named['extra'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_22.SomMetaExtra>(
+            ? D4.coerceList<$tom_som_dart_runtime_25.SomMetaExtra>(
                 named['extra'],
                 'extra',
               )
-            : const <$tom_som_dart_runtime_22.SomMetaExtra>[];
+            : const <$tom_som_dart_runtime_25.SomMetaExtra>[];
         final recursive = D4.getNamedArgWithDefault<bool>(
           named,
           'recursive',
@@ -22073,17 +22737,17 @@ BridgedClass _createSomMetaNodeBridge() {
         );
         final children =
             named.containsKey('children') && named['children'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_22.SomMetaNode>(
+            ? D4.coerceList<$tom_som_dart_runtime_25.SomMetaNode>(
                 named['children'],
                 'children',
               )
-            : const <$tom_som_dart_runtime_22.SomMetaNode>[];
+            : const <$tom_som_dart_runtime_25.SomMetaNode>[];
         final elementNode = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_22.SomMetaNode?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_25.SomMetaNode?>(
               named,
               'elementNode',
             );
-        return $tom_som_dart_runtime_22.SomMetaNode(
+        return $tom_som_dart_runtime_25.SomMetaNode(
           className: className,
           memberName: memberName,
           sectionId: sectionId,
@@ -22113,175 +22777,175 @@ BridgedClass _createSomMetaNodeBridge() {
     },
     getters: {
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .className,
       'memberName': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .memberName,
       'sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .sectionId,
       'classSectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .classSectionId,
       'sectionIdPattern': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .sectionIdPattern,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .kind,
       'typeName': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .typeName,
       'serializationOrder': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .serializationOrder,
       'min': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .min,
       'unused': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .unused,
       'contentType': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .contentType,
       'contentHelp': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .contentHelp,
       'headline': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .headline,
       'comment': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .comment,
       'docComment': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .docComment,
       'classDocComment': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .classDocComment,
       'form': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .form,
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .document,
       'mapsTo': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .mapsTo,
       'detailedIn': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .detailedIn,
       'extra': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .extra,
       'recursive': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .recursive,
       'children': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .children,
       'elementNode': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .elementNode,
       'tree': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .tree,
       'parent': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .parent,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .path,
       'segment': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
           .segment,
       'debugName': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
             target,
             'SomMetaNode',
           )
@@ -22289,7 +22953,7 @@ BridgedClass _createSomMetaNodeBridge() {
     },
     methods: {
       'itemPath': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
           target,
           'SomMetaNode',
         );
@@ -22298,7 +22962,7 @@ BridgedClass _createSomMetaNodeBridge() {
         return t.itemPath(seq);
       },
       'childByMember': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
           target,
           'SomMetaNode',
         );
@@ -22312,7 +22976,7 @@ BridgedClass _createSomMetaNodeBridge() {
         return t.childByMember(name);
       },
       'childBySegment': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_22.SomMetaNode>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_25.SomMetaNode>(
           target,
           'SomMetaNode',
         );
@@ -22374,30 +23038,30 @@ BridgedClass _createSomMetaNodeBridge() {
 
 BridgedClass _createSomMetaTreeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_22.SomMetaTree,
+    nativeType: $tom_som_dart_runtime_25.SomMetaTree,
     name: 'SomMetaTree',
-    isAssignable: (v) => v is $tom_som_dart_runtime_22.SomMetaTree,
+    isAssignable: (v) => v is $tom_som_dart_runtime_25.SomMetaTree,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SomMetaTree');
-        final root = D4.getRequiredArg<$tom_som_dart_runtime_22.SomMetaNode>(
+        final root = D4.getRequiredArg<$tom_som_dart_runtime_25.SomMetaNode>(
           positional,
           0,
           'root',
           'SomMetaTree',
         );
-        return $tom_som_dart_runtime_22.SomMetaTree(root);
+        return $tom_som_dart_runtime_25.SomMetaTree(root);
       },
     },
     getters: {
       'root': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaTree>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaTree>(
             target,
             'SomMetaTree',
           )
           .root,
       'allNodes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaTree>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaTree>(
             target,
             'SomMetaTree',
           )
@@ -22405,7 +23069,7 @@ BridgedClass _createSomMetaTreeBridge() {
     },
     methods: {
       'allById': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_22.SomMetaTree>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_25.SomMetaTree>(
           target,
           'SomMetaTree',
         );
@@ -22419,7 +23083,7 @@ BridgedClass _createSomMetaTreeBridge() {
         return t.allById(sectionId);
       },
       'byId': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_22.SomMetaTree>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_25.SomMetaTree>(
           target,
           'SomMetaTree',
         );
@@ -22433,7 +23097,7 @@ BridgedClass _createSomMetaTreeBridge() {
         return t.byId(sectionId);
       },
       'byPath': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_22.SomMetaTree>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_25.SomMetaTree>(
           target,
           'SomMetaTree',
         );
@@ -22461,13 +23125,13 @@ BridgedClass _createSomMetaTreeBridge() {
 
 BridgedClass _createSomMetaRefBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_22.SomMetaRef,
+    nativeType: $tom_som_dart_runtime_25.SomMetaRef,
     name: 'SomMetaRef',
-    isAssignable: (v) => v is $tom_som_dart_runtime_22.SomMetaRef,
+    isAssignable: (v) => v is $tom_som_dart_runtime_25.SomMetaRef,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SomMetaRef');
-        final tree = D4.getRequiredArg<$tom_som_dart_runtime_22.SomMetaTree>(
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_25.SomMetaTree>(
           positional,
           0,
           'tree',
@@ -22479,24 +23143,24 @@ BridgedClass _createSomMetaRefBridge() {
           'path',
           'SomMetaRef',
         );
-        return $tom_som_dart_runtime_22.SomMetaRef(tree, path);
+        return $tom_som_dart_runtime_25.SomMetaRef(tree, path);
       },
     },
     getters: {
       'tree': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaRef>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaRef>(
             target,
             'SomMetaRef',
           )
           .tree,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaRef>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaRef>(
             target,
             'SomMetaRef',
           )
           .path,
       'meta': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomMetaRef>(
+          .validateTarget<$tom_som_dart_runtime_25.SomMetaRef>(
             target,
             'SomMetaRef',
           )
@@ -22517,14 +23181,14 @@ BridgedClass _createSomMetaRefBridge() {
 
 BridgedClass _createSomListMetaRefBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_22.SomListMetaRef,
+    nativeType: $tom_som_dart_runtime_25.SomListMetaRef,
     name: 'SomListMetaRef',
-    isAssignable: (v) => v is $tom_som_dart_runtime_22.SomListMetaRef,
+    isAssignable: (v) => v is $tom_som_dart_runtime_25.SomListMetaRef,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 3, 'SomListMetaRef');
-        final tree = D4.getRequiredArg<$tom_som_dart_runtime_22.SomMetaTree>(
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_25.SomMetaTree>(
           positional,
           0,
           'tree',
@@ -22542,8 +23206,8 @@ BridgedClass _createSomListMetaRefBridge() {
           );
         }
         final elementRaw = positional[2];
-        return $tom_som_dart_runtime_22.SomListMetaRef(tree, path, (
-          $tom_som_dart_runtime_22.SomMetaTree p0,
+        return $tom_som_dart_runtime_25.SomListMetaRef(tree, path, (
+          $tom_som_dart_runtime_25.SomMetaTree p0,
           String p1,
         ) {
           return D4.castCallbackResult<dynamic>(
@@ -22554,19 +23218,19 @@ BridgedClass _createSomListMetaRefBridge() {
     },
     getters: {
       'tree': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomListMetaRef>(
+          .validateTarget<$tom_som_dart_runtime_25.SomListMetaRef>(
             target,
             'SomListMetaRef',
           )
           .tree,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomListMetaRef>(
+          .validateTarget<$tom_som_dart_runtime_25.SomListMetaRef>(
             target,
             'SomListMetaRef',
           )
           .path,
       'meta': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_22.SomListMetaRef>(
+          .validateTarget<$tom_som_dart_runtime_25.SomListMetaRef>(
             target,
             'SomListMetaRef',
           )
@@ -22574,7 +23238,7 @@ BridgedClass _createSomListMetaRefBridge() {
     },
     methods: {
       'item': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_22.SomListMetaRef>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_25.SomListMetaRef>(
           target,
           'SomListMetaRef',
         );
@@ -22601,9 +23265,9 @@ BridgedClass _createSomListMetaRefBridge() {
 
 BridgedClass _createSpecAnnotationBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecAnnotation,
+    nativeType: $tom_som_dart_runtime_28.SpecAnnotation,
     name: 'SpecAnnotation',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecAnnotation,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecAnnotation,
     constructors: {
       '': (visitor, positional, named) {
         final name = D4.getRequiredNamedArg<String>(
@@ -22615,7 +23279,7 @@ BridgedClass _createSpecAnnotationBridge() {
             named.containsKey('arguments') && named['arguments'] != null
             ? D4.coerceMap<String, Object?>(named['arguments'], 'arguments')
             : const <String, Object?>{};
-        return $tom_som_dart_runtime_25.SpecAnnotation(
+        return $tom_som_dart_runtime_28.SpecAnnotation(
           name: name,
           arguments: arguments,
         );
@@ -22628,18 +23292,18 @@ BridgedClass _createSpecAnnotationBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_25.SpecAnnotation.fromJson(j);
+        return $tom_som_dart_runtime_28.SpecAnnotation.fromJson(j);
       },
     },
     getters: {
       'name': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecAnnotation>(
             target,
             'SpecAnnotation',
           )
           .name,
       'arguments': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecAnnotation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecAnnotation>(
             target,
             'SpecAnnotation',
           )
@@ -22647,7 +23311,7 @@ BridgedClass _createSpecAnnotationBridge() {
     },
     methods: {
       'argument': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecAnnotation>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecAnnotation>(
           target,
           'SpecAnnotation',
         );
@@ -22665,7 +23329,7 @@ BridgedClass _createSpecAnnotationBridge() {
           'raw',
           'listFromJson',
         );
-        return $tom_som_dart_runtime_25.SpecAnnotation.listFromJson(raw);
+        return $tom_som_dart_runtime_28.SpecAnnotation.listFromJson(raw);
       },
     },
     constructorSignatures: {
@@ -22689,9 +23353,9 @@ BridgedClass _createSpecAnnotationBridge() {
 
 BridgedClass _createFormFieldSpecBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.FormFieldSpec,
+    nativeType: $tom_som_dart_runtime_28.FormFieldSpec,
     name: 'FormFieldSpec',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.FormFieldSpec,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.FormFieldSpec,
     constructors: {
       '': (visitor, positional, named) {
         final name = D4.getRequiredNamedArg<String>(
@@ -22750,22 +23414,22 @@ BridgedClass _createFormFieldSpecBridge() {
           false,
         );
         final derivedFrom = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.SpecDerivation?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.SpecDerivation?>(
               named,
               'derivedFrom',
             );
         final inverseOf = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.SpecInverseOf?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.SpecInverseOf?>(
               named,
               'inverseOf',
             );
         final summaryOf = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.SpecSummaryOf?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.SpecSummaryOf?>(
               named,
               'summaryOf',
             );
         final deprecated = D4.getOptionalNamedArg<String?>(named, 'deprecated');
-        return $tom_som_dart_runtime_25.FormFieldSpec(
+        return $tom_som_dart_runtime_28.FormFieldSpec(
           name: name,
           label: label,
           type: type,
@@ -22794,120 +23458,120 @@ BridgedClass _createFormFieldSpecBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_25.FormFieldSpec.fromJson(j);
+        return $tom_som_dart_runtime_28.FormFieldSpec.fromJson(j);
       },
     },
     getters: {
       'name': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .name,
       'label': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .label,
       'hint': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .hint,
       'type': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .type,
       'required': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .required,
       'enumValues': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .enumValues,
       'enumValueDocs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .enumValueDocs,
       'refersTo': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .refersTo,
       'countOf': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .countOf,
       'multiple': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .multiple,
       'productOf': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .productOf,
       'rankOf': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .rankOf,
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .code,
       'multiParagraph': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .multiParagraph,
       'derivedFrom': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .derivedFrom,
       'inverseOf': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .inverseOf,
       'summaryOf': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .summaryOf,
       'deprecated': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
           .deprecated,
       'isDeprecated': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.FormFieldSpec>(
+          .validateTarget<$tom_som_dart_runtime_28.FormFieldSpec>(
             target,
             'FormFieldSpec',
           )
@@ -22947,21 +23611,21 @@ BridgedClass _createFormFieldSpecBridge() {
 
 BridgedClass _createKindLinkBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.KindLink,
+    nativeType: $tom_som_dart_runtime_28.KindLink,
     name: 'KindLink',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.KindLink,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.KindLink,
     constructors: {
       '': (visitor, positional, named) {
         final kinds = named.containsKey('kinds') && named['kinds'] != null
             ? D4.coerceList<String>(named['kinds'], 'kinds')
             : const <String>[];
         final note = D4.getOptionalNamedArg<String?>(named, 'note');
-        return $tom_som_dart_runtime_25.KindLink(kinds: kinds, note: note);
+        return $tom_som_dart_runtime_28.KindLink(kinds: kinds, note: note);
       },
       'fromAnnotation': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'KindLink');
         final annotation = D4
-            .getRequiredArg<$tom_som_dart_runtime_25.SpecAnnotation>(
+            .getRequiredArg<$tom_som_dart_runtime_28.SpecAnnotation>(
               positional,
               0,
               'annotation',
@@ -22972,7 +23636,7 @@ BridgedClass _createKindLinkBridge() {
           'listArgument',
           'KindLink',
         );
-        return $tom_som_dart_runtime_25.KindLink.fromAnnotation(
+        return $tom_som_dart_runtime_28.KindLink.fromAnnotation(
           annotation,
           listArgument: listArgument,
         );
@@ -22980,10 +23644,10 @@ BridgedClass _createKindLinkBridge() {
     },
     getters: {
       'kinds': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.KindLink>(target, 'KindLink')
+          .validateTarget<$tom_som_dart_runtime_28.KindLink>(target, 'KindLink')
           .kinds,
       'note': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.KindLink>(target, 'KindLink')
+          .validateTarget<$tom_som_dart_runtime_28.KindLink>(target, 'KindLink')
           .note,
     },
     constructorSignatures: {
@@ -23004,9 +23668,9 @@ BridgedClass _createKindLinkBridge() {
 
 BridgedClass _createNoArtifactLinkBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.NoArtifactLink,
+    nativeType: $tom_som_dart_runtime_28.NoArtifactLink,
     name: 'NoArtifactLink',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.NoArtifactLink,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.NoArtifactLink,
     constructors: {
       '': (visitor, positional, named) {
         final reason = D4.getRequiredNamedArg<String>(
@@ -23015,7 +23679,7 @@ BridgedClass _createNoArtifactLinkBridge() {
           'NoArtifactLink',
         );
         final note = D4.getOptionalNamedArg<String?>(named, 'note');
-        return $tom_som_dart_runtime_25.NoArtifactLink(
+        return $tom_som_dart_runtime_28.NoArtifactLink(
           reason: reason,
           note: note,
         );
@@ -23023,26 +23687,26 @@ BridgedClass _createNoArtifactLinkBridge() {
       'fromAnnotation': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'NoArtifactLink');
         final annotation = D4
-            .getRequiredArg<$tom_som_dart_runtime_25.SpecAnnotation>(
+            .getRequiredArg<$tom_som_dart_runtime_28.SpecAnnotation>(
               positional,
               0,
               'annotation',
               'NoArtifactLink',
             );
-        return $tom_som_dart_runtime_25.NoArtifactLink.fromAnnotation(
+        return $tom_som_dart_runtime_28.NoArtifactLink.fromAnnotation(
           annotation,
         );
       },
     },
     getters: {
       'reason': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.NoArtifactLink>(
+          .validateTarget<$tom_som_dart_runtime_28.NoArtifactLink>(
             target,
             'NoArtifactLink',
           )
           .reason,
       'note': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.NoArtifactLink>(
+          .validateTarget<$tom_som_dart_runtime_28.NoArtifactLink>(
             target,
             'NoArtifactLink',
           )
@@ -23066,9 +23730,9 @@ BridgedClass _createNoArtifactLinkBridge() {
 
 BridgedClass _createSpecListRelationBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecListRelation,
+    nativeType: $tom_som_dart_runtime_28.SpecListRelation,
     name: 'SpecListRelation',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecListRelation,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecListRelation,
     constructors: {
       '': (visitor, positional, named) {
         final place = D4.getRequiredNamedArg<String>(
@@ -23082,7 +23746,7 @@ BridgedClass _createSpecListRelationBridge() {
           'SpecListRelation',
         );
         final where = D4.getOptionalNamedArg<String?>(named, 'where');
-        return $tom_som_dart_runtime_25.SpecListRelation(
+        return $tom_som_dart_runtime_28.SpecListRelation(
           place: place,
           relation: relation,
           where: where,
@@ -23096,24 +23760,24 @@ BridgedClass _createSpecListRelationBridge() {
           );
         }
         final a = D4.coerceMap<String, Object?>(positional[0], 'a');
-        return $tom_som_dart_runtime_25.SpecListRelation.fromArguments(a);
+        return $tom_som_dart_runtime_28.SpecListRelation.fromArguments(a);
       },
     },
     getters: {
       'place': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecListRelation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecListRelation>(
             target,
             'SpecListRelation',
           )
           .place,
       'relation': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecListRelation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecListRelation>(
             target,
             'SpecListRelation',
           )
           .relation,
       'where': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecListRelation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecListRelation>(
             target,
             'SpecListRelation',
           )
@@ -23121,7 +23785,7 @@ BridgedClass _createSpecListRelationBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecListRelation>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecListRelation>(
           target,
           'SpecListRelation',
         );
@@ -23148,9 +23812,9 @@ BridgedClass _createSpecListRelationBridge() {
 
 BridgedClass _createSpecSyncBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecSync,
+    nativeType: $tom_som_dart_runtime_28.SpecSync,
     name: 'SpecSync',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecSync,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecSync,
     constructors: {
       '': (visitor, positional, named) {
         final document = D4.getRequiredNamedArg<String>(
@@ -23168,13 +23832,13 @@ BridgedClass _createSpecSyncBridge() {
             : const <String>[];
         final relations =
             named.containsKey('relations') && named['relations'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_25.SpecListRelation>(
+            ? D4.coerceList<$tom_som_dart_runtime_28.SpecListRelation>(
                 named['relations'],
                 'relations',
               )
-            : const <$tom_som_dart_runtime_25.SpecListRelation>[];
+            : const <$tom_som_dart_runtime_28.SpecListRelation>[];
         final note = D4.getOptionalNamedArg<String?>(named, 'note');
-        return $tom_som_dart_runtime_25.SpecSync(
+        return $tom_som_dart_runtime_28.SpecSync(
           document: document,
           detailOnly: detailOnly,
           heldHere: heldHere,
@@ -23185,35 +23849,35 @@ BridgedClass _createSpecSyncBridge() {
       'fromAnnotation': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecSync');
         final annotation = D4
-            .getRequiredArg<$tom_som_dart_runtime_25.SpecAnnotation>(
+            .getRequiredArg<$tom_som_dart_runtime_28.SpecAnnotation>(
               positional,
               0,
               'annotation',
               'SpecSync',
             );
-        return $tom_som_dart_runtime_25.SpecSync.fromAnnotation(annotation);
+        return $tom_som_dart_runtime_28.SpecSync.fromAnnotation(annotation);
       },
     },
     getters: {
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSync>(target, 'SpecSync')
+          .validateTarget<$tom_som_dart_runtime_28.SpecSync>(target, 'SpecSync')
           .document,
       'detailOnly': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSync>(target, 'SpecSync')
+          .validateTarget<$tom_som_dart_runtime_28.SpecSync>(target, 'SpecSync')
           .detailOnly,
       'heldHere': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSync>(target, 'SpecSync')
+          .validateTarget<$tom_som_dart_runtime_28.SpecSync>(target, 'SpecSync')
           .heldHere,
       'relations': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSync>(target, 'SpecSync')
+          .validateTarget<$tom_som_dart_runtime_28.SpecSync>(target, 'SpecSync')
           .relations,
       'note': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSync>(target, 'SpecSync')
+          .validateTarget<$tom_som_dart_runtime_28.SpecSync>(target, 'SpecSync')
           .note,
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecSync>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecSync>(
           target,
           'SpecSync',
         );
@@ -23242,9 +23906,9 @@ BridgedClass _createSpecSyncBridge() {
 
 BridgedClass _createSpecSummaryOfBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecSummaryOf,
+    nativeType: $tom_som_dart_runtime_28.SpecSummaryOf,
     name: 'SpecSummaryOf',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecSummaryOf,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecSummaryOf,
     constructors: {
       '': (visitor, positional, named) {
         final detail = D4.getRequiredNamedArg<String>(
@@ -23263,7 +23927,7 @@ BridgedClass _createSpecSummaryOfBridge() {
             ? D4.coerceMap<String, String>(named['repeats'], 'repeats')
             : const <String, String>{};
         final note = D4.getOptionalNamedArg<String?>(named, 'note');
-        return $tom_som_dart_runtime_25.SpecSummaryOf(
+        return $tom_som_dart_runtime_28.SpecSummaryOf(
           detail: detail,
           document: document,
           match: match,
@@ -23280,42 +23944,42 @@ BridgedClass _createSpecSummaryOfBridge() {
           );
         }
         final a = D4.coerceMap<String, Object?>(positional[0], 'a');
-        return $tom_som_dart_runtime_25.SpecSummaryOf.fromArguments(a);
+        return $tom_som_dart_runtime_28.SpecSummaryOf.fromArguments(a);
       },
     },
     getters: {
       'detail': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSummaryOf>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecSummaryOf>(
             target,
             'SpecSummaryOf',
           )
           .detail,
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSummaryOf>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecSummaryOf>(
             target,
             'SpecSummaryOf',
           )
           .document,
       'match': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSummaryOf>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecSummaryOf>(
             target,
             'SpecSummaryOf',
           )
           .match,
       'relation': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSummaryOf>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecSummaryOf>(
             target,
             'SpecSummaryOf',
           )
           .relation,
       'repeats': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSummaryOf>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecSummaryOf>(
             target,
             'SpecSummaryOf',
           )
           .repeats,
       'note': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSummaryOf>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecSummaryOf>(
             target,
             'SpecSummaryOf',
           )
@@ -23323,7 +23987,7 @@ BridgedClass _createSpecSummaryOfBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecSummaryOf>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecSummaryOf>(
           target,
           'SpecSummaryOf',
         );
@@ -23353,9 +24017,9 @@ BridgedClass _createSpecSummaryOfBridge() {
 
 BridgedClass _createSpecDerivationBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecDerivation,
+    nativeType: $tom_som_dart_runtime_28.SpecDerivation,
     name: 'SpecDerivation',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecDerivation,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecDerivation,
     constructors: {
       '': (visitor, positional, named) {
         final kind = D4.getRequiredNamedArg<String>(
@@ -23378,7 +24042,7 @@ BridgedClass _createSpecDerivationBridge() {
             ? D4.coerceMap<String, String>(named['map'], 'map')
             : const <String, String>{};
         final note = D4.getOptionalNamedArg<String?>(named, 'note');
-        return $tom_som_dart_runtime_25.SpecDerivation(
+        return $tom_som_dart_runtime_28.SpecDerivation(
           kind: kind,
           source: source,
           where: where,
@@ -23397,54 +24061,54 @@ BridgedClass _createSpecDerivationBridge() {
           );
         }
         final a = D4.coerceMap<String, Object?>(positional[0], 'a');
-        return $tom_som_dart_runtime_25.SpecDerivation.fromArguments(a);
+        return $tom_som_dart_runtime_28.SpecDerivation.fromArguments(a);
       },
     },
     getters: {
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecDerivation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecDerivation>(
             target,
             'SpecDerivation',
           )
           .kind,
       'source': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecDerivation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecDerivation>(
             target,
             'SpecDerivation',
           )
           .source,
       'where': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecDerivation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecDerivation>(
             target,
             'SpecDerivation',
           )
           .where,
       'take': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecDerivation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecDerivation>(
             target,
             'SpecDerivation',
           )
           .take,
       'key': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecDerivation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecDerivation>(
             target,
             'SpecDerivation',
           )
           .key,
       'by': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecDerivation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecDerivation>(
             target,
             'SpecDerivation',
           )
           .by,
       'map': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecDerivation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecDerivation>(
             target,
             'SpecDerivation',
           )
           .map,
       'note': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecDerivation>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecDerivation>(
             target,
             'SpecDerivation',
           )
@@ -23452,7 +24116,7 @@ BridgedClass _createSpecDerivationBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecDerivation>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecDerivation>(
           target,
           'SpecDerivation',
         );
@@ -23484,16 +24148,16 @@ BridgedClass _createSpecDerivationBridge() {
 
 BridgedClass _createSpecInverseOfBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecInverseOf,
+    nativeType: $tom_som_dart_runtime_28.SpecInverseOf,
     name: 'SpecInverseOf',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecInverseOf,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecInverseOf,
     constructors: {
       '': (visitor, positional, named) {
         final fields = named.containsKey('fields') && named['fields'] != null
             ? D4.coerceList<String>(named['fields'], 'fields')
             : const <String>[];
         final where = D4.getOptionalNamedArg<String?>(named, 'where');
-        return $tom_som_dart_runtime_25.SpecInverseOf(
+        return $tom_som_dart_runtime_28.SpecInverseOf(
           fields: fields,
           where: where,
         );
@@ -23506,24 +24170,24 @@ BridgedClass _createSpecInverseOfBridge() {
           );
         }
         final a = D4.coerceMap<String, Object?>(positional[0], 'a');
-        return $tom_som_dart_runtime_25.SpecInverseOf.fromArguments(a);
+        return $tom_som_dart_runtime_28.SpecInverseOf.fromArguments(a);
       },
     },
     getters: {
       'fields': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecInverseOf>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecInverseOf>(
             target,
             'SpecInverseOf',
           )
           .fields,
       'where': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecInverseOf>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecInverseOf>(
             target,
             'SpecInverseOf',
           )
           .where,
       'symmetric': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecInverseOf>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecInverseOf>(
             target,
             'SpecInverseOf',
           )
@@ -23531,7 +24195,7 @@ BridgedClass _createSpecInverseOfBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecInverseOf>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecInverseOf>(
           target,
           'SpecInverseOf',
         );
@@ -23558,9 +24222,9 @@ BridgedClass _createSpecInverseOfBridge() {
 
 BridgedClass _createSpecExtractsLinksBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecExtractsLinks,
+    nativeType: $tom_som_dart_runtime_28.SpecExtractsLinks,
     name: 'SpecExtractsLinks',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecExtractsLinks,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecExtractsLinks,
     constructors: {
       '': (visitor, positional, named) {
         final from = named.containsKey('from') && named['from'] != null
@@ -23580,7 +24244,7 @@ BridgedClass _createSpecExtractsLinksBridge() {
           'generate',
         );
         final note = D4.getOptionalNamedArg<String?>(named, 'note');
-        return $tom_som_dart_runtime_25.SpecExtractsLinks(
+        return $tom_som_dart_runtime_28.SpecExtractsLinks(
           from: from,
           ref: ref,
           set: set,
@@ -23591,44 +24255,44 @@ BridgedClass _createSpecExtractsLinksBridge() {
       'fromAnnotation': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecExtractsLinks');
         final annotation = D4
-            .getRequiredArg<$tom_som_dart_runtime_25.SpecAnnotation>(
+            .getRequiredArg<$tom_som_dart_runtime_28.SpecAnnotation>(
               positional,
               0,
               'annotation',
               'SpecExtractsLinks',
             );
-        return $tom_som_dart_runtime_25.SpecExtractsLinks.fromAnnotation(
+        return $tom_som_dart_runtime_28.SpecExtractsLinks.fromAnnotation(
           annotation,
         );
       },
     },
     getters: {
       'from': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecExtractsLinks>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecExtractsLinks>(
             target,
             'SpecExtractsLinks',
           )
           .from,
       'ref': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecExtractsLinks>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecExtractsLinks>(
             target,
             'SpecExtractsLinks',
           )
           .ref,
       'set': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecExtractsLinks>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecExtractsLinks>(
             target,
             'SpecExtractsLinks',
           )
           .set,
       'mode': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecExtractsLinks>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecExtractsLinks>(
             target,
             'SpecExtractsLinks',
           )
           .mode,
       'note': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecExtractsLinks>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecExtractsLinks>(
             target,
             'SpecExtractsLinks',
           )
@@ -23636,7 +24300,7 @@ BridgedClass _createSpecExtractsLinksBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecExtractsLinks>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecExtractsLinks>(
           target,
           'SpecExtractsLinks',
         );
@@ -23665,36 +24329,36 @@ BridgedClass _createSpecExtractsLinksBridge() {
 
 BridgedClass _createSpecSameAsBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecSameAs,
+    nativeType: $tom_som_dart_runtime_28.SpecSameAs,
     name: 'SpecSameAs',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecSameAs,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecSameAs,
     constructors: {
       '': (visitor, positional, named) {
         final holder = D4.getOptionalNamedArg<String?>(named, 'holder');
         final note = D4.getOptionalNamedArg<String?>(named, 'note');
-        return $tom_som_dart_runtime_25.SpecSameAs(holder: holder, note: note);
+        return $tom_som_dart_runtime_28.SpecSameAs(holder: holder, note: note);
       },
       'fromAnnotation': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecSameAs');
         final annotation = D4
-            .getRequiredArg<$tom_som_dart_runtime_25.SpecAnnotation>(
+            .getRequiredArg<$tom_som_dart_runtime_28.SpecAnnotation>(
               positional,
               0,
               'annotation',
               'SpecSameAs',
             );
-        return $tom_som_dart_runtime_25.SpecSameAs.fromAnnotation(annotation);
+        return $tom_som_dart_runtime_28.SpecSameAs.fromAnnotation(annotation);
       },
     },
     getters: {
       'holder': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSameAs>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecSameAs>(
             target,
             'SpecSameAs',
           )
           .holder,
       'note': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecSameAs>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecSameAs>(
             target,
             'SpecSameAs',
           )
@@ -23702,7 +24366,7 @@ BridgedClass _createSpecSameAsBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecSameAs>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecSameAs>(
           target,
           'SpecSameAs',
         );
@@ -23728,9 +24392,9 @@ BridgedClass _createSpecSameAsBridge() {
 
 BridgedClass _createStandardReferencesBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.StandardReferences,
+    nativeType: $tom_som_dart_runtime_28.StandardReferences,
     name: 'StandardReferences',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.StandardReferences,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.StandardReferences,
     constructors: {
       '': (visitor, positional, named) {
         final standards =
@@ -23741,7 +24405,7 @@ BridgedClass _createStandardReferencesBridge() {
           named,
           'connotation',
         );
-        return $tom_som_dart_runtime_25.StandardReferences(
+        return $tom_som_dart_runtime_28.StandardReferences(
           standards: standards,
           connotation: connotation,
         );
@@ -23749,13 +24413,13 @@ BridgedClass _createStandardReferencesBridge() {
     },
     getters: {
       'standards': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.StandardReferences>(
+          .validateTarget<$tom_som_dart_runtime_28.StandardReferences>(
             target,
             'StandardReferences',
           )
           .standards,
       'connotation': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.StandardReferences>(
+          .validateTarget<$tom_som_dart_runtime_28.StandardReferences>(
             target,
             'StandardReferences',
           )
@@ -23770,7 +24434,7 @@ BridgedClass _createStandardReferencesBridge() {
           'raw',
           'fromJson',
         );
-        return $tom_som_dart_runtime_25.StandardReferences.fromJson(raw);
+        return $tom_som_dart_runtime_28.StandardReferences.fromJson(raw);
       },
     },
     constructorSignatures: {
@@ -23792,15 +24456,15 @@ BridgedClass _createStandardReferencesBridge() {
 
 BridgedClass _createSpecFieldBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecField,
+    nativeType: $tom_som_dart_runtime_28.SpecField,
     name: 'SpecField',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecField,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecField,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
         final name = D4.getRequiredNamedArg<String>(named, 'name', 'SpecField');
         final kind = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_25.SpecFieldKind>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_28.SpecFieldKind>(
               named,
               'kind',
               'SpecField',
@@ -23850,24 +24514,24 @@ BridgedClass _createSpecFieldBridge() {
         final type = D4.getOptionalNamedArg<String?>(named, 'type');
         final formFields =
             named.containsKey('formFields') && named['formFields'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_25.FormFieldSpec>(
+            ? D4.coerceList<$tom_som_dart_runtime_28.FormFieldSpec>(
                 named['formFields'],
                 'formFields',
               )
-            : const <$tom_som_dart_runtime_25.FormFieldSpec>[];
+            : const <$tom_som_dart_runtime_28.FormFieldSpec>[];
         final annotations =
             named.containsKey('annotations') && named['annotations'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_25.SpecAnnotation>(
+            ? D4.coerceList<$tom_som_dart_runtime_28.SpecAnnotation>(
                 named['annotations'],
                 'annotations',
               )
-            : const <$tom_som_dart_runtime_25.SpecAnnotation>[];
+            : const <$tom_som_dart_runtime_28.SpecAnnotation>[];
         final standardReferences = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.StandardReferences?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.StandardReferences?>(
               named,
               'standardReferences',
             );
-        return $tom_som_dart_runtime_25.SpecField(
+        return $tom_som_dart_runtime_28.SpecField(
           name: name,
           kind: kind,
           doc: doc,
@@ -23898,216 +24562,216 @@ BridgedClass _createSpecFieldBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_25.SpecField.fromJson(j);
+        return $tom_som_dart_runtime_28.SpecField.fromJson(j);
       },
     },
     getters: {
       'name': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .name,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .kind,
       'doc': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .doc,
       'help': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .help,
       'headline': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .headline,
       'sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .sectionId,
       'sectionIdPattern': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .sectionIdPattern,
       'serializationOrder': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .serializationOrder,
       'elementType': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .elementType,
       'elementIsComplex': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .elementIsComplex,
       'min': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .min,
       'contentType': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .contentType,
       'sectionType': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .sectionType,
       'enumType': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .enumType,
       'enumValues': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .enumValues,
       'enumValueDocs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .enumValueDocs,
       'type': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .type,
       'formFields': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .formFields,
       'annotations': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .annotations,
       'standardReferences': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .standardReferences,
       'isExpandable': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .isExpandable,
       'caseValues': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .caseValues,
       'isCase': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .isCase,
       'isUnused': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .isUnused,
       'comment': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .comment,
       'reference': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .reference,
       'hasReferences': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .hasReferences,
       'codeSpecKind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .codeSpecKind,
       'followUpKind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .followUpKind,
       'noArtifact': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .noArtifact,
       'syncedWith': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .syncedWith,
       'summaryOf': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .summaryOf,
       'derivedFrom': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .derivedFrom,
       'extractsLinks': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
           .extractsLinks,
       'sameAs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecField>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecField>(
             target,
             'SpecField',
           )
@@ -24115,7 +24779,7 @@ BridgedClass _createSpecFieldBridge() {
     },
     methods: {
       'annotation': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecField>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecField>(
           target,
           'SpecField',
         );
@@ -24129,7 +24793,7 @@ BridgedClass _createSpecFieldBridge() {
         return t.annotation(name);
       },
       'annotationsNamed': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecField>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecField>(
           target,
           'SpecField',
         );
@@ -24143,7 +24807,7 @@ BridgedClass _createSpecFieldBridge() {
         return t.annotationsNamed(name);
       },
       'hasAnnotation': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecField>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecField>(
           target,
           'SpecField',
         );
@@ -24212,9 +24876,9 @@ BridgedClass _createSpecFieldBridge() {
 
 BridgedClass _createOneOfGroupBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.OneOfGroup,
+    nativeType: $tom_som_dart_runtime_28.OneOfGroup,
     name: 'OneOfGroup',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.OneOfGroup,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.OneOfGroup,
     constructors: {
       '': (visitor, positional, named) {
         final discriminator = D4.getRequiredNamedArg<String>(
@@ -24227,17 +24891,17 @@ BridgedClass _createOneOfGroupBridge() {
             'OneOfGroup: Missing required named argument "caseFields"',
           );
         }
-        final caseFields = D4.coerceList<$tom_som_dart_runtime_25.SpecField>(
+        final caseFields = D4.coerceList<$tom_som_dart_runtime_28.SpecField>(
           named['caseFields'],
           'caseFields',
         );
         final note = D4.getOptionalNamedArg<String?>(named, 'note');
         final discriminatorField = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.FormFieldSpec?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.FormFieldSpec?>(
               named,
               'discriminatorField',
             );
-        return $tom_som_dart_runtime_25.OneOfGroup(
+        return $tom_som_dart_runtime_28.OneOfGroup(
           discriminator: discriminator,
           caseFields: caseFields,
           note: note,
@@ -24247,55 +24911,55 @@ BridgedClass _createOneOfGroupBridge() {
     },
     getters: {
       'discriminator': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.OneOfGroup>(
+          .validateTarget<$tom_som_dart_runtime_28.OneOfGroup>(
             target,
             'OneOfGroup',
           )
           .discriminator,
       'note': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.OneOfGroup>(
+          .validateTarget<$tom_som_dart_runtime_28.OneOfGroup>(
             target,
             'OneOfGroup',
           )
           .note,
       'discriminatorField': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.OneOfGroup>(
+          .validateTarget<$tom_som_dart_runtime_28.OneOfGroup>(
             target,
             'OneOfGroup',
           )
           .discriminatorField,
       'caseFields': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.OneOfGroup>(
+          .validateTarget<$tom_som_dart_runtime_28.OneOfGroup>(
             target,
             'OneOfGroup',
           )
           .caseFields,
       'discriminatorValues': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.OneOfGroup>(
+          .validateTarget<$tom_som_dart_runtime_28.OneOfGroup>(
             target,
             'OneOfGroup',
           )
           .discriminatorValues,
       'coveredValues': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.OneOfGroup>(
+          .validateTarget<$tom_som_dart_runtime_28.OneOfGroup>(
             target,
             'OneOfGroup',
           )
           .coveredValues,
       'uncoveredValues': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.OneOfGroup>(
+          .validateTarget<$tom_som_dart_runtime_28.OneOfGroup>(
             target,
             'OneOfGroup',
           )
           .uncoveredValues,
       'hasDiscriminatorValues': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.OneOfGroup>(
+          .validateTarget<$tom_som_dart_runtime_28.OneOfGroup>(
             target,
             'OneOfGroup',
           )
           .hasDiscriminatorValues,
       'isComplete': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.OneOfGroup>(
+          .validateTarget<$tom_som_dart_runtime_28.OneOfGroup>(
             target,
             'OneOfGroup',
           )
@@ -24324,9 +24988,9 @@ BridgedClass _createOneOfGroupBridge() {
 
 BridgedClass _createSpecClassBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecClass,
+    nativeType: $tom_som_dart_runtime_28.SpecClass,
     name: 'SpecClass',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecClass,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecClass,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -24338,24 +25002,24 @@ BridgedClass _createSpecClassBridge() {
         final mapsTo = D4.getOptionalNamedArg<String?>(named, 'mapsTo');
         final detailedIn = D4.getOptionalNamedArg<String?>(named, 'detailedIn');
         final fields = named.containsKey('fields') && named['fields'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_25.SpecField>(
+            ? D4.coerceList<$tom_som_dart_runtime_28.SpecField>(
                 named['fields'],
                 'fields',
               )
-            : const <$tom_som_dart_runtime_25.SpecField>[];
+            : const <$tom_som_dart_runtime_28.SpecField>[];
         final annotations =
             named.containsKey('annotations') && named['annotations'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_25.SpecAnnotation>(
+            ? D4.coerceList<$tom_som_dart_runtime_28.SpecAnnotation>(
                 named['annotations'],
                 'annotations',
               )
-            : const <$tom_som_dart_runtime_25.SpecAnnotation>[];
+            : const <$tom_som_dart_runtime_28.SpecAnnotation>[];
         final standardReferences = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.StandardReferences?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.StandardReferences?>(
               named,
               'standardReferences',
             );
-        return $tom_som_dart_runtime_25.SpecClass(
+        return $tom_som_dart_runtime_28.SpecClass(
           name: name,
           sectionId: sectionId,
           doc: doc,
@@ -24376,150 +25040,150 @@ BridgedClass _createSpecClassBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_25.SpecClass.fromJson(j);
+        return $tom_som_dart_runtime_28.SpecClass.fromJson(j);
       },
     },
     getters: {
       'name': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .name,
       'sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .sectionId,
       'doc': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .doc,
       'help': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .help,
       'headline': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .headline,
       'mapsTo': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .mapsTo,
       'detailedIn': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .detailedIn,
       'fields': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .fields,
       'annotations': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .annotations,
       'standardReferences': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .standardReferences,
       'oneOf': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .oneOf,
       'isCodeSpecsProjection': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .isCodeSpecsProjection,
       'isUnused': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .isUnused,
       'comment': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .comment,
       'reference': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .reference,
       'hasReferences': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .hasReferences,
       'codeSpecKind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .codeSpecKind,
       'followUpKind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .followUpKind,
       'noArtifact': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .noArtifact,
       'syncedWith': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .syncedWith,
       'summaryOf': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .summaryOf,
       'derivedFrom': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .derivedFrom,
       'extractsLinks': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
           .extractsLinks,
       'sameAs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecClass>(
             target,
             'SpecClass',
           )
@@ -24527,7 +25191,7 @@ BridgedClass _createSpecClassBridge() {
     },
     methods: {
       'fieldNamed': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecClass>(
           target,
           'SpecClass',
         );
@@ -24541,7 +25205,7 @@ BridgedClass _createSpecClassBridge() {
         return t.fieldNamed(name);
       },
       'formFieldNamed': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecClass>(
           target,
           'SpecClass',
         );
@@ -24555,7 +25219,7 @@ BridgedClass _createSpecClassBridge() {
         return t.formFieldNamed(name);
       },
       'annotation': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecClass>(
           target,
           'SpecClass',
         );
@@ -24569,7 +25233,7 @@ BridgedClass _createSpecClassBridge() {
         return t.annotation(name);
       },
       'annotationsNamed': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecClass>(
           target,
           'SpecClass',
         );
@@ -24583,7 +25247,7 @@ BridgedClass _createSpecClassBridge() {
         return t.annotationsNamed(name);
       },
       'hasAnnotation': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecClass>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecClass>(
           target,
           'SpecClass',
         );
@@ -24643,9 +25307,9 @@ BridgedClass _createSpecClassBridge() {
 
 BridgedClass _createSpecRootBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecRoot,
+    nativeType: $tom_som_dart_runtime_28.SpecRoot,
     name: 'SpecRoot',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecRoot,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecRoot,
     constructors: {
       '': (visitor, positional, named) {
         final type = D4.getRequiredNamedArg<String>(named, 'type', 'SpecRoot');
@@ -24660,7 +25324,7 @@ BridgedClass _createSpecRootBridge() {
           'description',
         );
         final doc = D4.getOptionalNamedArg<String?>(named, 'doc');
-        return $tom_som_dart_runtime_25.SpecRoot(
+        return $tom_som_dart_runtime_28.SpecRoot(
           type: type,
           title: title,
           sectionId: sectionId,
@@ -24676,24 +25340,24 @@ BridgedClass _createSpecRootBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_25.SpecRoot.fromJson(j);
+        return $tom_som_dart_runtime_28.SpecRoot.fromJson(j);
       },
     },
     getters: {
       'type': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecRoot>(target, 'SpecRoot')
+          .validateTarget<$tom_som_dart_runtime_28.SpecRoot>(target, 'SpecRoot')
           .type,
       'title': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecRoot>(target, 'SpecRoot')
+          .validateTarget<$tom_som_dart_runtime_28.SpecRoot>(target, 'SpecRoot')
           .title,
       'sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecRoot>(target, 'SpecRoot')
+          .validateTarget<$tom_som_dart_runtime_28.SpecRoot>(target, 'SpecRoot')
           .sectionId,
       'description': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecRoot>(target, 'SpecRoot')
+          .validateTarget<$tom_som_dart_runtime_28.SpecRoot>(target, 'SpecRoot')
           .description,
       'doc': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecRoot>(target, 'SpecRoot')
+          .validateTarget<$tom_som_dart_runtime_28.SpecRoot>(target, 'SpecRoot')
           .doc,
     },
     constructorSignatures: {
@@ -24716,9 +25380,9 @@ BridgedClass _createSpecRootBridge() {
 
 BridgedClass _createSpecModelStampCheckBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecModelStampCheck,
+    nativeType: $tom_som_dart_runtime_28.SpecModelStampCheck,
     name: 'SpecModelStampCheck',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecModelStampCheck,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecModelStampCheck,
     constructors: {
       '': (visitor, positional, named) {
         final age = D4.getRequiredNamedArg<Duration?>(
@@ -24751,7 +25415,7 @@ BridgedClass _createSpecModelStampCheckBridge() {
           'actualRootCount',
           'SpecModelStampCheck',
         );
-        return $tom_som_dart_runtime_25.SpecModelStampCheck(
+        return $tom_som_dart_runtime_28.SpecModelStampCheck(
           age: age,
           maxAge: maxAge,
           declaredClassCount: declaredClassCount,
@@ -24763,73 +25427,73 @@ BridgedClass _createSpecModelStampCheckBridge() {
     },
     getters: {
       'age': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModelStampCheck>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModelStampCheck>(
             target,
             'SpecModelStampCheck',
           )
           .age,
       'maxAge': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModelStampCheck>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModelStampCheck>(
             target,
             'SpecModelStampCheck',
           )
           .maxAge,
       'declaredClassCount': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModelStampCheck>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModelStampCheck>(
             target,
             'SpecModelStampCheck',
           )
           .declaredClassCount,
       'actualClassCount': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModelStampCheck>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModelStampCheck>(
             target,
             'SpecModelStampCheck',
           )
           .actualClassCount,
       'declaredRootCount': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModelStampCheck>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModelStampCheck>(
             target,
             'SpecModelStampCheck',
           )
           .declaredRootCount,
       'actualRootCount': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModelStampCheck>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModelStampCheck>(
             target,
             'SpecModelStampCheck',
           )
           .actualRootCount,
       'isAged': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModelStampCheck>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModelStampCheck>(
             target,
             'SpecModelStampCheck',
           )
           .isAged,
       'classCountDisagrees': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModelStampCheck>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModelStampCheck>(
             target,
             'SpecModelStampCheck',
           )
           .classCountDisagrees,
       'rootCountDisagrees': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModelStampCheck>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModelStampCheck>(
             target,
             'SpecModelStampCheck',
           )
           .rootCountDisagrees,
       'countsDisagree': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModelStampCheck>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModelStampCheck>(
             target,
             'SpecModelStampCheck',
           )
           .countsDisagree,
       'isStale': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModelStampCheck>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModelStampCheck>(
             target,
             'SpecModelStampCheck',
           )
           .isStale,
       'warnings': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModelStampCheck>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModelStampCheck>(
             target,
             'SpecModelStampCheck',
           )
@@ -24861,9 +25525,9 @@ BridgedClass _createSpecModelStampCheckBridge() {
 
 BridgedClass _createSpecModelBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.SpecModel,
+    nativeType: $tom_som_dart_runtime_28.SpecModel,
     name: 'SpecModel',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.SpecModel,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.SpecModel,
     constructors: {
       '': (visitor, positional, named) {
         if (!named.containsKey('roots') || named['roots'] == null) {
@@ -24871,7 +25535,7 @@ BridgedClass _createSpecModelBridge() {
             'SpecModel: Missing required named argument "roots"',
           );
         }
-        final roots = D4.coerceList<$tom_som_dart_runtime_25.SpecRoot>(
+        final roots = D4.coerceList<$tom_som_dart_runtime_28.SpecRoot>(
           named['roots'],
           'roots',
         );
@@ -24881,7 +25545,7 @@ BridgedClass _createSpecModelBridge() {
           );
         }
         final classes = D4
-            .coerceMap<String, $tom_som_dart_runtime_25.SpecClass>(
+            .coerceMap<String, $tom_som_dart_runtime_28.SpecClass>(
               named['classes'],
               'classes',
             );
@@ -24908,7 +25572,7 @@ BridgedClass _createSpecModelBridge() {
           named,
           'containerRoot',
         );
-        return $tom_som_dart_runtime_25.SpecModel(
+        return $tom_som_dart_runtime_28.SpecModel(
           roots: roots,
           classes: classes,
           modelVersion: modelVersion,
@@ -24928,66 +25592,66 @@ BridgedClass _createSpecModelBridge() {
           );
         }
         final j = D4.coerceMap<String, dynamic>(positional[0], 'j');
-        return $tom_som_dart_runtime_25.SpecModel.fromJson(j);
+        return $tom_som_dart_runtime_28.SpecModel.fromJson(j);
       },
     },
     getters: {
       'roots': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModel>(
             target,
             'SpecModel',
           )
           .roots,
       'classes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModel>(
             target,
             'SpecModel',
           )
           .classes,
       'modelVersion': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModel>(
             target,
             'SpecModel',
           )
           .modelVersion,
       'modelVersionLabel': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModel>(
             target,
             'SpecModel',
           )
           .modelVersionLabel,
       'generatedAt': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModel>(
             target,
             'SpecModel',
           )
           .generatedAt,
       'metaSchemaVersion': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModel>(
             target,
             'SpecModel',
           )
           .metaSchemaVersion,
       'classCount': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModel>(
             target,
             'SpecModel',
           )
           .classCount,
       'rootCount': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModel>(
             target,
             'SpecModel',
           )
           .rootCount,
       'containerRoot': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModel>(
             target,
             'SpecModel',
           )
           .containerRoot,
       'modelVersionString': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+          .validateTarget<$tom_som_dart_runtime_28.SpecModel>(
             target,
             'SpecModel',
           )
@@ -24995,7 +25659,7 @@ BridgedClass _createSpecModelBridge() {
     },
     methods: {
       'checkStamp': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecModel>(
           target,
           'SpecModel',
         );
@@ -25016,7 +25680,7 @@ BridgedClass _createSpecModelBridge() {
         );
       },
       'classNamed': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecModel>(
           target,
           'SpecModel',
         );
@@ -25030,12 +25694,12 @@ BridgedClass _createSpecModelBridge() {
         return t.classNamed(name);
       },
       'isGenerationInput': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecModel>(
           target,
           'SpecModel',
         );
         D4.requireMinArgs(positional, 1, 'isGenerationInput');
-        final root = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecRoot>(
+        final root = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecRoot>(
           positional,
           0,
           'root',
@@ -25044,7 +25708,7 @@ BridgedClass _createSpecModelBridge() {
         return t.isGenerationInput(root);
       },
       'rootByType': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.SpecModel>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.SpecModel>(
           target,
           'SpecModel',
         );
@@ -25090,93 +25754,93 @@ BridgedClass _createSpecModelBridge() {
 
 BridgedClass _createAnnotatedSpecNodeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_25.AnnotatedSpecNode,
+    nativeType: $tom_som_dart_runtime_28.AnnotatedSpecNode,
     name: 'AnnotatedSpecNode',
-    isAssignable: (v) => v is $tom_som_dart_runtime_25.AnnotatedSpecNode,
+    isAssignable: (v) => v is $tom_som_dart_runtime_28.AnnotatedSpecNode,
     canBeUsedAsMixin: true,
     isAbstract: true,
     constructors: {},
     getters: {
       'annotations': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .annotations,
       'standardReferences': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .standardReferences,
       'isUnused': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .isUnused,
       'comment': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .comment,
       'reference': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .reference,
       'hasReferences': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .hasReferences,
       'codeSpecKind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .codeSpecKind,
       'followUpKind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .followUpKind,
       'noArtifact': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .noArtifact,
       'syncedWith': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .syncedWith,
       'summaryOf': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .summaryOf,
       'derivedFrom': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .derivedFrom,
       'extractsLinks': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
           .extractsLinks,
       'sameAs': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+          .validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
             target,
             'AnnotatedSpecNode',
           )
@@ -25184,7 +25848,7 @@ BridgedClass _createAnnotatedSpecNodeBridge() {
     },
     methods: {
       'annotation': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
           target,
           'AnnotatedSpecNode',
         );
@@ -25198,7 +25862,7 @@ BridgedClass _createAnnotatedSpecNodeBridge() {
         return t.annotation(name);
       },
       'annotationsNamed': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
           target,
           'AnnotatedSpecNode',
         );
@@ -25212,7 +25876,7 @@ BridgedClass _createAnnotatedSpecNodeBridge() {
         return t.annotationsNamed(name);
       },
       'hasAnnotation': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_25.AnnotatedSpecNode>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_28.AnnotatedSpecNode>(
           target,
           'AnnotatedSpecNode',
         );
@@ -25256,13 +25920,13 @@ BridgedClass _createAnnotatedSpecNodeBridge() {
 
 BridgedClass _createNotationElementBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_27.NotationElement,
+    nativeType: $tom_som_dart_runtime_30.NotationElement,
     name: 'NotationElement',
-    isAssignable: (v) => v is $tom_som_dart_runtime_27.NotationElement,
+    isAssignable: (v) => v is $tom_som_dart_runtime_30.NotationElement,
     constructors: {
       '': (visitor, positional, named) {
         final type = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_27.NotationElementType>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_30.NotationElementType>(
               named,
               'type',
               'NotationElement',
@@ -25332,7 +25996,7 @@ BridgedClass _createNotationElementBridge() {
           'closed',
           'NotationElement',
         );
-        return $tom_som_dart_runtime_27.NotationElement(
+        return $tom_som_dart_runtime_30.NotationElement(
           type: type,
           kind: kind,
           classes: classes,
@@ -25351,91 +26015,91 @@ BridgedClass _createNotationElementBridge() {
     },
     getters: {
       'type': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .type,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .kind,
       'classes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .classes,
       'id': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .id,
       'attributes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .attributes,
       'shape': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .shape,
       'start': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .start,
       'end': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .end,
       'contentStart': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .contentStart,
       'contentEnd': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .contentEnd,
       'line': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .line,
       'endLine': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .endLine,
       'closed': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .closed,
       'children': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
           .children,
       'isRegistered': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationElement>(
             target,
             'NotationElement',
           )
@@ -25443,7 +26107,7 @@ BridgedClass _createNotationElementBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_27.NotationElement>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_30.NotationElement>(
           target,
           'NotationElement',
         );
@@ -25482,13 +26146,13 @@ BridgedClass _createNotationElementBridge() {
 
 BridgedClass _createNotationFindingBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_27.NotationFinding,
+    nativeType: $tom_som_dart_runtime_30.NotationFinding,
     name: 'NotationFinding',
-    isAssignable: (v) => v is $tom_som_dart_runtime_27.NotationFinding,
+    isAssignable: (v) => v is $tom_som_dart_runtime_30.NotationFinding,
     constructors: {
       '': (visitor, positional, named) {
         final code = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_27.NotationFindingCode>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_30.NotationFindingCode>(
               named,
               'code',
               'NotationFinding',
@@ -25508,7 +26172,7 @@ BridgedClass _createNotationFindingBridge() {
           'message',
           'NotationFinding',
         );
-        return $tom_som_dart_runtime_27.NotationFinding(
+        return $tom_som_dart_runtime_30.NotationFinding(
           code: code,
           offset: offset,
           line: line,
@@ -25518,31 +26182,31 @@ BridgedClass _createNotationFindingBridge() {
     },
     getters: {
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationFinding>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationFinding>(
             target,
             'NotationFinding',
           )
           .code,
       'offset': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationFinding>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationFinding>(
             target,
             'NotationFinding',
           )
           .offset,
       'line': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationFinding>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationFinding>(
             target,
             'NotationFinding',
           )
           .line,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationFinding>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationFinding>(
             target,
             'NotationFinding',
           )
           .message,
       'severity': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationFinding>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationFinding>(
             target,
             'NotationFinding',
           )
@@ -25550,14 +26214,14 @@ BridgedClass _createNotationFindingBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_27.NotationFinding>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_30.NotationFinding>(
           target,
           'NotationFinding',
         );
         return t.toJson();
       },
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_27.NotationFinding>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_30.NotationFinding>(
           target,
           'NotationFinding',
         );
@@ -25587,9 +26251,9 @@ BridgedClass _createNotationFindingBridge() {
 
 BridgedClass _createNotationScanBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_27.NotationScan,
+    nativeType: $tom_som_dart_runtime_30.NotationScan,
     name: 'NotationScan',
-    isAssignable: (v) => v is $tom_som_dart_runtime_27.NotationScan,
+    isAssignable: (v) => v is $tom_som_dart_runtime_30.NotationScan,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 3, 'NotationScan');
@@ -25605,7 +26269,7 @@ BridgedClass _createNotationScanBridge() {
           );
         }
         final elements = D4
-            .coerceList<$tom_som_dart_runtime_27.NotationElement>(
+            .coerceList<$tom_som_dart_runtime_30.NotationElement>(
               positional[1],
               'elements',
             );
@@ -25615,40 +26279,40 @@ BridgedClass _createNotationScanBridge() {
           );
         }
         final findings = D4
-            .coerceList<$tom_som_dart_runtime_27.NotationFinding>(
+            .coerceList<$tom_som_dart_runtime_30.NotationFinding>(
               positional[2],
               'findings',
             );
-        return $tom_som_dart_runtime_27.NotationScan(text, elements, findings);
+        return $tom_som_dart_runtime_30.NotationScan(text, elements, findings);
       },
     },
     getters: {
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationScan>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationScan>(
             target,
             'NotationScan',
           )
           .text,
       'elements': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationScan>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationScan>(
             target,
             'NotationScan',
           )
           .elements,
       'findings': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationScan>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationScan>(
             target,
             'NotationScan',
           )
           .findings,
       'all': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationScan>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationScan>(
             target,
             'NotationScan',
           )
           .all,
       'hasErrors': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_27.NotationScan>(
+          .validateTarget<$tom_som_dart_runtime_30.NotationScan>(
             target,
             'NotationScan',
           )
@@ -25673,9 +26337,9 @@ BridgedClass _createNotationScanBridge() {
 
 BridgedClass _createSpecCreationErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_26.SpecCreationError,
+    nativeType: $tom_som_dart_runtime_29.SpecCreationError,
     name: 'SpecCreationError',
-    isAssignable: (v) => v is $tom_som_dart_runtime_26.SpecCreationError,
+    isAssignable: (v) => v is $tom_som_dart_runtime_29.SpecCreationError,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -25690,7 +26354,7 @@ BridgedClass _createSpecCreationErrorBridge() {
           'SpecCreationError',
         );
         final code = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_26.SpecCreationCode>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_29.SpecCreationCode>(
               named,
               'code',
               'SpecCreationError',
@@ -25700,7 +26364,7 @@ BridgedClass _createSpecCreationErrorBridge() {
           'message',
           'SpecCreationError',
         );
-        return $tom_som_dart_runtime_26.SpecCreationError(
+        return $tom_som_dart_runtime_29.SpecCreationError(
           parentPath: parentPath,
           childSegment: childSegment,
           code: code,
@@ -25710,25 +26374,25 @@ BridgedClass _createSpecCreationErrorBridge() {
     },
     getters: {
       'parentPath': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_26.SpecCreationError>(
+          .validateTarget<$tom_som_dart_runtime_29.SpecCreationError>(
             target,
             'SpecCreationError',
           )
           .parentPath,
       'childSegment': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_26.SpecCreationError>(
+          .validateTarget<$tom_som_dart_runtime_29.SpecCreationError>(
             target,
             'SpecCreationError',
           )
           .childSegment,
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_26.SpecCreationError>(
+          .validateTarget<$tom_som_dart_runtime_29.SpecCreationError>(
             target,
             'SpecCreationError',
           )
           .code,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_26.SpecCreationError>(
+          .validateTarget<$tom_som_dart_runtime_29.SpecCreationError>(
             target,
             'SpecCreationError',
           )
@@ -25736,7 +26400,7 @@ BridgedClass _createSpecCreationErrorBridge() {
     },
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_26.SpecCreationError>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_29.SpecCreationError>(
           target,
           'SpecCreationError',
         );
@@ -25762,37 +26426,37 @@ BridgedClass _createSpecCreationErrorBridge() {
 
 BridgedClass _createSpecNodeCreatorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_26.SpecNodeCreator,
+    nativeType: $tom_som_dart_runtime_29.SpecNodeCreator,
     name: 'SpecNodeCreator',
-    isAssignable: (v) => v is $tom_som_dart_runtime_26.SpecNodeCreator,
+    isAssignable: (v) => v is $tom_som_dart_runtime_29.SpecNodeCreator,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecNodeCreator');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'SpecNodeCreator',
         );
         final document = D4
-            .getRequiredArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredArg<$tom_som_dart_runtime_12.SpecDocument>(
               positional,
               1,
               'document',
               'SpecNodeCreator',
             );
-        return $tom_som_dart_runtime_26.SpecNodeCreator(model, document);
+        return $tom_som_dart_runtime_29.SpecNodeCreator(model, document);
       },
     },
     getters: {
       'model': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_26.SpecNodeCreator>(
+          .validateTarget<$tom_som_dart_runtime_29.SpecNodeCreator>(
             target,
             'SpecNodeCreator',
           )
           .model,
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_26.SpecNodeCreator>(
+          .validateTarget<$tom_som_dart_runtime_29.SpecNodeCreator>(
             target,
             'SpecNodeCreator',
           )
@@ -25800,7 +26464,7 @@ BridgedClass _createSpecNodeCreatorBridge() {
     },
     methods: {
       'add': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_26.SpecNodeCreator>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_29.SpecNodeCreator>(
           target,
           'SpecNodeCreator',
         );
@@ -25842,9 +26506,9 @@ BridgedClass _createSpecNodeCreatorBridge() {
 
 BridgedClass _createSpecDeriveChangeBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_21.SpecDeriveChange,
+    nativeType: $tom_som_dart_runtime_24.SpecDeriveChange,
     name: 'SpecDeriveChange',
-    isAssignable: (v) => v is $tom_som_dart_runtime_21.SpecDeriveChange,
+    isAssignable: (v) => v is $tom_som_dart_runtime_24.SpecDeriveChange,
     constructors: {
       '': (visitor, positional, named) {
         final step = D4.getRequiredNamedArg<int>(
@@ -25873,7 +26537,7 @@ BridgedClass _createSpecDeriveChangeBridge() {
           'newValue',
           '',
         );
-        return $tom_som_dart_runtime_21.SpecDeriveChange(
+        return $tom_som_dart_runtime_24.SpecDeriveChange(
           step: step,
           kind: kind,
           path: path,
@@ -25885,37 +26549,37 @@ BridgedClass _createSpecDeriveChangeBridge() {
     },
     getters: {
       'step': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_21.SpecDeriveChange>(
+          .validateTarget<$tom_som_dart_runtime_24.SpecDeriveChange>(
             target,
             'SpecDeriveChange',
           )
           .step,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_21.SpecDeriveChange>(
+          .validateTarget<$tom_som_dart_runtime_24.SpecDeriveChange>(
             target,
             'SpecDeriveChange',
           )
           .kind,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_21.SpecDeriveChange>(
+          .validateTarget<$tom_som_dart_runtime_24.SpecDeriveChange>(
             target,
             'SpecDeriveChange',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_21.SpecDeriveChange>(
+          .validateTarget<$tom_som_dart_runtime_24.SpecDeriveChange>(
             target,
             'SpecDeriveChange',
           )
           .field,
       'oldValue': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_21.SpecDeriveChange>(
+          .validateTarget<$tom_som_dart_runtime_24.SpecDeriveChange>(
             target,
             'SpecDeriveChange',
           )
           .oldValue,
       'newValue': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_21.SpecDeriveChange>(
+          .validateTarget<$tom_som_dart_runtime_24.SpecDeriveChange>(
             target,
             'SpecDeriveChange',
           )
@@ -25923,7 +26587,7 @@ BridgedClass _createSpecDeriveChangeBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_21.SpecDeriveChange>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_24.SpecDeriveChange>(
           target,
           'SpecDeriveChange',
         );
@@ -25951,13 +26615,13 @@ BridgedClass _createSpecDeriveChangeBridge() {
 
 BridgedClass _createSpecDeriveResultBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_21.SpecDeriveResult,
+    nativeType: $tom_som_dart_runtime_24.SpecDeriveResult,
     name: 'SpecDeriveResult',
-    isAssignable: (v) => v is $tom_som_dart_runtime_21.SpecDeriveResult,
+    isAssignable: (v) => v is $tom_som_dart_runtime_24.SpecDeriveResult,
     constructors: {
       '': (visitor, positional, named) {
         final document = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecDocument>(
               named,
               'document',
               'SpecDeriveResult',
@@ -25968,7 +26632,7 @@ BridgedClass _createSpecDeriveResultBridge() {
           );
         }
         final changes = D4
-            .coerceList<$tom_som_dart_runtime_21.SpecDeriveChange>(
+            .coerceList<$tom_som_dart_runtime_24.SpecDeriveChange>(
               named['changes'],
               'changes',
             );
@@ -25978,14 +26642,14 @@ BridgedClass _createSpecDeriveResultBridge() {
           );
         }
         final unresolved = D4
-            .coerceList<$tom_som_dart_runtime_39.SpecValidationError>(
+            .coerceList<$tom_som_dart_runtime_42.SpecValidationError>(
               named['unresolved'],
               'unresolved',
             );
         final renamed = named.containsKey('renamed') && named['renamed'] != null
             ? D4.coerceMap<String, String>(named['renamed'], 'renamed')
             : const <String, String>{};
-        return $tom_som_dart_runtime_21.SpecDeriveResult(
+        return $tom_som_dart_runtime_24.SpecDeriveResult(
           document: document,
           changes: changes,
           unresolved: unresolved,
@@ -25995,25 +26659,25 @@ BridgedClass _createSpecDeriveResultBridge() {
     },
     getters: {
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_21.SpecDeriveResult>(
+          .validateTarget<$tom_som_dart_runtime_24.SpecDeriveResult>(
             target,
             'SpecDeriveResult',
           )
           .document,
       'changes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_21.SpecDeriveResult>(
+          .validateTarget<$tom_som_dart_runtime_24.SpecDeriveResult>(
             target,
             'SpecDeriveResult',
           )
           .changes,
       'unresolved': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_21.SpecDeriveResult>(
+          .validateTarget<$tom_som_dart_runtime_24.SpecDeriveResult>(
             target,
             'SpecDeriveResult',
           )
           .unresolved,
       'renamed': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_21.SpecDeriveResult>(
+          .validateTarget<$tom_som_dart_runtime_24.SpecDeriveResult>(
             target,
             'SpecDeriveResult',
           )
@@ -26021,7 +26685,7 @@ BridgedClass _createSpecDeriveResultBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_21.SpecDeriveResult>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_24.SpecDeriveResult>(
           target,
           'SpecDeriveResult',
         );
@@ -26047,15 +26711,15 @@ BridgedClass _createSpecDeriveResultBridge() {
 
 BridgedClass _createSpecPlaceExceptionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_29.SpecPlaceException,
+    nativeType: $tom_som_dart_runtime_32.SpecPlaceException,
     name: 'SpecPlaceException',
-    isAssignable: (v) => v is $tom_som_dart_runtime_29.SpecPlaceException,
+    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecPlaceException,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 3, 'SpecPlaceException');
         final problem = D4
-            .getRequiredArg<$tom_som_dart_runtime_29.SpecPlaceProblem>(
+            .getRequiredArg<$tom_som_dart_runtime_32.SpecPlaceProblem>(
               positional,
               0,
               'problem',
@@ -26073,7 +26737,7 @@ BridgedClass _createSpecPlaceExceptionBridge() {
           'message',
           'SpecPlaceException',
         );
-        return $tom_som_dart_runtime_29.SpecPlaceException(
+        return $tom_som_dart_runtime_32.SpecPlaceException(
           problem,
           text,
           message,
@@ -26082,19 +26746,19 @@ BridgedClass _createSpecPlaceExceptionBridge() {
     },
     getters: {
       'problem': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceException>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceException>(
             target,
             'SpecPlaceException',
           )
           .problem,
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceException>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceException>(
             target,
             'SpecPlaceException',
           )
           .text,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceException>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceException>(
             target,
             'SpecPlaceException',
           )
@@ -26103,7 +26767,7 @@ BridgedClass _createSpecPlaceExceptionBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_29.SpecPlaceException>(
+            .validateTarget<$tom_som_dart_runtime_32.SpecPlaceException>(
               target,
               'SpecPlaceException',
             );
@@ -26128,9 +26792,9 @@ BridgedClass _createSpecPlaceExceptionBridge() {
 
 BridgedClass _createSpecPlaceBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_29.SpecPlace,
+    nativeType: $tom_som_dart_runtime_32.SpecPlace,
     name: 'SpecPlace',
-    isAssignable: (v) => v is $tom_som_dart_runtime_29.SpecPlace,
+    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecPlace,
     constructors: {
       '': (visitor, positional, named) {
         final text = D4.getRequiredNamedArg<String>(named, 'text', 'SpecPlace');
@@ -26151,7 +26815,7 @@ BridgedClass _createSpecPlaceBridge() {
           'SpecPlace',
         );
         final slot = D4.getOptionalNamedArg<String?>(named, 'slot');
-        return $tom_som_dart_runtime_29.SpecPlace(
+        return $tom_som_dart_runtime_32.SpecPlace(
           text: text,
           scoped: scoped,
           prefix: prefix,
@@ -26162,31 +26826,31 @@ BridgedClass _createSpecPlaceBridge() {
     },
     getters: {
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlace>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlace>(
             target,
             'SpecPlace',
           )
           .text,
       'scoped': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlace>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlace>(
             target,
             'SpecPlace',
           )
           .scoped,
       'prefix': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlace>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlace>(
             target,
             'SpecPlace',
           )
           .prefix,
       'sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlace>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlace>(
             target,
             'SpecPlace',
           )
           .sectionId,
       'slot': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlace>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlace>(
             target,
             'SpecPlace',
           )
@@ -26194,19 +26858,19 @@ BridgedClass _createSpecPlaceBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_29.SpecPlace>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecPlace>(
           target,
           'SpecPlace',
         );
         return t.toJson();
       },
       'resolve': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_29.SpecPlace>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecPlace>(
           target,
           'SpecPlace',
         );
         D4.requireMinArgs(positional, 2, 'resolve');
-        final refl = D4.getRequiredArg<$tom_som_dart_runtime_31.SpecReflection>(
+        final refl = D4.getRequiredArg<$tom_som_dart_runtime_34.SpecReflection>(
           positional,
           0,
           'refl',
@@ -26221,7 +26885,7 @@ BridgedClass _createSpecPlaceBridge() {
         return t.resolve(refl, anchor);
       },
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_29.SpecPlace>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecPlace>(
           target,
           'SpecPlace',
         );
@@ -26232,7 +26896,7 @@ BridgedClass _createSpecPlaceBridge() {
       'parse': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'parse');
         final text = D4.getRequiredArg<String>(positional, 0, 'text', 'parse');
-        return $tom_som_dart_runtime_29.SpecPlace.parse(text);
+        return $tom_som_dart_runtime_32.SpecPlace.parse(text);
       },
       'tryParse': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'tryParse');
@@ -26242,7 +26906,7 @@ BridgedClass _createSpecPlaceBridge() {
           'text',
           'tryParse',
         );
-        return $tom_som_dart_runtime_29.SpecPlace.tryParse(text);
+        return $tom_som_dart_runtime_32.SpecPlace.tryParse(text);
       },
     },
     constructorSignatures: {
@@ -26274,19 +26938,19 @@ BridgedClass _createSpecPlaceBridge() {
 
 BridgedClass _createSpecPlaceResolutionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_29.SpecPlaceResolution,
+    nativeType: $tom_som_dart_runtime_32.SpecPlaceResolution,
     name: 'SpecPlaceResolution',
-    isAssignable: (v) => v is $tom_som_dart_runtime_29.SpecPlaceResolution,
+    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecPlaceResolution,
     constructors: {
       '': (visitor, positional, named) {
         final place = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_29.SpecPlace>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_32.SpecPlace>(
               named,
               'place',
               'SpecPlaceResolution',
             );
         final kind = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_29.SpecPlaceKind>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_32.SpecPlaceKind>(
               named,
               'kind',
               'SpecPlaceResolution',
@@ -26311,11 +26975,11 @@ BridgedClass _createSpecPlaceResolutionBridge() {
           'sectionIds',
         );
         final formField = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.FormFieldSpec?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.FormFieldSpec?>(
               named,
               'formField',
             );
-        return $tom_som_dart_runtime_29.SpecPlaceResolution(
+        return $tom_som_dart_runtime_32.SpecPlaceResolution(
           place: place,
           kind: kind,
           path: path,
@@ -26327,43 +26991,43 @@ BridgedClass _createSpecPlaceResolutionBridge() {
     },
     getters: {
       'place': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceResolution>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceResolution>(
             target,
             'SpecPlaceResolution',
           )
           .place,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceResolution>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceResolution>(
             target,
             'SpecPlaceResolution',
           )
           .kind,
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceResolution>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceResolution>(
             target,
             'SpecPlaceResolution',
           )
           .path,
       'formField': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceResolution>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceResolution>(
             target,
             'SpecPlaceResolution',
           )
           .formField,
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceResolution>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceResolution>(
             target,
             'SpecPlaceResolution',
           )
           .className,
       'sectionIds': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceResolution>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceResolution>(
             target,
             'SpecPlaceResolution',
           )
           .sectionIds,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceResolution>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceResolution>(
             target,
             'SpecPlaceResolution',
           )
@@ -26372,7 +27036,7 @@ BridgedClass _createSpecPlaceResolutionBridge() {
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_29.SpecPlaceResolution>(
+            .validateTarget<$tom_som_dart_runtime_32.SpecPlaceResolution>(
               target,
               'SpecPlaceResolution',
             );
@@ -26401,9 +27065,9 @@ BridgedClass _createSpecPlaceResolutionBridge() {
 
 BridgedClass _createSpecPlaceFilterBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_29.SpecPlaceFilter,
+    nativeType: $tom_som_dart_runtime_32.SpecPlaceFilter,
     name: 'SpecPlaceFilter',
-    isAssignable: (v) => v is $tom_som_dart_runtime_29.SpecPlaceFilter,
+    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecPlaceFilter,
     constructors: {
       '': (visitor, positional, named) {
         final text = D4.getRequiredNamedArg<String>(
@@ -26426,7 +27090,7 @@ BridgedClass _createSpecPlaceFilterBridge() {
             ? D4.coerceList<String>(named['values'], 'values')
             : const <String>[];
         final parent = D4.getNamedArgWithDefault<bool>(named, 'parent', false);
-        return $tom_som_dart_runtime_29.SpecPlaceFilter(
+        return $tom_som_dart_runtime_32.SpecPlaceFilter(
           text: text,
           scoped: scoped,
           sectionId: sectionId,
@@ -26438,43 +27102,43 @@ BridgedClass _createSpecPlaceFilterBridge() {
     },
     getters: {
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceFilter>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceFilter>(
             target,
             'SpecPlaceFilter',
           )
           .text,
       'scoped': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceFilter>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceFilter>(
             target,
             'SpecPlaceFilter',
           )
           .scoped,
       'parent': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceFilter>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceFilter>(
             target,
             'SpecPlaceFilter',
           )
           .parent,
       'sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceFilter>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceFilter>(
             target,
             'SpecPlaceFilter',
           )
           .sectionId,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceFilter>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceFilter>(
             target,
             'SpecPlaceFilter',
           )
           .field,
       'values': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceFilter>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceFilter>(
             target,
             'SpecPlaceFilter',
           )
           .values,
       'place': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecPlaceFilter>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecPlaceFilter>(
             target,
             'SpecPlaceFilter',
           )
@@ -26482,7 +27146,7 @@ BridgedClass _createSpecPlaceFilterBridge() {
     },
     methods: {
       'within': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_29.SpecPlaceFilter>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecPlaceFilter>(
           target,
           'SpecPlaceFilter',
         );
@@ -26496,7 +27160,7 @@ BridgedClass _createSpecPlaceFilterBridge() {
         return t.within(owner);
       },
       'matches': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_29.SpecPlaceFilter>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecPlaceFilter>(
           target,
           'SpecPlaceFilter',
         );
@@ -26510,12 +27174,12 @@ BridgedClass _createSpecPlaceFilterBridge() {
         return t.matches(stored);
       },
       'resolve': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_29.SpecPlaceFilter>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecPlaceFilter>(
           target,
           'SpecPlaceFilter',
         );
         D4.requireMinArgs(positional, 2, 'resolve');
-        final refl = D4.getRequiredArg<$tom_som_dart_runtime_31.SpecReflection>(
+        final refl = D4.getRequiredArg<$tom_som_dart_runtime_34.SpecReflection>(
           positional,
           0,
           'refl',
@@ -26530,14 +27194,14 @@ BridgedClass _createSpecPlaceFilterBridge() {
         return t.resolve(refl, anchor);
       },
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_29.SpecPlaceFilter>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecPlaceFilter>(
           target,
           'SpecPlaceFilter',
         );
         return t.toJson();
       },
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_29.SpecPlaceFilter>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecPlaceFilter>(
           target,
           'SpecPlaceFilter',
         );
@@ -26548,7 +27212,7 @@ BridgedClass _createSpecPlaceFilterBridge() {
       'parse': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'parse');
         final text = D4.getRequiredArg<String>(positional, 0, 'text', 'parse');
-        return $tom_som_dart_runtime_29.SpecPlaceFilter.parse(text);
+        return $tom_som_dart_runtime_32.SpecPlaceFilter.parse(text);
       },
       'tryParseCount': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'tryParseCount');
@@ -26558,7 +27222,7 @@ BridgedClass _createSpecPlaceFilterBridge() {
           'text',
           'tryParseCount',
         );
-        return $tom_som_dart_runtime_29.SpecPlaceFilter.tryParseCount(text);
+        return $tom_som_dart_runtime_32.SpecPlaceFilter.tryParseCount(text);
       },
       'tryParse': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'tryParse');
@@ -26568,7 +27232,7 @@ BridgedClass _createSpecPlaceFilterBridge() {
           'text',
           'tryParse',
         );
-        return $tom_som_dart_runtime_29.SpecPlaceFilter.tryParse(text);
+        return $tom_som_dart_runtime_32.SpecPlaceFilter.tryParse(text);
       },
     },
     constructorSignatures: {
@@ -26605,9 +27269,9 @@ BridgedClass _createSpecPlaceFilterBridge() {
 
 BridgedClass _createSpecSameAsBindingBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_29.SpecSameAsBinding,
+    nativeType: $tom_som_dart_runtime_32.SpecSameAsBinding,
     name: 'SpecSameAsBinding',
-    isAssignable: (v) => v is $tom_som_dart_runtime_29.SpecSameAsBinding,
+    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecSameAsBinding,
     constructors: {
       '': (visitor, positional, named) {
         final root = D4.getRequiredNamedArg<String>(
@@ -26641,11 +27305,11 @@ BridgedClass _createSpecSameAsBindingBridge() {
           'holderSectionIds',
         );
         final problem = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_29.SpecPlaceProblem?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_32.SpecPlaceProblem?>(
               named,
               'problem',
             );
-        return $tom_som_dart_runtime_29.SpecSameAsBinding(
+        return $tom_som_dart_runtime_32.SpecSameAsBinding(
           root: root,
           className: className,
           copyPath: copyPath,
@@ -26658,43 +27322,43 @@ BridgedClass _createSpecSameAsBindingBridge() {
     },
     getters: {
       'root': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecSameAsBinding>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecSameAsBinding>(
             target,
             'SpecSameAsBinding',
           )
           .root,
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecSameAsBinding>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecSameAsBinding>(
             target,
             'SpecSameAsBinding',
           )
           .className,
       'copyPath': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecSameAsBinding>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecSameAsBinding>(
             target,
             'SpecSameAsBinding',
           )
           .copyPath,
       'copySectionIds': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecSameAsBinding>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecSameAsBinding>(
             target,
             'SpecSameAsBinding',
           )
           .copySectionIds,
       'holderPath': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecSameAsBinding>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecSameAsBinding>(
             target,
             'SpecSameAsBinding',
           )
           .holderPath,
       'holderSectionIds': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecSameAsBinding>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecSameAsBinding>(
             target,
             'SpecSameAsBinding',
           )
           .holderSectionIds,
       'problem': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecSameAsBinding>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecSameAsBinding>(
             target,
             'SpecSameAsBinding',
           )
@@ -26702,7 +27366,7 @@ BridgedClass _createSpecSameAsBindingBridge() {
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_29.SpecSameAsBinding>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_32.SpecSameAsBinding>(
           target,
           'SpecSameAsBinding',
         );
@@ -26731,9 +27395,9 @@ BridgedClass _createSpecSameAsBindingBridge() {
 
 BridgedClass _createSpecSectionPositionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_29.SpecSectionPosition,
+    nativeType: $tom_som_dart_runtime_32.SpecSectionPosition,
     name: 'SpecSectionPosition',
-    isAssignable: (v) => v is $tom_som_dart_runtime_29.SpecSectionPosition,
+    isAssignable: (v) => v is $tom_som_dart_runtime_32.SpecSectionPosition,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -26761,11 +27425,11 @@ BridgedClass _createSpecSectionPositionBridge() {
           'SpecSectionPosition',
         );
         final member = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.SpecField?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.SpecField?>(
               named,
               'member',
             );
-        return $tom_som_dart_runtime_29.SpecSectionPosition(
+        return $tom_som_dart_runtime_32.SpecSectionPosition(
           path: path,
           className: className,
           sectionIds: sectionIds,
@@ -26776,31 +27440,31 @@ BridgedClass _createSpecSectionPositionBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecSectionPosition>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecSectionPosition>(
             target,
             'SpecSectionPosition',
           )
           .path,
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecSectionPosition>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecSectionPosition>(
             target,
             'SpecSectionPosition',
           )
           .className,
       'sectionIds': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecSectionPosition>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecSectionPosition>(
             target,
             'SpecSectionPosition',
           )
           .sectionIds,
       'member': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecSectionPosition>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecSectionPosition>(
             target,
             'SpecSectionPosition',
           )
           .member,
       'isMember': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_29.SpecSectionPosition>(
+          .validateTarget<$tom_som_dart_runtime_32.SpecSectionPosition>(
             target,
             'SpecSectionPosition',
           )
@@ -26820,14 +27484,2288 @@ BridgedClass _createSpecSectionPositionBridge() {
 }
 
 // =============================================================================
+// SpecChangeItemRef Bridge
+// =============================================================================
+
+BridgedClass _createSpecChangeItemRefBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_2.SpecChangeItemRef,
+    name: 'SpecChangeItemRef',
+    isAssignable: (v) => v is $tom_som_dart_runtime_2.SpecChangeItemRef,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'SpecChangeItemRef');
+        final version = D4.getRequiredArg<String?>(
+          positional,
+          0,
+          'version',
+          'SpecChangeItemRef',
+        );
+        final id = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'id',
+          'SpecChangeItemRef',
+        );
+        return $tom_som_dart_runtime_2.SpecChangeItemRef(version, id);
+      },
+    },
+    getters: {
+      'version': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_2.SpecChangeItemRef>(
+            target,
+            'SpecChangeItemRef',
+          )
+          .version,
+      'id': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_2.SpecChangeItemRef>(
+            target,
+            'SpecChangeItemRef',
+          )
+          .id,
+      'qualified': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_2.SpecChangeItemRef>(
+            target,
+            'SpecChangeItemRef',
+          )
+          .qualified,
+    },
+    methods: {
+      'toString': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_2.SpecChangeItemRef>(
+          target,
+          'SpecChangeItemRef',
+        );
+        return t.toString();
+      },
+    },
+    staticMethods: {
+      'parse': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'parse');
+        final text = D4.getRequiredArg<String>(positional, 0, 'text', 'parse');
+        return $tom_som_dart_runtime_2.SpecChangeItemRef.parse(text);
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecChangeItemRef(String? version, String id)',
+    },
+    methodSignatures: {'toString': 'String toString()'},
+    getterSignatures: {
+      'version': 'String? get version',
+      'id': 'String get id',
+      'qualified': 'bool get qualified',
+    },
+    staticMethodSignatures: {'parse': 'SpecChangeItemRef? parse(String text)'},
+  );
+}
+
+// =============================================================================
+// SpecReleasePart Bridge
+// =============================================================================
+
+BridgedClass _createSpecReleasePartBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecReleasePart,
+    name: 'SpecReleasePart',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecReleasePart,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecReleasePart',
+        );
+        final product = D4.getOptionalNamedArg<String?>(named, 'product');
+        final version = D4.getOptionalNamedArg<String?>(named, 'version');
+        final kind = D4.getOptionalNamedArg<String?>(named, 'kind');
+        final line = D4.getOptionalNamedArg<String?>(named, 'line');
+        final releasePath = D4.getOptionalNamedArg<String?>(
+          named,
+          'releasePath',
+        );
+        final status = D4.getOptionalNamedArg<String?>(named, 'status');
+        final base = D4.getOptionalNamedArg<String?>(named, 'base');
+        final plannedStart = D4.getOptionalNamedArg<String?>(
+          named,
+          'plannedStart',
+        );
+        final actualStart = D4.getOptionalNamedArg<String?>(
+          named,
+          'actualStart',
+        );
+        final plannedRelease = D4.getOptionalNamedArg<String?>(
+          named,
+          'plannedRelease',
+        );
+        final actualRelease = D4.getOptionalNamedArg<String?>(
+          named,
+          'actualRelease',
+        );
+        final tag = D4.getOptionalNamedArg<String?>(named, 'tag');
+        final nextReview = D4.getOptionalNamedArg<String?>(named, 'nextReview');
+        final takenIn = named.containsKey('takenIn') && named['takenIn'] != null
+            ? D4.coerceList<$tom_som_dart_runtime_3.SpecTakenInRelease>(
+                named['takenIn'],
+                'takenIn',
+              )
+            : const <$tom_som_dart_runtime_3.SpecTakenInRelease>[];
+        final replays = named.containsKey('replays') && named['replays'] != null
+            ? D4.coerceList<$tom_som_dart_runtime_3.SpecReplayedRelease>(
+                named['replays'],
+                'replays',
+              )
+            : const <$tom_som_dart_runtime_3.SpecReplayedRelease>[];
+        return $tom_som_dart_runtime_3.SpecReleasePart(
+          path: path,
+          product: product,
+          version: version,
+          kind: kind,
+          line: line,
+          releasePath: releasePath,
+          status: status,
+          base: base,
+          plannedStart: plannedStart,
+          actualStart: actualStart,
+          plannedRelease: plannedRelease,
+          actualRelease: actualRelease,
+          tag: tag,
+          nextReview: nextReview,
+          takenIn: takenIn,
+          replays: replays,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .path,
+      'product': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .product,
+      'version': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .version,
+      'kind': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .kind,
+      'line': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .line,
+      'releasePath': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .releasePath,
+      'status': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .status,
+      'base': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .base,
+      'plannedStart': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .plannedStart,
+      'actualStart': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .actualStart,
+      'plannedRelease': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .plannedRelease,
+      'actualRelease': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .actualRelease,
+      'tag': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .tag,
+      'nextReview': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .nextReview,
+      'takenIn': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .takenIn,
+      'replays': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+            target,
+            'SpecReleasePart',
+          )
+          .replays,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecReleasePart>(
+          target,
+          'SpecReleasePart',
+        );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecReleasePart({required String path, String? product, String? version, String? kind, String? line, String? releasePath, String? status, String? base, String? plannedStart, String? actualStart, String? plannedRelease, String? actualRelease, String? tag, String? nextReview, List<SpecTakenInRelease> takenIn = const [], List<SpecReplayedRelease> replays = const []})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'product': 'String? get product',
+      'version': 'String? get version',
+      'kind': 'String? get kind',
+      'line': 'String? get line',
+      'releasePath': 'String? get releasePath',
+      'status': 'String? get status',
+      'base': 'String? get base',
+      'plannedStart': 'String? get plannedStart',
+      'actualStart': 'String? get actualStart',
+      'plannedRelease': 'String? get plannedRelease',
+      'actualRelease': 'String? get actualRelease',
+      'tag': 'String? get tag',
+      'nextReview': 'String? get nextReview',
+      'takenIn': 'List<SpecTakenInRelease> get takenIn',
+      'replays': 'List<SpecReplayedRelease> get replays',
+    },
+  );
+}
+
+// =============================================================================
+// SpecTakenInRelease Bridge
+// =============================================================================
+
+BridgedClass _createSpecTakenInReleaseBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecTakenInRelease,
+    name: 'SpecTakenInRelease',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecTakenInRelease,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecTakenInRelease',
+        );
+        final id = D4.getRequiredNamedArg<String>(
+          named,
+          'id',
+          'SpecTakenInRelease',
+        );
+        final version = D4.getOptionalNamedArg<String?>(named, 'version');
+        final date = D4.getOptionalNamedArg<String?>(named, 'date');
+        return $tom_som_dart_runtime_3.SpecTakenInRelease(
+          path: path,
+          id: id,
+          version: version,
+          date: date,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecTakenInRelease>(
+            target,
+            'SpecTakenInRelease',
+          )
+          .path,
+      'id': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecTakenInRelease>(
+            target,
+            'SpecTakenInRelease',
+          )
+          .id,
+      'version': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecTakenInRelease>(
+            target,
+            'SpecTakenInRelease',
+          )
+          .version,
+      'date': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecTakenInRelease>(
+            target,
+            'SpecTakenInRelease',
+          )
+          .date,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecTakenInRelease>(
+          target,
+          'SpecTakenInRelease',
+        );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecTakenInRelease({required String path, required String id, String? version, String? date})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'id': 'String get id',
+      'version': 'String? get version',
+      'date': 'String? get date',
+    },
+  );
+}
+
+// =============================================================================
+// SpecReplayedRelease Bridge
+// =============================================================================
+
+BridgedClass _createSpecReplayedReleaseBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecReplayedRelease,
+    name: 'SpecReplayedRelease',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecReplayedRelease,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecReplayedRelease',
+        );
+        final id = D4.getRequiredNamedArg<String>(
+          named,
+          'id',
+          'SpecReplayedRelease',
+        );
+        final version = D4.getOptionalNamedArg<String?>(named, 'version');
+        return $tom_som_dart_runtime_3.SpecReplayedRelease(
+          path: path,
+          id: id,
+          version: version,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReplayedRelease>(
+            target,
+            'SpecReplayedRelease',
+          )
+          .path,
+      'id': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReplayedRelease>(
+            target,
+            'SpecReplayedRelease',
+          )
+          .id,
+      'version': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecReplayedRelease>(
+            target,
+            'SpecReplayedRelease',
+          )
+          .version,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4
+            .validateTarget<$tom_som_dart_runtime_3.SpecReplayedRelease>(
+              target,
+              'SpecReplayedRelease',
+            );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecReplayedRelease({required String path, required String id, String? version})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'id': 'String get id',
+      'version': 'String? get version',
+    },
+  );
+}
+
+// =============================================================================
+// SpecChangeItem Bridge
+// =============================================================================
+
+BridgedClass _createSpecChangeItemBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecChangeItem,
+    name: 'SpecChangeItem',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecChangeItem,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecChangeItem',
+        );
+        final id = D4.getRequiredNamedArg<String>(
+          named,
+          'id',
+          'SpecChangeItem',
+        );
+        final title = D4.getOptionalNamedArg<String?>(named, 'title');
+        final category = D4.getOptionalNamedArg<String?>(named, 'category');
+        final todo = D4.getOptionalNamedArg<String?>(named, 'todo');
+        final source = D4.getOptionalNamedArg<String?>(named, 'source');
+        final status = D4.getOptionalNamedArg<String?>(named, 'status');
+        final statusReason = D4.getOptionalNamedArg<String?>(
+          named,
+          'statusReason',
+        );
+        final replaces = D4.getOptionalNamedArg<String?>(named, 'replaces');
+        final features =
+            named.containsKey('features') && named['features'] != null
+            ? D4.coerceList<String>(named['features'], 'features')
+            : const <String>[];
+        final requirements =
+            named.containsKey('requirements') && named['requirements'] != null
+            ? D4.coerceList<String>(named['requirements'], 'requirements')
+            : const <String>[];
+        final stages = named.containsKey('stages') && named['stages'] != null
+            ? D4.coerceList<String>(named['stages'], 'stages')
+            : const <String>[];
+        final intendedEffect = D4.getOptionalNamedArg<String?>(
+          named,
+          'intendedEffect',
+        );
+        final exclusions = D4.getOptionalNamedArg<String?>(named, 'exclusions');
+        final userVisibleOutcome = D4.getOptionalNamedArg<String?>(
+          named,
+          'userVisibleOutcome',
+        );
+        final defect = D4
+            .getOptionalNamedArg<$tom_som_dart_runtime_3.SpecDefectDetail?>(
+              named,
+              'defect',
+            );
+        return $tom_som_dart_runtime_3.SpecChangeItem(
+          path: path,
+          id: id,
+          title: title,
+          category: category,
+          todo: todo,
+          source: source,
+          status: status,
+          statusReason: statusReason,
+          replaces: replaces,
+          features: features,
+          requirements: requirements,
+          stages: stages,
+          intendedEffect: intendedEffect,
+          exclusions: exclusions,
+          userVisibleOutcome: userVisibleOutcome,
+          defect: defect,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .path,
+      'id': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .id,
+      'title': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .title,
+      'category': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .category,
+      'todo': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .todo,
+      'source': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .source,
+      'status': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .status,
+      'statusReason': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .statusReason,
+      'replaces': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .replaces,
+      'features': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .features,
+      'requirements': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .requirements,
+      'stages': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .stages,
+      'intendedEffect': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .intendedEffect,
+      'exclusions': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .exclusions,
+      'userVisibleOutcome': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .userVisibleOutcome,
+      'defect': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .defect,
+      'formPath': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+            target,
+            'SpecChangeItem',
+          )
+          .formPath,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecChangeItem>(
+          target,
+          'SpecChangeItem',
+        );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecChangeItem({required String path, required String id, String? title, String? category, String? todo, String? source, String? status, String? statusReason, String? replaces, List<String> features = const [], List<String> requirements = const [], List<String> stages = const [], String? intendedEffect, String? exclusions, String? userVisibleOutcome, SpecDefectDetail? defect})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'id': 'String get id',
+      'title': 'String? get title',
+      'category': 'String? get category',
+      'todo': 'String? get todo',
+      'source': 'String? get source',
+      'status': 'String? get status',
+      'statusReason': 'String? get statusReason',
+      'replaces': 'String? get replaces',
+      'features': 'List<String> get features',
+      'requirements': 'List<String> get requirements',
+      'stages': 'List<String> get stages',
+      'intendedEffect': 'String? get intendedEffect',
+      'exclusions': 'String? get exclusions',
+      'userVisibleOutcome': 'String? get userVisibleOutcome',
+      'defect': 'SpecDefectDetail? get defect',
+      'formPath': 'String get formPath',
+    },
+  );
+}
+
+// =============================================================================
+// SpecDefectDetail Bridge
+// =============================================================================
+
+BridgedClass _createSpecDefectDetailBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecDefectDetail,
+    name: 'SpecDefectDetail',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecDefectDetail,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecDefectDetail',
+        );
+        final rootCause = D4.getOptionalNamedArg<String?>(named, 'rootCause');
+        final escapeNote = D4.getOptionalNamedArg<String?>(named, 'escapeNote');
+        final clarifications =
+            named.containsKey('clarifications') &&
+                named['clarifications'] != null
+            ? D4.coerceList<String>(named['clarifications'], 'clarifications')
+            : const <String>[];
+        final regressionTests =
+            named.containsKey('regressionTests') &&
+                named['regressionTests'] != null
+            ? D4.coerceList<String>(named['regressionTests'], 'regressionTests')
+            : const <String>[];
+        final evidence =
+            named.containsKey('evidence') && named['evidence'] != null
+            ? D4.coerceList<$tom_som_dart_runtime_3.SpecEvidenceRun>(
+                named['evidence'],
+                'evidence',
+              )
+            : const <$tom_som_dart_runtime_3.SpecEvidenceRun>[];
+        final sameGapElsewhere =
+            named.containsKey('sameGapElsewhere') &&
+                named['sameGapElsewhere'] != null
+            ? D4.coerceList<$tom_som_dart_runtime_3.SpecGapClosure>(
+                named['sameGapElsewhere'],
+                'sameGapElsewhere',
+              )
+            : const <$tom_som_dart_runtime_3.SpecGapClosure>[];
+        return $tom_som_dart_runtime_3.SpecDefectDetail(
+          path: path,
+          rootCause: rootCause,
+          escapeNote: escapeNote,
+          clarifications: clarifications,
+          regressionTests: regressionTests,
+          evidence: evidence,
+          sameGapElsewhere: sameGapElsewhere,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDefectDetail>(
+            target,
+            'SpecDefectDetail',
+          )
+          .path,
+      'rootCause': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDefectDetail>(
+            target,
+            'SpecDefectDetail',
+          )
+          .rootCause,
+      'escapeNote': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDefectDetail>(
+            target,
+            'SpecDefectDetail',
+          )
+          .escapeNote,
+      'clarifications': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDefectDetail>(
+            target,
+            'SpecDefectDetail',
+          )
+          .clarifications,
+      'regressionTests': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDefectDetail>(
+            target,
+            'SpecDefectDetail',
+          )
+          .regressionTests,
+      'evidence': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDefectDetail>(
+            target,
+            'SpecDefectDetail',
+          )
+          .evidence,
+      'sameGapElsewhere': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDefectDetail>(
+            target,
+            'SpecDefectDetail',
+          )
+          .sameGapElsewhere,
+      'formPath': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDefectDetail>(
+            target,
+            'SpecDefectDetail',
+          )
+          .formPath,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecDefectDetail>(
+          target,
+          'SpecDefectDetail',
+        );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecDefectDetail({required String path, String? rootCause, String? escapeNote, List<String> clarifications = const [], List<String> regressionTests = const [], List<SpecEvidenceRun> evidence = const [], List<SpecGapClosure> sameGapElsewhere = const []})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'rootCause': 'String? get rootCause',
+      'escapeNote': 'String? get escapeNote',
+      'clarifications': 'List<String> get clarifications',
+      'regressionTests': 'List<String> get regressionTests',
+      'evidence': 'List<SpecEvidenceRun> get evidence',
+      'sameGapElsewhere': 'List<SpecGapClosure> get sameGapElsewhere',
+      'formPath': 'String get formPath',
+    },
+  );
+}
+
+// =============================================================================
+// SpecEvidenceRun Bridge
+// =============================================================================
+
+BridgedClass _createSpecEvidenceRunBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecEvidenceRun,
+    name: 'SpecEvidenceRun',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecEvidenceRun,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecEvidenceRun',
+        );
+        final id = D4.getRequiredNamedArg<String>(
+          named,
+          'id',
+          'SpecEvidenceRun',
+        );
+        final side = D4.getOptionalNamedArg<String?>(named, 'side');
+        final commit = D4.getOptionalNamedArg<String?>(named, 'commit');
+        final date = D4.getOptionalNamedArg<String?>(named, 'date');
+        final result = D4.getOptionalNamedArg<String?>(named, 'result');
+        final record = D4.getOptionalNamedArg<String?>(named, 'record');
+        return $tom_som_dart_runtime_3.SpecEvidenceRun(
+          path: path,
+          id: id,
+          side: side,
+          commit: commit,
+          date: date,
+          result: result,
+          record: record,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecEvidenceRun>(
+            target,
+            'SpecEvidenceRun',
+          )
+          .path,
+      'id': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecEvidenceRun>(
+            target,
+            'SpecEvidenceRun',
+          )
+          .id,
+      'side': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecEvidenceRun>(
+            target,
+            'SpecEvidenceRun',
+          )
+          .side,
+      'commit': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecEvidenceRun>(
+            target,
+            'SpecEvidenceRun',
+          )
+          .commit,
+      'date': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecEvidenceRun>(
+            target,
+            'SpecEvidenceRun',
+          )
+          .date,
+      'result': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecEvidenceRun>(
+            target,
+            'SpecEvidenceRun',
+          )
+          .result,
+      'record': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecEvidenceRun>(
+            target,
+            'SpecEvidenceRun',
+          )
+          .record,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecEvidenceRun>(
+          target,
+          'SpecEvidenceRun',
+        );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecEvidenceRun({required String path, required String id, String? side, String? commit, String? date, String? result, String? record})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'id': 'String get id',
+      'side': 'String? get side',
+      'commit': 'String? get commit',
+      'date': 'String? get date',
+      'result': 'String? get result',
+      'record': 'String? get record',
+    },
+  );
+}
+
+// =============================================================================
+// SpecGapClosure Bridge
+// =============================================================================
+
+BridgedClass _createSpecGapClosureBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecGapClosure,
+    name: 'SpecGapClosure',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecGapClosure,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecGapClosure',
+        );
+        final id = D4.getRequiredNamedArg<String>(
+          named,
+          'id',
+          'SpecGapClosure',
+        );
+        final place = D4.getOptionalNamedArg<String?>(named, 'place');
+        final closedBy = D4.getOptionalNamedArg<String?>(named, 'closedBy');
+        return $tom_som_dart_runtime_3.SpecGapClosure(
+          path: path,
+          id: id,
+          place: place,
+          closedBy: closedBy,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecGapClosure>(
+            target,
+            'SpecGapClosure',
+          )
+          .path,
+      'id': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecGapClosure>(
+            target,
+            'SpecGapClosure',
+          )
+          .id,
+      'place': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecGapClosure>(
+            target,
+            'SpecGapClosure',
+          )
+          .place,
+      'closedBy': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecGapClosure>(
+            target,
+            'SpecGapClosure',
+          )
+          .closedBy,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecGapClosure>(
+          target,
+          'SpecGapClosure',
+        );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecGapClosure({required String path, required String id, String? place, String? closedBy})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'id': 'String get id',
+      'place': 'String? get place',
+      'closedBy': 'String? get closedBy',
+    },
+  );
+}
+
+// =============================================================================
+// SpecProvider Bridge
+// =============================================================================
+
+BridgedClass _createSpecProviderBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecProvider,
+    name: 'SpecProvider',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecProvider,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecProvider',
+        );
+        final id = D4.getRequiredNamedArg<String>(named, 'id', 'SpecProvider');
+        final name = D4.getOptionalNamedArg<String?>(named, 'name');
+        final kind = D4.getOptionalNamedArg<String?>(named, 'kind');
+        final quest = D4.getOptionalNamedArg<String?>(named, 'quest');
+        final repository = D4.getOptionalNamedArg<String?>(named, 'repository');
+        final forkOrOrganisation = D4.getOptionalNamedArg<String?>(
+          named,
+          'forkOrOrganisation',
+        );
+        final specRoot = D4.getOptionalNamedArg<String?>(named, 'specRoot');
+        final flow = D4.getOptionalNamedArg<String?>(named, 'flow');
+        return $tom_som_dart_runtime_3.SpecProvider(
+          path: path,
+          id: id,
+          name: name,
+          kind: kind,
+          quest: quest,
+          repository: repository,
+          forkOrOrganisation: forkOrOrganisation,
+          specRoot: specRoot,
+          flow: flow,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecProvider>(
+            target,
+            'SpecProvider',
+          )
+          .path,
+      'id': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecProvider>(
+            target,
+            'SpecProvider',
+          )
+          .id,
+      'name': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecProvider>(
+            target,
+            'SpecProvider',
+          )
+          .name,
+      'kind': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecProvider>(
+            target,
+            'SpecProvider',
+          )
+          .kind,
+      'quest': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecProvider>(
+            target,
+            'SpecProvider',
+          )
+          .quest,
+      'repository': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecProvider>(
+            target,
+            'SpecProvider',
+          )
+          .repository,
+      'forkOrOrganisation': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecProvider>(
+            target,
+            'SpecProvider',
+          )
+          .forkOrOrganisation,
+      'specRoot': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecProvider>(
+            target,
+            'SpecProvider',
+          )
+          .specRoot,
+      'flow': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecProvider>(
+            target,
+            'SpecProvider',
+          )
+          .flow,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecProvider>(
+          target,
+          'SpecProvider',
+        );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecProvider({required String path, required String id, String? name, String? kind, String? quest, String? repository, String? forkOrOrganisation, String? specRoot, String? flow})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'id': 'String get id',
+      'name': 'String? get name',
+      'kind': 'String? get kind',
+      'quest': 'String? get quest',
+      'repository': 'String? get repository',
+      'forkOrOrganisation': 'String? get forkOrOrganisation',
+      'specRoot': 'String? get specRoot',
+      'flow': 'String? get flow',
+    },
+  );
+}
+
+// =============================================================================
+// SpecGeneratedTodo Bridge
+// =============================================================================
+
+BridgedClass _createSpecGeneratedTodoBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecGeneratedTodo,
+    name: 'SpecGeneratedTodo',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecGeneratedTodo,
+    constructors: {
+      '': (visitor, positional, named) {
+        final todo = D4.getOptionalNamedArg<String?>(named, 'todo');
+        final flow = D4.getOptionalNamedArg<String?>(named, 'flow');
+        final flowStatus = D4.getOptionalNamedArg<String?>(named, 'flowStatus');
+        final status = D4.getOptionalNamedArg<String?>(named, 'status');
+        return $tom_som_dart_runtime_3.SpecGeneratedTodo(
+          todo: todo,
+          flow: flow,
+          flowStatus: flowStatus,
+          status: status,
+        );
+      },
+    },
+    getters: {
+      'todo': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecGeneratedTodo>(
+            target,
+            'SpecGeneratedTodo',
+          )
+          .todo,
+      'flow': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecGeneratedTodo>(
+            target,
+            'SpecGeneratedTodo',
+          )
+          .flow,
+      'flowStatus': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecGeneratedTodo>(
+            target,
+            'SpecGeneratedTodo',
+          )
+          .flowStatus,
+      'status': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecGeneratedTodo>(
+            target,
+            'SpecGeneratedTodo',
+          )
+          .status,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecGeneratedTodo>(
+          target,
+          'SpecGeneratedTodo',
+        );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecGeneratedTodo({String? todo, String? flow, String? flowStatus, String? status})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'todo': 'String? get todo',
+      'flow': 'String? get flow',
+      'flowStatus': 'String? get flowStatus',
+      'status': 'String? get status',
+    },
+  );
+}
+
+// =============================================================================
+// SpecDependencyChange Bridge
+// =============================================================================
+
+BridgedClass _createSpecDependencyChangeBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecDependencyChange,
+    name: 'SpecDependencyChange',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecDependencyChange,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecDependencyChange',
+        );
+        final id = D4.getRequiredNamedArg<String>(
+          named,
+          'id',
+          'SpecDependencyChange',
+        );
+        final title = D4.getOptionalNamedArg<String?>(named, 'title');
+        final status = D4.getOptionalNamedArg<String?>(named, 'status');
+        final due = D4.getOptionalNamedArg<String?>(named, 'due');
+        final provider = D4.getOptionalNamedArg<String?>(named, 'provider');
+        final form = D4.getOptionalNamedArg<String?>(named, 'form');
+        final interface = D4.getOptionalNamedArg<String?>(named, 'interface');
+        final neededByChangeItems =
+            named.containsKey('neededByChangeItems') &&
+                named['neededByChangeItems'] != null
+            ? D4.coerceList<String>(
+                named['neededByChangeItems'],
+                'neededByChangeItems',
+              )
+            : const <String>[];
+        final neededByFeatures =
+            named.containsKey('neededByFeatures') &&
+                named['neededByFeatures'] != null
+            ? D4.coerceList<String>(
+                named['neededByFeatures'],
+                'neededByFeatures',
+              )
+            : const <String>[];
+        final neededByStages =
+            named.containsKey('neededByStages') &&
+                named['neededByStages'] != null
+            ? D4.coerceList<String>(named['neededByStages'], 'neededByStages')
+            : const <String>[];
+        final byContract = D4.getOptionalNamedArg<String?>(named, 'byContract');
+        final byImplementation = D4.getOptionalNamedArg<String?>(
+          named,
+          'byImplementation',
+        );
+        final changeItems =
+            named.containsKey('changeItems') && named['changeItems'] != null
+            ? D4.coerceList<String>(named['changeItems'], 'changeItems')
+            : const <String>[];
+        final generated =
+            named.containsKey('generated') && named['generated'] != null
+            ? D4.coerceList<$tom_som_dart_runtime_3.SpecGeneratedTodo>(
+                named['generated'],
+                'generated',
+              )
+            : const <$tom_som_dart_runtime_3.SpecGeneratedTodo>[];
+        final entry = named.containsKey('entry') && named['entry'] != null
+            ? D4.coerceMap<String, Object?>(named['entry'], 'entry')
+            : const <String, Object?>{};
+        return $tom_som_dart_runtime_3.SpecDependencyChange(
+          path: path,
+          id: id,
+          title: title,
+          status: status,
+          due: due,
+          provider: provider,
+          form: form,
+          interface: interface,
+          neededByChangeItems: neededByChangeItems,
+          neededByFeatures: neededByFeatures,
+          neededByStages: neededByStages,
+          byContract: byContract,
+          byImplementation: byImplementation,
+          changeItems: changeItems,
+          generated: generated,
+          entry: entry,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .path,
+      'id': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .id,
+      'title': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .title,
+      'status': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .status,
+      'due': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .due,
+      'provider': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .provider,
+      'form': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .form,
+      'interface': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .interface,
+      'neededByChangeItems': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .neededByChangeItems,
+      'neededByFeatures': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .neededByFeatures,
+      'neededByStages': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .neededByStages,
+      'byContract': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .byContract,
+      'byImplementation': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .byImplementation,
+      'changeItems': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .changeItems,
+      'generated': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .generated,
+      'entry': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .entry,
+      'address': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+            target,
+            'SpecDependencyChange',
+          )
+          .address,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4
+            .validateTarget<$tom_som_dart_runtime_3.SpecDependencyChange>(
+              target,
+              'SpecDependencyChange',
+            );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecDependencyChange({required String path, required String id, String? title, String? status, String? due, String? provider, String? form, String? interface, List<String> neededByChangeItems = const [], List<String> neededByFeatures = const [], List<String> neededByStages = const [], String? byContract, String? byImplementation, List<String> changeItems = const [], List<SpecGeneratedTodo> generated = const [], Map<String, Object?> entry = const {}})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'id': 'String get id',
+      'title': 'String? get title',
+      'status': 'String? get status',
+      'due': 'String? get due',
+      'provider': 'String? get provider',
+      'form': 'String? get form',
+      'interface': 'String? get interface',
+      'neededByChangeItems': 'List<String> get neededByChangeItems',
+      'neededByFeatures': 'List<String> get neededByFeatures',
+      'neededByStages': 'List<String> get neededByStages',
+      'byContract': 'String? get byContract',
+      'byImplementation': 'String? get byImplementation',
+      'changeItems': 'List<String> get changeItems',
+      'generated': 'List<SpecGeneratedTodo> get generated',
+      'entry': 'Map<String, Object?> get entry',
+      'address': 'String get address',
+    },
+  );
+}
+
+// =============================================================================
+// SpecSyncPoint Bridge
+// =============================================================================
+
+BridgedClass _createSpecSyncPointBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecSyncPoint,
+    name: 'SpecSyncPoint',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecSyncPoint,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecSyncPoint',
+        );
+        final id = D4.getRequiredNamedArg<String>(named, 'id', 'SpecSyncPoint');
+        final partnerProduct = D4.getOptionalNamedArg<String?>(
+          named,
+          'partnerProduct',
+        );
+        final partnerRelease = D4.getOptionalNamedArg<String?>(
+          named,
+          'partnerRelease',
+        );
+        final position = D4.getOptionalNamedArg<String?>(named, 'position');
+        final state = D4.getOptionalNamedArg<String?>(named, 'state');
+        final agreedDate = D4.getOptionalNamedArg<String?>(named, 'agreedDate');
+        final decision = D4.getOptionalNamedArg<String?>(named, 'decision');
+        final sharedSections =
+            named.containsKey('sharedSections') &&
+                named['sharedSections'] != null
+            ? D4.coerceList<String>(named['sharedSections'], 'sharedSections')
+            : const <String>[];
+        final sharedSectionsPath = D4.getOptionalNamedArg<String?>(
+          named,
+          'sharedSectionsPath',
+        );
+        return $tom_som_dart_runtime_3.SpecSyncPoint(
+          path: path,
+          id: id,
+          partnerProduct: partnerProduct,
+          partnerRelease: partnerRelease,
+          position: position,
+          state: state,
+          agreedDate: agreedDate,
+          decision: decision,
+          sharedSections: sharedSections,
+          sharedSectionsPath: sharedSectionsPath,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSyncPoint>(
+            target,
+            'SpecSyncPoint',
+          )
+          .path,
+      'id': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSyncPoint>(
+            target,
+            'SpecSyncPoint',
+          )
+          .id,
+      'partnerProduct': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSyncPoint>(
+            target,
+            'SpecSyncPoint',
+          )
+          .partnerProduct,
+      'partnerRelease': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSyncPoint>(
+            target,
+            'SpecSyncPoint',
+          )
+          .partnerRelease,
+      'position': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSyncPoint>(
+            target,
+            'SpecSyncPoint',
+          )
+          .position,
+      'state': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSyncPoint>(
+            target,
+            'SpecSyncPoint',
+          )
+          .state,
+      'agreedDate': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSyncPoint>(
+            target,
+            'SpecSyncPoint',
+          )
+          .agreedDate,
+      'decision': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSyncPoint>(
+            target,
+            'SpecSyncPoint',
+          )
+          .decision,
+      'sharedSections': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSyncPoint>(
+            target,
+            'SpecSyncPoint',
+          )
+          .sharedSections,
+      'sharedSectionsPath': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSyncPoint>(
+            target,
+            'SpecSyncPoint',
+          )
+          .sharedSectionsPath,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecSyncPoint>(
+          target,
+          'SpecSyncPoint',
+        );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecSyncPoint({required String path, required String id, String? partnerProduct, String? partnerRelease, String? position, String? state, String? agreedDate, String? decision, List<String> sharedSections = const [], String? sharedSectionsPath})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'id': 'String get id',
+      'partnerProduct': 'String? get partnerProduct',
+      'partnerRelease': 'String? get partnerRelease',
+      'position': 'String? get position',
+      'state': 'String? get state',
+      'agreedDate': 'String? get agreedDate',
+      'decision': 'String? get decision',
+      'sharedSections': 'List<String> get sharedSections',
+      'sharedSectionsPath': 'String? get sharedSectionsPath',
+    },
+  );
+}
+
+// =============================================================================
+// SpecDeliveredItem Bridge
+// =============================================================================
+
+BridgedClass _createSpecDeliveredItemBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecDeliveredItem,
+    name: 'SpecDeliveredItem',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecDeliveredItem,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecDeliveredItem',
+        );
+        final id = D4.getRequiredNamedArg<String>(
+          named,
+          'id',
+          'SpecDeliveredItem',
+        );
+        final changeItem = D4.getOptionalNamedArg<String?>(named, 'changeItem');
+        final delivered = D4.getOptionalNamedArg<bool?>(named, 'delivered');
+        final released = D4.getOptionalNamedArg<bool?>(named, 'released');
+        final acceptancePassed = D4.getOptionalNamedArg<bool?>(
+          named,
+          'acceptancePassed',
+        );
+        final dependenciesInProduction = D4.getOptionalNamedArg<bool?>(
+          named,
+          'dependenciesInProduction',
+        );
+        final enabledForUsers = D4.getOptionalNamedArg<bool?>(
+          named,
+          'enabledForUsers',
+        );
+        final documentationUpdated = D4.getOptionalNamedArg<bool?>(
+          named,
+          'documentationUpdated',
+        );
+        return $tom_som_dart_runtime_3.SpecDeliveredItem(
+          path: path,
+          id: id,
+          changeItem: changeItem,
+          delivered: delivered,
+          released: released,
+          acceptancePassed: acceptancePassed,
+          dependenciesInProduction: dependenciesInProduction,
+          enabledForUsers: enabledForUsers,
+          documentationUpdated: documentationUpdated,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveredItem>(
+            target,
+            'SpecDeliveredItem',
+          )
+          .path,
+      'id': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveredItem>(
+            target,
+            'SpecDeliveredItem',
+          )
+          .id,
+      'changeItem': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveredItem>(
+            target,
+            'SpecDeliveredItem',
+          )
+          .changeItem,
+      'delivered': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveredItem>(
+            target,
+            'SpecDeliveredItem',
+          )
+          .delivered,
+      'released': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveredItem>(
+            target,
+            'SpecDeliveredItem',
+          )
+          .released,
+      'acceptancePassed': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveredItem>(
+            target,
+            'SpecDeliveredItem',
+          )
+          .acceptancePassed,
+      'dependenciesInProduction': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveredItem>(
+            target,
+            'SpecDeliveredItem',
+          )
+          .dependenciesInProduction,
+      'enabledForUsers': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveredItem>(
+            target,
+            'SpecDeliveredItem',
+          )
+          .enabledForUsers,
+      'documentationUpdated': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveredItem>(
+            target,
+            'SpecDeliveredItem',
+          )
+          .documentationUpdated,
+      'conditions': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveredItem>(
+            target,
+            'SpecDeliveredItem',
+          )
+          .conditions,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecDeliveredItem>(
+          target,
+          'SpecDeliveredItem',
+        );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecDeliveredItem({required String path, required String id, String? changeItem, bool? delivered, bool? released, bool? acceptancePassed, bool? dependenciesInProduction, bool? enabledForUsers, bool? documentationUpdated})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'id': 'String get id',
+      'changeItem': 'String? get changeItem',
+      'delivered': 'bool? get delivered',
+      'released': 'bool? get released',
+      'acceptancePassed': 'bool? get acceptancePassed',
+      'dependenciesInProduction': 'bool? get dependenciesInProduction',
+      'enabledForUsers': 'bool? get enabledForUsers',
+      'documentationUpdated': 'bool? get documentationUpdated',
+      'conditions': 'Map<String, bool?> get conditions',
+    },
+  );
+}
+
+// =============================================================================
+// SpecSwitchedOffFeature Bridge
+// =============================================================================
+
+BridgedClass _createSpecSwitchedOffFeatureBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecSwitchedOffFeature,
+    name: 'SpecSwitchedOffFeature',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecSwitchedOffFeature,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecSwitchedOffFeature',
+        );
+        final id = D4.getRequiredNamedArg<String>(
+          named,
+          'id',
+          'SpecSwitchedOffFeature',
+        );
+        final feature = D4.getOptionalNamedArg<String?>(named, 'feature');
+        final dependency = D4.getOptionalNamedArg<String?>(named, 'dependency');
+        return $tom_som_dart_runtime_3.SpecSwitchedOffFeature(
+          path: path,
+          id: id,
+          feature: feature,
+          dependency: dependency,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSwitchedOffFeature>(
+            target,
+            'SpecSwitchedOffFeature',
+          )
+          .path,
+      'id': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSwitchedOffFeature>(
+            target,
+            'SpecSwitchedOffFeature',
+          )
+          .id,
+      'feature': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSwitchedOffFeature>(
+            target,
+            'SpecSwitchedOffFeature',
+          )
+          .feature,
+      'dependency': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecSwitchedOffFeature>(
+            target,
+            'SpecSwitchedOffFeature',
+          )
+          .dependency,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4
+            .validateTarget<$tom_som_dart_runtime_3.SpecSwitchedOffFeature>(
+              target,
+              'SpecSwitchedOffFeature',
+            );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecSwitchedOffFeature({required String path, required String id, String? feature, String? dependency})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'id': 'String get id',
+      'feature': 'String? get feature',
+      'dependency': 'String? get dependency',
+    },
+  );
+}
+
+// =============================================================================
+// SpecFeatureStatus Bridge
+// =============================================================================
+
+BridgedClass _createSpecFeatureStatusBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecFeatureStatus,
+    name: 'SpecFeatureStatus',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecFeatureStatus,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecFeatureStatus',
+        );
+        final id = D4.getRequiredNamedArg<String>(
+          named,
+          'id',
+          'SpecFeatureStatus',
+        );
+        final feature = D4.getOptionalNamedArg<String?>(named, 'feature');
+        final status = D4.getOptionalNamedArg<String?>(named, 'status');
+        return $tom_som_dart_runtime_3.SpecFeatureStatus(
+          path: path,
+          id: id,
+          feature: feature,
+          status: status,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecFeatureStatus>(
+            target,
+            'SpecFeatureStatus',
+          )
+          .path,
+      'id': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecFeatureStatus>(
+            target,
+            'SpecFeatureStatus',
+          )
+          .id,
+      'feature': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecFeatureStatus>(
+            target,
+            'SpecFeatureStatus',
+          )
+          .feature,
+      'status': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecFeatureStatus>(
+            target,
+            'SpecFeatureStatus',
+          )
+          .status,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecFeatureStatus>(
+          target,
+          'SpecFeatureStatus',
+        );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecFeatureStatus({required String path, required String id, String? feature, String? status})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'id': 'String get id',
+      'feature': 'String? get feature',
+      'status': 'String? get status',
+    },
+  );
+}
+
+// =============================================================================
+// SpecDeliveryRecord Bridge
+// =============================================================================
+
+BridgedClass _createSpecDeliveryRecordBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecDeliveryRecord,
+    name: 'SpecDeliveryRecord',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecDeliveryRecord,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecDeliveryRecord',
+        );
+        final present = D4.getNamedArgWithDefault<bool>(
+          named,
+          'present',
+          false,
+        );
+        final stagesDelivered =
+            named.containsKey('stagesDelivered') &&
+                named['stagesDelivered'] != null
+            ? D4.coerceList<String>(named['stagesDelivered'], 'stagesDelivered')
+            : const <String>[];
+        final changeReport = D4.getOptionalNamedArg<String?>(
+          named,
+          'changeReport',
+        );
+        final items = named.containsKey('items') && named['items'] != null
+            ? D4.coerceList<$tom_som_dart_runtime_3.SpecDeliveredItem>(
+                named['items'],
+                'items',
+              )
+            : const <$tom_som_dart_runtime_3.SpecDeliveredItem>[];
+        final switchedOff =
+            named.containsKey('switchedOff') && named['switchedOff'] != null
+            ? D4.coerceList<$tom_som_dart_runtime_3.SpecSwitchedOffFeature>(
+                named['switchedOff'],
+                'switchedOff',
+              )
+            : const <$tom_som_dart_runtime_3.SpecSwitchedOffFeature>[];
+        final featureStatus =
+            named.containsKey('featureStatus') && named['featureStatus'] != null
+            ? D4.coerceList<$tom_som_dart_runtime_3.SpecFeatureStatus>(
+                named['featureStatus'],
+                'featureStatus',
+              )
+            : const <$tom_som_dart_runtime_3.SpecFeatureStatus>[];
+        return $tom_som_dart_runtime_3.SpecDeliveryRecord(
+          path: path,
+          present: present,
+          stagesDelivered: stagesDelivered,
+          changeReport: changeReport,
+          items: items,
+          switchedOff: switchedOff,
+          featureStatus: featureStatus,
+        );
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveryRecord>(
+            target,
+            'SpecDeliveryRecord',
+          )
+          .path,
+      'present': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveryRecord>(
+            target,
+            'SpecDeliveryRecord',
+          )
+          .present,
+      'stagesDelivered': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveryRecord>(
+            target,
+            'SpecDeliveryRecord',
+          )
+          .stagesDelivered,
+      'changeReport': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveryRecord>(
+            target,
+            'SpecDeliveryRecord',
+          )
+          .changeReport,
+      'items': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveryRecord>(
+            target,
+            'SpecDeliveryRecord',
+          )
+          .items,
+      'switchedOff': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveryRecord>(
+            target,
+            'SpecDeliveryRecord',
+          )
+          .switchedOff,
+      'featureStatus': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveryRecord>(
+            target,
+            'SpecDeliveryRecord',
+          )
+          .featureStatus,
+      'formPath': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecDeliveryRecord>(
+            target,
+            'SpecDeliveryRecord',
+          )
+          .formPath,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecDeliveryRecord>(
+          target,
+          'SpecDeliveryRecord',
+        );
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecDeliveryRecord({required String path, bool present = false, List<String> stagesDelivered = const [], String? changeReport, List<SpecDeliveredItem> items = const [], List<SpecSwitchedOffFeature> switchedOff = const [], List<SpecFeatureStatus> featureStatus = const []})',
+    },
+    methodSignatures: {'toJson': 'Map<String, Object?> toJson()'},
+    getterSignatures: {
+      'path': 'String get path',
+      'present': 'bool get present',
+      'stagesDelivered': 'List<String> get stagesDelivered',
+      'changeReport': 'String? get changeReport',
+      'items': 'List<SpecDeliveredItem> get items',
+      'switchedOff': 'List<SpecSwitchedOffFeature> get switchedOff',
+      'featureStatus': 'List<SpecFeatureStatus> get featureStatus',
+      'formPath': 'String get formPath',
+    },
+  );
+}
+
+// =============================================================================
+// SpecRelease Bridge
+// =============================================================================
+
+BridgedClass _createSpecReleaseBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_3.SpecRelease,
+    name: 'SpecRelease',
+    isAssignable: (v) => v is $tom_som_dart_runtime_3.SpecRelease,
+    constructors: {},
+    getters: {
+      'set': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .set,
+      'prmName': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .prmName,
+      'prm': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .prm,
+      'blueprintName': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .blueprintName,
+      'release': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .release,
+      'changeItems': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .changeItems,
+      'changeSetPath': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .changeSetPath,
+      'providers': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .providers,
+      'dependencyChanges': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .dependencyChanges,
+      'dependencyChangesPath': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .dependencyChangesPath,
+      'dependencyChangesError': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .dependencyChangesError,
+      'syncPoints': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .syncPoints,
+      'impactSetPath': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .impactSetPath,
+      'impactSet': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .impactSet,
+      'deliveryRecord': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .deliveryRecord,
+      'blueprint': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .blueprint,
+      'label': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+            target,
+            'SpecRelease',
+          )
+          .label,
+    },
+    methods: {
+      'item': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+          target,
+          'SpecRelease',
+        );
+        D4.requireMinArgs(positional, 1, 'item');
+        final id = D4.getRequiredArg<String>(positional, 0, 'id', 'item');
+        return t.item(id);
+      },
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_3.SpecRelease>(
+          target,
+          'SpecRelease',
+        );
+        return t.toJson();
+      },
+    },
+    staticMethods: {
+      'read': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'read');
+        final set = D4.getRequiredArg<$tom_som_dart_runtime_15.SpecDocumentSet>(
+          positional,
+          0,
+          'set',
+          'read',
+        );
+        return $tom_som_dart_runtime_3.SpecRelease.read(set);
+      },
+    },
+    methodSignatures: {
+      'item': 'SpecChangeItem? item(String id)',
+      'toJson': 'Map<String, Object?> toJson()',
+    },
+    getterSignatures: {
+      'set': 'SpecDocumentSet get set',
+      'prmName': 'String get prmName',
+      'prm': 'SpecDocument get prm',
+      'blueprintName': 'String? get blueprintName',
+      'release': 'SpecReleasePart get release',
+      'changeItems': 'List<SpecChangeItem> get changeItems',
+      'changeSetPath': 'String get changeSetPath',
+      'providers': 'List<SpecProvider> get providers',
+      'dependencyChanges': 'List<SpecDependencyChange> get dependencyChanges',
+      'dependencyChangesPath': 'String get dependencyChangesPath',
+      'dependencyChangesError': 'String? get dependencyChangesError',
+      'syncPoints': 'List<SpecSyncPoint> get syncPoints',
+      'impactSetPath': 'String get impactSetPath',
+      'impactSet': 'String? get impactSet',
+      'deliveryRecord': 'SpecDeliveryRecord get deliveryRecord',
+      'blueprint': 'SpecDocument? get blueprint',
+      'label': 'String get label',
+    },
+    staticMethodSignatures: {'read': 'SpecRelease? read(SpecDocumentSet set)'},
+  );
+}
+
+// =============================================================================
+// SpecReleaseFinding Bridge
+// =============================================================================
+
+BridgedClass _createSpecReleaseFindingBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_4.SpecReleaseFinding,
+    name: 'SpecReleaseFinding',
+    isAssignable: (v) => v is $tom_som_dart_runtime_4.SpecReleaseFinding,
+    constructors: {
+      '': (visitor, positional, named) {
+        final code = D4
+            .getRequiredNamedArg<
+              $tom_som_dart_runtime_4.SpecReleaseFindingCode
+            >(named, 'code', 'SpecReleaseFinding');
+        final document = D4.getRequiredNamedArg<String>(
+          named,
+          'document',
+          'SpecReleaseFinding',
+        );
+        final path = D4.getRequiredNamedArg<String>(
+          named,
+          'path',
+          'SpecReleaseFinding',
+        );
+        final message = D4.getRequiredNamedArg<String>(
+          named,
+          'message',
+          'SpecReleaseFinding',
+        );
+        final severity = D4
+            .getNamedArgWithDefault<
+              $tom_som_dart_runtime_4.SpecReleaseSeverity
+            >(
+              named,
+              'severity',
+              $tom_som_dart_runtime_4.SpecReleaseSeverity.finding,
+            );
+        final field = D4.getOptionalNamedArg<String?>(named, 'field');
+        final concerns = D4.getOptionalNamedArg<String?>(named, 'concerns');
+        return $tom_som_dart_runtime_4.SpecReleaseFinding(
+          code: code,
+          document: document,
+          path: path,
+          message: message,
+          severity: severity,
+          field: field,
+          concerns: concerns,
+        );
+      },
+    },
+    getters: {
+      'code': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_4.SpecReleaseFinding>(
+            target,
+            'SpecReleaseFinding',
+          )
+          .code,
+      'severity': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_4.SpecReleaseFinding>(
+            target,
+            'SpecReleaseFinding',
+          )
+          .severity,
+      'document': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_4.SpecReleaseFinding>(
+            target,
+            'SpecReleaseFinding',
+          )
+          .document,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_4.SpecReleaseFinding>(
+            target,
+            'SpecReleaseFinding',
+          )
+          .path,
+      'field': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_4.SpecReleaseFinding>(
+            target,
+            'SpecReleaseFinding',
+          )
+          .field,
+      'concerns': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_4.SpecReleaseFinding>(
+            target,
+            'SpecReleaseFinding',
+          )
+          .concerns,
+      'message': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_4.SpecReleaseFinding>(
+            target,
+            'SpecReleaseFinding',
+          )
+          .message,
+      'isInfo': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_runtime_4.SpecReleaseFinding>(
+            target,
+            'SpecReleaseFinding',
+          )
+          .isInfo,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_4.SpecReleaseFinding>(
+          target,
+          'SpecReleaseFinding',
+        );
+        return t.toJson();
+      },
+      'toString': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_4.SpecReleaseFinding>(
+          target,
+          'SpecReleaseFinding',
+        );
+        return t.toString();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecReleaseFinding({required SpecReleaseFindingCode code, required String document, required String path, required String message, SpecReleaseSeverity severity = SpecReleaseSeverity.finding, String? field, String? concerns})',
+    },
+    methodSignatures: {
+      'toJson': 'Map<String, Object?> toJson()',
+      'toString': 'String toString()',
+    },
+    getterSignatures: {
+      'code': 'SpecReleaseFindingCode get code',
+      'severity': 'SpecReleaseSeverity get severity',
+      'document': 'String get document',
+      'path': 'String get path',
+      'field': 'String? get field',
+      'concerns': 'String? get concerns',
+      'message': 'String get message',
+      'isInfo': 'bool get isInfo',
+    },
+  );
+}
+
+// =============================================================================
 // SpecNodeProjection Bridge
 // =============================================================================
 
 BridgedClass _createSpecNodeProjectionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_30.SpecNodeProjection,
+    nativeType: $tom_som_dart_runtime_33.SpecNodeProjection,
     name: 'SpecNodeProjection',
-    isAssignable: (v) => v is $tom_som_dart_runtime_30.SpecNodeProjection,
+    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecNodeProjection,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -26836,7 +29774,7 @@ BridgedClass _createSpecNodeProjectionBridge() {
           'SpecNodeProjection',
         );
         final kind = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_31.SpecNodeKind>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_34.SpecNodeKind>(
               named,
               'kind',
               'SpecNodeProjection',
@@ -26859,7 +29797,7 @@ BridgedClass _createSpecNodeProjectionBridge() {
           'hasValue',
           false,
         );
-        return $tom_som_dart_runtime_30.SpecNodeProjection(
+        return $tom_som_dart_runtime_33.SpecNodeProjection(
           path: path,
           kind: kind,
           classId: classId,
@@ -26874,55 +29812,55 @@ BridgedClass _createSpecNodeProjectionBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecNodeProjection>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecNodeProjection>(
             target,
             'SpecNodeProjection',
           )
           .path,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecNodeProjection>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecNodeProjection>(
             target,
             'SpecNodeProjection',
           )
           .kind,
       'classId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecNodeProjection>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecNodeProjection>(
             target,
             'SpecNodeProjection',
           )
           .classId,
       'sectionId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecNodeProjection>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecNodeProjection>(
             target,
             'SpecNodeProjection',
           )
           .sectionId,
       'mapsTo': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecNodeProjection>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecNodeProjection>(
             target,
             'SpecNodeProjection',
           )
           .mapsTo,
       'detailedIn': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecNodeProjection>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecNodeProjection>(
             target,
             'SpecNodeProjection',
           )
           .detailedIn,
       'headline': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecNodeProjection>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecNodeProjection>(
             target,
             'SpecNodeProjection',
           )
           .headline,
       'searchableStrings': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecNodeProjection>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecNodeProjection>(
             target,
             'SpecNodeProjection',
           )
           .searchableStrings,
       'hasValue': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecNodeProjection>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecNodeProjection>(
             target,
             'SpecNodeProjection',
           )
@@ -26931,7 +29869,7 @@ BridgedClass _createSpecNodeProjectionBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_30.SpecNodeProjection>(
+            .validateTarget<$tom_som_dart_runtime_33.SpecNodeProjection>(
               target,
               'SpecNodeProjection',
             );
@@ -26962,9 +29900,9 @@ BridgedClass _createSpecNodeProjectionBridge() {
 
 BridgedClass _createSpecQueryMatchBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_30.SpecQueryMatch,
+    nativeType: $tom_som_dart_runtime_33.SpecQueryMatch,
     name: 'SpecQueryMatch',
-    isAssignable: (v) => v is $tom_som_dart_runtime_30.SpecQueryMatch,
+    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecQueryMatch,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -26973,7 +29911,7 @@ BridgedClass _createSpecQueryMatchBridge() {
           'SpecQueryMatch',
         );
         final kind = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_31.SpecNodeKind>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_34.SpecNodeKind>(
               named,
               'kind',
               'SpecQueryMatch',
@@ -26983,12 +29921,12 @@ BridgedClass _createSpecQueryMatchBridge() {
         final snippet = D4.getOptionalNamedArg<String?>(named, 'snippet');
         final matchSpans =
             named.containsKey('matchSpans') && named['matchSpans'] != null
-            ? D4.coerceList<$tom_som_dart_runtime_37.SpecMatchSpan>(
+            ? D4.coerceList<$tom_som_dart_runtime_40.SpecMatchSpan>(
                 named['matchSpans'],
                 'matchSpans',
               )
-            : const <$tom_som_dart_runtime_37.SpecMatchSpan>[];
-        return $tom_som_dart_runtime_30.SpecQueryMatch(
+            : const <$tom_som_dart_runtime_40.SpecMatchSpan>[];
+        return $tom_som_dart_runtime_33.SpecQueryMatch(
           path: path,
           kind: kind,
           classId: classId,
@@ -27000,37 +29938,37 @@ BridgedClass _createSpecQueryMatchBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQueryMatch>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQueryMatch>(
             target,
             'SpecQueryMatch',
           )
           .path,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQueryMatch>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQueryMatch>(
             target,
             'SpecQueryMatch',
           )
           .kind,
       'classId': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQueryMatch>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQueryMatch>(
             target,
             'SpecQueryMatch',
           )
           .classId,
       'headline': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQueryMatch>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQueryMatch>(
             target,
             'SpecQueryMatch',
           )
           .headline,
       'snippet': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQueryMatch>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQueryMatch>(
             target,
             'SpecQueryMatch',
           )
           .snippet,
       'matchSpans': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQueryMatch>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQueryMatch>(
             target,
             'SpecQueryMatch',
           )
@@ -27038,7 +29976,7 @@ BridgedClass _createSpecQueryMatchBridge() {
     },
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_30.SpecQueryMatch>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecQueryMatch>(
           target,
           'SpecQueryMatch',
         );
@@ -27066,9 +30004,9 @@ BridgedClass _createSpecQueryMatchBridge() {
 
 BridgedClass _createSpecQueryBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_30.SpecQuery,
+    nativeType: $tom_som_dart_runtime_33.SpecQuery,
     name: 'SpecQuery',
-    isAssignable: (v) => v is $tom_som_dart_runtime_30.SpecQuery,
+    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecQuery,
     constructors: {
       '': (visitor, positional, named) {
         final text = D4.getOptionalNamedArg<String?>(named, 'text');
@@ -27078,7 +30016,7 @@ BridgedClass _createSpecQueryBridge() {
           'caseInsensitive',
           false,
         );
-        final kinds = D4.coerceSetOrNull<$tom_som_dart_runtime_31.SpecNodeKind>(
+        final kinds = D4.coerceSetOrNull<$tom_som_dart_runtime_34.SpecNodeKind>(
           named['kinds'],
           'kinds',
         );
@@ -27095,11 +30033,11 @@ BridgedClass _createSpecQueryBridge() {
         final mapsTo = D4.getOptionalNamedArg<String?>(named, 'mapsTo');
         final detailedIn = D4.getOptionalNamedArg<String?>(named, 'detailedIn');
         final state = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_30.SpecStateFilter?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_33.SpecStateFilter?>(
               named,
               'state',
             );
-        return $tom_som_dart_runtime_30.SpecQuery(
+        return $tom_som_dart_runtime_33.SpecQuery(
           text: text,
           regex: regex,
           caseInsensitive: caseInsensitive,
@@ -27116,67 +30054,67 @@ BridgedClass _createSpecQueryBridge() {
     },
     getters: {
       'text': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQuery>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQuery>(
             target,
             'SpecQuery',
           )
           .text,
       'regex': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQuery>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQuery>(
             target,
             'SpecQuery',
           )
           .regex,
       'caseInsensitive': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQuery>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQuery>(
             target,
             'SpecQuery',
           )
           .caseInsensitive,
       'kinds': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQuery>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQuery>(
             target,
             'SpecQuery',
           )
           .kinds,
       'className': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQuery>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQuery>(
             target,
             'SpecQuery',
           )
           .className,
       'sectionIdExact': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQuery>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQuery>(
             target,
             'SpecQuery',
           )
           .sectionIdExact,
       'sectionIdPrefix': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQuery>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQuery>(
             target,
             'SpecQuery',
           )
           .sectionIdPrefix,
       'pathGlob': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQuery>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQuery>(
             target,
             'SpecQuery',
           )
           .pathGlob,
       'mapsTo': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQuery>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQuery>(
             target,
             'SpecQuery',
           )
           .mapsTo,
       'detailedIn': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQuery>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQuery>(
             target,
             'SpecQuery',
           )
           .detailedIn,
       'state': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQuery>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQuery>(
             target,
             'SpecQuery',
           )
@@ -27207,24 +30145,24 @@ BridgedClass _createSpecQueryBridge() {
 
 BridgedClass _createSpecQueryEngineBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_30.SpecQueryEngine,
+    nativeType: $tom_som_dart_runtime_33.SpecQueryEngine,
     name: 'SpecQueryEngine',
-    isAssignable: (v) => v is $tom_som_dart_runtime_30.SpecQueryEngine,
+    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecQueryEngine,
     constructors: {
       '': (visitor, positional, named) {
         final model = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_25.SpecModel>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_28.SpecModel>(
               named,
               'model',
               'SpecQueryEngine',
             );
         final document = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_9.SpecDocument>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_12.SpecDocument>(
               named,
               'document',
               'SpecQueryEngine',
             );
-        return $tom_som_dart_runtime_30.SpecQueryEngine(
+        return $tom_som_dart_runtime_33.SpecQueryEngine(
           model: model,
           document: document,
         );
@@ -27232,13 +30170,13 @@ BridgedClass _createSpecQueryEngineBridge() {
     },
     getters: {
       'model': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQueryEngine>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQueryEngine>(
             target,
             'SpecQueryEngine',
           )
           .model,
       'document': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQueryEngine>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQueryEngine>(
             target,
             'SpecQueryEngine',
           )
@@ -27246,12 +30184,12 @@ BridgedClass _createSpecQueryEngineBridge() {
     },
     methods: {
       'query': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_30.SpecQueryEngine>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecQueryEngine>(
           target,
           'SpecQueryEngine',
         );
         D4.requireMinArgs(positional, 1, 'query');
-        final query = D4.getRequiredArg<$tom_som_dart_runtime_30.SpecQuery>(
+        final query = D4.getRequiredArg<$tom_som_dart_runtime_33.SpecQuery>(
           positional,
           0,
           'query',
@@ -27260,14 +30198,14 @@ BridgedClass _createSpecQueryEngineBridge() {
         return t.query(query);
       },
       'projectNodes': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_30.SpecQueryEngine>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecQueryEngine>(
           target,
           'SpecQueryEngine',
         );
         return t.projectNodes();
       },
       'projectNode': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_30.SpecQueryEngine>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecQueryEngine>(
           target,
           'SpecQueryEngine',
         );
@@ -27302,13 +30240,13 @@ BridgedClass _createSpecQueryEngineBridge() {
 
 BridgedClass _createSpecQueryCursorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_30.SpecQueryCursor,
+    nativeType: $tom_som_dart_runtime_33.SpecQueryCursor,
     name: 'SpecQueryCursor',
-    isAssignable: (v) => v is $tom_som_dart_runtime_30.SpecQueryCursor,
+    isAssignable: (v) => v is $tom_som_dart_runtime_33.SpecQueryCursor,
     constructors: {},
     getters: {
       'count': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_30.SpecQueryCursor>(
+          .validateTarget<$tom_som_dart_runtime_33.SpecQueryCursor>(
             target,
             'SpecQueryCursor',
           )
@@ -27316,14 +30254,14 @@ BridgedClass _createSpecQueryCursorBridge() {
     },
     methods: {
       'next': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_30.SpecQueryCursor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecQueryCursor>(
           target,
           'SpecQueryCursor',
         );
         return t.next();
       },
       'take': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_30.SpecQueryCursor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecQueryCursor>(
           target,
           'SpecQueryCursor',
         );
@@ -27332,7 +30270,7 @@ BridgedClass _createSpecQueryCursorBridge() {
         return t.take(n);
       },
       'toList': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_30.SpecQueryCursor>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_33.SpecQueryCursor>(
           target,
           'SpecQueryCursor',
         );
@@ -27354,9 +30292,9 @@ BridgedClass _createSpecQueryCursorBridge() {
 
 BridgedClass _createSpecSectionIdCollisionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_35.SpecSectionIdCollision,
+    nativeType: $tom_som_dart_runtime_38.SpecSectionIdCollision,
     name: 'SpecSectionIdCollision',
-    isAssignable: (v) => v is $tom_som_dart_runtime_35.SpecSectionIdCollision,
+    isAssignable: (v) => v is $tom_som_dart_runtime_38.SpecSectionIdCollision,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -27373,18 +30311,18 @@ BridgedClass _createSpecSectionIdCollisionBridge() {
           'listPath',
           'SpecSectionIdCollision',
         );
-        return $tom_som_dart_runtime_35.SpecSectionIdCollision(id, listPath);
+        return $tom_som_dart_runtime_38.SpecSectionIdCollision(id, listPath);
       },
     },
     getters: {
       'id': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_35.SpecSectionIdCollision>(
+          .validateTarget<$tom_som_dart_runtime_38.SpecSectionIdCollision>(
             target,
             'SpecSectionIdCollision',
           )
           .id,
       'listPath': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_35.SpecSectionIdCollision>(
+          .validateTarget<$tom_som_dart_runtime_38.SpecSectionIdCollision>(
             target,
             'SpecSectionIdCollision',
           )
@@ -27393,7 +30331,7 @@ BridgedClass _createSpecSectionIdCollisionBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_35.SpecSectionIdCollision>(
+            .validateTarget<$tom_som_dart_runtime_38.SpecSectionIdCollision>(
               target,
               'SpecSectionIdCollision',
             );
@@ -27417,9 +30355,9 @@ BridgedClass _createSpecSectionIdCollisionBridge() {
 
 BridgedClass _createSpecResolutionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_31.SpecResolution,
+    nativeType: $tom_som_dart_runtime_34.SpecResolution,
     name: 'SpecResolution',
-    isAssignable: (v) => v is $tom_som_dart_runtime_31.SpecResolution,
+    isAssignable: (v) => v is $tom_som_dart_runtime_34.SpecResolution,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -27428,27 +30366,27 @@ BridgedClass _createSpecResolutionBridge() {
           'SpecResolution',
         );
         final kind = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_31.SpecNodeKind>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_34.SpecNodeKind>(
               named,
               'kind',
               'SpecResolution',
             );
-        final root = D4.getRequiredNamedArg<$tom_som_dart_runtime_25.SpecRoot>(
+        final root = D4.getRequiredNamedArg<$tom_som_dart_runtime_28.SpecRoot>(
           named,
           'root',
           'SpecResolution',
         );
         final field = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.SpecField?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.SpecField?>(
               named,
               'field',
             );
         final targetClass = D4
-            .getOptionalNamedArg<$tom_som_dart_runtime_25.SpecClass?>(
+            .getOptionalNamedArg<$tom_som_dart_runtime_28.SpecClass?>(
               named,
               'targetClass',
             );
-        return $tom_som_dart_runtime_31.SpecResolution(
+        return $tom_som_dart_runtime_34.SpecResolution(
           path: path,
           kind: kind,
           root: root,
@@ -27459,37 +30397,37 @@ BridgedClass _createSpecResolutionBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_31.SpecResolution>(
+          .validateTarget<$tom_som_dart_runtime_34.SpecResolution>(
             target,
             'SpecResolution',
           )
           .path,
       'kind': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_31.SpecResolution>(
+          .validateTarget<$tom_som_dart_runtime_34.SpecResolution>(
             target,
             'SpecResolution',
           )
           .kind,
       'root': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_31.SpecResolution>(
+          .validateTarget<$tom_som_dart_runtime_34.SpecResolution>(
             target,
             'SpecResolution',
           )
           .root,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_31.SpecResolution>(
+          .validateTarget<$tom_som_dart_runtime_34.SpecResolution>(
             target,
             'SpecResolution',
           )
           .field,
       'targetClass': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_31.SpecResolution>(
+          .validateTarget<$tom_som_dart_runtime_34.SpecResolution>(
             target,
             'SpecResolution',
           )
           .targetClass,
       'isValueLeaf': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_31.SpecResolution>(
+          .validateTarget<$tom_som_dart_runtime_34.SpecResolution>(
             target,
             'SpecResolution',
           )
@@ -27515,36 +30453,36 @@ BridgedClass _createSpecResolutionBridge() {
 
 BridgedClass _createSpecReflectionBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_31.SpecReflection,
+    nativeType: $tom_som_dart_runtime_34.SpecReflection,
     name: 'SpecReflection',
-    isAssignable: (v) => v is $tom_som_dart_runtime_31.SpecReflection,
+    isAssignable: (v) => v is $tom_som_dart_runtime_34.SpecReflection,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecReflection');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'SpecReflection',
         );
-        return $tom_som_dart_runtime_31.SpecReflection(model);
+        return $tom_som_dart_runtime_34.SpecReflection(model);
       },
     },
     getters: {
       'model': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_31.SpecReflection>(
+          .validateTarget<$tom_som_dart_runtime_34.SpecReflection>(
             target,
             'SpecReflection',
           )
           .model,
       'roots': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_31.SpecReflection>(
+          .validateTarget<$tom_som_dart_runtime_34.SpecReflection>(
             target,
             'SpecReflection',
           )
           .roots,
       'classes': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_31.SpecReflection>(
+          .validateTarget<$tom_som_dart_runtime_34.SpecReflection>(
             target,
             'SpecReflection',
           )
@@ -27552,7 +30490,7 @@ BridgedClass _createSpecReflectionBridge() {
     },
     methods: {
       'classNamed': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_31.SpecReflection>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_34.SpecReflection>(
           target,
           'SpecReflection',
         );
@@ -27566,7 +30504,7 @@ BridgedClass _createSpecReflectionBridge() {
         return t.classNamed(name);
       },
       'fieldsOf': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_31.SpecReflection>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_34.SpecReflection>(
           target,
           'SpecReflection',
         );
@@ -27580,7 +30518,7 @@ BridgedClass _createSpecReflectionBridge() {
         return t.fieldsOf(className);
       },
       'annotationsOf': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_31.SpecReflection>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_34.SpecReflection>(
           target,
           'SpecReflection',
         );
@@ -27594,7 +30532,7 @@ BridgedClass _createSpecReflectionBridge() {
         return t.annotationsOf(className);
       },
       'fieldAnnotations': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_31.SpecReflection>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_34.SpecReflection>(
           target,
           'SpecReflection',
         );
@@ -27614,7 +30552,7 @@ BridgedClass _createSpecReflectionBridge() {
         return t.fieldAnnotations(className, fieldName);
       },
       'reachableClassNames': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_31.SpecReflection>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_34.SpecReflection>(
           target,
           'SpecReflection',
         );
@@ -27628,12 +30566,12 @@ BridgedClass _createSpecReflectionBridge() {
         return t.reachableClassNames(typeName);
       },
       'rootSegment': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_31.SpecReflection>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_34.SpecReflection>(
           target,
           'SpecReflection',
         );
         D4.requireMinArgs(positional, 1, 'rootSegment');
-        final root = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecRoot>(
+        final root = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecRoot>(
           positional,
           0,
           'root',
@@ -27642,12 +30580,12 @@ BridgedClass _createSpecReflectionBridge() {
         return t.rootSegment(root);
       },
       'fieldSegment': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_31.SpecReflection>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_34.SpecReflection>(
           target,
           'SpecReflection',
         );
         D4.requireMinArgs(positional, 1, 'fieldSegment');
-        final field = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecField>(
+        final field = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecField>(
           positional,
           0,
           'field',
@@ -27656,7 +30594,7 @@ BridgedClass _createSpecReflectionBridge() {
         return t.fieldSegment(field);
       },
       'rootForSegment': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_31.SpecReflection>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_34.SpecReflection>(
           target,
           'SpecReflection',
         );
@@ -27670,7 +30608,7 @@ BridgedClass _createSpecReflectionBridge() {
         return t.rootForSegment(segment);
       },
       'resolve': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_31.SpecReflection>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_34.SpecReflection>(
           target,
           'SpecReflection',
         );
@@ -27711,25 +30649,25 @@ BridgedClass _createSpecReflectionBridge() {
 
 BridgedClass _createSpecSerializationOrderBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_36.SpecSerializationOrder,
+    nativeType: $tom_som_dart_runtime_39.SpecSerializationOrder,
     name: 'SpecSerializationOrder',
-    isAssignable: (v) => v is $tom_som_dart_runtime_36.SpecSerializationOrder,
+    isAssignable: (v) => v is $tom_som_dart_runtime_39.SpecSerializationOrder,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecSerializationOrder');
-        final model = D4.getRequiredArg<$tom_som_dart_runtime_25.SpecModel>(
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_28.SpecModel>(
           positional,
           0,
           'model',
           'SpecSerializationOrder',
         );
-        return $tom_som_dart_runtime_36.SpecSerializationOrder(model);
+        return $tom_som_dart_runtime_39.SpecSerializationOrder(model);
       },
     },
     methods: {
       'orderKey': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_36.SpecSerializationOrder>(
+            .validateTarget<$tom_som_dart_runtime_39.SpecSerializationOrder>(
               target,
               'SpecSerializationOrder',
             );
@@ -27744,7 +30682,7 @@ BridgedClass _createSpecSerializationOrderBridge() {
       },
       'orderPaths': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_36.SpecSerializationOrder>(
+            .validateTarget<$tom_som_dart_runtime_39.SpecSerializationOrder>(
               target,
               'SpecSerializationOrder',
             );
@@ -27759,7 +30697,7 @@ BridgedClass _createSpecSerializationOrderBridge() {
       },
       'orderFormFields': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_36.SpecSerializationOrder>(
+            .validateTarget<$tom_som_dart_runtime_39.SpecSerializationOrder>(
               target,
               'SpecSerializationOrder',
             );
@@ -27795,9 +30733,9 @@ BridgedClass _createSpecSerializationOrderBridge() {
 
 BridgedClass _createSpecMatchSpanBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_37.SpecMatchSpan,
+    nativeType: $tom_som_dart_runtime_40.SpecMatchSpan,
     name: 'SpecMatchSpan',
-    isAssignable: (v) => v is $tom_som_dart_runtime_37.SpecMatchSpan,
+    isAssignable: (v) => v is $tom_som_dart_runtime_40.SpecMatchSpan,
     constructors: {
       '': (visitor, positional, named) {
         D4.requireMinArgs(positional, 2, 'SpecMatchSpan');
@@ -27813,24 +30751,24 @@ BridgedClass _createSpecMatchSpanBridge() {
           'end',
           'SpecMatchSpan',
         );
-        return $tom_som_dart_runtime_37.SpecMatchSpan(start, end);
+        return $tom_som_dart_runtime_40.SpecMatchSpan(start, end);
       },
     },
     getters: {
       'start': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_37.SpecMatchSpan>(
+          .validateTarget<$tom_som_dart_runtime_40.SpecMatchSpan>(
             target,
             'SpecMatchSpan',
           )
           .start,
       'end': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_37.SpecMatchSpan>(
+          .validateTarget<$tom_som_dart_runtime_40.SpecMatchSpan>(
             target,
             'SpecMatchSpan',
           )
           .end,
       'hashCode': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_37.SpecMatchSpan>(
+          .validateTarget<$tom_som_dart_runtime_40.SpecMatchSpan>(
             target,
             'SpecMatchSpan',
           )
@@ -27838,14 +30776,14 @@ BridgedClass _createSpecMatchSpanBridge() {
     },
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_37.SpecMatchSpan>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_40.SpecMatchSpan>(
           target,
           'SpecMatchSpan',
         );
         return t.toString();
       },
       '==': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_37.SpecMatchSpan>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_40.SpecMatchSpan>(
           target,
           'SpecMatchSpan',
         );
@@ -27876,9 +30814,9 @@ BridgedClass _createSpecMatchSpanBridge() {
 
 BridgedClass _createSomPatternErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_37.SomPatternError,
+    nativeType: $tom_som_dart_runtime_40.SomPatternError,
     name: 'SomPatternError',
-    isAssignable: (v) => v is $tom_som_dart_runtime_37.SomPatternError,
+    isAssignable: (v) => v is $tom_som_dart_runtime_40.SomPatternError,
     hierarchyDepth: 1,
     constructors: {
       '': (visitor, positional, named) {
@@ -27895,18 +30833,18 @@ BridgedClass _createSomPatternErrorBridge() {
           'message',
           'SomPatternError',
         );
-        return $tom_som_dart_runtime_37.SomPatternError(pattern, message);
+        return $tom_som_dart_runtime_40.SomPatternError(pattern, message);
       },
     },
     getters: {
       'pattern': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_37.SomPatternError>(
+          .validateTarget<$tom_som_dart_runtime_40.SomPatternError>(
             target,
             'SomPatternError',
           )
           .pattern,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_37.SomPatternError>(
+          .validateTarget<$tom_som_dart_runtime_40.SomPatternError>(
             target,
             'SomPatternError',
           )
@@ -27914,7 +30852,7 @@ BridgedClass _createSomPatternErrorBridge() {
     },
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_37.SomPatternError>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_40.SomPatternError>(
           target,
           'SomPatternError',
         );
@@ -27938,9 +30876,9 @@ BridgedClass _createSomPatternErrorBridge() {
 
 BridgedClass _createSomTextPatternBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_37.SomTextPattern,
+    nativeType: $tom_som_dart_runtime_40.SomTextPattern,
     name: 'SomTextPattern',
-    isAssignable: (v) => v is $tom_som_dart_runtime_37.SomTextPattern,
+    isAssignable: (v) => v is $tom_som_dart_runtime_40.SomTextPattern,
     constructors: {
       'literal': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SomTextPattern');
@@ -27955,7 +30893,7 @@ BridgedClass _createSomTextPatternBridge() {
           'caseInsensitive',
           false,
         );
-        return $tom_som_dart_runtime_37.SomTextPattern.literal(
+        return $tom_som_dart_runtime_40.SomTextPattern.literal(
           text,
           caseInsensitive: caseInsensitive,
         );
@@ -27973,7 +30911,7 @@ BridgedClass _createSomTextPatternBridge() {
           'caseInsensitive',
           false,
         );
-        return $tom_som_dart_runtime_37.SomTextPattern.compile(
+        return $tom_som_dart_runtime_40.SomTextPattern.compile(
           source,
           caseInsensitive: caseInsensitive,
         );
@@ -27981,7 +30919,7 @@ BridgedClass _createSomTextPatternBridge() {
     },
     methods: {
       'allMatches': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_37.SomTextPattern>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_40.SomTextPattern>(
           target,
           'SomTextPattern',
         );
@@ -27995,7 +30933,7 @@ BridgedClass _createSomTextPatternBridge() {
         return t.allMatches(text);
       },
       'hasMatch': (visitor, target, positional, named, typeArgs) {
-        final t = D4.validateTarget<$tom_som_dart_runtime_37.SomTextPattern>(
+        final t = D4.validateTarget<$tom_som_dart_runtime_40.SomTextPattern>(
           target,
           'SomTextPattern',
         );
@@ -28028,9 +30966,9 @@ BridgedClass _createSomTextPatternBridge() {
 
 BridgedClass _createSpecValidationErrorBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_39.SpecValidationError,
+    nativeType: $tom_som_dart_runtime_42.SpecValidationError,
     name: 'SpecValidationError',
-    isAssignable: (v) => v is $tom_som_dart_runtime_39.SpecValidationError,
+    isAssignable: (v) => v is $tom_som_dart_runtime_42.SpecValidationError,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -28039,7 +30977,7 @@ BridgedClass _createSpecValidationErrorBridge() {
           'SpecValidationError',
         );
         final code = D4
-            .getRequiredNamedArg<$tom_som_dart_runtime_39.SpecValidationCode>(
+            .getRequiredNamedArg<$tom_som_dart_runtime_42.SpecValidationCode>(
               named,
               'code',
               'SpecValidationError',
@@ -28050,7 +30988,7 @@ BridgedClass _createSpecValidationErrorBridge() {
           'SpecValidationError',
         );
         final line = D4.getOptionalNamedArg<int?>(named, 'line');
-        return $tom_som_dart_runtime_39.SpecValidationError(
+        return $tom_som_dart_runtime_42.SpecValidationError(
           path: path,
           code: code,
           message: message,
@@ -28060,31 +30998,31 @@ BridgedClass _createSpecValidationErrorBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_39.SpecValidationError>(
+          .validateTarget<$tom_som_dart_runtime_42.SpecValidationError>(
             target,
             'SpecValidationError',
           )
           .path,
       'code': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_39.SpecValidationError>(
+          .validateTarget<$tom_som_dart_runtime_42.SpecValidationError>(
             target,
             'SpecValidationError',
           )
           .code,
       'message': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_39.SpecValidationError>(
+          .validateTarget<$tom_som_dart_runtime_42.SpecValidationError>(
             target,
             'SpecValidationError',
           )
           .message,
       'line': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_39.SpecValidationError>(
+          .validateTarget<$tom_som_dart_runtime_42.SpecValidationError>(
             target,
             'SpecValidationError',
           )
           .line,
       'isWarning': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_39.SpecValidationError>(
+          .validateTarget<$tom_som_dart_runtime_42.SpecValidationError>(
             target,
             'SpecValidationError',
           )
@@ -28093,7 +31031,7 @@ BridgedClass _createSpecValidationErrorBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_39.SpecValidationError>(
+            .validateTarget<$tom_som_dart_runtime_42.SpecValidationError>(
               target,
               'SpecValidationError',
             );
@@ -28120,9 +31058,9 @@ BridgedClass _createSpecValidationErrorBridge() {
 
 BridgedClass _createSpecDeprecatedFieldBridge() {
   return BridgedClass(
-    nativeType: $tom_som_dart_runtime_39.SpecDeprecatedField,
+    nativeType: $tom_som_dart_runtime_42.SpecDeprecatedField,
     name: 'SpecDeprecatedField',
-    isAssignable: (v) => v is $tom_som_dart_runtime_39.SpecDeprecatedField,
+    isAssignable: (v) => v is $tom_som_dart_runtime_42.SpecDeprecatedField,
     constructors: {
       '': (visitor, positional, named) {
         final path = D4.getRequiredNamedArg<String>(
@@ -28145,7 +31083,7 @@ BridgedClass _createSpecDeprecatedFieldBridge() {
           'reason',
           'SpecDeprecatedField',
         );
-        return $tom_som_dart_runtime_39.SpecDeprecatedField(
+        return $tom_som_dart_runtime_42.SpecDeprecatedField(
           path: path,
           field: field,
           value: value,
@@ -28155,25 +31093,25 @@ BridgedClass _createSpecDeprecatedFieldBridge() {
     },
     getters: {
       'path': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_39.SpecDeprecatedField>(
+          .validateTarget<$tom_som_dart_runtime_42.SpecDeprecatedField>(
             target,
             'SpecDeprecatedField',
           )
           .path,
       'field': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_39.SpecDeprecatedField>(
+          .validateTarget<$tom_som_dart_runtime_42.SpecDeprecatedField>(
             target,
             'SpecDeprecatedField',
           )
           .field,
       'value': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_39.SpecDeprecatedField>(
+          .validateTarget<$tom_som_dart_runtime_42.SpecDeprecatedField>(
             target,
             'SpecDeprecatedField',
           )
           .value,
       'reason': (visitor, target) => D4
-          .validateTarget<$tom_som_dart_runtime_39.SpecDeprecatedField>(
+          .validateTarget<$tom_som_dart_runtime_42.SpecDeprecatedField>(
             target,
             'SpecDeprecatedField',
           )
@@ -28182,7 +31120,7 @@ BridgedClass _createSpecDeprecatedFieldBridge() {
     methods: {
       'toString': (visitor, target, positional, named, typeArgs) {
         final t = D4
-            .validateTarget<$tom_som_dart_runtime_39.SpecDeprecatedField>(
+            .validateTarget<$tom_som_dart_runtime_42.SpecDeprecatedField>(
               target,
               'SpecDeprecatedField',
             );

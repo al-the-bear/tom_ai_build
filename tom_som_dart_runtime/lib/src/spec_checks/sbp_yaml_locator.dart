@@ -298,7 +298,7 @@ class _Walker {
         );
         continue;
       }
-      if (name == 'codeSpec' || name == 'units') continue;
+      if (name == 'codeSpec' || name == 'units' || name == 'changes') continue;
       final itemPath = _scratch.addListItem(
         path,
         sectionId: anonymous.hasMatch(name) ? null : name,

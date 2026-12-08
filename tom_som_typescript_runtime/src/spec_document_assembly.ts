@@ -21,7 +21,7 @@ import { SpecDocument } from './spec_document';
 
 /** One place two or more fragments both write. */
 export class SpecAssemblyOverlap {
-  /** The store: `content`, `forms`, `lists`, `headlines`, `codeSpecs` or `units`. */
+  /** The store: `content`, `forms`, `lists`, `headlines`, `codeSpecs`, `units` or `changes`. */
   readonly store: string;
 
   /** The document path. */
@@ -87,7 +87,7 @@ export class SpecDocumentAssembly {
 export type SpecDocumentFragments = Iterable<readonly [string, SpecDocument]>;
 
 /** The stores whose entries are a single value at a path. */
-const _PATH_STORES = ['content', 'headlines', 'codeSpecs', 'units'] as const;
+const _PATH_STORES = ['content', 'headlines', 'codeSpecs', 'units', 'changes'] as const;
 
 /** The fixed order overlaps are reported in. */
 const _STORE_ORDER = [
@@ -97,6 +97,7 @@ const _STORE_ORDER = [
   'headlines',
   'codeSpecs',
   'units',
+  'changes',
 ] as const;
 
 /** Code-unit order, as Dart's `String.compareTo`. */

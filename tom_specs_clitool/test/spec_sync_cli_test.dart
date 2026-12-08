@@ -177,6 +177,89 @@ void main() {
       expect(code, 0);
       expect(out, contains('Usage: tomspecs :spec-sync-report'));
       expect(out, contains('--pairs'));
+      expect(out, contains('--at-gate'));
+    });
+
+    group('a set holding a release document', () {
+      late String prm;
+      setUp(() {
+        // The release document sample (a minor release in work) beside the
+        // cut of the Blueprint: its references into the cut do not all
+        // resolve, so the release checks report them.
+        prm = '${dir.path}/tom_uam.prm.tomspecs.yaml';
+        File(
+          '${Directory.current.path}/../tom_som_conformance/samples/'
+          'tom_uam_release.prm.tomspecs.yaml',
+        ).copySync(prm);
+      });
+
+      test('lists the release findings with the set\'s and exits 1', () async {
+        final (code, out, _) = await run(runSpecSyncReport, [sbp, rsp, prm]);
+        expect(code, 1, reason: out);
+        expect(out, contains('RELEASE FINDING  prmReference PRM/'));
+        expect(out, contains('not clean'));
+      });
+
+      test('--json: releaseFindings, their codes in countsByCode', () async {
+        final (code, out, _) = await run(runSpecSyncReport, [
+          sbp,
+          rsp,
+          prm,
+          '--json',
+        ]);
+        expect(code, 1);
+        final json = jsonDecode(out) as Map<String, dynamic>;
+        final findings = (json['releaseFindings'] as List)
+            .cast<Map<String, dynamic>>();
+        expect(findings, isNotEmpty);
+        for (final f in findings) {
+          expect(f['document'], 'tom_uam.prm.tomspecs.yaml');
+          expect(f['message'], isNotEmpty);
+        }
+        final counts = {
+          for (final e in (json['countsByCode'] as List).cast<List>())
+            e[0] as String: e[1] as int,
+        };
+        expect(
+          counts['prmReference'],
+          findings.where((f) => f['code'] == 'prmReference').length,
+        );
+        expect(json['clean'], isFalse);
+      });
+
+      test('--at-gate makes a missing defect detail a finding', () async {
+        final doc = _read(prm, 'D14ProductReleaseManagement')
+          ..setFormField(
+            'PRM/CHI-ITEM-LST-2/defectDetail/content',
+            'escapeNote',
+            '',
+          );
+        File(prm).writeAsStringSync(_yaml(doc, 'D14ProductReleaseManagement'));
+        List<Map<String, dynamic>> defects(String out) => [
+          for (final f
+              in ((jsonDecode(out) as Map)['releaseFindings'] as List)
+                  .cast<Map<String, dynamic>>())
+            if (f['code'] == 'prmDefectDetail') f,
+        ];
+        final (_, before, _) = await run(runSpecSyncReport, [
+          sbp,
+          prm,
+          '--json',
+        ]);
+        expect(defects(before).single['severity'], 'info');
+        final (_, at, _) = await run(runSpecSyncReport, [
+          sbp,
+          prm,
+          '--json',
+          '--at-gate',
+        ]);
+        expect(defects(at).single['severity'], 'finding');
+      });
+
+      test('a set without one reports no release findings', () async {
+        final (_, out, _) = await run(runSpecSyncReport, [sbp, rsp, '--json']);
+        expect((jsonDecode(out) as Map)['releaseFindings'], isEmpty);
+      });
     });
   });
 

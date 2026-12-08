@@ -98,6 +98,30 @@ const findings = validateDocument(model, doc, { schemas });
 doc.embeddedBinding = new SpecEmbeddedBinding(model, { schemas }); // every setContent of an embedded member checked
 ```
 
+## Releases
+
+A release is recorded in its release document `PRM` beside the release's
+working copy of the Solution Blueprint. Put both in one `SpecDocumentSet`, read
+the release with `SpecRelease.read(set)` (`null` without a `PRM`) and check it
+with `releaseChecks(set, { atGate })`; `releaseLineFindings(releases)` checks a
+product's releases together (versions, bases, one release in work per line).
+The sections a change item changed carry its id as heading change ids:
+`doc.setChanges(path, ['CHI-ITEM-3'])`, read with `doc.changes(path)`, checked
+by `validateDocument` (`changesMalformed`):
+
+```typescript
+import { SpecDocumentSet, SpecRelease, releaseChecks } from 'tom_som_typescript_runtime';
+
+const set = SpecDocumentSet.fromFragments(model, [
+  ['tom_uam.sbp.tomspecs.yaml', blueprint],
+  ['tom_uam.prm.tomspecs.yaml', prm],
+]);
+const release = SpecRelease.read(set);          // release?.changeItems, release?.dependencyChanges, ...
+for (const f of releaseChecks(set, { atGate: true })) {
+  console.log(String(f));                        // [prmDefectDetail] PRM/CHI-ITEM-LST-2/defectDetail escapeNote: ...
+}
+```
+
 ## Pinning the version
 
 `tom_som_typescript_runtime` and `tom_som_typescript_v0` both carry the TomSpecs

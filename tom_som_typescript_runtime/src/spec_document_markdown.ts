@@ -159,6 +159,10 @@ export class SpecMarkdownResult {
    *  generation-unit ids parsed from the `units="…"` key in the heading
    *  comment. Staged whenever present (absent means the default). */
   units: Record<string, string> = {};
+  /** Stored heading change ids (SOM §11.2): path → the comma-joined list of
+   *  change items parsed from the `changes="…"` key in the heading comment,
+   *  as written. Staged whenever present. */
+  changes: Record<string, string> = {};
   /** Every rejected block, in source order. */
   rejections: SpecMarkdownRejection[] = [];
   /** The root segment(s) the import covers (the first segment of each
@@ -549,6 +553,8 @@ export class SpecDocumentMarkdown {
     /codeSpec=(?:"([^"]*)"|'([^']*)'|([^,\s>]+))/;
   private static _unitsPattern =
     /(?:^|\s)units=(?:"([^"]*)"|'([^']*)'|([^,\s>]+))/;
+  private static _changesPattern =
+    /(?:^|\s)changes=(?:"([^"]*)"|'([^']*)'|([^,\s>]+))/;
 
   /** See {@link SpecDocumentMarkdownOptions.fileStem}. */
   readonly fileStem: string | null;
@@ -683,6 +689,21 @@ export class SpecDocumentMarkdown {
    */
   static unitsOf(region: string): string {
     const m = SpecDocumentMarkdown._unitsPattern.exec(region);
+    if (m === null) {
+      return '';
+    }
+    return (m[1] || m[2] || m[3] || '').trim();
+  }
+
+  /**
+   * Extracts the `changes="…"` value — the heading change ids of a release
+   * (SOM §11.2) — from a heading-comment key=value region, with the quoting
+   * rules of {@link unitsOf}. Returns the empty string when the region
+   * carries no `changes` key. The value is returned as written; whether it
+   * is a list of change items is the validator's (`changesMalformed`).
+   */
+  static changesOf(region: string): string {
+    const m = SpecDocumentMarkdown._changesPattern.exec(region);
     if (m === null) {
       return '';
     }
@@ -1256,7 +1277,8 @@ export class SpecDocumentMarkdown {
     const units = this.document.units(path);
     return (
       (codeSpec !== null && codeSpec !== undefined && codeSpec !== '') ||
-      (units !== null && units !== undefined && units !== '')
+      (units !== null && units !== undefined && units !== '') ||
+      this.document.changes(path) !== null
     );
   }
 
@@ -1294,6 +1316,7 @@ export class SpecDocumentMarkdown {
     if (_under(this._sorted('content', doc.contentPaths), itemPath).length > 0) return false;
     if (_under(this._sorted('lists', doc.listPaths), itemPath).length > 0) return false;
     if (_under(this._sorted('units', doc.unitsPaths), itemPath).length > 0) return false;
+    if (_under(this._sorted('changes', doc.changesPaths), itemPath).length > 0) return false;
     if (_under(this._sorted('forms', doc.formPaths), itemPath).some((k) => k !== formPath)) {
       return false;
     }
@@ -1364,6 +1387,7 @@ export class SpecDocumentMarkdown {
         _under(this._sorted('content', doc.contentPaths), itemPath).length > 0 ||
         _under(this._sorted('lists', doc.listPaths), itemPath).length > 0 ||
         _under(this._sorted('units', doc.unitsPaths), itemPath).length > 0 ||
+        _under(this._sorted('changes', doc.changesPaths), itemPath).length > 0 ||
         _under(this._sorted('headlines', doc.headlinePaths), itemPath).length > 0 ||
         _under(this._sorted('forms', doc.formPaths), itemPath).some((k) => k !== refPath) ||
         this._hasKeys(itemPath) ||
@@ -1937,6 +1961,9 @@ export class SpecDocumentMarkdown {
     if (units !== null && units !== undefined && units !== '') {
       code += ` units="${units}"`;
     }
+    // SOM §11.2: the heading change ids follow codeSpec and units.
+    const changeIds = this.document.changes(path);
+    if (changeIds !== null) code += ` changes="${changeIds.join(',')}"`;
     // A heading is one line: a stored headline's line breaks travel as `<br>`.
     // Reading view (DI-3): the section id as an HTML anchor after the id
     // comment and its keys, so `#<ID>` links jump in every viewer.
@@ -2067,6 +2094,7 @@ export class SpecDocumentMarkdown {
     result.headlines = p.headlines;
     result.codeSpecs = p.codeSpecs;
     result.units = p.units;
+    result.changes = p.changes;
     result.rejections = p.rejections;
     result.rootPrefixes = p.rootPrefixes;
     result.keptContent = p.keptContent;
@@ -2281,6 +2309,9 @@ class _Parser {
   // Stored generation units staged during the parse (SOM §11.2): staged
   // exactly like codeSpec.
   units: Record<string, string> = {};
+  // Stored heading change ids staged during the parse (SOM §11.2): staged
+  // exactly like units.
+  changes: Record<string, string> = {};
   rejections: SpecMarkdownRejection[] = [];
   rootPrefixes: Set<string> = new Set();
   /** The readable header line read before the root heading, or null. */
@@ -2545,6 +2576,7 @@ class _Parser {
     const id = m[1];
     const codeSpec = SpecDocumentMarkdown.codeSpecOf(m[2]);
     const unitIds = SpecDocumentMarkdown.unitsOf(m[2]);
+    const changeIds = SpecDocumentMarkdown.changesOf(m[2]);
     // Reading view (DI-3): an anchor equal to the section id after the id
     // comment, or to its qualified form (SOM §11.2), is the renderer's, not
     // part of the title.
@@ -2565,7 +2597,7 @@ class _Parser {
     const title = titleWith(id);
 
     if (this._stack.length === 0) {
-      this._openRoot(level, id, title, codeSpec, unitIds, lineNo);
+      this._openRoot(level, id, title, codeSpec, unitIds, lineNo, changeIds);
       return;
     }
 
@@ -2607,6 +2639,7 @@ class _Parser {
       );
       this._openItemHeading(
         level, parent, pNode, id, titleWith(anchor), codeSpec, unitIds, lineNo,
+        changeIds,
       );
       const last = this._stack[this._stack.length - 1];
       last.anchorScope = scope;
@@ -2643,6 +2676,10 @@ class _Parser {
         // SOM §11.2: `units` is staged exactly like codeSpec.
         if (unitIds) {
           this.units[path] = unitIds;
+        }
+        // SOM §11.2: `changes` is staged exactly like units.
+        if (changeIds) {
+          this.changes[path] = changeIds;
         }
         const frame = new _Frame(level, c, path, lineNo);
         frame.anchorScope = scope;
@@ -2681,11 +2718,12 @@ class _Parser {
     codeSpec: string,
     unitIds: string,
     lineNo: number,
+    changeIds = '',
   ): void {
     const [n, storedId] = this._itemIdentity(listNode, id);
     this._openItem(
       level, container.path, listNode, n, storedId, title, codeSpec, unitIds,
-      lineNo,
+      lineNo, true, changeIds,
     );
   }
 
@@ -2718,6 +2756,7 @@ class _Parser {
     codeSpec: string,
     unitIds: string,
     lineNo: number,
+    changeIds = '',
   ): void {
     for (const root of this.codec.model.roots) {
       const seg = root.sectionId || root.type;
@@ -2736,6 +2775,10 @@ class _Parser {
         // SOM §11.2: `units` is staged exactly like codeSpec.
         if (unitIds) {
           this.units[seg] = unitIds;
+        }
+        // SOM §11.2: `changes` is staged exactly like units.
+        if (changeIds) {
+          this.changes[seg] = changeIds;
         }
         const frame = new _Frame(level, tree.root, seg, lineNo);
         frame.anchorSection = seg;
@@ -2775,6 +2818,7 @@ class _Parser {
     unitIds: string,
     lineNo: number,
     push = true,
+    changeIds = '',
   ): string {
     let state = this.lists.get(listPath);
     if (!state) {
@@ -2800,6 +2844,10 @@ class _Parser {
     // SOM §11.2: `units` is staged exactly like codeSpec.
     if (unitIds) {
       this.units[itemPath] = unitIds;
+    }
+    // SOM §11.2: `changes` is staged exactly like units.
+    if (changeIds) {
+      this.changes[itemPath] = changeIds;
     }
     if (storedId !== null) {
       state.ids[itemPath] = storedId;

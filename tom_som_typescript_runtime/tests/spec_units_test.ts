@@ -323,7 +323,7 @@ function testYamlCollisionGuards(): void {
   const c = new SpecDocument();
   c.setUnits('R/NOWHERE', 'u_a');
   _throws('yaml.leftover', () => yamlEncode(c, clashTree, '1.0'), 'units at `R/NOWHERE`');
-  // The scalar promotion names `units` among the allowed keys.
+  // The scalar promotion names `units` (and `changes`) among the allowed keys.
   _throws(
     'yaml.decode.scalarKeys',
     () =>
@@ -331,7 +331,7 @@ function testYamlCollisionGuards(): void {
         'version: 2\ndocument:\n  DEMO Demo:\n    TTL title:\n      bogus: x\n',
         tree,
       ),
-    '`headline`/`codeSpec`/`units`/`content`',
+    '`headline`/`codeSpec`/`units`/`changes`/`content`',
   );
 }
 

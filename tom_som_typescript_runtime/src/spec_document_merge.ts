@@ -602,6 +602,7 @@ export class SpecStripMerge {
     const keyed: Array<[string, (d: SpecDocument, p: string) => string | null, (d: SpecDocument) => Iterable<string>]> = [
       ['codeSpec', (d, p) => d.codeSpec(p), (d) => d.codeSpecPaths],
       ['units', (d, p) => d.units(p), (d) => d.unitsPaths],
+      ['changes', (d, p) => d.changes(p)?.join(',') ?? null, (d) => d.changesPaths],
     ];
     for (const [code, read, paths] of keyed) {
       const all = Array.from(new Set([...paths(bDoc), ...paths(eDoc)]))

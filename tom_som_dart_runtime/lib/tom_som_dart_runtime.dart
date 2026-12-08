@@ -70,6 +70,9 @@
 ///     `@CodeSpecKind` into one bounded, cited extract per CodeSpecs area. It
 ///     copies and indexes; it never summarises, rephrases or names anything,
 ///     so every scalar it emits occurs character-for-character in its source.
+///   * [SpecRelease] / [releaseChecks] — the release document `PRM` read
+///     with its release's Solution Blueprint, and the checks of the two
+///     together (`tom_specs_model_rules.md` §2.7).
 ///
 /// Pure Dart, no Flutter dependency.
 library;
@@ -119,6 +122,9 @@ export 'src/spec_paths.dart';
 export 'src/spec_links_validator.dart'
     hide specExpandPattern, specResolveLinkPlace, specResolvePlaceAt;
 export 'src/spec_place.dart';
+export 'src/release/spec_change_items.dart';
+export 'src/release/spec_release.dart';
+export 'src/release/spec_release_checks.dart';
 export 'src/spec_query.dart';
 export 'src/spec_section_id.dart';
 export 'src/spec_reflection.dart';

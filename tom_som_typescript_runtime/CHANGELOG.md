@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- Releases (`tom_specs_model_rules.md` §2.7), `src/release/`, a port of the
+  Dart reference held to it by `release_check_cases.json` (the log
+  `golden/release/typescript.log` equals `dart.log` byte for byte; the
+  conformance runner runs the tier, `UPDATE_RELEASE=1` rewrites the log):
+  `SpecRelease.read(set)` and its views of the release document `PRM`,
+  `releaseChecks(set, { atGate })`, `releaseLineFindings`, the finding codes
+  (`SpecReleaseFindingCode`), the category table
+  (`K_RELEASE_CATEGORY_TABLE`, `releaseCategoryCondition`) and the change-item
+  patterns (`K_CHANGE_ITEM_PATTERN`, `SpecChangeItemRef`, `changesProblem`).
+- Heading change ids (SOM §11.2 `changes`): `SpecDocument.changes` /
+  `setChanges` / `changesPaths`, the `changes` map of `toJson` (`loadJson`
+  takes a list or the comma-joined text), carried by list moves, purges,
+  assembly, the review merge and the strip merge; the Markdown heading key
+  `changes="…"` after `codeSpec` and `units`
+  (`SpecDocumentMarkdown.changesOf`, `SpecMarkdownResult.changes`); the YAML
+  list `changes:` right after `units` (a scalar read as the comma-joined
+  text, a mapping refused, a member literally named `changes` guarded);
+  `validateDocument` reports `changesMalformed` last.
+
 - Embedded sections (SOM §11.3 rule 7, §12.3 rule 8), `spec_embedded.ts`, a
   port of the Dart reference held to it by `embedded_cases.json` (the log
   `golden/embedded/typescript.log` equals `dart.log` byte for byte):

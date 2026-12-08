@@ -1448,6 +1448,7 @@ void _checkStructure(SpecDocument doc, String what, SpecReflection refl) {
     ...doc.headlinePaths,
     ...doc.codeSpecPaths,
     ...doc.unitsPaths,
+    ...doc.changesPaths,
     for (final list in doc.listPaths) ...[list, ...doc.listItems(list)],
   ];
   for (final p in paths) {
@@ -1680,6 +1681,12 @@ void _copyItem(
       if (_under(x, from)) x,
   ]) {
     dst.setUnits(remap(p), src.units(p)!);
+  }
+  for (final p in [
+    for (final x in src.changesPaths)
+      if (_under(x, from)) x,
+  ]) {
+    dst.setChanges(remap(p), src.changes(p)!);
   }
 }
 

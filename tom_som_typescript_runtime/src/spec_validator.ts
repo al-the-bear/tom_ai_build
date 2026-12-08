@@ -32,6 +32,7 @@ import {
 } from './spec_embedded';
 import { SpecSchemaResolver } from './spec_json_schema';
 import { SpecPlaceFilter } from './spec_place';
+import { changesProblem } from './release/spec_change_items';
 import {
   SpecNodeKind,
   SpecReflection,
@@ -157,6 +158,15 @@ export const SpecValidationCode = {
    * (`K_SPEC_STANDARD_EMITTERS`: `openapi`, `jsonschema`, `icu`, `asyncapi`, `markdown`).
    */
   UNIT_EMITTER_UNKNOWN: 'unitEmitterUnknown',
+  /**
+   * A section's heading change ids (SOM §11.2 `changes`, the YAML `changes:`
+   * key of SOM §12.3) are not a list of change items — an empty item, an item
+   * with a space, an item that is neither `CHI-ITEM-<n>` nor
+   * `<version>:CHI-ITEM-<n>` — or name one item twice (SOM §11.9.5). That each
+   * names an item of the release is the `PRM`'s check (`releaseChecks`,
+   * `prmUnnamedChange`).
+   */
+  CHANGES_MALFORMED: 'changesMalformed',
 
   // The link checks of one document (`validateLinks`,
   // `tom_specs_model_rules.md` §9.7). A stored derived value its sources do
@@ -568,7 +578,34 @@ export function validateDocument(
   // rejections — the rest of the document still validates.
   errors.push(...new SpecReviewAnnotations(doc).validate());
 
+  // And the heading change ids (SOM §11.2 `changes`, SOM §11.9.5
+  // `changesMalformed`), in path order.
+  errors.push(..._validateChanges(doc));
+
   return errors;
+}
+
+/**
+ * One `changesMalformed` per section whose heading change ids are not a list
+ * of distinct change items (`K_CHANGE_ITEM_PATTERN`), naming the first
+ * problem.
+ */
+function _validateChanges(doc: SpecDocument): SpecValidationError[] {
+  const out: SpecValidationError[] = [];
+  const paths = Array.from(doc.changesPaths).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  for (const path of paths) {
+    const items = doc.changes(path) as string[];
+    const problem = changesProblem(items);
+    if (problem === null) continue;
+    out.push(
+      new SpecValidationError(
+        path,
+        SpecValidationCode.CHANGES_MALFORMED,
+        `heading change ids "${items.join(',')}": ${problem}`,
+      ),
+    );
+  }
+  return out;
 }
 
 /** Phase 11: the findings of every filled embedded content leaf of `doc`. */

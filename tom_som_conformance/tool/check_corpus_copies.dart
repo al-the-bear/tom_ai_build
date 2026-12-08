@@ -35,6 +35,34 @@ const List<(String, String)> _copies = [
     'expected.tables.md',
   ),
   ('../tom_som_dart_runtime/test/fixtures/corpus/state.json', 'state.json'),
+  // The release checks' fixtures (test/spec_release_test.dart).
+  (
+    '../tom_som_dart_runtime/test/fixtures/release/release.meta.json',
+    'release.meta.json',
+  ),
+  (
+    '../tom_som_dart_runtime/test/fixtures/release/release.sbp.tomspecs.yaml',
+    'release/release.sbp.tomspecs.yaml',
+  ),
+  (
+    '../tom_som_dart_runtime/test/fixtures/release/release.prm.tomspecs.yaml',
+    'release/release.prm.tomspecs.yaml',
+  ),
+  // The same fixtures in the TypeScript runtime (tests/spec_release_test.ts).
+  (
+    '../tom_som_typescript_runtime/tests/fixtures/release/release.meta.json',
+    'release.meta.json',
+  ),
+  (
+    '../tom_som_typescript_runtime/tests/fixtures/release/'
+        'release.sbp.tomspecs.yaml',
+    'release/release.sbp.tomspecs.yaml',
+  ),
+  (
+    '../tom_som_typescript_runtime/tests/fixtures/release/'
+        'release.prm.tomspecs.yaml',
+    'release/release.prm.tomspecs.yaml',
+  ),
 ];
 
 void main(List<String> args) {

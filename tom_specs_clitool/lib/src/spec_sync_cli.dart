@@ -4,6 +4,11 @@
 /// specification documents (`tom_specs_model_rules.md` §9.7, the runtime's
 /// `SpecDocumentSet`).
 ///
+/// A set holding the release document `PRM` is checked with its Blueprint
+/// as well (`releaseChecks`, `tom_specs_model_rules.md` §2.7): the
+/// sync report lists those findings with the set's (`--at-gate` makes a
+/// missing part of a defect detail a finding).
+///
 /// The documents of a set are given as files, `*.tomspecs.yaml` or SOM
 /// Markdown; files of one root are fragments of one document and are
 /// assembled. A document assembled from fragments, or read from Markdown, is
@@ -99,9 +104,16 @@ void _stage(ArgParser p) => p.addOption(
   valueHelp: 'dir',
 );
 
-/// `:spec-sync-report` `<file>… [--pairs] [--json]`.
-ArgParser specSyncReportParser() =>
-    ArgParser()..also((p) => _common(p, dryRun: false));
+/// `:spec-sync-report` `<file>… [--pairs] [--at-gate] [--json]`.
+ArgParser specSyncReportParser() => ArgParser()
+  ..addFlag(
+    'at-gate',
+    help:
+        "Check the release document's defect details as a gate does: a "
+        'missing part is a finding, not an info entry.',
+    negatable: false,
+  )
+  ..also((p) => _common(p, dryRun: false));
 
 /// `:spec-backfill` `<file>… [--pairs] [--path] [--stage-folder]`
 /// `[--dry-run] [--json]`.
@@ -214,8 +226,21 @@ Future<int> runSpecSyncReport(
   (r, o) {
     final set = _Set.load(r.rest);
     final report = syncReport(set.set, pairs: _pairs(r));
+    // A set holding a release document: its checks with the Blueprint
+    // (`tom_specs_model_rules.md` §2.7), listed with the set's findings.
+    final release = releaseChecks(set.set, atGate: r.flag('at-gate'));
+    final clean = report.clean && release.every((f) => f.isInfo);
     if (r.flag('json')) {
-      o.writeln(jsonEncode(report.toJson()));
+      final json = report.toJson();
+      json['releaseFindings'] = [for (final f in release) f.toJson()];
+      json['countsByCode'] = [
+        ...json['countsByCode'] as List,
+        for (final c in SpecReleaseFindingCode.values)
+          if (release.any((f) => f.code == c))
+            [c.name, release.where((f) => f.code == c).length],
+      ];
+      json['clean'] = clean;
+      o.writeln(jsonEncode(json));
     } else {
       for (final f in report.findings) {
         o.writeln(
@@ -230,15 +255,22 @@ Future<int> runSpecSyncReport(
           o.writeln('DOCUMENT ${e.key} ${v.code.name} ${v.path}');
         }
       }
+      for (final f in release) {
+        o.writeln(
+          'RELEASE ${f.isInfo ? 'INFO' : 'FINDING'}  ${f.code.name} '
+          '${f.path}${f.field == null ? '' : ' ${f.field}'}'
+          '${f.concerns == null ? '' : ' (${f.concerns})'}: ${f.message}',
+        );
+      }
       for (final n in report.notStarted) {
         o.writeln('NOT STARTED $n');
       }
       o.writeln(
-        'sync-report: ${report.findings.length} finding(s), '
-        '${report.clean ? 'clean' : 'not clean'}',
+        'sync-report: ${report.findings.length + release.length} '
+        'finding(s), ${clean ? 'clean' : 'not clean'}',
       );
     }
-    return report.clean ? 0 : 1;
+    return clean ? 0 : 1;
   },
 );
 

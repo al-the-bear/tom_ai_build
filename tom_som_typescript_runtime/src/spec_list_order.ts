@@ -167,7 +167,7 @@ export function specRenumberLists(
       }
     }
     const next: any = { ...current };
-    for (const store of ['content', 'forms', 'headlines', 'codeSpecs', 'units']) {
+    for (const store of ['content', 'forms', 'headlines', 'codeSpecs', 'units', 'changes']) {
       const m = current[store];
       if (m === undefined || m === null || map.size === 0) {
         continue;

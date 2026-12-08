@@ -18,6 +18,7 @@ import 'spec_model.dart';
 import 'spec_paths.dart';
 import 'spec_place.dart';
 import 'spec_reflection.dart';
+import 'release/spec_change_items.dart';
 import 'spec_section_id.dart';
 import 'spec_typed_values.dart';
 
@@ -137,6 +138,14 @@ enum SpecValidationCode {
   /// A generation-unit emitter names no standard emitter
   /// ([kSpecStandardEmitters]: `openapi`, `jsonschema`, `icu`, `asyncapi`, `markdown`).
   unitEmitterUnknown,
+
+  /// A section's heading change ids (SOM §11.2 `changes`, the YAML
+  /// `changes:` key of SOM §12.3) are not a list of change items — an empty
+  /// item, an item with a space, an item that is neither `CHI-ITEM-<n>` nor
+  /// `<version>:CHI-ITEM-<n>` — or name one item twice (SOM §11.9.5). That
+  /// each names an item of the release is the `PRM`'s check
+  /// (`releaseChecks`, `prmUnnamedChange`).
+  changesMalformed,
 
   // The link checks of one document (`validateLinks`,
   // `tom_specs_model_rules.md` §9.7). A stored derived value its sources do
@@ -512,7 +521,31 @@ List<SpecValidationError> validateDocument(
   // rejections — the rest of the document still validates.
   errors.addAll(SpecReviewAnnotations(doc).validate());
 
+  // And the heading change ids (SOM §11.2 `changes`, SOM §11.9.5
+  // `changesMalformed`), in path order.
+  errors.addAll(_validateChanges(doc));
+
   return errors;
+}
+
+/// One `changesMalformed` per section whose heading change ids are not a
+/// list of distinct change items ([kChangeItemPattern]), naming the first
+/// problem.
+List<SpecValidationError> _validateChanges(SpecDocument doc) {
+  final out = <SpecValidationError>[];
+  for (final path in doc.changesPaths.toList()..sort()) {
+    final items = doc.changes(path)!;
+    final problem = changesProblem(items);
+    if (problem == null) continue;
+    out.add(
+      SpecValidationError(
+        path: path,
+        code: SpecValidationCode.changesMalformed,
+        message: 'heading change ids "${items.join(',')}": $problem',
+      ),
+    );
+  }
+  return out;
 }
 
 /// Phase 11: the findings of every filled embedded content leaf of [doc].
