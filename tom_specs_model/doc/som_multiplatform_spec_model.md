@@ -1457,6 +1457,27 @@ validator alike: what follows is the rendition's appendix (§11.10).
   document snapshot as a `units` map (path → the comma-joined list) beside
   `codeSpecs`, and moved, re-keyed, cleared, merged and assembled wherever a
   `codeSpec` is.
+- **`changes` — the heading change ids of a release:** the change items whose
+  release change marks (§11.9.3) changed a value of the section, in the same
+  key-value region, written **after** `codeSpec` and `units`:
+
+  ```markdown
+  ## <!--[FRE-REQU-TENANT-REACH] changes="CHI-ITEM-3,CHI-ITEM-7"--> Tenant reach
+  ```
+
+  The value is the comma-separated list of change items, no spaces, with
+  `codeSpec`'s quoting, parsing and sparseness rules; an item is
+  `CHI-ITEM-<n>` of the release or `<version>:CHI-ITEM-<n>`, an item of a
+  release taken in (`1.4.1:CHI-ITEM-2`). The ids **accumulate per section as a
+  set**: first-written order, no duplicates. An id is added for the section a
+  changed value belongs to and for no parent section. The ids move with a
+  renamed or moved section, stay for the whole release, and are stripped when
+  the release folder becomes the next release's base. They are written only
+  where release change marks are (§11.9.3, *Where release change marks are
+  written*). Every runtime keeps them as it keeps `units`: a sparse store
+  keyed by section path, read with `changes(path)` and written with
+  `setChanges(path, value)`, carried in the snapshot as a `changes` map and
+  moved, re-keyed, cleared, merged and assembled wherever a `codeSpec` is.
 
 ### 11.3 Content sections
 
@@ -1559,7 +1580,7 @@ no anchors:
    - **Comments.** The canonical writing keeps no YAML comment, so a comment in
      the block is reported as a warning (`embeddedComments`, as DocSpecs names
      it) and is lost at the next write.
-   - **Change marks.** Inline marks (§11.9.3), change marks included, may stand
+   - **Change marks.** Inline marks (§11.9.3), release change marks included, may stand
      inside the text fields of an embedded value — a todo's `summary`,
      `description`, `notes`, `work_analysis`, `instructions` and `on_done`'s
      finished prompt — and nowhere else in it: a mark in a key, an id or an
@@ -2439,6 +2460,50 @@ The whitespace comes out right both ways:
 Marks inside code are never touched. A malformed mark is left as it is and
 reported, never applied.
 
+**Release change marks.** Every change a release makes to its documents is
+marked, and every mark names the change items it serves
+(`tom_specs_release_cycles.md`, change marks and change reports). A
+**release change mark** is an insert, delete or substitute mark followed by a
+**change-item token** `{#…}` naming its change items:
+
+```markdown
+{~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}
+```
+
+- **Placement.** The token stands directly after the mark's attribution token
+  (§11.9.8), or directly after the mark when it has none, with no space. A
+  change comment follows after both.
+- **Items.** The token lists its items comma-separated, no spaces:
+  `CHI-ITEM-<n>`, an item of the release's change set, or
+  `<version>:CHI-ITEM-<n>`, a qualified item of a release taken in
+  (`{#CHI-ITEM-3,1.4.1:CHI-ITEM-2}`). Two items changing one passage in one
+  round make one mark naming both.
+- **Not decided in a review.** A mark with a change-item token is a release
+  change mark. It is listed with `kind: change` and its items
+  (`changeItems`); its old and new text say what it changes. It is never
+  decided in a review: accept all and reject all leave it, and an explicit
+  decision on it is refused with the reason. It is removed at the round's end,
+  after the round's change report: the change is kept and the marker goes.
+- **A reviewer's proposal** on a passage a release change mark holds stays a
+  separate mark, without a token; deciding it leaves the release change mark.
+- **Embedded values.** Release change marks may stand inside the text fields
+  of an embedded YAML value (§11.3 rule 7), never in its keys or non-text
+  values.
+- **The heading.** The section a changed value belongs to accumulates the
+  mark's items in its heading change ids (`changes`, §11.2).
+
+The release cycles call a release change mark a *change mark*; in this
+section, *change mark* alone keeps its meaning of any insert, delete or
+substitute mark.
+
+**Where release change marks are written.** Only in a release folder whose
+`PRM` records the release `inWork`. Never in the initial development, whose
+review rounds keep plain review marks and write no heading change ids; never by
+the creation of a release folder, by the history reset or by the removal of
+marks at a round's end. A change found without a release change mark at a
+round's end is recorded as unattributed in the round's change report, and the
+gate lists it.
+
 **Reviewing.** The review operations sit beside the annotation API of
 §11.9.6:
 
@@ -2458,10 +2523,12 @@ reported, never applied.
   listing (§11.9.6) reports a change comment's text whole, quote included.
 - **Decide** mark by mark: one call takes `{id → accept | reject | leave}`
   and applies it in one write. Marks not named, and marks decided `leave`,
-  stay. Deciding a change records the outcome in its attached comment unless
+  stay. Accepting or rejecting a release change mark is refused, with the
+  reason. Deciding a change records the outcome in its attached comment unless
   the same call decides the comment too, which removes it.
 - **Accept all** or **reject all**, under a path or in the whole document.
-  They decide every mark except change comments, which stay; the attached
+  They decide every mark except change comments and release change marks,
+  which stay; the attached
   ones record the outcome. `decideAllMarksText(value, accept)` is the same on
   one text.
 - **Remove all annotations**: accept every mark, change comments included
@@ -2535,6 +2602,15 @@ The rest of the document still validates and imports.
 | `annotationMisplaced` | A comment or question block inside a form field's value, i.e. between or below the form's fields |
 | `annotationMalformed` | An unclosed or nested inline mark, or a substitution without `~>`; a change comment's quote that is never closed, or a substitution quote without `~>` (the comment is read as a plain one); a comment header whose id is not `C-<n>`; a question header that is not `**❓ <ID> — <topic>:**` or `**❓ <ID> (<time>) — <topic>:**`; a `**❓` header or an `**Answer:**` line inside a comment block |
 | `duplicateAnnotationId` | One comment id, or one question id, used twice in the same document. A merged pointer is not a second use of the surviving id |
+| `changeTokenWithoutMark` | A change-item token `{#…}` with no insert, delete or substitute mark (and its attribution token) directly before it |
+| `changeTokenMalformed` | A change-item token that does not read as a comma-separated list of items: empty, an empty item, or a space |
+| `changeItemInvalid` | An item of a change-item token that is neither `CHI-ITEM-<n>` nor `<version>:CHI-ITEM-<n>` |
+| `changesMalformed` | A heading's `changes` value (§11.2), or the `changes:` key of the YAML (§12.3), that is not a list of such items, or names one item twice |
+
+That every item names an item of the `PRM`'s change set, or of a release taken
+in, is not checked here: it is one of the `PRM`'s checks
+(`tom_specs_model_rules.md` §2.7, change ids name items), which needs the
+release's `PRM`.
 
 Annotations are review state, not specification content. A document submitted
 to a gate holds no comment block and no inline mark. Questions still open there
@@ -2610,6 +2686,25 @@ Two choices of the API are part of the contract:
 annot4 (accepting and rejecting inline marks), annot5 (writing changes as
 marks) and annot6 (extracting answers into a step folder) carry their own cases
 on top of these.
+
+**Release change marks.** The cases to write, with the runtime implementation
+of §11.9.3 *Release change marks* and §11.2 `changes`:
+
+1. **Round trips.** A release change mark with an attribution token, one
+   without, one naming two items and a qualified item, and a heading's
+   `changes`, parsed and rendered: YAML → Markdown → YAML byte for byte, and
+   the listing reports `kind: change` with its items.
+2. **Findings.** A token without a mark before it, a malformed token, an item
+   that is neither form, and a malformed `changes` value each produce their
+   §11.9.5 code at the value's or the heading's path.
+3. **Not decided.** Accept all and reject all leave a release change mark; an
+   explicit decision on it is refused with the reason; remove all annotations
+   at the round's end keeps its change.
+4. **A proposal inside.** A reviewer's mark on a passage a release change mark
+   holds is listed and decided on its own; the release change mark stays.
+5. **Embedded text.** A release change mark inside a text field of an
+   embedded YAML value is listed and round-trips; one in a key or a non-text
+   value is a finding.
 
 #### 11.9.7 Answers for a step folder
 
@@ -3496,17 +3591,19 @@ path segment is the bare `introductionAndScope`.
    accept `document: {}` as an empty document of the tree they are given.
 5. **The `*-LST` container is a pure structural level** — it never carries a
    `content` key; its mapping holds only the item keys.
-6. Stored list-item ids, stored headlines, stored `codeSpec` links and stored
-   `units` persist here losslessly. A section whose value would otherwise be a
-   plain scalar (a content leaf, or a scalar-keyed field) but which carries a
-   stored headline, `codeSpec` **and/or** `units` is emitted as a
-   **`{headline?: …, codeSpec?: …, units?: …, content?: …}` mapping** instead
-   of the bare scalar (at least one of the optional keys present); decoders
-   accept both shapes. `codeSpec`'s and `units`' values are the same
-   comma-joined lists as the md form (§11.2). Collision guards are errors: a
-   model child key literally named `headline`, `codeSpec` or `units`, a form
-   field of that name, or a list-item key of that name all refuse to
-   serialize.
+6. Stored list-item ids, stored headlines, stored `codeSpec` links, stored
+   `units` and stored heading change ids persist here losslessly. A section
+   whose value would otherwise be a plain scalar (a content leaf, or a
+   scalar-keyed field) but which carries a stored headline, `codeSpec`,
+   `units` **and/or** `changes` is emitted as a
+   **`{headline?: …, codeSpec?: …, units?: …, changes?: …, content?: …}`
+   mapping** instead of the bare scalar (at least one of the optional keys
+   present); decoders accept both shapes. `codeSpec`'s and `units`' values are
+   the same comma-joined lists as the md form (§11.2); `changes` is a **YAML
+   list** of change items (`changes: [CHI-ITEM-3, CHI-ITEM-7]`), written beside
+   `codeSpec` and `units`. Collision guards are errors: a model child key
+   literally named `headline`, `codeSpec`, `units` or `changes`, a form field
+   of that name, or a list-item key of that name all refuse to serialize.
 7. **`content` is the last reserved key, and its guard is narrower.** A form's
    preamble uses the literal key `content` inside the form's own mapping. Unlike
    `headline`/`codeSpec`, a form field literally named `content` is *not* by
