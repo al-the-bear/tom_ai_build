@@ -106,28 +106,14 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
-  tom_som_dart_runtime: >-
-    Since 1.19.1: a section's history from a release's round reports
-    (04_rcy6: SpecChangeReport.read, sectionHistory, specSectionChain,
-    specListItemSectionId, releaseChangeMarksOf, conflictBlocksOf) and the
-    semantic diff (04_rcy7: specDiff, specDiffMarkdown), the impact set and
-    the impact walk's documents/ folder (04_rcy8: impactSet,
-    SpecImpactVerdicts, readImpactTestsMap, impactEvaluationMarkdown,
-    SpecImpactRootWalk.fromJson, specImpactDocumentFiles). Published
-    with the runtime group's next release (04_rcy9).
   tom_specs_model: >-
     Since 1.19.0: documentation only — tom_specs_release_cycles.md names the
-    commands that write the section history and the semantic difference
-    (§RCY-MRK-HIS, §RCY-MRK-REP), tom_specs_change_report.md its readers
-    (04_rcy6, 04_rcy7). Published with the runtime group's next release
-    (04_rcy9).
-  tom_specs_clitool: >-
-    Since 0.22.0: :spec-section-history writes a section's history through a
-    release from its round reports (04_rcy6); :spec-diff, the semantic diff
-    of two specification versions (04_rcy7); :spec-impact-set and
-    :spec-impact-walk --documents (04_rcy8), the clitool now depending on
-    tom_specs_model for the area catalogue. Published with the runtime
-    group's next release (04_rcy9).
+    commands that write the section history, the semantic difference and the
+    release's change report (§RCY-MRK-HIS, §RCY-MRK-REP),
+    tom_specs_change_report.md its readers and the release's index
+    (change-report/1.1) (04_rcy6, 04_rcy7, 04_rcy9). No model change: a
+    version of its own would regenerate the nine facades for prose, so it is
+    published with the next model change.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
