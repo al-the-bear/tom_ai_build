@@ -1,9 +1,10 @@
 # Changelog
 
-## 1.20.0
+## 1.19.0
 
-- Ports of the Dart reference, each held to it byte for byte by its
-  conformance table: a section's history through a release
+- Bundled later at the same version (the runtime carries the model
+  version, and the model did not change): ports of the Dart reference,
+  each held to it byte for byte by its conformance table: a section's history through a release
   (`section_history_cases.json`: `SpecChangeReport`, `sectionHistory`,
   `specSectionChain`, `specListItemSectionId`, `releaseChangeMarksOf`,
   `conflictBlocksOf`); the semantic diff (`diff_cases.json`: `specDiff`,
@@ -14,9 +15,6 @@
   (`release_report_cases.json`: `releaseReport`, `baseToReleaseReport`,
   `SpecEscapedChange`, `SpecReleaseArtefactPart`,
   `K_RELEASE_REPORT_INDEX_DOC_SPEC`).
-
-## 1.19.0
-
 - The end of a review round (`tom_specs_release_cycles.md` §RCY-MRK-RND;
   the change report format, `tom_specs_change_report.md`),
   `src/release/spec_version_compare.ts` and `src/release/spec_round_end.ts`,
