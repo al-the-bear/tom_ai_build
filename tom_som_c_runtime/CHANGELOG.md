@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.19.0
+
+- Released with the TomSpecs set at model 1.19.0: the dependency changes
+  (`DEPCH`) checked against `dependency-change` 1.1, whose todo entries mark
+  their prose fields (`contentMediaType: text/markdown`, todo schema 1.2).
+  Embedded sections, the release area, release change marks, release folders
+  and the round end are in the Dart and TypeScript runtimes; this runtime
+  takes them over with 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
 ## 1.18.0
 
 - The meta's content-type record carries the embedded content type's four

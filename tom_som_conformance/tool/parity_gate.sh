@@ -24,8 +24,8 @@
 #             or, for a corpus file only some runtimes replay yet, to those
 #             (partial_suites below: embedded_cases.json,
 #             release_check_cases.json, release_mark_cases.json,
-#             change_write_cases.json and release_folder_cases.json →
-#             dart_runtime typescript_runtime).
+#             change_write_cases.json, release_folder_cases.json and
+#             round_end_cases.json → dart_runtime typescript_runtime).
 #
 # Example — the editor tier's integral-double rule (`2.0`, never `2`), the one
 # a single-numeric-type port gets wrong by default:
@@ -62,8 +62,8 @@ fi
 # The one place listing the corpus files only some runtimes replay yet: the
 # default suites for such a file are the runtimes that read it.
 #   embedded_cases.json, release_check_cases.json, release_mark_cases.json,
-#   change_write_cases.json, release_folder_cases.json — Dart and TypeScript
-#   only, until
+#   change_write_cases.json, release_folder_cases.json,
+#   round_end_cases.json — Dart and TypeScript only, until
 #   14_rcy2_alfj-embedded-sections-prm-checks-change-marks ports them to the
 #   other seven.
 partial_suites() {
@@ -73,6 +73,7 @@ partial_suites() {
     release_mark_cases.json) echo "dart_runtime typescript_runtime" ;;
     change_write_cases.json) echo "dart_runtime typescript_runtime" ;;
     release_folder_cases.json) echo "dart_runtime typescript_runtime" ;;
+    round_end_cases.json) echo "dart_runtime typescript_runtime" ;;
     *) echo "" ;;
   esac
 }

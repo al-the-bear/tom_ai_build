@@ -1,7 +1,28 @@
 # Changelog
 
-## Unreleased
+## 1.19.0
 
+- The end of a review round (`tom_specs_release_cycles.md` §RCY-MRK-RND;
+  the change report format, `tom_specs_change_report.md`),
+  `src/release/spec_version_compare.ts` and `src/release/spec_round_end.ts`,
+  a port of the Dart reference held to it by `round_end_cases.json` (the log
+  `golden/round_end/typescript.log` equals its `dart.log` byte for byte; the
+  conformance runner runs the tier, which also checks every report against
+  `change-report/1.0`; `UPDATE_ROUND_END=1` rewrites the log):
+  `compareSpecVersions` (options object: `model`, `view`, `schemas`)
+  answering a `SpecVersionComparison` of `SpecVersionChange`s
+  (`SpecVersionChangeKind`, `SpecVersionValueKind`, embedded values as
+  `SpecEmbeddedChange`s by item key), `diffEmbeddedValues`,
+  `embeddedValuesEqual`, `specListOfItem`, the views `SpecCompareView`,
+  `specCompareViewText`, `specRoundOriginalText`; `roundEnd` (options
+  object: `prm`, `from`, `to`, `round`, `step`, `fromCommit`, `toCommit`,
+  `reportOnly`, `schemas`) answering a `SpecRoundEnd` (`SpecRoundChange`,
+  `SpecRoundSection`, `SpecRemovedMarks`, the change report, the cleaned
+  documents) or throwing a `SpecRoundEndRefusal`
+  (`SpecRoundEndRefusalCode`: `prmInvalid`, `notInWork`, `fromDocuments`,
+  `toDocuments`); `specRoundEndRelease`, `K_CHANGE_REPORT_DOC_SPEC`,
+  `K_CHANGE_REPORT_SCHEMA_ID`, `K_CHANGE_REPORT_MEDIA_TYPE`. The bundled
+  JSON Schemas include `change-report` 1.0.
 - Release folders (`tom_specs_release_cycles.md` §RCY-FLD-CRE,
   §RCY-FLD-INI), `src/release/spec_release_folder.ts`, a port of the Dart
   reference held to it by `release_folder_cases.json` (the log

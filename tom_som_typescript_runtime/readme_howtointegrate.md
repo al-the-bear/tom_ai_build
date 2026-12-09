@@ -158,6 +158,34 @@ const folder = createReleaseFolder(model, {
 // folder.documents (Map name -> SpecDocument), folder.prmName, folder.prm
 ```
 
+### Ending a review round
+
+`roundEnd(model, { prm, from, to, round, step, fromCommit, toCommit })` and
+`compareSpecVersions(from, to, { model })` are pure functions: they take the
+release document and the release's documents as they were at the round start
+and as they are now (maps of file name to `SpecDocument`) and answer the
+round's changes with their change items and attribution, the change report
+(`report`, a DocSpecs `change-report/1.0` document) and the documents with
+their release change marks removed (`cleaned`; none with `reportOnly`), or
+throw a `SpecRoundEndRefusal`. Reading the documents at the round start (from
+git), validating the report and writing the files are the caller's; the
+clitool's `tomspecs :spec-round-end` is the Dart caller.
+
+```typescript
+import { roundEnd } from 'tom_som_typescript_runtime';
+
+const end = roundEnd(model, {
+  prm,
+  from: new Map([['tom_uam.sbp.tomspecs.yaml', atRoundStart]]),
+  to: new Map([['tom_uam.sbp.tomspecs.yaml', now]]),
+  round: 'round-2',
+  step: '03_review',
+  fromCommit,
+  toCommit,
+});
+// end.report (Markdown), end.changes, end.unattributedCount, end.cleaned
+```
+
 ## Pinning the version
 
 `tom_som_typescript_runtime` and `tom_som_typescript_v0` both carry the TomSpecs

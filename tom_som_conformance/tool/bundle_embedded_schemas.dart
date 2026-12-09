@@ -21,6 +21,7 @@ import 'dart:io';
 /// The schemas the runtimes bundle, as (id, version): the dependency changes
 /// of a release (`DEPCH`) and the todo schemas it references.
 const List<(String, String)> _bundled = [
+  ('change-report', '1.0'),
   ('dependency-change', '1.0'),
   ('dependency-change', '1.1'),
   ('todo', '1.0'),

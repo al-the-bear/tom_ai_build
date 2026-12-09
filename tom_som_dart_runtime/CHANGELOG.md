@@ -1,7 +1,31 @@
 # Changelog
 
-## Unreleased
+## 1.19.0
 
+- The end of a review round (`tom_specs_release_cycles.md` §RCY-MRK-RND;
+  the report's format, `tom_specs_change_report.md`):
+  `lib/src/release/spec_version_compare.dart` — `compareSpecVersions(from,
+  to, {model, view, schemas})` compares two versions of a document value by
+  value (content values, form fields by name, headlines, `codeSpec`,
+  `units`; list items matched by section id, added, removed, renamed,
+  reordered; embedded values by their entries' item key) and answers a
+  `SpecVersionComparison` of `SpecVersionChange`s (`SpecVersionChangeKind`,
+  `SpecVersionValueKind`, `SpecEmbeddedChange`); `SpecCompareView` (the
+  release view: marks accepted, proposals and annotation blocks no change),
+  `specCompareViewText`, `specRoundOriginalText`, `diffEmbeddedValues`,
+  `embeddedValuesEqual`, `specListOfItem`. `lib/src/release/spec_round_end.dart`
+  — `roundEnd(model, {prm, from, to, round, step, fromCommit, toCommit,
+  reportOnly, schemas})`, pure: the round's changes with their change items
+  and attribution (`SpecRoundChange.unattributed`: changed without a mark),
+  the changed sections as they stood and stand (`SpecRoundSection`), the
+  change report (DocSpecs `change-report/1.0`, `kChangeReportDocSpec`, its
+  embedded section `kChangeReportSchemaId`, `kChangeReportMediaType`), and
+  the documents with every release change mark removed (`SpecRoundEnd`,
+  `SpecRemovedMarks`); `specRoundEndRelease`; `SpecRoundEndRefusal`
+  (`SpecRoundEndRefusalCode`: `prmInvalid`, `notInWork`, `fromDocuments`,
+  `toDocuments`); the initial development's changes are recorded, none
+  unattributed (`tom_specs_release_cycles.md` §RCY-MRK-BND). Conformance:
+  `round_end_cases.json` (Dart; the TypeScript runtime follows).
 - A release folder created from its base (`tom_specs_release_cycles.md`
   §RCY-FLD-CRE), `lib/src/release/spec_release_folder.dart`:
   `createReleaseFolder` — pure, over the base's documents and `PRM`

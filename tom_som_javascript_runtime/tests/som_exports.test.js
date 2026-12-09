@@ -198,6 +198,33 @@ const PENDING_PARITY = new Set([
   'createReleaseFolder',
   'compareReleaseVersions',
   'releaseVersionBump',
+  // Two versions of a document compared and the end of a review round
+  // (tom_specs_release_cycles.md §RCY-MRK-RND; the change report format):
+  // release/spec_version_compare.ts and release/spec_round_end.ts — ported by
+  // 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+  'SpecCompareView',
+  'SpecVersionChangeKind',
+  'SpecVersionValueKind',
+  'SpecEmbeddedChange',
+  'SpecVersionChange',
+  'SpecVersionComparison',
+  'specCompareViewText',
+  'specRoundOriginalText',
+  'compareSpecVersions',
+  'diffEmbeddedValues',
+  'embeddedValuesEqual',
+  'specListOfItem',
+  'K_CHANGE_REPORT_DOC_SPEC',
+  'K_CHANGE_REPORT_SCHEMA_ID',
+  'K_CHANGE_REPORT_MEDIA_TYPE',
+  'SpecRoundEndRefusalCode',
+  'SpecRoundEndRefusal',
+  'SpecRoundChange',
+  'SpecRoundSection',
+  'SpecRemovedMarks',
+  'SpecRoundEnd',
+  'specRoundEndRelease',
+  'roundEnd',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

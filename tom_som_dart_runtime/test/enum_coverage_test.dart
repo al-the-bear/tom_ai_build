@@ -218,6 +218,16 @@ Map<String, String> _wire(
 // ---------------------------------------------------------------------------
 
 /// Every `code` of a `refused` entry anywhere in [json].
+/// The changes of the `compare` cases of `round_end_cases.json`.
+Iterable<Map> _roundEndChanges(Object? corpus) sync* {
+  for (final k
+      in ((corpus as Map<String, dynamic>)['cases'] as List)
+          .cast<Map<String, dynamic>>()) {
+    final cmp = (k['expect'] as Map)['comparison'];
+    if (cmp is Map) yield* (cmp['changes'] as List).cast<Map>();
+  }
+}
+
 Set<String> _refusedCodes(Object? json) => switch (json) {
   Map() => {
     if (json['refused'] case final Map r) r['code'] as String,
@@ -257,6 +267,55 @@ final List<CorpusGuardedEnum> _guarded = [
     why:
         'a release folder from its base (`tom_specs_release_cycles.md` '
         '§RCY-FLD-CRE): every refusal of createReleaseFolder has a case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecRoundEndRefusalCode',
+    declared: _wire(SpecRoundEndRefusalCode.values),
+    corpusFile: 'round_end_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        ..._refusedCodes(k['expect']),
+    },
+    why:
+        'the end of a review round (`tom_specs_release_cycles.md` '
+        '§RCY-MRK-RND): every refusal of roundEnd has a case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecVersionChangeKind',
+    declared: _wire(SpecVersionChangeKind.values),
+    corpusFile: 'round_end_cases.json',
+    exercised: (c) => {for (final ch in _roundEndChanges(c)) '${ch['kind']}'},
+    why:
+        'two versions of a document compared (`compareSpecVersions`, '
+        '`tom_specs_release_cycles.md` §RCY-MRK-RND): a value, an item or an '
+        'order added, removed or changed each has a case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecVersionValueKind',
+    declared: _wire(SpecVersionValueKind.values),
+    corpusFile: 'round_end_cases.json',
+    exercised: (c) => {for (final ch in _roundEndChanges(c)) '${ch['what']}'},
+    why:
+        'every kind of value compareSpecVersions compares — content, form '
+        'field, headline, codeSpec, units, item, section id, order — has a '
+        'case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecCompareView',
+    declared: _wire(SpecCompareView.values),
+    corpusFile: 'round_end_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        if (k['view'] case final String v) v,
+    },
+    why:
+        'the views compareSpecVersions reads a value through: the release '
+        'view (marks accepted, proposals and annotation blocks no change) and '
+        'the raw text each have a compare case',
   ),
   CorpusGuardedEnum(
     enumName: 'SpecChangeMode',

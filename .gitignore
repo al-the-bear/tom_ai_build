@@ -97,7 +97,8 @@ reflectable.dart
 # Exception: the JSON Schemas TomSpecs owns, bundled in the `tomspecs` binary.
 # Committed source for the same reason — the clitool imports it, and nothing
 # regenerates it on `pub get`; `tool/bundle_schemas.dart` writes it and
-# test/bundled_schemas_test.dart holds it level with tom_specs_model/schemas.
+# test/bundled_schemas_test.dart holds it level with tom_specs_model/schemas
+# and the clitool's own schemas/ (change-report).
 !tom_specs_clitool/lib/src/bundled_schemas.g.dart
 
 # Flutter build

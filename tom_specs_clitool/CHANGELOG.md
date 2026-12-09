@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.22.0
+
+- `:spec-round-end --release <folder> --from-commit <commit> --out <step
+  folder>`: the end of a review round of a release in work
+  (`tom_specs_release_cycles.md` §RCY-MRK-RND). The release's documents are
+  read as they are now and as they were at the round start (`git ls-tree`,
+  `git show`), compared value by value (`compareSpecVersions`), and the round
+  change report `<round>.change-report.md` (DocSpecs `change-report/1.0`) is
+  validated and written into the step folder; then every release change mark
+  is removed and the documents and their renditions are written back
+  (staged, `--expected-revision`). `--round`, `--step`, `--prm`,
+  `--report-only`, `--stage-folder`, `--dry-run`, `--json`; refusals
+  `notInWork`, `reportExists`, `commitMissing`, `pathMissing`,
+  `revisionConflict` among others. The initial development writes its round
+  report too, attributing no change (`tom_specs_release_cycles.md`
+  §RCY-MRK-BND).
+- The `change-report` schemas this package owns, in
+  `schemas/change-report/1.0/`: the JSON Schema of the report's embedded
+  section (`change-report.schema.json`, published into `tom_binaries`) and
+  the DocSpecs schema of the report. `tool/bundle_schemas.dart` takes several
+  schema folders and bundles DocSpecs schemas beside the JSON Schemas
+  (`tomSpecsBundledDocSpecsSchemas`); `tomSpecsSchemaResolver` resolves over
+  the runtime's and the binary's bundled schemas.
+
 ## 0.21.0
 
 - Built on tom_specs_model, tom_som_dart_runtime and tom_som_dart_v0 1.18.0

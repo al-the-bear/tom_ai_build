@@ -444,7 +444,10 @@ At the end of every review round:
 
 So the next round starts on clean text, and a change to a change is simply a
 new mark. A round report is a DocSpecs document with an embedded YAML section,
-one per round.
+one per round. Its format — the file, its sections, the data of every change
+and how a change is found and attributed — is
+[tom_specs_change_report.md](tom_specs_change_report.md); the release change
+report uses the same format.
 
 ### RCY-MRK-WHO Which Changes Are Marked
 

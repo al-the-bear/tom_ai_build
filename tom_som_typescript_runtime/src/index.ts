@@ -663,3 +663,40 @@ export type {
   SpecReleaseFolderRefusalCodeValue,
   CreateReleaseFolderOptions,
 } from './release/spec_release_folder';
+// two versions of a document compared value by value, and the end of a
+// review round: the round change report, then the release change marks
+// removed (tom_specs_release_cycles.md §RCY-MRK-RND; the change report
+// format, tom_specs_change_report.md)
+export {
+  SpecCompareView,
+  SpecVersionChangeKind,
+  SpecVersionValueKind,
+  SpecEmbeddedChange,
+  SpecVersionChange,
+  SpecVersionComparison,
+  specCompareViewText,
+  specRoundOriginalText,
+  compareSpecVersions,
+  diffEmbeddedValues,
+  embeddedValuesEqual,
+  specListOfItem,
+} from './release/spec_version_compare';
+export type {
+  SpecCompareViewValue,
+  SpecVersionChangeKindValue,
+  SpecVersionValueKindValue,
+} from './release/spec_version_compare';
+export {
+  K_CHANGE_REPORT_DOC_SPEC,
+  K_CHANGE_REPORT_SCHEMA_ID,
+  K_CHANGE_REPORT_MEDIA_TYPE,
+  SpecRoundEndRefusalCode,
+  SpecRoundEndRefusal,
+  SpecRoundChange,
+  SpecRoundSection,
+  SpecRemovedMarks,
+  SpecRoundEnd,
+  specRoundEndRelease,
+  roundEnd,
+} from './release/spec_round_end';
+export type { SpecRoundEndRefusalCodeValue, RoundEndOptions } from './release/spec_round_end';

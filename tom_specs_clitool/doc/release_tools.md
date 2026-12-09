@@ -1,4 +1,4 @@
-# The release tools: the `tomspecs :spec-release-*` commands
+# The release tools: `tomspecs :spec-release-create` and `:spec-round-end`
 
 The release tools work on a product's **release folders**: one folder per
 release, each holding the release's own copy of the specification and its
@@ -10,6 +10,7 @@ release folder is, and why it is created the way it is, is decided in
 ```bash
 dart pub global activate tom_specs_clitool
 dart pub global run tom_specs_clitool:tomspecs :spec-release-create <options>
+dart pub global run tom_specs_clitool:tomspecs :spec-round-end <options>
 ```
 
 Inside this repository, `dart run tom_specs_clitool:tomspecs` from the
@@ -25,6 +26,7 @@ paths.
 | Command | Arguments | What it does |
 | --- | --- | --- |
 | `:spec-release-create` | `--to <folder> --version <version> --kind <kind> [--from <folder>] [--product <product>] [--line <line>] [--releases <dir>] [--stage-folder <dir>] [--dry-run] [--json]` | Creates a release folder from its base release's folder; see [Creating a release folder](#creating-a-release-folder). |
+| `:spec-round-end` | `--release <folder> --from-commit <commit> --out <step folder> [--round <n>] [--step <step>] [--prm <file>] [--report-only] [--stage-folder <dir>] [--expected-revision <file>=<revision>]... [--dry-run] [--json]` | Ends a review round: the round change report, then the release change marks removed; see [Ending a review round](#ending-a-review-round). |
 
 Exit codes: `0` done (or a dry run), `2` a usage error or a refusal. With
 `--json` a refusal is printed as `{"refused": {"code": …}}`.
@@ -142,3 +144,85 @@ The decisions are the runtime's `createReleaseFolder`
 (`tom_som_dart_runtime`, `lib/src/release/spec_release_folder.dart`), the
 same function the TypeScript runtime implements; this command reads and
 writes the files around it.
+
+## Ending a review round
+
+```bash
+tomspecs :spec-round-end \
+  --release products/tom_uam/releases/1.2.0 \
+  --from-commit 4f2a9c1 \
+  --out products/tom_uam/releases/1.2.0/phase2_solution_blueprint/03_review \
+  --round 2
+```
+
+Every review round of a release in work ends here, as the first step after
+the review, once its answers are taken in (`tom_specs_release_cycles.md`
+§RCY-MRK-RND): the **round change report** is written into the review's step
+folder, and then **every release change mark** is removed from the
+documents. The report's format is `tom_specs_change_report.md` (in
+`tom_specs_model/doc/`).
+
+### What the round end reads
+
+- The release document: `--prm`, else the one `*.prm.tomspecs.yaml` of the
+  release folder. The release must be in work. The initial development
+  ends its rounds too: it marks no change, so its report records the changes
+  and attributes none (`tom_specs_release_cycles.md` §RCY-MRK-BND).
+- The documents as they are now: every `*.tomspecs.yaml` directly in the
+  release folder's `documents/`, the files of one root fragments of one
+  document.
+- The documents as they were at the round start: the same folder at
+  `--from-commit`, its file list through `git ls-tree` and each file through
+  `git show <commit>:<path>` — never a checkout, so the working tree is not
+  touched. Both sides are read with the installed model, which reads older
+  stamps.
+
+### What the round end writes
+
+| What | Where |
+| --- | --- |
+| The round change report | `<out>/<round>.change-report.md`: `round-<n>` from `--round` (`--round 2` or `--round round-2`), by default the step folder's name. It holds the release, the round, the step (`--step`, default the step folder's name), the start commit and the end commit (`HEAD`; the next round starts there); per changed section its section-id chain and the section as it stood and as it stands, with all its markers and heading change ids; and the embedded YAML section listing every change as data. |
+| The documents | Every document holding a release change mark, written back with each mark removed and its change kept, with its rendition: in its own layout and stamp, verified by decoding it again. Review marks without a change-item token (a reviewer's proposal) and heading change ids stay. |
+
+The report is checked against its DocSpecs schema `change-report/1.0` and the
+JSON Schema of its embedded section (both bundled in the binary) before
+anything is written. A change made without a mark — a value whose text with
+every mark rejected differs from its text at the round start, an item or a
+section changed while its heading holds no change id — is listed as
+**unattributed** (`UNMARKED` lines; `unattributed` in the report); the round
+goes on and the gate lists it.
+
+`--report-only` writes the report and removes no mark. `--dry-run` writes
+nothing. Each document written back is staged first — in `--stage-folder`
+(kept there, its rendition relinked to the documents of record) or beside the
+document (removed) — then copied over the document of record.
+`--expected-revision <file>=<revision>` (repeatable; the file a path or a
+file name under `documents/`, the revision the sha256 of its bytes in hex)
+refuses the run when the document moved since it was read; a document that
+changes while the command runs is refused too.
+
+`--json` prints the result: `release`, `round`, `step`, `fromCommit`,
+`toCommit`, `documents`, `changes` (each as in the report), `sections`,
+`unattributed` (the count), `removed` (per file, the values whose marks were
+removed), `report` (its path), `reportOnly`, `dryRun` and `written`.
+
+### What the round end refuses
+
+Every refusal exits `2` and writes nothing.
+
+| Code | When |
+| --- | --- |
+| `prmMissing` | Without `--prm`, the release folder holds no `*.prm.tomspecs.yaml`, or several. |
+| `prmInvalid` | The release document holds no release. |
+| `notInWork` | The release is not in work. |
+| `reportExists` | `--out` holds this round's report already. |
+| `notInGit`, `commitMissing`, `pathMissing` | The release folder is in no git repository; `--from-commit` names no commit; the commit holds no `documents/` folder of the release (each named in the message). |
+| `fromDocuments`, `toDocuments` | The documents at the round start, or now, do not form a document set. |
+| `revisionConflict` | A document moved since it was read (`--expected-revision`, or while the command ran). |
+| `reportInvalid` | The report does not pass its schemas (a defect of the writer). |
+| `notEditable`, `noRoot`, `unreadable`, `verification` | A document's stamp may not be read or written, a file names no root or does not decode, or a written YAML does not decode to its document. |
+
+The decisions are the runtime's `roundEnd` and `compareSpecVersions`
+(`tom_som_dart_runtime`, `lib/src/release/spec_round_end.dart` and
+`spec_version_compare.dart`); this command reads the documents, validates
+and writes around them.

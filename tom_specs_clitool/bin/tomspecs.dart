@@ -549,6 +549,13 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecReleaseCreate,
   ),
   _tool(
+    'spec-round-end',
+    "End a review round: the round change report, then the release's change "
+        'marks removed',
+    specRoundEndParser,
+    runSpecRoundEnd,
+  ),
+  _tool(
     'md-links',
     'List the links of Markdown files, the ones that do not resolve marked',
     mdLinksParser,

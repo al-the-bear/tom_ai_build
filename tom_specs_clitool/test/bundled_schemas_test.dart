@@ -8,6 +8,8 @@ import 'package:path/path.dart' as p;
 import 'package:schema_engine/schema_engine.dart' as se;
 import 'package:test/test.dart';
 import 'package:tom_doc_specs/tom_doc_specs.dart' show JsonSchemaRegistry;
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+    show DocSpecsSchema, kChangeReportSchemaId;
 import 'package:tom_specs_clitool/src/bundled_schemas.dart';
 
 const _dependencyChangeId =
@@ -40,16 +42,39 @@ Map<String, Object?> _entry(
 };
 
 void main() {
-  test('the generated table is the model\'s schemas folder', () {
-    final source = Directory(p.join('..', 'tom_specs_model', 'schemas'));
+  test('the generated table is the model\'s and this package\'s schemas '
+      'folders', () {
+    final sources = [
+      Directory(p.join('..', 'tom_specs_model', 'schemas')),
+      Directory('schemas'),
+    ];
     const target = 'lib/src/bundled_schemas.g.dart';
     expect(
       File(target).readAsStringSync(),
-      generateBundledSchemas(source, target: target),
+      generateBundledSchemas(sources, target: target),
       reason:
-          'run dart run tool/bundle_schemas.dart ../tom_specs_model/schemas',
+          'run dart run tool/bundle_schemas.dart ../tom_specs_model/schemas '
+          'schemas',
     );
     expect(tomSpecsBundledSchemas.keys, contains(_dependencyChangeId));
+    expect(tomSpecsBundledSchemas.keys, contains(kChangeReportSchemaId));
+    expect(tomSpecsBundledDocSpecsSchemas.keys, contains('change-report/1.0'));
+  });
+
+  test('the change-report schema is the runtime\'s id and the DocSpecs '
+      'schema names it', () {
+    final docspecs = DocSpecsSchema.fromYamlText(
+      tomSpecsBundledDocSpecsSchemas['change-report/1.0']!,
+    );
+    expect(docspecs.warnings, isEmpty);
+    expect(
+      docspecs.sectionTypesByName['changes']!.content!.schema,
+      kChangeReportSchemaId,
+    );
+    expect(
+      tomSpecsSchemaResolver().lookupId(kChangeReportSchemaId)?.source,
+      'bundled',
+    );
   });
 
   group('the dependency-change schema', () {

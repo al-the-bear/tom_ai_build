@@ -27,6 +27,7 @@ import 'reading_view_docspecs_cases.dart';
 import 'reading_view_markdown_import_cases.dart';
 import 'release_case_runner.dart';
 import 'release_folder_case_runner.dart';
+import 'round_end_case_runner.dart';
 import 'strip_case_runner.dart';
 
 void main() {
@@ -2138,6 +2139,120 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_RELEASE_FOLDER'] == '1',
   );
+
+  // `UPDATE_ROUND_END=1` rewrites this tier's files alone.
+  _roundEndGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_ROUND_END'] == '1',
+  );
+}
+
+/// `round_end_cases.json` (the end of a review round,
+/// `tom_specs_release_cycles.md` §RCY-MRK-RND): the case file the builder
+/// writes (`UPDATE_CORPUS=1`, or `UPDATE_ROUND_END=1` for this tier alone)
+/// over the change-marks tier's model, document and schemas and the release
+/// tier's release document, every case replayed to its `expect`, and the log
+/// equal to `golden/round_end/dart.log` (the TypeScript runtime writes
+/// `typescript.log`, which must equal it).
+void _roundEndGroup(Directory corpusDir, bool update) {
+  group('round_end_cases.json (the end of a review round, '
+      '`tom_specs_release_cycles.md` §RCY-MRK-RND)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/round_end_cases.json');
+    final golden = File('$corpus/../golden/round_end/dart.log');
+    ChangeMarksContext context() => ChangeMarksContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/change_marks.meta.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      final cases = buildRoundEndCases(context());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          roundEndLog((cases['cases'] as List).cast<Map<String, dynamic>>()),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(roundEndCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = context();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runRoundEndCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every refusal code, change kind and value kind has a case', () {
+      final cases = onDisk();
+      final codes = {
+        for (final c in cases)
+          if ((c['expect'] as Map)['refused'] case final Map r) r['code'],
+      };
+      expect(codes, {for (final v in SpecRoundEndRefusalCode.values) v.name});
+      final kinds = <Object?>{}, whats = <Object?>{};
+      for (final c in cases) {
+        final cmp = (c['expect'] as Map)['comparison'] as Map?;
+        for (final ch in (cmp?['changes'] as List?) ?? const []) {
+          kinds.add((ch as Map)['kind']);
+          whats.add(ch['what']);
+        }
+      }
+      expect(kinds, {for (final v in SpecVersionChangeKind.values) v.name});
+      expect(whats, {for (final v in SpecVersionValueKind.values) v.name});
+    });
+
+    test(
+      'every report passes change-report/1.0 with the clitool\'s schemas',
+      () {
+        final schemas = Directory('$corpus/../../tom_specs_clitool/schemas');
+        if (!schemas.existsSync()) {
+          markTestSkipped('no tom_specs_clitool beside the corpus');
+          return;
+        }
+        final schema = DocSpecsSchema.fromYamlText(
+          File(
+            '${schemas.path}/change-report/1.0/'
+            'change-report.1.0.docspecs-schema.yaml',
+          ).readAsStringSync(),
+        );
+        final validator = DocSpecsValidator(
+          schema,
+          schemas: SpecSchemaResolver(overrideDirs: [schemas.path]),
+        );
+        for (final c in onDisk()) {
+          final report = (c['expect'] as Map)['report'] as String?;
+          if (report == null) continue;
+          expect(
+            [for (final v in validator.validateMarkdown(report)) v.message],
+            isEmpty,
+            reason: '${c['name']}',
+          );
+        }
+      },
+    );
+
+    test('the log equals golden/round_end/dart.log', () {
+      expect(roundEndLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `release_mark_cases.json` and `change_write_cases.json` (release change

@@ -22,8 +22,8 @@ import '../bin/tomspecs.dart';
 /// from git) after `spec-coverage`, and the document-set commands
 /// `spec-sync-report` … `spec-prm-migrate` after `spec-fill-frem`, the status
 /// matrix `spec-status` after them, the release folder's creation
-/// `spec-release-create` after it, then the
-/// link commands `md-links` and `md-relink` (a document set's renditions and
+/// `spec-release-create` and the round end `spec-round-end` after it, then
+/// the link commands `md-links` and `md-relink` (a document set's renditions and
 /// their copies), and the gate `gate-extension-bundles` (the extension's
 /// bundled copies of ai_build) after `gate-release-drift`.
 const _tsb7 = [
@@ -50,6 +50,7 @@ const _tsb7 = [
   'spec-prm-migrate',
   'spec-status',
   'spec-release-create',
+  'spec-round-end',
   'md-links',
   'md-relink',
   'spec-answers',

@@ -1416,3 +1416,185 @@ exceptions:
       Dart and TypeScript runtimes (04_rcy4), both replaying
       `corpus/release_folder_cases.json`; the other planes port it in
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: compareSpecVersions
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: diffEmbeddedValues
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: fromCommit
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: fromDocuments
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: fromPath
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: notInWork
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmInvalid
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: reportOnly
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: roundEnd
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: specCompareViewText
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: specRoundOriginalText
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: toCommit
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: toDocuments
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the end of a review round (`tom_specs_release_cycles.md`
+      §RCY-MRK-RND; `tom_specs_change_report.md`): `compareSpecVersions` (two
+      versions of a document value by value, its changes' `fromPath`),
+      `diffEmbeddedValues`, the views `specCompareViewText` and
+      `specRoundOriginalText`, and `roundEnd` (its `fromCommit`, `toCommit`
+      and `reportOnly`, its refusal codes `prmInvalid`, `notInWork`,
+      `fromDocuments`, `toDocuments`)
+      exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
+      `corpus/round_end_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.

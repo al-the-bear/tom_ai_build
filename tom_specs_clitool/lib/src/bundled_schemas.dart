@@ -1,13 +1,19 @@
 /// The JSON Schemas the `tomspecs` binary brings with it, and their bundling.
 ///
-/// The schemas TomSpecs owns live in
-/// `tom_specs_model/schemas/<id>/<version>/<id>.schema.json` (today
-/// `dependency-change`, the YAML of a `PRM`'s
-/// dependency changes). `tool/bundle_schemas.dart` copies them into
+/// The schemas TomSpecs owns live in `<id>/<version>/<id>.schema.json` under
+/// their owner's `schemas/` folder: `tom_specs_model/schemas/` (today
+/// `dependency-change`, the YAML of a `PRM`'s dependency changes) and this
+/// package's own `schemas/` (`change-report`, the embedded section of a
+/// change report). `tool/bundle_schemas.dart` copies them into
 /// `bundled_schemas.g.dart`, and [registerBundledSchemas] adds them to
 /// `tom_doc_specs`' [JsonSchemaRegistry], so an embedded section that names
 /// one by its `$id` is checked offline. Publishing them into `tom_binaries`
-/// is a step of the model release (`tom_binaries/schemas/publish_schema.py`).
+/// is a step of the owner's release (`tom_binaries/schemas/publish_schema.py`).
+///
+/// A folder may also hold the DocSpecs schema of a document the binary
+/// writes, `<id>/<version>/<id>.<version>.docspecs-schema.yaml` (today
+/// `change-report/1.0`): bundled as [tomSpecsBundledDocSpecsSchemas], so the
+/// binary validates what it writes without a workspace.
 library;
 
 import 'dart:convert';
@@ -15,11 +21,14 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:tom_doc_specs/tom_doc_specs.dart' show JsonSchemaRegistry;
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+    show SpecSchemaResolver, specBundledJsonSchemas;
 
 import 'bundled_schemas.g.dart';
 import 'dart_format.dart';
 
-export 'bundled_schemas.g.dart' show tomSpecsBundledSchemas;
+export 'bundled_schemas.g.dart'
+    show tomSpecsBundledSchemas, tomSpecsBundledDocSpecsSchemas;
 
 bool _registered = false;
 
@@ -32,9 +41,20 @@ void registerBundledSchemas() {
   _registered = true;
 }
 
+/// A resolver of the runtime's checker over the runtime's bundled copies
+/// and this binary's ([tomSpecsBundledSchemas]); this binary's win for a
+/// `$id` both hold. [overrideDirs] are searched first.
+SpecSchemaResolver tomSpecsSchemaResolver({
+  List<String> overrideDirs = const [],
+}) => SpecSchemaResolver(
+  overrideDirs: overrideDirs,
+  bundled: {...specBundledJsonSchemas, ...tomSpecsBundledSchemas},
+);
+
 /// The Dart source of `bundled_schemas.g.dart` for the schemas under
-/// [source], laid out `<id>/<version>/<id>.schema.json` with each `$id`
-/// ending in that path.
+/// [sources], each laid out `<id>/<version>/<id>.schema.json` with each
+/// `$id` ending in that path, and the DocSpecs schemas
+/// `<id>/<version>/<id>.<version>.docspecs-schema.yaml` beside them.
 ///
 /// The source comes out as the formatter writes it, in the language version
 /// of the package holding [target] (the generated file is inside the
@@ -43,51 +63,87 @@ void registerBundledSchemas() {
 /// Throws a [FormatException] for a file out of that layout, a schema without
 /// a string `$id`, an `$id` that does not end in its path, or one bundled
 /// twice.
-String generateBundledSchemas(Directory source, {required String target}) {
-  final files =
-      source
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.schema.json'))
-          .toList()
-        ..sort((a, b) => a.path.compareTo(b.path));
-
+String generateBundledSchemas(
+  List<Directory> sources, {
+  required String target,
+}) {
   final entries = <String, String>{};
-  for (final file in files) {
-    final rel = p.posix.joinAll(
-      p.split(p.relative(file.path, from: source.path)),
-    );
-    final parts = rel.split('/');
-    if (parts.length != 3 || parts[2] != '${parts[0]}.schema.json') {
-      throw FormatException('$rel: expected <id>/<version>/<id>.schema.json');
+  final docSpecs = <String, String>{};
+  for (final source in sources) {
+    final files =
+        source
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where(
+              (f) =>
+                  f.path.endsWith('.schema.json') ||
+                  f.path.endsWith('.docspecs-schema.yaml'),
+            )
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
+    for (final file in files) {
+      final rel = p.posix.joinAll(
+        p.split(p.relative(file.path, from: source.path)),
+      );
+      final parts = rel.split('/');
+      if (file.path.endsWith('.docspecs-schema.yaml')) {
+        if (parts.length != 3 ||
+            parts[2] != '${parts[0]}.${parts[1]}.docspecs-schema.yaml') {
+          throw FormatException(
+            '$rel: expected <id>/<version>/<id>.<version>.docspecs-schema.yaml',
+          );
+        }
+        final key = '${parts[0]}/${parts[1]}';
+        if (docSpecs.containsKey(key)) {
+          throw FormatException('$rel: DocSpecs schema $key is bundled twice');
+        }
+        docSpecs[key] = file.readAsStringSync();
+        continue;
+      }
+      if (parts.length != 3 || parts[2] != '${parts[0]}.schema.json') {
+        throw FormatException('$rel: expected <id>/<version>/<id>.schema.json');
+      }
+      final decoded = jsonDecode(file.readAsStringSync());
+      if (decoded is! Map<String, dynamic> || decoded[r'$id'] is! String) {
+        throw FormatException('$rel: a schema object with a string \$id');
+      }
+      final id = decoded[r'$id'] as String;
+      if (!id.endsWith('/$rel')) {
+        throw FormatException('$rel: its \$id $id does not end in /$rel');
+      }
+      if (entries.containsKey(id)) {
+        throw FormatException('$rel: \$id $id is bundled twice');
+      }
+      // Compact, canonical JSON: the constant holds the schema, not its
+      // layout.
+      entries[id] = jsonEncode(decoded);
     }
-    final decoded = jsonDecode(file.readAsStringSync());
-    if (decoded is! Map<String, dynamic> || decoded[r'$id'] is! String) {
-      throw FormatException('$rel: a schema object with a string \$id');
-    }
-    final id = decoded[r'$id'] as String;
-    if (!id.endsWith('/$rel')) {
-      throw FormatException('$rel: its \$id $id does not end in /$rel');
-    }
-    if (entries.containsKey(id)) {
-      throw FormatException('$rel: \$id $id is bundled twice');
-    }
-    // Compact, canonical JSON: the constant holds the schema, not its layout.
-    entries[id] = jsonEncode(decoded);
   }
 
   final buffer = StringBuffer()
     ..writeln('// GENERATED by tool/bundle_schemas.dart from')
-    ..writeln('// tom_specs_model/schemas/<id>/<version>/<id>.schema.json.')
+    ..writeln('// tom_specs_model/schemas/ and tom_specs_clitool/schemas/,')
+    ..writeln('// <id>/<version>/<id>.schema.json and')
+    ..writeln('// <id>/<version>/<id>.<version>.docspecs-schema.yaml.')
     ..writeln('// Do not edit by hand: change the source schema and run')
     ..writeln(
-      '// `dart run tool/bundle_schemas.dart ../tom_specs_model/schemas`.',
+      '// `dart run tool/bundle_schemas.dart ../tom_specs_model/schemas '
+      'schemas`.',
     )
     ..writeln()
     ..writeln('/// The JSON Schemas TomSpecs owns, by `\$id`: the JSON text of')
     ..writeln('/// each, registered by `registerBundledSchemas`.')
     ..writeln('const Map<String, String> tomSpecsBundledSchemas = {');
   for (final MapEntry(:key, :value) in entries.entries) {
+    buffer.writeln('  ${_dartString(key)}: ${_dartString(value)},');
+  }
+  buffer
+    ..writeln('};')
+    ..writeln()
+    ..writeln('/// The DocSpecs schemas of the documents the binary writes, by')
+    ..writeln('/// `<id>/<version>`: the YAML text of each.')
+    ..writeln('const Map<String, String> tomSpecsBundledDocSpecsSchemas = {');
+  for (final MapEntry(:key, :value) in docSpecs.entries) {
     buffer.writeln('  ${_dartString(key)}: ${_dartString(value)},');
   }
   buffer.writeln('};');

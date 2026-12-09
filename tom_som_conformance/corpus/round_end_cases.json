@@ -1,0 +1,3008 @@
+{
+  "description": "The end of a review round (tom_specs_release_cycles.md §RCY-MRK-RND; tom_specs_model/doc/tom_specs_change_report.md): compareSpecVersions — two versions of a document compared value by value, list items matched by section id, embedded values by item key — the views a value is read through, diffEmbeddedValues, and roundEnd — the changes with their change items and attribution, the changed sections as they stood and stand, the change report and the documents with their release change marks removed, and the refusals. Model: change_marks.meta.json; schemas: change_schemas/; document files are relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/round_end/<language>.log.",
+  "model": "change_marks.meta.json",
+  "schemas": "change_schemas",
+  "cases": [
+    {
+      "name": "views",
+      "kind": "views",
+      "texts": [
+        "Plain text.",
+        "The limit is {~~30~>15~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} days.",
+        "Export{++ and log++}{#CHI-ITEM-3} and {++sign++} it.",
+        "A {--needless --}{#CHI-ITEM-3}word and a {==highlight==}{>>why?<<}.",
+        "Text.\n\n> **❓ RQ-1 — scope:** Is it in?\n> **Answer:** yes\n\nMore.",
+        "`{++code++}{#CHI-ITEM-3}` stays."
+      ],
+      "expect": {
+        "rows": [
+          [
+            "Plain text.",
+            "Plain text.",
+            "Plain text."
+          ],
+          [
+            "The limit is {~~30~>15~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} days.",
+            "The limit is 15 days.",
+            "The limit is 30 days."
+          ],
+          [
+            "Export{++ and log++}{#CHI-ITEM-3} and {++sign++} it.",
+            "Export and log and it.",
+            "Export and it."
+          ],
+          [
+            "A {--needless --}{#CHI-ITEM-3}word and a {==highlight==}{>>why?<<}.",
+            "A word and a highlight.",
+            "A needless word and a highlight."
+          ],
+          [
+            "Text.\n\n> **❓ RQ-1 — scope:** Is it in?\n> **Answer:** yes\n\nMore.",
+            "Text.\n\nMore.",
+            "Text.\n\nMore."
+          ],
+          [
+            "`{++code++}{#CHI-ITEM-3}` stays.",
+            "`{++code++}{#CHI-ITEM-3}` stays.",
+            "`{++code++}{#CHI-ITEM-3}` stays."
+          ]
+        ]
+      }
+    },
+    {
+      "name": "embedded-keyed",
+      "kind": "embeddedDiff",
+      "itemKey": "id",
+      "from": [
+        {
+          "id": "A",
+          "n": 1,
+          "m": {
+            "x": "a",
+            "y": "b"
+          }
+        },
+        {
+          "id": "B",
+          "n": 2
+        },
+        {
+          "id": "C",
+          "n": 3
+        }
+      ],
+      "to": [
+        {
+          "id": "C",
+          "n": 3
+        },
+        {
+          "id": "A",
+          "n": 1,
+          "m": {
+            "x": "z",
+            "w": "new"
+          },
+          "l": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "D",
+          "n": 4
+        }
+      ],
+      "expect": {
+        "changes": [
+          {
+            "kind": "changed",
+            "key": "A",
+            "pointer": "/m/x",
+            "old": "a",
+            "new": "z"
+          },
+          {
+            "kind": "added",
+            "key": "A",
+            "pointer": "/m/w",
+            "old": null,
+            "new": "new"
+          },
+          {
+            "kind": "removed",
+            "key": "A",
+            "pointer": "/m/y",
+            "old": "b",
+            "new": null
+          },
+          {
+            "kind": "added",
+            "key": "A",
+            "pointer": "/l",
+            "old": null,
+            "new": [
+              1,
+              2
+            ]
+          },
+          {
+            "kind": "added",
+            "key": "D",
+            "pointer": "",
+            "old": null,
+            "new": {
+              "id": "D",
+              "n": 4
+            }
+          },
+          {
+            "kind": "removed",
+            "key": "B",
+            "pointer": "",
+            "old": {
+              "id": "B",
+              "n": 2
+            },
+            "new": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "embedded-keyless-entries",
+      "kind": "embeddedDiff",
+      "itemKey": "id",
+      "from": [
+        {
+          "n": 1
+        },
+        {
+          "id": "A"
+        },
+        {
+          "id": "A",
+          "twice": true
+        }
+      ],
+      "to": [
+        {
+          "n": 2
+        },
+        {
+          "id": "A"
+        }
+      ],
+      "expect": {
+        "changes": [
+          {
+            "kind": "changed",
+            "key": null,
+            "pointer": "/n",
+            "old": 1,
+            "new": 2
+          },
+          {
+            "kind": "removed",
+            "key": "A",
+            "pointer": "",
+            "old": {
+              "id": "A",
+              "twice": true
+            },
+            "new": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "embedded-unkeyed",
+      "kind": "embeddedDiff",
+      "from": {
+        "a": [
+          1,
+          2
+        ],
+        "b": {
+          "c": "d"
+        },
+        "e": null
+      },
+      "to": {
+        "a": [
+          1,
+          2,
+          3
+        ],
+        "b": {
+          "c": "d"
+        },
+        "f": false
+      },
+      "expect": {
+        "changes": [
+          {
+            "kind": "changed",
+            "key": null,
+            "pointer": "/a",
+            "old": [
+              1,
+              2
+            ],
+            "new": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "kind": "added",
+            "key": null,
+            "pointer": "/f",
+            "old": null,
+            "new": false
+          },
+          {
+            "kind": "removed",
+            "key": null,
+            "pointer": "/e",
+            "old": null,
+            "new": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-change",
+      "kind": "compare",
+      "from": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "to": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "view": "release",
+      "model": true,
+      "expect": {
+        "comparison": {
+          "changes": [],
+          "renamed": {}
+        }
+      }
+    },
+    {
+      "name": "values",
+      "kind": "compare",
+      "from": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "to": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "statement",
+            "value": "Tenant export, signed"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "priority",
+            "value": ""
+          },
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "owner",
+            "value": "platform"
+          },
+          {
+            "op": "content",
+            "path": "SBP/SCOPE",
+            "value": "The release covers it all."
+          },
+          {
+            "op": "content",
+            "path": "SBP/content",
+            "value": ""
+          },
+          {
+            "op": "headline",
+            "path": "SBP/requirements/FRE-REQU-LST-2",
+            "value": "Delegation expiry"
+          },
+          {
+            "op": "codeSpec",
+            "path": "SBP/requirements/FRE-REQU-LST-1",
+            "value": "CsTenant.export"
+          },
+          {
+            "op": "units",
+            "path": "SBP/requirements/FRE-REQU-LST-1",
+            "value": "server"
+          }
+        ]
+      },
+      "view": "release",
+      "model": true,
+      "expect": {
+        "comparison": {
+          "changes": [
+            {
+              "kind": "changed",
+              "what": "content",
+              "path": "SBP/SCOPE",
+              "fromPath": "SBP/SCOPE",
+              "field": null,
+              "section": "SBP/SCOPE",
+              "sectionId": null,
+              "old": "The release covers the export.\n\nSessions expire after 30 minutes of inactivity.",
+              "new": "The release covers it all.",
+              "embedded": null
+            },
+            {
+              "kind": "removed",
+              "what": "content",
+              "path": "SBP/content",
+              "fromPath": "SBP/content",
+              "field": null,
+              "section": "SBP",
+              "sectionId": null,
+              "old": "The Tom UAM Solution Blueprint, cut down.",
+              "new": null,
+              "embedded": null
+            },
+            {
+              "kind": "added",
+              "what": "codeSpec",
+              "path": "SBP/requirements/FRE-REQU-LST-1",
+              "fromPath": null,
+              "field": "@codeSpec",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "sectionId": null,
+              "old": null,
+              "new": "CsTenant.export",
+              "embedded": null
+            },
+            {
+              "kind": "added",
+              "what": "units",
+              "path": "SBP/requirements/FRE-REQU-LST-1",
+              "fromPath": null,
+              "field": "@units",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "sectionId": null,
+              "old": null,
+              "new": "server",
+              "embedded": null
+            },
+            {
+              "kind": "added",
+              "what": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "fromPath": null,
+              "field": "owner",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "sectionId": null,
+              "old": null,
+              "new": "platform",
+              "embedded": null
+            },
+            {
+              "kind": "removed",
+              "what": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "priority",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "sectionId": null,
+              "old": "high",
+              "new": null,
+              "embedded": null
+            },
+            {
+              "kind": "changed",
+              "what": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "sectionId": null,
+              "old": "Tenant export",
+              "new": "Tenant export, signed",
+              "embedded": null
+            },
+            {
+              "kind": "added",
+              "what": "headline",
+              "path": "SBP/requirements/FRE-REQU-LST-2",
+              "fromPath": null,
+              "field": "@headline",
+              "section": "SBP/requirements/FRE-REQU-LST-2",
+              "sectionId": null,
+              "old": null,
+              "new": "Delegation expiry",
+              "embedded": null
+            }
+          ],
+          "renamed": {}
+        }
+      }
+    },
+    {
+      "name": "items",
+      "kind": "compare",
+      "from": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "to": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-7"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Audit export"
+          },
+          {
+            "op": "removeItem",
+            "path": "SBP/STAGE-STAG-LST-1"
+          },
+          {
+            "op": "itemId",
+            "path": "SBP/EXTINT-ITEM-LST-1",
+            "sectionId": "EXTINT-ITEM-9"
+          },
+          {
+            "op": "moveItem",
+            "path": "SBP/requirements/FRE-REQU-LST-2",
+            "toIndex": 0
+          },
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "statement",
+            "value": "Tenant export, moved"
+          }
+        ]
+      },
+      "view": "release",
+      "model": true,
+      "expect": {
+        "comparison": {
+          "changes": [
+            {
+              "kind": "changed",
+              "what": "itemId",
+              "path": "SBP/EXTINT-ITEM-LST-1",
+              "fromPath": "SBP/EXTINT-ITEM-LST-1",
+              "field": null,
+              "section": "SBP/EXTINT-ITEM-LST-1",
+              "sectionId": "EXTINT-ITEM-9",
+              "old": "EXTINT-ITEM-1",
+              "new": "EXTINT-ITEM-9",
+              "embedded": null
+            },
+            {
+              "kind": "added",
+              "what": "item",
+              "path": "SBP/FPE-ITEM-LST-3",
+              "fromPath": null,
+              "field": null,
+              "section": "SBP/FPE-ITEM-LST-3",
+              "sectionId": "FPE-ITEM-7",
+              "old": null,
+              "new": null,
+              "embedded": null
+            },
+            {
+              "kind": "removed",
+              "what": "item",
+              "path": "SBP/STAGE-STAG-LST-1",
+              "fromPath": "SBP/STAGE-STAG-LST-1",
+              "field": null,
+              "section": "SBP/STAGE-STAG-LST-1",
+              "sectionId": "STAGE-STAG-1",
+              "old": null,
+              "new": null,
+              "embedded": null
+            },
+            {
+              "kind": "changed",
+              "what": "order",
+              "path": "SBP/requirements/FRE-REQU-LST",
+              "fromPath": "SBP/requirements/FRE-REQU-LST",
+              "field": null,
+              "section": "SBP/requirements/FRE-REQU-LST",
+              "sectionId": null,
+              "old": "FRE-REQU-1,FRE-REQU-2",
+              "new": "FRE-REQU-2,FRE-REQU-1",
+              "embedded": null
+            },
+            {
+              "kind": "changed",
+              "what": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-2/content",
+              "field": "statement",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "sectionId": null,
+              "old": "Delegation expiry",
+              "new": "Tenant export, moved",
+              "embedded": null
+            }
+          ],
+          "renamed": {
+            "SBP/requirements/FRE-REQU-LST-1": "SBP/requirements/FRE-REQU-LST-2",
+            "SBP/requirements/FRE-REQU-LST-2": "SBP/requirements/FRE-REQU-LST-1",
+            "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1"
+          }
+        }
+      }
+    },
+    {
+      "name": "items-removed-and-added-with-values",
+      "kind": "compare",
+      "from": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "to": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "removeItem",
+            "path": "SBP/requirements/FRE-REQU-LST-2"
+          },
+          {
+            "op": "addItem",
+            "path": "SBP/requirements/ORRQ-REQU-LST"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/requirements/ORRQ-REQU-LST-2/content",
+            "field": "statement",
+            "value": "Retain"
+          },
+          {
+            "op": "addItem",
+            "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content",
+            "field": "given",
+            "value": "a tenant"
+          }
+        ]
+      },
+      "view": "release",
+      "model": true,
+      "expect": {
+        "comparison": {
+          "changes": [
+            {
+              "kind": "added",
+              "what": "item",
+              "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1",
+              "fromPath": null,
+              "field": null,
+              "section": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1",
+              "sectionId": "FACRIT-CRIT-1",
+              "old": null,
+              "new": null,
+              "embedded": null
+            },
+            {
+              "kind": "removed",
+              "what": "item",
+              "path": "SBP/requirements/FRE-REQU-LST-2",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-2",
+              "field": null,
+              "section": "SBP/requirements/FRE-REQU-LST-2",
+              "sectionId": "FRE-REQU-2",
+              "old": null,
+              "new": null,
+              "embedded": null
+            },
+            {
+              "kind": "added",
+              "what": "item",
+              "path": "SBP/requirements/ORRQ-REQU-LST-2",
+              "fromPath": null,
+              "field": null,
+              "section": "SBP/requirements/ORRQ-REQU-LST-2",
+              "sectionId": "ORRQ-REQU-2",
+              "old": null,
+              "new": null,
+              "embedded": null
+            }
+          ],
+          "renamed": {}
+        }
+      }
+    },
+    {
+      "name": "marks-and-annotations",
+      "kind": "compare",
+      "from": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "markFormField",
+            "path": "SBP/requirements/FRE-REQU-LST-2/content",
+            "field": "statement",
+            "value": "Delegation expiry at midnight"
+          }
+        ]
+      },
+      "to": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "markFormField",
+            "path": "SBP/requirements/FRE-REQU-LST-2/content",
+            "field": "statement",
+            "value": "Delegation expiry at midnight"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "description",
+            "value": "A tenant administrator exports the tenant.{++ Signed.++}"
+          },
+          {
+            "op": "content",
+            "path": "SBP/SCOPE",
+            "value": "The release covers the export.\n\n> ⬆️ **C-1** (bob, 2027-03-01T10:00+01:00): and the import?\n\nSessions expire after 30 minutes of inactivity."
+          },
+          {
+            "op": "markFormField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "statement",
+            "value": "Tenant export with audit"
+          }
+        ]
+      },
+      "view": "release",
+      "model": true,
+      "expect": {
+        "comparison": {
+          "changes": [
+            {
+              "kind": "changed",
+              "what": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "sectionId": null,
+              "old": "Tenant export",
+              "new": "Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}",
+              "embedded": null
+            }
+          ],
+          "renamed": {}
+        }
+      }
+    },
+    {
+      "name": "marks-and-annotations-raw",
+      "kind": "compare",
+      "from": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "markFormField",
+            "path": "SBP/requirements/FRE-REQU-LST-2/content",
+            "field": "statement",
+            "value": "Delegation expiry at midnight"
+          }
+        ]
+      },
+      "to": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "markFormField",
+            "path": "SBP/requirements/FRE-REQU-LST-2/content",
+            "field": "statement",
+            "value": "Delegation expiry at midnight"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "description",
+            "value": "A tenant administrator exports the tenant.{++ Signed.++}"
+          }
+        ]
+      },
+      "view": "raw",
+      "model": true,
+      "expect": {
+        "comparison": {
+          "changes": [
+            {
+              "kind": "changed",
+              "what": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "description",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "sectionId": null,
+              "old": "A tenant administrator exports the tenant.",
+              "new": "A tenant administrator exports the tenant.{++ Signed.++}",
+              "embedded": null
+            }
+          ],
+          "renamed": {}
+        }
+      }
+    },
+    {
+      "name": "embedded",
+      "kind": "compare",
+      "from": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "to": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "markEmbedded",
+            "path": "SBP/tasks/content",
+            "value": [
+              {
+                "id": "T-1",
+                "title": "Export audit",
+                "description": "Write the export to the audit log, signed.",
+                "status": "open",
+                "due": "2027-03-01",
+                "details": {
+                  "rationale": "Auditors ask for it.",
+                  "owner": "security"
+                }
+              },
+              {
+                "id": "T-3",
+                "title": "Import",
+                "description": "Read an export back.",
+                "status": "open"
+              }
+            ]
+          }
+        ]
+      },
+      "view": "release",
+      "model": true,
+      "expect": {
+        "comparison": {
+          "changes": [
+            {
+              "kind": "changed",
+              "what": "content",
+              "path": "SBP/tasks/content",
+              "fromPath": "SBP/tasks/content",
+              "field": null,
+              "section": "SBP/tasks",
+              "sectionId": null,
+              "old": "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15",
+              "new": "- id: T-1\n  title: Export audit\n  description: Write the export to the audit {~~ log. ~> log, signed. ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: security\n- id: T-3\n  title: Import\n  description: Read an export back.\n  status: open",
+              "embedded": [
+                {
+                  "kind": "changed",
+                  "key": "T-1",
+                  "pointer": "/description",
+                  "old": "Write the export to the audit log.",
+                  "new": "Write the export to the audit log, signed."
+                },
+                {
+                  "kind": "changed",
+                  "key": "T-1",
+                  "pointer": "/details/owner",
+                  "old": "platform",
+                  "new": "security"
+                },
+                {
+                  "kind": "added",
+                  "key": "T-3",
+                  "pointer": "",
+                  "old": null,
+                  "new": {
+                    "id": "T-3",
+                    "title": "Import",
+                    "description": "Read an export back.",
+                    "status": "open"
+                  }
+                },
+                {
+                  "kind": "removed",
+                  "key": "T-2",
+                  "pointer": "",
+                  "old": {
+                    "id": "T-2",
+                    "title": "Expiry job",
+                    "description": "Run the expiry job every hour.",
+                    "status": "open",
+                    "due": "2027-03-15"
+                  },
+                  "new": null
+                }
+              ]
+            }
+          ],
+          "renamed": {}
+        }
+      }
+    },
+    {
+      "name": "embedded-without-model",
+      "kind": "compare",
+      "from": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "to": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "embedded",
+            "path": "SBP/tasks/content",
+            "value": [
+              {
+                "id": "T-1",
+                "title": "Export audit",
+                "description": "Write the export to the audit log.",
+                "status": "open",
+                "due": "2027-03-01",
+                "details": {
+                  "rationale": "Auditors ask for it.",
+                  "owner": "platform"
+                }
+              },
+              {
+                "id": "T-2",
+                "title": "Expiry job",
+                "description": "Run the expiry job every hour.",
+                "status": "done",
+                "due": "2027-03-15"
+              }
+            ]
+          }
+        ]
+      },
+      "view": "release",
+      "model": false,
+      "expect": {
+        "comparison": {
+          "changes": [
+            {
+              "kind": "changed",
+              "what": "content",
+              "path": "SBP/tasks/content",
+              "fromPath": "SBP/tasks/content",
+              "field": null,
+              "section": "SBP/tasks",
+              "sectionId": null,
+              "old": "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15",
+              "new": "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: done\n  due: 2027-03-15",
+              "embedded": null
+            }
+          ],
+          "renamed": {}
+        }
+      }
+    },
+    {
+      "name": "items-without-model",
+      "kind": "compare",
+      "from": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "to": {
+        "name": "a.sbp.tomspecs.yaml",
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "removeItem",
+            "path": "SBP/STAGE-STAG-LST-1"
+          },
+          {
+            "op": "addItem",
+            "path": "SBP/STAGE-STAG-LST"
+          }
+        ]
+      },
+      "view": "release",
+      "model": false,
+      "expect": {
+        "comparison": {
+          "changes": [
+            {
+              "kind": "removed",
+              "what": "item",
+              "path": "SBP/STAGE-STAG-LST-1",
+              "fromPath": "SBP/STAGE-STAG-LST-1",
+              "field": null,
+              "section": "SBP/STAGE-STAG-LST-1",
+              "sectionId": "STAGE-STAG-1",
+              "old": null,
+              "new": null,
+              "embedded": null
+            },
+            {
+              "kind": "added",
+              "what": "item",
+              "path": "SBP/STAGE-STAG-LST-3",
+              "fromPath": null,
+              "field": null,
+              "section": "SBP/STAGE-STAG-LST-3",
+              "sectionId": null,
+              "old": null,
+              "new": null,
+              "embedded": null
+            }
+          ],
+          "renamed": {}
+        }
+      }
+    },
+    {
+      "name": "round-with-marked-and-unmarked-changes",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "markFormField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "value": "Tenant export with audit"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "field": "statement",
+              "value": "Delegation expiry by hand"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "description",
+              "value": "A tenant administrator exports the tenant.{++ Signed.++}"
+            },
+            {
+              "op": "markHeadline",
+              "path": "SBP/requirements/FRE-REQU-LST-1",
+              "value": "Tenant export, audited"
+            },
+            {
+              "op": "markAddItem",
+              "path": "SBP/FPE-ITEM-LST",
+              "sectionId": "FPE-ITEM-3"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/FPE-ITEM-LST-3/content",
+              "field": "name",
+              "value": "Audit export"
+            },
+            {
+              "op": "markRemoveItem",
+              "path": "SBP/STAGE-STAG-LST-1",
+              "items": [
+                "CHI-ITEM-1"
+              ]
+            },
+            {
+              "op": "addItem",
+              "path": "SBP/requirements/ORRQ-REQU-LST"
+            },
+            {
+              "op": "codeSpec",
+              "path": "SBP/requirements/FRE-REQU-LST-2",
+              "value": "CsDelegation"
+            },
+            {
+              "op": "markItemId",
+              "path": "SBP/EXTINT-ITEM-LST-1",
+              "sectionId": "EXTINT-ITEM-9"
+            },
+            {
+              "op": "markMoveItem",
+              "path": "SBP/FPE-ITEM-LST-2",
+              "toIndex": 0
+            }
+          ]
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor"
+          },
+          "round": "round-2",
+          "step": "03_review",
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "a.sbp.tomspecs.yaml"
+          ],
+          "changes": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/EXTINT-ITEM-LST-1",
+              "fromPath": "SBP/EXTINT-ITEM-LST-1",
+              "section": "SBP/EXTINT-ITEM-LST-1",
+              "chain": "SBP > EXTINT-ITEM-LST > EXTINT-ITEM-9",
+              "kind": "changed",
+              "what": "itemId",
+              "field": null,
+              "sectionId": "EXTINT-ITEM-9",
+              "changeItems": [
+                "CHI-ITEM-3"
+              ],
+              "unattributed": false,
+              "old": "EXTINT-ITEM-1",
+              "new": "EXTINT-ITEM-9"
+            },
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/FPE-ITEM-LST",
+              "fromPath": "SBP/FPE-ITEM-LST",
+              "section": "SBP/FPE-ITEM-LST",
+              "chain": "SBP > FPE-ITEM-LST",
+              "kind": "changed",
+              "what": "order",
+              "field": null,
+              "sectionId": null,
+              "changeItems": [
+                "CHI-ITEM-3"
+              ],
+              "unattributed": false,
+              "old": "FPE-ITEM-1,FPE-ITEM-2",
+              "new": "FPE-ITEM-2,FPE-ITEM-1"
+            },
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/FPE-ITEM-LST-3",
+              "fromPath": null,
+              "section": "SBP/FPE-ITEM-LST-3",
+              "chain": "SBP > FPE-ITEM-LST > FPE-ITEM-3",
+              "kind": "added",
+              "what": "item",
+              "field": null,
+              "sectionId": "FPE-ITEM-3",
+              "changeItems": [
+                "CHI-ITEM-3"
+              ],
+              "unattributed": false,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/STAGE-STAG-LST-1",
+              "fromPath": "SBP/STAGE-STAG-LST-1",
+              "section": "SBP/STAGE-STAG-LST-1",
+              "chain": "SBP > STAGE-STAG-LST > STAGE-STAG-1",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "STAGE-STAG-1",
+              "changeItems": [
+                "CHI-ITEM-1"
+              ],
+              "unattributed": false,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-1",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-1",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-1",
+              "kind": "changed",
+              "what": "headline",
+              "field": "@headline",
+              "sectionId": null,
+              "changeItems": [
+                "CHI-ITEM-3"
+              ],
+              "unattributed": false,
+              "old": "Tenant export",
+              "new": "Tenant {~~ export ~> export, audited ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}"
+            },
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-1/content",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-1",
+              "kind": "changed",
+              "what": "formField",
+              "field": "statement",
+              "sectionId": null,
+              "changeItems": [
+                "CHI-ITEM-3"
+              ],
+              "unattributed": false,
+              "old": "Tenant export",
+              "new": "Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}"
+            },
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-2",
+              "fromPath": null,
+              "section": "SBP/requirements/FRE-REQU-LST-2",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-2",
+              "kind": "added",
+              "what": "codeSpec",
+              "field": "@codeSpec",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": "CsDelegation"
+            },
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-2/content",
+              "section": "SBP/requirements/FRE-REQU-LST-2",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-2",
+              "kind": "changed",
+              "what": "formField",
+              "field": "statement",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "Delegation expiry",
+              "new": "Delegation expiry by hand"
+            },
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/ORRQ-REQU-LST-2",
+              "fromPath": null,
+              "section": "SBP/requirements/ORRQ-REQU-LST-2",
+              "chain": "SBP > REQS > ORRQ-REQU-LST > ORRQ-REQU-2",
+              "kind": "added",
+              "what": "item",
+              "field": null,
+              "sectionId": "ORRQ-REQU-2",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            }
+          ],
+          "sections": [
+            {
+              "number": 1,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/EXTINT-ITEM-LST-1",
+              "chain": "SBP > EXTINT-ITEM-LST > EXTINT-ITEM-9",
+              "start": "## <!--[EXTINT-ITEM-LST]--> <a id=\"EXTINT-ITEM-LST\"></a> External Interfaces\n\n::: {.records}\n| Id | Name | Provider |\n| --- | --- | --- |\n| <a id=\"EXTINT-ITEM-1\"></a>EXTINT-ITEM-1 | Tenant export API | tom_core |\n:::",
+              "now": "### <!--[EXTINT-ITEM-9] changes=\"CHI-ITEM-3\"--> <a id=\"EXTINT-ITEM-9\"></a> External Interface 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Name | Tenant export API |\n| Provider | tom_core |",
+              "changes": [
+                0
+              ]
+            },
+            {
+              "number": 2,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/FPE-ITEM-LST",
+              "chain": "SBP > FPE-ITEM-LST",
+              "start": "## <!--[FPE-ITEM-LST]--> <a id=\"FPE-ITEM-LST\"></a> Features\n\n::: {.records}\n| Id | Name |\n| --- | --- |\n| <a id=\"FPE-ITEM-1\"></a>FPE-ITEM-1 | Tenant export |\n| <a id=\"FPE-ITEM-2\"></a>FPE-ITEM-2 | Invoice export |\n:::",
+              "now": "## <!--[FPE-ITEM-LST]--> <a id=\"FPE-ITEM-LST\"></a> Features",
+              "changes": [
+                1
+              ]
+            },
+            {
+              "number": 3,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/FPE-ITEM-LST-3",
+              "chain": "SBP > FPE-ITEM-LST > FPE-ITEM-3",
+              "start": null,
+              "now": "### <!--[FPE-ITEM-3] changes=\"CHI-ITEM-3\"--> <a id=\"FPE-ITEM-3\"></a> Feature Priority 3\n\n| TomSpecField | Value |\n| --- | --- |\n| Name | Audit export |",
+              "changes": [
+                2
+              ]
+            },
+            {
+              "number": 4,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/STAGE-STAG-LST-1",
+              "chain": "SBP > STAGE-STAG-LST > STAGE-STAG-1",
+              "start": "## <!--[STAGE-STAG-LST]--> <a id=\"STAGE-STAG-LST\"></a> Stages\n\n::: {.records}\n| Id | Name |\n| --- | --- |\n| <a id=\"STAGE-STAG-1\"></a>STAGE-STAG-1 | Stage 1 |\n| <a id=\"STAGE-STAG-2\"></a>STAGE-STAG-2 | Stage 2 |\n:::",
+              "now": null,
+              "changes": [
+                3
+              ]
+            },
+            {
+              "number": 5,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-1",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-1",
+              "start": "#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |",
+              "now": "#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1,CHI-ITEM-3\"--> <a id=\"FRE-REQU-1\"></a> Tenant {~~ export ~> export, audited ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} |\n| Description | A tenant administrator exports the tenant.{++ Signed.++} |\n| Priority | high |\n| Effort | 8 |",
+              "changes": [
+                4,
+                5
+              ]
+            },
+            {
+              "number": 6,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-2",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-2",
+              "start": null,
+              "now": "#### <!--[FRE-REQU-2] codeSpec=\"CsDelegation\"--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry by hand |\n| Description | A delegation ends at the end of its validity window. |",
+              "changes": [
+                6,
+                7
+              ]
+            },
+            {
+              "number": 7,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/ORRQ-REQU-LST-2",
+              "chain": "SBP > REQS > ORRQ-REQU-LST > ORRQ-REQU-2",
+              "start": null,
+              "now": null,
+              "changes": [
+                8
+              ]
+            }
+          ],
+          "unattributed": 3,
+          "removed": {
+            "a.sbp.tomspecs.yaml": [
+              {
+                "path": "SBP/requirements/FRE-REQU-LST-1",
+                "field": "@headline"
+              },
+              {
+                "path": "SBP/requirements/FRE-REQU-LST-1/content",
+                "field": "statement"
+              }
+            ]
+          }
+        },
+        "report": "<!-- docspec: change-report/1.0 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nStep: 03_review\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: a.sbp.tomspecs.yaml\nSummary: 9 change(s) in 7 section(s), 3 unattributed\n\n## <!--[SECTIONS]--> Changed Sections\n\nEvery section the round changed, as it stood at the round start and as it stands now, with all its markers.\n\n### <!--[CS-1]--> a.sbp.tomspecs.yaml: SBP > EXTINT-ITEM-LST > EXTINT-ITEM-9\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/EXTINT-ITEM-LST-1\nChangeItems: CHI-ITEM-3\nUnattributed: 0\nChanges: changed section id (CHI-ITEM-3)\n\n#### <!--[START-1]--> At the Round Start\n\n```markdown\n## <!--[EXTINT-ITEM-LST]--> <a id=\"EXTINT-ITEM-LST\"></a> External Interfaces\n\n::: {.records}\n| Id | Name | Provider |\n| --- | --- | --- |\n| <a id=\"EXTINT-ITEM-1\"></a>EXTINT-ITEM-1 | Tenant export API | tom_core |\n:::\n```\n\n#### <!--[NOW-1]--> Now\n\n```markdown\n### <!--[EXTINT-ITEM-9] changes=\"CHI-ITEM-3\"--> <a id=\"EXTINT-ITEM-9\"></a> External Interface 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Name | Tenant export API |\n| Provider | tom_core |\n```\n\n### <!--[CS-2]--> a.sbp.tomspecs.yaml: SBP > FPE-ITEM-LST\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/FPE-ITEM-LST\nChangeItems: CHI-ITEM-3\nUnattributed: 0\nChanges: changed order (CHI-ITEM-3)\n\n#### <!--[START-2]--> At the Round Start\n\n```markdown\n## <!--[FPE-ITEM-LST]--> <a id=\"FPE-ITEM-LST\"></a> Features\n\n::: {.records}\n| Id | Name |\n| --- | --- |\n| <a id=\"FPE-ITEM-1\"></a>FPE-ITEM-1 | Tenant export |\n| <a id=\"FPE-ITEM-2\"></a>FPE-ITEM-2 | Invoice export |\n:::\n```\n\n#### <!--[NOW-2]--> Now\n\n```markdown\n## <!--[FPE-ITEM-LST]--> <a id=\"FPE-ITEM-LST\"></a> Features\n```\n\n### <!--[CS-3]--> a.sbp.tomspecs.yaml: SBP > FPE-ITEM-LST > FPE-ITEM-3\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/FPE-ITEM-LST-3\nChangeItems: CHI-ITEM-3\nUnattributed: 0\nChanges: added item FPE-ITEM-3 (CHI-ITEM-3)\n\n#### <!--[NOW-3]--> Now\n\n```markdown\n### <!--[FPE-ITEM-3] changes=\"CHI-ITEM-3\"--> <a id=\"FPE-ITEM-3\"></a> Feature Priority 3\n\n| TomSpecField | Value |\n| --- | --- |\n| Name | Audit export |\n```\n\n### <!--[CS-4]--> a.sbp.tomspecs.yaml: SBP > STAGE-STAG-LST > STAGE-STAG-1\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/STAGE-STAG-LST-1\nChangeItems: CHI-ITEM-1\nUnattributed: 0\nChanges: removed item STAGE-STAG-1 (CHI-ITEM-1)\n\n#### <!--[START-4]--> At the Round Start\n\n```markdown\n## <!--[STAGE-STAG-LST]--> <a id=\"STAGE-STAG-LST\"></a> Stages\n\n::: {.records}\n| Id | Name |\n| --- | --- |\n| <a id=\"STAGE-STAG-1\"></a>STAGE-STAG-1 | Stage 1 |\n| <a id=\"STAGE-STAG-2\"></a>STAGE-STAG-2 | Stage 2 |\n:::\n```\n\n### <!--[CS-5]--> a.sbp.tomspecs.yaml: SBP > REQS > FRE-REQU-LST > FRE-REQU-1\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/requirements/FRE-REQU-LST-1\nChangeItems: CHI-ITEM-3\nUnattributed: 0\nChanges: changed headline (CHI-ITEM-3); changed form field statement (CHI-ITEM-3)\n\n#### <!--[START-5]--> At the Round Start\n\n```markdown\n#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |\n```\n\n#### <!--[NOW-5]--> Now\n\n```markdown\n#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1,CHI-ITEM-3\"--> <a id=\"FRE-REQU-1\"></a> Tenant {~~ export ~> export, audited ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} |\n| Description | A tenant administrator exports the tenant.{++ Signed.++} |\n| Priority | high |\n| Effort | 8 |\n```\n\n### <!--[CS-6]--> a.sbp.tomspecs.yaml: SBP > REQS > FRE-REQU-LST > FRE-REQU-2\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/requirements/FRE-REQU-LST-2\nChangeItems: -\nUnattributed: 2\nChanges: added codeSpec, unattributed; changed form field statement, unattributed\n\n#### <!--[NOW-6]--> Now\n\n```markdown\n#### <!--[FRE-REQU-2] codeSpec=\"CsDelegation\"--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry by hand |\n| Description | A delegation ends at the end of its validity window. |\n```\n\n### <!--[CS-7]--> a.sbp.tomspecs.yaml: SBP > REQS > ORRQ-REQU-LST > ORRQ-REQU-2\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/requirements/ORRQ-REQU-LST-2\nChangeItems: -\nUnattributed: 1\nChanges: added item ORRQ-REQU-2, unattributed\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: 03_review\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - a.sbp.tomspecs.yaml\nsummary:\n  changes: 9\n  sections: 7\n  unattributed: 3\nchanges:\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/EXTINT-ITEM-LST-1\n    fromPath: SBP/EXTINT-ITEM-LST-1\n    section: SBP/EXTINT-ITEM-LST-1\n    chain: SBP > EXTINT-ITEM-LST > EXTINT-ITEM-9\n    kind: changed\n    what: itemId\n    field: null\n    sectionId: EXTINT-ITEM-9\n    changeItems:\n      - CHI-ITEM-3\n    unattributed: false\n    old: EXTINT-ITEM-1\n    new: EXTINT-ITEM-9\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/FPE-ITEM-LST\n    fromPath: SBP/FPE-ITEM-LST\n    section: SBP/FPE-ITEM-LST\n    chain: SBP > FPE-ITEM-LST\n    kind: changed\n    what: order\n    field: null\n    sectionId: null\n    changeItems:\n      - CHI-ITEM-3\n    unattributed: false\n    old: FPE-ITEM-1,FPE-ITEM-2\n    new: FPE-ITEM-2,FPE-ITEM-1\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/FPE-ITEM-LST-3\n    fromPath: null\n    section: SBP/FPE-ITEM-LST-3\n    chain: SBP > FPE-ITEM-LST > FPE-ITEM-3\n    kind: added\n    what: item\n    field: null\n    sectionId: FPE-ITEM-3\n    changeItems:\n      - CHI-ITEM-3\n    unattributed: false\n    old: null\n    new: null\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/STAGE-STAG-LST-1\n    fromPath: SBP/STAGE-STAG-LST-1\n    section: SBP/STAGE-STAG-LST-1\n    chain: SBP > STAGE-STAG-LST > STAGE-STAG-1\n    kind: removed\n    what: item\n    field: null\n    sectionId: STAGE-STAG-1\n    changeItems:\n      - CHI-ITEM-1\n    unattributed: false\n    old: null\n    new: null\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/requirements/FRE-REQU-LST-1\n    fromPath: SBP/requirements/FRE-REQU-LST-1\n    section: SBP/requirements/FRE-REQU-LST-1\n    chain: SBP > REQS > FRE-REQU-LST > FRE-REQU-1\n    kind: changed\n    what: headline\n    field: \"@headline\"\n    sectionId: null\n    changeItems:\n      - CHI-ITEM-3\n    unattributed: false\n    old: Tenant export\n    new: Tenant {~~ export ~> export, audited ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/requirements/FRE-REQU-LST-1/content\n    fromPath: SBP/requirements/FRE-REQU-LST-1/content\n    section: SBP/requirements/FRE-REQU-LST-1\n    chain: SBP > REQS > FRE-REQU-LST > FRE-REQU-1\n    kind: changed\n    what: formField\n    field: statement\n    sectionId: null\n    changeItems:\n      - CHI-ITEM-3\n    unattributed: false\n    old: Tenant export\n    new: Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/requirements/FRE-REQU-LST-2\n    fromPath: null\n    section: SBP/requirements/FRE-REQU-LST-2\n    chain: SBP > REQS > FRE-REQU-LST > FRE-REQU-2\n    kind: added\n    what: codeSpec\n    field: \"@codeSpec\"\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: null\n    new: CsDelegation\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/requirements/FRE-REQU-LST-2/content\n    fromPath: SBP/requirements/FRE-REQU-LST-2/content\n    section: SBP/requirements/FRE-REQU-LST-2\n    chain: SBP > REQS > FRE-REQU-LST > FRE-REQU-2\n    kind: changed\n    what: formField\n    field: statement\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: Delegation expiry\n    new: Delegation expiry by hand\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/requirements/ORRQ-REQU-LST-2\n    fromPath: null\n    section: SBP/requirements/ORRQ-REQU-LST-2\n    chain: SBP > REQS > ORRQ-REQU-LST > ORRQ-REQU-2\n    kind: added\n    what: item\n    field: null\n    sectionId: ORRQ-REQU-2\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n```\n",
+        "documents": {
+          "a.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export, audited\n          changes:\n            - CHI-ITEM-1\n            - CHI-ITEM-3\n          content:\n            statement: |2-\n              Tenant export with audit\n            description: |2-\n              A tenant administrator exports the tenant.{++ Signed.++}\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          codeSpec: |2-\n            CsDelegation\n          content:\n            statement: |2-\n              Delegation expiry by hand\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n        organizationalRequirements-2: {}\n    FPE-ITEM-LST features:\n      FPE-ITEM-2:\n        changes:\n          - CHI-ITEM-3\n        content:\n          name: |2-\n            Invoice export\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-3:\n        changes:\n          - CHI-ITEM-3\n        content:\n          name: |2-\n            Audit export\n    STAGE-STAG-LST stages:\n      changes:\n        - CHI-ITEM-1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-9:\n        changes:\n          - CHI-ITEM-3\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+        }
+      }
+    },
+    {
+      "name": "embedded-marked-and-by-hand",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "markEmbedded",
+              "path": "SBP/tasks/content",
+              "value": [
+                {
+                  "id": "T-1",
+                  "title": "Export audit",
+                  "description": "Write the export to the audit log, signed.",
+                  "status": "open",
+                  "due": "2027-03-01",
+                  "details": {
+                    "rationale": "Auditors ask for it.",
+                    "owner": "platform"
+                  }
+                },
+                {
+                  "id": "T-2",
+                  "title": "Expiry job",
+                  "description": "Run the expiry job every hour.",
+                  "status": "done",
+                  "due": "2027-03-15"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor"
+          },
+          "round": "round-2",
+          "step": "03_review",
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "a.sbp.tomspecs.yaml"
+          ],
+          "changes": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/tasks/content",
+              "fromPath": "SBP/tasks/content",
+              "section": "SBP/tasks",
+              "chain": "SBP > TASKS",
+              "kind": "changed",
+              "what": "content",
+              "field": null,
+              "sectionId": null,
+              "changeItems": [
+                "CHI-ITEM-3"
+              ],
+              "unattributed": false,
+              "old": "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15",
+              "new": "- id: T-1\n  title: Export audit\n  description: Write the export to the audit {~~ log. ~> log, signed. ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: done\n  due: 2027-03-15",
+              "embedded": [
+                {
+                  "kind": "changed",
+                  "key": "T-1",
+                  "address": "TASKS#T-1",
+                  "pointer": "/description",
+                  "old": "Write the export to the audit log.",
+                  "new": "Write the export to the audit log, signed."
+                },
+                {
+                  "kind": "changed",
+                  "key": "T-2",
+                  "address": "TASKS#T-2",
+                  "pointer": "/status",
+                  "old": "open",
+                  "new": "done"
+                }
+              ]
+            }
+          ],
+          "sections": [
+            {
+              "number": 1,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/tasks",
+              "chain": "SBP > TASKS",
+              "start": "## <!--[TASKS]--> <a id=\"TASKS\"></a> Tasks\n\n```yaml\n- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15\n```",
+              "now": "## <!--[TASKS] changes=\"CHI-ITEM-3\"--> <a id=\"TASKS\"></a> Tasks\n\n```yaml\n- id: T-1\n  title: Export audit\n  description: Write the export to the audit {~~ log. ~> log, signed. ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: done\n  due: 2027-03-15\n```",
+              "changes": [
+                0
+              ]
+            }
+          ],
+          "unattributed": 0,
+          "removed": {
+            "a.sbp.tomspecs.yaml": [
+              {
+                "path": "SBP/tasks/content",
+                "field": null
+              }
+            ]
+          }
+        },
+        "report": "<!-- docspec: change-report/1.0 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nStep: 03_review\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: a.sbp.tomspecs.yaml\nSummary: 1 change(s) in 1 section(s), 0 unattributed\n\n## <!--[SECTIONS]--> Changed Sections\n\nEvery section the round changed, as it stood at the round start and as it stands now, with all its markers.\n\n### <!--[CS-1]--> a.sbp.tomspecs.yaml: SBP > TASKS\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/tasks\nChangeItems: CHI-ITEM-3\nUnattributed: 0\nChanges: changed content (CHI-ITEM-3)\n\n#### <!--[START-1]--> At the Round Start\n\n````markdown\n## <!--[TASKS]--> <a id=\"TASKS\"></a> Tasks\n\n```yaml\n- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15\n```\n````\n\n#### <!--[NOW-1]--> Now\n\n````markdown\n## <!--[TASKS] changes=\"CHI-ITEM-3\"--> <a id=\"TASKS\"></a> Tasks\n\n```yaml\n- id: T-1\n  title: Export audit\n  description: Write the export to the audit {~~ log. ~> log, signed. ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: done\n  due: 2027-03-15\n```\n````\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: 03_review\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - a.sbp.tomspecs.yaml\nsummary:\n  changes: 1\n  sections: 1\n  unattributed: 0\nchanges:\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/tasks/content\n    fromPath: SBP/tasks/content\n    section: SBP/tasks\n    chain: SBP > TASKS\n    kind: changed\n    what: content\n    field: null\n    sectionId: null\n    changeItems:\n      - CHI-ITEM-3\n    unattributed: false\n    old: |-\n      - id: T-1\n        title: Export audit\n        description: Write the export to the audit log.\n        status: open\n        due: 2027-03-01\n        details:\n          rationale: Auditors ask for it.\n          owner: platform\n      - id: T-2\n        title: Expiry job\n        description: Run the expiry job every hour.\n        status: open\n        due: 2027-03-15\n    new: |-\n      - id: T-1\n        title: Export audit\n        description: Write the export to the audit {~~ log. ~> log, signed. ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n        status: open\n        due: 2027-03-01\n        details:\n          rationale: Auditors ask for it.\n          owner: platform\n      - id: T-2\n        title: Expiry job\n        description: Run the expiry job every hour.\n        status: done\n        due: 2027-03-15\n    embedded:\n      - kind: changed\n        key: T-1\n        address: TASKS#T-1\n        pointer: /description\n        old: Write the export to the audit log.\n        new: Write the export to the audit log, signed.\n      - kind: changed\n        key: T-2\n        address: TASKS#T-2\n        pointer: /status\n        old: open\n        new: done\n```\n",
+        "documents": {
+          "a.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      changes:\n        - CHI-ITEM-3\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log, signed.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: done\n          due: 2027-03-15\n"
+        }
+      }
+    },
+    {
+      "name": "embedded-prose-by-hand",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "embedded",
+              "path": "SBP/tasks/content",
+              "value": [
+                {
+                  "id": "T-1",
+                  "title": "Export audit",
+                  "description": "Write the export to the audit log.",
+                  "status": "open",
+                  "due": "2027-03-01",
+                  "details": {
+                    "rationale": "Auditors ask for it.",
+                    "owner": "platform"
+                  }
+                },
+                {
+                  "id": "T-2",
+                  "title": "Expiry job",
+                  "description": "Run the expiry job daily.",
+                  "status": "open",
+                  "due": "2027-03-15"
+                }
+              ]
+            },
+            {
+              "op": "changes",
+              "path": "SBP/tasks",
+              "value": [
+                "CHI-ITEM-1"
+              ]
+            }
+          ]
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor"
+          },
+          "round": "round-2",
+          "step": "03_review",
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "a.sbp.tomspecs.yaml"
+          ],
+          "changes": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/tasks/content",
+              "fromPath": "SBP/tasks/content",
+              "section": "SBP/tasks",
+              "chain": "SBP > TASKS",
+              "kind": "changed",
+              "what": "content",
+              "field": null,
+              "sectionId": null,
+              "changeItems": [
+                "CHI-ITEM-1"
+              ],
+              "unattributed": true,
+              "old": "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15",
+              "new": "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job daily.\n  status: open\n  due: 2027-03-15",
+              "embedded": [
+                {
+                  "kind": "changed",
+                  "key": "T-2",
+                  "address": "TASKS#T-2",
+                  "pointer": "/description",
+                  "old": "Run the expiry job every hour.",
+                  "new": "Run the expiry job daily."
+                }
+              ]
+            }
+          ],
+          "sections": [
+            {
+              "number": 1,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/tasks",
+              "chain": "SBP > TASKS",
+              "start": "## <!--[TASKS]--> <a id=\"TASKS\"></a> Tasks\n\n```yaml\n- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15\n```",
+              "now": "## <!--[TASKS] changes=\"CHI-ITEM-1\"--> <a id=\"TASKS\"></a> Tasks\n\n```yaml\n- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job daily.\n  status: open\n  due: 2027-03-15\n```",
+              "changes": [
+                0
+              ]
+            }
+          ],
+          "unattributed": 1,
+          "removed": {}
+        },
+        "report": "<!-- docspec: change-report/1.0 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nStep: 03_review\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: a.sbp.tomspecs.yaml\nSummary: 1 change(s) in 1 section(s), 1 unattributed\n\n## <!--[SECTIONS]--> Changed Sections\n\nEvery section the round changed, as it stood at the round start and as it stands now, with all its markers.\n\n### <!--[CS-1]--> a.sbp.tomspecs.yaml: SBP > TASKS\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/tasks\nChangeItems: CHI-ITEM-1\nUnattributed: 1\nChanges: changed content (CHI-ITEM-1), unattributed\n\n#### <!--[START-1]--> At the Round Start\n\n````markdown\n## <!--[TASKS]--> <a id=\"TASKS\"></a> Tasks\n\n```yaml\n- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15\n```\n````\n\n#### <!--[NOW-1]--> Now\n\n````markdown\n## <!--[TASKS] changes=\"CHI-ITEM-1\"--> <a id=\"TASKS\"></a> Tasks\n\n```yaml\n- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job daily.\n  status: open\n  due: 2027-03-15\n```\n````\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: 03_review\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - a.sbp.tomspecs.yaml\nsummary:\n  changes: 1\n  sections: 1\n  unattributed: 1\nchanges:\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/tasks/content\n    fromPath: SBP/tasks/content\n    section: SBP/tasks\n    chain: SBP > TASKS\n    kind: changed\n    what: content\n    field: null\n    sectionId: null\n    changeItems:\n      - CHI-ITEM-1\n    unattributed: true\n    old: |-\n      - id: T-1\n        title: Export audit\n        description: Write the export to the audit log.\n        status: open\n        due: 2027-03-01\n        details:\n          rationale: Auditors ask for it.\n          owner: platform\n      - id: T-2\n        title: Expiry job\n        description: Run the expiry job every hour.\n        status: open\n        due: 2027-03-15\n    new: |-\n      - id: T-1\n        title: Export audit\n        description: Write the export to the audit log.\n        status: open\n        due: 2027-03-01\n        details:\n          rationale: Auditors ask for it.\n          owner: platform\n      - id: T-2\n        title: Expiry job\n        description: Run the expiry job daily.\n        status: open\n        due: 2027-03-15\n    embedded:\n      - kind: changed\n        key: T-2\n        address: TASKS#T-2\n        pointer: /description\n        old: Run the expiry job every hour.\n        new: Run the expiry job daily.\n```\n",
+        "documents": {}
+      }
+    },
+    {
+      "name": "report-only",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "markFormField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "value": "Tenant export with audit"
+            }
+          ]
+        }
+      ],
+      "round": "round-2",
+      "step": null,
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": true,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor"
+          },
+          "round": "round-2",
+          "step": null,
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "a.sbp.tomspecs.yaml"
+          ],
+          "changes": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-1/content",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-1",
+              "kind": "changed",
+              "what": "formField",
+              "field": "statement",
+              "sectionId": null,
+              "changeItems": [
+                "CHI-ITEM-3"
+              ],
+              "unattributed": false,
+              "old": "Tenant export",
+              "new": "Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}"
+            }
+          ],
+          "sections": [
+            {
+              "number": 1,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-1",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-1",
+              "start": "#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |",
+              "now": "#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1,CHI-ITEM-3\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |",
+              "changes": [
+                0
+              ]
+            }
+          ],
+          "unattributed": 0,
+          "removed": {}
+        },
+        "report": "<!-- docspec: change-report/1.0 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: a.sbp.tomspecs.yaml\nSummary: 1 change(s) in 1 section(s), 0 unattributed\n\n## <!--[SECTIONS]--> Changed Sections\n\nEvery section the round changed, as it stood at the round start and as it stands now, with all its markers.\n\n### <!--[CS-1]--> a.sbp.tomspecs.yaml: SBP > REQS > FRE-REQU-LST > FRE-REQU-1\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/requirements/FRE-REQU-LST-1\nChangeItems: CHI-ITEM-3\nUnattributed: 0\nChanges: changed form field statement (CHI-ITEM-3)\n\n#### <!--[START-1]--> At the Round Start\n\n```markdown\n#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |\n```\n\n#### <!--[NOW-1]--> Now\n\n```markdown\n#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1,CHI-ITEM-3\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |\n```\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: null\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - a.sbp.tomspecs.yaml\nsummary:\n  changes: 1\n  sections: 1\n  unattributed: 0\nchanges:\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/requirements/FRE-REQU-LST-1/content\n    fromPath: SBP/requirements/FRE-REQU-LST-1/content\n    section: SBP/requirements/FRE-REQU-LST-1\n    chain: SBP > REQS > FRE-REQU-LST > FRE-REQU-1\n    kind: changed\n    what: formField\n    field: statement\n    sectionId: null\n    changeItems:\n      - CHI-ITEM-3\n    unattributed: false\n    old: Tenant export\n    new: Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n```\n",
+        "documents": {}
+      }
+    },
+    {
+      "name": "leftover-marks-of-an-earlier-round",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "markFormField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "value": "Tenant export with audit"
+            }
+          ]
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "markFormField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "value": "Tenant export with audit"
+            },
+            {
+              "op": "markFormField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "description",
+              "value": "A tenant administrator exports the whole tenant."
+            }
+          ]
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor"
+          },
+          "round": "round-2",
+          "step": "03_review",
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "a.sbp.tomspecs.yaml"
+          ],
+          "changes": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-1/content",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-1",
+              "kind": "changed",
+              "what": "formField",
+              "field": "description",
+              "sectionId": null,
+              "changeItems": [
+                "CHI-ITEM-3"
+              ],
+              "unattributed": false,
+              "old": "A tenant administrator exports the tenant.",
+              "new": "A tenant administrator exports the {++ whole ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} tenant."
+            }
+          ],
+          "sections": [
+            {
+              "number": 1,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-1",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-1",
+              "start": "#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1,CHI-ITEM-3\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |",
+              "now": "#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1,CHI-ITEM-3\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} |\n| Description | A tenant administrator exports the {++ whole ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} tenant. |\n| Priority | high |\n| Effort | 8 |",
+              "changes": [
+                0
+              ]
+            }
+          ],
+          "unattributed": 0,
+          "removed": {
+            "a.sbp.tomspecs.yaml": [
+              {
+                "path": "SBP/requirements/FRE-REQU-LST-1/content",
+                "field": "description"
+              },
+              {
+                "path": "SBP/requirements/FRE-REQU-LST-1/content",
+                "field": "statement"
+              }
+            ]
+          }
+        },
+        "report": "<!-- docspec: change-report/1.0 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nStep: 03_review\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: a.sbp.tomspecs.yaml\nSummary: 1 change(s) in 1 section(s), 0 unattributed\n\n## <!--[SECTIONS]--> Changed Sections\n\nEvery section the round changed, as it stood at the round start and as it stands now, with all its markers.\n\n### <!--[CS-1]--> a.sbp.tomspecs.yaml: SBP > REQS > FRE-REQU-LST > FRE-REQU-1\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/requirements/FRE-REQU-LST-1\nChangeItems: CHI-ITEM-3\nUnattributed: 0\nChanges: changed form field description (CHI-ITEM-3)\n\n#### <!--[START-1]--> At the Round Start\n\n```markdown\n#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1,CHI-ITEM-3\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |\n```\n\n#### <!--[NOW-1]--> Now\n\n```markdown\n#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1,CHI-ITEM-3\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} |\n| Description | A tenant administrator exports the {++ whole ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} tenant. |\n| Priority | high |\n| Effort | 8 |\n```\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: 03_review\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - a.sbp.tomspecs.yaml\nsummary:\n  changes: 1\n  sections: 1\n  unattributed: 0\nchanges:\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/requirements/FRE-REQU-LST-1/content\n    fromPath: SBP/requirements/FRE-REQU-LST-1/content\n    section: SBP/requirements/FRE-REQU-LST-1\n    chain: SBP > REQS > FRE-REQU-LST > FRE-REQU-1\n    kind: changed\n    what: formField\n    field: description\n    sectionId: null\n    changeItems:\n      - CHI-ITEM-3\n    unattributed: false\n    old: A tenant administrator exports the tenant.\n    new: A tenant administrator exports the {++ whole ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} tenant.\n```\n",
+        "documents": {
+          "a.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n            - CHI-ITEM-3\n          content:\n            statement: |2-\n              Tenant export with audit\n            description: |2-\n              A tenant administrator exports the whole tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+        }
+      }
+    },
+    {
+      "name": "fragments",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "clear",
+              "path": "SBP/requirements"
+            }
+          ]
+        },
+        {
+          "name": "a.sbp.requirements.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "clear",
+              "path": "SBP/content"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/SCOPE"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/tasks"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/FPE-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/STAGE-STAG-LST"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/SHSEC-SHAR-LST"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/EXTINT-ITEM-LST"
+            }
+          ]
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "clear",
+              "path": "SBP/requirements"
+            }
+          ]
+        },
+        {
+          "name": "a.sbp.requirements.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "clear",
+              "path": "SBP/content"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/SCOPE"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/tasks"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/FPE-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/STAGE-STAG-LST"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/SHSEC-SHAR-LST"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/EXTINT-ITEM-LST"
+            },
+            {
+              "op": "markFormField",
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "field": "statement",
+              "value": "Delegation expiry at midnight"
+            }
+          ]
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor"
+          },
+          "round": "round-2",
+          "step": "03_review",
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "a.sbp.tomspecs.yaml"
+          ],
+          "changes": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-2/content",
+              "section": "SBP/requirements/FRE-REQU-LST-2",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-2",
+              "kind": "changed",
+              "what": "formField",
+              "field": "statement",
+              "sectionId": null,
+              "changeItems": [
+                "CHI-ITEM-3"
+              ],
+              "unattributed": false,
+              "old": "Delegation expiry",
+              "new": "Delegation expiry {++ at midnight ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}"
+            }
+          ],
+          "sections": [
+            {
+              "number": 1,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-2",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-2",
+              "start": "#### <!--[FRE-REQU-2]--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry |\n| Description | A delegation ends at the end of its validity window. |",
+              "now": "#### <!--[FRE-REQU-2] changes=\"CHI-ITEM-3\"--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry {++ at midnight ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} |\n| Description | A delegation ends at the end of its validity window. |",
+              "changes": [
+                0
+              ]
+            }
+          ],
+          "unattributed": 0,
+          "removed": {
+            "a.sbp.requirements.tomspecs.yaml": [
+              {
+                "path": "SBP/requirements/FRE-REQU-LST-2/content",
+                "field": "statement"
+              }
+            ]
+          }
+        },
+        "report": "<!-- docspec: change-report/1.0 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nStep: 03_review\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: a.sbp.tomspecs.yaml\nSummary: 1 change(s) in 1 section(s), 0 unattributed\n\n## <!--[SECTIONS]--> Changed Sections\n\nEvery section the round changed, as it stood at the round start and as it stands now, with all its markers.\n\n### <!--[CS-1]--> a.sbp.tomspecs.yaml: SBP > REQS > FRE-REQU-LST > FRE-REQU-2\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/requirements/FRE-REQU-LST-2\nChangeItems: CHI-ITEM-3\nUnattributed: 0\nChanges: changed form field statement (CHI-ITEM-3)\n\n#### <!--[START-1]--> At the Round Start\n\n```markdown\n#### <!--[FRE-REQU-2]--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry |\n| Description | A delegation ends at the end of its validity window. |\n```\n\n#### <!--[NOW-1]--> Now\n\n```markdown\n#### <!--[FRE-REQU-2] changes=\"CHI-ITEM-3\"--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry {++ at midnight ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} |\n| Description | A delegation ends at the end of its validity window. |\n```\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: 03_review\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - a.sbp.tomspecs.yaml\nsummary:\n  changes: 1\n  sections: 1\n  unattributed: 0\nchanges:\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/requirements/FRE-REQU-LST-2/content\n    fromPath: SBP/requirements/FRE-REQU-LST-2/content\n    section: SBP/requirements/FRE-REQU-LST-2\n    chain: SBP > REQS > FRE-REQU-LST > FRE-REQU-2\n    kind: changed\n    what: formField\n    field: statement\n    sectionId: null\n    changeItems:\n      - CHI-ITEM-3\n    unattributed: false\n    old: Delegation expiry\n    new: Delegation expiry {++ at midnight ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n```\n",
+        "documents": {
+          "a.sbp.requirements.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          changes:\n            - CHI-ITEM-3\n          content:\n            statement: |2-\n              Delegation expiry at midnight\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n"
+        }
+      }
+    },
+    {
+      "name": "no-change",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor"
+          },
+          "round": "round-2",
+          "step": "03_review",
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "a.sbp.tomspecs.yaml"
+          ],
+          "changes": [],
+          "sections": [],
+          "unattributed": 0,
+          "removed": {}
+        },
+        "report": "<!-- docspec: change-report/1.0 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nStep: 03_review\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: a.sbp.tomspecs.yaml\nSummary: 0 change(s) in 0 section(s), 0 unattributed\n\n## <!--[SECTIONS]--> Changed Sections\n\nThe round changed no section.\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: 03_review\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - a.sbp.tomspecs.yaml\nsummary:\n  changes: 0\n  sections: 0\n  unattributed: 0\nchanges: []\n```\n",
+        "documents": {}
+      }
+    },
+    {
+      "name": "initial-development-records-without-attributing",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "initial"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": ""
+          }
+        ]
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "field": "statement",
+              "value": "Delegation expiry by hand"
+            },
+            {
+              "op": "addItem",
+              "path": "SBP/requirements/ORRQ-REQU-LST"
+            }
+          ]
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "initial"
+          },
+          "round": "round-2",
+          "step": "03_review",
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "a.sbp.tomspecs.yaml"
+          ],
+          "changes": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-2/content",
+              "section": "SBP/requirements/FRE-REQU-LST-2",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-2",
+              "kind": "changed",
+              "what": "formField",
+              "field": "statement",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": false,
+              "old": "Delegation expiry",
+              "new": "Delegation expiry by hand"
+            },
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/ORRQ-REQU-LST-2",
+              "fromPath": null,
+              "section": "SBP/requirements/ORRQ-REQU-LST-2",
+              "chain": "SBP > REQS > ORRQ-REQU-LST > ORRQ-REQU-2",
+              "kind": "added",
+              "what": "item",
+              "field": null,
+              "sectionId": "ORRQ-REQU-2",
+              "changeItems": [],
+              "unattributed": false,
+              "old": null,
+              "new": null
+            }
+          ],
+          "sections": [
+            {
+              "number": 1,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-2",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-2",
+              "start": "#### <!--[FRE-REQU-2]--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry |\n| Description | A delegation ends at the end of its validity window. |",
+              "now": "#### <!--[FRE-REQU-2]--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry by hand |\n| Description | A delegation ends at the end of its validity window. |",
+              "changes": [
+                0
+              ]
+            },
+            {
+              "number": 2,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/ORRQ-REQU-LST-2",
+              "chain": "SBP > REQS > ORRQ-REQU-LST > ORRQ-REQU-2",
+              "start": null,
+              "now": null,
+              "changes": [
+                1
+              ]
+            }
+          ],
+          "unattributed": 0,
+          "removed": {}
+        },
+        "report": "<!-- docspec: change-report/1.0 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nStep: 03_review\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: a.sbp.tomspecs.yaml\nSummary: 2 change(s) in 2 section(s), 0 unattributed\n\n## <!--[SECTIONS]--> Changed Sections\n\nEvery section the round changed, as it stood at the round start and as it stands now, with all its markers.\n\n### <!--[CS-1]--> a.sbp.tomspecs.yaml: SBP > REQS > FRE-REQU-LST > FRE-REQU-2\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/requirements/FRE-REQU-LST-2\nChangeItems: -\nUnattributed: 0\nChanges: changed form field statement\n\n#### <!--[START-1]--> At the Round Start\n\n```markdown\n#### <!--[FRE-REQU-2]--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry |\n| Description | A delegation ends at the end of its validity window. |\n```\n\n#### <!--[NOW-1]--> Now\n\n```markdown\n#### <!--[FRE-REQU-2]--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry by hand |\n| Description | A delegation ends at the end of its validity window. |\n```\n\n### <!--[CS-2]--> a.sbp.tomspecs.yaml: SBP > REQS > ORRQ-REQU-LST > ORRQ-REQU-2\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/requirements/ORRQ-REQU-LST-2\nChangeItems: -\nUnattributed: 0\nChanges: added item ORRQ-REQU-2\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: 03_review\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - a.sbp.tomspecs.yaml\nsummary:\n  changes: 2\n  sections: 2\n  unattributed: 0\nchanges:\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/requirements/FRE-REQU-LST-2/content\n    fromPath: SBP/requirements/FRE-REQU-LST-2/content\n    section: SBP/requirements/FRE-REQU-LST-2\n    chain: SBP > REQS > FRE-REQU-LST > FRE-REQU-2\n    kind: changed\n    what: formField\n    field: statement\n    sectionId: null\n    changeItems: []\n    unattributed: false\n    old: Delegation expiry\n    new: Delegation expiry by hand\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/requirements/ORRQ-REQU-LST-2\n    fromPath: null\n    section: SBP/requirements/ORRQ-REQU-LST-2\n    chain: SBP > REQS > ORRQ-REQU-LST > ORRQ-REQU-2\n    kind: added\n    what: item\n    field: null\n    sectionId: ORRQ-REQU-2\n    changeItems: []\n    unattributed: false\n    old: null\n    new: null\n```\n",
+        "documents": {}
+      }
+    },
+    {
+      "name": "a-document-added-and-one-removed",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        {
+          "name": "a.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "b.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "markFormField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "value": "Tenant export with audit"
+            }
+          ]
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor"
+          },
+          "round": "round-2",
+          "step": "03_review",
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "b.sbp.tomspecs.yaml",
+            "a.prm.tomspecs.yaml"
+          ],
+          "changes": [
+            {
+              "document": "b.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-1/content",
+              "section": "SBP/requirements/FRE-REQU-LST-1",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-1",
+              "kind": "changed",
+              "what": "formField",
+              "field": "statement",
+              "sectionId": null,
+              "changeItems": [
+                "CHI-ITEM-3"
+              ],
+              "unattributed": false,
+              "old": "Tenant export",
+              "new": "Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}"
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/CHI-ITEM-LST-1",
+              "fromPath": "PRM/CHI-ITEM-LST-1",
+              "section": "PRM/CHI-ITEM-LST-1",
+              "chain": "PRM > CHI-ITEM-LST > CHI-ITEM-1",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "CHI-ITEM-1",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/CHI-ITEM-LST-2",
+              "fromPath": "PRM/CHI-ITEM-LST-2",
+              "section": "PRM/CHI-ITEM-LST-2",
+              "chain": "PRM > CHI-ITEM-LST > CHI-ITEM-2",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "CHI-ITEM-2",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/CHI-ITEM-LST-3",
+              "fromPath": "PRM/CHI-ITEM-LST-3",
+              "section": "PRM/CHI-ITEM-LST-3",
+              "chain": "PRM > CHI-ITEM-LST > CHI-ITEM-3",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "CHI-ITEM-3",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/CHI-ITEM-LST-4",
+              "fromPath": "PRM/CHI-ITEM-LST-4",
+              "section": "PRM/CHI-ITEM-LST-4",
+              "chain": "PRM > CHI-ITEM-LST > CHI-ITEM-4",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "CHI-ITEM-4",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/CHI-ITEM-LST-5",
+              "fromPath": "PRM/CHI-ITEM-LST-5",
+              "section": "PRM/CHI-ITEM-LST-5",
+              "chain": "PRM > CHI-ITEM-LST > CHI-ITEM-5",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "CHI-ITEM-5",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/CHI-ITEM-LST-6",
+              "fromPath": "PRM/CHI-ITEM-LST-6",
+              "section": "PRM/CHI-ITEM-LST-6",
+              "chain": "PRM > CHI-ITEM-LST > CHI-ITEM-6",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "CHI-ITEM-6",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/PRV-PROV-LST-1",
+              "fromPath": "PRM/PRV-PROV-LST-1",
+              "section": "PRM/PRV-PROV-LST-1",
+              "chain": "PRM > PRV-PROV-LST > PRV-PROV-1",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "PRV-PROV-1",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/SYNPOI-SYNC-LST-1",
+              "fromPath": "PRM/SYNPOI-SYNC-LST-1",
+              "section": "PRM/SYNPOI-SYNC-LST-1",
+              "chain": "PRM > SYNPOI-SYNC-LST > SYNPOI-SYNC-1",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "SYNPOI-SYNC-1",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/content",
+              "fromPath": "PRM/content",
+              "section": "PRM",
+              "chain": "PRM",
+              "kind": "removed",
+              "what": "content",
+              "field": null,
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "Tom UAM 1.1.0, a minor release of line 1.x.",
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1",
+              "fromPath": "PRM/deliveryRecord/DELITE-ITEM-LST-1",
+              "section": "PRM/deliveryRecord/DELITE-ITEM-LST-1",
+              "chain": "PRM > DLR > DELITE-ITEM-1",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "DELITE-ITEM-1",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/deliveryRecord/FEDLST-FEAT-LST-1",
+              "fromPath": "PRM/deliveryRecord/FEDLST-FEAT-LST-1",
+              "section": "PRM/deliveryRecord/FEDLST-FEAT-LST-1",
+              "chain": "PRM > DLR > FEDLST-FEAT-1",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "FEDLST-FEAT-1",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/deliveryRecord/SWOFEA-SWIT-LST-1",
+              "fromPath": "PRM/deliveryRecord/SWOFEA-SWIT-LST-1",
+              "section": "PRM/deliveryRecord/SWOFEA-SWIT-LST-1",
+              "chain": "PRM > DLR > SWOFEA-SWIT-1",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "SWOFEA-SWIT-1",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges/content",
+              "fromPath": "PRM/dependencyChanges/content",
+              "section": "PRM/dependencyChanges",
+              "chain": "PRM > DEPCH",
+              "kind": "removed",
+              "what": "content",
+              "field": null,
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed",
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/impactSet/content",
+              "fromPath": "PRM/impactSet/content",
+              "section": "PRM/impactSet",
+              "chain": "PRM > IMPSET",
+              "kind": "removed",
+              "what": "formField",
+              "field": "path",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "impact/impact_set.yaml",
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/REPREL-REPL-LST-1",
+              "fromPath": "PRM/release/REPREL-REPL-LST-1",
+              "section": "PRM/release/REPREL-REPL-LST-1",
+              "chain": "PRM > REL > REPREL-REPL-LST > REPREL-REPL-1",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "REPREL-REPL-1",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/TAKREL-TAKE-LST-1",
+              "fromPath": "PRM/release/TAKREL-TAKE-LST-1",
+              "section": "PRM/release/TAKREL-TAKE-LST-1",
+              "chain": "PRM > REL > TAKREL-TAKE-LST > TAKREL-TAKE-1",
+              "kind": "removed",
+              "what": "item",
+              "field": null,
+              "sectionId": "TAKREL-TAKE-1",
+              "changeItems": [],
+              "unattributed": true,
+              "old": null,
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/content",
+              "fromPath": "PRM/release/content",
+              "section": "PRM/release",
+              "chain": "PRM > REL",
+              "kind": "removed",
+              "what": "formField",
+              "field": "base",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "1.0.0",
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/content",
+              "fromPath": "PRM/release/content",
+              "section": "PRM/release",
+              "chain": "PRM > REL",
+              "kind": "removed",
+              "what": "formField",
+              "field": "kind",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "minor",
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/content",
+              "fromPath": "PRM/release/content",
+              "section": "PRM/release",
+              "chain": "PRM > REL",
+              "kind": "removed",
+              "what": "formField",
+              "field": "line",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "1.x",
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/content",
+              "fromPath": "PRM/release/content",
+              "section": "PRM/release",
+              "chain": "PRM > REL",
+              "kind": "removed",
+              "what": "formField",
+              "field": "path",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "full",
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/content",
+              "fromPath": "PRM/release/content",
+              "section": "PRM/release",
+              "chain": "PRM > REL",
+              "kind": "removed",
+              "what": "formField",
+              "field": "plannedRelease",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "2027-04-30",
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/content",
+              "fromPath": "PRM/release/content",
+              "section": "PRM/release",
+              "chain": "PRM > REL",
+              "kind": "removed",
+              "what": "formField",
+              "field": "plannedStart",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "2027-02-01",
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/content",
+              "fromPath": "PRM/release/content",
+              "section": "PRM/release",
+              "chain": "PRM > REL",
+              "kind": "removed",
+              "what": "formField",
+              "field": "product",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "tom_uam",
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/content",
+              "fromPath": "PRM/release/content",
+              "section": "PRM/release",
+              "chain": "PRM > REL",
+              "kind": "removed",
+              "what": "formField",
+              "field": "status",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "inWork",
+              "new": null
+            },
+            {
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/content",
+              "fromPath": "PRM/release/content",
+              "section": "PRM/release",
+              "chain": "PRM > REL",
+              "kind": "removed",
+              "what": "formField",
+              "field": "version",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "1.1.0",
+              "new": null
+            }
+          ],
+          "sections": [
+            {
+              "number": 1,
+              "document": "b.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-1",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-1",
+              "start": "#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |",
+              "now": "#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1,CHI-ITEM-3\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |",
+              "changes": [
+                0
+              ]
+            },
+            {
+              "number": 2,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/CHI-ITEM-LST-1",
+              "chain": "PRM > CHI-ITEM-LST > CHI-ITEM-1",
+              "start": "### <!--[CHI-ITEM-1]--> <a id=\"CHI-ITEM-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Category | cFeature |\n| Source | stage |\n| Features | [FPE-ITEM-1](sbp.tomspecs.md#FPE-ITEM-1) |\n| Requirements | [FRE-REQU-1](sbp.tomspecs.md#FRE-REQU-1), [SECRQ-REQU-1](sbp.tomspecs.md#SECRQ-REQU-1) |\n| Stages | [STAGE-STAG-2](sbp.tomspecs.md#STAGE-STAG-2) |\n| Status | specified |\n| IntendedEffect | A tenant administrator exports the tenant. |",
+              "now": null,
+              "changes": [
+                1
+              ]
+            },
+            {
+              "number": 3,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/CHI-ITEM-LST-2",
+              "chain": "PRM > CHI-ITEM-LST > CHI-ITEM-2",
+              "start": "### <!--[CHI-ITEM-2]--> <a id=\"CHI-ITEM-2\"></a> Delegations expire in the tenant time zone\n\n| TomSpecField | Value |\n| --- | --- |\n| Category | fDefect |\n| Source | issue |\n| Requirements | [FRE-REQU-2](sbp.tomspecs.md#FRE-REQU-2) |\n| Status | realized |",
+              "now": null,
+              "changes": [
+                2
+              ]
+            },
+            {
+              "number": 4,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/CHI-ITEM-LST-3",
+              "chain": "PRM > CHI-ITEM-LST > CHI-ITEM-3",
+              "start": "### <!--[CHI-ITEM-3]--> <a id=\"CHI-ITEM-3\"></a> Review deadlines in the tenant time zone\n\n| TomSpecField | Value |\n| --- | --- |\n| Category | dFix |\n| Source | team |\n| Requirements | [ORRQ-REQU-1](sbp.tomspecs.md#ORRQ-REQU-1) |\n| Status | taken |",
+              "now": null,
+              "changes": [
+                3
+              ]
+            },
+            {
+              "number": 5,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/CHI-ITEM-LST-4",
+              "chain": "PRM > CHI-ITEM-LST > CHI-ITEM-4",
+              "start": "### <!--[CHI-ITEM-4]--> <a id=\"CHI-ITEM-4\"></a> Group sync for Forge\n\n| TomSpecField | Value |\n| --- | --- |\n| Category | aRequest |\n| Source | request |\n| Status | moved |\n| StatusReason | Its dependency is not agreed; moved to 1.2.0. |",
+              "now": null,
+              "changes": [
+                4
+              ]
+            },
+            {
+              "number": 6,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/CHI-ITEM-LST-5",
+              "chain": "PRM > CHI-ITEM-LST > CHI-ITEM-5",
+              "start": "### <!--[CHI-ITEM-5]--> <a id=\"CHI-ITEM-5\"></a> Signed archives\n\n| TomSpecField | Value |\n| --- | --- |\n| Category | bInternal |\n| Source | team |\n| Requirements | [TERQ-REQU-1](sbp.tomspecs.md#TERQ-REQU-1) |\n| Status | delivered |",
+              "now": null,
+              "changes": [
+                5
+              ]
+            },
+            {
+              "number": 7,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/CHI-ITEM-LST-6",
+              "chain": "PRM > CHI-ITEM-LST > CHI-ITEM-6",
+              "start": "### <!--[CHI-ITEM-6]--> <a id=\"CHI-ITEM-6\"></a> Replayed lockout fix\n\n| TomSpecField | Value |\n| --- | --- |\n| Category | dFix |\n| Source | team |\n| Status | proposed |\n| Replaces | 1.0.2:CHI-ITEM-1 |",
+              "now": null,
+              "changes": [
+                6
+              ]
+            },
+            {
+              "number": 8,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/PRV-PROV-LST-1",
+              "chain": "PRM > PRV-PROV-LST > PRV-PROV-1",
+              "start": "## <!--[PRV-PROV-LST]--> <a id=\"PRV-PROV-LST\"></a> Providers\n\n::: {.records}\n| Id | Title | Kind | Quest | Flow |\n| --- | --- | --- | --- | --- |\n| <a id=\"PRV-PROV-1\"></a>PRV-PROV-1 | Tom Core | internalTomSpecs | tom_core | candidate |\n:::",
+              "now": null,
+              "changes": [
+                7
+              ]
+            },
+            {
+              "number": 9,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/SYNPOI-SYNC-LST-1",
+              "chain": "PRM > SYNPOI-SYNC-LST > SYNPOI-SYNC-1",
+              "start": "### <!--[SYNPOI-SYNC-1]--> <a id=\"SYNPOI-SYNC-1\"></a> Sync Point 1\n\n| TomSpecField | Value |\n| --- | --- |\n| PartnerProduct | [PRV-PROV-1](#PRV-PROV-1) |\n| PartnerRelease | 2.3.0 |\n| Position | beforePhase4 |\n| State | open |\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"SYNPOI-SYNC-1/SYNPOI-SHAR-REF\"></a>SYNPOI-SHAR-REF | Refs | [SHSEC-SHAR-1](sbp.tomspecs.md#SHSEC-SHAR-1) |",
+              "now": null,
+              "changes": [
+                8
+              ]
+            },
+            {
+              "number": 10,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM",
+              "chain": "PRM",
+              "start": "# <!--[PRM]--> <a id=\"PRM\"></a> Product and Release Management\n\nTom UAM 1.1.0, a minor release of line 1.x.",
+              "now": null,
+              "changes": [
+                9
+              ]
+            },
+            {
+              "number": 11,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1",
+              "chain": "PRM > DLR > DELITE-ITEM-1",
+              "start": "## <!--[DLR]--> <a id=\"DLR\"></a> Delivery Record\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"DELITE-ITEM-1\"></a>DELITE-ITEM-LST / DELITE-ITEM-1 | ChangeItem | [CHI-ITEM-5](#CHI-ITEM-5) |\n|  | Delivered | true |\n|  | Released | true |\n|  | AcceptancePassed | true |\n|  | DependenciesInProduction | true |\n|  | EnabledForUsers | true |\n|  | DocumentationUpdated | true |\n| <a id=\"SWOFEA-SWIT-1\"></a>SWOFEA-SWIT-LST / SWOFEA-SWIT-1 | Feature | [FPE-ITEM-2](sbp.tomspecs.md#FPE-ITEM-2) |\n|  | Dependency | Billing: the invoice export interface |\n| <a id=\"FEDLST-FEAT-1\"></a>FEDLST-FEAT-LST / FEDLST-FEAT-1 | Feature | [FPE-ITEM-1](sbp.tomspecs.md#FPE-ITEM-1) |\n|  | Status | InDevelopment |",
+              "now": null,
+              "changes": [
+                10
+              ]
+            },
+            {
+              "number": 12,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/deliveryRecord/FEDLST-FEAT-LST-1",
+              "chain": "PRM > DLR > FEDLST-FEAT-1",
+              "start": "## <!--[DLR]--> <a id=\"DLR\"></a> Delivery Record\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"DELITE-ITEM-1\"></a>DELITE-ITEM-LST / DELITE-ITEM-1 | ChangeItem | [CHI-ITEM-5](#CHI-ITEM-5) |\n|  | Delivered | true |\n|  | Released | true |\n|  | AcceptancePassed | true |\n|  | DependenciesInProduction | true |\n|  | EnabledForUsers | true |\n|  | DocumentationUpdated | true |\n| <a id=\"SWOFEA-SWIT-1\"></a>SWOFEA-SWIT-LST / SWOFEA-SWIT-1 | Feature | [FPE-ITEM-2](sbp.tomspecs.md#FPE-ITEM-2) |\n|  | Dependency | Billing: the invoice export interface |\n| <a id=\"FEDLST-FEAT-1\"></a>FEDLST-FEAT-LST / FEDLST-FEAT-1 | Feature | [FPE-ITEM-1](sbp.tomspecs.md#FPE-ITEM-1) |\n|  | Status | InDevelopment |",
+              "now": null,
+              "changes": [
+                11
+              ]
+            },
+            {
+              "number": 13,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/deliveryRecord/SWOFEA-SWIT-LST-1",
+              "chain": "PRM > DLR > SWOFEA-SWIT-1",
+              "start": "## <!--[DLR]--> <a id=\"DLR\"></a> Delivery Record\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"DELITE-ITEM-1\"></a>DELITE-ITEM-LST / DELITE-ITEM-1 | ChangeItem | [CHI-ITEM-5](#CHI-ITEM-5) |\n|  | Delivered | true |\n|  | Released | true |\n|  | AcceptancePassed | true |\n|  | DependenciesInProduction | true |\n|  | EnabledForUsers | true |\n|  | DocumentationUpdated | true |\n| <a id=\"SWOFEA-SWIT-1\"></a>SWOFEA-SWIT-LST / SWOFEA-SWIT-1 | Feature | [FPE-ITEM-2](sbp.tomspecs.md#FPE-ITEM-2) |\n|  | Dependency | Billing: the invoice export interface |\n| <a id=\"FEDLST-FEAT-1\"></a>FEDLST-FEAT-LST / FEDLST-FEAT-1 | Feature | [FPE-ITEM-1](sbp.tomspecs.md#FPE-ITEM-1) |\n|  | Status | InDevelopment |",
+              "now": null,
+              "changes": [
+                12
+              ]
+            },
+            {
+              "number": 14,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges",
+              "chain": "PRM > DEPCH",
+              "start": "## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n```",
+              "now": null,
+              "changes": [
+                13
+              ]
+            },
+            {
+              "number": 15,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/impactSet",
+              "chain": "PRM > IMPSET",
+              "start": "## <!--[IMPSET]--> <a id=\"IMPSET\"></a> Impact Set\n\n| TomSpecField | Value |\n| --- | --- |\n| Path | impact/impact_set.yaml |",
+              "now": null,
+              "changes": [
+                14
+              ]
+            },
+            {
+              "number": 16,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/REPREL-REPL-LST-1",
+              "chain": "PRM > REL > REPREL-REPL-LST > REPREL-REPL-1",
+              "start": "### <!--[REPREL-REPL-LST]--> <a id=\"REPREL-REPL-LST\"></a> Replays\n\n::: {.records}\n| Id | Version |\n| --- | --- |\n| <a id=\"REPREL-REPL-1\"></a>REPREL-REPL-1 | 1.0.2 |\n:::",
+              "now": null,
+              "changes": [
+                15
+              ]
+            },
+            {
+              "number": 17,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release/TAKREL-TAKE-LST-1",
+              "chain": "PRM > REL > TAKREL-TAKE-LST > TAKREL-TAKE-1",
+              "start": "### <!--[TAKREL-TAKE-LST]--> <a id=\"TAKREL-TAKE-LST\"></a> Taken In\n\n::: {.records}\n| Id | Title | Version | Date |\n| --- | --- | --- | --- |\n| <a id=\"TAKREL-TAKE-1\"></a>TAKREL-TAKE-1 | Patch 1.0.1 taken in | 1.0.1 | 2027-02-20 |\n:::",
+              "now": null,
+              "changes": [
+                16
+              ]
+            },
+            {
+              "number": 18,
+              "document": "a.prm.tomspecs.yaml",
+              "path": "PRM/release",
+              "chain": "PRM > REL",
+              "start": "## <!--[REL]--> <a id=\"REL\"></a> Release\n\n| TomSpecField | Value |\n| --- | --- |\n| Product | tom_uam |\n| Version | 1.1.0 |\n| Kind | minor |\n| Line | 1.x |\n| Path | full |\n| Status | inWork |\n| Base | 1.0.0 |\n| PlannedStart | 2027-02-01 |\n| PlannedRelease | 2027-04-30 |",
+              "now": null,
+              "changes": [
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25
+              ]
+            }
+          ],
+          "unattributed": 25,
+          "removed": {
+            "b.sbp.tomspecs.yaml": [
+              {
+                "path": "SBP/requirements/FRE-REQU-LST-1/content",
+                "field": "statement"
+              }
+            ]
+          }
+        },
+        "report": "<!-- docspec: change-report/1.0 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nStep: 03_review\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: b.sbp.tomspecs.yaml, a.prm.tomspecs.yaml\nSummary: 26 change(s) in 18 section(s), 25 unattributed\n\n## <!--[SECTIONS]--> Changed Sections\n\nEvery section the round changed, as it stood at the round start and as it stands now, with all its markers.\n\n### <!--[CS-1]--> b.sbp.tomspecs.yaml: SBP > REQS > FRE-REQU-LST > FRE-REQU-1\n\nDocument: b.sbp.tomspecs.yaml\nPath: SBP/requirements/FRE-REQU-LST-1\nChangeItems: CHI-ITEM-3\nUnattributed: 0\nChanges: changed form field statement (CHI-ITEM-3)\n\n#### <!--[START-1]--> At the Round Start\n\n```markdown\n#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |\n```\n\n#### <!--[NOW-1]--> Now\n\n```markdown\n#### <!--[FRE-REQU-1] changes=\"CHI-ITEM-1,CHI-ITEM-3\"--> <a id=\"FRE-REQU-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3} |\n| Description | A tenant administrator exports the tenant. |\n| Priority | high |\n| Effort | 8 |\n```\n\n### <!--[CS-2]--> a.prm.tomspecs.yaml: PRM > CHI-ITEM-LST > CHI-ITEM-1\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/CHI-ITEM-LST-1\nChangeItems: -\nUnattributed: 1\nChanges: removed item CHI-ITEM-1, unattributed\n\n#### <!--[START-2]--> At the Round Start\n\n```markdown\n### <!--[CHI-ITEM-1]--> <a id=\"CHI-ITEM-1\"></a> Tenant export\n\n| TomSpecField | Value |\n| --- | --- |\n| Category | cFeature |\n| Source | stage |\n| Features | [FPE-ITEM-1](sbp.tomspecs.md#FPE-ITEM-1) |\n| Requirements | [FRE-REQU-1](sbp.tomspecs.md#FRE-REQU-1), [SECRQ-REQU-1](sbp.tomspecs.md#SECRQ-REQU-1) |\n| Stages | [STAGE-STAG-2](sbp.tomspecs.md#STAGE-STAG-2) |\n| Status | specified |\n| IntendedEffect | A tenant administrator exports the tenant. |\n```\n\n### <!--[CS-3]--> a.prm.tomspecs.yaml: PRM > CHI-ITEM-LST > CHI-ITEM-2\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/CHI-ITEM-LST-2\nChangeItems: -\nUnattributed: 1\nChanges: removed item CHI-ITEM-2, unattributed\n\n#### <!--[START-3]--> At the Round Start\n\n```markdown\n### <!--[CHI-ITEM-2]--> <a id=\"CHI-ITEM-2\"></a> Delegations expire in the tenant time zone\n\n| TomSpecField | Value |\n| --- | --- |\n| Category | fDefect |\n| Source | issue |\n| Requirements | [FRE-REQU-2](sbp.tomspecs.md#FRE-REQU-2) |\n| Status | realized |\n```\n\n### <!--[CS-4]--> a.prm.tomspecs.yaml: PRM > CHI-ITEM-LST > CHI-ITEM-3\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/CHI-ITEM-LST-3\nChangeItems: -\nUnattributed: 1\nChanges: removed item CHI-ITEM-3, unattributed\n\n#### <!--[START-4]--> At the Round Start\n\n```markdown\n### <!--[CHI-ITEM-3]--> <a id=\"CHI-ITEM-3\"></a> Review deadlines in the tenant time zone\n\n| TomSpecField | Value |\n| --- | --- |\n| Category | dFix |\n| Source | team |\n| Requirements | [ORRQ-REQU-1](sbp.tomspecs.md#ORRQ-REQU-1) |\n| Status | taken |\n```\n\n### <!--[CS-5]--> a.prm.tomspecs.yaml: PRM > CHI-ITEM-LST > CHI-ITEM-4\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/CHI-ITEM-LST-4\nChangeItems: -\nUnattributed: 1\nChanges: removed item CHI-ITEM-4, unattributed\n\n#### <!--[START-5]--> At the Round Start\n\n```markdown\n### <!--[CHI-ITEM-4]--> <a id=\"CHI-ITEM-4\"></a> Group sync for Forge\n\n| TomSpecField | Value |\n| --- | --- |\n| Category | aRequest |\n| Source | request |\n| Status | moved |\n| StatusReason | Its dependency is not agreed; moved to 1.2.0. |\n```\n\n### <!--[CS-6]--> a.prm.tomspecs.yaml: PRM > CHI-ITEM-LST > CHI-ITEM-5\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/CHI-ITEM-LST-5\nChangeItems: -\nUnattributed: 1\nChanges: removed item CHI-ITEM-5, unattributed\n\n#### <!--[START-6]--> At the Round Start\n\n```markdown\n### <!--[CHI-ITEM-5]--> <a id=\"CHI-ITEM-5\"></a> Signed archives\n\n| TomSpecField | Value |\n| --- | --- |\n| Category | bInternal |\n| Source | team |\n| Requirements | [TERQ-REQU-1](sbp.tomspecs.md#TERQ-REQU-1) |\n| Status | delivered |\n```\n\n### <!--[CS-7]--> a.prm.tomspecs.yaml: PRM > CHI-ITEM-LST > CHI-ITEM-6\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/CHI-ITEM-LST-6\nChangeItems: -\nUnattributed: 1\nChanges: removed item CHI-ITEM-6, unattributed\n\n#### <!--[START-7]--> At the Round Start\n\n```markdown\n### <!--[CHI-ITEM-6]--> <a id=\"CHI-ITEM-6\"></a> Replayed lockout fix\n\n| TomSpecField | Value |\n| --- | --- |\n| Category | dFix |\n| Source | team |\n| Status | proposed |\n| Replaces | 1.0.2:CHI-ITEM-1 |\n```\n\n### <!--[CS-8]--> a.prm.tomspecs.yaml: PRM > PRV-PROV-LST > PRV-PROV-1\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/PRV-PROV-LST-1\nChangeItems: -\nUnattributed: 1\nChanges: removed item PRV-PROV-1, unattributed\n\n#### <!--[START-8]--> At the Round Start\n\n```markdown\n## <!--[PRV-PROV-LST]--> <a id=\"PRV-PROV-LST\"></a> Providers\n\n::: {.records}\n| Id | Title | Kind | Quest | Flow |\n| --- | --- | --- | --- | --- |\n| <a id=\"PRV-PROV-1\"></a>PRV-PROV-1 | Tom Core | internalTomSpecs | tom_core | candidate |\n:::\n```\n\n### <!--[CS-9]--> a.prm.tomspecs.yaml: PRM > SYNPOI-SYNC-LST > SYNPOI-SYNC-1\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/SYNPOI-SYNC-LST-1\nChangeItems: -\nUnattributed: 1\nChanges: removed item SYNPOI-SYNC-1, unattributed\n\n#### <!--[START-9]--> At the Round Start\n\n```markdown\n### <!--[SYNPOI-SYNC-1]--> <a id=\"SYNPOI-SYNC-1\"></a> Sync Point 1\n\n| TomSpecField | Value |\n| --- | --- |\n| PartnerProduct | [PRV-PROV-1](#PRV-PROV-1) |\n| PartnerRelease | 2.3.0 |\n| Position | beforePhase4 |\n| State | open |\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"SYNPOI-SYNC-1/SYNPOI-SHAR-REF\"></a>SYNPOI-SHAR-REF | Refs | [SHSEC-SHAR-1](sbp.tomspecs.md#SHSEC-SHAR-1) |\n```\n\n### <!--[CS-10]--> a.prm.tomspecs.yaml: PRM\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM\nChangeItems: -\nUnattributed: 1\nChanges: removed content, unattributed\n\n#### <!--[START-10]--> At the Round Start\n\n```markdown\n# <!--[PRM]--> <a id=\"PRM\"></a> Product and Release Management\n\nTom UAM 1.1.0, a minor release of line 1.x.\n```\n\n### <!--[CS-11]--> a.prm.tomspecs.yaml: PRM > DLR > DELITE-ITEM-1\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/deliveryRecord/DELITE-ITEM-LST-1\nChangeItems: -\nUnattributed: 1\nChanges: removed item DELITE-ITEM-1, unattributed\n\n#### <!--[START-11]--> At the Round Start\n\n```markdown\n## <!--[DLR]--> <a id=\"DLR\"></a> Delivery Record\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"DELITE-ITEM-1\"></a>DELITE-ITEM-LST / DELITE-ITEM-1 | ChangeItem | [CHI-ITEM-5](#CHI-ITEM-5) |\n|  | Delivered | true |\n|  | Released | true |\n|  | AcceptancePassed | true |\n|  | DependenciesInProduction | true |\n|  | EnabledForUsers | true |\n|  | DocumentationUpdated | true |\n| <a id=\"SWOFEA-SWIT-1\"></a>SWOFEA-SWIT-LST / SWOFEA-SWIT-1 | Feature | [FPE-ITEM-2](sbp.tomspecs.md#FPE-ITEM-2) |\n|  | Dependency | Billing: the invoice export interface |\n| <a id=\"FEDLST-FEAT-1\"></a>FEDLST-FEAT-LST / FEDLST-FEAT-1 | Feature | [FPE-ITEM-1](sbp.tomspecs.md#FPE-ITEM-1) |\n|  | Status | InDevelopment |\n```\n\n### <!--[CS-12]--> a.prm.tomspecs.yaml: PRM > DLR > FEDLST-FEAT-1\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/deliveryRecord/FEDLST-FEAT-LST-1\nChangeItems: -\nUnattributed: 1\nChanges: removed item FEDLST-FEAT-1, unattributed\n\n#### <!--[START-12]--> At the Round Start\n\n```markdown\n## <!--[DLR]--> <a id=\"DLR\"></a> Delivery Record\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"DELITE-ITEM-1\"></a>DELITE-ITEM-LST / DELITE-ITEM-1 | ChangeItem | [CHI-ITEM-5](#CHI-ITEM-5) |\n|  | Delivered | true |\n|  | Released | true |\n|  | AcceptancePassed | true |\n|  | DependenciesInProduction | true |\n|  | EnabledForUsers | true |\n|  | DocumentationUpdated | true |\n| <a id=\"SWOFEA-SWIT-1\"></a>SWOFEA-SWIT-LST / SWOFEA-SWIT-1 | Feature | [FPE-ITEM-2](sbp.tomspecs.md#FPE-ITEM-2) |\n|  | Dependency | Billing: the invoice export interface |\n| <a id=\"FEDLST-FEAT-1\"></a>FEDLST-FEAT-LST / FEDLST-FEAT-1 | Feature | [FPE-ITEM-1](sbp.tomspecs.md#FPE-ITEM-1) |\n|  | Status | InDevelopment |\n```\n\n### <!--[CS-13]--> a.prm.tomspecs.yaml: PRM > DLR > SWOFEA-SWIT-1\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/deliveryRecord/SWOFEA-SWIT-LST-1\nChangeItems: -\nUnattributed: 1\nChanges: removed item SWOFEA-SWIT-1, unattributed\n\n#### <!--[START-13]--> At the Round Start\n\n```markdown\n## <!--[DLR]--> <a id=\"DLR\"></a> Delivery Record\n\n| Section | TomSpecField | Value |\n| --- | --- | --- |\n| <a id=\"DELITE-ITEM-1\"></a>DELITE-ITEM-LST / DELITE-ITEM-1 | ChangeItem | [CHI-ITEM-5](#CHI-ITEM-5) |\n|  | Delivered | true |\n|  | Released | true |\n|  | AcceptancePassed | true |\n|  | DependenciesInProduction | true |\n|  | EnabledForUsers | true |\n|  | DocumentationUpdated | true |\n| <a id=\"SWOFEA-SWIT-1\"></a>SWOFEA-SWIT-LST / SWOFEA-SWIT-1 | Feature | [FPE-ITEM-2](sbp.tomspecs.md#FPE-ITEM-2) |\n|  | Dependency | Billing: the invoice export interface |\n| <a id=\"FEDLST-FEAT-1\"></a>FEDLST-FEAT-LST / FEDLST-FEAT-1 | Feature | [FPE-ITEM-1](sbp.tomspecs.md#FPE-ITEM-1) |\n|  | Status | InDevelopment |\n```\n\n### <!--[CS-14]--> a.prm.tomspecs.yaml: PRM > DEPCH\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/dependencyChanges\nChangeItems: -\nUnattributed: 1\nChanges: removed content, unattributed\n\n#### <!--[START-14]--> At the Round Start\n\n````markdown\n## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n```\n````\n\n### <!--[CS-15]--> a.prm.tomspecs.yaml: PRM > IMPSET\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/impactSet\nChangeItems: -\nUnattributed: 1\nChanges: removed form field path, unattributed\n\n#### <!--[START-15]--> At the Round Start\n\n```markdown\n## <!--[IMPSET]--> <a id=\"IMPSET\"></a> Impact Set\n\n| TomSpecField | Value |\n| --- | --- |\n| Path | impact/impact_set.yaml |\n```\n\n### <!--[CS-16]--> a.prm.tomspecs.yaml: PRM > REL > REPREL-REPL-LST > REPREL-REPL-1\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/release/REPREL-REPL-LST-1\nChangeItems: -\nUnattributed: 1\nChanges: removed item REPREL-REPL-1, unattributed\n\n#### <!--[START-16]--> At the Round Start\n\n```markdown\n### <!--[REPREL-REPL-LST]--> <a id=\"REPREL-REPL-LST\"></a> Replays\n\n::: {.records}\n| Id | Version |\n| --- | --- |\n| <a id=\"REPREL-REPL-1\"></a>REPREL-REPL-1 | 1.0.2 |\n:::\n```\n\n### <!--[CS-17]--> a.prm.tomspecs.yaml: PRM > REL > TAKREL-TAKE-LST > TAKREL-TAKE-1\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/release/TAKREL-TAKE-LST-1\nChangeItems: -\nUnattributed: 1\nChanges: removed item TAKREL-TAKE-1, unattributed\n\n#### <!--[START-17]--> At the Round Start\n\n```markdown\n### <!--[TAKREL-TAKE-LST]--> <a id=\"TAKREL-TAKE-LST\"></a> Taken In\n\n::: {.records}\n| Id | Title | Version | Date |\n| --- | --- | --- | --- |\n| <a id=\"TAKREL-TAKE-1\"></a>TAKREL-TAKE-1 | Patch 1.0.1 taken in | 1.0.1 | 2027-02-20 |\n:::\n```\n\n### <!--[CS-18]--> a.prm.tomspecs.yaml: PRM > REL\n\nDocument: a.prm.tomspecs.yaml\nPath: PRM/release\nChangeItems: -\nUnattributed: 9\nChanges: removed form field base, unattributed; removed form field kind, unattributed; removed form field line, unattributed; removed form field path, unattributed; removed form field plannedRelease, unattributed; removed form field plannedStart, unattributed; removed form field product, unattributed; removed form field status, unattributed; removed form field version, unattributed\n\n#### <!--[START-18]--> At the Round Start\n\n```markdown\n## <!--[REL]--> <a id=\"REL\"></a> Release\n\n| TomSpecField | Value |\n| --- | --- |\n| Product | tom_uam |\n| Version | 1.1.0 |\n| Kind | minor |\n| Line | 1.x |\n| Path | full |\n| Status | inWork |\n| Base | 1.0.0 |\n| PlannedStart | 2027-02-01 |\n| PlannedRelease | 2027-04-30 |\n```\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: 03_review\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - b.sbp.tomspecs.yaml\n  - a.prm.tomspecs.yaml\nsummary:\n  changes: 26\n  sections: 18\n  unattributed: 25\nchanges:\n  - document: b.sbp.tomspecs.yaml\n    path: SBP/requirements/FRE-REQU-LST-1/content\n    fromPath: SBP/requirements/FRE-REQU-LST-1/content\n    section: SBP/requirements/FRE-REQU-LST-1\n    chain: SBP > REQS > FRE-REQU-LST > FRE-REQU-1\n    kind: changed\n    what: formField\n    field: statement\n    sectionId: null\n    changeItems:\n      - CHI-ITEM-3\n    unattributed: false\n    old: Tenant export\n    new: Tenant export {++ with audit ++}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n  - document: a.prm.tomspecs.yaml\n    path: PRM/CHI-ITEM-LST-1\n    fromPath: PRM/CHI-ITEM-LST-1\n    section: PRM/CHI-ITEM-LST-1\n    chain: PRM > CHI-ITEM-LST > CHI-ITEM-1\n    kind: removed\n    what: item\n    field: null\n    sectionId: CHI-ITEM-1\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/CHI-ITEM-LST-2\n    fromPath: PRM/CHI-ITEM-LST-2\n    section: PRM/CHI-ITEM-LST-2\n    chain: PRM > CHI-ITEM-LST > CHI-ITEM-2\n    kind: removed\n    what: item\n    field: null\n    sectionId: CHI-ITEM-2\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/CHI-ITEM-LST-3\n    fromPath: PRM/CHI-ITEM-LST-3\n    section: PRM/CHI-ITEM-LST-3\n    chain: PRM > CHI-ITEM-LST > CHI-ITEM-3\n    kind: removed\n    what: item\n    field: null\n    sectionId: CHI-ITEM-3\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/CHI-ITEM-LST-4\n    fromPath: PRM/CHI-ITEM-LST-4\n    section: PRM/CHI-ITEM-LST-4\n    chain: PRM > CHI-ITEM-LST > CHI-ITEM-4\n    kind: removed\n    what: item\n    field: null\n    sectionId: CHI-ITEM-4\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/CHI-ITEM-LST-5\n    fromPath: PRM/CHI-ITEM-LST-5\n    section: PRM/CHI-ITEM-LST-5\n    chain: PRM > CHI-ITEM-LST > CHI-ITEM-5\n    kind: removed\n    what: item\n    field: null\n    sectionId: CHI-ITEM-5\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/CHI-ITEM-LST-6\n    fromPath: PRM/CHI-ITEM-LST-6\n    section: PRM/CHI-ITEM-LST-6\n    chain: PRM > CHI-ITEM-LST > CHI-ITEM-6\n    kind: removed\n    what: item\n    field: null\n    sectionId: CHI-ITEM-6\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/PRV-PROV-LST-1\n    fromPath: PRM/PRV-PROV-LST-1\n    section: PRM/PRV-PROV-LST-1\n    chain: PRM > PRV-PROV-LST > PRV-PROV-1\n    kind: removed\n    what: item\n    field: null\n    sectionId: PRV-PROV-1\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/SYNPOI-SYNC-LST-1\n    fromPath: PRM/SYNPOI-SYNC-LST-1\n    section: PRM/SYNPOI-SYNC-LST-1\n    chain: PRM > SYNPOI-SYNC-LST > SYNPOI-SYNC-1\n    kind: removed\n    what: item\n    field: null\n    sectionId: SYNPOI-SYNC-1\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/content\n    fromPath: PRM/content\n    section: PRM\n    chain: PRM\n    kind: removed\n    what: content\n    field: null\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: Tom UAM 1.1.0, a minor release of line 1.x.\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/deliveryRecord/DELITE-ITEM-LST-1\n    fromPath: PRM/deliveryRecord/DELITE-ITEM-LST-1\n    section: PRM/deliveryRecord/DELITE-ITEM-LST-1\n    chain: PRM > DLR > DELITE-ITEM-1\n    kind: removed\n    what: item\n    field: null\n    sectionId: DELITE-ITEM-1\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/deliveryRecord/FEDLST-FEAT-LST-1\n    fromPath: PRM/deliveryRecord/FEDLST-FEAT-LST-1\n    section: PRM/deliveryRecord/FEDLST-FEAT-LST-1\n    chain: PRM > DLR > FEDLST-FEAT-1\n    kind: removed\n    what: item\n    field: null\n    sectionId: FEDLST-FEAT-1\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/deliveryRecord/SWOFEA-SWIT-LST-1\n    fromPath: PRM/deliveryRecord/SWOFEA-SWIT-LST-1\n    section: PRM/deliveryRecord/SWOFEA-SWIT-LST-1\n    chain: PRM > DLR > SWOFEA-SWIT-1\n    kind: removed\n    what: item\n    field: null\n    sectionId: SWOFEA-SWIT-1\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/dependencyChanges/content\n    fromPath: PRM/dependencyChanges/content\n    section: PRM/dependencyChanges\n    chain: PRM > DEPCH\n    kind: removed\n    what: content\n    field: null\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: |-\n      - id: DEP-1\n        title: Tenant export API in tom_core\n        description: The export endpoint the tenant export calls.\n        status: in-progress\n        due: 2027-03-15\n        item_types:\n          - dependency-change\n        spec:\n          provider: PRV-PROV-1\n          form: candidate\n          interface: SBP/EXTINT-ITEM-LST-1\n          neededBy:\n            changeItems:\n              - CHI-ITEM-1\n            features:\n              - FPE-ITEM-1\n            stages:\n              - STAGE-STAG-2\n            byContract: phase4\n          changeItems:\n            - tom_uam@1.1.0#CHI-ITEM-1\n          generated:\n            - todo: tom_core/cand_algs-tenant-export\n              flow: candidate@tom_core\n              status: completed\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/impactSet/content\n    fromPath: PRM/impactSet/content\n    section: PRM/impactSet\n    chain: PRM > IMPSET\n    kind: removed\n    what: formField\n    field: path\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: impact/impact_set.yaml\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/release/REPREL-REPL-LST-1\n    fromPath: PRM/release/REPREL-REPL-LST-1\n    section: PRM/release/REPREL-REPL-LST-1\n    chain: PRM > REL > REPREL-REPL-LST > REPREL-REPL-1\n    kind: removed\n    what: item\n    field: null\n    sectionId: REPREL-REPL-1\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/release/TAKREL-TAKE-LST-1\n    fromPath: PRM/release/TAKREL-TAKE-LST-1\n    section: PRM/release/TAKREL-TAKE-LST-1\n    chain: PRM > REL > TAKREL-TAKE-LST > TAKREL-TAKE-1\n    kind: removed\n    what: item\n    field: null\n    sectionId: TAKREL-TAKE-1\n    changeItems: []\n    unattributed: true\n    old: null\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/release/content\n    fromPath: PRM/release/content\n    section: PRM/release\n    chain: PRM > REL\n    kind: removed\n    what: formField\n    field: base\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: 1.0.0\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/release/content\n    fromPath: PRM/release/content\n    section: PRM/release\n    chain: PRM > REL\n    kind: removed\n    what: formField\n    field: kind\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: minor\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/release/content\n    fromPath: PRM/release/content\n    section: PRM/release\n    chain: PRM > REL\n    kind: removed\n    what: formField\n    field: line\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: 1.x\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/release/content\n    fromPath: PRM/release/content\n    section: PRM/release\n    chain: PRM > REL\n    kind: removed\n    what: formField\n    field: path\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: full\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/release/content\n    fromPath: PRM/release/content\n    section: PRM/release\n    chain: PRM > REL\n    kind: removed\n    what: formField\n    field: plannedRelease\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: 2027-04-30\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/release/content\n    fromPath: PRM/release/content\n    section: PRM/release\n    chain: PRM > REL\n    kind: removed\n    what: formField\n    field: plannedStart\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: 2027-02-01\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/release/content\n    fromPath: PRM/release/content\n    section: PRM/release\n    chain: PRM > REL\n    kind: removed\n    what: formField\n    field: product\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: tom_uam\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/release/content\n    fromPath: PRM/release/content\n    section: PRM/release\n    chain: PRM > REL\n    kind: removed\n    what: formField\n    field: status\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: inWork\n    new: null\n  - document: a.prm.tomspecs.yaml\n    path: PRM/release/content\n    fromPath: PRM/release/content\n    section: PRM/release\n    chain: PRM > REL\n    kind: removed\n    what: formField\n    field: version\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: 1.1.0\n    new: null\n```\n",
+        "documents": {
+          "b.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n            - CHI-ITEM-3\n          content:\n            statement: |2-\n              Tenant export with audit\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+        }
+      }
+    },
+    {
+      "name": "refused-prm-invalid",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "clear",
+            "path": "PRM"
+          }
+        ]
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": {
+          "code": "prmInvalid",
+          "concerns": null,
+          "set": null,
+          "message": "the release document holds no release (PRM)"
+        },
+        "result": null,
+        "report": null,
+        "documents": null
+      }
+    },
+    {
+      "name": "refused-not-in-work",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "planned"
+          }
+        ]
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": {
+          "code": "notInWork",
+          "concerns": "tom_uam@1.1.0",
+          "set": null,
+          "message": "tom_uam@1.1.0 is planned, not in work: only a release in work ends review rounds"
+        },
+        "result": null,
+        "report": null,
+        "documents": null
+      }
+    },
+    {
+      "name": "refused-from-documents-overlap",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        {
+          "name": "b.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": {
+          "code": "fromDocuments",
+          "concerns": null,
+          "set": {
+            "refusal": "overlap",
+            "documents": [
+              "a.sbp.tomspecs.yaml",
+              "b.sbp.tomspecs.yaml"
+            ]
+          },
+          "message": "the documents at the round start do not form a document set: the fragments a.sbp.tomspecs.yaml, b.sbp.tomspecs.yaml overlap"
+        },
+        "result": null,
+        "report": null,
+        "documents": null
+      }
+    },
+    {
+      "name": "refused-to-documents-overlap",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        {
+          "name": "b.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": {
+          "code": "toDocuments",
+          "concerns": null,
+          "set": {
+            "refusal": "overlap",
+            "documents": [
+              "a.sbp.tomspecs.yaml",
+              "b.sbp.tomspecs.yaml"
+            ]
+          },
+          "message": "the documents now do not form a document set: the fragments a.sbp.tomspecs.yaml, b.sbp.tomspecs.yaml overlap"
+        },
+        "result": null,
+        "report": null,
+        "documents": null
+      }
+    }
+  ]
+}

@@ -1,9 +1,13 @@
 /// The release commands of `tomspecs` (`doc/release_tools.md`):
 /// `:spec-release-create`, a release folder created from its base release's
-/// folder (`tom_specs_release_cycles.md` §RCY-FLD-CRE, §RCY-FLD-INI).
+/// folder (`tom_specs_release_cycles.md` §RCY-FLD-CRE, §RCY-FLD-INI), and
+/// `:spec-round-end`, the end of a review round: the round change report,
+/// then the release change marks removed (`tom_specs_release_cycles.md`
+/// §RCY-MRK-RND).
 ///
-/// The decisions are the runtime's `createReleaseFolder`; this file reads
-/// the base folder and writes the new one. Every path is an argument: the
+/// The decisions are the runtime's `createReleaseFolder` and `roundEnd`;
+/// this file reads the folders (the round start through `git show`) and
+/// writes the results. Every path is an argument: the
 /// command assumes no layout (`tom_specs_release_cycles.md` §RCY-FLD-ARG). In the base folder it reads the
 /// release document `<product>.prm.tomspecs.yaml` (else the one
 /// `*.prm.tomspecs.yaml` there), `documents/`, `checks/` and `sync/`; under
@@ -27,7 +31,11 @@ import 'package:path/path.dart' as p;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 
+import 'bundled_schemas.dart';
+import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
+import 'spec_checks_cli.dart' show specDocumentRevision;
 import 'spec_rendition_set.dart';
+import 'yaml_layout_merge.dart' show keepYamlLayout;
 
 class _UsageError implements Exception {
   const _UsageError(this.message);
@@ -598,4 +606,611 @@ void _write(
     Directory(p.join(scratch, 'documents')).createSync(recursive: true);
   }
   Directory(scratch).renameSync(to);
+}
+
+// ---------------------------------------------------------------------------
+// :spec-round-end
+// ---------------------------------------------------------------------------
+
+/// `:spec-round-end` `--release <folder> --from-commit <commit> --out <dir>`
+/// `[--round] [--step] [--prm <file>] [--report-only] [--stage-folder <dir>]`
+/// `[--expected-revision <file>=<revision>]... [--dry-run] [--json]`.
+ArgParser specRoundEndParser() => ArgParser()
+  ..addOption(
+    'release',
+    help:
+        "The release folder: its documents/ are the round's documents, its "
+        '*.prm.tomspecs.yaml the release.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'from-commit',
+    help:
+        'The commit the round started at; the documents are read as they '
+        'were there through git show, never a checkout.',
+    valueHelp: 'commit',
+  )
+  ..addOption(
+    'out',
+    help:
+        "The review's step folder; the report is written there as "
+        '<round>.change-report.md.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'round',
+    help:
+        "The round: round-<n> (a number is written round-<n>); default the "
+        "step folder's name.",
+    valueHelp: 'n',
+  )
+  ..addOption(
+    'step',
+    help:
+        "The review's step, as the report names it; default the step "
+        "folder's name.",
+    valueHelp: 'step',
+  )
+  ..addOption(
+    'prm',
+    help:
+        "The release document; default the release folder's one "
+        '*.prm.tomspecs.yaml.',
+    valueHelp: 'file',
+  )
+  ..addFlag(
+    'report-only',
+    help: 'Write the report and remove no mark.',
+    negatable: false,
+  )
+  ..addOption(
+    'stage-folder',
+    help:
+        'Stage each document written back and its rendition in this folder '
+        'before it is copied over the document of record, and keep that '
+        'copy. Without it the stage lies beside the document and is removed.',
+    valueHelp: 'dir',
+  )
+  ..addMultiOption(
+    'expected-revision',
+    help:
+        "A document's revision as last read, <file>=<sha256 of its bytes, "
+        'hex>, the file a path or a file name under documents/; repeatable. '
+        'Refused when the document moved since.',
+    valueHelp: 'file=rev',
+  )
+  ..addFlag(
+    'dry-run',
+    help: 'Show what would be written, write nothing.',
+    negatable: false,
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _roundEndUsage =
+    'spec-round-end --release <folder> --from-commit <commit> --out <dir>';
+
+/// `:spec-round-end`: the round change report, then the release change
+/// marks removed (`tom_specs_release_cycles.md` §RCY-MRK-RND).
+Future<int> runSpecRoundEnd(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+  SpecReleaseStageHook? onStaged,
+}) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  final parser = specRoundEndParser();
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$_roundEndUsage [options]')
+        ..writeln()
+        ..writeln(
+          'End a review round of a release: write the round change report '
+          '(every change since the round start, the changed sections as they '
+          'stood and stand, the changes made without a mark), then remove '
+          'every release change mark from the documents.',
+        )
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    return _roundEnd(r, o, onStaged);
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$_roundEndUsage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+/// `git` [args] run in [cwd]: its stdout, or null when it fails.
+String? _git(String cwd, List<String> args) {
+  final result = Process.runSync(
+    'git',
+    args,
+    workingDirectory: cwd,
+    stdoutEncoding: utf8,
+    stderrEncoding: utf8,
+  );
+  return result.exitCode == 0 ? result.stdout as String : null;
+}
+
+/// A document of the round as it is now: its file, text and contents.
+class _NowDocument {
+  _NowDocument(this.path, this.text, this.contents);
+  final String path;
+  final String text;
+  final SpecYamlContents contents;
+}
+
+/// [text] decoded, its root found by its root key; [label] names it in a
+/// refusal. A stamp the model may not read is refused (SOM §4.2).
+SpecYamlContents _decodeText(String label, String text) {
+  final root = _yamlRoot(text);
+  if (root == null) {
+    throw _Refused({
+      'refused': {'code': 'noRoot', 'file': label},
+    }, '$label names no root of the model');
+  }
+  final SpecYamlContents contents;
+  try {
+    contents = SpecDocumentYaml.decode(text, _tree(root.type));
+  } on Object catch (x) {
+    throw _Refused({
+      'refused': {'code': 'unreadable', 'file': label},
+    }, '$label does not read: $x');
+  }
+  try {
+    checkSomModelVersion(
+      somSpecModel.modelVersionString,
+      contents.modelVersion,
+    );
+  } on SomVersionException catch (x) {
+    throw _Refused({
+      'refused': {
+        'code': 'notEditable',
+        'file': label,
+        'stamp': contents.modelVersion,
+      },
+    }, '$label is not read: ${x.message}');
+  }
+  return contents;
+}
+
+int _roundEnd(ArgResults r, StringSink o, SpecReleaseStageHook? onStaged) {
+  final release = _required(r, 'release');
+  final fromCommit = _required(r, 'from-commit');
+  final outDir = _required(r, 'out');
+  final stageFolder = r.option('stage-folder');
+  final dryRun = r.flag('dry-run');
+  final reportOnly = r.flag('report-only');
+  if (!Directory(release).existsSync()) {
+    throw _UsageError('no such folder: $release');
+  }
+
+  // The release.
+  final prmPath = r.option('prm') ?? _basePrmOf(release);
+  if (!File(prmPath).existsSync()) throw _UsageError('no such file: $prmPath');
+  final prm = _decode(prmPath).document;
+  final SpecRelease rel;
+  try {
+    rel = specRoundEndRelease(somSpecModel, prm);
+  } on SpecRoundEndRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  }
+
+  // The round and its report.
+  final folderName = p.basename(p.normalize(p.absolute(outDir)));
+  final roundOption = r.option('round');
+  final round = roundOption == null || roundOption.isEmpty
+      ? folderName
+      : roundOption.startsWith('round-')
+      ? roundOption
+      : 'round-$roundOption';
+  final step = r.option('step') ?? folderName;
+  final reportPath = p.join(outDir, '$round.change-report.md');
+  if (File(reportPath).existsSync()) {
+    throw _Refused({
+      'refused': {'code': 'reportExists', 'file': reportPath},
+    }, '$reportPath exists: the round has its report already');
+  }
+
+  // The documents as they are now.
+  final docsDir = Directory(p.join(release, 'documents'));
+  final now = <String, _NowDocument>{};
+  if (docsDir.existsSync()) {
+    final files =
+        docsDir
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.tomspecs.yaml'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
+    for (final f in files) {
+      final text = f.readAsStringSync();
+      now[p.basename(f.path)] = _NowDocument(
+        f.path,
+        text,
+        _decodeText(f.path, text),
+      );
+    }
+  }
+  for (final spec in r.multiOption('expected-revision')) {
+    final eq = spec.lastIndexOf('=');
+    if (eq <= 0) {
+      throw _UsageError('--expected-revision $spec is not <file>=<revision>');
+    }
+    final file = spec.substring(0, eq);
+    final expected = spec.substring(eq + 1);
+    final match = now.entries
+        .where(
+          (d) =>
+              d.key == file ||
+              p.equals(p.absolute(file), p.absolute(d.value.path)),
+        )
+        .firstOrNull;
+    if (match == null) {
+      throw _UsageError(
+        '--expected-revision names $file, no document of '
+        '${docsDir.path}',
+      );
+    }
+    final actual = specDocumentRevision(match.value.text);
+    if (actual != expected) {
+      throw _Refused(
+        {
+          'refused': {
+            'code': 'revisionConflict',
+            'file': match.value.path,
+            'expected': expected,
+            'actual': actual,
+          },
+        },
+        '${match.value.path} moved since it was read (revision $actual, '
+        'expected $expected)',
+      );
+    }
+  }
+
+  // The documents at the round start, through git.
+  final top = _git(release, ['rev-parse', '--show-toplevel'])?.trim();
+  if (top == null) {
+    throw _Refused({
+      'refused': {'code': 'notInGit', 'folder': release},
+    }, '$release is in no git repository');
+  }
+  final start = _git(top, [
+    'rev-parse',
+    '--verify',
+    '--quiet',
+    '$fromCommit^{commit}',
+  ])?.trim();
+  if (start == null || start.isEmpty) {
+    throw _Refused({
+      'refused': {'code': 'commitMissing', 'commit': fromCommit},
+    }, 'no commit $fromCommit in ${p.normalize(top)}');
+  }
+  final head = _git(top, ['rev-parse', 'HEAD'])!.trim();
+  final docsReal = Directory(release).resolveSymbolicLinksSync();
+  final rel0 = p.posix.joinAll(
+    p.split(
+      p.relative(
+        p.join(docsReal, 'documents'),
+        from: Directory(top).resolveSymbolicLinksSync(),
+      ),
+    ),
+  );
+  final listed =
+      (_git(top, ['ls-tree', '--name-only', start, '--', '$rel0/']) ?? '')
+          .split('\n')
+          .where((l) => l.isNotEmpty)
+          .toList();
+  if (listed.isEmpty) {
+    throw _Refused({
+      'refused': {'code': 'pathMissing', 'commit': fromCommit, 'path': rel0},
+    }, '$rel0 does not exist at $fromCommit');
+  }
+  final from = <String, SpecDocument>{};
+  for (final path in listed..sort()) {
+    if (!path.endsWith('.tomspecs.yaml')) continue;
+    final text = _git(top, ['show', '$start:$path']);
+    if (text == null) {
+      throw _Refused({
+        'refused': {'code': 'pathMissing', 'commit': fromCommit, 'path': path},
+      }, '$path does not read at $fromCommit');
+    }
+    from[p.posix.basename(path)] = _decodeText(
+      '$fromCommit:$path',
+      text,
+    ).document;
+  }
+
+  // The round end.
+  final resolver = tomSpecsSchemaResolver();
+  final SpecRoundEnd result;
+  try {
+    result = roundEnd(
+      somSpecModel,
+      prm: prm,
+      from: from,
+      to: {for (final e in now.entries) e.key: e.value.contents.document},
+      round: round,
+      step: step,
+      fromCommit: start,
+      toCommit: head,
+      reportOnly: reportOnly,
+      schemas: resolver,
+    );
+  } on SpecRoundEndRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  }
+
+  // The report is checked before anything is written.
+  final schema = DocSpecsSchema.fromYamlText(
+    tomSpecsBundledDocSpecsSchemas[kChangeReportDocSpec]!,
+  );
+  final violations = DocSpecsValidator(
+    schema,
+    schemas: resolver,
+  ).validateMarkdown(result.report);
+  if (violations.isNotEmpty) {
+    throw _Refused(
+      {
+        'refused': {
+          'code': 'reportInvalid',
+          'violations': [
+            for (final v in violations)
+              {
+                'rule': v.rule.name,
+                'sectionId': v.sectionId,
+                'line': v.line,
+                'message': v.message,
+              },
+          ],
+        },
+      },
+      'the change report does not pass $kChangeReportDocSpec: '
+      '${violations.first.message}',
+    );
+  }
+
+  // The documents written back: rendered and verified first.
+  final files = _roundEndFiles(result, now);
+  final written = <String>[];
+  if (!dryRun) {
+    for (final d in now.values) {
+      if (!result.cleaned.containsKey(p.basename(d.path))) continue;
+      if (File(d.path).readAsStringSync() != d.text) {
+        throw _Refused({
+          'refused': {'code': 'revisionConflict', 'file': d.path},
+        }, '${d.path} moved since it was read; nothing is written');
+      }
+    }
+    Directory(outDir).createSync(recursive: true);
+    _writeAtomic(reportPath, result.report);
+    written.add(reportPath);
+    for (final MapEntry(key: name, value: texts) in files.entries) {
+      final record = now[name]!.path;
+      _stageAndWrite(record, texts.$1, texts.$2, stageFolder, onStaged, {
+        for (final n in now.keys) renditionFileName(n),
+      });
+      written
+        ..add(record)
+        ..add(_renditionOf(record));
+    }
+  }
+
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({
+        ...result.toJson(),
+        'report': reportPath,
+        'reportOnly': reportOnly,
+        'dryRun': dryRun,
+        'written': written,
+      }),
+    );
+  } else {
+    final part = rel.release;
+    o
+      ..writeln(
+        'RELEASE  ${part.product}@${part.version} ${part.kind}, round $round, '
+        'step $step',
+      )
+      ..writeln('COMMITS  $start .. $head');
+    for (final c in result.changes) {
+      final v = c.change;
+      o.writeln(
+        '${c.unattributed ? 'UNMARKED' : 'CHANGE  '} ${c.document} '
+        '${v.kind.name} ${v.what.name} ${v.path}'
+        '${v.field == null ? '' : ' ${v.field}'}'
+        '${c.changeItems.isEmpty ? '' : ' (${c.changeItems.join(', ')})'}',
+      );
+    }
+    for (final MapEntry(:key, :value) in result.removed.entries) {
+      o.writeln('MARKS    documents/$key: ${value.length} value(s) cleaned');
+    }
+    o.writeln(
+      'round-end: ${result.changes.length} change(s) in '
+      '${result.sections.length} section(s), ${result.unattributedCount} '
+      'unattributed; '
+      '${dryRun ? 'dry run, nothing written' : 'report $reportPath'}'
+      '${reportOnly ? ', marks kept (--report-only)' : ', marks removed from '
+                '${result.cleaned.length} document(s)'}',
+    );
+  }
+  return 0;
+}
+
+/// The release document of [folder]: its one `*.prm.tomspecs.yaml`.
+String _basePrmOf(String folder) {
+  final found =
+      Directory(folder)
+          .listSync()
+          .whereType<File>()
+          .map((f) => f.path)
+          .where((f) => f.endsWith('.prm.tomspecs.yaml'))
+          .toList()
+        ..sort();
+  if (found.length != 1) {
+    throw _Refused(
+      {
+        'refused': {
+          'code': 'prmMissing',
+          'folder': folder,
+          'found': [for (final f in found) p.basename(f)],
+        },
+      },
+      found.isEmpty
+          ? '$folder holds no release document (*.prm.tomspecs.yaml)'
+          : '$folder holds ${found.length} release documents; name one with '
+                '--prm',
+    );
+  }
+  return found.single;
+}
+
+/// The YAML and the rendition of every file [result] cleaned, by file name:
+/// written with the file's own stamp and layout, verified by decoding it.
+Map<String, (String, String)> _roundEndFiles(
+  SpecRoundEnd result,
+  Map<String, _NowDocument> now,
+) {
+  if (result.cleaned.isEmpty) return const {};
+  final model = somSpecModel;
+  SpecRoot root(String type) => model.roots.firstWhere((x) => x.type == type);
+  // The set as it is after the round end, each fragment named by its file.
+  final after = {
+    for (final MapEntry(:key, :value) in now.entries)
+      key: result.cleaned[key] ?? value.contents.document,
+  };
+  final set = SpecDocumentSet.fromFragments(model, after);
+  final members = [
+    for (final n in set.names)
+      SpecSetRenditionMember(
+        renditionFileName(n),
+        set[n]!,
+        root(set.rootOf(n)!),
+      ),
+  ];
+  final refl = SpecReflection(model);
+  final out = <String, (String, String)>{};
+  for (final MapEntry(key: name, value: doc) in result.cleaned.entries) {
+    final d = now[name]!;
+    final type = _populatedRoot(refl, doc);
+    final stamp = somWriteStamp(
+      model.modelVersionString,
+      d.contents.modelVersion,
+      keepStamp: true,
+    );
+    if (stamp == null) {
+      throw _Refused({
+        'refused': {
+          'code': 'notEditable',
+          'file': d.path,
+          'stamp': d.contents.modelVersion,
+        },
+      }, '${d.path} is not written: its stamp may not be written');
+    }
+    final encoded = SpecDocumentYaml.encode(
+      document: doc,
+      tree: _tree(type),
+      modelVersion: stamp,
+      review: d.contents.review,
+    );
+    final yaml = keepYamlLayout(d.text, encoded, _tree(type));
+    final again = SpecDocumentYaml.decode(yaml, _tree(type));
+    if (jsonEncode(again.document.toJson()) != jsonEncode(doc.toJson())) {
+      throw _Refused({
+        'refused': {'code': 'verification', 'file': d.path},
+      }, 'the YAML written for ${d.path} does not decode to the document');
+    }
+    final markdown = renderInDocumentSet(
+      model,
+      doc,
+      root(type),
+      d.path,
+      set: members,
+    );
+    out[name] = (yaml, markdown);
+  }
+  return out;
+}
+
+String _renditionOf(String yamlPath) =>
+    yamlPath.replaceFirst(RegExp(r'\.yaml$'), '.md');
+
+/// Writes [yaml] and [markdown] over [record] and its rendition in stages:
+/// staged in [stageFolder] (kept, its rendition relinked to the documents of
+/// record) or beside the record (removed), then copied over the record.
+void _stageAndWrite(
+  String record,
+  String yaml,
+  String markdown,
+  String? stageFolder,
+  SpecReleaseStageHook? onStaged,
+  Set<String> renditions,
+) {
+  final fileName = p.basename(record);
+  final mdName = p.basename(_renditionOf(record));
+  final recordDir = p.dirname(record);
+  final stageDir = Directory(stageFolder ?? recordDir)
+    ..createSync(recursive: true);
+  final stagedYaml = stageFolder == null
+      ? p.join(stageDir.path, '.$fileName.stage')
+      : p.join(stageDir.path, fileName);
+  final stagedMd = stageFolder == null
+      ? p.join(stageDir.path, '.$mdName.stage')
+      : p.join(stageDir.path, mdName);
+  _writeAtomic(stagedYaml, yaml);
+  final inStepFolder =
+      stageFolder != null &&
+      !p.equals(p.absolute(stageDir.path), p.absolute(recordDir));
+  var staged = markdown;
+  if (inStepFolder) {
+    final mappings = [
+      for (final f in renditions.toList()..sort())
+        if (!File(p.join(stageDir.path, f)).existsSync() && f != mdName)
+          MdRelinkMapping.parse('$f=${p.join(recordDir, f)}'),
+    ];
+    if (mappings.isNotEmpty) {
+      staged = relinkMarkdown(File(stagedMd), markdown, mappings).$1;
+    }
+  }
+  _writeAtomic(stagedMd, staged);
+  onStaged?.call(stagedYaml, record);
+  _writeAtomic(record, File(stagedYaml).readAsStringSync());
+  _writeAtomic(_renditionOf(record), markdown);
+  if (stageFolder == null) {
+    File(stagedYaml).deleteSync();
+    File(stagedMd).deleteSync();
+  }
+}
+
+/// [text] written to [path] through a temporary file and a rename.
+void _writeAtomic(String path, String text) {
+  final tmp = File('$path.tmp');
+  tmp.writeAsStringSync(text, flush: true);
+  tmp.renameSync(path);
 }

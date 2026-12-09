@@ -52,7 +52,12 @@
  *     `SpecChangeWriter` and the writers on it), with the logs
  *     `golden/release_marks/typescript.log` and
  *     `golden/change_write/typescript.log` byte-equal to their `dart.log`
- *     (`UPDATE_CHANGE_MARKS=1` rewrites them).
+ *     (`UPDATE_CHANGE_MARKS=1` rewrites them);
+ *   * the end of a review round (`round_end_cases.json`,
+ *     `tom_specs_release_cycles.md` §RCY-MRK-RND): `compareSpecVersions`, the
+ *     views, `diffEmbeddedValues` and `roundEnd` with its change report, with
+ *     the log `golden/round_end/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_ROUND_END=1` rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -184,6 +189,7 @@ import { runEmbeddedTier } from './embedded_case_runner';
 import { runReleaseTier } from './release_case_runner';
 import { runChangeMarksTier } from './change_mark_case_runner';
 import { runReleaseFolderTier } from './release_folder_case_runner';
+import { runRoundEndTier } from './round_end_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4459,6 +4465,10 @@ export function main(): number {
   // release_folder_cases.json, and the log golden/release_folder/typescript.log,
   // byte-equal to golden/release_folder/dart.log.
   runReleaseFolderTier(_check);
+  // The end of a review round (tom_specs_release_cycles.md §RCY-MRK-RND):
+  // round_end_cases.json, and the log golden/round_end/typescript.log,
+  // byte-equal to golden/round_end/dart.log.
+  runRoundEndTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {
