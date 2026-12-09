@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.31.0
+
+- `:spec-merge-driver`: the git merge driver of `*.tomspecs.yaml` (`%O %A
+  %B %P`) over the three-way merge of `:spec-merge` — clean exit 0, conflict
+  blocks `X-<n>` exit 1, change marks kept, heading change ids merged as
+  sets, a side that does not parse merged as text by `git merge-file`;
+  `--install` (`.gitattributes` and the clone's local git config, the
+  renditions `merge=ours`), `--install-hook` (the opt-in local post-merge
+  hook), `--check`, `--uninstall`, `--render-merged` (the renditions of the
+  merged documents regenerated).
+
 ## 0.30.0
 
 - `:spec-release-view`: a release's documents filtered by the features it

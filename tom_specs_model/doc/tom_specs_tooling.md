@@ -287,6 +287,46 @@ Two planned additions change what every front end shows:
   sync report, backfill, prefill and derived fields, with tools and commands for
   each.
 
+### 4.4 Merging specifications in git
+
+When git merges two branches of an application repository, a line merge of a
+`*.tomspecs.yaml` can produce a file that no longer reads, or one that reads
+but holds a mix nobody wrote. The merge driver `tomspecs :spec-merge-driver`
+merges the three versions git passes it as documents, with the runtime's
+three-way merge of `:spec-merge`: by section and list-item id, form field and
+content value, embedded YAML by key. Each side is read with its own model
+stamp, and the result is written with the newer one, so a field only one model
+version has comes from the side that has it. A fragment file is merged as a
+document of its own.
+
+- **Clean:** the merged YAML is written into ours and git continues.
+- **A value changed differently on both sides:** the value keeps its base and
+  a conflict block `X-<n>` beside it carries both sides; git reports the file
+  as conflicting, and the block is decided later, as a review round's blocks
+  are (`tomAi_specDecideConflicts`).
+- **Change marks** and their change-item tokens are kept as each side wrote
+  them; **heading change ids** are merged as sets.
+- **A side that does not parse** (for example a file with leftover conflict
+  markers) is merged as text by `git merge-file`, markers and all, and the
+  reason is printed.
+
+**Renditions are never merged:** `*.tomspecs.md merge=ours` keeps ours, and
+the renditions of the merged documents are regenerated from the merged YAML,
+by the opt-in local `post-merge` hook or by hand with
+`tomspecs :spec-merge-driver --render-merged --repo <dir>`. Then they are
+committed.
+
+**Registration** is a manual step per clone, like the `_ai` merge drivers;
+nothing is installed globally and nothing is scheduled.
+
+| Command | What it does |
+| --- | --- |
+| `tomspecs :spec-merge-driver --install --repo <dir>` | Adds `*.tomspecs.yaml merge=tomspecs` and `*.tomspecs.md merge=ours` to the repository's `.gitattributes` (committed by you), and writes `merge.tomspecs.name` / `merge.tomspecs.driver = tomspecs :spec-merge-driver %O %A %B %P` and the `merge.ours` driver (`true`, unless one is set already) into the clone's local git config. Idempotent. |
+| `tomspecs :spec-merge-driver --install-hook --repo <dir>` | Writes the local `post-merge` hook that runs `--render-merged`; a hook that is not this one is left as it is. A local hook runs on the developer's machine only. |
+| `tomspecs :spec-merge-driver --check --repo <dir>` | Reports what is missing: the attributes, the local config, `tomspecs` on `PATH`; and whether the hook is installed. |
+| `tomspecs :spec-merge-driver --uninstall --repo <dir>` | Removes the local config and the hook; `.gitattributes` stays as committed. |
+| `tomspecs :spec-merge-driver --render-merged --repo <dir> [--from <rev>]` | Regenerates the renditions of the `*.tomspecs.yaml` the merge changed (`--from` `ORIG_HEAD` to `HEAD`). |
+
 ## 5. The processes the tools run
 
 Five processes in `_ai/processes/` are what a host runs for TomSpecs work.

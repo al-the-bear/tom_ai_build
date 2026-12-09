@@ -67,6 +67,7 @@ const _tsb7 = [
   'spec-replay',
   'spec-sync-check',
   'spec-consolidate',
+  'spec-merge-driver',
   'spec-release-view',
   'spec-release-notes',
   'spec-trace',

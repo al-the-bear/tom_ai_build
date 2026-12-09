@@ -7465,3 +7465,597 @@ String _traceReport(SpecTrace t, SpecRelease release) {
     ..writeln(list(t.tests));
   return b.toString();
 }
+
+// ---------------------------------------------------------------------------
+// :spec-merge-driver
+// ---------------------------------------------------------------------------
+
+/// The marker line of the `post-merge` hook `--install-hook` writes; a hook
+/// without it is not ours and is never touched.
+const kMergeDriverHookMarker =
+    '# tomspecs merge driver: regenerate the renditions of the merged '
+    'documents';
+
+/// The `.gitattributes` lines `--install` writes.
+const kMergeDriverAttributes = [
+  '*.tomspecs.yaml merge=tomspecs',
+  '*.tomspecs.md merge=ours',
+];
+
+/// The local git config `--install` writes: key → value. `merge.ours` is the
+/// driver `*.tomspecs.md merge=ours` names (git has no built-in `ours` file
+/// driver): `true` keeps our side.
+const kMergeDriverConfig = {
+  'merge.tomspecs.name':
+      'TomSpecs three-way merge (tomspecs :spec-merge-driver)',
+  'merge.tomspecs.driver': 'tomspecs :spec-merge-driver %O %A %B %P',
+  'merge.ours.name': 'keep ours (tomspecs: renditions are never merged)',
+  'merge.ours.driver': 'true',
+};
+
+/// `:spec-merge-driver` options.
+ArgParser specMergeDriverParser() => ArgParser()
+  ..addFlag(
+    'install',
+    help:
+        'Register the driver in --repo: the .gitattributes lines (to be '
+        'committed) and the clone\'s local git config.',
+    negatable: false,
+  )
+  ..addFlag(
+    'install-hook',
+    help:
+        'Write the opt-in local post-merge hook that regenerates the '
+        'renditions of the merged documents.',
+    negatable: false,
+  )
+  ..addFlag(
+    'check',
+    help:
+        'Report what is missing in --repo: the attributes, the local config, '
+        'tomspecs on PATH; and whether the hook is installed.',
+    negatable: false,
+  )
+  ..addFlag(
+    'uninstall',
+    help: 'Remove the local config the driver wrote, and its post-merge hook.',
+    negatable: false,
+  )
+  ..addFlag(
+    'render-merged',
+    help:
+        'Regenerate the renditions of the *.tomspecs.yaml files the last '
+        'merge changed (--from..HEAD).',
+    negatable: false,
+  )
+  ..addOption(
+    'repo',
+    help: 'The repository (any folder inside the clone).',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'from',
+    help: 'With --render-merged: the revision before the merge.',
+    defaultsTo: 'ORIG_HEAD',
+    valueHelp: 'rev',
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _mergeDriverUsage =
+    'spec-merge-driver <base> <ours> <theirs> <path> | '
+    '(--install | --install-hook | --check | --uninstall | --render-merged) '
+    '--repo <dir>';
+
+/// `:spec-merge-driver`: the git merge driver of `*.tomspecs.yaml`, and its
+/// registration. As a driver git calls it with `%O %A %B %P`; the merged
+/// YAML is written into `%A`.
+///
+/// Exit codes: `0` merged clean (or installed, checked clean); `1` conflict
+/// blocks written, or the text fallback with conflict markers (or a check
+/// that found something missing); `2` a usage error or a refusal.
+Future<int> runSpecMergeDriver(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  final parser = specMergeDriverParser();
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$_mergeDriverUsage')
+        ..writeln()
+        ..writeln(
+          'Merge three versions of a *.tomspecs.yaml as git asks a merge '
+          'driver to (%O %A %B %P): by section and list-item id, form field '
+          'and value, embedded YAML by key; the result written into <ours>. '
+          'Or register the driver in a repository, check, uninstall, or '
+          'regenerate the renditions of the merged documents.',
+        )
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    final modes = [
+      for (final m in [
+        'install',
+        'install-hook',
+        'check',
+        'uninstall',
+        'render-merged',
+      ])
+        if (r.flag(m)) m,
+    ];
+    if (modes.length > 1) {
+      throw _UsageError('--${modes.join(' and --')} are runs of their own');
+    }
+    if (modes.isEmpty) {
+      if (r.rest.length != 4) {
+        throw const _UsageError(
+          'a merge takes the four files git passes: <base> <ours> <theirs> '
+          '<path>',
+        );
+      }
+      return _mergeDriver(r.rest, o, e);
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    final repo = _required(r, 'repo');
+    final top = _git(repo, ['rev-parse', '--show-toplevel'])?.trim();
+    if (top == null || !Directory(repo).existsSync()) {
+      throw _Refused({
+        'refused': {'code': 'notInGit', 'folder': repo},
+      }, '$repo is in no git repository');
+    }
+    return switch (modes.single) {
+      'install' => _driverInstall(top, r, o),
+      'install-hook' => _driverInstallHook(top, r, o),
+      'check' => _driverCheck(top, r, o),
+      'uninstall' => _driverUninstall(top, r, o),
+      _ => _renderMerged(top, r.option('from')!, r, o),
+    };
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$_mergeDriverUsage')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+/// Why one side of a driver merge cannot be merged as a document.
+class _Unmergeable implements Exception {
+  const _Unmergeable(this.message);
+  final String message;
+}
+
+/// [text] of the side [label] decoded with its own stamp: an empty file is
+/// an empty document (a file added on both sides has no base).
+(SpecDocument, SpecYamlContents?, SpecRoot?) _driverSide(
+  String label,
+  String text,
+) {
+  if (text.trim().isEmpty) return (SpecDocument(), null, null);
+  if (RegExp(r'^(<{7}|>{7}|={7})( |$)', multiLine: true).hasMatch(text)) {
+    throw _Unmergeable('$label holds leftover conflict markers');
+  }
+  final root = _yamlRoot(text);
+  if (root == null) throw _Unmergeable('$label names no root of the model');
+  try {
+    final contents = SpecDocumentYaml.decode(text, _tree(root.type));
+    checkSomModelVersion(
+      somSpecModel.modelVersionString,
+      contents.modelVersion,
+    );
+    return (contents.document, contents, root);
+  } on SomVersionException catch (x) {
+    throw _Unmergeable('$label is not read: ${x.message}');
+  } on Object catch (x) {
+    throw _Unmergeable('$label does not parse: $x');
+  }
+}
+
+/// Whether model version [a] is above [b] (dotted numbers; a missing stamp
+/// is the lowest).
+bool _stampAbove(String? a, String? b) {
+  List<int> parts(String? v) => [
+    for (final s in (v ?? '').split(RegExp(r'[.+-]')))
+      if (int.tryParse(s) != null) int.parse(s),
+  ];
+  final x = parts(a), y = parts(b);
+  for (var i = 0; i < x.length || i < y.length; i++) {
+    final m = i < x.length ? x[i] : -1, n = i < y.length ? y[i] : -1;
+    if (m != n) return m > n;
+  }
+  return false;
+}
+
+int _mergeDriver(List<String> args, StringSink o, StringSink e) {
+  final [basePath, oursPath, theirsPath, path] = args;
+  for (final f in [basePath, oursPath, theirsPath]) {
+    if (!File(f).existsSync()) throw _UsageError('no such file: $f');
+  }
+  final oursText = File(oursPath).readAsStringSync();
+  try {
+    final (b, _, rb) = _driverSide(
+      'the base of $path',
+      File(basePath).readAsStringSync(),
+    );
+    final (us, uc, ru) = _driverSide('ours of $path', oursText);
+    final (th, tc, rt) = _driverSide(
+      'theirs of $path',
+      File(theirsPath).readAsStringSync(),
+    );
+    final roots = {
+      for (final x in [rb, ru, rt])
+        if (x != null) x.type,
+    };
+    if (roots.length != 1) {
+      throw _Unmergeable(
+        roots.isEmpty
+            ? '$path is empty on every side'
+            : 'the sides of $path populate different roots: ${roots.join(', ')}',
+      );
+    }
+    final root = roots.single;
+    final result = mergeThreeWay(
+      b,
+      us,
+      th,
+      SpecThreeWayOptions(model: somSpecModel),
+    );
+    // The newer side's stamp: a field only one model version has came from
+    // the side that has it.
+    final stampOf = _stampAbove(tc?.modelVersion, uc?.modelVersion)
+        ? tc?.modelVersion
+        : uc?.modelVersion ?? tc?.modelVersion;
+    final stamp = somWriteStamp(
+      somSpecModel.modelVersionString,
+      stampOf,
+      keepStamp: true,
+    );
+    if (stamp == null) {
+      throw _Unmergeable('$path may not be written at its stamp $stampOf');
+    }
+    final encoded = SpecDocumentYaml.encode(
+      document: result.merged,
+      tree: _tree(root),
+      modelVersion: stamp,
+      review: uc?.review ?? tc?.review,
+    );
+    final yaml = uc == null
+        ? encoded
+        : keepYamlLayout(oursText, encoded, _tree(root));
+    final again = SpecDocumentYaml.decode(yaml, _tree(root));
+    if (jsonEncode(again.document.toJson()) !=
+        jsonEncode(result.merged.toJson())) {
+      throw _Unmergeable(
+        'the YAML merged for $path does not decode to the '
+        'merged document',
+      );
+    }
+    File(oursPath).writeAsStringSync(yaml);
+    final rep = result.report;
+    final n = rep.conflicts.length;
+    e.writeln(
+      'tomspecs merge $path: ${rep.merged.length} value(s) merged, '
+      '${rep.added.length} added, ${rep.removed.length} removed, '
+      '${rep.moved.length} moved, $n conflict block(s)'
+      '${n == 0 ? '' : ' (${rep.conflicts.map((c) => c.id).join(', ')}): decide them, then commit'}',
+    );
+    return n == 0 ? 0 : 1;
+  } on _Unmergeable catch (x) {
+    // The text fallback: git's own line merge, conflict markers and all.
+    e.writeln(
+      'tomspecs merge $path: ${x.message}; merged as text by git merge-file '
+      'instead',
+    );
+    Process.runSync('git', [
+      'merge-file',
+      '-L',
+      'ours',
+      '-L',
+      'base',
+      '-L',
+      'theirs',
+      oursPath,
+      basePath,
+      theirsPath,
+    ]);
+    return 1;
+  }
+}
+
+String _gitPath(String top, String path) =>
+    (_git(top, ['rev-parse', '--git-path', path]) ?? '.git/$path').trim();
+
+String _hookPath(String top) {
+  final h = _gitPath(top, 'hooks/post-merge');
+  return p.isAbsolute(h) ? h : p.join(top, h);
+}
+
+int _driverInstall(String top, ArgResults r, StringSink o) {
+  final attributes = File(p.join(top, '.gitattributes'));
+  final had = attributes.existsSync() ? attributes.readAsStringSync() : '';
+  final lines = had.split('\n').map((l) => l.trim()).toSet();
+  final add = [
+    for (final l in kMergeDriverAttributes)
+      if (!lines.contains(l)) l,
+  ];
+  if (add.isNotEmpty) {
+    final sep = had.isEmpty || had.endsWith('\n') ? '' : '\n';
+    attributes.writeAsStringSync(
+      '$had$sep${had.contains('# tomspecs') ? '' : '# tomspecs: *.tomspecs.yaml merged by tomspecs :spec-merge-driver, renditions keep ours\n'}${add.join('\n')}\n',
+    );
+  }
+  final set = <String>[];
+  for (final MapEntry(:key, :value) in kMergeDriverConfig.entries) {
+    final now = _git(top, ['config', '--local', '--get', key])?.trim();
+    if (now == value) continue;
+    // A merge.ours another tool set up is left as it is.
+    if (key.startsWith('merge.ours.') && now != null && now.isNotEmpty) {
+      continue;
+    }
+    _git(top, ['config', '--local', key, value]);
+    set.add(key);
+  }
+  final result = {
+    'repo': top,
+    'attributesAdded': add,
+    'configSet': set,
+    'attributesFile': attributes.path,
+  };
+  if (r.flag('json')) {
+    o.writeln(jsonEncode(result));
+  } else {
+    o.writeln(
+      add.isEmpty && set.isEmpty
+          ? 'merge-driver: installed already in $top'
+          : 'merge-driver: installed in $top — ${add.length} attribute '
+                'line(s) added to .gitattributes (commit it), '
+                '${set.length} local config value(s) set',
+    );
+  }
+  return 0;
+}
+
+String _hookScript() =>
+    '#!/bin/sh\n'
+    '$kMergeDriverHookMarker\n'
+    '# (written by tomspecs :spec-merge-driver --install-hook; removed by\n'
+    '# --uninstall). A local hook: nothing runs on a server.\n'
+    'exec tomspecs :spec-merge-driver --render-merged --repo '
+    '"\$(git rev-parse --show-toplevel)"\n';
+
+int _driverInstallHook(String top, ArgResults r, StringSink o) {
+  final hook = File(_hookPath(top));
+  var status = 'installed';
+  if (hook.existsSync()) {
+    final text = hook.readAsStringSync();
+    if (!text.contains(kMergeDriverHookMarker)) {
+      throw _Refused(
+        {
+          'refused': {'code': 'hookExists', 'hook': hook.path},
+        },
+        '${hook.path} exists and is not the tomspecs hook; it is left as '
+        'it is (run --render-merged from it yourself)',
+      );
+    }
+    status = text == _hookScript() ? 'unchanged' : 'updated';
+  }
+  if (status != 'unchanged') {
+    hook
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(_hookScript());
+    Process.runSync('chmod', ['+x', hook.path]);
+  }
+  if (r.flag('json')) {
+    o.writeln(jsonEncode({'repo': top, 'hook': hook.path, 'status': status}));
+  } else {
+    o.writeln('merge-driver: post-merge hook $status (${hook.path})');
+  }
+  return 0;
+}
+
+/// Whether `tomspecs` is found on PATH.
+bool _tomspecsOnPath() {
+  final r = Process.runSync(Platform.isWindows ? 'where' : 'which', [
+    'tomspecs',
+  ]);
+  return r.exitCode == 0 && '${r.stdout}'.trim().isNotEmpty;
+}
+
+int _driverCheck(String top, ArgResults r, StringSink o) {
+  final attributes = File(p.join(top, '.gitattributes'));
+  final lines = attributes.existsSync()
+      ? attributes.readAsStringSync().split('\n').map((l) => l.trim()).toSet()
+      : <String>{};
+  final missingAttributes = [
+    for (final l in kMergeDriverAttributes)
+      if (!lines.contains(l)) l,
+  ];
+  // The driver as written, and some `merge.ours` driver (another tool's
+  // counts: renditions only need one that keeps ours).
+  String? config(String key) => _git(top, ['config', '--get', key])?.trim();
+  final missingConfig = [
+    if (config('merge.tomspecs.driver') !=
+        kMergeDriverConfig['merge.tomspecs.driver'])
+      'merge.tomspecs.driver',
+    if ((config('merge.ours.driver') ?? '').isEmpty) 'merge.ours.driver',
+  ];
+  final onPath = _tomspecsOnPath();
+  final hook = File(_hookPath(top));
+  final hookInstalled =
+      hook.existsSync() &&
+      hook.readAsStringSync().contains(kMergeDriverHookMarker);
+  final ok = missingAttributes.isEmpty && missingConfig.isEmpty && onPath;
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({
+        'repo': top,
+        'ok': ok,
+        'missingAttributes': missingAttributes,
+        'missingConfig': missingConfig,
+        'tomspecsOnPath': onPath,
+        'hookInstalled': hookInstalled,
+      }),
+    );
+  } else {
+    for (final l in missingAttributes) {
+      o.writeln('MISSING  .gitattributes: $l');
+    }
+    for (final k in missingConfig) {
+      o.writeln('MISSING  local git config: $k');
+    }
+    if (!onPath) o.writeln('MISSING  tomspecs on PATH');
+    o
+      ..writeln(
+        'HOOK     post-merge ${hookInstalled ? 'installed' : 'not installed '
+                  '(optional: --install-hook, else --render-merged after a merge)'}',
+      )
+      ..writeln(
+        ok
+            ? 'merge-driver: ready in $top'
+            : 'merge-driver: not ready in $top (tomspecs :spec-merge-driver '
+                  '--install --repo $top)',
+      );
+  }
+  return ok ? 0 : 1;
+}
+
+int _driverUninstall(String top, ArgResults r, StringSink o) {
+  final removed = <String>[];
+  if (_git(top, ['config', '--local', '--get', 'merge.tomspecs.driver']) !=
+      null) {
+    _git(top, ['config', '--local', '--remove-section', 'merge.tomspecs']);
+    removed.add('merge.tomspecs');
+  }
+  if (_git(top, ['config', '--local', '--get', 'merge.ours.name'])?.trim() ==
+      kMergeDriverConfig['merge.ours.name']) {
+    _git(top, ['config', '--local', '--remove-section', 'merge.ours']);
+    removed.add('merge.ours');
+  }
+  final hook = File(_hookPath(top));
+  var hookRemoved = false;
+  if (hook.existsSync() &&
+      hook.readAsStringSync().contains(kMergeDriverHookMarker)) {
+    hook.deleteSync();
+    hookRemoved = true;
+  }
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({
+        'repo': top,
+        'configRemoved': removed,
+        'hookRemoved': hookRemoved,
+      }),
+    );
+  } else {
+    o.writeln(
+      'merge-driver: ${removed.isEmpty ? 'no local config' : removed.join(', ')} '
+      'removed${hookRemoved ? ', post-merge hook removed' : ''}; '
+      '.gitattributes left as committed',
+    );
+  }
+  return 0;
+}
+
+int _renderMerged(String top, String from, ArgResults r, StringSink o) {
+  final changed =
+      (_git(top, [
+                'diff',
+                '--name-only',
+                '--diff-filter=AM',
+                from,
+                'HEAD',
+                '--',
+                '*.tomspecs.yaml',
+              ]) ??
+              '')
+          .split('\n')
+          .where((l) => l.trim().isNotEmpty)
+          .toList();
+  final byFolder = <String, List<String>>{};
+  for (final f in changed) {
+    final abs = p.join(top, f);
+    if (!File(abs).existsSync()) continue;
+    byFolder.putIfAbsent(p.dirname(abs), () => []).add(p.basename(abs));
+  }
+  final written = <String>[];
+  final skipped = <String, String>{};
+  for (final MapEntry(key: folder, value: names) in byFolder.entries) {
+    final now = <String, _NowDocument>{};
+    for (final f in Directory(folder).listSync().whereType<File>()) {
+      if (!f.path.endsWith('.tomspecs.yaml')) continue;
+      final text = f.readAsStringSync();
+      try {
+        now[p.basename(f.path)] = _NowDocument(
+          f.path,
+          text,
+          _decodeText(f.path, text),
+        );
+      } on _Refused catch (x) {
+        if (names.contains(p.basename(f.path))) skipped[f.path] = x.message;
+      }
+    }
+    final targets = {
+      for (final n in names)
+        if (now[n] != null) n: now[n]!.contents.document,
+    };
+    final Map<String, (String, String)> files;
+    try {
+      files = _documentFiles(targets, now);
+    } on _Refused catch (x) {
+      for (final n in targets.keys) {
+        skipped[p.join(folder, n)] = x.message;
+      }
+      continue;
+    }
+    for (final MapEntry(key: n, value: texts) in files.entries) {
+      final md = _renditionOf(now[n]!.path);
+      _writeAtomic(md, texts.$2);
+      written.add(md);
+    }
+  }
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({
+        'repo': top,
+        'from': from,
+        'merged': changed,
+        'written': written,
+        'skipped': skipped,
+      }),
+    );
+  } else {
+    for (final w in written) {
+      o.writeln('RENDERED $w');
+    }
+    for (final MapEntry(:key, :value) in skipped.entries) {
+      o.writeln('SKIPPED  $key: $value');
+    }
+    o.writeln(
+      'merge-driver: ${written.length} rendition(s) regenerated for '
+      '${changed.length} merged document(s); commit them',
+    );
+  }
+  return skipped.isEmpty ? 0 : 1;
+}

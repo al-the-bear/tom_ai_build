@@ -619,6 +619,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecConsolidate,
   ),
   _tool(
+    'spec-merge-driver',
+    'The git merge driver of *.tomspecs.yaml, its registration and renditions',
+    specMergeDriverParser,
+    runSpecMergeDriver,
+  ),
+  _tool(
     'spec-release-view',
     "Render a release's documents filtered by the features it delivers",
     specReleaseViewParser,

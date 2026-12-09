@@ -115,7 +115,8 @@ unpublished_drift:
     tom_specs_release_cycles.md §RCY-SYN-CHK name the cross-product check's
     verdicts as implemented and the commands that run it (09b_rcy1);
     §RCY-PRM-DLV names the consolidation's command (09b_rcy2);
-    §RCY-MAJ and §RCY-DEF-MRG name the history reset's (09b_rcy3). No
+    §RCY-MAJ and §RCY-DEF-MRG name the history reset's (09b_rcy3);
+    tom_specs_tooling.md §4.4 describes the git merge driver (09b_rcy5). No
     model change: a version of its own would regenerate the nine facades
     for prose, so it is published with the next model change.
 
