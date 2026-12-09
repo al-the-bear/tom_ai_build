@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.19.1
+
+- The shipped tests run from the pub.dev archive again:
+  `spec_embedded_test.dart` writes the embedded-section schemas it needs from
+  the case runner's generator into a folder of its own instead of reading the
+  conformance corpus, and `spec_change_marks_test.dart`, whose subject is the
+  corpus's writer cases, is no longer shipped (`.pubignore`). No code change.
+
 ## 1.19.0
 
 - The end of a review round (`tom_specs_release_cycles.md` §RCY-MRK-RND;

@@ -9,7 +9,8 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
-import 'embedded_case_runner.dart' show depchId, embeddedMeta;
+import 'embedded_case_runner.dart'
+    show depchId, embeddedMeta, embeddedSchemaFiles;
 
 /// The published schemas: the tom_binaries clone beside tom_ai in the agent
 /// container. Absent from the pub.dev archive and from a checkout without
@@ -18,7 +19,22 @@ final _published = Directory(
   '${Directory.current.path}/../../../tom_binaries/schemas',
 );
 
+/// The corpus's schema files, written from the case runner's generator into a
+/// folder of their own, so the tests run from the pub.dev archive too (the
+/// corpus is not published).
+late final Directory _corpusSchemas;
+
 void main() {
+  setUpAll(() {
+    _corpusSchemas = Directory.systemTemp.createTempSync('spec_embedded_');
+    for (final MapEntry(:key, :value) in embeddedSchemaFiles().entries) {
+      File('${_corpusSchemas.path}/$key')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(value);
+    }
+  });
+  tearDownAll(() => _corpusSchemas.deleteSync(recursive: true));
+
   group('the bundled schemas', () {
     test('cover the dependency changes and the todo schemas', () {
       expect(SpecSchemaResolver.bundledIds, contains(depchId));
@@ -154,7 +170,7 @@ void main() {
         doc,
         schemas: SpecSchemaResolver(
           overrideDirs: const [],
-          baseDir: '${Directory.current.path}/../tom_som_conformance/corpus',
+          baseDir: _corpusSchemas.path,
         ),
       ).where((e) => e.code == SpecValidationCode.embeddedComments);
       expect(found, hasLength(1));
@@ -181,10 +197,7 @@ void main() {
           ..embeddedBinding = SpecEmbeddedBinding(
             model,
             schemas: SpecSchemaResolver(
-              overrideDirs: [
-                '${Directory.current.path}/../tom_som_conformance/corpus/'
-                    'embedded_schemas',
-              ],
+              overrideDirs: ['${_corpusSchemas.path}/embedded_schemas'],
             ),
           );
 

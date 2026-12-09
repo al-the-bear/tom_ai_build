@@ -27,8 +27,14 @@
 # section_link_conformance_test.dart writes and replays the link tables of the
 # same corpus (links.meta.json, link_reader_cases.json) and reads the real model
 # from tom_som_dart_v0, so it stays behind for the same reason.
+#
+# spec_change_marks_test.dart runs the document-set writers in a release over
+# the corpus's backfill, derive and prefill cases and the corpus folder itself
+# (the readable rendition's merge cases), with the corpus's link, change-mark
+# and release models: its subject is those cases, so it stays behind too.
 test/conformance_test.dart
 test/enum_coverage_test.dart
 test/strip_case_runner.dart
 test/spec_document_merge_test.dart
 test/section_link_conformance_test.dart
+test/spec_change_marks_test.dart
