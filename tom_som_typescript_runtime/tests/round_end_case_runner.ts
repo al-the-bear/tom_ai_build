@@ -97,9 +97,14 @@ function _o(entries: Array<[string, Json]>): Outcome {
 // Replaying a case
 // ---------------------------------------------------------------------------
 
-/** The document `d` (`{name, file, edits}`) of a case, read and edited. */
-function _load(ctx: ChangeMarksContext, d: Json): SpecDocument {
-  const doc = ctx.load(_str(d, 'file'));
+/**
+ * The document `d` (`{name, file, edits}`) of a case, read and edited; a
+ * `file` of null starts from an empty document. Shared with
+ * `diff_case_runner.ts`.
+ */
+export function loadCaseDocument(ctx: ChangeMarksContext, d: Json): SpecDocument {
+  const file = _optStr(d, 'file');
+  const doc = file === null ? new SpecDocument() : ctx.load(file);
   const writer = (e: Json): SpecChangeWriter => {
     const items = _get(e, 'items');
     return new SpecChangeWriter(
@@ -215,22 +220,26 @@ export function runRoundEndCase(c: Case, ctx: ChangeMarksContext): Outcome {
       return _o([
         [
           'comparison',
-          compareSpecVersions(_load(ctx, _get(c, 'from')), _load(ctx, _get(c, 'to')), {
-            model: _get(c, 'model') === true ? ctx.model : null,
-            view: _str(c, 'view') as SpecCompareViewValue,
-            schemas: ctx.schemas,
-          }).toJson(),
+          compareSpecVersions(
+            loadCaseDocument(ctx, _get(c, 'from')),
+            loadCaseDocument(ctx, _get(c, 'to')),
+            {
+              model: _get(c, 'model') === true ? ctx.model : null,
+              view: _str(c, 'view') as SpecCompareViewValue,
+              schemas: ctx.schemas,
+            },
+          ).toJson(),
         ],
       ]);
     case 'roundEnd': {
       const docs = (list: Json): Map<string, SpecDocument> => {
         const out = new Map<string, SpecDocument>();
-        for (const d of _list(list)) out.set(_str(d, 'name'), _load(ctx, d));
+        for (const d of _list(list)) out.set(_str(d, 'name'), loadCaseDocument(ctx, d));
         return out;
       };
       try {
         const result = roundEnd(ctx.model, {
-          prm: _load(ctx, _get(c, 'prm')),
+          prm: loadCaseDocument(ctx, _get(c, 'prm')),
           from: docs(_get(c, 'from')),
           to: docs(_get(c, 'to')),
           round: _str(c, 'round'),

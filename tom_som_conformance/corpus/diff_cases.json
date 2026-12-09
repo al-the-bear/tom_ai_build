@@ -1,0 +1,1068 @@
+{
+  "description": "The semantic diff of two specification versions (RC-T1, tom_specs_release_cycles.md): specDiff — two document sets compared document by document and section by section, every change added, removed, moved or changed with its old and new value, the word diff of a changed text and its section's heading change ids, embedded values by entry, the marks modes accept / reject / keep, a subtree — and specDiffMarkdown, the report. Model: change_marks.meta.json; schemas: change_schemas/; document files are relative to this folder (a file of null starts from an empty document). Replayed by the Dart and TypeScript runtimes; their logs are golden/diff/<language>.log.",
+  "model": "change_marks.meta.json",
+  "schemas": "change_schemas",
+  "cases": [
+    {
+      "name": "equal",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "marks": "accept",
+      "path": null,
+      "expect": {
+        "refused": null,
+        "result": {
+          "from": "from",
+          "to": "to",
+          "documents": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "root": "SBP",
+              "changes": []
+            }
+          ],
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "moved": 0,
+            "changed": 0,
+            "total": 0
+          }
+        },
+        "markdown": "# Specification Diff\n\nFrom: from\nTo: to\nSummary: 0 change(s): 0 added, 0 removed, 0 moved, 0 changed\n\n## a.sbp.tomspecs.yaml (SBP)\n\nNo change.\n"
+      }
+    },
+    {
+      "name": "values",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "content",
+              "path": "SBP/content",
+              "value": "The Tom UAM Solution Blueprint, cut further."
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "value": "Tenant export v2"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "description",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "owner",
+              "value": "platform"
+            },
+            {
+              "op": "headline",
+              "path": "SBP/requirements/FRE-REQU-LST-2",
+              "value": "Delegation expiry"
+            },
+            {
+              "op": "codeSpec",
+              "path": "SBP/requirements/FRE-REQU-LST-1",
+              "value": "CsTenant"
+            },
+            {
+              "op": "units",
+              "path": "SBP/requirements/FRE-REQU-LST-1",
+              "value": "server"
+            }
+          ]
+        }
+      ],
+      "marks": "accept",
+      "path": null,
+      "expect": {
+        "refused": null,
+        "result": {
+          "from": "from",
+          "to": "to",
+          "documents": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "root": "SBP",
+              "changes": [
+                {
+                  "path": "SBP/content",
+                  "kind": "changed",
+                  "old": "The Tom UAM Solution Blueprint, cut down.",
+                  "new": "The Tom UAM Solution Blueprint, cut further.",
+                  "textDiff": "The Tom UAM Solution Blueprint, cut {~~ down. ~> further. ~~}"
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-1",
+                  "kind": "added",
+                  "field": "@codeSpec",
+                  "new": "CsTenant",
+                  "changeIds": [
+                    "CHI-ITEM-1"
+                  ]
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-1",
+                  "kind": "added",
+                  "field": "@units",
+                  "new": "server",
+                  "changeIds": [
+                    "CHI-ITEM-1"
+                  ]
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-1/content",
+                  "kind": "removed",
+                  "field": "description",
+                  "old": "A tenant administrator exports the tenant.",
+                  "changeIds": [
+                    "CHI-ITEM-1"
+                  ]
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-1/content",
+                  "kind": "added",
+                  "field": "owner",
+                  "new": "platform",
+                  "changeIds": [
+                    "CHI-ITEM-1"
+                  ]
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-1/content",
+                  "kind": "changed",
+                  "field": "statement",
+                  "old": "Tenant export",
+                  "new": "Tenant export v2",
+                  "textDiff": "Tenant export {++ v2 ++}",
+                  "changeIds": [
+                    "CHI-ITEM-1"
+                  ]
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-2",
+                  "kind": "added",
+                  "field": "@headline",
+                  "new": "Delegation expiry"
+                }
+              ]
+            }
+          ],
+          "counts": {
+            "added": 4,
+            "removed": 1,
+            "moved": 0,
+            "changed": 2,
+            "total": 7
+          }
+        },
+        "markdown": "# Specification Diff\n\nFrom: from\nTo: to\nSummary: 7 change(s): 4 added, 1 removed, 0 moved, 2 changed\n\n## a.sbp.tomspecs.yaml (SBP)\n\n### `SBP`\n\n- **changed** `SBP/content`\n  - Old: The Tom UAM Solution Blueprint, cut down.\n  - New: The Tom UAM Solution Blueprint, cut further.\n  - Diff: The Tom UAM Solution Blueprint, cut {~~ down. ~> further. ~~}\n\n### `SBP/requirements/FRE-REQU-LST-1`\n\nChange ids: CHI-ITEM-1\n\n- **added** `SBP/requirements/FRE-REQU-LST-1` `@codeSpec`\n  - New: CsTenant\n\n- **added** `SBP/requirements/FRE-REQU-LST-1` `@units`\n  - New: server\n\n- **removed** `SBP/requirements/FRE-REQU-LST-1/content` `description`\n  - Old: A tenant administrator exports the tenant.\n\n- **added** `SBP/requirements/FRE-REQU-LST-1/content` `owner`\n  - New: platform\n\n- **changed** `SBP/requirements/FRE-REQU-LST-1/content` `statement`\n  - Old: Tenant export\n  - New: Tenant export v2\n  - Diff: Tenant export {++ v2 ++}\n\n### `SBP/requirements/FRE-REQU-LST-2`\n\n- **added** `SBP/requirements/FRE-REQU-LST-2` `@headline`\n  - New: Delegation expiry\n"
+      }
+    },
+    {
+      "name": "items",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "addItem",
+              "path": "SBP/FPE-ITEM-LST",
+              "sectionId": "FPE-ITEM-9"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/FPE-ITEM-LST-3/content",
+              "field": "name",
+              "value": "Audit export"
+            },
+            {
+              "op": "removeItem",
+              "path": "SBP/STAGE-STAG-LST-1"
+            },
+            {
+              "op": "itemId",
+              "path": "SBP/EXTINT-ITEM-LST-1",
+              "sectionId": "EXTINT-ITEM-5"
+            }
+          ]
+        }
+      ],
+      "marks": "accept",
+      "path": null,
+      "expect": {
+        "refused": null,
+        "result": {
+          "from": "from",
+          "to": "to",
+          "documents": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "root": "SBP",
+              "changes": [
+                {
+                  "path": "SBP/EXTINT-ITEM-LST-1",
+                  "kind": "changed",
+                  "field": "@sectionId",
+                  "old": "EXTINT-ITEM-1",
+                  "new": "EXTINT-ITEM-5"
+                },
+                {
+                  "path": "SBP/FPE-ITEM-LST-3",
+                  "kind": "added"
+                },
+                {
+                  "path": "SBP/STAGE-STAG-LST-1",
+                  "kind": "removed"
+                }
+              ]
+            }
+          ],
+          "counts": {
+            "added": 1,
+            "removed": 1,
+            "moved": 0,
+            "changed": 1,
+            "total": 3
+          }
+        },
+        "markdown": "# Specification Diff\n\nFrom: from\nTo: to\nSummary: 3 change(s): 1 added, 1 removed, 0 moved, 1 changed\n\n## a.sbp.tomspecs.yaml (SBP)\n\n### `SBP/EXTINT-ITEM-LST-1`\n\n- **changed** `SBP/EXTINT-ITEM-LST-1` `@sectionId`\n  - Old: EXTINT-ITEM-1\n  - New: EXTINT-ITEM-5\n\n### `SBP/FPE-ITEM-LST-3`\n\n- **added** `SBP/FPE-ITEM-LST-3`\n\n### `SBP/STAGE-STAG-LST-1`\n\n- **removed** `SBP/STAGE-STAG-LST-1`\n"
+      }
+    },
+    {
+      "name": "moved-and-changed",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "moveItem",
+              "path": "SBP/requirements/FRE-REQU-LST-2",
+              "toIndex": 0
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "value": "Delegation expiry at midnight"
+            }
+          ]
+        }
+      ],
+      "marks": "accept",
+      "path": null,
+      "expect": {
+        "refused": null,
+        "result": {
+          "from": "from",
+          "to": "to",
+          "documents": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "root": "SBP",
+              "changes": [
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-1",
+                  "kind": "moved",
+                  "from": "SBP/requirements/FRE-REQU-LST-2",
+                  "to": "SBP/requirements/FRE-REQU-LST-1"
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-1/content",
+                  "kind": "changed",
+                  "field": "statement",
+                  "old": "Delegation expiry",
+                  "new": "Delegation expiry at midnight",
+                  "textDiff": "Delegation expiry {++ at midnight ++}"
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-2",
+                  "kind": "moved",
+                  "from": "SBP/requirements/FRE-REQU-LST-1",
+                  "to": "SBP/requirements/FRE-REQU-LST-2",
+                  "changeIds": [
+                    "CHI-ITEM-1"
+                  ]
+                }
+              ]
+            }
+          ],
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "moved": 2,
+            "changed": 1,
+            "total": 3
+          }
+        },
+        "markdown": "# Specification Diff\n\nFrom: from\nTo: to\nSummary: 3 change(s): 0 added, 0 removed, 2 moved, 1 changed\n\n## a.sbp.tomspecs.yaml (SBP)\n\n### `SBP/requirements/FRE-REQU-LST-1`\n\n- **moved** `SBP/requirements/FRE-REQU-LST-2` → `SBP/requirements/FRE-REQU-LST-1`\n\n- **changed** `SBP/requirements/FRE-REQU-LST-1/content` `statement`\n  - Old: Delegation expiry\n  - New: Delegation expiry at midnight\n  - Diff: Delegation expiry {++ at midnight ++}\n\n### `SBP/requirements/FRE-REQU-LST-2`\n\nChange ids: CHI-ITEM-1\n\n- **moved** `SBP/requirements/FRE-REQU-LST-1` → `SBP/requirements/FRE-REQU-LST-2`\n"
+      }
+    },
+    {
+      "name": "moved-to-another-list",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "itemId",
+              "path": "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+              "sectionId": "FACRIT-CRIT-AUDIT"
+            }
+          ]
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "itemId",
+              "path": "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+              "sectionId": "FACRIT-CRIT-AUDIT"
+            },
+            {
+              "op": "addItem",
+              "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST",
+              "sectionId": "FACRIT-CRIT-AUDIT"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content",
+              "field": "given",
+              "value": "a delegation valid until 2027-03-01 in a tenant in UTC+2"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content",
+              "field": "when",
+              "value": "the clock reaches 2027-03-01T00:00+02:00"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content",
+              "field": "then",
+              "value": "the delegate loses access at once"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content",
+              "field": "origin",
+              "value": "1.1.0:CHI-ITEM-2"
+            },
+            {
+              "op": "removeItem",
+              "path": "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1"
+            }
+          ]
+        }
+      ],
+      "marks": "accept",
+      "path": null,
+      "expect": {
+        "refused": null,
+        "result": {
+          "from": "from",
+          "to": "to",
+          "documents": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "root": "SBP",
+              "changes": [
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1",
+                  "kind": "moved",
+                  "from": "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+                  "to": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1"
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content",
+                  "kind": "changed",
+                  "field": "then",
+                  "old": "the delegate loses access",
+                  "new": "the delegate loses access at once",
+                  "textDiff": "the delegate loses access {++ at once ++}"
+                }
+              ]
+            }
+          ],
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "moved": 1,
+            "changed": 1,
+            "total": 2
+          }
+        },
+        "markdown": "# Specification Diff\n\nFrom: from\nTo: to\nSummary: 2 change(s): 0 added, 0 removed, 1 moved, 1 changed\n\n## a.sbp.tomspecs.yaml (SBP)\n\n### `SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1`\n\n- **moved** `SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1` → `SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1`\n\n- **changed** `SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content` `then`\n  - Old: the delegate loses access\n  - New: the delegate loses access at once\n  - Diff: the delegate loses access {++ at once ++}\n"
+      }
+    },
+    {
+      "name": "embedded-by-key",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "embedded",
+              "path": "SBP/tasks/content",
+              "value": [
+                {
+                  "id": "T-1",
+                  "title": "Export audit",
+                  "description": "Write the export to the audit log.",
+                  "status": "open",
+                  "due": "2027-03-01",
+                  "details": {
+                    "rationale": "Auditors ask for it.",
+                    "owner": "platform"
+                  }
+                },
+                {
+                  "id": "T-2",
+                  "title": "Expiry job",
+                  "description": "Run the expiry job every hour.",
+                  "status": "done",
+                  "due": "2027-03-15"
+                },
+                {
+                  "id": "T-3",
+                  "title": "Audit report",
+                  "description": "Report the audits monthly.",
+                  "status": "open",
+                  "due": "2027-04-01"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "marks": "accept",
+      "path": null,
+      "expect": {
+        "refused": null,
+        "result": {
+          "from": "from",
+          "to": "to",
+          "documents": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "root": "SBP",
+              "changes": [
+                {
+                  "path": "SBP/tasks/content",
+                  "kind": "changed",
+                  "field": "#T-2/status",
+                  "old": "open",
+                  "new": "done"
+                },
+                {
+                  "path": "SBP/tasks/content",
+                  "kind": "added",
+                  "field": "#T-3",
+                  "new": {
+                    "id": "T-3",
+                    "title": "Audit report",
+                    "description": "Report the audits monthly.",
+                    "status": "open",
+                    "due": "2027-04-01"
+                  }
+                }
+              ]
+            }
+          ],
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "moved": 0,
+            "changed": 1,
+            "total": 2
+          }
+        },
+        "markdown": "# Specification Diff\n\nFrom: from\nTo: to\nSummary: 2 change(s): 1 added, 0 removed, 0 moved, 1 changed\n\n## a.sbp.tomspecs.yaml (SBP)\n\n### `SBP/tasks`\n\n- **changed** `SBP/tasks/content` `#T-2/status`\n  - Old: open\n  - New: done\n\n- **added** `SBP/tasks/content` `#T-3`\n  - New:\n\n    ```text\n    id: T-3\n    title: Audit report\n    description: Report the audits monthly.\n    status: open\n    due: 2027-04-01\n    ```\n"
+      }
+    },
+    {
+      "name": "marks-accept",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "markFormField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "value": "Tenant export, signed"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "field": "description",
+              "value": "A delegation ends at the end of its validity window.{++ Soon.++}"
+            }
+          ]
+        }
+      ],
+      "marks": "accept",
+      "path": null,
+      "expect": {
+        "refused": null,
+        "result": {
+          "from": "from",
+          "to": "to",
+          "documents": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "root": "SBP",
+              "changes": [
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-1/content",
+                  "kind": "changed",
+                  "field": "statement",
+                  "old": "Tenant export",
+                  "new": "Tenant export, signed",
+                  "textDiff": "Tenant {~~ export ~> export, signed ~~}",
+                  "changeIds": [
+                    "CHI-ITEM-1",
+                    "CHI-ITEM-3"
+                  ]
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-2/content",
+                  "kind": "changed",
+                  "field": "description",
+                  "old": "A delegation ends at the end of its validity window.",
+                  "new": "A delegation ends at the end of its validity window. Soon.",
+                  "textDiff": "A delegation ends at the end of its validity window. {++ Soon. ++}"
+                }
+              ]
+            }
+          ],
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "moved": 0,
+            "changed": 2,
+            "total": 2
+          }
+        },
+        "markdown": "# Specification Diff\n\nFrom: from\nTo: to\nSummary: 2 change(s): 0 added, 0 removed, 0 moved, 2 changed\n\n## a.sbp.tomspecs.yaml (SBP)\n\n### `SBP/requirements/FRE-REQU-LST-1`\n\nChange ids: CHI-ITEM-1, CHI-ITEM-3\n\n- **changed** `SBP/requirements/FRE-REQU-LST-1/content` `statement`\n  - Old: Tenant export\n  - New: Tenant export, signed\n  - Diff: Tenant {~~ export ~> export, signed ~~}\n\n### `SBP/requirements/FRE-REQU-LST-2`\n\n- **changed** `SBP/requirements/FRE-REQU-LST-2/content` `description`\n  - Old: A delegation ends at the end of its validity window.\n  - New: A delegation ends at the end of its validity window. Soon.\n  - Diff: A delegation ends at the end of its validity window. {++ Soon. ++}\n"
+      }
+    },
+    {
+      "name": "marks-reject",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "markFormField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "value": "Tenant export, signed"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "field": "description",
+              "value": "A delegation ends at the end of its validity window.{++ Soon.++}"
+            }
+          ]
+        }
+      ],
+      "marks": "reject",
+      "path": null,
+      "expect": {
+        "refused": null,
+        "result": {
+          "from": "from",
+          "to": "to",
+          "documents": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "root": "SBP",
+              "changes": []
+            }
+          ],
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "moved": 0,
+            "changed": 0,
+            "total": 0
+          }
+        },
+        "markdown": "# Specification Diff\n\nFrom: from\nTo: to\nSummary: 0 change(s): 0 added, 0 removed, 0 moved, 0 changed\n\n## a.sbp.tomspecs.yaml (SBP)\n\nNo change.\n"
+      }
+    },
+    {
+      "name": "marks-keep",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "markFormField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "value": "Tenant export, signed"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "field": "description",
+              "value": "A delegation ends at the end of its validity window.{++ Soon.++}"
+            }
+          ]
+        }
+      ],
+      "marks": "keep",
+      "path": null,
+      "expect": {
+        "refused": null,
+        "result": {
+          "from": "from",
+          "to": "to",
+          "documents": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "root": "SBP",
+              "changes": [
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-1/content",
+                  "kind": "changed",
+                  "field": "statement",
+                  "old": "Tenant export",
+                  "new": "Tenant {~~ export ~> export, signed ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}",
+                  "textDiff": "Tenant {~~ export ~> export, signed ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}",
+                  "changeIds": [
+                    "CHI-ITEM-1",
+                    "CHI-ITEM-3"
+                  ]
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-2/content",
+                  "kind": "changed",
+                  "field": "description",
+                  "old": "A delegation ends at the end of its validity window.",
+                  "new": "A delegation ends at the end of its validity window.{++ Soon.++}",
+                  "textDiff": "A delegation ends at the end of its validity window.{++ Soon.++}"
+                }
+              ]
+            }
+          ],
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "moved": 0,
+            "changed": 2,
+            "total": 2
+          }
+        },
+        "markdown": "# Specification Diff\n\nFrom: from\nTo: to\nSummary: 2 change(s): 0 added, 0 removed, 0 moved, 2 changed\n\n## a.sbp.tomspecs.yaml (SBP)\n\n### `SBP/requirements/FRE-REQU-LST-1`\n\nChange ids: CHI-ITEM-1, CHI-ITEM-3\n\n- **changed** `SBP/requirements/FRE-REQU-LST-1/content` `statement`\n  - Old: Tenant export\n  - New: Tenant {~~ export ~> export, signed ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n  - Diff: Tenant {~~ export ~> export, signed ~~}{@alice 2027-03-01T10:00+01:00}{#CHI-ITEM-3}\n\n### `SBP/requirements/FRE-REQU-LST-2`\n\n- **changed** `SBP/requirements/FRE-REQU-LST-2/content` `description`\n  - Old: A delegation ends at the end of its validity window.\n  - New: A delegation ends at the end of its validity window.{++ Soon.++}\n  - Diff: A delegation ends at the end of its validity window.{++ Soon.++}\n"
+      }
+    },
+    {
+      "name": "path",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "value": "Tenant export v2"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "field": "statement",
+              "value": "Delegation expiry v2"
+            }
+          ]
+        }
+      ],
+      "marks": "accept",
+      "path": "SBP/requirements/FRE-REQU-LST-2",
+      "expect": {
+        "refused": null,
+        "result": {
+          "from": "from",
+          "to": "to",
+          "documents": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "root": "SBP",
+              "changes": [
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-2/content",
+                  "kind": "changed",
+                  "field": "statement",
+                  "old": "Delegation expiry",
+                  "new": "Delegation expiry v2",
+                  "textDiff": "Delegation expiry {++ v2 ++}"
+                }
+              ]
+            }
+          ],
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "moved": 0,
+            "changed": 1,
+            "total": 1
+          }
+        },
+        "markdown": "# Specification Diff\n\nFrom: from\nTo: to\nSummary: 1 change(s): 0 added, 0 removed, 0 moved, 1 changed\n\n## a.sbp.tomspecs.yaml (SBP)\n\n### `SBP/requirements/FRE-REQU-LST-2`\n\n- **changed** `SBP/requirements/FRE-REQU-LST-2/content` `statement`\n  - Old: Delegation expiry\n  - New: Delegation expiry v2\n  - Diff: Delegation expiry {++ v2 ++}\n"
+      }
+    },
+    {
+      "name": "from-empty",
+      "from": [],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "marks": "accept",
+      "path": null,
+      "expect": {
+        "refused": null,
+        "result": {
+          "from": "from",
+          "to": "to",
+          "documents": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "root": "SBP",
+              "changes": [
+                {
+                  "path": "SBP/EXTINT-ITEM-LST-1",
+                  "kind": "added"
+                },
+                {
+                  "path": "SBP/FPE-ITEM-LST-1",
+                  "kind": "added"
+                },
+                {
+                  "path": "SBP/FPE-ITEM-LST-2",
+                  "kind": "added"
+                },
+                {
+                  "path": "SBP/SCOPE",
+                  "kind": "added",
+                  "new": "The release covers the export.\n\nSessions expire after 30 minutes of inactivity."
+                },
+                {
+                  "path": "SBP/SHSEC-SHAR-LST-1",
+                  "kind": "added"
+                },
+                {
+                  "path": "SBP/STAGE-STAG-LST-1",
+                  "kind": "added"
+                },
+                {
+                  "path": "SBP/STAGE-STAG-LST-2",
+                  "kind": "added"
+                },
+                {
+                  "path": "SBP/content",
+                  "kind": "added",
+                  "new": "The Tom UAM Solution Blueprint, cut down."
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-1",
+                  "kind": "added",
+                  "changeIds": [
+                    "CHI-ITEM-1"
+                  ]
+                },
+                {
+                  "path": "SBP/requirements/FRE-REQU-LST-2",
+                  "kind": "added"
+                },
+                {
+                  "path": "SBP/requirements/ORRQ-REQU-LST-1",
+                  "kind": "added"
+                },
+                {
+                  "path": "SBP/requirements/SECRQ-REQU-LST-1",
+                  "kind": "added"
+                },
+                {
+                  "path": "SBP/requirements/TERQ-REQU-LST-1",
+                  "kind": "added",
+                  "changeIds": [
+                    "CHI-ITEM-5",
+                    "1.0.1:CHI-ITEM-4"
+                  ]
+                },
+                {
+                  "path": "SBP/tasks/content",
+                  "kind": "added",
+                  "new": "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15"
+                }
+              ]
+            }
+          ],
+          "counts": {
+            "added": 14,
+            "removed": 0,
+            "moved": 0,
+            "changed": 0,
+            "total": 14
+          }
+        },
+        "markdown": "# Specification Diff\n\nFrom: from\nTo: to\nSummary: 14 change(s): 14 added, 0 removed, 0 moved, 0 changed\n\n## a.sbp.tomspecs.yaml (SBP)\n\n### `SBP/EXTINT-ITEM-LST-1`\n\n- **added** `SBP/EXTINT-ITEM-LST-1`\n\n### `SBP/FPE-ITEM-LST-1`\n\n- **added** `SBP/FPE-ITEM-LST-1`\n\n### `SBP/FPE-ITEM-LST-2`\n\n- **added** `SBP/FPE-ITEM-LST-2`\n\n### `SBP/SCOPE`\n\n- **added** `SBP/SCOPE`\n  - New:\n\n    ```text\n    The release covers the export.\n\n    Sessions expire after 30 minutes of inactivity.\n    ```\n\n### `SBP/SHSEC-SHAR-LST-1`\n\n- **added** `SBP/SHSEC-SHAR-LST-1`\n\n### `SBP/STAGE-STAG-LST-1`\n\n- **added** `SBP/STAGE-STAG-LST-1`\n\n### `SBP/STAGE-STAG-LST-2`\n\n- **added** `SBP/STAGE-STAG-LST-2`\n\n### `SBP`\n\n- **added** `SBP/content`\n  - New: The Tom UAM Solution Blueprint, cut down.\n\n### `SBP/requirements/FRE-REQU-LST-1`\n\nChange ids: CHI-ITEM-1\n\n- **added** `SBP/requirements/FRE-REQU-LST-1`\n\n### `SBP/requirements/FRE-REQU-LST-2`\n\n- **added** `SBP/requirements/FRE-REQU-LST-2`\n\n### `SBP/requirements/ORRQ-REQU-LST-1`\n\n- **added** `SBP/requirements/ORRQ-REQU-LST-1`\n\n### `SBP/requirements/SECRQ-REQU-LST-1`\n\n- **added** `SBP/requirements/SECRQ-REQU-LST-1`\n\n### `SBP/requirements/TERQ-REQU-LST-1`\n\nChange ids: CHI-ITEM-5, 1.0.1:CHI-ITEM-4\n\n- **added** `SBP/requirements/TERQ-REQU-LST-1`\n\n### `SBP/tasks`\n\n- **added** `SBP/tasks/content`\n  - New:\n\n    ```text\n    - id: T-1\n      title: Export audit\n      description: Write the export to the audit log.\n      status: open\n      due: 2027-03-01\n      details:\n        rationale: Auditors ask for it.\n        owner: platform\n    - id: T-2\n      title: Expiry job\n      description: Run the expiry job every hour.\n      status: open\n      due: 2027-03-15\n    ```\n"
+      }
+    },
+    {
+      "name": "fragments",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "clear",
+              "path": "SBP/STAGE-STAG-LST"
+            }
+          ]
+        },
+        {
+          "name": "a.sbp.stages.tomspecs.yaml",
+          "file": null,
+          "edits": [
+            {
+              "op": "addItem",
+              "path": "SBP/STAGE-STAG-LST",
+              "sectionId": "STAGE-STAG-1"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/STAGE-STAG-LST-1/content",
+              "field": "name",
+              "value": "Stage 1"
+            },
+            {
+              "op": "addItem",
+              "path": "SBP/STAGE-STAG-LST",
+              "sectionId": "STAGE-STAG-2"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/STAGE-STAG-LST-2/content",
+              "field": "name",
+              "value": "Stage 2, piloted"
+            }
+          ]
+        }
+      ],
+      "marks": "accept",
+      "path": null,
+      "expect": {
+        "refused": null,
+        "result": {
+          "from": "from",
+          "to": "to",
+          "documents": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "root": "SBP",
+              "changes": [
+                {
+                  "path": "SBP/STAGE-STAG-LST-2/content",
+                  "kind": "changed",
+                  "field": "name",
+                  "old": "Stage 2",
+                  "new": "Stage 2, piloted",
+                  "textDiff": "Stage {~~ 2 ~> 2, piloted ~~}"
+                }
+              ]
+            }
+          ],
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "moved": 0,
+            "changed": 1,
+            "total": 1
+          }
+        },
+        "markdown": "# Specification Diff\n\nFrom: from\nTo: to\nSummary: 1 change(s): 0 added, 0 removed, 0 moved, 1 changed\n\n## a.sbp.tomspecs.yaml (SBP)\n\n### `SBP/STAGE-STAG-LST-2`\n\n- **changed** `SBP/STAGE-STAG-LST-2/content` `name`\n  - Old: Stage 2\n  - New: Stage 2, piloted\n  - Diff: Stage {~~ 2 ~> 2, piloted ~~}\n"
+      }
+    },
+    {
+      "name": "refused-from",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        {
+          "name": "b.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "marks": "accept",
+      "path": null,
+      "expect": {
+        "refused": {
+          "code": "fromDocuments",
+          "set": {
+            "refusal": "overlap",
+            "documents": [
+              "a.sbp.tomspecs.yaml",
+              "b.sbp.tomspecs.yaml"
+            ]
+          },
+          "message": "the from documents do not form a set: the fragments a.sbp.tomspecs.yaml, b.sbp.tomspecs.yaml overlap"
+        },
+        "result": null,
+        "markdown": null
+      }
+    },
+    {
+      "name": "refused-to",
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        {
+          "name": "b.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "marks": "accept",
+      "path": null,
+      "expect": {
+        "refused": {
+          "code": "toDocuments",
+          "set": {
+            "refusal": "overlap",
+            "documents": [
+              "a.sbp.tomspecs.yaml",
+              "b.sbp.tomspecs.yaml"
+            ]
+          },
+          "message": "the to documents do not form a set: the fragments a.sbp.tomspecs.yaml, b.sbp.tomspecs.yaml overlap"
+        },
+        "result": null,
+        "markdown": null
+      }
+    }
+  ]
+}

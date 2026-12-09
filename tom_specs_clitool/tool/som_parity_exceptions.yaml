@@ -1702,3 +1702,43 @@ exceptions:
       (04_rcy6), both replaying `corpus/section_history_cases.json`; the
       other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: changeIds
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the semantic diff of two specification versions (RC-T1,
+      `tom_specs_release_cycles.md` §RCY-MRK-REP): `specDiff` (its changes'
+      `textDiff` and `changeIds`) and `specDiffMarkdown` exist in the Dart
+      and TypeScript runtimes (04_rcy7), both replaying
+      `corpus/diff_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: specDiff
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the semantic diff of two specification versions (RC-T1,
+      `tom_specs_release_cycles.md` §RCY-MRK-REP): `specDiff` (its changes'
+      `textDiff` and `changeIds`) and `specDiffMarkdown` exist in the Dart
+      and TypeScript runtimes (04_rcy7), both replaying
+      `corpus/diff_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: specDiffMarkdown
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the semantic diff of two specification versions (RC-T1,
+      `tom_specs_release_cycles.md` §RCY-MRK-REP): `specDiff` (its changes'
+      `textDiff` and `changeIds`) and `specDiffMarkdown` exist in the Dart
+      and TypeScript runtimes (04_rcy7), both replaying
+      `corpus/diff_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: textDiff
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the semantic diff of two specification versions (RC-T1,
+      `tom_specs_release_cycles.md` §RCY-MRK-REP): `specDiff` (its changes'
+      `textDiff` and `changeIds`) and `specDiffMarkdown` exist in the Dart
+      and TypeScript runtimes (04_rcy7), both replaying
+      `corpus/diff_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.

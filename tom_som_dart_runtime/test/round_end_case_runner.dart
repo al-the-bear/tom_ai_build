@@ -489,9 +489,12 @@ List<Map<String, Object?>> roundEndCaseInputs() {
 // Replaying a case
 // ---------------------------------------------------------------------------
 
-/// The document [d] (`{name, file, edits}`) of a case, read and edited.
-SpecDocument _load(ChangeMarksContext ctx, Map d) {
-  final doc = ctx.load(d['file'] as String);
+/// The document [d] (`{name, file, edits}`) of a case, read and edited; a
+/// `file` of null starts from an empty document. Shared with
+/// `diff_case_runner.dart`.
+SpecDocument loadCaseDocument(ChangeMarksContext ctx, Map d) {
+  final file = d['file'] as String?;
+  final doc = file == null ? SpecDocument() : ctx.load(file);
   SpecChangeWriter writer(Map e) => SpecChangeWriter(
     doc,
     SpecChangeContext(
@@ -592,8 +595,8 @@ Map<String, Object?> runRoundEndCase(
       final model = c['model'] == true;
       return {
         'comparison': compareSpecVersions(
-          _load(ctx, c['from'] as Map),
-          _load(ctx, c['to'] as Map),
+          loadCaseDocument(ctx, c['from'] as Map),
+          loadCaseDocument(ctx, c['to'] as Map),
           model: model ? ctx.model : null,
           view: SpecCompareView.values.byName(c['view'] as String),
           schemas: ctx.schemas,
@@ -602,12 +605,12 @@ Map<String, Object?> runRoundEndCase(
     case 'roundEnd':
       Map<String, SpecDocument> docs(Object? list) => {
         for (final d in (list as List).cast<Map>())
-          d['name'] as String: _load(ctx, d),
+          d['name'] as String: loadCaseDocument(ctx, d),
       };
       try {
         final result = roundEnd(
           ctx.model,
-          prm: _load(ctx, c['prm'] as Map),
+          prm: loadCaseDocument(ctx, c['prm'] as Map),
           from: docs(c['from']),
           to: docs(c['to']),
           round: c['round'] as String,

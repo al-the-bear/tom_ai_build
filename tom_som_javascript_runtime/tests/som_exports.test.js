@@ -241,6 +241,18 @@ const PENDING_PARITY = new Set([
   'SpecSectionRound',
   'SpecSectionHistory',
   'sectionHistory',
+  // The semantic diff of two specification versions (RC-T1):
+  // release/spec_diff.ts — ported by
+  // 14_rcy3_alfj-round-end-section-history-diff-merge.
+  'SpecDiffMarks',
+  'SpecDiffChangeKind',
+  'SpecDiffRefusalCode',
+  'SpecDiffRefusal',
+  'SpecDiffChange',
+  'SpecDiffDocument',
+  'SpecDiff',
+  'specDiff',
+  'specDiffMarkdown',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

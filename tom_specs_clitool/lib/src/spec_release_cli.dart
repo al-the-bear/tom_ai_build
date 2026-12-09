@@ -1483,3 +1483,331 @@ int _sectionHistory(ArgResults r, StringSink o) {
   }
   return 0;
 }
+
+// ---------------------------------------------------------------------------
+// :spec-diff
+// ---------------------------------------------------------------------------
+
+/// `:spec-diff` `(--from <file|folder>… | --from-ref <ref>:<path> |`
+/// `--from-empty) (--to <file|folder>… | --to-ref <ref>:<path>)`
+/// `[--path <document path>] [--marks accept|reject|keep] [--json]`
+/// `[--out <file.md>]`.
+ArgParser specDiffParser() => ArgParser()
+  ..addMultiOption(
+    'from',
+    help:
+        'The earlier side: document files (*.tomspecs.yaml or SOM-rendered '
+        '*.tomspecs.md) or a folder (its *.tomspecs.yaml directly in it); '
+        'repeatable. The files of one root are fragments of one document.',
+    valueHelp: 'file|folder',
+  )
+  ..addMultiOption(
+    'to',
+    help: 'The later side, as --from.',
+    valueHelp: 'file|folder',
+  )
+  ..addOption(
+    'from-ref',
+    help:
+        'The earlier side at a git version: <ref>:<path>, a file or a '
+        'folder, read through git ls-tree and git show (never a checkout).',
+    valueHelp: 'ref:path',
+  )
+  ..addOption(
+    'to-ref',
+    help: 'The later side at a git version, as --from-ref.',
+    valueHelp: 'ref:path',
+  )
+  ..addFlag(
+    'from-empty',
+    help: 'Compare the later side against nothing.',
+    negatable: false,
+  )
+  ..addOption(
+    'path',
+    help: 'Only the changes at or below this document path.',
+    valueHelp: 'path',
+  )
+  ..addOption(
+    'marks',
+    help: 'How inline marks are read before comparing.',
+    allowed: ['accept', 'reject', 'keep'],
+    allowedHelp: {
+      'accept': 'every mark accepted, blocks removed: the clean new state',
+      'reject': 'every mark rejected, blocks removed',
+      'keep': 'as written',
+    },
+    defaultsTo: 'accept',
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addOption(
+    'out',
+    help: 'Write the Markdown report to this file.',
+    valueHelp: 'file.md',
+  )
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _diffUsage =
+    'spec-diff (--from <file|folder> | --from-ref <ref>:<path> | '
+    '--from-empty) (--to <file|folder> | --to-ref <ref>:<path>)';
+
+/// `:spec-diff`: the semantic diff of two specification versions (RC-T1).
+///
+/// Exit codes: `0` the sides are equal, `1` they differ, `2` a usage error
+/// or a refusal. It writes no document.
+Future<int> runSpecDiff(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  final parser = specDiffParser();
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$_diffUsage [options]')
+        ..writeln()
+        ..writeln(
+          'Compare two versions of a specification document by document and '
+          'section by section: every change added, removed, moved or changed, '
+          'with its old and new value and the word diff of a changed text.',
+        )
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    return _diff(r, o);
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$_diffUsage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+/// One side of a diff: its documents by file name, and its name.
+typedef _Side = (Map<String, SpecDocument>, String);
+
+/// [text] decoded to be read, not written: its root found by its root key;
+/// an older stamp is read (a field one side holds only is a change, never a
+/// conflict), a stamp newer than the model or not a version is refused
+/// (`modelTooNew`, `invalidVersion`; SOM §4.2).
+SpecDocument _decodeToRead(String label, String text) {
+  final root = _yamlRoot(text);
+  if (root == null) {
+    throw _Refused({
+      'refused': {'code': 'noRoot', 'file': label},
+    }, '$label names no root of the model');
+  }
+  final SpecYamlContents contents;
+  try {
+    contents = SpecDocumentYaml.decode(text, _tree(root.type));
+  } on Object catch (x) {
+    throw _Refused({
+      'refused': {'code': 'unreadable', 'file': label},
+    }, '$label does not read: $x');
+  }
+  final model = somSpecModel.modelVersionString;
+  final stamp = contents.modelVersion;
+  final editability = somEditabilityFor(model, stamp);
+  final tooNew =
+      editability == SomEditability.rejectedNewerMinor ||
+      (editability == SomEditability.readOnlyCrossMajor &&
+          int.parse(stamp!.split('.').first) >
+              int.parse(model.split('.').first));
+  if (tooNew || editability == SomEditability.invalidVersion) {
+    throw _Refused(
+      {
+        'refused': {
+          'code': tooNew ? 'modelTooNew' : 'invalidVersion',
+          'file': label,
+          'stamp': stamp,
+          'model': model,
+        },
+      },
+      tooNew
+          ? '$label is stamped $stamp, newer than the model $model'
+          : '$label is stamped "$stamp", which is no version',
+    );
+  }
+  return contents.document;
+}
+
+/// The document of [label]'s [text]: SOM Markdown when [label] ends with
+/// `.md`, YAML otherwise.
+SpecDocument _sideDocument(String label, String text) {
+  if (!label.toLowerCase().endsWith('.md')) return _decodeToRead(label, text);
+  final imported = SpecDocument.fromMarkdown(text, somSpecModel);
+  final rejections = imported.rejections.toList();
+  if (rejections.isNotEmpty) {
+    throw _Refused({
+      'refused': {'code': 'unreadable', 'file': label},
+    }, '$label does not import: ${rejections.first.message}');
+  }
+  return imported.document;
+}
+
+_Side _readSide(ArgResults r, String side) {
+  final files = r.multiOption(side);
+  final ref = r.option('$side-ref');
+  final empty = side == 'from' && r.flag('from-empty');
+  final given = [files.isNotEmpty, ref != null, empty].where((b) => b).length;
+  if (given != 1) {
+    throw _UsageError(
+      'give the $side side once: --$side, --$side-ref'
+      '${side == 'from' ? ' or --from-empty' : ''}',
+    );
+  }
+  if (empty) return (<String, SpecDocument>{}, '(empty)');
+  if (ref != null) return _readRefSide(ref);
+
+  final docs = <String, SpecDocument>{};
+  for (final f in files) {
+    if (Directory(f).existsSync()) {
+      final inFolder =
+          Directory(f)
+              .listSync()
+              .whereType<File>()
+              .where((x) => x.path.endsWith('.tomspecs.yaml'))
+              .toList()
+            ..sort((a, b) => a.path.compareTo(b.path));
+      for (final x in inFolder) {
+        docs[p.basename(x.path)] = _sideDocument(x.path, x.readAsStringSync());
+      }
+    } else if (File(f).existsSync()) {
+      if (!f.endsWith('.tomspecs.yaml') && !f.endsWith('.tomspecs.md')) {
+        throw _UsageError(
+          '$f is no TomSpecs document (*.tomspecs.yaml or *.tomspecs.md)',
+        );
+      }
+      docs[p.basename(f)] = _sideDocument(f, File(f).readAsStringSync());
+    } else {
+      throw _UsageError('no such file or folder: $f');
+    }
+  }
+  return (docs, files.join(', '));
+}
+
+/// The side `<ref>:<path>`: the path a file or a folder at the ref, read
+/// through `git ls-tree` and `git show`, never a checkout.
+_Side _readRefSide(String spec) {
+  final colon = spec.indexOf(':');
+  if (colon <= 0) throw _UsageError('$spec is not <ref>:<path>');
+  final ref = spec.substring(0, colon);
+  final path = spec.substring(colon + 1);
+  final cwd = Directory.current.resolveSymbolicLinksSync();
+  final top = _git(cwd, ['rev-parse', '--show-toplevel'])?.trim();
+  if (top == null) {
+    throw _Refused({
+      'refused': {'code': 'notInGit', 'folder': cwd},
+    }, '$cwd is in no git repository');
+  }
+  final commit = _git(top, [
+    'rev-parse',
+    '--verify',
+    '--quiet',
+    '$ref^{commit}',
+  ])?.trim();
+  if (commit == null || commit.isEmpty) {
+    throw _Refused({
+      'refused': {'code': 'refMissing', 'ref': ref},
+    }, 'no commit $ref in ${p.normalize(top)} (fetch it first)');
+  }
+  final rel = p.posix.joinAll(
+    p.split(
+      p.relative(
+        p.normalize(p.join(cwd, path)),
+        from: Directory(top).resolveSymbolicLinksSync(),
+      ),
+    ),
+  );
+  final type = _git(top, ['cat-file', '-t', '$commit:$rel'])?.trim();
+  if (type == null) {
+    throw _Refused({
+      'refused': {'code': 'pathMissing', 'ref': ref, 'path': rel},
+    }, '$rel does not exist at $ref');
+  }
+  final listed = type == 'tree'
+      ? ((_git(top, ['ls-tree', '--name-only', commit, '--', '$rel/']) ?? '')
+            .split('\n')
+            .where((l) => l.endsWith('.tomspecs.yaml'))
+            .toList()
+          ..sort())
+      : [rel];
+  final docs = <String, SpecDocument>{};
+  for (final file in listed) {
+    final text = _git(top, ['show', '$commit:$file']);
+    if (text == null) {
+      throw _Refused({
+        'refused': {'code': 'pathMissing', 'ref': ref, 'path': file},
+      }, '$file does not read at $ref');
+    }
+    docs[p.posix.basename(file)] = _sideDocument('$ref:$file', text);
+  }
+  return (docs, spec);
+}
+
+int _diff(ArgResults r, StringSink o) {
+  final (from, fromLabel) = _readSide(r, 'from');
+  final (to, toLabel) = _readSide(r, 'to');
+  final SpecDiff diff;
+  try {
+    diff = specDiff(
+      somSpecModel,
+      from: from,
+      to: to,
+      fromLabel: fromLabel,
+      toLabel: toLabel,
+      marks: SpecDiffMarks.values.byName(r.option('marks')!),
+      path: r.option('path'),
+      schemas: tomSpecsSchemaResolver(),
+    );
+  } on SpecDiffRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  }
+  final outPath = r.option('out');
+  if (outPath != null) {
+    File(outPath).parent.createSync(recursive: true);
+    _writeAtomic(outPath, specDiffMarkdown(diff));
+  }
+  if (r.flag('json')) {
+    o.writeln(jsonEncode(diff.toJson()));
+  } else {
+    final c = diff.counts;
+    o.writeln(
+      'spec-diff: $fromLabel → $toLabel: ${c['total']} change(s) '
+      '(${c['added']} added, ${c['removed']} removed, ${c['moved']} moved, '
+      '${c['changed']} changed)',
+    );
+    for (final d in diff.documents) {
+      for (final ch in d.changes) {
+        final what = ch.kind == SpecDiffChangeKind.moved
+            ? '${ch.from} → ${ch.to}'
+            : '${ch.path}${ch.field == null ? '' : ' ${ch.field}'}';
+        o.writeln('  ${d.document}: ${ch.kind.name} $what');
+      }
+    }
+    if (outPath != null) o.writeln('report: $outPath');
+  }
+  return diff.isEmpty ? 0 : 1;
+}

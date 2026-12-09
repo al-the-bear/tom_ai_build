@@ -1,4 +1,4 @@
-# The release tools: `tomspecs :spec-release-create`, `:spec-round-end` and `:spec-section-history`
+# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history` and `:spec-diff`
 
 The release tools work on a product's **release folders**: one folder per
 release, each holding the release's own copy of the specification and its
@@ -12,6 +12,7 @@ dart pub global activate tom_specs_clitool
 dart pub global run tom_specs_clitool:tomspecs :spec-release-create <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-round-end <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-section-history <options>
+dart pub global run tom_specs_clitool:tomspecs :spec-diff <options>
 ```
 
 Inside this repository, `dart run tom_specs_clitool:tomspecs` from the
@@ -29,9 +30,11 @@ paths.
 | `:spec-release-create` | `--to <folder> --version <version> --kind <kind> [--from <folder>] [--product <product>] [--line <line>] [--releases <dir>] [--stage-folder <dir>] [--dry-run] [--json]` | Creates a release folder from its base release's folder; see [Creating a release folder](#creating-a-release-folder). |
 | `:spec-round-end` | `--release <folder> --from-commit <commit> --out <step folder> [--round <n>] [--step <step>] [--prm <file>] [--report-only] [--stage-folder <dir>] [--expected-revision <file>=<revision>]... [--dry-run] [--json]` | Ends a review round: the round change report, then the release change marks removed; see [Ending a review round](#ending-a-review-round). |
 | `:spec-section-history` | `--release <folder> --section <path> --out <file> [--reports <file>]... [--document <name>] [--if-stale] [--json]` | Writes one section's history through the release from its round reports; see [A section's history](#a-sections-history). |
+| `:spec-diff` | `(--from <file\|folder>... \| --from-ref <ref>:<path> \| --from-empty) (--to <file\|folder>... \| --to-ref <ref>:<path>) [--path <document path>] [--marks accept\|reject\|keep] [--json] [--out <file.md>]` | Compares two versions of the specification: every change added, removed, moved or changed; see [The semantic diff](#the-semantic-diff). |
 
 Exit codes: `0` done (or a dry run, a fresh history, no history), `2` a
-usage error or a refusal. With
+usage error or a refusal; `:spec-diff` answers `0` when the two versions are
+equal and `1` when they differ. With
 `--json` a refusal is printed as `{"refused": {"code": …}}`.
 
 ## Creating a release folder
@@ -307,3 +310,72 @@ The decisions are the runtime's `SpecChangeReport.read`, `sectionHistory`
 and `specSectionChain` (`tom_som_dart_runtime`,
 `lib/src/release/spec_section_history.dart` and `spec_round_end.dart`); this
 command finds, orders and reads the reports and writes the file.
+
+## The semantic diff
+
+```bash
+tomspecs :spec-diff \
+  --from-ref v1.1.0:products/tom_uam/releases/1.1.0/documents \
+  --to products/tom_uam/releases/1.2.0/documents \
+  --out reports/diff-1.1.0-1.2.0.md
+```
+
+Two versions of a specification compared document by document and section
+by section, never as whole-document text: the base for the double check, the
+cross-product check, take-in, the base-to-release report and the release
+notes (`tom_specs_release_cycles.md` §RCY-MRK-REP). It writes no document.
+
+### What the diff reads
+
+Each side is given once:
+
+| Side | What is read |
+| --- | --- |
+| `--from` / `--to` (repeatable) | Document files — `*.tomspecs.yaml`, or SOM-rendered `*.tomspecs.md` imported — or a folder, of which every `*.tomspecs.yaml` directly in it is read (a rendition beside a document is never read). The files of one root are fragments of one document, assembled. |
+| `--from-ref` / `--to-ref` `<ref>:<path>` | The path (a file or a folder, relative to the current folder) at a git version: the folder's files listed with `git ls-tree`, each read with `git show` — never a checkout. A ref not available locally is refused, naming it (fetch it first). |
+| `--from-empty` | Nothing: every document of the later side is added — an initial development's base-to-release report. |
+
+Both sides are read with the installed model, which reads older stamps: a
+field one side holds only is added or removed, never a conflict. A document
+stamped newer than the model is refused (`modelTooNew`). Documents are
+matched by their root; a document of one side only is compared with
+nothing.
+
+### What the diff reports
+
+Per document path, each change is one of:
+
+| Kind | What |
+| --- | --- |
+| `added` / `removed` | A value (content, a form field by name, a headline, `codeSpec`, `units`) or a list item one side holds only; the values of an item added or removed are not listed again. |
+| `moved` | A list item standing at another path, matched by its section id (`from`, `to`); an item of one list whose stored section id the other side holds in another list is moved there, its values compared by their place inside it. Moved and changed is both. |
+| `changed` | A value both hold, different (`old`, `new`), a changed text with its word diff `textDiff` — the later text with its differences marked as review marks render them; a list item's section id (`@sectionId`). |
+
+An embedded value is compared as data, by its entries' item key: each entry
+added, removed or changed key by key is a change of its own, its `field`
+`#<key><pointer>` (`#DEP-2/status`). Beside each change stand the heading
+change ids of its section (`changeIds`); they are never a change themselves.
+`--path <document path>` keeps the changes at or below a subtree (a move by
+either of its paths).
+
+Inline marks are read first as `--marks` says: `accept` (the default; every
+mark accepted and every comment, question and conflict block removed — the
+clean new state), `reject` (every mark rejected, blocks removed), `keep` (as
+written).
+
+### What the diff writes
+
+| Option | Output |
+| --- | --- |
+| `--json` | `{from, to, documents: [{document, root, changes: [{path, kind, field?, from?, to?, old?, new?, textDiff?, changeIds?}]}], counts}` — a key without a value is left out; `counts` per kind and `total`. |
+| `--out <file.md>` | A Markdown report: the two sides and the counts, then per document and per section its changes, each with its old and new value and the text diff. |
+| neither | A summary on stdout: the counts, then one line per change. |
+
+Exit `0` when the sides are equal, `1` when they differ, `2` on a usage error
+or a refusal (`refMissing`, `pathMissing`, `notInGit`, `modelTooNew`,
+`invalidVersion`, `noRoot`, `unreadable`, `fromDocuments` / `toDocuments` —
+fragments that overlap; `{"refused": …}` with `--json`).
+
+The decisions are the runtime's `specDiff` and `specDiffMarkdown`
+(`tom_som_dart_runtime`, `lib/src/release/spec_diff.dart`), built on
+`compareSpecVersions`; this command reads the sides and writes the output.

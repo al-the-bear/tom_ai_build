@@ -475,6 +475,12 @@ At the release, its **change report** is written into `change_report/`:
 Compact forms are generated from this comprehensive report, never the other way
 round.
 
+The semantic difference is `tomspecs :spec-diff` (`tom_specs_clitool`'s
+`doc/release_tools.md`): two versions of the documents — files, a folder, a
+git version or nothing — compared document by document and section by
+section, every change added, removed, moved or changed, with no
+whole-document text diff.
+
 ### RCY-MRK-HIS The Section History
 
 A section's history inside one release is generated from the round reports on

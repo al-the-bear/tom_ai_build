@@ -562,6 +562,13 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecSectionHistory,
   ),
   _tool(
+    'spec-diff',
+    'Compare two specification versions: every change added, removed, moved '
+        'or changed',
+    specDiffParser,
+    runSpecDiff,
+  ),
+  _tool(
     'md-links',
     'List the links of Markdown files, the ones that do not resolve marked',
     mdLinksParser,

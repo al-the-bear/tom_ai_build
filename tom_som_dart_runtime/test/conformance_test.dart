@@ -27,6 +27,7 @@ import 'reading_view_docspecs_cases.dart';
 import 'reading_view_markdown_import_cases.dart';
 import 'release_case_runner.dart';
 import 'release_folder_case_runner.dart';
+import 'diff_case_runner.dart';
 import 'round_end_case_runner.dart';
 import 'section_history_case_runner.dart';
 import 'strip_case_runner.dart';
@@ -2152,6 +2153,86 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_SECTION_HISTORY'] == '1',
   );
+
+  // `UPDATE_DIFF=1` rewrites this tier's files alone.
+  _diffGroup(corpusDir, update || Platform.environment['UPDATE_DIFF'] == '1');
+}
+
+/// `diff_cases.json` (the semantic diff of two specification versions,
+/// RC-T1): the case file the builder writes (`UPDATE_CORPUS=1`, or
+/// `UPDATE_DIFF=1` for this tier alone) over the change-marks tier's model,
+/// document and schemas, every case replayed to its `expect`, and the log
+/// equal to `golden/diff/dart.log` (the TypeScript runtime writes
+/// `typescript.log`, which must equal it).
+void _diffGroup(Directory corpusDir, bool update) {
+  group('diff_cases.json (the semantic diff, RC-T1)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/diff_cases.json');
+    final golden = File('$corpus/../golden/diff/dart.log');
+    ChangeMarksContext context() => ChangeMarksContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/change_marks.meta.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      final cases = buildDiffCases(context());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          diffLog((cases['cases'] as List).cast<Map<String, dynamic>>()),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(diffCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = context();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runDiffCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every change kind, marks mode and refusal code has a case', () {
+      final kinds = <Object?>{}, codes = <Object?>{};
+      for (final c in onDisk()) {
+        final e = c['expect'] as Map;
+        if (e['refused'] case final Map r) codes.add(r['code']);
+        final result = e['result'] as Map?;
+        for (final d in (result?['documents'] as List?) ?? const []) {
+          for (final ch in (d as Map)['changes'] as List) {
+            kinds.add((ch as Map)['kind']);
+          }
+        }
+      }
+      expect(kinds, {for (final v in SpecDiffChangeKind.values) v.name});
+      expect(codes, {for (final v in SpecDiffRefusalCode.values) v.name});
+      expect(
+        {for (final c in onDisk()) c['marks']},
+        {for (final v in SpecDiffMarks.values) v.name},
+      );
+    });
+
+    test('the log equals golden/diff/dart.log', () {
+      expect(diffLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `round_end_cases.json` (the end of a review round,

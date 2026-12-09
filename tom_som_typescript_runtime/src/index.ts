@@ -720,3 +720,22 @@ export type {
   SpecSectionHistoryRefusalCodeValue,
   SectionHistoryOptions,
 } from './release/spec_section_history';
+// the semantic diff of two specification versions, document by document and
+// section by section, and its report (RC-T1, tom_specs_release_cycles.md)
+export {
+  SpecDiffMarks,
+  SpecDiffChangeKind,
+  SpecDiffRefusalCode,
+  SpecDiffRefusal,
+  SpecDiffChange,
+  SpecDiffDocument,
+  SpecDiff,
+  specDiff,
+  specDiffMarkdown,
+} from './release/spec_diff';
+export type {
+  SpecDiffMarksValue,
+  SpecDiffChangeKindValue,
+  SpecDiffRefusalCodeValue,
+  SpecDiffOptions,
+} from './release/spec_diff';

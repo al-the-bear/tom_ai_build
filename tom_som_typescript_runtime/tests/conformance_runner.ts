@@ -63,7 +63,13 @@
  *     `conflictBlocksOf`, `SpecChangeReport.read` and `sectionHistory` with
  *     its history document, with the log
  *     `golden/section_history/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_SECTION_HISTORY=1` rewrites it).
+ *     (`UPDATE_SECTION_HISTORY=1` rewrites it);
+ *   * the semantic diff of two specification versions (`diff_cases.json`,
+ *     RC-T1, `tom_specs_release_cycles.md`): `specDiff` — added, removed,
+ *     moved and changed values and items, embedded values by entry, the marks
+ *     modes, a subtree, the refusals — and `specDiffMarkdown`, with the log
+ *     `golden/diff/typescript.log` byte-equal to `dart.log` (`UPDATE_DIFF=1`
+ *     rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -197,6 +203,7 @@ import { runChangeMarksTier } from './change_mark_case_runner';
 import { runReleaseFolderTier } from './release_folder_case_runner';
 import { runRoundEndTier } from './round_end_case_runner';
 import { runSectionHistoryTier } from './section_history_case_runner';
+import { runDiffTier } from './diff_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4481,6 +4488,10 @@ export function main(): number {
   // golden/section_history/typescript.log, byte-equal to
   // golden/section_history/dart.log.
   runSectionHistoryTier(_check);
+  // The semantic diff of two specification versions (RC-T1,
+  // tom_specs_release_cycles.md): diff_cases.json, and the log
+  // golden/diff/typescript.log, byte-equal to golden/diff/dart.log.
+  runDiffTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

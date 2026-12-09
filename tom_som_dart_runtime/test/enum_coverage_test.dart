@@ -283,6 +283,51 @@ final List<CorpusGuardedEnum> _guarded = [
         '§RCY-MRK-RND): every refusal of roundEnd has a case',
   ),
   CorpusGuardedEnum(
+    enumName: 'SpecDiffChangeKind',
+    declared: _wire(SpecDiffChangeKind.values),
+    corpusFile: 'diff_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        for (final d
+            in (((k['expect'] as Map)['result'] as Map?)?['documents']
+                    as List?) ??
+                const [])
+          for (final ch in (d as Map)['changes'] as List)
+            '${(ch as Map)['kind']}',
+    },
+    why:
+        'the semantic diff of two specification versions (RC-T1): every '
+        'change kind has a case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecDiffMarks',
+    declared: _wire(SpecDiffMarks.values),
+    corpusFile: 'diff_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        '${k['marks']}',
+    },
+    why:
+        'the semantic diff reads inline marks accepted, rejected or as '
+        'written: every mode has a case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecDiffRefusalCode',
+    declared: _wire(SpecDiffRefusalCode.values),
+    corpusFile: 'diff_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        ..._refusedCodes(k['expect']),
+    },
+    why: 'the semantic diff: every refusal of specDiff has a case',
+  ),
+  CorpusGuardedEnum(
     enumName: 'SpecSectionHistoryRefusalCode',
     declared: _wire(SpecSectionHistoryRefusalCode.values),
     corpusFile: 'section_history_cases.json',
