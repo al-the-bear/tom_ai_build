@@ -1,4 +1,4 @@
-# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report`, `:spec-change-set` and `:spec-merge`
+# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report`, `:spec-change-set`, `:spec-merge` and `:spec-take-in`
 
 The release tools work on a product's **release folders**: one folder per
 release, each holding the release's own copy of the specification and its
@@ -17,6 +17,7 @@ dart pub global run tom_specs_clitool:tomspecs :spec-impact-set <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-release-report <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-change-set <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-merge <options>
+dart pub global run tom_specs_clitool:tomspecs :spec-take-in <options>
 ```
 
 Inside this repository, `dart run tom_specs_clitool:tomspecs` from the
@@ -39,13 +40,14 @@ paths.
 | `:spec-release-report` | `--release <folder> (--base <folder> \| --from-empty) --out <folder> [--reports <file>]... [--prm <file>] [--base-ref <ref>] [--release-ref <ref>] [--extracts <folder>] [--ir <folder>] [--code <folder>]... [--tests <folder>]... [--max-diff-lines <n>] [--overwrite] [--stage-folder <dir>] [--dry-run] [--json]` | Writes the release's change report; see [The change report of a release](#the-change-report-of-a-release). |
 | `:spec-change-set` | `--prm <file> [--blueprint <file>] (--ops <file> \| <shorthand>) [--stage-folder <dir>] [--expected-revision <rev>] [--dry-run] [--json]` | Writes the release's change set: change items added, taken, removed, dropped and moved; see [The change set](#the-change-set). |
 | `:spec-merge` | `(--base <set> \| --base-ref <ref>:<path>) (--ours <set> \| --ours-ref <ref>:<path>) (--theirs <set> \| --theirs-ref <ref>:<path>) [--out <folder>] [--path <document path>] [--report <file.md>] [--stage-folder <dir>] [--expected-revision <file>=<rev>]... [--dry-run] [--json]` | Merges two versions of a specification against their common base; see [The three-way merge](#the-three-way-merge). |
+| `:spec-take-in` | `--release <folder> --from <folder> --base <folder> [--impact <file>] [--phase <n>] [--releases <dir>] [--report <file.md>] [--date <date>] [--author <id>] [--stage-folder <dir>] [--expected-revision <file>=<rev>]... [--dry-run] [--json]` | Takes another line's released release into a release in work; see [The take-in](#the-take-in). |
 
 Exit codes: `0` done (or a dry run, a fresh history, no history), `2` a
 usage error or a refusal; `:spec-diff` answers `0` when the two versions are
 equal and `1` when they differ, `:spec-impact-set` `1` when the verdicts
 have findings, `:spec-release-report` `1` when a change from the base is in
 no round report, `:spec-change-set` `1` when an operation is refused,
-`:spec-merge` `1` when the merge left conflicts. With
+`:spec-merge` and `:spec-take-in` `1` when conflicts are left. With
 `--json` a refusal is printed as `{"refused": {"code": …}}`.
 
 ## Creating a release folder
@@ -780,3 +782,80 @@ The decisions are the runtime's `mergeThreeWay` and `splitIntoFragments`
 (`tom_som_dart_runtime`, `lib/src/release/spec_three_way_merge.dart`, on the
 team review merge's engine); this command reads the sets and writes the
 result.
+
+## The take-in
+
+```bash
+tomspecs :spec-take-in \
+  --release products/tom_uam/releases/1.5.0 \
+  --from products/tom_uam/releases/1.4.1 \
+  --base products/tom_uam/releases/1.4.0 \
+  --impact products/tom_uam/releases/1.5.0/impact/impact_set.yaml \
+  --report products/tom_uam/releases/1.5.0/take_in/1.4.1.md --json
+```
+
+A take-in merges another line's released release into a release in work, up
+to the end of its Phase 3 (`tom_specs_release_cycles.md` §RCY-PAR-TAK); after
+it, the release replays the other's results instead (`:spec-replay`). Each of
+the three is a release folder: its release document `*.prm.tomspecs.yaml` and
+its `documents/` (files of one root are fragments, assembled first).
+
+### What a take-in writes
+
+1. **The merge.** Each document of the release is merged three-way with the
+   released one against the base's, as [the three-way merge](#the-three-way-merge)
+   does, the release's own change marks accepted for the comparison and kept
+   in the result.
+2. **The marks.** Every change taken in is written as release change marks
+   naming the **qualified items** of its section in the released folder: the
+   heading change ids that section holds there, each qualified with the
+   released version (`{#1.4.1:CHI-ITEM-2}`). An item the released release
+   took in itself from a third release keeps its own qualifier
+   (`1.3.2:CHI-ITEM-1`), so nothing is counted twice. A section naming no
+   item takes its nearest ancestor's; with none, the change is written plain
+   and reported so. The items join the heading change ids of the section the
+   value belongs to; an item taken in carries them on its own heading, a
+   removal on its list's.
+3. **The conflicts.** A value both changed differently keeps the release's
+   value, marks and all, followed by an `X-<n>` block naming `release` and
+   `take_in`; the take-in subprocess asks each one, and the decision applies
+   as a review round's does.
+4. **The record.** The release document's `takenIn` gets an entry with the
+   version and `--date` (default today).
+5. **The checks.** The document-set checks (`:spec-sync-report`'s) run over
+   the merged set; their findings are in the answer.
+6. **The overlap report.** Every taken-in path is set against the release's
+   impact set (`--impact`): each that meets a section it lists as *written*
+   or *relied on* is reported with its document root and the kind of
+   overlap, for the take-in subprocess to map to the steps to repeat. Without
+   `--impact` (a release before its impact walk) the report says so and lists
+   the taken-in paths only. `--report <file.md>` writes it as Markdown.
+
+The changed documents (back to their fragments) and the release document are
+written through the staged write (`--stage-folder`, kept; else beside each
+file, removed), refused when a file moved since `--expected-revision
+<file>=<rev>` or while the command ran; their renditions are regenerated.
+`--dry-run` takes in and reports, and writes nothing. `--json` prints
+`{version, alreadyTakenIn, changed, merges, marks, conflicts, checks,
+overlap: {impactChecked, changedPaths, overlaps}, written, dryRun}`.
+
+### The refusals of a take-in
+
+Refused, exit `2`, nothing written:
+
+| Code | When |
+| --- | --- |
+| `noBase` | The release is the initial development. |
+| `pastPhase3` | `--phase` is above 3; the message names `:spec-replay`. The release document records no phase, so the phase is an argument. |
+| `notReleased` | The release taken in is not `released`. |
+| `wrongDirection` | Results flow forward only: an earlier patch or emergency of the same major into the minor in work, an emergency of the same line into the patch in work, an earlier major's line into the major in work. |
+| `baseMismatch` | The base is not in the base chains of both releases, walked through their release documents and those of `--releases <dir>` (the product's release folders). |
+| `prmInvalid` | A release document holds no release, or the merged documents do not form a set. |
+| `revisionConflict`, `documentsMissing`, `prmMissing`, `impactInvalid`, `notEditable`, `verification` | As for the other commands. |
+
+A version the release has taken in already answers `alreadyTakenIn` (nothing
+new, exit `0`).
+
+The decisions are the runtime's `takeIn` (`tom_som_dart_runtime`,
+`lib/src/release/spec_take_in.dart`, on `mergeThreeWay` and the release mark
+write path); this command reads the folders and writes the result.

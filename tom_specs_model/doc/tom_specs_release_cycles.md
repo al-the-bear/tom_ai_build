@@ -658,7 +658,9 @@ While the release in work is still specifying:
    other release's qualified items (`1.4.1:CHI-ITEM-2`). The merge itself is
    `tomspecs :spec-merge` (`tom_specs_clitool`'s `doc/release_tools.md`): per
    document and per section, list items matched by section id, conflicts left
-   as blocks decided as a review round's are.
+   as blocks decided as a review round's are. `tomspecs :spec-take-in` does
+   the whole take-in: the merge, the marks naming the qualified items, the
+   record in the `PRM`, the checks and the overlap with the impact set.
 2. **Recheck.** The consistency checks run over the merged document set.
 3. **Re-evaluate the overlap.** Where the taken-in changes touch sections the
    release's impact set writes or relies on, the release's own items are

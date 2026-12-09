@@ -18,15 +18,21 @@ library;
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'release/spec_change_marks.dart';
+import 'release/spec_release.dart';
+import 'release/spec_release_folder.dart';
 import 'spec_document.dart';
 import 'spec_document_markdown.dart';
+import 'spec_document_set.dart';
 import 'spec_embedded.dart';
+import 'spec_json_schema.dart';
 import 'spec_model.dart';
 import 'spec_paths.dart';
 import 'spec_reflection.dart';
 import 'spec_review_annotations.dart';
 import 'spec_section_id.dart';
 
+part 'release/spec_take_in.dart';
 part 'release/spec_three_way_merge.dart';
 
 // ---------------------------------------------------------------------------

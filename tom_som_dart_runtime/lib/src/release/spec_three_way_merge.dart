@@ -28,12 +28,29 @@ class SpecThreeWayOptions {
   /// everywhere else ours stands. Null: the whole document.
   final String? path;
 
+  /// How a text is read when the three are compared (a release's change
+  /// marks accepted, for a take-in); the values are written as each side
+  /// holds them. Null: as written.
+  final String Function(String text)? view;
+
+  /// What a value both sides changed differently keeps beside its block:
+  /// the base's (false, the default) or ours (true: a take-in keeps the
+  /// release's own change, marks and all).
+  final bool conflictKeepsOurs;
+
+  /// Whether heading change ids are merged as sets (the default); false
+  /// keeps ours (a take-in writes its own, qualified).
+  final bool mergeChangeIds;
+
   /// Creates the options.
   const SpecThreeWayOptions({
     required this.model,
     this.oursLabel = 'ours',
     this.theirsLabel = 'theirs',
     this.path,
+    this.view,
+    this.conflictKeepsOurs = false,
+    this.mergeChangeIds = true,
   });
 }
 
@@ -765,13 +782,20 @@ class _ThreeWay {
       final parts = k.split('\u0000');
       final kind = parts[0], node = parts[1];
       final field = parts[2].isEmpty ? null : parts[2];
-      final base = bv[k];
-      var ours = ov[k];
-      var theirs = inScope(node) ? tv[k] : ours;
+      final rawBase = bv[k];
+      var rawOurs = ov[k];
+      var rawTheirs = inScope(node) ? tv[k] : rawOurs;
       // An item one side removed and the other kept changed stands as the
       // keeping side holds it; its values are not merged again.
-      if (_underAny(node, keptRemovedByThem)) theirs = ours;
-      if (_underAny(node, keptRemovedByUs)) ours = theirs;
+      if (_underAny(node, keptRemovedByThem)) rawTheirs = rawOurs;
+      if (_underAny(node, keptRemovedByUs)) rawOurs = rawTheirs;
+      if (kind == 'x' && !o.mergeChangeIds) continue;
+      // Compared as the view reads them, written as each side holds them.
+      String? seen(String? v) =>
+          v == null || kind == 'x' || o.view == null ? v : o.view!(v);
+      final base = seen(rawBase),
+          ours = seen(rawOurs),
+          theirs = seen(rawTheirs);
       final label = switch (kind) {
         'h' => 'headline',
         's' => 'codeSpec',
@@ -805,17 +829,17 @@ class _ThreeWay {
         continue;
       }
       if (ours == base) {
-        put(kind, path, field, theirs);
+        put(kind, path, field, rawTheirs);
         report.merged.add(
           SpecThreeWayChange(path, label, 'theirs', kindOf(base, theirs)),
         );
         continue;
       }
-      // Both changed, differently.
-      put(kind, path, field, base);
+      // Both changed, differently: the base (or ours) stays, and a block.
+      put(kind, path, field, o.conflictKeepsOurs ? rawOurs : rawBase);
       switch (kind) {
         case 'c':
-          mergeContent(path, base ?? '', ours ?? '', theirs ?? '');
+          mergeContent(path, rawBase ?? '', rawOurs ?? '', rawTheirs ?? '');
         case 'f':
           append(
             path,
@@ -912,13 +936,22 @@ class _ThreeWay {
       );
       return;
     }
+    String seen(String v) => o.view == null ? v : o.view!(v);
     List<String> units(String v) => [for (final p in reviewPieces(v)) p.text];
-    final bu = units(base), ou = units(ours), tu = units(theirs);
-    if (bu.length != ou.length || bu.length != tu.length) {
+    final bu = units(seen(base)),
+        ou = units(seen(ours)),
+        tu = units(seen(theirs));
+    final rb = units(base), ro = units(ours), rt = units(theirs);
+    final aligned =
+        rb.length == bu.length &&
+        ro.length == ou.length &&
+        rt.length == tu.length;
+    if (!aligned || bu.length != ou.length || bu.length != tu.length) {
+      final kept = o.conflictKeepsOurs ? ours : base;
       merged.setContent(
         path,
         [
-          if (base.isNotEmpty) base,
+          if (kept.isNotEmpty) kept,
           conflict(
             topic: 'Conflicting changes',
             text: path,
@@ -934,19 +967,19 @@ class _ThreeWay {
     final out = <String>[];
     for (var u = 0; u < bu.length; u++) {
       if (ou[u] == tu[u] || tu[u] == bu[u]) {
-        out.add(ou[u]);
+        out.add(ro[u]);
       } else if (ou[u] == bu[u]) {
-        out.add(tu[u]);
+        out.add(rt[u]);
       } else {
         out
-          ..add(bu[u])
+          ..add(o.conflictKeepsOurs ? ro[u] : rb[u])
           ..add(
             conflict(
               topic: 'Conflicting changes',
               text: '$path, paragraph $u',
-              base: bu[u],
-              ours: ou[u],
-              theirs: tu[u],
+              base: rb[u],
+              ours: ro[u],
+              theirs: rt[u],
               path: path,
               paragraph: u,
             ),
@@ -966,7 +999,8 @@ class _ThreeWay {
     String ours,
     String theirs,
   ) {
-    Object? data(String v) {
+    Object? data(String raw) {
+      final v = o.view == null ? raw : o.view!(raw);
       if (v.isEmpty) return null;
       if (isEmbeddedRenditionText(v)) return _unread;
       final p = parseEmbeddedYaml(v);
@@ -994,10 +1028,10 @@ class _ThreeWay {
     }
     final withOurs = _mergeData(bd, od, td, def.itemKey, '', [], 'ours');
     final withTheirs = _mergeData(bd, od, td, def.itemKey, '', [], 'theirs');
-    // The YAML holds no block: the value keeps the base's places, and the
-    // block, at the nearest ancestor's content, names the value, so its
-    // decision writes the chosen whole value back.
-    merged.setContent(path, text(withBase));
+    // The YAML holds no block: the value keeps the base's places (or ours),
+    // and the block, at the nearest ancestor's content, names the value, so
+    // its decision writes the chosen whole value back.
+    merged.setContent(path, o.conflictKeepsOurs ? ours : text(withBase));
     append(
       outsideOf(path),
       conflict(

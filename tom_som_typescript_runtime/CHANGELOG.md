@@ -24,7 +24,13 @@
   `mergeThreeWay`, `splitIntoFragments`, `SpecThreeWayResult`,
   `SpecThreeWayReport`, `SpecThreeWayConflict`, `SpecThreeWayChange`), whose
   `Value changed` blocks on a heading's `codeSpec` or `units` apply to the
-  heading.
+  heading, with the options `view` (texts compared through a normalizer,
+  written as each side holds them), `conflictKeepsOurs` (a value both
+  changed differently keeps ours beside its block) and `mergeChangeIds`
+  (false: our heading change ids kept); and a take-in
+  (`take_in_cases.json`: `takeIn`, `takeInFlowsForward`, `SpecTakeInSide`,
+  `SpecTakeInResult`, `SpecTakeInMark`, `SpecTakeInOverlap`,
+  `SpecTakeInRefusal`, `SpecTakeInRefusalCode`).
 - The end of a review round (`tom_specs_release_cycles.md` §RCY-MRK-RND;
   the change report format, `tom_specs_change_report.md`),
   `src/release/spec_version_compare.ts` and `src/release/spec_round_end.ts`,

@@ -97,7 +97,16 @@
  *     as sets, conflicts as `X-<n>` blocks — and `splitIntoFragments`, every
  *     merged document reading back from its YAML, with the log
  *     `golden/three_way_merge/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_THREE_WAY_MERGE=1` rewrites it).
+ *     (`UPDATE_THREE_WAY_MERGE=1` rewrites it);
+ *   * a take-in (`take_in_cases.json`, `tom_specs_release_cycles.md`
+ *     §RCY-PAR-TAK): `takeIn` — a released release of another line merged
+ *     into a release in work as release change marks naming qualified items,
+ *     a value both changed differently as an `X-<n>` block beside the
+ *     release's, `takenIn` recorded, the document-set checks and the overlap
+ *     with the impact set, every refusal and `alreadyTakenIn` — every written
+ *     document reading back from its YAML, with the log
+ *     `golden/take_in/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_TAKE_IN=1` rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -236,6 +245,7 @@ import { runImpactSetTier } from './impact_set_case_runner';
 import { runReleaseReportTier } from './release_report_case_runner';
 import { runChangeSetTier } from './change_set_case_runner';
 import { runThreeWayMergeTier } from './three_way_merge_case_runner';
+import { runTakeInTier } from './take_in_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4543,6 +4553,10 @@ export function main(): number {
   // and the log golden/three_way_merge/typescript.log, byte-equal to
   // golden/three_way_merge/dart.log.
   runThreeWayMergeTier(_check);
+  // A take-in (tom_specs_release_cycles.md §RCY-PAR-TAK): take_in_cases.json,
+  // and the log golden/take_in/typescript.log, byte-equal to
+  // golden/take_in/dart.log.
+  runTakeInTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

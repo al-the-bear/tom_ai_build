@@ -3600,64 +3600,14 @@ int _merge(ArgResults r, StringSink o) {
         somSpecModel.rootByType(root),
       ),
   ];
-  final written = <String>[];
-  if (!dryRun) {
-    for (final MapEntry(key: path, value: (doc, root, input))
-        in writes.entries) {
-      final rootSpec = somSpecModel.rootByType(root);
-      final stamp = input?.contents == null
-          ? somSpecModel.modelVersionString
-          : somWriteStamp(
-              somSpecModel.modelVersionString,
-              input!.contents!.modelVersion,
-              keepStamp: true,
-            );
-      if (stamp == null) {
-        throw _Refused({
-          'refused': {'code': 'notEditable', 'file': input?.file ?? path},
-        }, '${input?.file ?? path} may not be written');
-      }
-      final encoded = SpecDocumentYaml.encode(
-        document: doc,
-        tree: _tree(root),
-        modelVersion: stamp,
-        review: input?.contents?.review,
-      );
-      final yaml = input?.text == null
-          ? encoded
-          : keepYamlLayout(input!.text!, encoded, _tree(root));
-      final again = SpecDocumentYaml.decode(yaml, _tree(root));
-      if (jsonEncode(again.document.toJson()) != jsonEncode(doc.toJson())) {
-        throw _Refused({
-          'refused': {'code': 'verification', 'file': path},
-        }, 'the YAML written for $path does not decode to the document');
-      }
-      final markdown = renderInDocumentSet(
-        somSpecModel,
-        doc,
-        rootSpec,
-        path,
-        set: members,
-      );
-      if (outDir == null) {
-        if (File(path).readAsStringSync() != input!.text) {
-          throw _Refused({
-            'refused': {'code': 'revisionConflict', 'file': path},
-          }, '$path moved since it was read');
-        }
-        _stageAndWrite(path, yaml, markdown, r.option('stage-folder'), null, {
-          for (final m in members) m.file,
-        });
-      } else {
-        Directory(outDir).createSync(recursive: true);
-        _writeAtomic(path, yaml);
-        _writeAtomic(_renditionOf(path), markdown);
-      }
-      written
-        ..add(path)
-        ..add(_renditionOf(path));
-    }
-  }
+  final written = dryRun
+      ? <String>[]
+      : _writeSpecDocuments(
+          writes,
+          members,
+          outDir: outDir,
+          stageFolder: r.option('stage-folder'),
+        );
 
   final conflicts = results.values.fold<int>(
     0,
@@ -3698,6 +3648,83 @@ int _merge(ArgResults r, StringSink o) {
     );
   }
   return conflicts == 0 ? 0 : 1;
+}
+
+/// [writes] (output path → document, root type, the input it was read as)
+/// written: every YAML encoded with the input's stamp and layout and
+/// verified, and every rendition rendered with [members], before any file is
+/// written; then each written over its input through the staged write
+/// (refused when it moved since read), or into [outDir]. Answers the files
+/// written.
+List<String> _writeSpecDocuments(
+  Map<String, (SpecDocument, String, _MergeInput?)> writes,
+  List<SpecSetRenditionMember> members, {
+  String? outDir,
+  String? stageFolder,
+}) {
+  final ready = <(String, String, String, _MergeInput?)>[];
+  for (final MapEntry(key: path, value: (doc, root, input)) in writes.entries) {
+    final stamp = input?.contents == null
+        ? somSpecModel.modelVersionString
+        : somWriteStamp(
+            somSpecModel.modelVersionString,
+            input!.contents!.modelVersion,
+            keepStamp: true,
+          );
+    if (stamp == null) {
+      throw _Refused({
+        'refused': {'code': 'notEditable', 'file': input?.file ?? path},
+      }, '${input?.file ?? path} may not be written');
+    }
+    final encoded = SpecDocumentYaml.encode(
+      document: doc,
+      tree: _tree(root),
+      modelVersion: stamp,
+      review: input?.contents?.review,
+    );
+    final yaml = input?.text == null
+        ? encoded
+        : keepYamlLayout(input!.text!, encoded, _tree(root));
+    final again = SpecDocumentYaml.decode(yaml, _tree(root));
+    if (jsonEncode(again.document.toJson()) != jsonEncode(doc.toJson())) {
+      throw _Refused({
+        'refused': {'code': 'verification', 'file': path},
+      }, 'the YAML written for $path does not decode to the document');
+    }
+    final markdown = renderInDocumentSet(
+      somSpecModel,
+      doc,
+      somSpecModel.rootByType(root),
+      path,
+      set: members,
+    );
+    ready.add((path, yaml, markdown, input));
+  }
+  if (outDir == null) {
+    for (final (path, _, _, input) in ready) {
+      if (File(path).readAsStringSync() != input!.text) {
+        throw _Refused({
+          'refused': {'code': 'revisionConflict', 'file': path},
+        }, '$path moved since it was read');
+      }
+    }
+  }
+  final written = <String>[];
+  for (final (path, yaml, markdown, _) in ready) {
+    if (outDir == null) {
+      _stageAndWrite(path, yaml, markdown, stageFolder, null, {
+        for (final m in members) m.file,
+      });
+    } else {
+      Directory(outDir).createSync(recursive: true);
+      _writeAtomic(path, yaml);
+      _writeAtomic(_renditionOf(path), markdown);
+    }
+    written
+      ..add(path)
+      ..add(_renditionOf(path));
+  }
+  return written;
 }
 
 /// The Markdown report of a merge: per document what was taken from which
@@ -3756,6 +3783,437 @@ String _mergeReport(Map<String, (String, SpecThreeWayResult)> results) {
           '(${x.from})',
         );
       }
+    }
+  }
+  return b.toString();
+}
+
+// ---------------------------------------------------------------------------
+// :spec-take-in
+// ---------------------------------------------------------------------------
+
+/// `:spec-take-in` `--release <folder> --from <folder> --base <folder>`
+/// `[--impact <file>] [--phase <n>] [--releases <dir>] [--report <file>]`
+/// `[--date <date>] [--author <id>] [--stage-folder <dir>]`
+/// `[--expected-revision <file>=<rev>]... [--dry-run] [--json]`.
+ArgParser specTakeInParser() => ArgParser()
+  ..addOption(
+    'release',
+    help:
+        'The folder of the release in work: its *.prm.tomspecs.yaml and its '
+        'documents/ (written).',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'from',
+    help: "The other line's released folder, taken in (read only).",
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'base',
+    help: "The two releases' common base release's folder (read only).",
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'impact',
+    help:
+        "The release's impact set (impact/impact_set.yaml): the taken-in "
+        'paths are set against its written and relied-on sections.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'phase',
+    help: 'The phase the release is in; past Phase 3 a take-in is refused.',
+    valueHelp: 'n',
+  )
+  ..addOption(
+    'releases',
+    help:
+        "The folder holding the product's release folders: their release "
+        'documents complete the base chains.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'report',
+    help: 'Write the overlap report (Markdown) to this file.',
+    valueHelp: 'file.md',
+  )
+  ..addOption(
+    'date',
+    help: 'The date the take-in records (YYYY-MM-DD); default today.',
+    valueHelp: 'date',
+  )
+  ..addOption(
+    'author',
+    help: 'The review member the marks are attributed to.',
+    valueHelp: 'id',
+  )
+  ..addOption(
+    'stage-folder',
+    help:
+        'Stage the written documents here before they are copied over the '
+        'documents of record, and keep that copy.',
+    valueHelp: 'dir',
+  )
+  ..addMultiOption(
+    'expected-revision',
+    help:
+        "A document's revision as last read, <file>=<sha256 of its bytes>; "
+        'refused when it moved since. Repeatable.',
+    valueHelp: 'file=rev',
+  )
+  ..addFlag(
+    'dry-run',
+    help: 'Take in and report, write nothing.',
+    negatable: false,
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _takeInUsage =
+    'spec-take-in --release <folder> --from <folder> --base <folder>';
+
+/// `:spec-take-in`: another line's released release merged into a release
+/// in work as marked changes, up to the end of its Phase 3
+/// (`tom_specs_release_cycles.md` §RCY-PAR-TAK).
+///
+/// Exit codes: `0` taken in clean, or nothing new; `1` taken in with
+/// conflicts left as blocks; `2` a usage error or a refusal.
+Future<int> runSpecTakeIn(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  final parser = specTakeInParser();
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$_takeInUsage [options]')
+        ..writeln()
+        ..writeln(
+          "Take another line's released release into a release in work: "
+          'merged three-way against their common base, every taken-in change '
+          'marked with its qualified items, conflicts left as blocks, the '
+          'take-in recorded, the checks run and the overlap with the impact '
+          'set reported.',
+        )
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    return _takeIn(r, o);
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$_takeInUsage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+/// The documents of a release folder's `documents/`, read with their text.
+List<_MergeInput> _folderDocuments(String folder) {
+  final dir = Directory(p.join(folder, 'documents'));
+  if (!dir.existsSync()) {
+    throw _Refused({
+      'refused': {'code': 'documentsMissing', 'folder': folder},
+    }, '$folder has no documents/ folder');
+  }
+  return [
+    for (final f
+        in dir
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.tomspecs.yaml'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path)))
+      () {
+        final text = f.readAsStringSync();
+        final contents = _decodeText(f.path, text);
+        return _MergeInput(
+          p.basename(f.path),
+          contents.document,
+          file: f.path,
+          text: text,
+          contents: contents,
+        );
+      }(),
+  ];
+}
+
+/// One side of a take-in from its folder: its documents assembled per root
+/// (named by their first fragment) and its release document.
+(SpecTakeInSide, Map<String, List<_MergeInput>>, _MergeInput) _takeInSide(
+  String folder,
+  String what,
+) {
+  final prmPath = _basePrmOf(folder);
+  final prmText = File(prmPath).readAsStringSync();
+  final prm = _MergeInput(
+    p.basename(prmPath),
+    _decodeText(prmPath, prmText).document,
+    file: prmPath,
+    text: prmText,
+    contents: _decodeText(prmPath, prmText),
+  );
+  final byRoot = _byRoot(_folderDocuments(folder));
+  final docs = <String, SpecDocument>{
+    for (final inputs in byRoot.values)
+      inputs.first.name: _assembled(inputs, what),
+  };
+  return (SpecTakeInSide(docs, prm.doc), byRoot, prm);
+}
+
+int _takeIn(ArgResults r, StringSink o) {
+  final releaseDir = _required(r, 'release');
+  final fromDir = _required(r, 'from');
+  final baseDir = _required(r, 'base');
+  final json = r.flag('json');
+  final dryRun = r.flag('dry-run');
+  for (final d in [releaseDir, fromDir, baseDir]) {
+    if (!Directory(d).existsSync()) throw _UsageError('no such folder: $d');
+  }
+  final phaseText = r.option('phase');
+  final phase = phaseText == null ? null : int.tryParse(phaseText);
+  if (phaseText != null && phase == null) {
+    throw _UsageError('--phase takes a number, not "$phaseText"');
+  }
+  final date =
+      r.option('date') ?? DateTime.now().toIso8601String().substring(0, 10);
+  if (!RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(date)) {
+    throw _UsageError('--date takes YYYY-MM-DD, not "$date"');
+  }
+  final (release, releaseInputs, releasePrm) = _takeInSide(
+    releaseDir,
+    'release',
+  );
+  final (from, _, _) = _takeInSide(fromDir, 'taken-in release');
+  final (base, _, _) = _takeInSide(baseDir, 'base');
+
+  // The revisions the release's documents were read at.
+  final expected = <String, String>{};
+  for (final spec in r.multiOption('expected-revision')) {
+    final eq = spec.lastIndexOf('=');
+    if (eq <= 0) {
+      throw _UsageError('--expected-revision $spec is not <file>=<revision>');
+    }
+    expected[_canonicalFile(spec.substring(0, eq))] = spec.substring(eq + 1);
+  }
+  for (final i in [...releaseInputs.values.expand((l) => l), releasePrm]) {
+    final want = expected.remove(_canonicalFile(i.file!));
+    if (want != null && want != specDocumentRevision(i.text!)) {
+      throw _Refused({
+        'refused': {
+          'code': 'revisionConflict',
+          'file': i.file,
+          'expected': want,
+          'actual': specDocumentRevision(i.text!),
+        },
+      }, '${i.file} moved since it was read');
+    }
+  }
+  if (expected.isNotEmpty) {
+    throw _UsageError(
+      '--expected-revision names ${expected.keys.first}, no document of the '
+      'release',
+    );
+  }
+
+  // The product's other release documents, for the base chains.
+  final others = <SpecDocument>[];
+  final releasesDir = r.option('releases');
+  if (releasesDir != null) {
+    for (final d in Directory(releasesDir).listSync().whereType<Directory>()) {
+      final prms = d
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.prm.tomspecs.yaml'))
+          .toList();
+      if (prms.length != 1) continue;
+      others.add(
+        _decodeToRead(prms.single.path, prms.single.readAsStringSync()),
+      );
+    }
+  }
+  Map<String, Object?>? impact;
+  final impactPath = r.option('impact');
+  if (impactPath != null) {
+    final Object? data;
+    try {
+      data = _plain(loadYaml(_readFile(impactPath)));
+    } on YamlException catch (x) {
+      throw _Refused({
+        'refused': {'code': 'impactInvalid', 'file': impactPath},
+      }, '$impactPath does not read as YAML: ${x.message}');
+    }
+    if (data is! Map) {
+      throw _Refused({
+        'refused': {'code': 'impactInvalid', 'file': impactPath},
+      }, '$impactPath holds no impact set');
+    }
+    impact = data.cast<String, Object?>();
+  }
+
+  final SpecTakeInResult result;
+  try {
+    result = takeIn(
+      somSpecModel,
+      release: release,
+      from: from,
+      base: base,
+      date: date,
+      others: others,
+      impact: impact,
+      phase: phase,
+      author: r.option('author'),
+      schemas: tomSpecsSchemaResolver(),
+    );
+  } on SpecTakeInRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  }
+
+  final written = <String>[];
+  if (!result.alreadyTakenIn && !dryRun) {
+    // The changed documents, cut back into their fragments.
+    final writes = <String, (SpecDocument, String, _MergeInput?)>{};
+    for (final name in result.changed) {
+      final entry = releaseInputs.entries
+          .where((e) => e.value.first.name == name)
+          .firstOrNull;
+      if (entry == null) continue; // a root only the taken-in release has
+      final inputs = entry.value;
+      final parts = inputs.length > 1
+          ? splitIntoFragments(somSpecModel, result.documents[name]!, {
+              for (final i in inputs) i.name: i.doc,
+            })
+          : {name: result.documents[name]!};
+      for (final MapEntry(key: n, value: doc) in parts.entries) {
+        final input = inputs.firstWhere((i) => i.name == n);
+        if (jsonEncode(doc.toJson()) == jsonEncode(input.doc.toJson())) {
+          continue;
+        }
+        writes[input.file!] = (doc, entry.key, input);
+      }
+    }
+    final members = [
+      for (final MapEntry(key: root, value: inputs) in releaseInputs.entries)
+        SpecSetRenditionMember(
+          renditionFileName(inputs.first.name),
+          result.documents[inputs.first.name] ?? inputs.first.doc,
+          somSpecModel.rootByType(root),
+        ),
+    ];
+    written.addAll(
+      _writeSpecDocuments(
+        writes,
+        members,
+        stageFolder: r.option('stage-folder'),
+      ),
+    );
+    written.addAll(
+      _writePrm(
+        releasePrm.file!,
+        releasePrm.text!,
+        releasePrm.contents!,
+        result.prm!,
+        r.option('stage-folder'),
+      ),
+    );
+  }
+  final reportPath = r.option('report');
+  if (reportPath != null && !dryRun && !result.alreadyTakenIn) {
+    File(reportPath)
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(_takeInReport(result));
+    written.add(reportPath);
+  }
+  if (json) {
+    o.writeln(
+      jsonEncode({...result.toJson(), 'written': written, 'dryRun': dryRun}),
+    );
+  } else if (result.alreadyTakenIn) {
+    o.writeln(
+      'spec-take-in: ${result.version} is taken in already; nothing new',
+    );
+  } else {
+    o.writeln(
+      'spec-take-in: ${result.version} taken in — ${result.marks.length} '
+      'change(s) marked, ${result.conflictCount} conflict(s), '
+      '${result.overlaps.length} overlap(s) with the impact set'
+      '${result.impactChecked ? '' : ' (no impact set given)'}'
+      '${dryRun ? ' (dry run, nothing written)' : ', ${written.length} file(s) written'}',
+    );
+  }
+  return result.conflictCount == 0 ? 0 : 1;
+}
+
+/// The overlap report of a take-in (Markdown).
+String _takeInReport(SpecTakeInResult r) {
+  final b = StringBuffer()
+    ..writeln('# Take-In ${r.version}')
+    ..writeln()
+    ..writeln(
+      '${r.marks.length} change(s) taken in, ${r.conflictCount} conflict(s) '
+      'left as blocks.',
+    )
+    ..writeln()
+    ..writeln('## Overlap with the Impact Set')
+    ..writeln();
+  if (!r.impactChecked) {
+    b.writeln(
+      'No impact set was given (the release is before its impact walk): '
+      'the taken-in paths are listed without their overlap.',
+    );
+  } else if (r.overlaps.isEmpty) {
+    b.writeln('No taken-in change meets a section the impact set lists.');
+  } else {
+    b
+      ..writeln('| Taken-in path | Root | Overlap | Section |')
+      ..writeln('| --- | --- | --- | --- |');
+    for (final x in r.overlaps) {
+      b.writeln('| `${x.path}` | ${x.root} | ${x.overlap} | `${x.section}` |');
+    }
+  }
+  b
+    ..writeln()
+    ..writeln('## Taken-In Changes')
+    ..writeln();
+  for (final m in r.marks) {
+    b.writeln(
+      '- `${m.path}${m.field == null ? '' : ' ${m.field}'}`: ${m.kind}'
+      '${m.items.isEmpty ? ' (written plain: no item named)' : ' (${m.items.join(', ')})'}',
+    );
+  }
+  final conflicts = [for (final rep in r.merges.values) ...rep.conflicts];
+  if (conflicts.isNotEmpty) {
+    b
+      ..writeln()
+      ..writeln('## Conflicts')
+      ..writeln();
+    for (final c in conflicts) {
+      b.writeln(
+        '- ${c.id} ${c.topic}: `${c.path}${c.field == null ? '' : ' ${c.field}'}`',
+      );
     }
   }
   return b.toString();

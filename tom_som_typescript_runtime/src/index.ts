@@ -766,6 +766,19 @@ export {
   splitIntoFragments,
 } from './release/spec_three_way_merge';
 export type { SpecThreeWayOptions } from './release/spec_three_way_merge';
+// a take-in: another line's released release merged into a release in work
+// as release change marks (tom_specs_release_cycles.md §RCY-PAR-TAK)
+export {
+  SpecTakeInRefusalCode,
+  SpecTakeInRefusal,
+  SpecTakeInSide,
+  SpecTakeInMark,
+  SpecTakeInOverlap,
+  SpecTakeInResult,
+  takeIn,
+  takeInFlowsForward,
+} from './release/spec_take_in';
+export type { SpecTakeInRefusalCodeValue, TakeInOptions } from './release/spec_take_in';
 // the semantic diff of two specification versions, document by document and
 // section by section, and its report (RC-T1, tom_specs_release_cycles.md)
 export {

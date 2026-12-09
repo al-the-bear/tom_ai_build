@@ -595,6 +595,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecMerge,
   ),
   _tool(
+    'spec-take-in',
+    "Take another line's released release into a release in work",
+    specTakeInParser,
+    runSpecTakeIn,
+  ),
+  _tool(
     'md-links',
     'List the links of Markdown files, the ones that do not resolve marked',
     mdLinksParser,

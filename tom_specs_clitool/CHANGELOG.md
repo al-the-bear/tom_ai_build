@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.25.0
+
+- `:spec-merge`: the three-way merge of two specification versions —
+  files, folders or git refs (never a checkout), per document and per
+  section, conflicts left as `X-<n>` blocks, written over ours (fragments
+  back to their files) through the staged write or into `--out`, with a
+  Markdown `--report` and `--json`.
+- `:spec-take-in`: another line's released release taken into a release in
+  work as marked changes naming its qualified items, `takenIn` recorded, the
+  document-set checks run, the overlap with the impact set reported; every
+  refusal (`noBase`, `pastPhase3`, `notReleased`, `wrongDirection`,
+  `baseMismatch`) writes nothing.
+- The documents a merge or a take-in writes are all encoded and verified
+  before the first is written.
+- Requires `tom_som_dart_runtime` 1.22.0.
+
 ## 0.24.0
 
 - `:spec-change-set`: the change set of a release written — change items

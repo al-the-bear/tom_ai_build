@@ -30,6 +30,7 @@ import 'release_folder_case_runner.dart';
 import 'diff_case_runner.dart';
 import 'impact_set_case_runner.dart';
 import 'change_set_case_runner.dart';
+import 'take_in_case_runner.dart';
 import 'three_way_merge_case_runner.dart';
 import 'release_report_case_runner.dart';
 import 'round_end_case_runner.dart';
@@ -2185,6 +2186,86 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_THREE_WAY_MERGE'] == '1',
   );
+
+  // `UPDATE_TAKE_IN=1` rewrites this tier's files alone.
+  _takeInGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_TAKE_IN'] == '1',
+  );
+}
+
+/// `take_in_cases.json` (a take-in, `tom_specs_release_cycles.md`
+/// §RCY-PAR-TAK): the case file the builder writes (`UPDATE_CORPUS=1`, or
+/// `UPDATE_TAKE_IN=1` for this tier alone) over the change-marks tier's
+/// model and documents, every case replayed to its `expect`, every refusal
+/// code covered, every written document reading back from its YAML, and the
+/// log equal to `golden/take_in/dart.log` (the TypeScript runtime writes
+/// `typescript.log`, which must equal it).
+void _takeInGroup(Directory corpusDir, bool update) {
+  group('take_in_cases.json (a take-in)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/take_in_cases.json');
+    final golden = File('$corpus/../golden/take_in/dart.log');
+    ChangeMarksContext context() => ChangeMarksContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/change_marks.meta.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      final cases = buildTakeInCases(context());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          takeInLog((cases['cases'] as List).cast<Map<String, dynamic>>()),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(takeInCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = context();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runTakeInCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every refusal code has a case, and alreadyTakenIn one', () {
+      final codes = {
+        for (final c in onDisk())
+          if ((c['expect'] as Map)['refused'] case final Map r) r['code'],
+      };
+      expect(codes, {for (final c in SpecTakeInRefusalCode.values) c.name});
+      expect(
+        onDisk().any(
+          (c) =>
+              ((c['expect'] as Map)['result'] as Map?)?['alreadyTakenIn'] ==
+              true,
+        ),
+        isTrue,
+      );
+    });
+
+    test('the log is golden/take_in/dart.log', () {
+      expect(takeInLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `three_way_merge_cases.json` (the three-way merge of two versions of a

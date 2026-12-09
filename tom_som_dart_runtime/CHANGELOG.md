@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.22.0
+
+- The three-way merge of two specification versions against their common
+  base (`tom_specs_release_cycles.md` §RCY-PAR-TAK), a part of the team
+  review merge's library on its engine: `mergeThreeWay` (list items added,
+  removed and moved by section id, within a list and to another parent;
+  values merged per section; embedded values as data by item key; heading
+  change ids as sets; marks kept; every difference both sides made written
+  as an `X-<n>` block) answering a `SpecThreeWayResult`, and
+  `splitIntoFragments`. Its options `view`, `conflictKeepsOurs` and
+  `mergeChangeIds` serve the take-in. `mergeReviews` is unchanged.
+- A decision on a conflict whose text is `<path> codeSpec` or `<path> units`
+  now sets that heading marker (SOM §11.9.8).
+- The take-in: `takeIn` merges another line's released release into a
+  release in work as release change marks naming the qualified items of the
+  released folder's sections, records `takenIn`, runs `syncReport` and sets
+  the taken-in paths against the impact set (`SpecTakeInResult`,
+  `SpecTakeInRefusal`); `takeInFlowsForward`.
+- Held to the TypeScript runtime by `three_way_merge_cases.json` and
+  `take_in_cases.json`.
+
 ## 1.21.0
 
 - The change set of a release written (`tom_specs_release_cycles.md`

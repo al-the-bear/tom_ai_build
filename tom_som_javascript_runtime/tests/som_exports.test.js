@@ -298,6 +298,16 @@ const PENDING_PARITY = new Set([
   'SpecThreeWayResult',
   'mergeThreeWay',
   'splitIntoFragments',
+  // The take-in: release/spec_take_in.ts — ported by
+  // 14_rcy3_alfj-round-end-section-history-diff-merge.
+  'SpecTakeInRefusalCode',
+  'SpecTakeInRefusal',
+  'SpecTakeInSide',
+  'SpecTakeInMark',
+  'SpecTakeInOverlap',
+  'SpecTakeInResult',
+  'takeIn',
+  'takeInFlowsForward',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

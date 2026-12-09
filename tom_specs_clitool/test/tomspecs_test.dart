@@ -25,7 +25,8 @@ import '../bin/tomspecs.dart';
 /// `spec-release-create`, the round end `spec-round-end` and the section
 /// history `spec-section-history`, the semantic diff `spec-diff` and the
 /// impact set `spec-impact-set`, the release report `spec-release-report` and
-/// the change set `spec-change-set` and the merge `spec-merge` after it, then
+/// the change set `spec-change-set`, the merge `spec-merge` and the take-in
+/// `spec-take-in` after it, then
 /// the link commands `md-links` and `md-relink` (a document set's renditions and
 /// their copies), and the gate `gate-extension-bundles` (the extension's
 /// bundled copies of ai_build) after `gate-release-drift`.
@@ -60,6 +61,7 @@ const _tsb7 = [
   'spec-release-report',
   'spec-change-set',
   'spec-merge',
+  'spec-take-in',
   'md-links',
   'md-relink',
   'spec-answers',

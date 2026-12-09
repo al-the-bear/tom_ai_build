@@ -52,6 +52,23 @@ export interface SpecThreeWayOptions {
    * everywhere else ours stands. Null (the default): the whole document.
    */
   path?: string | null;
+  /**
+   * How a text is read when the three are compared (a release's change marks
+   * accepted, for a take-in); the values are written as each side holds them.
+   * Null (the default): as written.
+   */
+  view?: ((text: string) => string) | null;
+  /**
+   * What a value both sides changed differently keeps beside its block: the
+   * base's (false, the default) or ours (true: a take-in keeps the release's
+   * own change, marks and all).
+   */
+  conflictKeepsOurs?: boolean;
+  /**
+   * Whether heading change ids are merged as sets (true, the default); false
+   * keeps ours (a take-in writes its own, qualified).
+   */
+  mergeChangeIds?: boolean;
 }
 
 /** One conflict of a three-way merge, written as the conflict block {@link id}. */
@@ -297,7 +314,7 @@ function _allPaths(d: SpecDocument): Set<string> {
 }
 
 /** Whether `path` lies at or under any of `items`. */
-function _underAny(path: string, items: Iterable<string>): boolean {
+export function _underAny(path: string, items: Iterable<string>): boolean {
   for (const a of items) if (_under(path, a)) return true;
   return false;
 }
@@ -307,7 +324,7 @@ function _underAny(path: string, items: Iterable<string>): boolean {
  * identity: its section id when the base holds it once, so an item moved to
  * another list is still the same item.
  */
-class _Side {
+export class _Side {
   readonly canon: _CanonicalPaths;
   /** Section id → canonical item path, for ids the document holds once. */
   readonly byId = new Map<string, string>();
@@ -812,13 +829,20 @@ class _ThreeWay {
       const kind = parts[0];
       const node = parts[1];
       const field = parts[2].length === 0 ? null : parts[2];
-      const base = bv.get(k) ?? null;
-      let ours = ov.get(k) ?? null;
-      let theirs = this.inScope(node) ? (tv.get(k) ?? null) : ours;
+      const rawBase = bv.get(k) ?? null;
+      let rawOurs = ov.get(k) ?? null;
+      let rawTheirs = this.inScope(node) ? (tv.get(k) ?? null) : rawOurs;
       // An item one side removed and the other kept changed stands as the
       // keeping side holds it; its values are not merged again.
-      if (_underAny(node, this.keptRemovedByThem)) theirs = ours;
-      if (_underAny(node, this.keptRemovedByUs)) ours = theirs;
+      if (_underAny(node, this.keptRemovedByThem)) rawTheirs = rawOurs;
+      if (_underAny(node, this.keptRemovedByUs)) rawOurs = rawTheirs;
+      if (kind === 'x' && this.o.mergeChangeIds === false) continue;
+      // Compared as the view reads them, written as each side holds them.
+      const view = this.o.view ?? null;
+      const seen = (v: string | null): string | null => (v === null || kind === 'x' || view === null ? v : view(v));
+      const base = seen(rawBase);
+      const ours = seen(rawOurs);
+      const theirs = seen(rawTheirs);
       const label =
         kind === 'h'
           ? 'headline'
@@ -851,15 +875,15 @@ class _ThreeWay {
         continue;
       }
       if (ours === base) {
-        this.put(kind, path, field, theirs);
+        this.put(kind, path, field, rawTheirs);
         this.report.merged.push(new SpecThreeWayChange(path, label, 'theirs', kindOf(base, theirs)));
         continue;
       }
-      // Both changed, differently.
-      this.put(kind, path, field, base);
+      // Both changed, differently: the base (or ours) stays, and a block.
+      this.put(kind, path, field, this.o.conflictKeepsOurs === true ? rawOurs : rawBase);
       switch (kind) {
         case 'c':
-          this.mergeContent(path, base ?? '', ours ?? '', theirs ?? '');
+          this.mergeContent(path, rawBase ?? '', rawOurs ?? '', rawTheirs ?? '');
           break;
         case 'f':
           this.append(
@@ -952,15 +976,22 @@ class _ThreeWay {
       );
       return;
     }
+    const view = this.o.view ?? null;
+    const seen = (v: string): string => (view === null ? v : view(v));
     const units = (v: string): string[] => reviewPieces(v).map((p) => p.text);
-    const bu = units(base);
-    const ou = units(ours);
-    const tu = units(theirs);
-    if (bu.length !== ou.length || bu.length !== tu.length) {
+    const bu = units(seen(base));
+    const ou = units(seen(ours));
+    const tu = units(seen(theirs));
+    const rb = units(base);
+    const ro = units(ours);
+    const rt = units(theirs);
+    const aligned = rb.length === bu.length && ro.length === ou.length && rt.length === tu.length;
+    if (!aligned || bu.length !== ou.length || bu.length !== tu.length) {
+      const kept = this.o.conflictKeepsOurs === true ? ours : base;
       this.merged.setContent(
         path,
         [
-          ...(base.length > 0 ? [base] : []),
+          ...(kept.length > 0 ? [kept] : []),
           this.conflict({ topic: 'Conflicting changes', text: path, base, ours, theirs, path }),
         ].join('\n\n'),
       );
@@ -969,18 +1000,18 @@ class _ThreeWay {
     const out: string[] = [];
     for (let u = 0; u < bu.length; u++) {
       if (ou[u] === tu[u] || tu[u] === bu[u]) {
-        out.push(ou[u]);
+        out.push(ro[u]);
       } else if (ou[u] === bu[u]) {
-        out.push(tu[u]);
+        out.push(rt[u]);
       } else {
-        out.push(bu[u]);
+        out.push(this.o.conflictKeepsOurs === true ? ro[u] : rb[u]);
         out.push(
           this.conflict({
             topic: 'Conflicting changes',
             text: `${path}, paragraph ${u}`,
-            base: bu[u],
-            ours: ou[u],
-            theirs: tu[u],
+            base: rb[u],
+            ours: ro[u],
+            theirs: rt[u],
             path,
             paragraph: u,
           }),
@@ -993,7 +1024,9 @@ class _ThreeWay {
 
   /** An embedded value both sides changed, merged as data; false when one of the three does not read as YAML. */
   mergeEmbedded(path: string, def: SpecEmbeddedContent, base: string, ours: string, theirs: string): boolean {
-    const data = (v: string): unknown => {
+    const view = this.o.view ?? null;
+    const data = (raw: string): unknown => {
+      const v = view === null ? raw : view(raw);
       if (v.length === 0) return null;
       if (isEmbeddedRenditionText(v)) return _UNREAD;
       const p = parseEmbeddedYaml(v);
@@ -1019,10 +1052,10 @@ class _ThreeWay {
     }
     const withOurs = _mergeData(bd, od, td, def.itemKey, '', [], 'ours');
     const withTheirs = _mergeData(bd, od, td, def.itemKey, '', [], 'theirs');
-    // The YAML holds no block: the value keeps the base's places, and the
-    // block, at the nearest ancestor's content, names the value, so its
-    // decision writes the chosen whole value back.
-    this.merged.setContent(path, text(withBase));
+    // The YAML holds no block: the value keeps the base's places (or ours),
+    // and the block, at the nearest ancestor's content, names the value, so
+    // its decision writes the chosen whole value back.
+    this.merged.setContent(path, this.o.conflictKeepsOurs === true ? ours : text(withBase));
     this.append(
       this.outsideOf(path),
       this.conflict({

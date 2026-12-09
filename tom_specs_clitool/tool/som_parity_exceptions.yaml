@@ -2112,3 +2112,102 @@ exceptions:
       other planes port them, with the review-annotation apply step's
       `<path> codeSpec` / `<path> units` targets, in
       14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: takeIn
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the take-in (`tom_specs_release_cycles.md` §RCY-PAR-TAK):
+      `takeIn` (its `alreadyTakenIn`, the overlap's `impactChecked` and
+      `changedPaths`, refusals `noBase`, `pastPhase3`, `notReleased`,
+      `wrongDirection`, `baseMismatch`) and the three-way merge's take-in
+      options exist in the Dart and TypeScript runtimes (06_rcy3), both
+      replaying `corpus/take_in_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: alreadyTakenIn
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the take-in (`tom_specs_release_cycles.md` §RCY-PAR-TAK):
+      `takeIn` (its `alreadyTakenIn`, the overlap's `impactChecked` and
+      `changedPaths`, refusals `noBase`, `pastPhase3`, `notReleased`,
+      `wrongDirection`, `baseMismatch`) and the three-way merge's take-in
+      options exist in the Dart and TypeScript runtimes (06_rcy3), both
+      replaying `corpus/take_in_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: baseMismatch
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the take-in (`tom_specs_release_cycles.md` §RCY-PAR-TAK):
+      `takeIn` (its `alreadyTakenIn`, the overlap's `impactChecked` and
+      `changedPaths`, refusals `noBase`, `pastPhase3`, `notReleased`,
+      `wrongDirection`, `baseMismatch`) and the three-way merge's take-in
+      options exist in the Dart and TypeScript runtimes (06_rcy3), both
+      replaying `corpus/take_in_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: changedPaths
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the take-in (`tom_specs_release_cycles.md` §RCY-PAR-TAK):
+      `takeIn` (its `alreadyTakenIn`, the overlap's `impactChecked` and
+      `changedPaths`, refusals `noBase`, `pastPhase3`, `notReleased`,
+      `wrongDirection`, `baseMismatch`) and the three-way merge's take-in
+      options exist in the Dart and TypeScript runtimes (06_rcy3), both
+      replaying `corpus/take_in_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: impactChecked
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the take-in (`tom_specs_release_cycles.md` §RCY-PAR-TAK):
+      `takeIn` (its `alreadyTakenIn`, the overlap's `impactChecked` and
+      `changedPaths`, refusals `noBase`, `pastPhase3`, `notReleased`,
+      `wrongDirection`, `baseMismatch`) and the three-way merge's take-in
+      options exist in the Dart and TypeScript runtimes (06_rcy3), both
+      replaying `corpus/take_in_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: noBase
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the take-in (`tom_specs_release_cycles.md` §RCY-PAR-TAK):
+      `takeIn` (its `alreadyTakenIn`, the overlap's `impactChecked` and
+      `changedPaths`, refusals `noBase`, `pastPhase3`, `notReleased`,
+      `wrongDirection`, `baseMismatch`) and the three-way merge's take-in
+      options exist in the Dart and TypeScript runtimes (06_rcy3), both
+      replaying `corpus/take_in_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: notReleased
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the take-in (`tom_specs_release_cycles.md` §RCY-PAR-TAK):
+      `takeIn` (its `alreadyTakenIn`, the overlap's `impactChecked` and
+      `changedPaths`, refusals `noBase`, `pastPhase3`, `notReleased`,
+      `wrongDirection`, `baseMismatch`) and the three-way merge's take-in
+      options exist in the Dart and TypeScript runtimes (06_rcy3), both
+      replaying `corpus/take_in_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: pastPhase3
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the take-in (`tom_specs_release_cycles.md` §RCY-PAR-TAK):
+      `takeIn` (its `alreadyTakenIn`, the overlap's `impactChecked` and
+      `changedPaths`, refusals `noBase`, `pastPhase3`, `notReleased`,
+      `wrongDirection`, `baseMismatch`) and the three-way merge's take-in
+      options exist in the Dart and TypeScript runtimes (06_rcy3), both
+      replaying `corpus/take_in_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: wrongDirection
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the take-in (`tom_specs_release_cycles.md` §RCY-PAR-TAK):
+      `takeIn` (its `alreadyTakenIn`, the overlap's `impactChecked` and
+      `changedPaths`, refusals `noBase`, `pastPhase3`, `notReleased`,
+      `wrongDirection`, `baseMismatch`) and the three-way merge's take-in
+      options exist in the Dart and TypeScript runtimes (06_rcy3), both
+      replaying `corpus/take_in_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
