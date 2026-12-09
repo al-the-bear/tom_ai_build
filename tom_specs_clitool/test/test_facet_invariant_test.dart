@@ -110,5 +110,7 @@ void main() {
       'RoleInheritanceRuleEntry',
       'RoleCombinationConstraintEntry',
     });
-  });
+    // The whole model is analysed: seconds alone, longer beside the rest
+    // of the suite, as the generator tests that analyse it allow.
+  }, timeout: const Timeout(Duration(minutes: 5)));
 }
