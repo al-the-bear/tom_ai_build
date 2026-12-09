@@ -1,4 +1,4 @@
-// Generated: 2026-12-09T15:27:39.755101 by tom_d4rt_generator 1.72.0
+// Generated: 2026-12-09T18:17:11.213462 by tom_d4rt_generator 1.73.0
 /// D4rt Bridges for tom_spec_engine
 library;
 

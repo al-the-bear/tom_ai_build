@@ -2104,7 +2104,7 @@ headline the share's name:
 
 | Field | Holds |
 | --- | --- |
-| `localSection` | The document path of our section, usually an `IIS` interface entry or the Blueprint's external interface entry (`EIE`) |
+| `localSection` | The document path of our section, usually an `IIS` interface entry or the Blueprint's external interface entry (`EIE`); a list item is named by its position (`EIE-INTE-LST-1`) or by its section id (`EIE-INTE-1`) |
 | `partnerProduct` | The partner product's id, as the `PRM`'s providers name it |
 | `partnerSection` | The document path of the section in the partner's specification |
 | `relation` | `equal` (the default) or `subset`: our copy holds only the part we use, and an element only on our side is a finding |
@@ -2133,13 +2133,17 @@ the `PRM` (`SyncPointEntry`, §2.7) names the entries it covers in
 
   | Verdict | Means |
   | --- | --- |
-  | `equal` | Both copies match the agreed version (for `subset`: our copy is contained in the partner's) |
+  | `equal` | Both copies match the agreed version, or both changed the same way; without an agreed version, the copies agree (for `subset`: our copy is contained in the partner's) |
   | `changedHere` | Only our copy differs from the agreed version |
   | `changedThere` | Only the partner's copy differs from the agreed version |
-  | `conflict` | Both copies differ from the agreed version, and from each other |
-  | `oneSided` | An element stands on one side only (for `subset`: only on ours) |
-  | `notComparable` | The copies cannot be compared: a path that resolves to no section, or no agreed version where one is needed |
+  | `conflict` | Both copies differ from the agreed version, and from each other; without an agreed version, the copies differ (settled once) |
+  | `oneSided` | The section is declared on one side only, the two declarations do not pair a provider with a consumer, or a path holds nothing |
+  | `notComparable` | The comparable values agree, but a place exists in one side's model version only; never a difference |
   | `partnerUnavailable` | The partner's specification cannot be read |
+
+  The values are compared under each section, list items by stored section
+  id, derived places left out, texts as the release has them (release change
+  marks accepted).
 
 - **The point's states and positions.** A synchronization point stands
   `beforePhase4` or `beforeRelease` and is `open`, `differences`, `agreed` or
@@ -2150,8 +2154,11 @@ the `PRM` (`SyncPointEntry`, §2.7) names the entries it covers in
   or `decided`.
 
 The check, the agreed-version writer and the candidate filing for a change the
-partner must make are the release tooling's; the model holds the register and
-the references.
+partner must make are the release tooling's (`syncCheck` in the runtimes;
+`tomspecs :spec-sync-check` and `:spec-sync-agree`); the model holds the
+register and the references. The `PRM` records the point's state, date and
+decision and the register entry its `agreedVersion`; the agreed extract's file
+follows from them and is not recorded.
 
 ## 10. Traceability and structural invariants
 

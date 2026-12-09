@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.27.0
+
+- `:spec-sync-check`: the shared sections checked against a partner
+  product's release folder and the agreed versions, one verdict per section;
+  `--result` (the result with its time), `--out` (a report), `--plan-out`
+  (the candidates a difference files in each product, `--filed` naming the
+  ones filed already). Exit `1` on differences.
+- `:spec-sync-agree`: a synchronization point passed — the agreed versions
+  written as extracts to `sync/<partner>/`, the point `agreed` or, with
+  `--decision` (ours, theirs or a merged text per section), `decided`, the
+  register entries' `agreedVersion` set, through the staged write; refused
+  with differences and no decision, in a released folder (unless
+  `--force-released`), or when the `PRM` moved.
+- `:spec-rename-id` refuses to rename an id in a shared section unless
+  `--shared-ok`, which updates our register entry and plans the partner's
+  candidate (`--product` names us).
+- Requires `tom_som_dart_runtime` 1.24.0.
+
 ## 0.26.0
 
 - `:spec-replay`: another line's released release set up as a new patch

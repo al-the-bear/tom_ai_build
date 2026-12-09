@@ -2271,3 +2271,172 @@ exceptions:
       `nothingToReplay` exist in the Dart and TypeScript runtimes (06_rcy4),
       both replaying `corpus/replay_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: agreedVersion
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: changedHere
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: changedThere
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: localSection
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: notComparable
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: ourChangeItems
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: ourPath
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: partnerAvailable
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: partnerChangeItems
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: partnerPath
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: partnerSection
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: partnerUnavailable
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: syncCheck
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the cross-product check over shared sections
+      (`tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` (its verdicts
+      `changedHere`, `changedThere`, `notComparable`, `partnerUnavailable`,
+      the section result's `ourPath`, `partnerPath`, `ourChangeItems`,
+      `partnerChangeItems`, the result's `partnerAvailable`) and the register
+      reader (`localSection`, `partnerSection`, `agreedVersion`) exist in the
+      Dart and TypeScript runtimes (09b_rcy1), both replaying
+      `corpus/sync_check_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.

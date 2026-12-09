@@ -607,6 +607,18 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecReplay,
   ),
   _tool(
+    'spec-sync-check',
+    'Check the shared sections against a partner product',
+    specSyncCheckParser,
+    runSpecSyncCheck,
+  ),
+  _tool(
+    'spec-sync-agree',
+    'Record a passed synchronization point and its agreed versions',
+    specSyncAgreeParser,
+    runSpecSyncAgree,
+  ),
+  _tool(
     'md-links',
     'List the links of Markdown files, the ones that do not resolve marked',
     mdLinksParser,

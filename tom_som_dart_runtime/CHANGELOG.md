@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.24.0
+
+- The cross-product check over shared sections (`tom_specs_release_cycles.md`
+  §RCY-SYN-CHK): `syncCheck` over two products' document sets and the agreed
+  versions, one `SpecSyncVerdict` per shared section (`equal`,
+  `changedHere`, `changedThere`, `conflict`, `oneSided`, `notComparable`,
+  `partnerUnavailable`) with its differences and both copies' heading change
+  ids (`SpecSyncResult`, `SpecSyncSectionResult`, `SpecSyncDiffEntry`); the
+  register reader `sharedSectionsOf` (`SpecSharedSection`),
+  `resolveSharedSection` (a list item by position or by section id),
+  `sharedSectionValues` and `sectionExtract` (`SpecSectionExtract`, the
+  section with the entries it references, one level).
+
 ## 1.23.0
 
 - The model 1.23.0: the release part's owed replays `owedReplays`

@@ -175,10 +175,25 @@ ArgParser specDeriveFieldsParser() => ArgParser()
   ..also(addReleaseOptions)
   ..also((p) => _common(p, pairs: false));
 
-/// `:spec-rename-id` `<file>… --from --to [--dry-run] [--json]`.
+/// `:spec-rename-id` `<file>… --from --to [--shared-ok] [--product]`
+/// `[--dry-run] [--json]`.
 ArgParser specRenameIdParser() => ArgParser()
   ..addOption('from', help: 'The section id to rename.', valueHelp: 'id')
   ..addOption('to', help: 'Its new id.', valueHelp: 'id')
+  ..addFlag(
+    'shared-ok',
+    help:
+        'Rename a section the shared sections register declares shared: our '
+        "register entry is updated and the partner's candidate planned.",
+    negatable: false,
+  )
+  ..addOption(
+    'product',
+    help:
+        "Our product, for the partner's candidate; default the set's release "
+        "document's.",
+    valueHelp: 'id',
+  )
   ..also(addReleaseOptions)
   ..also((p) => _common(p, pairs: false));
 
@@ -527,6 +542,21 @@ Future<int> runSpecRenameId(
       throw const _UsageError('--from and --to are required');
     }
     final set = _Set.load(r.rest);
+    final shared = _sharedTouching(set.set, from);
+    if (shared.isNotEmpty && !r.flag('shared-ok')) {
+      throw _Refused(
+        {
+          'refused': {
+            'code': 'shared',
+            'id': from,
+            'sections': [for (final (_, e) in shared) e.id],
+          },
+        },
+        '$from is in a shared section (${shared.map((x) => x.$2.id).join(', ')}): '
+        'its partner compares by section id; --shared-ok renames it and plans '
+        "the partner's candidate",
+      );
+    }
     final List<SpecRenameChange> changes;
     try {
       changes = renameId(set.set, from, to, changes: _release(r));
@@ -536,6 +566,56 @@ Future<int> runSpecRenameId(
       }, x.message);
     }
     final changed = {for (final c in changes) c.document};
+
+    // A shared section renamed: our register entry follows, the partner gets
+    // a candidate to rename its copy; until it does, the check says
+    // oneSided.
+    final registerChanges = <Map<String, Object?>>[];
+    final plan = <Map<String, Object?>>[];
+    String? product = r.option('product');
+    if (product == null) {
+      try {
+        product = SpecRelease.read(set.set)?.release.product;
+      } on SpecDocumentSetError {
+        product = null;
+      }
+    }
+    for (final (name, e) in shared) {
+      final local = e.localSection ?? '';
+      final renamed = [
+        for (final seg in local.split('/')) seg == from ? to : seg,
+      ].join('/');
+      if (renamed != local) {
+        set.set[name]!.setFormField(e.formPath, 'localSection', renamed);
+        changed.add(name);
+        registerChanges.add({
+          'document': name,
+          'section': e.id,
+          'field': 'localSection',
+          'old': local,
+          'new': renamed,
+        });
+      }
+      plan.add({
+        'quest': e.partnerProduct,
+        'product': e.partnerProduct,
+        'kind': 'candidate',
+        'category': 'aRequest',
+        'title':
+            'Rename $from to $to in the shared section '
+            '${e.partnerSection ?? e.id}',
+        'body':
+            '${product ?? 'The partner'} renamed the section id $from to $to '
+            'in the shared section ${e.id} ($local). Rename it in your copy '
+            '(${e.partnerSection ?? '-'}) with tomspecs :spec-rename-id --from '
+            '$from --to $to --shared-ok, and point your register entry\'s '
+            'partnerSection at $renamed. Until then the cross-product check '
+            'reports oneSided.',
+        'spec': 'tomspecs:${product ?? '?'}#${e.id}',
+        'section': e.id,
+        'rename': {'from': from, 'to': to},
+      });
+    }
     final dryRun = r.flag('dry-run');
     if (!dryRun) {
       for (final name in set.set.names) {
@@ -548,6 +628,10 @@ Future<int> runSpecRenameId(
       o.writeln(
         jsonEncode({
           'changes': [for (final c in changes) c.toJson()],
+          if (shared.isNotEmpty) ...{
+            'register': registerChanges,
+            'plan': {'format': 'sync-plan', 'formatVersion': 1, 'create': plan},
+          },
         }),
       );
     } else {
@@ -556,6 +640,15 @@ Future<int> runSpecRenameId(
           'CHANGE   ${c.document} ${c.kind} ${c.path}'
           '${c.field == null ? '' : ' ${c.field}'}',
         );
+      }
+      for (final c in registerChanges) {
+        o.writeln(
+          'REGISTER ${c['document']} ${c['section']} localSection '
+          '${c['old']} → ${c['new']}',
+        );
+      }
+      for (final e in plan) {
+        o.writeln('PLAN     ${e['product']}: ${e['title']}');
       }
       o.writeln(
         'rename-id: ${changes.length} change(s) in ${changed.length} '
@@ -1052,4 +1145,52 @@ class _Set {
     tmp.writeAsStringSync(text, flush: true);
     tmp.renameSync(path);
   }
+}
+
+/// The shared sections register entries of [set] whose section holds the
+/// list item with section id [id], or lies under it: by the document
+/// holding them.
+List<(String, SpecSharedSection)> _sharedTouching(
+  SpecDocumentSet set,
+  String id,
+) {
+  final refl = SpecReflection(set.model);
+  final items = <(String, String)>[];
+  for (final n in set.names) {
+    final doc = set[n]!;
+    for (final l in doc.listPaths) {
+      final paths = doc.listItems(l);
+      final pattern = refl.resolve(l)?.field?.sectionIdPattern;
+      for (var i = 0; i < paths.length; i++) {
+        final eff = effectiveListItemSectionId(
+          storedId: doc.itemSectionId(paths[i]),
+          pattern: pattern,
+          position: i + 1,
+          fallbackStem: specPathSegments(l).last,
+        );
+        if (eff == id) items.add((n, paths[i]));
+      }
+    }
+  }
+  bool within(String a, String b) =>
+      a == b ||
+      a.startsWith('$b/') ||
+      RegExp('^${RegExp.escape(b)}-[0-9]+(/|\$)').hasMatch(a);
+  final out = <(String, SpecSharedSection)>[];
+  for (final e in sharedSectionsOf(set)) {
+    final at = resolveSharedSection(set, e.localSection);
+    if (at == null) continue;
+    final touched = items.any(
+      (x) =>
+          x.$1 == at.document &&
+          (within(x.$2, at.path) || within(at.path, x.$2)),
+    );
+    if (!touched) continue;
+    final holder = set.names.firstWhere(
+      (n) => set[n]!.hasValuesUnder(e.path),
+      orElse: () => at.document,
+    );
+    out.add((holder, e));
+  }
+  return out;
 }

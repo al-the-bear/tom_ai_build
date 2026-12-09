@@ -1012,7 +1012,10 @@ section one verdict:
 | `partnerUnavailable` | The partner's folder is not readable here; the point cannot pass, and it is shown, never skipped. |
 
 Without an agreed version yet, the first check compares the two copies directly:
-`equal`, or a `conflict` to be settled once. The check only reads.
+`equal`, or a `conflict` to be settled once. The check only reads
+(`tomspecs :spec-sync-check`); its `--plan-out` writes the candidates a
+difference files (RCY-SYN-DIF), and `tomspecs :spec-sync-agree` writes the
+agreed versions when a point passes, or the decision a person took.
 
 ### RCY-SYN-PTS Synchronization Points
 

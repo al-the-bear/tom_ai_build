@@ -1,0 +1,82 @@
+# TomSpecs SOM cross-product check — corpus/sync_check_cases.json.
+# Dart and TypeScript must emit byte-identical output.
+FORMAT	1
+CASE	0	no agreed version: the two copies agree
+SECTION	SHSEC-SHAR-1	ours	equal	-
+CLEAN	true
+CASE	1	no agreed version: the two copies differ, a conflict settled once
+SECTION	SHSEC-SHAR-1	ours	conflict	-
+ENTRY	content#description	Exports a tenant as JSON.	-
+CLEAN	false
+CASE	2	equal: both copies are the agreed version
+SECTION	SHSEC-SHAR-1	ours	equal	-
+CLEAN	true
+CASE	3	changedHere: only ours differs from the agreed version
+SECTION	SHSEC-SHAR-1	ours	changedHere	-
+ENTRY	content#description	Exports a tenant as JSON.	Exports a tenant as CSV.
+ITEMS	CHI-ITEM-3	-
+CLEAN	false
+CASE	4	changedThere: only the partner's differs from the agreed version
+SECTION	SHSEC-SHAR-1	ours	changedThere	-
+ENTRY	content#description	Exports a tenant as JSON.	Exports a tenant as CSV.
+CLEAN	false
+CASE	5	conflict: both differ from the agreed version, and differently
+SECTION	SHSEC-SHAR-1	ours	conflict	-
+ENTRY	content#description	Exports a tenant as CSV.	Exports a tenant as XML.
+CLEAN	false
+CASE	6	equal: both changed the same way
+SECTION	SHSEC-SHAR-1	ours	equal	-
+CLEAN	true
+CASE	7	subset: our copy is contained in the partner's
+SECTION	SHSEC-SHAR-1	ours	equal	-
+CLEAN	true
+CASE	8	subset: our copy holds a value the partner's does not
+SECTION	SHSEC-SHAR-1	ours	conflict	-
+ENTRY	content#description	Exports a tenant as JSON.	-
+CLEAN	false
+CASE	9	subset with an agreed version: the partner added a value we do not use
+SECTION	SHSEC-SHAR-1	ours	equal	-
+CLEAN	true
+CASE	10	oneSided: the partner declares the share with another section, and its own entry stands alone
+SECTION	SHSEC-SHAR-1	ours	oneSided	tom_core declares no share of SBP/EXTINT-ITEM-LST-1 with tom_uam
+SECTION	SHSEC-SHAR-1	partner	oneSided	tom_core declares SHSEC-SHAR-1; tom_uam declares no share of SBP/EXTINT-ITEM-LST-1 with it
+CLEAN	false
+CASE	11	oneSided: the partner's path holds nothing
+SECTION	SHSEC-SHAR-1	ours	oneSided	SBP/EXTINT-ITEM-LST-9 holds nothing in tom_core
+CLEAN	false
+CASE	12	oneSided: two consumers do not pair; each is checked against the provider
+SECTION	SHSEC-SHAR-1	ours	oneSided	the two declarations do not pair a provider with a consumer (consumer, consumer): each consumer is checked against the provider only
+CLEAN	false
+CASE	13	notComparable: a value only the partner's model version has
+SECTION	SHSEC-SHAR-1	ours	notComparable	places one model version has only: content#protocol
+NOTCOMPARABLE	content#protocol
+CLEAN	true
+CASE	14	different model versions: a real difference beside a place one version has only
+SECTION	SHSEC-SHAR-1	ours	changedHere	-
+ENTRY	content#description	-	Exports a tenant as CSV.
+NOTCOMPARABLE	content#protocol
+CLEAN	false
+CASE	15	partnerUnavailable: the partner was not given
+SECTION	SHSEC-SHAR-1	ours	partnerUnavailable	the documents of tom_core were not given or are not readable
+CLEAN	false
+CASE	16	three products: the provider checks each consumer pairwise
+SECTION	SHSEC-SHAR-1	ours	conflict	-
+ENTRY	content#description	Exports a tenant as CSV.	-
+CLEAN	false
+CASE	17	a share of a whole list: items matched by stored section id, whatever their position
+SECTION	SHSEC-SHAR-2	ours	equal	-
+CLEAN	true
+CASE	18	a share of a whole list: the partner holds an item we do not
+SECTION	SHSEC-SHAR-2	ours	conflict	-
+ENTRY	FPE-ITEM-LST[FPE-ITEM-3]/content#name	-	Audit export
+CLEAN	false
+CASE	19	a register entry naming the section by its section id
+SECTION	SHSEC-SHAR-1	ours	equal	-
+CLEAN	true
+CASE	20	renamed on our side, the partner not yet following: oneSided
+SECTION	SHSEC-SHAR-1	ours	oneSided	tom_core declares no share of SBP/EXTINT-ITEM-LST-1 with tom_uam
+SECTION	SHSEC-SHAR-1	partner	oneSided	tom_core declares SHSEC-SHAR-1; tom_uam declares no share of SBP/EXTINT-ITEM-1 with it
+CLEAN	false
+CASE	21	only: the sections of one synchronization point
+SECTION	SHSEC-SHAR-1	ours	equal	-
+CLEAN	true

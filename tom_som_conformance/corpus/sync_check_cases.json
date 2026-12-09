@@ -1,0 +1,3241 @@
+{
+  "description": "The cross-product check over shared sections (tom_specs_release_cycles.md §RCY-SYN-CHK, tom_specs_model_rules.md §9.7.1): syncCheck pairs each shared section our register declares with the partner product with the partner's declaration (paths crossed, one provider and one consumer), compares the two copies value by value (list items by stored section id, derived places left out) and with the agreed version, and answers one verdict per section: equal, changedHere, changedThere, conflict, oneSided, notComparable, partnerUnavailable. Model: release.meta.json, and sync_partner.meta.json for a partner of another model version; document files are relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/sync_check/<language>.log.",
+  "model": "release.meta.json",
+  "partnerModel": "sync_partner.meta.json",
+  "cases": [
+    {
+      "name": "no agreed version: the two copies agree",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": true,
+        "counts": {
+          "equal": 1,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "equal",
+            "reason": null,
+            "agreed": false,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "no agreed version: the two copies differ, a conflict settled once",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 1,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "conflict",
+            "reason": null,
+            "agreed": false,
+            "entries": [
+              {
+                "path": "content#description",
+                "old": "Exports a tenant as JSON.",
+                "new": null
+              }
+            ],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "equal: both copies are the agreed version",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {
+        "SHSEC-SHAR-1": {
+          "document": {
+            "name": "agreed",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          },
+          "path": "SBP/EXTINT-ITEM-LST-1"
+        }
+      },
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": true,
+        "counts": {
+          "equal": 1,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "equal",
+            "reason": null,
+            "agreed": true,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "changedHere: only ours differs from the agreed version",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as CSV."
+              },
+              {
+                "op": "changes",
+                "path": "SBP/EXTINT-ITEM-LST-1",
+                "value": [
+                  "CHI-ITEM-3"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {
+        "SHSEC-SHAR-1": {
+          "document": {
+            "name": "agreed",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          },
+          "path": "SBP/EXTINT-ITEM-LST-1"
+        }
+      },
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 1,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "changedHere",
+            "reason": null,
+            "agreed": true,
+            "entries": [
+              {
+                "path": "content#description",
+                "old": "Exports a tenant as JSON.",
+                "new": "Exports a tenant as CSV."
+              }
+            ],
+            "notComparable": [],
+            "ourChangeItems": [
+              "CHI-ITEM-3"
+            ],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "changedThere: only the partner's differs from the agreed version",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as CSV."
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {
+        "SHSEC-SHAR-1": {
+          "document": {
+            "name": "agreed",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          },
+          "path": "SBP/EXTINT-ITEM-LST-1"
+        }
+      },
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 0,
+          "changedThere": 1,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "changedThere",
+            "reason": null,
+            "agreed": true,
+            "entries": [
+              {
+                "path": "content#description",
+                "old": "Exports a tenant as JSON.",
+                "new": "Exports a tenant as CSV."
+              }
+            ],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "conflict: both differ from the agreed version, and differently",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as CSV."
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as XML."
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {
+        "SHSEC-SHAR-1": {
+          "document": {
+            "name": "agreed",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          },
+          "path": "SBP/EXTINT-ITEM-LST-1"
+        }
+      },
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 1,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "conflict",
+            "reason": null,
+            "agreed": true,
+            "entries": [
+              {
+                "path": "content#description",
+                "old": "Exports a tenant as CSV.",
+                "new": "Exports a tenant as XML."
+              }
+            ],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "equal: both changed the same way",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as CSV."
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as CSV."
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {
+        "SHSEC-SHAR-1": {
+          "document": {
+            "name": "agreed",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          },
+          "path": "SBP/EXTINT-ITEM-LST-1"
+        }
+      },
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": true,
+        "counts": {
+          "equal": 1,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "equal",
+            "reason": null,
+            "agreed": true,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "subset: our copy is contained in the partner's",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "subset"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": true,
+        "counts": {
+          "equal": 1,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "subset",
+            "role": "consumer",
+            "verdict": "equal",
+            "reason": null,
+            "agreed": false,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "subset: our copy holds a value the partner's does not",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "subset"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 1,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "subset",
+            "role": "consumer",
+            "verdict": "conflict",
+            "reason": null,
+            "agreed": false,
+            "entries": [
+              {
+                "path": "content#description",
+                "old": "Exports a tenant as JSON.",
+                "new": null
+              }
+            ],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "subset with an agreed version: the partner added a value we do not use",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "subset"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as JSON."
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {
+        "SHSEC-SHAR-1": {
+          "document": {
+            "name": "agreed",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          },
+          "path": "SBP/EXTINT-ITEM-LST-1"
+        }
+      },
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": true,
+        "counts": {
+          "equal": 1,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "subset",
+            "role": "consumer",
+            "verdict": "equal",
+            "reason": null,
+            "agreed": true,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "oneSided: the partner declares the share with another section, and its own entry stands alone",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-2"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 2,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "oneSided",
+            "reason": "tom_core declares no share of SBP/EXTINT-ITEM-LST-1 with tom_uam",
+            "agreed": false,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          },
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "partner",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-2",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "oneSided",
+            "reason": "tom_core declares SHSEC-SHAR-1; tom_uam declares no share of SBP/EXTINT-ITEM-LST-1 with it",
+            "agreed": false,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "oneSided: the partner's path holds nothing",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-9"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-9"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 1,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-9",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "oneSided",
+            "reason": "SBP/EXTINT-ITEM-LST-9 holds nothing in tom_core",
+            "agreed": false,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "oneSided: two consumers do not pair; each is checked against the provider",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 1,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "oneSided",
+            "reason": "the two declarations do not pair a provider with a consumer (consumer, consumer): each consumer is checked against the provider only",
+            "agreed": false,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "notComparable: a value only the partner's model version has",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "partner",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "protocol",
+                "value": "https"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": true,
+        "counts": {
+          "equal": 0,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 1,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "notComparable",
+            "reason": "places one model version has only: content#protocol",
+            "agreed": false,
+            "entries": [],
+            "notComparable": [
+              "content#protocol"
+            ],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "different model versions: a real difference beside a place one version has only",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as CSV."
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "partner",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "protocol",
+                "value": "https"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {
+        "SHSEC-SHAR-1": {
+          "document": {
+            "name": "agreed",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          },
+          "path": "SBP/EXTINT-ITEM-LST-1"
+        }
+      },
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 1,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "changedHere",
+            "reason": null,
+            "agreed": true,
+            "entries": [
+              {
+                "path": "content#description",
+                "old": null,
+                "new": "Exports a tenant as CSV."
+              }
+            ],
+            "notComparable": [
+              "content#protocol"
+            ],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "partnerUnavailable: the partner was not given",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": null,
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": false,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 1
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "partnerUnavailable",
+            "reason": "the documents of tom_core were not given or are not readable",
+            "agreed": false,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "three products: the provider checks each consumer pairwise",
+      "ours": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "addItem",
+                "path": "SBP/SHSEC-SHAR-LST",
+                "sectionId": "SHSEC-SHAR-2"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "partnerProduct",
+                "value": "tom_sqm"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/EXTINT-ITEM-LST-1/content",
+                "field": "description",
+                "value": "Exports a tenant as CSV."
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_uam",
+      "agreed": {},
+      "only": null,
+      "expect": {
+        "product": "tom_core",
+        "partnerProduct": "tom_uam",
+        "partnerAvailable": true,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 1,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "provider",
+            "verdict": "conflict",
+            "reason": null,
+            "agreed": false,
+            "entries": [
+              {
+                "path": "content#description",
+                "old": "Exports a tenant as CSV.",
+                "new": null
+              }
+            ],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "a share of a whole list: items matched by stored section id, whatever their position",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "addItem",
+                "path": "SBP/SHSEC-SHAR-LST",
+                "sectionId": "SHSEC-SHAR-2"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "localSection",
+                "value": "SBP/FPE-ITEM-LST"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "partnerSection",
+                "value": "SBP/FPE-ITEM-LST"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "role",
+                "value": "consumer"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "addItem",
+                "path": "SBP/SHSEC-SHAR-LST",
+                "sectionId": "SHSEC-SHAR-2"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "localSection",
+                "value": "SBP/FPE-ITEM-LST"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "partnerSection",
+                "value": "SBP/FPE-ITEM-LST"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "clear",
+                "path": "SBP/FPE-ITEM-LST"
+              },
+              {
+                "op": "addItem",
+                "path": "SBP/FPE-ITEM-LST",
+                "sectionId": "FPE-ITEM-2"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/FPE-ITEM-LST-1/content",
+                "field": "name",
+                "value": "Invoice export"
+              },
+              {
+                "op": "addItem",
+                "path": "SBP/FPE-ITEM-LST",
+                "sectionId": "FPE-ITEM-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/FPE-ITEM-LST-2/content",
+                "field": "name",
+                "value": "Tenant export"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": [
+        "SHSEC-SHAR-2"
+      ],
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": true,
+        "counts": {
+          "equal": 1,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-2",
+            "side": "ours",
+            "ourPath": "SBP/FPE-ITEM-LST",
+            "partnerPath": "SBP/FPE-ITEM-LST",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "equal",
+            "reason": null,
+            "agreed": false,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "a share of a whole list: the partner holds an item we do not",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "addItem",
+                "path": "SBP/SHSEC-SHAR-LST",
+                "sectionId": "SHSEC-SHAR-2"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "localSection",
+                "value": "SBP/FPE-ITEM-LST"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "partnerSection",
+                "value": "SBP/FPE-ITEM-LST"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "role",
+                "value": "consumer"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "addItem",
+                "path": "SBP/SHSEC-SHAR-LST",
+                "sectionId": "SHSEC-SHAR-2"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "localSection",
+                "value": "SBP/FPE-ITEM-LST"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "partnerSection",
+                "value": "SBP/FPE-ITEM-LST"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "addItem",
+                "path": "SBP/FPE-ITEM-LST",
+                "sectionId": "FPE-ITEM-3"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/FPE-ITEM-LST-3/content",
+                "field": "name",
+                "value": "Audit export"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": [
+        "SHSEC-SHAR-2"
+      ],
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 1,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-2",
+            "side": "ours",
+            "ourPath": "SBP/FPE-ITEM-LST",
+            "partnerPath": "SBP/FPE-ITEM-LST",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "conflict",
+            "reason": null,
+            "agreed": false,
+            "entries": [
+              {
+                "path": "FPE-ITEM-LST[FPE-ITEM-3]/content#name",
+                "old": null,
+                "new": "Audit export"
+              }
+            ],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "a register entry naming the section by its section id",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-1"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": true,
+        "counts": {
+          "equal": 1,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "equal",
+            "reason": null,
+            "agreed": false,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "renamed on our side, the partner not yet following: oneSided",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "itemId",
+                "path": "SBP/EXTINT-ITEM-LST-1",
+                "value": "EXTINT-ITEM-TENANT"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-TENANT"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-1"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": null,
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": false,
+        "counts": {
+          "equal": 0,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 2,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-TENANT",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "oneSided",
+            "reason": "tom_core declares no share of SBP/EXTINT-ITEM-LST-1 with tom_uam",
+            "agreed": false,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          },
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "partner",
+            "ourPath": "SBP/EXTINT-ITEM-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "oneSided",
+            "reason": "tom_core declares SHSEC-SHAR-1; tom_uam declares no share of SBP/EXTINT-ITEM-1 with it",
+            "agreed": false,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "only: the sections of one synchronization point",
+      "ours": {
+        "product": "tom_uam",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "consumer"
+              },
+              {
+                "op": "addItem",
+                "path": "SBP/SHSEC-SHAR-LST",
+                "sectionId": "SHSEC-SHAR-2"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "localSection",
+                "value": "SBP/FPE-ITEM-LST"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "partnerProduct",
+                "value": "tom_core"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "partnerSection",
+                "value": "SBP/FPE-ITEM-LST"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-2/content",
+                "field": "role",
+                "value": "consumer"
+              }
+            ]
+          }
+        ]
+      },
+      "partner": {
+        "product": "tom_core",
+        "model": "release",
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "localSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerProduct",
+                "value": "tom_uam"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "partnerSection",
+                "value": "SBP/EXTINT-ITEM-LST-1"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "relation",
+                "value": "equal"
+              },
+              {
+                "op": "formField",
+                "path": "SBP/SHSEC-SHAR-LST-1/content",
+                "field": "role",
+                "value": "provider"
+              }
+            ]
+          }
+        ]
+      },
+      "partnerProduct": "tom_core",
+      "agreed": {},
+      "only": [
+        "SHSEC-SHAR-1"
+      ],
+      "expect": {
+        "product": "tom_uam",
+        "partnerProduct": "tom_core",
+        "partnerAvailable": true,
+        "clean": true,
+        "counts": {
+          "equal": 1,
+          "changedHere": 0,
+          "changedThere": 0,
+          "conflict": 0,
+          "oneSided": 0,
+          "notComparable": 0,
+          "partnerUnavailable": 0
+        },
+        "sections": [
+          {
+            "section": "SHSEC-SHAR-1",
+            "side": "ours",
+            "ourPath": "SBP/EXTINT-ITEM-LST-1",
+            "partnerPath": "SBP/EXTINT-ITEM-LST-1",
+            "relation": "equal",
+            "role": "consumer",
+            "verdict": "equal",
+            "reason": null,
+            "agreed": false,
+            "entries": [],
+            "notComparable": [],
+            "ourChangeItems": [],
+            "partnerChangeItems": []
+          }
+        ]
+      }
+    }
+  ]
+}

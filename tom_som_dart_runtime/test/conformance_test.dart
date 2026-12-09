@@ -28,6 +28,7 @@ import 'reading_view_markdown_import_cases.dart';
 import 'release_case_runner.dart';
 import 'release_folder_case_runner.dart';
 import 'replay_case_runner.dart';
+import 'sync_check_case_runner.dart';
 import 'diff_case_runner.dart';
 import 'impact_set_case_runner.dart';
 import 'change_set_case_runner.dart';
@@ -2198,6 +2199,88 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_REPLAY'] == '1',
   );
+  // `UPDATE_SYNC_CHECK=1` rewrites this tier's files alone.
+  _syncCheckGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_SYNC_CHECK'] == '1',
+  );
+}
+
+/// `sync_check_cases.json` (the cross-product check over shared sections,
+/// `tom_specs_release_cycles.md` §RCY-SYN-CHK): the case file and the second
+/// model version the builder writes (`UPDATE_CORPUS=1`, or
+/// `UPDATE_SYNC_CHECK=1` for this tier alone) over the release tier's model
+/// and Blueprint, every case replayed to its `expect`, every verdict
+/// covered, and the log equal to `golden/sync_check/dart.log` (the
+/// TypeScript runtime writes `typescript.log`, which must equal it).
+void _syncCheckGroup(Directory corpusDir, bool update) {
+  group('sync_check_cases.json (the cross-product check)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/sync_check_cases.json');
+    final partnerMeta = File('$corpus/sync_partner.meta.json');
+    final golden = File('$corpus/../golden/sync_check/dart.log');
+    SpecModel read(File f) => SpecModel.fromJson(
+      jsonDecode(f.readAsStringSync()) as Map<String, dynamic>,
+    );
+    SyncCheckModels models() => SyncCheckModels(
+      ReleaseCaseContext(corpus, read(File('$corpus/release.meta.json'))),
+      read(partnerMeta),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      partnerMeta.writeAsStringSync(releaseJsonFile(syncPartnerMeta()));
+      final cases = buildSyncCheckCases(models());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          syncCheckLog((cases['cases'] as List).cast<Map<String, dynamic>>()),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the second model version is the builder\'s', () {
+      expect(
+        jsonDecode(partnerMeta.readAsStringSync()),
+        jsonDecode(jsonEncode(syncPartnerMeta())),
+      );
+    });
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(syncCheckCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final m = models();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runSyncCheckCase(c, m))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every verdict has a case', () {
+      final verdicts = {
+        for (final c in onDisk())
+          for (final s
+              in ((c['expect'] as Map)['sections'] as List).cast<Map>())
+            s['verdict'],
+      };
+      expect(verdicts, {for (final v in SpecSyncVerdict.values) v.name});
+    });
+
+    test('the log is golden/sync_check/dart.log', () {
+      expect(syncCheckLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `replay_cases.json` (a replay, `tom_specs_release_cycles.md`

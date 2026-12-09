@@ -442,10 +442,17 @@ Map<String, Object?> releaseMeta() {
       _form([_ff('name')]),
     ]),
     _class('SharedSectionEntry', 'SHSEC', [
-      _form([_ff('localSection'), _ff('partnerProduct'), _ff('relation')]),
+      _form([
+        _ff('localSection'),
+        _ff('partnerProduct'),
+        _ff('partnerSection'),
+        _ff('relation'),
+        _ff('role'),
+        _ff('agreedVersion'),
+      ]),
     ]),
     _class('ExternalInterfaceEntry', 'EXTINT', [
-      _form([_ff('name'), _ff('provider')]),
+      _form([_ff('name'), _ff('provider'), _ff('description')]),
     ]),
   ];
   return {

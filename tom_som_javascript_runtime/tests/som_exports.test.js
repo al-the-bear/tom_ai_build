@@ -320,6 +320,25 @@ const PENDING_PARITY = new Set([
   'replay',
   'oweReplay',
   'owedReplayStates',
+  // The cross-product check: release/spec_sync_check.ts — ported by
+  // 14_rcy3_alfj-round-end-section-history-diff-merge.
+  'SpecSyncVerdict',
+  'K_SYNC_CLEAN_VERDICTS',
+  'K_BLUEPRINT_SECTION_ID',
+  'K_SHARED_SECTIONS_LIST_ID',
+  'SpecSharedSection',
+  'sharedSectionsOf',
+  'SpecSyncSide',
+  'SpecSyncAgreed',
+  'SpecSyncDiffEntry',
+  'SpecSyncSectionResult',
+  'SpecSyncResult',
+  'syncCheck',
+  'SpecResolvedSection',
+  'resolveSharedSection',
+  'sharedSectionValues',
+  'SpecSectionExtract',
+  'sectionExtract',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

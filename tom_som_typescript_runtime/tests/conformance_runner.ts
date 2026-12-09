@@ -113,7 +113,13 @@
  *     `replaces`, the version in the `PRM`'s `replays` — `oweReplay` (the
  *     debt in `owedReplays`) and `owedReplayStates`, every refusal, with the
  *     log `golden/replay/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_REPLAY=1` rewrites it).
+ *     (`UPDATE_REPLAY=1` rewrites it);
+ *   * the cross-product check (`sync_check_cases.json`,
+ *     `tom_specs_release_cycles.md` §RCY-SYN-CHK): `syncCheck` — each shared
+ *     section of our register paired with the partner's declaration, the
+ *     two copies compared value by value and with the agreed version, every
+ *     verdict covered — with the log `golden/sync_check/typescript.log`
+ *     byte-equal to `dart.log` (`UPDATE_SYNC_CHECK=1` rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -254,6 +260,7 @@ import { runChangeSetTier } from './change_set_case_runner';
 import { runThreeWayMergeTier } from './three_way_merge_case_runner';
 import { runTakeInTier } from './take_in_case_runner';
 import { runReplayTier } from './replay_case_runner';
+import { runSyncCheckTier } from './sync_check_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4569,6 +4576,10 @@ export function main(): number {
   // and the log golden/replay/typescript.log, byte-equal to
   // golden/replay/dart.log.
   runReplayTier(_check);
+  // The cross-product check (tom_specs_release_cycles.md §RCY-SYN-CHK):
+  // sync_check_cases.json, and the log golden/sync_check/typescript.log,
+  // byte-equal to golden/sync_check/dart.log.
+  runSyncCheckTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

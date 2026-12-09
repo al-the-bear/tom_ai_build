@@ -1408,8 +1408,23 @@
               "type": "String"
             },
             {
+              "name": "partnerSection",
+              "label": "partnerSection",
+              "type": "String"
+            },
+            {
               "name": "relation",
               "label": "relation",
+              "type": "String"
+            },
+            {
+              "name": "role",
+              "label": "role",
+              "type": "String"
+            },
+            {
+              "name": "agreedVersion",
+              "label": "agreedVersion",
               "type": "String"
             }
           ],
@@ -1441,6 +1456,11 @@
             {
               "name": "provider",
               "label": "provider",
+              "type": "String"
+            },
+            {
+              "name": "description",
+              "label": "description",
               "type": "String"
             }
           ],

@@ -33,6 +33,8 @@ package folder does the same.
 | `:spec-fill-frem` | `<doc.tomspecs.yaml> [--dry-run] [--rendition <doc.tomspecs.md>]` | Fills every functional requirement's `FREM` (version, last modified, modified by) from the document's git history; see [Filling FREM from git](#filling-frem-from-git). |
 | `:spec-sync-report` | `<doc.tomspecs.yaml>… [--pairs <ids>] [--at-gate] [--json]` | The document-set validation; a set holding a release document `PRM` is checked with its Blueprint too; see [Checking a release document with its Blueprint](#checking-a-release-document-with-its-blueprint). |
 | `:spec-prm-migrate` | `--blueprint <sbp.tomspecs.yaml> [--detail <doc.tomspecs.yaml>…] --prm <prm.tomspecs.yaml> [--expected-revision <rev>] [--stage-folder <dir>] [--dry-run] [--json]` | Moves the Blueprint's deprecated release fields into a release document (`PRM`) and lists the texts a person moves; see [Moving the release fields into the PRM](#moving-the-release-fields-into-the-prm). |
+| `:spec-sync-check` | `(--release <folder> \| --files <file>…) [--partner <folder>] [--partner-product <id>] [--agreed <folder>] [--point <id>] [--out <file.md>] [--result <file>] [--plan-out <file>] [--filed <file>] [--json]` | One verdict per shared section against the partner product and the agreed versions; see [Shared sections between products](#shared-sections-between-products). Exits `1` on differences. |
+| `:spec-sync-agree` | `--release <folder> --partner <folder> --point <id> [--decision <file>] [--date <date>] [--expected-revision <rev>] [--stage-folder <dir>] [--force-released] [--dry-run] [--json]` | Writes the agreed versions of a synchronization point that passes, the point `agreed` or `decided`; see [When a point passes](#when-a-point-passes-spec-sync-agree). |
 
 Exit codes: `0` clean, `1` findings, `2` usage error (or a refused import).
 The model is the one the installed `tom_som_dart_v0` embeds; the document's
@@ -456,6 +458,139 @@ withdrawn release refuses every write (`releasedFolder`) unless
 A release change mark is never decided in a review: `:spec-accept-marks`
 leaves it as written and says how many it left, and the round's end removes
 it with its change kept.
+
+## Shared sections between products
+
+Two TomSpecs products that share an interface each hold it in their own
+specification, and each declares the share in its shared sections register
+(`tom_specs_model_rules.md` §9.7.1; `tom_specs_release_cycles.md` §RCY-SYN):
+our section, the partner product, the partner's section, the relation
+(`equal` or `subset`) and our role (`provider` or `consumer`). A path names
+a list item by its position (`EXTINT-ITEM-LST-1`) or by its section id
+(`EXTINT-ITEM-1`).
+
+### Checking them: `:spec-sync-check`
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-sync-check \
+  --release products/tom_uam/releases/1.1.0 \
+  --partner ../tom_core/products/tom_core/releases/2.3.0 \
+  --agreed products/tom_uam/releases/1.1.0/sync/tom_core \
+  --point SYNPOI-SYNC-1 --out products/tom_uam/releases/1.1.0/sync/check.md
+```
+
+Each of our entries naming the partner is paired with the partner's entry
+naming us, the two paths crossed; a pair needs one provider and one consumer,
+so three products on one interface are checked pairwise, each consumer
+against the provider. The two copies are compared value by value — list items
+by stored section id, whatever their position; derived places left out; texts
+as the release has them, release change marks accepted — and with the agreed
+version when there is one. One verdict per section:
+
+| Verdict | When |
+| --- | --- |
+| `equal` | Both copies are the agreed version (both changed the same way counts too); without one, the copies agree. Under `subset`, our copy is contained in the partner's. |
+| `changedHere` | Only our copy differs from the agreed version: the partner follows. |
+| `changedThere` | Only the partner's copy differs: we follow. |
+| `conflict` | Both differ, and differently; without an agreed version, the copies differ — settled once. |
+| `oneSided` | Declared on one side only, two declarations that do not pair a provider with a consumer, or a path that holds nothing. The partner's entries no entry of ours pairs with are listed too. |
+| `notComparable` | The comparable values agree, but a place exists in one side's model version only. Never a difference. |
+| `partnerUnavailable` | The partner's folder was not given or cannot be read. |
+
+The command reads both sides with the model the binary carries; a side stamped
+with an older model version is read with it, so `notComparable` comes from the
+runtime's `syncCheck` when a caller hands each side its own model (the
+conformance table `sync_check_cases.json` has such cases).
+
+The differences come as place, old and new value (agreed → ours for
+`changedHere`, agreed → partner's for `changedThere`, ours → partner's for
+`conflict`), with the heading change ids of both copies. The command only
+reads; it writes what it is told to: `--result <file>` (the result and its
+time), `--out <file.md>` (the report) and `--plan-out <file>`.
+
+**The candidate plan.** `--plan-out` writes the candidates the differences
+file (`tom_specs_release_cycles.md` §RCY-SYN-DIF), for the extension to apply
+through each product's candidates write path:
+
+| Verdict | Candidates |
+| --- | --- |
+| `changedHere` | One in the partner's candidates group, its body our interface extract, `source` our change items. |
+| `changedThere` | One in ours, its body the partner's extract. |
+| `conflict` | One in each product, each with `otherChange`, the other side's change items. |
+
+An entry is `{quest, product, kind: candidate, category: aRequest, title,
+body, spec, section, verdict, source, otherChange}`, `spec` being
+`tomspecs:<our product>#<section id>`. `--filed <file>` (a list, or a plan's
+`create`) names the entries filed already: one with the same `spec`, section
+and product is listed under `alreadyFiled`, not planned again.
+
+### When a point passes: `:spec-sync-agree`
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-sync-agree \
+  --release products/tom_uam/releases/1.1.0 \
+  --partner ../tom_core/products/tom_core/releases/2.3.0 \
+  --point SYNPOI-SYNC-1 --decision decision.yaml   # --decision: only when sections differ
+```
+
+When every section of the point is `equal`, it writes each section's agreed
+version to `<release>/sync/<partner>/<section id>.agreed.tomspecs.yaml`, sets
+the point `agreed` with the date in the `PRM` and the register entries'
+`agreedVersion` to our release's version. The extract's path follows from the
+version and the section id, so the `PRM` records no file name. An agreed
+version is an extract of the media type
+`application/vnd.tom.tomspecs.fragment+yaml` (SOM §12.9):
+
+```yaml
+version: 2
+modelVersion: '1.23'
+fragment:
+  mediaType: application/vnd.tom.tomspecs.fragment+yaml
+  source: "products/tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml"
+  path: "SBP/…/EXTINT-ITEM-LST-1"
+  modelVersion: "1.23"
+  commit: "4f2a9c1…"
+  referenced: []
+  external: []
+document:
+  …
+```
+
+The section and, one level deep, the entries of its document its reference
+fields name; `external` lists the ids named that the document holds no entry
+of. A difference is not settled by the tool but by a person, at the point
+where it shows, both copies side by side with their change items. The
+decision is a YAML file:
+
+```yaml
+sections:
+  SHSEC-SHAR-1: ours            # or theirs
+  SHSEC-SHAR-2:
+    merged: merged.agreed.tomspecs.yaml   # an extract holding the merged text
+by: product owner
+note: Agreed in the interface review of 2027-03-04.
+```
+
+The chosen text becomes the agreed version, the point is `decided` with the
+decision written, and the result's `aim` lists, for both products, the
+version each must now aim at, `mustChange` for the side whose copy differs
+from it, so both candidates are pointed at that version.
+
+Refused, nothing written: `differences` (a section differs and no decision
+settles it), `notAgreeable` (a section `oneSided`, or one the point names that
+is no share of ours with the partner), `partnerUnavailable`, `released` (the
+release is released; `--force-released` writes anyway), `unknownPoint`,
+`noSections`, `decisionInvalid`, `revisionConflict` (`--expected-revision`, or
+the `PRM` moved while it ran). The `PRM` and the Blueprint go through the
+staged write (`--stage-folder`); `--dry-run` reports and writes nothing.
+
+### Renaming a shared section's id
+
+The partner compares by section id, so `:spec-rename-id` refuses (`shared`) to
+rename an id in a shared section. With `--shared-ok` it renames it, updates
+our register entry's `localSection` where it names the id, and answers, under
+`plan` in `--json`, a candidate for the partner naming the old and the new id.
+Until the partner follows, `:spec-sync-check` reports the section `oneSided`.
 
 ## The project's data: `<spec-root>/checks/`
 

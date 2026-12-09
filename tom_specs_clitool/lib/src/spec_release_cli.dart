@@ -4527,3 +4527,1185 @@ int _owe(ArgResults r, StringSink o) {
   }
   return 0;
 }
+
+// ---------------------------------------------------------------------------
+// :spec-sync-check and :spec-sync-agree
+// ---------------------------------------------------------------------------
+
+/// The media type of an extract (SOM §12.9).
+const kFragmentMediaType = 'application/vnd.tom.tomspecs.fragment+yaml';
+
+/// The file of a shared section's agreed version in a release folder:
+/// `sync/<partner>/<section id>.agreed.tomspecs.yaml`.
+String syncAgreedFile(String release, String partner, String section) =>
+    p.join(release, 'sync', partner, '$section.agreed.tomspecs.yaml');
+
+/// One side of a check as read: its product, its documents (one per root,
+/// fragments assembled, the `PRM` among them), the inputs per root, the
+/// release document and the folder.
+class _SyncRead {
+  _SyncRead(
+    this.product,
+    this.set,
+    this.inputs,
+    this.prm,
+    this.folder,
+    this.modelVersion,
+  );
+
+  final String product;
+  final SpecDocumentSet set;
+  final Map<String, List<_MergeInput>> inputs;
+  final _MergeInput? prm;
+  final String? folder;
+  final String? modelVersion;
+
+  SpecRelease? get release {
+    try {
+      return SpecRelease.read(set);
+    } on SpecDocumentSetError {
+      return null;
+    }
+  }
+
+  SpecSyncSide get side =>
+      SpecSyncSide(product, set, modelVersion: modelVersion);
+
+  /// The input whose document holds [path] (a fragment of its root).
+  _MergeInput? holderOf(String document, String path) {
+    for (final list in inputs.values) {
+      if (list.first.name != document) continue;
+      return list.where((i) => i.doc.hasValuesUnder(path)).firstOrNull ??
+          list.first;
+    }
+    return null;
+  }
+}
+
+String? _stampOf(String text) => RegExp(
+  r'^modelVersion:\s*"?([^"\s]+)"?\s*$',
+  multiLine: true,
+).firstMatch(text)?.group(1);
+
+/// A side read from [files] (a document set) or from [folder] (its release
+/// document and `documents/`); [product] names it, default its release
+/// document's product. [write]: decoded to be written (the stamp must be
+/// editable), else to be read.
+_SyncRead _readSyncSide({
+  String? folder,
+  List<String> files = const [],
+  String? product,
+  bool write = false,
+}) {
+  final inputs = <_MergeInput>[];
+  _MergeInput? prm;
+  _MergeInput read(String file) {
+    final text = File(file).readAsStringSync();
+    if (write) {
+      final contents = _decodeText(file, text);
+      return _MergeInput(
+        p.basename(file),
+        contents.document,
+        file: file,
+        text: text,
+        contents: contents,
+      );
+    }
+    return _MergeInput(
+      p.basename(file),
+      _decodeToRead(file, text),
+      file: file,
+      text: text,
+    );
+  }
+
+  if (folder != null) {
+    final prmPath = _basePrmOf(folder);
+    prm = read(prmPath);
+    final dir = Directory(p.join(folder, 'documents'));
+    if (!dir.existsSync()) {
+      throw _Refused({
+        'refused': {'code': 'documentsMissing', 'folder': folder},
+      }, '$folder has no documents/ folder');
+    }
+    for (final f
+        in dir
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.tomspecs.yaml'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path))) {
+      inputs.add(read(f.path));
+    }
+  } else {
+    for (final f in files) {
+      if (!File(f).existsSync()) throw _UsageError('no such file: $f');
+      inputs.add(read(f));
+    }
+  }
+  final byRoot = _byRoot([...inputs, ?prm]);
+  final docs = <String, SpecDocument>{
+    for (final MapEntry(key: root, value: list) in byRoot.entries)
+      list.first.name: _assembled(list, root),
+  };
+  final SpecDocumentSet set;
+  try {
+    set = SpecDocumentSet(somSpecModel, docs);
+  } on SpecDocumentSetError catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  }
+  prm ??= byRoot[_prmRoot]?.first;
+  String? name = product;
+  if (name == null && prm != null) {
+    try {
+      name = specReleaseOfPrm(somSpecModel, prm.doc)?.release.product;
+    } on SpecDocumentSetError {
+      name = null;
+    }
+  }
+  if (name == null || name.isEmpty) {
+    throw _UsageError(
+      'the product of ${folder ?? files.join(', ')} is not known: name it '
+      '(--product / --partner-product)',
+    );
+  }
+  final stamps = [
+    for (final i in [...inputs, ?prm])
+      if (i.text != null) _stampOf(i.text!),
+  ].nonNulls.toSet();
+  return _SyncRead(
+    name,
+    set,
+    byRoot,
+    prm,
+    folder,
+    stamps.length == 1 ? stamps.single : null,
+  );
+}
+
+/// The agreed versions in [dir], by the register entry's id: every
+/// `<id>.agreed.tomspecs.yaml`, the section's path read from its header.
+Map<String, SpecSyncAgreed> _readAgreed(String? dir) {
+  if (dir == null || !Directory(dir).existsSync()) return const {};
+  final out = <String, SpecSyncAgreed>{};
+  for (final f
+      in Directory(dir)
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.agreed.tomspecs.yaml'))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path))) {
+    final text = f.readAsStringSync();
+    final header = _fragmentHeader(f.path, text);
+    final id = p.basename(f.path).replaceFirst('.agreed.tomspecs.yaml', '');
+    out[id] = SpecSyncAgreed(_decodeToRead(f.path, text), header['path']!);
+  }
+  return out;
+}
+
+/// The `fragment:` header of an extract file.
+Map<String, String> _fragmentHeader(String label, String text) {
+  final y = loadYaml(text);
+  final h = y is Map ? y['fragment'] : null;
+  if (h is! Map || h['path'] == null) {
+    throw _Refused({
+      'refused': {'code': 'fragmentInvalid', 'file': label},
+    }, '$label is no extract: it has no fragment header with a path');
+  }
+  return {
+    for (final e in h.entries)
+      if (e.value != null && e.value is! List && e.value is! Map)
+        '${e.key}': '${e.value}',
+  };
+}
+
+/// The extract of the section at [path] of [document] as an extract file
+/// (SOM §12.9): the `fragment:` header — the media type, the source file,
+/// the section's path, the model stamp, the commit it was taken at, the
+/// entries referenced and the ids named outside — then the document pass.
+String _fragmentText(
+  SpecDocument document,
+  String path, {
+  required String? source,
+  required String? stamp,
+  required String? commit,
+}) {
+  final x = sectionExtract(somSpecModel, document, path);
+  final root = _populatedRoot(SpecReflection(somSpecModel), x.document);
+  final yaml = SpecDocumentYaml.encode(
+    document: x.document,
+    tree: _tree(root),
+    modelVersion: stamp ?? somSpecModel.modelVersionString,
+  );
+  String q(String? s) => s == null ? 'null' : jsonEncode(s);
+  final header = StringBuffer()
+    ..writeln('fragment:')
+    ..writeln('  mediaType: $kFragmentMediaType')
+    ..writeln('  source: ${q(source)}')
+    ..writeln('  path: ${q(path)}')
+    ..writeln('  modelVersion: ${q(stamp ?? somSpecModel.modelVersionString)}')
+    ..writeln('  commit: ${q(commit)}')
+    ..writeln('  referenced: ${jsonEncode(x.referenced)}')
+    ..writeln('  external: ${jsonEncode(x.external)}');
+  final at = yaml.indexOf('\ndocument:');
+  return at < 0
+      ? '$yaml$header'
+      : '${yaml.substring(0, at + 1)}$header${yaml.substring(at + 1)}';
+}
+
+/// The commit [file] is read at: `git rev-parse HEAD` in its folder, with
+/// `-dirty` when the file has uncommitted changes; `null` outside git.
+String? _commitOf(String? file) {
+  if (file == null) return null;
+  final dir = p.dirname(p.absolute(file));
+  final head = _git(dir, ['rev-parse', 'HEAD'])?.trim();
+  if (head == null || head.isEmpty) return null;
+  final status = _git(dir, ['status', '--porcelain', '--', p.basename(file)]);
+  return (status ?? '').trim().isEmpty ? head : '$head-dirty';
+}
+
+/// The extract text of the shared section [path] of [side].
+String _sideExtract(_SyncRead side, String? path) {
+  final at = resolveSharedSection(side.set, path);
+  if (at == null) return '';
+  final input = side.holderOf(at.document, at.path);
+  return _fragmentText(
+    side.set[at.document]!,
+    at.path,
+    source: input?.file,
+    stamp: side.modelVersion,
+    commit: _commitOf(input?.file),
+  );
+}
+
+/// `:spec-sync-check` options.
+ArgParser specSyncCheckParser() => ArgParser()
+  ..addOption(
+    'release',
+    help: 'Our release folder: its *.prm.tomspecs.yaml and its documents/.',
+    valueHelp: 'folder',
+  )
+  ..addMultiOption(
+    'files',
+    help: 'Instead of --release: our document set (*.tomspecs.yaml files).',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'product',
+    help: "Our product; default our release document's.",
+    valueHelp: 'id',
+  )
+  ..addOption(
+    'partner',
+    help:
+        "The partner's release folder; absent or unreadable, every section "
+        'is partnerUnavailable.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'partner-product',
+    help: "The partner product; default the partner's release document's.",
+    valueHelp: 'id',
+  )
+  ..addOption(
+    'agreed',
+    help:
+        'The folder of the agreed versions (<section id>.agreed.tomspecs.yaml); '
+        'default none, so the copies are compared directly.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'point',
+    help: 'Only the shared sections of this synchronization point (SYNPOI-…).',
+    valueHelp: 'id',
+  )
+  ..addOption(
+    'out',
+    help: 'Write a Markdown report for a person to this file.',
+    valueHelp: 'file.md',
+  )
+  ..addOption(
+    'result',
+    help: 'Write the result with its time (JSON) to this file.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'plan-out',
+    help:
+        'Write the candidates a difference files, per product, to this file '
+        '(JSON).',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'filed',
+    help:
+        'A JSON or YAML list of the plan entries filed already ({spec, '
+        'section, product}): reported, not planned again.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'quest',
+    help: "Our quest, for the plan's entries; default our product.",
+    valueHelp: 'id',
+  )
+  ..addOption(
+    'partner-quest',
+    help:
+        "The partner's quest; default the quest of our provider entry naming "
+        'the partner, else the partner product.',
+    valueHelp: 'id',
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _syncCheckUsage =
+    'spec-sync-check (--release <folder> | --files <file>…) '
+    '[--partner <folder>] [--partner-product <id>] [--agreed <folder>]';
+
+/// `:spec-sync-check`: the cross-product check over the shared sections
+/// (`tom_specs_release_cycles.md` §RCY-SYN-CHK). It only reads, except the
+/// files it is told to write (`--result`, `--out`, `--plan-out`).
+///
+/// Exit codes: `0` every section `equal` (or `notComparable`); `1`
+/// differences; `2` a usage error or a refusal.
+Future<int> runSpecSyncCheck(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _syncCheckUsage,
+  'Check the shared sections against the partner product and the agreed '
+  'versions: one verdict per section.',
+  specSyncCheckParser(),
+  arguments,
+  out,
+  err,
+  _syncCheck,
+);
+
+/// The common frame of the release commands: parse, `--help`, usage errors
+/// and refusals (exit 2).
+Future<int> _runRelease(
+  String usage,
+  String about,
+  ArgParser parser,
+  List<String> arguments,
+  StringSink? out,
+  StringSink? err,
+  int Function(ArgResults, StringSink) body,
+) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$usage [options]')
+        ..writeln()
+        ..writeln(about)
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    return body(r, o);
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$usage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+/// Our side from `--release` or `--files`.
+_SyncRead _ourSide(ArgResults r, {bool write = false}) {
+  final release = r.option('release');
+  final files = r.multiOption('files');
+  if ((release == null) == files.isEmpty) {
+    throw const _UsageError('give either --release or --files');
+  }
+  if (release != null && !Directory(release).existsSync()) {
+    throw _UsageError('no such folder: $release');
+  }
+  return _readSyncSide(
+    folder: release,
+    files: files,
+    product: r.option('product'),
+    write: write,
+  );
+}
+
+/// The partner's side, or `null` with the reason it is unavailable.
+(_SyncRead?, String?) _partnerSide(String? folder, String? product) {
+  if (folder == null) return (null, 'no partner folder given');
+  if (!Directory(folder).existsSync()) {
+    return (null, '$folder does not exist');
+  }
+  try {
+    return (_readSyncSide(folder: folder, product: product), null);
+  } on _Refused catch (x) {
+    return (null, x.message);
+  } on _UsageError catch (x) {
+    return (null, x.message);
+  }
+}
+
+/// The synchronization point [id] of [side]'s release document.
+SpecSyncPoint _syncPoint(_SyncRead side, String id) {
+  final release = side.release;
+  final point = release?.syncPoints.where((s) => s.id == id).firstOrNull;
+  if (point == null) {
+    throw _Refused({
+      'refused': {'code': 'unknownPoint', 'point': id},
+    }, 'the release document holds no synchronization point $id');
+  }
+  return point;
+}
+
+int _syncCheck(ArgResults r, StringSink o) {
+  final ours = _ourSide(r);
+  final pointId = r.option('point');
+  final point = pointId == null ? null : _syncPoint(ours, pointId);
+  final (partner, partnerError) = _partnerSide(
+    r.option('partner'),
+    r.option('partner-product'),
+  );
+  final partnerProduct =
+      r.option('partner-product') ??
+      partner?.product ??
+      _providerProduct(ours, point?.partnerProduct);
+  if (partnerProduct == null) {
+    throw const _UsageError(
+      '--partner-product is required when the partner folder does not name '
+      'its product',
+    );
+  }
+  final agreed = _readAgreed(r.option('agreed'));
+  final result = syncCheck(
+    ours.side,
+    partner?.side,
+    partnerProduct: partnerProduct,
+    agreed: agreed,
+    only: point?.sharedSections,
+  );
+  final checkedAt = DateTime.now().toUtc().toIso8601String();
+
+  Map<String, Object?>? plan;
+  final planOut = r.option('plan-out');
+  if (planOut != null) {
+    plan = _syncPlan(
+      result,
+      ours,
+      partner,
+      quest: r.option('quest') ?? ours.product,
+      partnerQuest:
+          r.option('partner-quest') ??
+          _providerQuest(ours, partnerProduct) ??
+          partnerProduct,
+      filed: _readFiled(r.option('filed')),
+    );
+    _writeFile(
+      planOut,
+      '${const JsonEncoder.withIndent('  ').convert(plan)}\n',
+    );
+  }
+  final json = {
+    'checkedAt': checkedAt,
+    'release': r.option('release'),
+    'partner': r.option('partner'),
+    'partnerError': partnerError,
+    'point': pointId,
+    ...result.toJson(),
+    'plan': ?plan,
+  };
+  final resultFile = r.option('result');
+  if (resultFile != null) {
+    _writeFile(
+      resultFile,
+      '${const JsonEncoder.withIndent('  ').convert(json)}\n',
+    );
+  }
+  final outFile = r.option('out');
+  if (outFile != null) {
+    _writeFile(outFile, _syncReport(result, checkedAt, partnerError));
+  }
+  if (r.flag('json')) {
+    o.writeln(jsonEncode(json));
+  } else {
+    for (final s in result.sections) {
+      o.writeln(
+        '${s.verdict.name.padRight(18)} ${s.section} (${s.side}) '
+        '${s.ourPath ?? '-'} ↔ ${s.partnerPath ?? '-'}'
+        '${s.reason == null ? '' : ' — ${s.reason}'}',
+      );
+      for (final e in s.entries) {
+        o.writeln(
+          '  ${e.path}: ${e.old ?? '(absent)'} → ${e.newValue ?? '(absent)'}',
+        );
+      }
+    }
+    final c = result.counts;
+    o.writeln(
+      'sync-check: ${result.product} ↔ ${result.partnerProduct}, '
+      '${result.sections.length} section(s): '
+      '${[for (final e in c.entries)
+        if (e.value > 0) '${e.value} ${e.key}'].join(', ')}'
+      '${result.sections.isEmpty ? 'none declared' : ''}',
+    );
+  }
+  return result.clean ? 0 : 1;
+}
+
+void _writeFile(String path, String text) {
+  File(path)
+    ..parent.createSync(recursive: true)
+    ..writeAsStringSync(text);
+}
+
+/// The provider entry of [side]'s release document naming [product] — by
+/// its id, its quest or its name.
+SpecProvider? _provider(_SyncRead side, String? product) {
+  if (product == null) return null;
+  return side.release?.providers
+      .where(
+        (pr) => pr.id == product || pr.quest == product || pr.name == product,
+      )
+      .firstOrNull;
+}
+
+String? _providerProduct(_SyncRead side, String? id) {
+  final pr = _provider(side, id);
+  return pr?.quest ?? pr?.name;
+}
+
+String? _providerQuest(_SyncRead side, String product) =>
+    _provider(side, product)?.quest;
+
+/// The plan entries filed already: `{spec, section, product}` each.
+List<Map<String, Object?>> _readFiled(String? file) {
+  if (file == null) return const [];
+  if (!File(file).existsSync()) throw _UsageError('no such file: $file');
+  final y = loadYaml(File(file).readAsStringSync());
+  final list = y is Map ? (y['create'] ?? y['filed']) : y;
+  if (list is! List) {
+    throw _UsageError('$file holds no list of filed entries');
+  }
+  return [
+    for (final e in list)
+      if (e is Map) {for (final x in e.entries) '${x.key}': x.value},
+  ];
+}
+
+/// The candidates the differences of [result] file (`tom_specs_release_cycles.md`
+/// §RCY-SYN-DIF): for `changedHere` one in the partner's candidates group,
+/// its body our extract; for `changedThere` the mirror, in ours; for
+/// `conflict` one in each, each naming the other's change. An entry filed
+/// already (same `spec` link and section, in the same product) is listed in
+/// `alreadyFiled`, not repeated.
+Map<String, Object?> _syncPlan(
+  SpecSyncResult result,
+  _SyncRead ours,
+  _SyncRead? partner, {
+  required String quest,
+  required String partnerQuest,
+  required List<Map<String, Object?>> filed,
+}) {
+  final ourVersion = ours.release?.release.version;
+  final partnerVersion = partner?.release?.release.version;
+  List<String> qualified(String? version, List<String> items) => [
+    for (final i in items)
+      version == null || i.contains(':') ? i : '$version:$i',
+  ];
+  final create = <Map<String, Object?>>[];
+  final already = <Map<String, Object?>>[];
+  void add(Map<String, Object?> entry) {
+    final dup = filed.any(
+      (f) =>
+          f['spec'] == entry['spec'] &&
+          (f['section'] == null || f['section'] == entry['section']) &&
+          (f['product'] == null || f['product'] == entry['product']),
+    );
+    (dup ? already : create).add(entry);
+  }
+
+  for (final s in result.sections) {
+    if (s.side != 'ours') continue;
+    final spec = 'tomspecs:${result.product}#${s.section}';
+    final from = {
+      'product': result.product,
+      'release': ourVersion,
+      'changeItems': qualified(ourVersion, s.ourChangeItems),
+    };
+    final there = {
+      'product': result.partnerProduct,
+      'release': partnerVersion,
+      'changeItems': qualified(partnerVersion, s.partnerChangeItems),
+    };
+    Map<String, Object?> entry({
+      required bool inPartner,
+      required Map<String, Object?> source,
+      Map<String, Object?>? other,
+      required String body,
+    }) => {
+      'quest': inPartner ? partnerQuest : quest,
+      'product': inPartner ? result.partnerProduct : result.product,
+      'kind': 'candidate',
+      'category': 'aRequest',
+      'title': inPartner
+          ? 'Follow ${result.product}\'s change of the shared section '
+                '${s.partnerPath ?? s.section}'
+          : 'Follow ${result.partnerProduct}\'s change of the shared section '
+                '${s.ourPath ?? s.section}',
+      'body': body,
+      'spec': spec,
+      'section': s.section,
+      'verdict': s.verdict.name,
+      'source': source,
+      'otherChange': ?other,
+    };
+    switch (s.verdict) {
+      case SpecSyncVerdict.changedHere:
+        add(
+          entry(
+            inPartner: true,
+            source: from,
+            body: _sideExtract(ours, s.ourPath),
+          ),
+        );
+      case SpecSyncVerdict.changedThere:
+        add(
+          entry(
+            inPartner: false,
+            source: there,
+            body: partner == null ? '' : _sideExtract(partner, s.partnerPath),
+          ),
+        );
+      case SpecSyncVerdict.conflict:
+        add(
+          entry(
+            inPartner: true,
+            source: from,
+            other: there,
+            body: _sideExtract(ours, s.ourPath),
+          ),
+        );
+        add(
+          entry(
+            inPartner: false,
+            source: there,
+            other: from,
+            body: partner == null ? '' : _sideExtract(partner, s.partnerPath),
+          ),
+        );
+      default:
+        break;
+    }
+  }
+  return {
+    'format': 'sync-plan',
+    'formatVersion': 1,
+    'product': result.product,
+    'partnerProduct': result.partnerProduct,
+    'create': create,
+    'alreadyFiled': already,
+  };
+}
+
+/// The Markdown report of a check, for a person.
+String _syncReport(SpecSyncResult r, String checkedAt, String? partnerError) {
+  String cell(String? s) =>
+      (s ?? '—').replaceAll('|', r'\|').replaceAll('\n', ' ');
+  final b = StringBuffer()
+    ..writeln('# Shared Sections: ${r.product} and ${r.partnerProduct}')
+    ..writeln()
+    ..writeln(
+      'Checked $checkedAt. '
+      '${r.clean ? 'Every section agrees.' : 'Differences remain.'}',
+    )
+    ..writeln();
+  if (partnerError != null) {
+    b
+      ..writeln("The partner's specification is not available: $partnerError.")
+      ..writeln();
+  }
+  b
+    ..writeln('| Section | Ours | Partner | Relation | Verdict |')
+    ..writeln('| --- | --- | --- | --- | --- |');
+  for (final s in r.sections) {
+    b.writeln(
+      '| ${s.section} (${s.side}) | `${cell(s.ourPath)}` | '
+      '`${cell(s.partnerPath)}` | ${s.relation} | ${s.verdict.name} |',
+    );
+  }
+  for (final s in r.sections) {
+    if (s.entries.isEmpty && s.reason == null && s.notComparable.isEmpty) {
+      continue;
+    }
+    b
+      ..writeln()
+      ..writeln('## ${s.section}: ${s.verdict.name}')
+      ..writeln();
+    if (s.reason != null) {
+      b
+        ..writeln(s.reason)
+        ..writeln();
+    }
+    if (s.entries.isNotEmpty) {
+      final (from, to) = switch (s.verdict) {
+        SpecSyncVerdict.changedHere => ('Agreed', 'Ours'),
+        SpecSyncVerdict.changedThere => ('Agreed', 'Partner'),
+        _ => ('Ours', 'Partner'),
+      };
+      b
+        ..writeln('| Place | $from | $to |')
+        ..writeln('| --- | --- | --- |');
+      for (final e in s.entries) {
+        b.writeln(
+          '| `${cell(e.path)}` | ${cell(e.old)} | ${cell(e.newValue)} |',
+        );
+      }
+    }
+    if (s.notComparable.isNotEmpty) {
+      b
+        ..writeln()
+        ..writeln(
+          'Not comparable (one model version only): '
+          '${s.notComparable.map((x) => '`$x`').join(', ')}.',
+        );
+    }
+    if (s.ourChangeItems.isNotEmpty || s.partnerChangeItems.isNotEmpty) {
+      b
+        ..writeln()
+        ..writeln(
+          'Change items: ours ${s.ourChangeItems.isEmpty ? 'none' : s.ourChangeItems.join(', ')}; '
+          'partner ${s.partnerChangeItems.isEmpty ? 'none' : s.partnerChangeItems.join(', ')}.',
+        );
+    }
+  }
+  return b.toString();
+}
+
+/// `:spec-sync-agree` options.
+ArgParser specSyncAgreeParser() => ArgParser()
+  ..addOption(
+    'release',
+    help: 'Our release folder: its PRM and documents/ (written).',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'partner',
+    help: "The partner's release folder (read only).",
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'partner-product',
+    help: "The partner product; default the partner's release document's.",
+    valueHelp: 'id',
+  )
+  ..addOption(
+    'point',
+    help: 'The synchronization point (SYNPOI-…) that passes.',
+    valueHelp: 'id',
+  )
+  ..addOption(
+    'decision',
+    help:
+        'A YAML file deciding the sections that differ: sections: {<id>: '
+        'ours | theirs | {merged: <extract file>}}, with by: and note:.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'date',
+    help: 'The date recorded (YYYY-MM-DD); default today.',
+    valueHelp: 'date',
+  )
+  ..addOption(
+    'expected-revision',
+    help:
+        "The release document's revision as last read (sha256 of its bytes); "
+        'refused when it moved since.',
+    valueHelp: 'rev',
+  )
+  ..addOption(
+    'stage-folder',
+    help: 'Stage what is written here, and keep that copy.',
+    valueHelp: 'dir',
+  )
+  ..addFlag(
+    'force-released',
+    help: 'Write into a released folder.',
+    negatable: false,
+  )
+  ..addFlag(
+    'dry-run',
+    help: 'Check and report, write nothing.',
+    negatable: false,
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _syncAgreeUsage =
+    'spec-sync-agree --release <folder> --partner <folder> --point <id> '
+    '[--decision <file>]';
+
+/// `:spec-sync-agree`: a synchronization point passed — the agreed version
+/// of each of its shared sections written to `sync/<partner>/`, the point
+/// `agreed` (or `decided`, with `--decision`), the register entries'
+/// `agreedVersion` set (`tom_specs_release_cycles.md` §RCY-SYN-AGR,
+/// §RCY-SYN-PTS).
+///
+/// Exit codes: `0` written (or a dry run); `2` a usage error or a refusal,
+/// nothing written.
+Future<int> runSpecSyncAgree(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _syncAgreeUsage,
+  'Record that a synchronization point passed: the agreed versions written, '
+  'the point agreed or decided, the register entries updated.',
+  specSyncAgreeParser(),
+  arguments,
+  out,
+  err,
+  _syncAgree,
+);
+
+int _syncAgree(ArgResults r, StringSink o) {
+  final release = _required(r, 'release');
+  final partnerDir = _required(r, 'partner');
+  final pointId = _required(r, 'point');
+  if (!Directory(release).existsSync()) {
+    throw _UsageError('no such folder: $release');
+  }
+  final date =
+      r.option('date') ?? DateTime.now().toIso8601String().substring(0, 10);
+  if (!RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(date)) {
+    throw _UsageError('--date takes YYYY-MM-DD, not "$date"');
+  }
+  final dryRun = r.flag('dry-run');
+  final ours = _readSyncSide(folder: release, write: true);
+  final prmInput = ours.prm!;
+  final expected = r.option('expected-revision');
+  if (expected != null && expected != specDocumentRevision(prmInput.text!)) {
+    throw _Refused({
+      'refused': {
+        'code': 'revisionConflict',
+        'file': prmInput.file,
+        'expected': expected,
+        'actual': specDocumentRevision(prmInput.text!),
+      },
+    }, '${prmInput.file} moved since it was read');
+  }
+  final rel = ours.release!;
+  if (rel.release.status == 'released' && !r.flag('force-released')) {
+    throw _Refused({
+      'refused': {'code': 'released', 'folder': release},
+    }, '$release is released; --force-released writes into it');
+  }
+  final point = _syncPoint(ours, pointId);
+  if (point.sharedSections.isEmpty) {
+    throw _Refused({
+      'refused': {'code': 'noSections', 'point': pointId},
+    }, '$pointId covers no shared section');
+  }
+  final (partner, partnerError) = _partnerSide(
+    partnerDir,
+    r.option('partner-product'),
+  );
+  if (partner == null) {
+    throw _Refused({
+      'refused': {
+        'code': 'partnerUnavailable',
+        'folder': partnerDir,
+        'reason': partnerError,
+      },
+    }, "the partner's specification cannot be read: $partnerError");
+  }
+  final partnerProduct = r.option('partner-product') ?? partner.product;
+  final syncDir = p.join(release, 'sync', partnerProduct);
+  final result = syncCheck(
+    ours.side,
+    partner.side,
+    partnerProduct: partnerProduct,
+    agreed: _readAgreed(syncDir),
+    only: point.sharedSections,
+  );
+
+  // The decision, per section that differs.
+  final decisionFile = r.option('decision');
+  final decision = decisionFile == null
+      ? null
+      : _readSyncDecision(decisionFile, {
+          for (final s in result.sections) s.section,
+        });
+  final notAgreeable = [
+    for (final s in result.sections)
+      if (s.verdict == SpecSyncVerdict.oneSided ||
+          s.verdict == SpecSyncVerdict.partnerUnavailable)
+        s,
+  ];
+  if (notAgreeable.isNotEmpty) {
+    throw _Refused(
+      {
+        'refused': {
+          'code': 'notAgreeable',
+          'sections': [for (final s in notAgreeable) s.toJson()],
+        },
+      },
+      'no agreed version can be written for '
+      '${notAgreeable.map((s) => '${s.section} (${s.verdict.name})').join(', ')}',
+    );
+  }
+  for (final id in point.sharedSections) {
+    if (!result.sections.any((s) => s.section == id)) {
+      throw _Refused({
+        'refused': {'code': 'notAgreeable', 'section': id},
+      }, '$id is no shared section of ours with $partnerProduct');
+    }
+  }
+  final differing = [
+    for (final s in result.sections)
+      if (!kSyncCleanVerdicts.contains(s.verdict)) s,
+  ];
+  final undecided = [
+    for (final s in differing)
+      if (decision == null || !decision.choices.containsKey(s.section)) s,
+  ];
+  if (undecided.isNotEmpty) {
+    throw _Refused(
+      {
+        'refused': {
+          'code': 'differences',
+          'sections': [for (final s in undecided) s.toJson()],
+        },
+      },
+      'the point has differences no decision settles: '
+      '${undecided.map((s) => '${s.section} (${s.verdict.name})').join(', ')}',
+    );
+  }
+
+  // The agreed versions.
+  final extracts = <String, String>{};
+  final aim = <Map<String, Object?>>[];
+  final choices = <String, String>{};
+  for (final s in result.sections) {
+    final choice = decision?.choices[s.section] ?? 'ours';
+    choices[s.section] = choice is String ? choice : 'merged';
+    final file = syncAgreedFile(release, partnerProduct, s.section);
+    final String text;
+    if (choice == 'ours') {
+      text = _sideExtract(ours, s.ourPath);
+    } else if (choice == 'theirs') {
+      text = _sideExtract(partner, s.partnerPath);
+    } else {
+      final merged = (choice as Map)['merged'] as String;
+      final mergedText = File(merged).readAsStringSync();
+      final doc = _decodeToRead(merged, mergedText);
+      final header = _fragmentHeader(merged, mergedText);
+      text = _fragmentText(
+        doc,
+        header['path']!,
+        source: merged,
+        stamp: _stampOf(mergedText),
+        commit: _commitOf(merged),
+      );
+    }
+    extracts[file] = text;
+    if (decision != null && !kSyncCleanVerdicts.contains(s.verdict)) {
+      final c = choices[s.section]!;
+      aim
+        ..add({
+          'product': result.product,
+          'section': s.section,
+          'path': s.ourPath,
+          'choice': c,
+          'aimAt': file,
+          'mustChange': c != 'ours',
+          'changeItems': s.ourChangeItems,
+        })
+        ..add({
+          'product': partnerProduct,
+          'section': s.section,
+          'path': s.partnerPath,
+          'choice': c,
+          'aimAt': file,
+          'mustChange': c != 'theirs',
+          'changeItems': s.partnerChangeItems,
+        });
+    }
+  }
+
+  // The release document: the point agreed or decided.
+  final decided = differing.isNotEmpty;
+  final prmDoc = SpecDocument()..loadJson(prmInput.doc.toJson());
+  prmDoc.embeddedBinding = prmInput.doc.embeddedBinding;
+  final form = '${point.path}/content';
+  prmDoc
+    ..setFormField(form, 'state', decided ? 'decided' : 'agreed')
+    ..setFormField(form, 'agreedDate', date);
+  if (decided) {
+    final text = [
+      for (final s in differing) '${s.section}: ${choices[s.section]}',
+    ].join('; ');
+    final by = decision!.by == null ? '' : ' (${decision.by})';
+    final note = decision.note == null ? '' : ' ${decision.note}';
+    prmDoc.setFormField(form, 'decision', '$text$by.$note'.trim());
+  }
+
+  // The register entries: their agreed version.
+  final version = rel.release.version ?? '';
+  final entries = {
+    for (final e in sharedSectionsOf(ours.set))
+      if (point.sharedSections.contains(e.id)) e.id: e,
+  };
+  final registerWrites = <String, (SpecDocument, String, _MergeInput?)>{};
+  for (final e in entries.values) {
+    for (final MapEntry(key: root, value: list) in ours.inputs.entries) {
+      if (root == _prmRoot) continue;
+      final input = list.where((i) => i.doc.hasValuesUnder(e.path)).firstOrNull;
+      if (input == null) continue;
+      final existing = registerWrites[input.file!];
+      final doc =
+          existing?.$1 ??
+          (SpecDocument()
+            ..loadJson(input.doc.toJson())
+            ..embeddedBinding = input.doc.embeddedBinding);
+      doc.setFormField(e.formPath, 'agreedVersion', version);
+      registerWrites[input.file!] = (doc, root, input);
+      break;
+    }
+  }
+
+  final written = <String>[];
+  if (!dryRun) {
+    for (final MapEntry(key: file, value: text) in extracts.entries) {
+      _stageFile(file, text, r.option('stage-folder'));
+      written.add(file);
+    }
+    if (registerWrites.isNotEmpty) {
+      final members = [
+        for (final MapEntry(key: root, value: list) in ours.inputs.entries)
+          if (root != _prmRoot)
+            SpecSetRenditionMember(
+              renditionFileName(list.first.name),
+              ours.set[list.first.name]!,
+              somSpecModel.rootByType(root),
+            ),
+      ];
+      written.addAll(
+        _writeSpecDocuments(
+          registerWrites,
+          members,
+          stageFolder: r.option('stage-folder'),
+        ),
+      );
+    }
+    written.addAll(
+      _writePrm(
+        prmInput.file!,
+        prmInput.text!,
+        prmInput.contents!,
+        prmDoc,
+        r.option('stage-folder'),
+      ),
+    );
+  }
+
+  final json = {
+    'point': pointId,
+    'state': decided ? 'decided' : 'agreed',
+    'date': date,
+    'agreedVersion': version,
+    'extracts': extracts.keys.toList(),
+    'choices': choices,
+    'aim': aim,
+    'check': result.toJson(),
+    'dryRun': dryRun,
+    'written': written,
+  };
+  if (r.flag('json')) {
+    o.writeln(jsonEncode(json));
+  } else {
+    for (final f in extracts.keys) {
+      o.writeln(
+        'AGREED   $f (${choices[p.basename(f).replaceFirst('.agreed.tomspecs.yaml', '')]})',
+      );
+    }
+    for (final a in aim) {
+      if (a['mustChange'] == true) {
+        o.writeln('AIM      ${a['product']} ${a['section']} at ${a['aimAt']}');
+      }
+    }
+    o.writeln(
+      'sync-agree: $pointId ${decided ? 'decided' : 'agreed'} on $date, '
+      '${extracts.length} agreed version(s) at $version; '
+      '${dryRun ? 'dry run, nothing written' : '${written.length} file(s) written'}',
+    );
+  }
+  return 0;
+}
+
+/// A decision on a point's differences, read from its YAML file.
+class _SyncDecision {
+  _SyncDecision(this.choices, this.by, this.note);
+
+  /// Per section: `ours`, `theirs` or `{merged: <file>}`.
+  final Map<String, Object> choices;
+  final String? by, note;
+}
+
+_SyncDecision _readSyncDecision(String file, Set<String> sections) {
+  Never invalid(String why) => throw _Refused({
+    'refused': {'code': 'decisionInvalid', 'file': file, 'reason': why},
+  }, 'the decision $file is invalid: $why');
+  if (!File(file).existsSync()) throw _UsageError('no such file: $file');
+  final y = loadYaml(File(file).readAsStringSync());
+  if (y is! Map || y['sections'] is! Map) {
+    invalid('it holds no sections: mapping');
+  }
+  final choices = <String, Object>{};
+  for (final e in (y['sections'] as Map).entries) {
+    final id = '${e.key}';
+    if (!sections.contains(id)) invalid('$id is no section of the point');
+    final v = e.value;
+    if (v == 'ours' || v == 'theirs') {
+      choices[id] = v as String;
+    } else if (v is Map && v['merged'] is String) {
+      final merged = p.isAbsolute(v['merged'] as String)
+          ? v['merged'] as String
+          : p.join(p.dirname(file), v['merged'] as String);
+      if (!File(merged).existsSync()) invalid('no merged text $merged');
+      choices[id] = {'merged': merged};
+    } else {
+      invalid('$id: ours, theirs or {merged: <file>}, not "$v"');
+    }
+  }
+  return _SyncDecision(
+    choices,
+    y['by'] == null ? null : '${y['by']}',
+    y['note'] == null ? null : '${y['note']}',
+  );
+}

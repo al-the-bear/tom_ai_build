@@ -814,6 +814,29 @@ export type {
   SpecDiffRefusalCodeValue,
   SpecDiffOptions,
 } from './release/spec_diff';
+// the cross-product check over shared sections: one verdict per shared
+// section of two products' specifications, and a section's extract
+// (tom_specs_release_cycles.md §RCY-SYN-CHK, tom_specs_model_rules.md §9.7.1)
+export {
+  SpecSyncVerdict,
+  K_SYNC_CLEAN_VERDICTS,
+  K_BLUEPRINT_SECTION_ID,
+  K_SHARED_SECTIONS_LIST_ID,
+  SpecSharedSection,
+  sharedSectionsOf,
+  SpecSyncSide,
+  SpecSyncAgreed,
+  SpecSyncDiffEntry,
+  SpecSyncSectionResult,
+  SpecSyncResult,
+  syncCheck,
+  SpecResolvedSection,
+  resolveSharedSection,
+  sharedSectionValues,
+  SpecSectionExtract,
+  sectionExtract,
+} from './release/spec_sync_check';
+export type { SpecSyncVerdictValue, SyncCheckOptions } from './release/spec_sync_check';
 // the impact set of a release's change set: the sections written and relied
 // on, their CodeSpecs areas, tests and code, per change item (RC-T4,
 // tom_specs_release_cycles.md §RCY-PTH-P0)

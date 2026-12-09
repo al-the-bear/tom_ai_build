@@ -10,6 +10,14 @@
   `SpecReplayResult`, `SpecReplayedItem`, `SpecOweReplayResult`,
   `SpecOwedReplayState`, `SpecReplayRefusal` (`SpecReplayRefusalCode`). The
   take-in writes its `takenIn` entry through the same release-list helper.
+- Bundled later at the same version (the runtime carries the model
+  version): the cross-product check over shared sections, held to the Dart
+  reference byte for byte by `sync_check_cases.json` — `syncCheck`,
+  `SpecSyncVerdict`, `SpecSyncResult`, `SpecSyncSectionResult`,
+  `SpecSyncDiffEntry`, `SpecSyncSide`, `SpecSyncAgreed`,
+  `sharedSectionsOf`, `SpecSharedSection`, `resolveSharedSection`,
+  `SpecResolvedSection`, `sharedSectionValues`, `sectionExtract`,
+  `SpecSectionExtract`.
 
 ## 1.19.0
 
