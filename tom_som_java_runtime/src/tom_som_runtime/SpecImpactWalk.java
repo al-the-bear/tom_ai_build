@@ -240,6 +240,8 @@ public final class SpecImpactWalk {
   private static final Pattern GATE_CHECKLIST = Pattern.compile("^gates/G[^/]*\\.checklist\\.yaml$");
   private static final Pattern GATE_REPORT = Pattern.compile("^quality/evidence/gates/[^/]+\\.md$");
   private static final Pattern DOCUMENT_FILE = Pattern.compile("^phase[^/]*/[^/]+\\.tomspecs\\.yaml$");
+  private static final Pattern DOCUMENTS_FOLDER_FILE =
+      Pattern.compile("^documents/[^/]+\\.tomspecs\\.yaml$");
 
   private static List<String> normalized(List<String> listing) {
     List<String> out = new ArrayList<>();
@@ -353,15 +355,22 @@ public final class SpecImpactWalk {
   }
 
   /**
-   * The specification's current documents in a listing of the spec root: the
-   * {@code *.tomspecs.yaml} files directly in a {@code phase*} folder, sorted.
-   * The numbered step folders below hold round copies and are not the
-   * specification.
+   * The specification's current documents in a listing of the spec root,
+   * sorted: the {@code *.tomspecs.yaml} files directly in its {@code
+   * documents/} folder; only when it holds none, the older layout's — those
+   * directly in a {@code phase*} folder. The numbered step folders below hold
+   * round copies and are not the specification.
    */
   public static List<String> specImpactDocumentFiles(List<String> listing) {
+    List<String> files = normalized(listing);
+    List<String> documents = matching(files, DOCUMENTS_FOLDER_FILE);
+    return documents.isEmpty() ? matching(files, DOCUMENT_FILE) : documents;
+  }
+
+  private static List<String> matching(List<String> files, Pattern pattern) {
     List<String> out = new ArrayList<>();
-    for (String f : normalized(listing)) {
-      if (DOCUMENT_FILE.matcher(f).find()) {
+    for (String f : files) {
+      if (pattern.matcher(f).find()) {
         out.add(f);
       }
     }

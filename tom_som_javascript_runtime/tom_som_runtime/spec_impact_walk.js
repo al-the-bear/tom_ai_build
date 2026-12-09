@@ -309,14 +309,18 @@ function specImpactLevel(model, walk, listing, tests, code) {
 }
 /**
  * The specification's current documents in a listing of the spec root: the
- * `*.tomspecs.yaml` files directly in a `phase*` folder. The numbered step
- * folders below hold round copies and are not the specification.
+ * `*.tomspecs.yaml` files directly in its `documents/` folder; only when it
+ * holds none, the older layout's — those directly in a `phase*` folder. The
+ * numbered step folders below hold round copies and are not the
+ * specification.
  */
 function specImpactDocumentFiles(listing) {
-  return listing
-    .map((p) => p.replace(/\\/g, '/').replace(/^\.\//, ''))
-    .filter((f) => /^phase[^/]*\/[^/]+\.tomspecs\.yaml$/.test(f))
-    .sort();
+  const files = listing.map((p) => p.replace(/\\/g, '/').replace(/^\.\//, ''));
+  const matching = (pattern) => files.filter((f) => pattern.test(f)).sort();
+  const documents = matching(/^documents\/[^/]+\.tomspecs\.yaml$/);
+  return documents.length > 0
+    ? documents
+    : matching(/^phase[^/]*\/[^/]+\.tomspecs\.yaml$/);
 }
 // --- the Markdown table ------------------------------------------------------
 function cell(text) {

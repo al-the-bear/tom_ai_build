@@ -437,6 +437,7 @@ var (
 	impactGateRe        = regexp.MustCompile(`^gates/G[^/]*\.checklist\.yaml$`)
 	impactGateReportRe  = regexp.MustCompile(`^quality/evidence/gates/[^/]+\.md$`)
 	impactDocumentRe    = regexp.MustCompile(`^phase[^/]*/[^/]+\.tomspecs\.yaml$`)
+	impactDocumentsRe   = regexp.MustCompile(`^documents/[^/]+\.tomspecs\.yaml$`)
 )
 
 // impactNormalize turns a listing entry `/`-separated and drops one leading
@@ -554,18 +555,26 @@ func SpecImpactLevelOf(model *SpecModel, walk []SpecImpactRootWalk, listing []st
 }
 
 // SpecImpactDocumentFiles returns the specification's current documents in a
-// listing of the spec root: the `*.tomspecs.yaml` files directly in a `phase*`
-// folder, sorted. The numbered step folders below hold round copies and are
-// not the specification.
+// listing of the spec root, sorted: the `*.tomspecs.yaml` files directly in
+// its `documents/` folder; only when it holds none, the older layout's — those
+// directly in a `phase*` folder. The numbered step folders below hold round
+// copies and are not the specification.
 func SpecImpactDocumentFiles(listing []string) []string {
-	out := []string{}
-	for _, f := range impactNormalize(listing) {
-		if impactDocumentRe.MatchString(f) {
-			out = append(out, f)
+	files := impactNormalize(listing)
+	matching := func(re *regexp.Regexp) []string {
+		out := []string{}
+		for _, f := range files {
+			if re.MatchString(f) {
+				out = append(out, f)
+			}
 		}
+		sort.Strings(out)
+		return out
 	}
-	sort.Strings(out)
-	return out
+	if documents := matching(impactDocumentsRe); len(documents) > 0 {
+		return documents
+	}
+	return matching(impactDocumentRe)
 }
 
 // --- the Markdown table ------------------------------------------------------

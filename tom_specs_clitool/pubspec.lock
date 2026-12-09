@@ -686,6 +686,13 @@ packages:
       relative: true
     source: path
     version: "0.5.8"
+  tom_specs_model:
+    dependency: "direct main"
+    description:
+      path: "../tom_specs_model"
+      relative: true
+    source: path
+    version: "1.19.0"
   typed_data:
     dependency: transitive
     description:

@@ -32,6 +32,7 @@ import 'package:args/args.dart';
 import 'package:path/path.dart' as p;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
+import 'package:tom_specs_model/codespecs_areas.dart';
 
 import 'bundled_schemas.dart';
 import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
@@ -1810,4 +1811,409 @@ int _diff(ArgResults r, StringSink o) {
     if (outPath != null) o.writeln('report: $outPath');
   }
   return diff.isEmpty ? 0 : 1;
+}
+
+// ---------------------------------------------------------------------------
+// :spec-impact-set
+// ---------------------------------------------------------------------------
+
+/// `:spec-impact-set` `--walk <file> --verdicts <file> --documents <folder>`
+/// `--out <file> [--extracts <folder>] [--backlinks <file>]`
+/// `[--tests-map <file>] [--prm <file>] [--evaluation <file.md>]`
+/// `[--stage-folder <dir>] [--dry-run] [--json]`.
+ArgParser specImpactSetParser() => ArgParser()
+  ..addOption(
+    'walk',
+    help: "The impact walk's rows: its --json output (:spec-impact-walk).",
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'verdicts',
+    help:
+        "The change analyst's verdicts per subtree (the release folder's "
+        'impact/verdicts.yaml).',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'documents',
+    help:
+        "The release's documents (its documents/ folder); the walk must be "
+        'of these documents.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'out',
+    help: 'The impact set file to write (impact/impact_set.yaml).',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'extracts',
+    help:
+        "The release's CodeSpecs extracts (CE-*.extract.yaml), where it has "
+        'reached Phase 4.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'backlinks',
+    help: 'The back-link index (:codespecs-validate --backlinks output).',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'tests-map',
+    help: 'The Phase 5 test mapping (tests: [{test, sections}]).',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'prm',
+    help:
+        "The release document: its impact set reference is set to --out (a "
+        'plain write, no change mark), and its product and version name the '
+        'set.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'evaluation',
+    help:
+        'Also write the evaluation generated from the verdicts '
+        '(impact/evaluation.md).',
+    valueHelp: 'file.md',
+  )
+  ..addOption(
+    'stage-folder',
+    help:
+        'Stage every file written in this folder before it is copied over '
+        'its record, and keep the copy. Without it the stage lies beside '
+        'the record and is removed.',
+    valueHelp: 'dir',
+  )
+  ..addFlag(
+    'dry-run',
+    help: 'Show what would be written, write nothing.',
+    negatable: false,
+  )
+  ..addFlag('json', help: 'Print the set as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _impactSetUsage =
+    'spec-impact-set --walk <file> --verdicts <file> --documents <folder> '
+    '--out <file>';
+
+/// `:spec-impact-set`: the impact set of a release's change set (RC-T4).
+///
+/// Exit codes: `0` written (or a dry run), `1` findings on the verdicts
+/// (nothing written), `2` a usage error or a refusal.
+Future<int> runSpecImpactSet(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  final parser = specImpactSetParser();
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$_impactSetUsage [options]')
+        ..writeln()
+        ..writeln(
+          "Write a release's impact set: the sections its change items write "
+          'and rely on, the CodeSpecs areas and IR documents they route to, '
+          'the tests mapped to them and the code citing them.',
+        )
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    return _impactSet(r, o, e);
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$_impactSetUsage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+String _readFile(String path) {
+  if (!File(path).existsSync()) throw _UsageError('no such file: $path');
+  return File(path).readAsStringSync();
+}
+
+Never _invalid(String code, String file, String message) => throw _Refused({
+  'refused': {'code': code, 'file': file},
+}, message);
+
+int _impactSet(ArgResults r, StringSink o, StringSink e) {
+  final walkPath = _required(r, 'walk');
+  final verdictsPath = _required(r, 'verdicts');
+  final documentsDir = _required(r, 'documents');
+  final outPath = _required(r, 'out');
+  final dryRun = r.flag('dry-run');
+  final stageFolder = r.option('stage-folder');
+  if (!Directory(documentsDir).existsSync()) {
+    throw _UsageError('no such folder: $documentsDir');
+  }
+
+  // The walk, and that it is of the release's documents.
+  final List<SpecImpactRootWalk> walk;
+  try {
+    final json = jsonDecode(_readFile(walkPath)) as Map<String, dynamic>;
+    walk = [
+      for (final w in json['walk'] as List)
+        SpecImpactRootWalk.fromJson((w as Map).cast<String, Object?>()),
+    ];
+  } on _UsageError {
+    rethrow;
+  } on Object catch (x) {
+    _invalid('walkInvalid', walkPath, '$walkPath is no impact walk: $x');
+  }
+  final roots = <String>{};
+  for (final f in Directory(documentsDir).listSync().whereType<File>().where(
+    (f) => f.path.endsWith('.tomspecs.yaml'),
+  )) {
+    final root = _yamlRoot(f.readAsStringSync());
+    if (root != null) roots.add(root.sectionId ?? root.type);
+  }
+  final walked = {
+    for (final w in walk)
+      if (w.present) w.sectionId,
+  };
+  if (roots.length != walked.length || !roots.containsAll(walked)) {
+    throw _Refused(
+      {
+        'refused': {
+          'code': 'walkMismatch',
+          'documents': roots.toList()..sort(),
+          'walked': walked.toList()..sort(),
+        },
+      },
+      'the walk is not of the documents of $documentsDir (documents: '
+      '${(roots.toList()..sort()).join(', ')}; walked: '
+      '${(walked.toList()..sort()).join(', ')}): walk them again',
+    );
+  }
+
+  // The verdicts and the other inputs.
+  final SpecImpactVerdicts verdicts;
+  List<SpecImpactTestMapping>? tests;
+  try {
+    verdicts = SpecImpactVerdicts.read(_readFile(verdictsPath));
+    final testsPath = r.option('tests-map');
+    if (testsPath != null) tests = readImpactTestsMap(_readFile(testsPath));
+  } on SpecImpactSetRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  }
+  List<CodeSpecsExtract>? extracts;
+  final extractsDir = r.option('extracts');
+  if (extractsDir != null) {
+    if (!Directory(extractsDir).existsSync()) {
+      throw _UsageError('no such folder: $extractsDir');
+    }
+    extracts = [];
+    final files =
+        Directory(extractsDir)
+            .listSync()
+            .whereType<File>()
+            .where(
+              (f) =>
+                  p.basename(f.path).startsWith('CE-') &&
+                  f.path.endsWith('.extract.yaml'),
+            )
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
+    for (final f in files) {
+      try {
+        extracts.add(
+          CodeSpecsExtract.fromYaml(f.readAsStringSync(), source: f.path),
+        );
+      } on Object catch (x) {
+        _invalid('extractsInvalid', f.path, '${f.path} does not read: $x');
+      }
+    }
+  }
+  Map<String, Object?>? backlinks;
+  final backlinksPath = r.option('backlinks');
+  if (backlinksPath != null) {
+    final Object? json;
+    try {
+      json = jsonDecode(_readFile(backlinksPath));
+    } on FormatException catch (x) {
+      _invalid('backlinksInvalid', backlinksPath, '$backlinksPath: $x');
+    }
+    if (json is! Map || json['format'] != 'codespecs-backlinks') {
+      _invalid(
+        'backlinksInvalid',
+        backlinksPath,
+        '$backlinksPath is no codespecs-backlinks index',
+      );
+    }
+    backlinks = json.cast<String, Object?>();
+  }
+  final prmPath = r.option('prm');
+  SpecYamlContents? prm;
+  String? prmText;
+  SpecReleasePart? release;
+  if (prmPath != null) {
+    prmText = _readFile(prmPath);
+    prm = _decodeText(prmPath, prmText);
+    release = specReleaseOfPrm(somSpecModel, prm.document)?.release;
+    if (release == null) {
+      _invalid('prmInvalid', prmPath, '$prmPath holds no release (PRM)');
+    }
+  }
+
+  final set = impactSet(
+    walk: walk,
+    verdicts: verdicts,
+    catalog: somCodeSpecsAreas,
+    extracts: extracts,
+    backlinks: backlinks,
+    tests: tests,
+    product: release?.product,
+    version: release?.version,
+  );
+  final evaluationPath = r.option('evaluation');
+  final evaluation = impactEvaluationMarkdown(
+    verdicts,
+    set,
+    product: release?.product,
+    version: release?.version,
+  );
+  if (set.data == null) {
+    if (r.flag('json')) {
+      o.writeln(jsonEncode(set.toJson()));
+    } else {
+      o.writeln(
+        'spec-impact-set: ${set.findings.length} finding(s); nothing written',
+      );
+      for (final f in set.findings) {
+        o.writeln('  ${f.code.name}: ${f.message}');
+      }
+    }
+    if (evaluationPath != null && !dryRun) {
+      _stageFile(evaluationPath, evaluation, stageFolder);
+    }
+    return 1;
+  }
+
+  final yaml =
+      '# The impact set of the release, written by tomspecs :spec-impact-set '
+      'from\n# the impact walk and impact/verdicts.yaml. Do not edit: change '
+      'the verdicts\n# and write it again.\n${writeEmbeddedYaml(set.data)}';
+  final written = <String>[];
+  if (!dryRun) {
+    _stageFile(outPath, yaml, stageFolder);
+    written.add(outPath);
+    if (evaluationPath != null) {
+      _stageFile(evaluationPath, evaluation, stageFolder);
+      written.add(evaluationPath);
+    }
+    if (prmPath != null) {
+      final reference = p.posix.joinAll(
+        p.split(
+          p.relative(
+            p.normalize(p.absolute(outPath)),
+            from: p.dirname(p.normalize(p.absolute(prmPath))),
+          ),
+        ),
+      );
+      if (prm!.document.formField('PRM/impactSet/content', 'path') !=
+          reference) {
+        final doc = prm.document
+          ..setFormField('PRM/impactSet/content', 'path', reference);
+        final root = somSpecModel.rootByType('D14ProductReleaseManagement');
+        final stamp = somWriteStamp(
+          somSpecModel.modelVersionString,
+          prm.modelVersion,
+          keepStamp: true,
+        );
+        if (stamp == null) {
+          _invalid('notEditable', prmPath, '$prmPath may not be written');
+        }
+        final encoded = SpecDocumentYaml.encode(
+          document: doc,
+          tree: _tree(root.type),
+          modelVersion: stamp,
+          review: prm.review,
+        );
+        final prmYaml = keepYamlLayout(prmText!, encoded, _tree(root.type));
+        final markdown = renderInDocumentSet(
+          somSpecModel,
+          doc,
+          root,
+          prmPath,
+          set: [
+            SpecSetRenditionMember(
+              renditionFileName(p.basename(prmPath)),
+              doc,
+              root,
+            ),
+          ],
+        );
+        if (File(prmPath).readAsStringSync() != prmText) {
+          throw _Refused({
+            'refused': {'code': 'revisionConflict', 'file': prmPath},
+          }, '$prmPath moved since it was read');
+        }
+        _stageAndWrite(prmPath, prmYaml, markdown, stageFolder, null, {
+          renditionFileName(p.basename(prmPath)),
+        });
+        written
+          ..add(prmPath)
+          ..add(_renditionOf(prmPath));
+      }
+    }
+  }
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({...set.toJson(), 'written': written, 'dryRun': dryRun}),
+    );
+  } else {
+    final data = set.data!;
+    int n(String k) => (data[k] as List).length;
+    o.writeln(
+      'spec-impact-set: ${n('written')} section(s) written, '
+      '${n('reliedOn')} relied on, ${n('areas')} area(s), ${n('tests')} '
+      'test(s), ${n('code')} code place(s)'
+      '${dryRun ? ' (dry run, nothing written)' : ''}',
+    );
+    for (final note in (data['notes'] as List).cast<String>()) {
+      o.writeln('  note: $note');
+    }
+    for (final w in written) {
+      o.writeln('  wrote $w');
+    }
+  }
+  return 0;
+}
+
+/// [text] written to [path] in stages: in [stageFolder] (kept) or beside
+/// [path] (removed), then copied over [path].
+void _stageFile(String path, String text, String? stageFolder) {
+  File(path).parent.createSync(recursive: true);
+  final staged = stageFolder == null
+      ? p.join(p.dirname(path), '.${p.basename(path)}.stage')
+      : p.join(stageFolder, p.basename(path));
+  File(staged).parent.createSync(recursive: true);
+  _writeAtomic(staged, text);
+  _writeAtomic(path, File(staged).readAsStringSync());
+  if (stageFolder == null) File(staged).deleteSync();
 }

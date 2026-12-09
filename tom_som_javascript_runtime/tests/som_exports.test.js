@@ -253,6 +253,22 @@ const PENDING_PARITY = new Set([
   'SpecDiff',
   'specDiff',
   'specDiffMarkdown',
+  // The impact set of a release (RC-T4): release/spec_impact_set.ts — ported
+  // by 14_rcy3_alfj-round-end-section-history-diff-merge.
+  'K_IMPACT_SET_FORMAT',
+  'K_IMPACT_SET_FORMAT_VERSION',
+  'SpecImpactVerdictKind',
+  'SpecImpactSetRefusalCode',
+  'SpecImpactSetRefusal',
+  'SpecImpactVerdict',
+  'SpecImpactVerdicts',
+  'SpecImpactTestMapping',
+  'readImpactTestsMap',
+  'SpecImpactFindingCode',
+  'SpecImpactFinding',
+  'SpecImpactSet',
+  'impactSet',
+  'impactEvaluationMarkdown',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

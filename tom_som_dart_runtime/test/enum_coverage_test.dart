@@ -328,6 +328,52 @@ final List<CorpusGuardedEnum> _guarded = [
     why: 'the semantic diff: every refusal of specDiff has a case',
   ),
   CorpusGuardedEnum(
+    enumName: 'SpecImpactVerdictKind',
+    declared: _wire(SpecImpactVerdictKind.values),
+    corpusFile: 'impact_set_cases.json',
+    // The verdicts given, without those the case reports as invalid.
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        for (final m in RegExp(
+          r'verdict: (\w+)',
+        ).allMatches(k['verdicts'] as String))
+          if (!_invalidVerdicts(k).contains(m.group(1))) m.group(1)!,
+    },
+    why:
+        'the impact set (RC-T4): every verdict of the change analyst is '
+        'given in a case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecImpactFindingCode',
+    declared: _wire(SpecImpactFindingCode.values),
+    corpusFile: 'impact_set_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        for (final f
+            in (((k['expect'] as Map)['result'] as Map?)?['findings']
+                    as List?) ??
+                const [])
+          '${(f as Map)['code']}',
+    },
+    why: 'the impact set: every finding on the verdicts has a case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecImpactSetRefusalCode',
+    declared: _wire(SpecImpactSetRefusalCode.values),
+    corpusFile: 'impact_set_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        ..._refusedCodes(k['expect']),
+    },
+    why: 'the impact set: every refusal of its readers has a case',
+  ),
+  CorpusGuardedEnum(
     enumName: 'SpecSectionHistoryRefusalCode',
     declared: _wire(SpecSectionHistoryRefusalCode.values),
     corpusFile: 'section_history_cases.json',
@@ -1170,3 +1216,12 @@ Iterable<Map<String, dynamic>> _listedAnnotations(dynamic corpus) sync* {
     }
   }
 }
+
+/// The verdict values an impact-set case reports as `invalidVerdict`.
+Set<String> _invalidVerdicts(Map<String, dynamic> k) => {
+  for (final f
+      in (((k['expect'] as Map)['result'] as Map?)?['findings'] as List?) ??
+          const [])
+    if ((f as Map)['code'] == 'invalidVerdict')
+      ?RegExp(r'^"(\w+)"').firstMatch(f['message'] as String)?.group(1),
+};

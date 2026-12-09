@@ -118,6 +118,25 @@ class SpecImpactRow {
        routingValues = List.unmodifiable(routing.values),
        routingDeclaredAt = routing.declaredAt;
 
+  /// A row read back from [toJson]'s form (a walk's `--json` output).
+  factory SpecImpactRow.fromJson(Map<String, Object?> j) => SpecImpactRow(
+    path: j['path'] as String,
+    chain: j['chain'] as String,
+    kind: SpecImpactRowKind.values.firstWhere((k) => k.value == j['kind']),
+    className: j['className'] as String,
+    depth: (j['depth'] as num).toInt(),
+    filled: j['filled'] as bool,
+    values: (j['values'] as num).toInt(),
+    items: (j['items'] as num?)?.toInt(),
+    routing: CodeSpecsRouting(
+      path: j['path'] as String,
+      className: j['className'] as String,
+      verdict: CodeSpecsRoutingVerdict.values.byName(j['routing'] as String),
+      values: [for (final v in j['routingValues'] as List) v as String],
+      declaredAt: j['routingDeclaredAt'] as String,
+    ),
+  );
+
   /// The row as JSON, in the conformance corpus's shape.
   Map<String, Object?> toJson() => {
     'path': path,
@@ -151,6 +170,18 @@ class SpecImpactRootWalk {
 
   /// Creates the walk of one root.
   SpecImpactRootWalk(this.type, this.sectionId, this.present, this.rows);
+
+  /// A root's walk read back from [toJson]'s form.
+  factory SpecImpactRootWalk.fromJson(Map<String, Object?> j) =>
+      SpecImpactRootWalk(
+        j['type'] as String,
+        j['sectionId'] as String,
+        j['present'] as bool,
+        [
+          for (final r in j['rows'] as List)
+            SpecImpactRow.fromJson((r as Map).cast<String, Object?>()),
+        ],
+      );
 
   /// The root's walk as JSON.
   Map<String, Object?> toJson() => {
@@ -532,14 +563,19 @@ SpecImpactLevel specImpactLevel(
 }
 
 /// The specification's current documents in a listing of the spec root: the
-/// `*.tomspecs.yaml` files directly in a `phase*` folder. The numbered step
-/// folders below hold round copies and are not the specification.
-List<String> specImpactDocumentFiles(List<String> listing) =>
-    listing
-        .map(_normalised)
-        .where((f) => RegExp(r'^phase[^/]*/[^/]+\.tomspecs\.yaml$').hasMatch(f))
-        .toList()
-      ..sort();
+/// `*.tomspecs.yaml` files directly in its `documents/` folder; only when it
+/// holds none, the older layout's — those directly in a `phase*` folder. The
+/// numbered step folders below hold round copies and are not the
+/// specification.
+List<String> specImpactDocumentFiles(List<String> listing) {
+  final files = listing.map(_normalised).toList();
+  List<String> matching(RegExp pattern) =>
+      files.where(pattern.hasMatch).toList()..sort();
+  final documents = matching(RegExp(r'^documents/[^/]+\.tomspecs\.yaml$'));
+  return documents.isNotEmpty
+      ? documents
+      : matching(RegExp(r'^phase[^/]*/[^/]+\.tomspecs\.yaml$'));
+}
 
 // --- the Markdown table ------------------------------------------------------
 

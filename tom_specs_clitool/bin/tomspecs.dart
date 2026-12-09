@@ -569,6 +569,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecDiff,
   ),
   _tool(
+    'spec-impact-set',
+    "Write a release's impact set from the impact walk and the verdicts",
+    specImpactSetParser,
+    runSpecImpactSet,
+  ),
+  _tool(
     'md-links',
     'List the links of Markdown files, the ones that do not resolve marked',
     mdLinksParser,

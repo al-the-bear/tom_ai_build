@@ -161,8 +161,10 @@ SpecImpactLevel specImpactLevel(
     const std::optional<std::vector<SpecImpactFolder>>& tests,
     const std::optional<std::vector<SpecImpactFolder>>& code);
 
-/* The specification's current documents in a listing of the spec root: the
- * `*.tomspecs.yaml` files directly in a `phase*` folder, sorted. */
+/* The specification's current documents in a listing of the spec root,
+ * sorted: the `*.tomspecs.yaml` files directly in its `documents/` folder;
+ * only when it holds none, the older layout's — those directly in a `phase*`
+ * folder. */
 std::vector<std::string> specImpactDocumentFiles(
     const std::vector<std::string>& listing);
 

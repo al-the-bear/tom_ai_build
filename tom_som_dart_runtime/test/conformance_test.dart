@@ -28,6 +28,7 @@ import 'reading_view_markdown_import_cases.dart';
 import 'release_case_runner.dart';
 import 'release_folder_case_runner.dart';
 import 'diff_case_runner.dart';
+import 'impact_set_case_runner.dart';
 import 'round_end_case_runner.dart';
 import 'section_history_case_runner.dart';
 import 'strip_case_runner.dart';
@@ -2156,6 +2157,102 @@ void main() {
 
   // `UPDATE_DIFF=1` rewrites this tier's files alone.
   _diffGroup(corpusDir, update || Platform.environment['UPDATE_DIFF'] == '1');
+
+  // `UPDATE_IMPACT_SET=1` rewrites this tier's files alone.
+  _impactSetGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_IMPACT_SET'] == '1',
+  );
+}
+
+/// `impact_set_cases.json` (the impact set of a release, RC-T4): the case
+/// file the builder writes (`UPDATE_CORPUS=1`, or `UPDATE_IMPACT_SET=1` for
+/// this tier alone) over the Demo document's walk and the catalogue and
+/// extracts of `codespecs_extract_cases.json`, every case replayed to its
+/// `expect`, and the log equal to `golden/impact_set/dart.log` (the
+/// TypeScript runtime writes `typescript.log`, which must equal it).
+void _impactSetGroup(Directory corpusDir, bool update) {
+  group('impact_set_cases.json (the impact set, RC-T4)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/impact_set_cases.json');
+    final golden = File('$corpus/../golden/impact_set/dart.log');
+    Map<String, dynamic> json(String name) =>
+        jsonDecode(File('$corpus/$name').readAsStringSync())
+            as Map<String, dynamic>;
+    final codespecs = json('codespecs_extract_cases.json');
+    final walk = impactSetCaseWalk(json('model.meta.json'), json('state.json'));
+    final catalog = CodeSpecsAreaCatalog.fromJson(
+      (codespecs['catalog'] as Map).cast<String, dynamic>(),
+    );
+    final extracts = [
+      for (final x in (codespecs['extracts'] as List).cast<Map>())
+        CodeSpecsExtract.fromYaml(x['yaml'] as String),
+    ];
+
+    setUpAll(() {
+      if (!update) return;
+      final cases = buildImpactSetCases(
+        walk: walk,
+        catalog: catalog,
+        extracts: extracts,
+      );
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          impactSetLog((cases['cases'] as List).cast<Map<String, dynamic>>()),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(impactSetCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(
+            jsonEncode(
+              runImpactSetCase(
+                c,
+                walk: walk,
+                catalog: catalog,
+                extracts: extracts,
+              ),
+            ),
+          ),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every finding and refusal code has a case', () {
+      final findings = <Object?>{}, refusals = <Object?>{};
+      for (final c in onDisk()) {
+        final e = c['expect'] as Map;
+        if (e['refused'] case final Map r) refusals.add(r['code']);
+        for (final f
+            in ((e['result'] as Map?)?['findings'] as List?) ?? const []) {
+          findings.add((f as Map)['code']);
+        }
+      }
+      expect(findings, {for (final v in SpecImpactFindingCode.values) v.name});
+      expect(refusals, {
+        for (final v in SpecImpactSetRefusalCode.values) v.name,
+      });
+    });
+
+    test('the log equals golden/impact_set/dart.log', () {
+      expect(impactSetLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `diff_cases.json` (the semantic diff of two specification versions,

@@ -229,10 +229,11 @@ void spec_impact_level(const SpecModel *model, const SpecImpactWalk *walk,
  * / `code` are `null` when none were given). Owned result. */
 char *spec_impact_level_to_json(const SpecImpactLevel *l);
 
-/* The specification's current documents in a listing of the spec root: the
- * `*.tomspecs.yaml` files directly in a `phase*` folder, sorted. The numbered
- * step folders below hold round copies and are not the specification. Writes
- * into `out` (initialised by the callee). */
+/* The specification's current documents in a listing of the spec root,
+ * sorted: the `*.tomspecs.yaml` files directly in its `documents/` folder;
+ * only when it holds none, the older layout's — those directly in a `phase*`
+ * folder. The numbered step folders below hold round copies and are not the
+ * specification. Writes into `out` (initialised by the callee). */
 void spec_impact_document_files(const SomStrList *listing, SomStrList *out);
 
 /* ---- the Markdown table --------------------------------------------------- */

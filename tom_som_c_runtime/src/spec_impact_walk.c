@@ -732,9 +732,17 @@ void spec_impact_document_files(const SomStrList *listing, SomStrList *out) {
   normalise_listing(listing, &files);
   som_strlist_init(out);
   for (size_t i = 0; i < files.len; i++) {
-    if (folder_file_matches(files.items[i], "phase", "", 1,
-                            ".tomspecs.yaml")) {
+    if (in_folder_matches(files.items[i], "documents/", "", 1,
+                          ".tomspecs.yaml")) {
       som_strlist_push_copy(out, files.items[i]);
+    }
+  }
+  if (out->len == 0) {
+    for (size_t i = 0; i < files.len; i++) {
+      if (folder_file_matches(files.items[i], "phase", "", 1,
+                              ".tomspecs.yaml")) {
+        som_strlist_push_copy(out, files.items[i]);
+      }
     }
   }
   som_strlist_free(&files);

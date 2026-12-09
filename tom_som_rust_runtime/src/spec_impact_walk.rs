@@ -660,16 +660,30 @@ pub fn spec_impact_level(
 }
 
 /// The specification's current documents in a listing of the spec root: the
-/// `*.tomspecs.yaml` files directly in a `phase*` folder. The numbered step
-/// folders below hold round copies and are not the specification.
+/// `*.tomspecs.yaml` files directly in its `documents/` folder; only when it
+/// holds none, the older layout's — those directly in a `phase*` folder. The
+/// numbered step folders below hold round copies and are not the
+/// specification.
 pub fn spec_impact_document_files(listing: &[String]) -> Vec<String> {
-    let mut files: Vec<String> = listing
+    let files: Vec<String> = listing.iter().map(|p| normalize_listing_path(p)).collect();
+    let mut documents: Vec<String> = files
         .iter()
-        .map(|p| normalize_listing_path(p))
+        .filter(|f| match f.strip_prefix("documents/") {
+            Some(rest) => single_segment(rest, "", 1, ".tomspecs.yaml"),
+            None => false,
+        })
+        .cloned()
+        .collect();
+    if !documents.is_empty() {
+        documents.sort();
+        return documents;
+    }
+    let mut phases: Vec<String> = files
+        .into_iter()
         .filter(|f| file_in_prefixed_folder(f, "phase", ".tomspecs.yaml"))
         .collect();
-    files.sort();
-    files
+    phases.sort();
+    phases
 }
 
 // --- the Markdown table ------------------------------------------------------

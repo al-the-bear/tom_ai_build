@@ -69,7 +69,14 @@
  *     moved and changed values and items, embedded values by entry, the marks
  *     modes, a subtree, the refusals — and `specDiffMarkdown`, with the log
  *     `golden/diff/typescript.log` byte-equal to `dart.log` (`UPDATE_DIFF=1`
- *     rewrites it).
+ *     rewrites it);
+ *   * the impact set of a release (`impact_set_cases.json`, RC-T4,
+ *     `tom_specs_release_cycles.md` §RCY-PTH-P0): `SpecImpactVerdicts.read`,
+ *     `readImpactTestsMap`, `impactSet` — the sections written and relied
+ *     on, the areas, tests and code, per change item, the findings and
+ *     refusals — and `impactEvaluationMarkdown`, with the log
+ *     `golden/impact_set/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_IMPACT_SET=1` rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -204,6 +211,7 @@ import { runReleaseFolderTier } from './release_folder_case_runner';
 import { runRoundEndTier } from './round_end_case_runner';
 import { runSectionHistoryTier } from './section_history_case_runner';
 import { runDiffTier } from './diff_case_runner';
+import { runImpactSetTier } from './impact_set_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4492,6 +4500,10 @@ export function main(): number {
   // tom_specs_release_cycles.md): diff_cases.json, and the log
   // golden/diff/typescript.log, byte-equal to golden/diff/dart.log.
   runDiffTier(_check);
+  // The impact set of a release (RC-T4, tom_specs_release_cycles.md
+  // §RCY-PTH-P0): impact_set_cases.json, and the log
+  // golden/impact_set/typescript.log, byte-equal to golden/impact_set/dart.log.
+  runImpactSetTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

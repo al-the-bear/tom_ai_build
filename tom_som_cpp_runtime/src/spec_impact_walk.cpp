@@ -394,13 +394,19 @@ SpecImpactLevel specImpactLevel(
 
 std::vector<std::string> specImpactDocumentFiles(
     const std::vector<std::string>& listing) {
+  static const std::regex kDocuments("documents/[^/]+\\.tomspecs\\.yaml");
   static const std::regex kDocument("phase[^/]*/[^/]+\\.tomspecs\\.yaml");
-  std::vector<std::string> out;
-  for (const std::string& f : normalised(listing)) {
-    if (matches(f, kDocument)) out.push_back(f);
-  }
-  std::sort(out.begin(), out.end());
-  return out;
+  const std::vector<std::string> files = normalised(listing);
+  auto matching = [&files](const std::regex& re) {
+    std::vector<std::string> out;
+    for (const std::string& f : files) {
+      if (matches(f, re)) out.push_back(f);
+    }
+    std::sort(out.begin(), out.end());
+    return out;
+  };
+  std::vector<std::string> documents = matching(kDocuments);
+  return documents.empty() ? matching(kDocument) : documents;
 }
 
 std::string specImpactWalkMarkdown(const std::vector<SpecImpactRootWalk>& walk,

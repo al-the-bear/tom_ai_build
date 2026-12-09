@@ -27,11 +27,12 @@
  * `tom_som_dart_runtime`; pinned by `tom_som_conformance/corpus/impact_walk_cases.json`.
  */
 import {
+  CodeSpecsRouting,
   CodeSpecsRoutingVerdict,
   codeSpecsClassRouting,
   codeSpecsFieldRouting,
 } from './spec_codespecs_extract';
-import type { CodeSpecsRouting } from './spec_codespecs_extract';
+import type { CodeSpecsRoutingVerdictValue } from './spec_codespecs_extract';
 import { SpecDocument } from './spec_document';
 import { SpecClass, SpecField, SpecFieldKind, SpecModel, SpecRoot } from './spec_model';
 import { specPathJoin } from './spec_paths';
@@ -54,6 +55,11 @@ export const SpecImpactRowKind = {
 } as const;
 
 export type SpecImpactRowKindValue = (typeof SpecImpactRowKind)[keyof typeof SpecImpactRowKind];
+
+/** A key of a JSON object, read as a `Map` or a plain object. */
+function _jsonGet(j: Record<string, unknown> | Map<string, unknown>, key: string): unknown {
+  return j instanceof Map ? j.get(key) : j[key];
+}
 
 /** One row of the impact walk. */
 export class SpecImpactRow {
@@ -108,6 +114,40 @@ export class SpecImpactRow {
     this.routingDeclaredAt = props.routing.declaredAt;
   }
 
+  /**
+   * A row read back from {@link toJson}'s form (a walk's `--json` output): a
+   * plain object or a `Map` (as `parseOrderedJson` reads it).
+   */
+  static fromJson(j: Record<string, unknown> | Map<string, unknown>): SpecImpactRow {
+    const get = (key: string): unknown => _jsonGet(j, key);
+    const kind = Object.values(SpecImpactRowKind).find((k) => k === get('kind'));
+    if (kind === undefined) {
+      throw new Error(`spec_impact_walk: no row kind ${String(get('kind'))}`);
+    }
+    const verdict = Object.values(CodeSpecsRoutingVerdict).find((v) => v === get('routing'));
+    if (verdict === undefined) {
+      throw new Error(`spec_impact_walk: no routing verdict ${String(get('routing'))}`);
+    }
+    const items = get('items');
+    return new SpecImpactRow({
+      path: get('path') as string,
+      chain: get('chain') as string,
+      kind,
+      className: get('className') as string,
+      depth: Math.trunc(Number(get('depth'))),
+      filled: get('filled') as boolean,
+      values: Math.trunc(Number(get('values'))),
+      items: items === null || items === undefined ? null : Math.trunc(Number(items)),
+      routing: new CodeSpecsRouting({
+        path: get('path') as string,
+        className: get('className') as string,
+        verdict: verdict as CodeSpecsRoutingVerdictValue,
+        values: (get('routingValues') as unknown[]).map((v) => v as string),
+        declaredAt: get('routingDeclaredAt') as string,
+      }),
+    });
+  }
+
   toJson(): Record<string, unknown> {
     return {
       path: this.path,
@@ -140,6 +180,18 @@ export class SpecImpactRootWalk {
     this.sectionId = sectionId;
     this.present = present;
     this.rows = rows;
+  }
+
+  /** A root's walk read back from {@link toJson}'s form. */
+  static fromJson(j: Record<string, unknown> | Map<string, unknown>): SpecImpactRootWalk {
+    return new SpecImpactRootWalk(
+      _jsonGet(j, 'type') as string,
+      _jsonGet(j, 'sectionId') as string,
+      _jsonGet(j, 'present') as boolean,
+      (_jsonGet(j, 'rows') as unknown[]).map((r) =>
+        SpecImpactRow.fromJson(r as Record<string, unknown> | Map<string, unknown>),
+      ),
+    );
   }
 
   toJson(): Record<string, unknown> {
@@ -440,14 +492,19 @@ export function specImpactLevel(
 
 /**
  * The specification's current documents in a listing of the spec root: the
- * `*.tomspecs.yaml` files directly in a `phase*` folder. The numbered step
- * folders below hold round copies and are not the specification.
+ * `*.tomspecs.yaml` files directly in its `documents/` folder; only when it
+ * holds none, the older layout's — those directly in a `phase*` folder. The
+ * numbered step folders below hold round copies and are not the
+ * specification.
  */
 export function specImpactDocumentFiles(listing: string[]): string[] {
-  return listing
-    .map((p) => p.replace(/\\/g, '/').replace(/^\.\//, ''))
-    .filter((f) => /^phase[^/]*\/[^/]+\.tomspecs\.yaml$/.test(f))
-    .sort();
+  const files = listing.map((p) => p.replace(/\\/g, '/').replace(/^\.\//, ''));
+  const matching = (pattern: RegExp): string[] =>
+    files.filter((f) => pattern.test(f)).sort();
+  const documents = matching(/^documents\/[^/]+\.tomspecs\.yaml$/);
+  return documents.length > 0
+    ? documents
+    : matching(/^phase[^/]*\/[^/]+\.tomspecs\.yaml$/);
 }
 
 // --- the Markdown table ------------------------------------------------------

@@ -434,6 +434,7 @@ _IR = re.compile(r"^irspecs/[^/]+\.ir\.yaml$")
 _GATE_CHECKLIST = re.compile(r"^gates/G[^/]*\.checklist\.yaml$")
 _GATE_REPORT = re.compile(r"^quality/evidence/gates/[^/]+\.md$")
 _DOCUMENT_FILE = re.compile(r"^phase[^/]*/[^/]+\.tomspecs\.yaml$")
+_DOCUMENTS_FOLDER_FILE = re.compile(r"^documents/[^/]+\.tomspecs\.yaml$")
 
 
 def _matches(pattern: re.Pattern[str], text: str) -> bool:
@@ -506,10 +507,15 @@ def spec_impact_level(
 
 def spec_impact_document_files(listing: list[str]) -> list[str]:
     """The specification's current documents in a listing of the spec root:
-    the ``*.tomspecs.yaml`` files directly in a ``phase*`` folder. The
-    numbered step folders below hold round copies and are not the
+    the ``*.tomspecs.yaml`` files directly in its ``documents/`` folder; only
+    when it holds none, the older layout's — those directly in a ``phase*``
+    folder. The numbered step folders below hold round copies and are not the
     specification."""
-    return sorted(f for f in _normalise(listing) if _matches(_DOCUMENT_FILE, f))
+    files = _normalise(listing)
+    documents = sorted(f for f in files if _matches(_DOCUMENTS_FOLDER_FILE, f))
+    if documents:
+        return documents
+    return sorted(f for f in files if _matches(_DOCUMENT_FILE, f))
 
 
 # --- the Markdown table ------------------------------------------------------

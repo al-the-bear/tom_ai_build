@@ -17,11 +17,15 @@ import 'package:tom_specs_clitool/tom_specs_clitool.dart';
 ///   tomspecs :spec-impact-walk --spec-root <dir> [--out walk/all.md]
 ///   tomspecs :spec-impact-walk --spec-root <dir> --root SBP --out walk/sbp.md
 ///   tomspecs :spec-impact-walk --spec-root <dir> --tests <dir> --code <dir> --json
+///   tomspecs :spec-impact-walk --documents <release>/documents --json
 /// ```
 ///
 /// The documents are the `*.tomspecs.yaml` files directly in the spec root's
-/// `phase*` folders (the step folders below hold round copies), unless `--file`
-/// names them. The walk is the runtime's `spec_impact_walk`; this command only
+/// `documents/` folder — or, in the older layout, directly in its `phase*`
+/// folders (the step folders below hold round copies) — unless `--documents`
+/// names the folder (a release folder's `documents/`) or `--file` the files.
+/// The level is read from the spec root's listing, else from `--documents`'
+/// parent (the folder holding the phase and step folders). The walk is the runtime's `spec_impact_walk`; this command only
 /// finds the files, probes the folders and writes the result.
 Future<int> runSpecImpactWalk(List<String> arguments) async {
   try {
@@ -36,8 +40,17 @@ ArgParser specImpactWalkParser() => ArgParser()
   ..addOption(
     'spec-root',
     help:
-        'The specification folder: its phase*/ documents are read, its '
-        'listing gives the level. Required.',
+        'The specification folder: its documents/ (else, in the older '
+        'layout, its phase*/) documents are read, its listing gives the '
+        'level. Required unless --documents or --file is given.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'documents',
+    help:
+        'The folder holding the documents, read as given: its '
+        '*.tomspecs.yaml directly in it (a release folder\'s documents/). '
+        'Its parent gives the level unless --spec-root is given.',
     valueHelp: 'dir',
   )
   ..addMultiOption(
@@ -86,7 +99,8 @@ ArgParser specImpactWalkParser() => ArgParser()
 Never _usage(ArgParser parser, String message) {
   stderr.writeln('spec-impact-walk: $message');
   stderr.writeln(
-    'Usage: tomspecs :spec-impact-walk --spec-root <dir> [options]',
+    'Usage: tomspecs :spec-impact-walk (--spec-root <dir> | --documents <dir> '
+    '| --file <file>) [options]',
   );
   stderr.writeln(parser.usage);
   throw ToolExit(2);
@@ -102,23 +116,59 @@ Future<int> _main(List<String> arguments) async {
   }
   if (results.flag('help')) {
     stdout.writeln(
-      'Usage: tomspecs :spec-impact-walk --spec-root <dir> [options]',
+      'Usage: tomspecs :spec-impact-walk (--spec-root <dir> | --documents <dir> '
+      '| --file <file>) [options]',
     );
     stdout.writeln(parser.usage);
     return 0;
   }
   final specRoot = results.option('spec-root');
-  if (specRoot == null) _usage(parser, '--spec-root is required');
-  final rootDir = Directory(specRoot);
-  if (!rootDir.existsSync()) _usage(parser, 'no folder $specRoot');
+  final documentsDir = results.option('documents');
+  final given = results.multiOption('file');
+  if (specRoot == null && documentsDir == null && given.isEmpty) {
+    _usage(
+      parser,
+      '--spec-root is required unless --documents or --file is '
+      'given',
+    );
+  }
+  if (documentsDir != null && given.isNotEmpty) {
+    _usage(parser, '--documents and --file name the documents twice');
+  }
+  if (specRoot != null && !Directory(specRoot).existsSync()) {
+    _usage(parser, 'no folder $specRoot');
+  }
+  if (documentsDir != null && !Directory(documentsDir).existsSync()) {
+    _usage(parser, 'no folder $documentsDir');
+  }
 
   final model = somSpecModel;
-  final listing = _listing(rootDir);
-  final files = results.multiOption('file').isNotEmpty
-      ? results.multiOption('file')
+  // The level's listing: the spec root's, else the documents folder's
+  // parent's (the folder holding the phase and step folders); with --file
+  // alone, none.
+  final levelDir =
+      specRoot ??
+      (documentsDir == null
+          ? null
+          : p.dirname(p.normalize(p.absolute(documentsDir))));
+  final listing = levelDir == null ? <String>[] : _listing(Directory(levelDir));
+  final files = given.isNotEmpty
+      ? given
+      : documentsDir != null
+      ? [
+          for (final f
+              in Directory(documentsDir)
+                  .listSync()
+                  .whereType<File>()
+                  .map((f) => f.path)
+                  .where((f) => f.endsWith('.tomspecs.yaml'))
+                  .toList()
+                ..sort())
+            f,
+        ]
       : [
           for (final f in specImpactDocumentFiles(listing))
-            p.join(rootDir.path, f),
+            p.join(specRoot!, f),
         ];
 
   final documents = <String, SpecDocument>{};

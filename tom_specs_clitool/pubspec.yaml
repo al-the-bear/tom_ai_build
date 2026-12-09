@@ -47,7 +47,8 @@ dependencies:
   # 0.12.0: a cached summary is complete or not cached. 0.13.0: a bundle is
   # named by its dependency closure, so no run deletes a bundle another links
   # against. This CLI uses only GroupedPackageBundleBuilder and the embedder
-  # lookups, which 0.13.0's cache API changes leave as they are.
+  # lookups, which 0.13.0's cache API changes leave as they are. 0.14.0:
+  # path dependencies cacheable by content, opt-in; not used here.
   tom_analyzer_shared: ^0.14.0
   # Co-developed release-set siblings, resolved by path locally via
   # pubspec_overrides.yaml (excluded from publish); the published package uses
@@ -64,6 +65,10 @@ dependencies:
   # `deferredCodeSpecParts` from it (invariant PART-ROUTED's exemption) rather than
   # restating which CodeSpecs parts have no generated surface.
   tom_specs_core: ^0.5.8
+  # The CodeSpecs area catalogue (`package:tom_specs_model/codespecs_areas.dart`,
+  # which imports the runtime alone): :spec-impact-set maps a section's routing
+  # to its areas and IR documents.
+  tom_specs_model: ^1.19.0
 
 dev_dependencies:
   json_schema: ^5.2.2

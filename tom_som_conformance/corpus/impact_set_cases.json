@@ -1,0 +1,2053 @@
+{
+  "description": "The impact set of a release (RC-T4, tom_specs_release_cycles.md §RCY-PTH-P0): the change analyst's verdicts (impact/verdicts.yaml, per subtree: a verdict on a path applies below it unless a deeper one overrides it, for the change items it names) over the impact walk of the shared Demo document (model.meta.json, state.json as Demo, the absent Sidecar), the area catalogue and extracts of codespecs_extract_cases.json, a back-link index and a test mapping: the sections written and relied on, the CodeSpecs areas and IR documents, the tests and the code, per change item and in total; the findings (no set written) and refusals; impact/evaluation.md. Replayed by the Dart and TypeScript runtimes; their logs are golden/impact_set/<language>.log.",
+  "model": "model.meta.json",
+  "state": "state.json",
+  "codespecs": "codespecs_extract_cases.json",
+  "cases": [
+    {
+      "name": "before Phase 4: the routing only, no tests, no code",
+      "verdicts": "changeItems: [CHI-ITEM-1, CHI-ITEM-2]\nverdicts:\n  - path: DEMO\n    verdict: unaffected\n  - path: SIDE\n    verdict: unaffected\n  - path: DEMO/items\n    verdict: affected\n    changeItems: [CHI-ITEM-1]\n    reason: The items gain a status.\n  - path: DEMO/CARD-LST\n    verdict: needed\n    changeItems: [CHI-ITEM-1]\n    reason: The cards show the items.\n  - path: DEMO/CARD-LST-2\n    verdict: unaffected\n    changeItems: [CHI-ITEM-1]\n  - path: DEMO/notes\n    verdict: affected\n    changeItems: [CHI-ITEM-2]\n  - path: DEMO/REG\n    verdict: needed\n    changeItems: [CHI-ITEM-2]\n",
+      "extracts": false,
+      "backlinks": null,
+      "tests": null,
+      "product": "demo",
+      "version": "1.1.0",
+      "expect": {
+        "refused": null,
+        "result": {
+          "findings": [],
+          "set": {
+            "format": "impact-set",
+            "formatVersion": 1,
+            "product": "demo",
+            "version": "1.1.0",
+            "changeItems": [
+              "CHI-ITEM-1",
+              "CHI-ITEM-2"
+            ],
+            "written": [
+              {
+                "path": "DEMO/items",
+                "root": "DEMO",
+                "chain": "DEMO > items",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "form"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "path": "DEMO/items-1",
+                "root": "DEMO",
+                "chain": "DEMO > items > items-1",
+                "kind": "item",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "form"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "path": "DEMO/items-2",
+                "root": "DEMO",
+                "chain": "DEMO > items > items-2",
+                "kind": "item",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "form"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "path": "DEMO/notes",
+                "root": "DEMO",
+                "chain": "DEMO > notes",
+                "kind": "section",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              }
+            ],
+            "reliedOn": [
+              {
+                "path": "DEMO/CARD-LST",
+                "root": "DEMO",
+                "chain": "DEMO > CARD-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "viewState"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "path": "DEMO/CARD-LST-1",
+                "root": "DEMO",
+                "chain": "DEMO > CARD-LST > CARD-ALPHA",
+                "kind": "item",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "viewState"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "path": "DEMO/REG",
+                "root": "DEMO",
+                "chain": "DEMO > REG",
+                "kind": "complex",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "container"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST/*/RGS",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST > * > RGS",
+                "kind": "section",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST/*/RGN-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST > * > RGN-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST/*/RGN-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST > * > RGN-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RQE-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RQE-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RQE-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RQE-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGL-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGL-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGL-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGL-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST/*/RGS",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST > * > RGS",
+                "kind": "section",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST/*/RGN-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST > * > RGN-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST/*/RGN-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST > * > RGN-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO",
+                "kind": "complex",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "container"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO/CHO-ALP",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO > CHO-ALP",
+                "kind": "complex",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO/CHO-AL2",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO > CHO-AL2",
+                "kind": "complex",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO/CHO-BET",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO > CHO-BET",
+                "kind": "complex",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO/CHO-COM",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO > CHO-COM",
+                "kind": "complex",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGR-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGR-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGR-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGR-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              }
+            ],
+            "areas": [
+              {
+                "area": "CE-FM",
+                "part": "form",
+                "ir": "irspecs/CE-FM_form.ir.yaml",
+                "written": [
+                  "DEMO/items",
+                  "DEMO/items-1",
+                  "DEMO/items-2"
+                ],
+                "reliedOn": [],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "area": "CE-TX",
+                "part": "text",
+                "ir": "irspecs/CE-TX_text.ir.yaml",
+                "written": [
+                  "DEMO/notes"
+                ],
+                "reliedOn": [
+                  "DEMO/REG/CHO/CHO-ALP",
+                  "DEMO/REG/CHO/CHO-AL2",
+                  "DEMO/REG/CHO/CHO-BET",
+                  "DEMO/REG/CHO/CHO-COM"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "area": "CE-DB",
+                "part": "dataAccess",
+                "ir": "irspecs/CE-DB_data_access.ir.yaml",
+                "written": [],
+                "reliedOn": [
+                  "DEMO/REG/RGE-LST",
+                  "DEMO/REG/RGE-LST/*",
+                  "DEMO/REG/RGE-LST/*/RGS",
+                  "DEMO/REG/RGE-LST/*/RGN-LST",
+                  "DEMO/REG/RGE-LST/*/RGN-LST/*",
+                  "DEMO/REG/RQE-LST",
+                  "DEMO/REG/RQE-LST/*",
+                  "DEMO/REG/RGL-LST",
+                  "DEMO/REG/RGL-LST/*",
+                  "DEMO/REG/RGA-LST",
+                  "DEMO/REG/RGA-LST/*",
+                  "DEMO/REG/RGA-LST/*/RGS",
+                  "DEMO/REG/RGA-LST/*/RGN-LST",
+                  "DEMO/REG/RGA-LST/*/RGN-LST/*",
+                  "DEMO/REG/RGR-LST",
+                  "DEMO/REG/RGR-LST/*"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "area": "CE-ST",
+                "part": "viewState",
+                "ir": "irspecs/CE-ST_view_state.ir.yaml",
+                "written": [],
+                "reliedOn": [
+                  "DEMO/CARD-LST",
+                  "DEMO/CARD-LST-1"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              }
+            ],
+            "tests": [],
+            "code": [],
+            "byChangeItem": {
+              "CHI-ITEM-1": {
+                "written": [
+                  "DEMO/items",
+                  "DEMO/items-1",
+                  "DEMO/items-2"
+                ],
+                "reliedOn": [
+                  "DEMO/CARD-LST",
+                  "DEMO/CARD-LST-1"
+                ],
+                "areas": [
+                  "CE-FM",
+                  "CE-ST"
+                ],
+                "tests": [],
+                "code": []
+              },
+              "CHI-ITEM-2": {
+                "written": [
+                  "DEMO/notes"
+                ],
+                "reliedOn": [
+                  "DEMO/REG",
+                  "DEMO/REG/RGE-LST",
+                  "DEMO/REG/RGE-LST/*",
+                  "DEMO/REG/RGE-LST/*/RGS",
+                  "DEMO/REG/RGE-LST/*/RGN-LST",
+                  "DEMO/REG/RGE-LST/*/RGN-LST/*",
+                  "DEMO/REG/RQE-LST",
+                  "DEMO/REG/RQE-LST/*",
+                  "DEMO/REG/RGL-LST",
+                  "DEMO/REG/RGL-LST/*",
+                  "DEMO/REG/RGA-LST",
+                  "DEMO/REG/RGA-LST/*",
+                  "DEMO/REG/RGA-LST/*/RGS",
+                  "DEMO/REG/RGA-LST/*/RGN-LST",
+                  "DEMO/REG/RGA-LST/*/RGN-LST/*",
+                  "DEMO/REG/CHO",
+                  "DEMO/REG/CHO/CHO-ALP",
+                  "DEMO/REG/CHO/CHO-AL2",
+                  "DEMO/REG/CHO/CHO-BET",
+                  "DEMO/REG/CHO/CHO-COM",
+                  "DEMO/REG/RGR-LST",
+                  "DEMO/REG/RGR-LST/*"
+                ],
+                "areas": [
+                  "CE-TX",
+                  "CE-DB"
+                ],
+                "tests": [],
+                "code": []
+              }
+            },
+            "notes": [
+              "no CodeSpecs extracts: the areas come from the walk's routing only",
+              "no test mapping: the tests are left empty",
+              "no back-link index: the code is left empty"
+            ]
+          }
+        },
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this file.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-1, CHI-ITEM-2\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-1, CHI-ITEM-2 |  |\n| `SIDE` | unaffected | CHI-ITEM-1, CHI-ITEM-2 |  |\n| `DEMO/items` | affected | CHI-ITEM-1 | The items gain a status. |\n| `DEMO/CARD-LST` | needed | CHI-ITEM-1 | The cards show the items. |\n| `DEMO/CARD-LST-2` | unaffected | CHI-ITEM-1 |  |\n| `DEMO/notes` | affected | CHI-ITEM-2 |  |\n| `DEMO/REG` | needed | CHI-ITEM-2 |  |\n\n## Per Change Item\n\n### CHI-ITEM-1\n\n- Written: 3 section(s)\n- Relied on: 2 section(s)\n- CodeSpecs areas: CE-FM, CE-ST\n- Tests: -\n- Code: -\n\n### CHI-ITEM-2\n\n- Written: 1 section(s)\n- Relied on: 22 section(s)\n- CodeSpecs areas: CE-TX, CE-DB\n- Tests: -\n- Code: -\n\n## Notes\n\n- no CodeSpecs extracts: the areas come from the walk's routing only\n- no test mapping: the tests are left empty\n- no back-link index: the code is left empty\n"
+      }
+    },
+    {
+      "name": "with extracts, back-links and a test mapping",
+      "verdicts": "changeItems: [CHI-ITEM-1, CHI-ITEM-2]\nverdicts:\n  - path: DEMO\n    verdict: unaffected\n  - path: SIDE\n    verdict: unaffected\n  - path: DEMO/items\n    verdict: affected\n    changeItems: [CHI-ITEM-1]\n    reason: The items gain a status.\n  - path: DEMO/CARD-LST\n    verdict: needed\n    changeItems: [CHI-ITEM-1]\n    reason: The cards show the items.\n  - path: DEMO/CARD-LST-2\n    verdict: unaffected\n    changeItems: [CHI-ITEM-1]\n  - path: DEMO/notes\n    verdict: affected\n    changeItems: [CHI-ITEM-2]\n  - path: DEMO/REG\n    verdict: needed\n    changeItems: [CHI-ITEM-2]\n",
+      "extracts": true,
+      "backlinks": {
+        "format": "codespecs-backlinks",
+        "formatVersion": 1,
+        "inputs": {},
+        "declarations": [
+          {
+            "locus": "client",
+            "package": "demo_codespec_client",
+            "name": "DemoCardsView",
+            "owner": null,
+            "path": "lib/src/view_state/demo_cards_view.dart",
+            "kind": "classDecl",
+            "file": "lib/src/view_state/demo_cards_view.dart",
+            "line": 14,
+            "markers": [
+              "CsViewState"
+            ],
+            "codeSpec": null,
+            "docSpec": null,
+            "docSpecLine": null,
+            "tokens": [
+              "CARD-ALPHA"
+            ]
+          },
+          {
+            "locus": "shared",
+            "package": "demo_codespec_shared",
+            "name": "DemoTitle",
+            "owner": null,
+            "path": "lib/src/text/demo_title.dart",
+            "kind": "classDecl",
+            "file": "lib/src/text/demo_title.dart",
+            "line": 3,
+            "markers": [
+              "CsText"
+            ],
+            "codeSpec": null,
+            "docSpec": null,
+            "docSpecLine": null,
+            "tokens": [
+              "TTL"
+            ]
+          }
+        ]
+      },
+      "tests": "tests:\n  - test: test/items_test.dart\n    sections: [DEMO/items]\n  - test: test/card_alpha_test.dart\n    sections: [CARD-ALPHA]\n  - test: test/meta_test.dart\n    sections: [DEMO/META]\n",
+      "product": "demo",
+      "version": "1.1.0",
+      "expect": {
+        "refused": null,
+        "result": {
+          "findings": [],
+          "set": {
+            "format": "impact-set",
+            "formatVersion": 1,
+            "product": "demo",
+            "version": "1.1.0",
+            "changeItems": [
+              "CHI-ITEM-1",
+              "CHI-ITEM-2"
+            ],
+            "written": [
+              {
+                "path": "DEMO/items",
+                "root": "DEMO",
+                "chain": "DEMO > items",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "form"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "path": "DEMO/items-1",
+                "root": "DEMO",
+                "chain": "DEMO > items > items-1",
+                "kind": "item",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "form"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "path": "DEMO/items-2",
+                "root": "DEMO",
+                "chain": "DEMO > items > items-2",
+                "kind": "item",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "form"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "path": "DEMO/notes",
+                "root": "DEMO",
+                "chain": "DEMO > notes",
+                "kind": "section",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              }
+            ],
+            "reliedOn": [
+              {
+                "path": "DEMO/CARD-LST",
+                "root": "DEMO",
+                "chain": "DEMO > CARD-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "viewState"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "path": "DEMO/CARD-LST-1",
+                "root": "DEMO",
+                "chain": "DEMO > CARD-LST > CARD-ALPHA",
+                "kind": "item",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "viewState"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "path": "DEMO/REG",
+                "root": "DEMO",
+                "chain": "DEMO > REG",
+                "kind": "complex",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "container"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST/*/RGS",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST > * > RGS",
+                "kind": "section",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST/*/RGN-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST > * > RGN-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST/*/RGN-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST > * > RGN-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RQE-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RQE-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RQE-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RQE-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGL-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGL-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGL-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGL-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST/*/RGS",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST > * > RGS",
+                "kind": "section",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST/*/RGN-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST > * > RGN-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST/*/RGN-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST > * > RGN-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO",
+                "kind": "complex",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "container"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO/CHO-ALP",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO > CHO-ALP",
+                "kind": "complex",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO/CHO-AL2",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO > CHO-AL2",
+                "kind": "complex",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO/CHO-BET",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO > CHO-BET",
+                "kind": "complex",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO/CHO-COM",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO > CHO-COM",
+                "kind": "complex",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGR-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGR-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGR-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGR-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              }
+            ],
+            "areas": [
+              {
+                "area": "CE-FM",
+                "part": "form",
+                "ir": "irspecs/CE-FM_form.ir.yaml",
+                "written": [
+                  "DEMO/items",
+                  "DEMO/items-1",
+                  "DEMO/items-2"
+                ],
+                "reliedOn": [],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "area": "CE-TX",
+                "part": "text",
+                "ir": "irspecs/CE-TX_text.ir.yaml",
+                "written": [
+                  "DEMO/notes"
+                ],
+                "reliedOn": [
+                  "DEMO/REG/CHO/CHO-ALP",
+                  "DEMO/REG/CHO/CHO-AL2",
+                  "DEMO/REG/CHO/CHO-BET",
+                  "DEMO/REG/CHO/CHO-COM"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "area": "CE-DB",
+                "part": "dataAccess",
+                "ir": "irspecs/CE-DB_data_access.ir.yaml",
+                "written": [],
+                "reliedOn": [
+                  "DEMO/REG/RGE-LST",
+                  "DEMO/REG/RGE-LST/*",
+                  "DEMO/REG/RGE-LST/*/RGS",
+                  "DEMO/REG/RGE-LST/*/RGN-LST",
+                  "DEMO/REG/RGE-LST/*/RGN-LST/*",
+                  "DEMO/REG/RQE-LST",
+                  "DEMO/REG/RQE-LST/*",
+                  "DEMO/REG/RGL-LST",
+                  "DEMO/REG/RGL-LST/*",
+                  "DEMO/REG/RGA-LST",
+                  "DEMO/REG/RGA-LST/*",
+                  "DEMO/REG/RGA-LST/*/RGS",
+                  "DEMO/REG/RGA-LST/*/RGN-LST",
+                  "DEMO/REG/RGA-LST/*/RGN-LST/*",
+                  "DEMO/REG/RGR-LST",
+                  "DEMO/REG/RGR-LST/*"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-2"
+                ]
+              },
+              {
+                "area": "CE-ST",
+                "part": "viewState",
+                "ir": "irspecs/CE-ST_view_state.ir.yaml",
+                "written": [],
+                "reliedOn": [
+                  "DEMO/CARD-LST",
+                  "DEMO/CARD-LST-1"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              }
+            ],
+            "tests": [
+              {
+                "test": "test/items_test.dart",
+                "written": [
+                  "DEMO/items",
+                  "DEMO/items-1",
+                  "DEMO/items-2"
+                ],
+                "reliedOn": [],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              },
+              {
+                "test": "test/card_alpha_test.dart",
+                "written": [],
+                "reliedOn": [
+                  "DEMO/CARD-LST-1"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              }
+            ],
+            "code": [
+              {
+                "locus": "client",
+                "package": "demo_codespec_client",
+                "name": "DemoCardsView",
+                "file": "lib/src/view_state/demo_cards_view.dart",
+                "line": 14,
+                "written": [],
+                "reliedOn": [
+                  "DEMO/CARD-LST-1"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ]
+              }
+            ],
+            "byChangeItem": {
+              "CHI-ITEM-1": {
+                "written": [
+                  "DEMO/items",
+                  "DEMO/items-1",
+                  "DEMO/items-2"
+                ],
+                "reliedOn": [
+                  "DEMO/CARD-LST",
+                  "DEMO/CARD-LST-1"
+                ],
+                "areas": [
+                  "CE-FM",
+                  "CE-ST"
+                ],
+                "tests": [
+                  "test/items_test.dart",
+                  "test/card_alpha_test.dart"
+                ],
+                "code": [
+                  "lib/src/view_state/demo_cards_view.dart:14"
+                ]
+              },
+              "CHI-ITEM-2": {
+                "written": [
+                  "DEMO/notes"
+                ],
+                "reliedOn": [
+                  "DEMO/REG",
+                  "DEMO/REG/RGE-LST",
+                  "DEMO/REG/RGE-LST/*",
+                  "DEMO/REG/RGE-LST/*/RGS",
+                  "DEMO/REG/RGE-LST/*/RGN-LST",
+                  "DEMO/REG/RGE-LST/*/RGN-LST/*",
+                  "DEMO/REG/RQE-LST",
+                  "DEMO/REG/RQE-LST/*",
+                  "DEMO/REG/RGL-LST",
+                  "DEMO/REG/RGL-LST/*",
+                  "DEMO/REG/RGA-LST",
+                  "DEMO/REG/RGA-LST/*",
+                  "DEMO/REG/RGA-LST/*/RGS",
+                  "DEMO/REG/RGA-LST/*/RGN-LST",
+                  "DEMO/REG/RGA-LST/*/RGN-LST/*",
+                  "DEMO/REG/CHO",
+                  "DEMO/REG/CHO/CHO-ALP",
+                  "DEMO/REG/CHO/CHO-AL2",
+                  "DEMO/REG/CHO/CHO-BET",
+                  "DEMO/REG/CHO/CHO-COM",
+                  "DEMO/REG/RGR-LST",
+                  "DEMO/REG/RGR-LST/*"
+                ],
+                "areas": [
+                  "CE-TX",
+                  "CE-DB"
+                ],
+                "tests": [],
+                "code": []
+              }
+            },
+            "notes": []
+          }
+        },
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this file.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-1, CHI-ITEM-2\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-1, CHI-ITEM-2 |  |\n| `SIDE` | unaffected | CHI-ITEM-1, CHI-ITEM-2 |  |\n| `DEMO/items` | affected | CHI-ITEM-1 | The items gain a status. |\n| `DEMO/CARD-LST` | needed | CHI-ITEM-1 | The cards show the items. |\n| `DEMO/CARD-LST-2` | unaffected | CHI-ITEM-1 |  |\n| `DEMO/notes` | affected | CHI-ITEM-2 |  |\n| `DEMO/REG` | needed | CHI-ITEM-2 |  |\n\n## Per Change Item\n\n### CHI-ITEM-1\n\n- Written: 3 section(s)\n- Relied on: 2 section(s)\n- CodeSpecs areas: CE-FM, CE-ST\n- Tests: test/items_test.dart, test/card_alpha_test.dart\n- Code: lib/src/view_state/demo_cards_view.dart:14\n\n### CHI-ITEM-2\n\n- Written: 1 section(s)\n- Relied on: 22 section(s)\n- CodeSpecs areas: CE-TX, CE-DB\n- Tests: -\n- Code: -\n"
+      }
+    },
+    {
+      "name": "a deeper verdict overrides; items default to the file's",
+      "verdicts": "changeItems: [CHI-ITEM-3]\nverdicts:\n  - path: DEMO\n    verdict: affected\n  - path: DEMO/META\n    verdict: unaffected\n  - path: DEMO/REG\n    verdict: needed\n  - path: SIDE\n    verdict: unaffected\n",
+      "extracts": false,
+      "backlinks": null,
+      "tests": null,
+      "product": null,
+      "version": null,
+      "expect": {
+        "refused": null,
+        "result": {
+          "findings": [],
+          "set": {
+            "format": "impact-set",
+            "formatVersion": 1,
+            "product": null,
+            "version": null,
+            "changeItems": [
+              "CHI-ITEM-3"
+            ],
+            "written": [
+              {
+                "path": "DEMO",
+                "root": "DEMO",
+                "chain": "DEMO",
+                "kind": "root",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "form",
+                  "viewState"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/items",
+                "root": "DEMO",
+                "chain": "DEMO > items",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "form"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/items-1",
+                "root": "DEMO",
+                "chain": "DEMO > items > items-1",
+                "kind": "item",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "form"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/items-2",
+                "root": "DEMO",
+                "chain": "DEMO > items > items-2",
+                "kind": "item",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "form"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REF-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REF-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "form",
+                  "viewState"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/CARD-LST",
+                "root": "DEMO",
+                "chain": "DEMO > CARD-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "viewState"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/CARD-LST-1",
+                "root": "DEMO",
+                "chain": "DEMO > CARD-LST > CARD-ALPHA",
+                "kind": "item",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "viewState"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/CARD-LST-2",
+                "root": "DEMO",
+                "chain": "DEMO > CARD-LST > CARD-2",
+                "kind": "item",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "viewState"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/control",
+                "root": "DEMO",
+                "chain": "DEMO > control",
+                "kind": "complex",
+                "routing": "feedsProcess",
+                "routingValues": [
+                  "doc"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/notes",
+                "root": "DEMO",
+                "chain": "DEMO > notes",
+                "kind": "section",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/MIX",
+                "root": "DEMO",
+                "chain": "DEMO > MIX",
+                "kind": "section",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/DLV-LST",
+                "root": "DEMO",
+                "chain": "DEMO > DLV-LST",
+                "kind": "list",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "generation"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/DLV-LST-1",
+                "root": "DEMO",
+                "chain": "DEMO > DLV-LST > DLV-1",
+                "kind": "item",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "generation"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/DLV-LST-1/DLR-LST",
+                "root": "DEMO",
+                "chain": "DEMO > DLV-LST > DLV-1 > DLR-LST",
+                "kind": "list",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "generation"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/DLV-LST-1/DLR-LST-1",
+                "root": "DEMO",
+                "chain": "DEMO > DLV-LST > DLV-1 > DLR-LST > DLR-1",
+                "kind": "item",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "generation"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/DLV-LST-1/DLE-LST",
+                "root": "DEMO",
+                "chain": "DEMO > DLV-LST > DLV-1 > DLE-LST",
+                "kind": "list",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "generation"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/DLV-LST-1/DLE-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > DLV-LST > DLV-1 > DLE-LST > *",
+                "kind": "template",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "generation"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/DLV-LST-2",
+                "root": "DEMO",
+                "chain": "DEMO > DLV-LST > DLV-2",
+                "kind": "item",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "generation"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/DLV-LST-2/DLR-LST",
+                "root": "DEMO",
+                "chain": "DEMO > DLV-LST > DLV-2 > DLR-LST",
+                "kind": "list",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "generation"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/DLV-LST-2/DLR-LST-1",
+                "root": "DEMO",
+                "chain": "DEMO > DLV-LST > DLV-2 > DLR-LST > DLR-1",
+                "kind": "item",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "generation"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/DLV-LST-2/DLR-LST-2",
+                "root": "DEMO",
+                "chain": "DEMO > DLV-LST > DLV-2 > DLR-LST > DLR-2",
+                "kind": "item",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "generation"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/DLV-LST-2/DLE-LST",
+                "root": "DEMO",
+                "chain": "DEMO > DLV-LST > DLV-2 > DLE-LST",
+                "kind": "list",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "generation"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/DLV-LST-2/DLE-LST-1",
+                "root": "DEMO",
+                "chain": "DEMO > DLV-LST > DLV-2 > DLE-LST > DLE-1",
+                "kind": "item",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "generation"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              }
+            ],
+            "reliedOn": [
+              {
+                "path": "DEMO/REG",
+                "root": "DEMO",
+                "chain": "DEMO > REG",
+                "kind": "complex",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "container"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST/*/RGS",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST > * > RGS",
+                "kind": "section",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST/*/RGN-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST > * > RGN-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGE-LST/*/RGN-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGE-LST > * > RGN-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RQE-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RQE-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RQE-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RQE-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGL-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGL-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGL-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGL-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST/*/RGS",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST > * > RGS",
+                "kind": "section",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST/*/RGN-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST > * > RGN-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGA-LST/*/RGN-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGA-LST > * > RGN-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO",
+                "kind": "complex",
+                "routing": "feedsNothing",
+                "routingValues": [
+                  "container"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO/CHO-ALP",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO > CHO-ALP",
+                "kind": "complex",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO/CHO-AL2",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO > CHO-AL2",
+                "kind": "complex",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO/CHO-BET",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO > CHO-BET",
+                "kind": "complex",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/CHO/CHO-COM",
+                "root": "DEMO",
+                "chain": "DEMO > REG > CHO > CHO-COM",
+                "kind": "complex",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "text"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGR-LST",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGR-LST",
+                "kind": "list",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "path": "DEMO/REG/RGR-LST/*",
+                "root": "DEMO",
+                "chain": "DEMO > REG > RGR-LST > *",
+                "kind": "template",
+                "routing": "feedsCode",
+                "routingValues": [
+                  "dataAccess"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              }
+            ],
+            "areas": [
+              {
+                "area": "CE-FM",
+                "part": "form",
+                "ir": "irspecs/CE-FM_form.ir.yaml",
+                "written": [
+                  "DEMO",
+                  "DEMO/items",
+                  "DEMO/items-1",
+                  "DEMO/items-2",
+                  "DEMO/REF-LST"
+                ],
+                "reliedOn": [],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "area": "CE-TX",
+                "part": "text",
+                "ir": "irspecs/CE-TX_text.ir.yaml",
+                "written": [
+                  "DEMO/notes",
+                  "DEMO/MIX"
+                ],
+                "reliedOn": [
+                  "DEMO/REG/CHO/CHO-ALP",
+                  "DEMO/REG/CHO/CHO-AL2",
+                  "DEMO/REG/CHO/CHO-BET",
+                  "DEMO/REG/CHO/CHO-COM"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "area": "CE-DB",
+                "part": "dataAccess",
+                "ir": "irspecs/CE-DB_data_access.ir.yaml",
+                "written": [],
+                "reliedOn": [
+                  "DEMO/REG/RGE-LST",
+                  "DEMO/REG/RGE-LST/*",
+                  "DEMO/REG/RGE-LST/*/RGS",
+                  "DEMO/REG/RGE-LST/*/RGN-LST",
+                  "DEMO/REG/RGE-LST/*/RGN-LST/*",
+                  "DEMO/REG/RQE-LST",
+                  "DEMO/REG/RQE-LST/*",
+                  "DEMO/REG/RGL-LST",
+                  "DEMO/REG/RGL-LST/*",
+                  "DEMO/REG/RGA-LST",
+                  "DEMO/REG/RGA-LST/*",
+                  "DEMO/REG/RGA-LST/*/RGS",
+                  "DEMO/REG/RGA-LST/*/RGN-LST",
+                  "DEMO/REG/RGA-LST/*/RGN-LST/*",
+                  "DEMO/REG/RGR-LST",
+                  "DEMO/REG/RGR-LST/*"
+                ],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              },
+              {
+                "area": "CE-ST",
+                "part": "viewState",
+                "ir": "irspecs/CE-ST_view_state.ir.yaml",
+                "written": [
+                  "DEMO",
+                  "DEMO/REF-LST",
+                  "DEMO/CARD-LST",
+                  "DEMO/CARD-LST-1",
+                  "DEMO/CARD-LST-2"
+                ],
+                "reliedOn": [],
+                "changeItems": [
+                  "CHI-ITEM-3"
+                ]
+              }
+            ],
+            "tests": [],
+            "code": [],
+            "byChangeItem": {
+              "CHI-ITEM-3": {
+                "written": [
+                  "DEMO",
+                  "DEMO/items",
+                  "DEMO/items-1",
+                  "DEMO/items-2",
+                  "DEMO/REF-LST",
+                  "DEMO/CARD-LST",
+                  "DEMO/CARD-LST-1",
+                  "DEMO/CARD-LST-2",
+                  "DEMO/control",
+                  "DEMO/notes",
+                  "DEMO/MIX",
+                  "DEMO/DLV-LST",
+                  "DEMO/DLV-LST-1",
+                  "DEMO/DLV-LST-1/DLR-LST",
+                  "DEMO/DLV-LST-1/DLR-LST-1",
+                  "DEMO/DLV-LST-1/DLE-LST",
+                  "DEMO/DLV-LST-1/DLE-LST/*",
+                  "DEMO/DLV-LST-2",
+                  "DEMO/DLV-LST-2/DLR-LST",
+                  "DEMO/DLV-LST-2/DLR-LST-1",
+                  "DEMO/DLV-LST-2/DLR-LST-2",
+                  "DEMO/DLV-LST-2/DLE-LST",
+                  "DEMO/DLV-LST-2/DLE-LST-1"
+                ],
+                "reliedOn": [
+                  "DEMO/REG",
+                  "DEMO/REG/RGE-LST",
+                  "DEMO/REG/RGE-LST/*",
+                  "DEMO/REG/RGE-LST/*/RGS",
+                  "DEMO/REG/RGE-LST/*/RGN-LST",
+                  "DEMO/REG/RGE-LST/*/RGN-LST/*",
+                  "DEMO/REG/RQE-LST",
+                  "DEMO/REG/RQE-LST/*",
+                  "DEMO/REG/RGL-LST",
+                  "DEMO/REG/RGL-LST/*",
+                  "DEMO/REG/RGA-LST",
+                  "DEMO/REG/RGA-LST/*",
+                  "DEMO/REG/RGA-LST/*/RGS",
+                  "DEMO/REG/RGA-LST/*/RGN-LST",
+                  "DEMO/REG/RGA-LST/*/RGN-LST/*",
+                  "DEMO/REG/CHO",
+                  "DEMO/REG/CHO/CHO-ALP",
+                  "DEMO/REG/CHO/CHO-AL2",
+                  "DEMO/REG/CHO/CHO-BET",
+                  "DEMO/REG/CHO/CHO-COM",
+                  "DEMO/REG/RGR-LST",
+                  "DEMO/REG/RGR-LST/*"
+                ],
+                "areas": [
+                  "CE-FM",
+                  "CE-TX",
+                  "CE-DB",
+                  "CE-ST"
+                ],
+                "tests": [],
+                "code": []
+              }
+            },
+            "notes": [
+              "no CodeSpecs extracts: the areas come from the walk's routing only",
+              "no test mapping: the tests are left empty",
+              "no back-link index: the code is left empty"
+            ]
+          }
+        },
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this file.\n\nChange items: CHI-ITEM-3\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | affected | CHI-ITEM-3 |  |\n| `DEMO/META` | unaffected | CHI-ITEM-3 |  |\n| `DEMO/REG` | needed | CHI-ITEM-3 |  |\n| `SIDE` | unaffected | CHI-ITEM-3 |  |\n\n## Per Change Item\n\n### CHI-ITEM-3\n\n- Written: 23 section(s)\n- Relied on: 22 section(s)\n- CodeSpecs areas: CE-FM, CE-TX, CE-DB, CE-ST\n- Tests: -\n- Code: -\n\n## Notes\n\n- no CodeSpecs extracts: the areas come from the walk's routing only\n- no test mapping: the tests are left empty\n- no back-link index: the code is left empty\n"
+      }
+    },
+    {
+      "name": "a missing verdict: the topmost section named",
+      "verdicts": "changeItems: [CHI-ITEM-1, CHI-ITEM-2]\nverdicts:\n  - path: DEMO\n    verdict: unaffected\n    changeItems: [CHI-ITEM-1]\n  - path: DEMO/items\n    verdict: affected\n    changeItems: [CHI-ITEM-2]\n",
+      "extracts": false,
+      "backlinks": null,
+      "tests": null,
+      "product": "demo",
+      "version": "1.1.0",
+      "expect": {
+        "refused": null,
+        "result": {
+          "findings": [
+            {
+              "code": "missingVerdict",
+              "path": "DEMO",
+              "changeItems": [
+                "CHI-ITEM-2"
+              ],
+              "message": "DEMO and the sections below it have no verdict for CHI-ITEM-2"
+            },
+            {
+              "code": "missingVerdict",
+              "path": "SIDE",
+              "changeItems": [
+                "CHI-ITEM-1",
+                "CHI-ITEM-2"
+              ],
+              "message": "SIDE and the sections below it have no verdict for CHI-ITEM-1, CHI-ITEM-2"
+            }
+          ],
+          "set": null
+        },
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this file.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-1, CHI-ITEM-2\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-1 |  |\n| `DEMO/items` | affected | CHI-ITEM-2 |  |\n\n## Findings\n\nThe impact set is not written until these are resolved.\n\n- `missingVerdict`: DEMO and the sections below it have no verdict for CHI-ITEM-2\n- `missingVerdict`: SIDE and the sections below it have no verdict for CHI-ITEM-1, CHI-ITEM-2\n"
+      }
+    },
+    {
+      "name": "an unknown path, an invalid verdict, an unknown item, a duplicate",
+      "verdicts": "changeItems: [CHI-ITEM-1]\nverdicts:\n  - path: DEMO\n    verdict: unaffected\n  - path: SIDE\n    verdict: unaffected\n  - path: DEMO/nowhere\n    verdict: affected\n  - path: DEMO/items\n    verdict: changed\n  - path: DEMO/notes\n    verdict: needed\n    changeItems: [CHI-ITEM-9]\n  - path: DEMO\n    verdict: affected\n",
+      "extracts": false,
+      "backlinks": null,
+      "tests": null,
+      "product": "demo",
+      "version": "1.1.0",
+      "expect": {
+        "refused": null,
+        "result": {
+          "findings": [
+            {
+              "code": "unknownPath",
+              "path": "DEMO/nowhere",
+              "changeItems": [
+                "CHI-ITEM-1"
+              ],
+              "message": "the walk holds no section DEMO/nowhere"
+            },
+            {
+              "code": "invalidVerdict",
+              "path": "DEMO/items",
+              "changeItems": [
+                "CHI-ITEM-1"
+              ],
+              "message": "\"changed\" is none of affected, needed, unaffected"
+            },
+            {
+              "code": "unknownChangeItem",
+              "path": "DEMO/notes",
+              "changeItems": [
+                "CHI-ITEM-9"
+              ],
+              "message": "the verdict on DEMO/notes names CHI-ITEM-9, which the file does not judge"
+            },
+            {
+              "code": "duplicateVerdict",
+              "path": "DEMO",
+              "changeItems": [
+                "CHI-ITEM-1"
+              ],
+              "message": "DEMO has two verdicts for CHI-ITEM-1"
+            }
+          ],
+          "set": null
+        },
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this file.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-1\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-1 |  |\n| `SIDE` | unaffected | CHI-ITEM-1 |  |\n| `DEMO/nowhere` | affected | CHI-ITEM-1 |  |\n| `DEMO/items` | changed | CHI-ITEM-1 |  |\n| `DEMO/notes` | needed | CHI-ITEM-9 |  |\n| `DEMO` | affected | CHI-ITEM-1 |  |\n\n## Findings\n\nThe impact set is not written until these are resolved.\n\n- `unknownPath`: the walk holds no section DEMO/nowhere\n- `invalidVerdict`: \"changed\" is none of affected, needed, unaffected\n- `unknownChangeItem`: the verdict on DEMO/notes names CHI-ITEM-9, which the file does not judge\n- `duplicateVerdict`: DEMO has two verdicts for CHI-ITEM-1\n"
+      }
+    },
+    {
+      "name": "no change item judged",
+      "verdicts": "verdicts:\n  - path: DEMO\n    verdict: unaffected\n  - path: SIDE\n    verdict: unaffected\n",
+      "extracts": false,
+      "backlinks": null,
+      "tests": null,
+      "product": "demo",
+      "version": "1.1.0",
+      "expect": {
+        "refused": null,
+        "result": {
+          "findings": [
+            {
+              "code": "noChangeItems",
+              "path": null,
+              "changeItems": [],
+              "message": "the verdicts judge no change item"
+            }
+          ],
+          "set": null
+        },
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this file.\n\nRelease: demo 1.1.0\nChange items: -\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected |  |  |\n| `SIDE` | unaffected |  |  |\n\n## Findings\n\nThe impact set is not written until these are resolved.\n\n- `noChangeItems`: the verdicts judge no change item\n"
+      }
+    },
+    {
+      "name": "verdicts that do not read",
+      "verdicts": "verdicts: [ {path: DEMO}",
+      "extracts": false,
+      "backlinks": null,
+      "tests": null,
+      "product": "demo",
+      "version": "1.1.0",
+      "expect": {
+        "refused": {
+          "code": "verdictsInvalid",
+          "message": "the verdicts do not read: the YAML does not parse at line 1"
+        },
+        "result": null,
+        "evaluation": null
+      }
+    },
+    {
+      "name": "a test mapping that does not read",
+      "verdicts": "changeItems: [CHI-ITEM-1, CHI-ITEM-2]\nverdicts:\n  - path: DEMO\n    verdict: unaffected\n  - path: SIDE\n    verdict: unaffected\n  - path: DEMO/items\n    verdict: affected\n    changeItems: [CHI-ITEM-1]\n    reason: The items gain a status.\n  - path: DEMO/CARD-LST\n    verdict: needed\n    changeItems: [CHI-ITEM-1]\n    reason: The cards show the items.\n  - path: DEMO/CARD-LST-2\n    verdict: unaffected\n    changeItems: [CHI-ITEM-1]\n  - path: DEMO/notes\n    verdict: affected\n    changeItems: [CHI-ITEM-2]\n  - path: DEMO/REG\n    verdict: needed\n    changeItems: [CHI-ITEM-2]\n",
+      "extracts": false,
+      "backlinks": null,
+      "tests": "tests: 3",
+      "product": "demo",
+      "version": "1.1.0",
+      "expect": {
+        "refused": {
+          "code": "testsMapInvalid",
+          "message": "the test mapping does not read: it has no tests list"
+        },
+        "result": null,
+        "evaluation": null
+      }
+    }
+  ]
+}

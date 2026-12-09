@@ -1742,3 +1742,159 @@ exceptions:
       and TypeScript runtimes (04_rcy7), both replaying
       `corpus/diff_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: byChangeItem
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set of a release (RC-T4,
+      `tom_specs_release_cycles.md` §RCY-PTH-P0): `impactSet` (its set's
+      `reliedOn` and `byChangeItem`, its findings `missingVerdict`,
+      `unknownPath`, `invalidVerdict`, `unknownChangeItem`,
+      `duplicateVerdict`, `noChangeItems`), `SpecImpactVerdicts.read` and
+      `readImpactTestsMap` (refusals `verdictsInvalid`, `testsMapInvalid`)
+      exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
+      `corpus/impact_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: duplicateVerdict
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set of a release (RC-T4,
+      `tom_specs_release_cycles.md` §RCY-PTH-P0): `impactSet` (its set's
+      `reliedOn` and `byChangeItem`, its findings `missingVerdict`,
+      `unknownPath`, `invalidVerdict`, `unknownChangeItem`,
+      `duplicateVerdict`, `noChangeItems`), `SpecImpactVerdicts.read` and
+      `readImpactTestsMap` (refusals `verdictsInvalid`, `testsMapInvalid`)
+      exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
+      `corpus/impact_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: invalidVerdict
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set of a release (RC-T4,
+      `tom_specs_release_cycles.md` §RCY-PTH-P0): `impactSet` (its set's
+      `reliedOn` and `byChangeItem`, its findings `missingVerdict`,
+      `unknownPath`, `invalidVerdict`, `unknownChangeItem`,
+      `duplicateVerdict`, `noChangeItems`), `SpecImpactVerdicts.read` and
+      `readImpactTestsMap` (refusals `verdictsInvalid`, `testsMapInvalid`)
+      exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
+      `corpus/impact_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: missingVerdict
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set of a release (RC-T4,
+      `tom_specs_release_cycles.md` §RCY-PTH-P0): `impactSet` (its set's
+      `reliedOn` and `byChangeItem`, its findings `missingVerdict`,
+      `unknownPath`, `invalidVerdict`, `unknownChangeItem`,
+      `duplicateVerdict`, `noChangeItems`), `SpecImpactVerdicts.read` and
+      `readImpactTestsMap` (refusals `verdictsInvalid`, `testsMapInvalid`)
+      exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
+      `corpus/impact_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: noChangeItems
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set of a release (RC-T4,
+      `tom_specs_release_cycles.md` §RCY-PTH-P0): `impactSet` (its set's
+      `reliedOn` and `byChangeItem`, its findings `missingVerdict`,
+      `unknownPath`, `invalidVerdict`, `unknownChangeItem`,
+      `duplicateVerdict`, `noChangeItems`), `SpecImpactVerdicts.read` and
+      `readImpactTestsMap` (refusals `verdictsInvalid`, `testsMapInvalid`)
+      exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
+      `corpus/impact_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: reliedOn
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set of a release (RC-T4,
+      `tom_specs_release_cycles.md` §RCY-PTH-P0): `impactSet` (its set's
+      `reliedOn` and `byChangeItem`, its findings `missingVerdict`,
+      `unknownPath`, `invalidVerdict`, `unknownChangeItem`,
+      `duplicateVerdict`, `noChangeItems`), `SpecImpactVerdicts.read` and
+      `readImpactTestsMap` (refusals `verdictsInvalid`, `testsMapInvalid`)
+      exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
+      `corpus/impact_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: testsMapInvalid
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set of a release (RC-T4,
+      `tom_specs_release_cycles.md` §RCY-PTH-P0): `impactSet` (its set's
+      `reliedOn` and `byChangeItem`, its findings `missingVerdict`,
+      `unknownPath`, `invalidVerdict`, `unknownChangeItem`,
+      `duplicateVerdict`, `noChangeItems`), `SpecImpactVerdicts.read` and
+      `readImpactTestsMap` (refusals `verdictsInvalid`, `testsMapInvalid`)
+      exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
+      `corpus/impact_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: unknownChangeItem
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set of a release (RC-T4,
+      `tom_specs_release_cycles.md` §RCY-PTH-P0): `impactSet` (its set's
+      `reliedOn` and `byChangeItem`, its findings `missingVerdict`,
+      `unknownPath`, `invalidVerdict`, `unknownChangeItem`,
+      `duplicateVerdict`, `noChangeItems`), `SpecImpactVerdicts.read` and
+      `readImpactTestsMap` (refusals `verdictsInvalid`, `testsMapInvalid`)
+      exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
+      `corpus/impact_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: unknownPath
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set of a release (RC-T4,
+      `tom_specs_release_cycles.md` §RCY-PTH-P0): `impactSet` (its set's
+      `reliedOn` and `byChangeItem`, its findings `missingVerdict`,
+      `unknownPath`, `invalidVerdict`, `unknownChangeItem`,
+      `duplicateVerdict`, `noChangeItems`), `SpecImpactVerdicts.read` and
+      `readImpactTestsMap` (refusals `verdictsInvalid`, `testsMapInvalid`)
+      exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
+      `corpus/impact_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: verdictsInvalid
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set of a release (RC-T4,
+      `tom_specs_release_cycles.md` §RCY-PTH-P0): `impactSet` (its set's
+      `reliedOn` and `byChangeItem`, its findings `missingVerdict`,
+      `unknownPath`, `invalidVerdict`, `unknownChangeItem`,
+      `duplicateVerdict`, `noChangeItems`), `SpecImpactVerdicts.read` and
+      `readImpactTestsMap` (refusals `verdictsInvalid`, `testsMapInvalid`)
+      exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
+      `corpus/impact_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: impactEvaluationMarkdown
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set of a release (RC-T4,
+      `tom_specs_release_cycles.md` §RCY-PTH-P0): `impactSet` (its set's
+      `reliedOn` and `byChangeItem`, its findings `missingVerdict`,
+      `unknownPath`, `invalidVerdict`, `unknownChangeItem`,
+      `duplicateVerdict`, `noChangeItems`), `SpecImpactVerdicts.read` and
+      `readImpactTestsMap` (refusals `verdictsInvalid`, `testsMapInvalid`)
+      exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
+      `corpus/impact_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: readImpactTestsMap
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set of a release (RC-T4,
+      `tom_specs_release_cycles.md` §RCY-PTH-P0): `impactSet` (its set's
+      `reliedOn` and `byChangeItem`, its findings `missingVerdict`,
+      `unknownPath`, `invalidVerdict`, `unknownChangeItem`,
+      `duplicateVerdict`, `noChangeItems`), `SpecImpactVerdicts.read` and
+      `readImpactTestsMap` (refusals `verdictsInvalid`, `testsMapInvalid`)
+      exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
+      `corpus/impact_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.

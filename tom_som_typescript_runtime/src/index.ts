@@ -739,3 +739,28 @@ export type {
   SpecDiffRefusalCodeValue,
   SpecDiffOptions,
 } from './release/spec_diff';
+// the impact set of a release's change set: the sections written and relied
+// on, their CodeSpecs areas, tests and code, per change item (RC-T4,
+// tom_specs_release_cycles.md §RCY-PTH-P0)
+export {
+  K_IMPACT_SET_FORMAT,
+  K_IMPACT_SET_FORMAT_VERSION,
+  SpecImpactVerdictKind,
+  SpecImpactSetRefusalCode,
+  SpecImpactSetRefusal,
+  SpecImpactVerdict,
+  SpecImpactVerdicts,
+  SpecImpactTestMapping,
+  readImpactTestsMap,
+  SpecImpactFindingCode,
+  SpecImpactFinding,
+  SpecImpactSet,
+  impactSet,
+  impactEvaluationMarkdown,
+} from './release/spec_impact_set';
+export type {
+  SpecImpactVerdictKindValue,
+  SpecImpactSetRefusalCodeValue,
+  SpecImpactFindingCodeValue,
+  ImpactSetOptions,
+} from './release/spec_impact_set';

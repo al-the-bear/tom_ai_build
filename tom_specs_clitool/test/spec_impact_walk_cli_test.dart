@@ -1,6 +1,7 @@
 /// `tomspecs :spec-impact-walk`: the impact walk of the change mode over a
-/// spec root — the documents found in its `phase*` folders (not the step
-/// folders below them), every root walked (an absent one too), the level read
+/// spec root — the documents found in its `documents/` folder, else in its
+/// `phase*` folders (not the step folders below them), or in a folder given
+/// with `--documents`, every root walked (an absent one too), the level read
 /// from the listing, the output as Markdown or JSON.
 ///
 /// The subject is the Meridian Solution Blueprint shipped with
@@ -96,6 +97,86 @@ void main() {
     },
   );
 
+  test('a documents/ folder is read first; the phase layout is not', () async {
+    final root = _specRoot();
+    // A documents/ folder and, in the phase folder, a second Blueprint: read
+    // as the older layout, two documents of one root would be refused.
+    File(p.join(root.path, 'documents', 'meridian.sbp.tomspecs.yaml'))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(File(_meridian).readAsStringSync());
+    File(
+      p.join(root.path, 'phase2_solution_blueprint', 'copy.sbp.tomspecs.yaml'),
+    ).writeAsStringSync(File(_meridian).readAsStringSync());
+    final out = p.join(_tmp.path, 'walk.json');
+    final code = await runSpecImpactWalk([
+      '--spec-root',
+      root.path,
+      '--json',
+      '--out',
+      out,
+    ]);
+    expect(code, 0, reason: 'a second phase document is not read');
+    final json =
+        jsonDecode(File(out).readAsStringSync()) as Map<String, dynamic>;
+    expect(
+      (json['documents'] as Map).values.single,
+      endsWith(p.join('documents', 'meridian.sbp.tomspecs.yaml')),
+    );
+  });
+
+  test('--documents without --spec-root: the folder as given, the level '
+      'from its parent', () async {
+    final root = _specRoot();
+    final release = Directory(p.join(_tmp.path, 'releases', '1.1.0'))
+      ..createSync(recursive: true);
+    File(p.join(release.path, 'documents', 'meridian.sbp.tomspecs.yaml'))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(File(_meridian).readAsStringSync());
+    File(p.join(release.path, 'gates', 'G0.checklist.yaml'))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('items: []\n');
+    final out = p.join(_tmp.path, 'release_walk.json');
+    final code = await runSpecImpactWalk([
+      '--documents',
+      p.join(release.path, 'documents'),
+      '--json',
+      '--out',
+      out,
+    ]);
+    expect(code, 0);
+    final json =
+        jsonDecode(File(out).readAsStringSync()) as Map<String, dynamic>;
+    final walk = (json['walk'] as List).cast<Map<String, dynamic>>();
+    expect(walk.where((r) => r['present'] == true).map((r) => r['sectionId']), [
+      'SBP',
+    ]);
+    final level = json['level'] as Map<String, dynamic>;
+    expect(level['gates'], ['gates/G0.checklist.yaml']);
+    expect(level['projectIdea'], isFalse, reason: 'not the spec root\'s');
+    // --file alone needs no spec root either; --documents and --file clash.
+    expect(
+      await runSpecImpactWalk([
+        '--file',
+        _meridian,
+        '--out',
+        p.join(_tmp.path, 'f.md'),
+      ]),
+      0,
+    );
+    expect(
+      await runSpecImpactWalk([
+        '--documents',
+        p.join(release.path, 'documents'),
+        '--file',
+        _meridian,
+        '--out',
+        p.join(_tmp.path, 'x.md'),
+      ]),
+      2,
+    );
+    expect(root.existsSync(), isTrue);
+  });
+
   test('--root narrows the Markdown to the named roots', () async {
     final root = _specRoot();
     final out = p.join(_tmp.path, 'walk.md');
@@ -147,7 +228,7 @@ void main() {
     expect(
       await runSpecImpactWalk(['--out', p.join(_tmp.path, 'x.md')]),
       2,
-      reason: 'no --spec-root',
+      reason: 'no --spec-root, --documents or --file',
     );
   });
 }

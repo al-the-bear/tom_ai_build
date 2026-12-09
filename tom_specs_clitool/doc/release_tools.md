@@ -1,4 +1,4 @@
-# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history` and `:spec-diff`
+# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff` and `:spec-impact-set`
 
 The release tools work on a product's **release folders**: one folder per
 release, each holding the release's own copy of the specification and its
@@ -13,6 +13,7 @@ dart pub global run tom_specs_clitool:tomspecs :spec-release-create <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-round-end <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-section-history <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-diff <options>
+dart pub global run tom_specs_clitool:tomspecs :spec-impact-set <options>
 ```
 
 Inside this repository, `dart run tom_specs_clitool:tomspecs` from the
@@ -31,10 +32,12 @@ paths.
 | `:spec-round-end` | `--release <folder> --from-commit <commit> --out <step folder> [--round <n>] [--step <step>] [--prm <file>] [--report-only] [--stage-folder <dir>] [--expected-revision <file>=<revision>]... [--dry-run] [--json]` | Ends a review round: the round change report, then the release change marks removed; see [Ending a review round](#ending-a-review-round). |
 | `:spec-section-history` | `--release <folder> --section <path> --out <file> [--reports <file>]... [--document <name>] [--if-stale] [--json]` | Writes one section's history through the release from its round reports; see [A section's history](#a-sections-history). |
 | `:spec-diff` | `(--from <file\|folder>... \| --from-ref <ref>:<path> \| --from-empty) (--to <file\|folder>... \| --to-ref <ref>:<path>) [--path <document path>] [--marks accept\|reject\|keep] [--json] [--out <file.md>]` | Compares two versions of the specification: every change added, removed, moved or changed; see [The semantic diff](#the-semantic-diff). |
+| `:spec-impact-set` | `--walk <file> --verdicts <file> --documents <folder> --out <file> [--extracts <folder>] [--backlinks <file>] [--tests-map <file>] [--prm <file>] [--evaluation <file.md>] [--stage-folder <dir>] [--dry-run] [--json]` | Writes the release's impact set from the impact walk and the verdicts; see [The impact set](#the-impact-set). |
 
 Exit codes: `0` done (or a dry run, a fresh history, no history), `2` a
 usage error or a refusal; `:spec-diff` answers `0` when the two versions are
-equal and `1` when they differ. With
+equal and `1` when they differ, `:spec-impact-set` `1` when the verdicts
+have findings. With
 `--json` a refusal is printed as `{"refused": {"code": …}}`.
 
 ## Creating a release folder
@@ -379,3 +382,144 @@ fragments that overlap; `{"refused": …}` with `--json`).
 The decisions are the runtime's `specDiff` and `specDiffMarkdown`
 (`tom_som_dart_runtime`, `lib/src/release/spec_diff.dart`), built on
 `compareSpecVersions`; this command reads the sides and writes the output.
+
+## The impact set
+
+```bash
+tomspecs :spec-impact-walk \
+  --documents products/tom_uam/releases/1.2.0/documents \
+  --json --out products/tom_uam/releases/1.2.0/impact/walk.json
+tomspecs :spec-impact-set \
+  --walk products/tom_uam/releases/1.2.0/impact/walk.json \
+  --verdicts products/tom_uam/releases/1.2.0/impact/verdicts.yaml \
+  --documents products/tom_uam/releases/1.2.0/documents \
+  --out products/tom_uam/releases/1.2.0/impact/impact_set.yaml \
+  --evaluation products/tom_uam/releases/1.2.0/impact/evaluation.md \
+  --prm products/tom_uam/releases/1.2.0/tom_uam.prm.tomspecs.yaml
+```
+
+The impact set of a release's change set (RC-T4; Phase 0's impact walk,
+`tom_specs_release_cycles.md` §RCY-PTH-P0): which sections the release
+writes and relies on, and what they reach — the CodeSpecs areas and IR
+documents, the tests, the code. Every later step reads its part of it; an
+item outside it is an amendment.
+
+### The impact walk of a release's documents
+
+`:spec-impact-walk` lists every section of every document root of the model
+(its README row says what each row holds). Its documents are those of a spec
+root's `documents/` folder — or, in the older layout, those directly in its
+`phase*` folders — unless `--documents <folder>` names the folder, as for a
+release folder's own `documents/`; `--spec-root` is then not needed, and the
+project's level is read from the folder's parent. Its `--json` output is the
+impact set's `--walk`.
+
+### The verdicts
+
+The change analyst gives verdicts **per subtree** in the release folder's
+`impact/verdicts.yaml`: a verdict on a path applies to everything below it
+(and to a list's items) unless a deeper path overrides it — over Tom UAM's
+95,381 rows a minor release needs some ten to twenty verdicts, not a verdict
+per row.
+
+```yaml
+changeItems: [CHI-ITEM-1, CHI-ITEM-3]   # the change set judged
+verdicts:
+  - path: SBP                           # the whole Blueprint ...
+    verdict: unaffected
+  - path: SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2
+    verdict: affected                   # ... except this requirement
+    changeItems: [CHI-ITEM-3]           # default: every item above
+    reason: The export gains an audit.  # carried into evaluation.md
+```
+
+`affected`: the change items write the section; `needed`: they read it
+without writing it; `unaffected`: they do not touch it. Every row of the
+walk needs a verdict for every change item, the roots a project never
+created included (one `unaffected` on the root covers them).
+
+`--evaluation <file.md>` writes `impact/evaluation.md`, generated from the
+verdicts: the verdicts with their reasons, then per change item what it
+writes and relies on. It is a view: the verdicts are edited, not it.
+
+### What the impact set reads
+
+| Option | What | Needed |
+| --- | --- | --- |
+| `--walk` | The impact walk's `--json` output. It must be a walk of `--documents`: the roots present in both agree, else `walkMismatch`. | always |
+| `--verdicts` | `impact/verdicts.yaml`. | always |
+| `--documents` | The release's `documents/`. | always |
+| `--extracts` | The release's CodeSpecs extracts (`CE-*.extract.yaml`): each entry counts for the area of the deepest section above its value. | from Phase 4 |
+| `--backlinks` | The back-link index of the generated code (`:codespecs-validate --backlinks`): a declaration cites a section when a token it cites names an extract entry of the section, or the section id of an item or root. | from Phase 4 |
+| `--tests-map` | The Phase 5 test mapping: `tests: [{test, sections: [<document path or section id>]}]`; a test counts for a section when a section it names is the section, holds it, or is the item's or root's section id. | from Phase 5 |
+| `--prm` | The release document: its product and version name the set, and its impact set reference is set to `--out`. | optional |
+
+A release before Phase 4 has no extracts and no back-links: the areas come
+from the walk's routing alone (a row routed `feedsCode` counts for the areas
+of its parts), and the code and tests are left empty; each absence is
+written as a `notes` entry.
+
+### What the impact set writes
+
+`--out` (`impact/impact_set.yaml`), the set as YAML:
+
+```yaml
+format: impact-set
+formatVersion: 1
+product: tom_uam
+version: 1.2.0
+changeItems: [CHI-ITEM-1, CHI-ITEM-3]
+written:                    # rows some change item affects
+  - path: SBP/.../FRE-REQU-LST-2
+    root: SBP
+    chain: SBP > INSC > RO > FR > FRE-REQU-LST > FRE-REQU-EXPORT
+    kind: item
+    routing: feedsProcess
+    routingValues: [doc]
+    changeItems: [CHI-ITEM-3]
+reliedOn: []                # rows some item needs and none affects
+areas:                      # CodeSpecs areas in catalogue order
+  - area: CE-DB
+    part: dataAccess
+    ir: irspecs/CE-DB_data_access.ir.yaml
+    written: [<paths>]
+    reliedOn: [<paths>]
+    changeItems: [CHI-ITEM-3]
+tests:                      # [{test, written, reliedOn, changeItems}]
+code:                       # [{locus, package, name, file, line, written, reliedOn, changeItems}]
+byChangeItem:               # per item: paths, area codes, tests, file:line
+  CHI-ITEM-3: {written: [...], reliedOn: [...], areas: [...], tests: [...], code: [...]}
+notes: []                   # an input not given, and what is left empty
+```
+
+Rows with the verdict `unaffected` are left out; a row both written by one
+item and needed by another is written (and relied on by that item in
+`byChangeItem`). Every row carries its change items, so a step narrows to
+its part.
+
+With `--prm`, the release document's impact set reference
+(`PRM/impactSet/content`, field `path`) is set to `--out`, relative to the
+release document's folder (`impact/impact_set.yaml`): a plain write, not a
+change mark — the `PRM` is the release's management, not its specification.
+Every file is written through a stage (`--stage-folder`, kept; else beside
+the file, removed); `--dry-run` writes nothing; `--json` prints `{findings,
+set, written, dryRun}`.
+
+### Findings and refusals
+
+A finding on the verdicts writes nothing and exits `1` (the evaluation, when
+asked for, lists them): `missingVerdict` (a section without a verdict for a
+change item — the topmost one named, not each below it), `unknownPath` (a
+verdict on a path the walk does not hold), `invalidVerdict`,
+`unknownChangeItem` (a verdict naming an item the file does not judge),
+`duplicateVerdict` (two verdicts on one path for one item), `noChangeItems`.
+
+Refused, exit `2`: `verdictsInvalid`, `testsMapInvalid`, `walkInvalid`,
+`walkMismatch`, `extractsInvalid`, `backlinksInvalid`, `prmInvalid`,
+`notEditable`, `revisionConflict` (the release document moved while the
+command ran).
+
+The decisions are the runtime's `impactSet`, `SpecImpactVerdicts.read`,
+`readImpactTestsMap` and `impactEvaluationMarkdown` (`tom_som_dart_runtime`,
+`lib/src/release/spec_impact_set.dart`); the area catalogue is
+`tom_specs_model`'s.
