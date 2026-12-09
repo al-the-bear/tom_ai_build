@@ -521,6 +521,14 @@ it must do, at what boundaries, with what errors).
    registries: an undeclared error code, a role no catalogue declares, a screen
    calling an unknown operation, and an operation a person calls that no screen
    calls.
+9. **Check the derivation** with `tomspecs :spec-derivation-check`
+   (`tom_specs_clitool`): every criterion and example — the
+   examples-and-criteria facet and the places that count as it (acceptance
+   criteria, requirement test cases, rule examples, interface test scenarios)
+   — has a test mapped to it through the `@DocSpec` back-links; every mapped id
+   exists; every test derived from an item kind is derived from one that
+   carries the facet; and every category F item's clarification has its
+   regression test. It runs at G5.1 and in every release's Phase 5.
 
 **Output.** Test files covering every CodeSpec element. All tests initially
 **FAIL or SKIP** — there is no implementation yet. A test baseline is recorded

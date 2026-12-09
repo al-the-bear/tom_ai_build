@@ -36,6 +36,9 @@
   (`SpecConsolidationFindingCode`), `releaseMinorLine`,
   `K_TAKEN_ITEM_STATUSES`; and `releaseRegistryIds`, now shared by the
   release checks and the change set.
+- Bundled later at the same version: the defect tools' document side, held
+  to the Dart reference byte for byte by `defect_criteria_cases.json` —
+  `specCriteria`, `SpecCriterion`, `K_CRITERION_LISTS`.
 
 ## 1.19.0
 

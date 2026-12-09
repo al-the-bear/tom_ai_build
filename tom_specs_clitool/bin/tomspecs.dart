@@ -619,6 +619,24 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecConsolidate,
   ),
   _tool(
+    'spec-derivation-check',
+    'Check the derivation of tests from criteria, examples and clarifications',
+    specDerivationCheckParser,
+    runSpecDerivationCheck,
+  ),
+  _tool(
+    'spec-red-green',
+    "Run a defect item's regression tests on the base and on the release",
+    specRedGreenParser,
+    runSpecRedGreen,
+  ),
+  _tool(
+    'spec-suite-check',
+    'Check that the tests mapped to clarifications are in the suite and pass',
+    specSuiteCheckParser,
+    runSpecSuiteCheck,
+  ),
+  _tool(
     'spec-merge-driver',
     'The git merge driver of *.tomspecs.yaml, its registration and renditions',
     specMergeDriverParser,

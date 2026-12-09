@@ -1,0 +1,29 @@
+# TomSpecs SOM defect tools, the document side — corpus/defect_criteria_cases.json.
+# Dart and TypeScript must emit byte-identical output.
+FORMAT	1
+CASE	0	every place: criteria, examples, two clarifications
+CRITERION	defect_criteria.sbp.tomspecs.yaml	RULEXM-EXAM-1	example	BRULE-RULE-LIMIT	-
+CRITERION	defect_criteria.sbp.tomspecs.yaml	FACRIT-CRIT-1	criterion	BRULE-RULE-LIMIT	-
+CRITERION	defect_criteria.sbp.tomspecs.yaml	FACRIT-CRIT-2	criterion	BRULE-RULE-LIMIT	1.0.1:CHI-ITEM-1
+CRITERION	defect_criteria.sbp.tomspecs.yaml	FAEXM-EXAM-1	example	BRULE-RULE-LIMIT	-
+CRITERION	defect_criteria.sbp.tomspecs.yaml	INTESC-TEST-1	scenario	EXTINT-INTF-ERP	-
+CRITERION	defect_criteria.sbp.tomspecs.yaml	ACE-CRIT-1	criterion	FRE-REQU-ORDER	1.1.0:CHI-ITEM-2
+CRITERION	defect_criteria.sbp.tomspecs.yaml	RQTSC-TEST-1	testCase	FRE-REQU-ORDER	-
+CLARIFICATIONS	FACRIT-CRIT-2,ACE-CRIT-1
+CASE	1	an origin removed, another added
+CRITERION	defect_criteria.sbp.tomspecs.yaml	RULEXM-EXAM-1	example	BRULE-RULE-LIMIT	-
+CRITERION	defect_criteria.sbp.tomspecs.yaml	FACRIT-CRIT-1	criterion	BRULE-RULE-LIMIT	-
+CRITERION	defect_criteria.sbp.tomspecs.yaml	FACRIT-CRIT-2	criterion	BRULE-RULE-LIMIT	-
+CRITERION	defect_criteria.sbp.tomspecs.yaml	FAEXM-EXAM-1	example	BRULE-RULE-LIMIT	-
+CRITERION	defect_criteria.sbp.tomspecs.yaml	INTESC-TEST-1	scenario	EXTINT-INTF-ERP	1.2.0:CHI-ITEM-4
+CRITERION	defect_criteria.sbp.tomspecs.yaml	ACE-CRIT-1	criterion	FRE-REQU-ORDER	1.1.0:CHI-ITEM-2
+CRITERION	defect_criteria.sbp.tomspecs.yaml	RQTSC-TEST-1	testCase	FRE-REQU-ORDER	-
+CLARIFICATIONS	INTESC-TEST-1,ACE-CRIT-1
+CASE	2	a list emptied
+CRITERION	defect_criteria.sbp.tomspecs.yaml	RULEXM-EXAM-1	example	BRULE-RULE-LIMIT	-
+CRITERION	defect_criteria.sbp.tomspecs.yaml	FACRIT-CRIT-1	criterion	BRULE-RULE-LIMIT	-
+CRITERION	defect_criteria.sbp.tomspecs.yaml	FACRIT-CRIT-2	criterion	BRULE-RULE-LIMIT	1.0.1:CHI-ITEM-1
+CRITERION	defect_criteria.sbp.tomspecs.yaml	FAEXM-EXAM-1	example	BRULE-RULE-LIMIT	-
+CRITERION	defect_criteria.sbp.tomspecs.yaml	INTESC-TEST-1	scenario	EXTINT-INTF-ERP	-
+CRITERION	defect_criteria.sbp.tomspecs.yaml	RQTSC-TEST-1	testCase	FRE-REQU-ORDER	-
+CLARIFICATIONS	FACRIT-CRIT-2

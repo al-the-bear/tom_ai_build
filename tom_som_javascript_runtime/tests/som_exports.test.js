@@ -401,6 +401,11 @@ const PENDING_PARITY = new Set([
   'releaseNotes',
   'specTrace',
   'codeSpecsIrDocument',
+  // The defect tools' document side: release/spec_defect_tools.ts — ported
+  // by 14_rcy3_alfj-round-end-section-history-diff-merge.
+  'K_CRITERION_LISTS',
+  'SpecCriterion',
+  'specCriteria',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

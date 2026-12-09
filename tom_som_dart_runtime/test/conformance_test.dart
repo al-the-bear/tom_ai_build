@@ -35,6 +35,7 @@ import 'change_set_case_runner.dart';
 import 'consolidate_case_runner.dart';
 import 'major_baseline_case_runner.dart';
 import 'release_views_case_runner.dart';
+import 'defect_criteria_case_runner.dart';
 import 'take_in_case_runner.dart';
 import 'three_way_merge_case_runner.dart';
 import 'release_report_case_runner.dart';
@@ -2222,6 +2223,86 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_RELEASE_VIEWS'] == '1',
   );
+  // `UPDATE_DEFECT_CRITERIA=1` rewrites this tier's files alone.
+  _defectCriteriaGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_DEFECT_CRITERIA'] == '1',
+  );
+}
+
+/// `defect_criteria_cases.json` (the document side of the defect tools):
+/// the model, the document and the case file the builder writes
+/// (`UPDATE_CORPUS=1`, or `UPDATE_DEFECT_CRITERIA=1` for this tier alone),
+/// every case replayed to its `expect`, every criterion list kind covered,
+/// and the log equal to `golden/defect_criteria/dart.log` (the TypeScript
+/// runtime writes `typescript.log`, which must equal it).
+void _defectCriteriaGroup(Directory corpusDir, bool update) {
+  group('defect_criteria_cases.json (criteria and clarifications)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/defect_criteria_cases.json');
+    final golden = File('$corpus/../golden/defect_criteria/dart.log');
+
+    setUpAll(() {
+      if (!update) return;
+      for (final MapEntry(:key, :value)
+          in defectCriteriaCorpusFiles().entries) {
+        File('$corpus/$key')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(value);
+      }
+      final cases = buildDefectCriteriaCases(DefectCriteriaCaseContext(corpus));
+      file.writeAsStringSync(defectCriteriaJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          defectCriteriaLog(
+            (cases['cases'] as List).cast<Map<String, dynamic>>(),
+          ),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the model and the document are the builder\'s', () {
+      for (final MapEntry(:key, :value)
+          in defectCriteriaCorpusFiles().entries) {
+        expect(File('$corpus/$key').readAsStringSync(), value, reason: key);
+      }
+    });
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(defectCriteriaCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = DefectCriteriaCaseContext(corpus);
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runDefectCriteriaCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every criterion list kind has a case', () {
+      final kinds = {
+        for (final c in onDisk())
+          for (final x
+              in ((c['expect'] as Map)['criteria'] as List).cast<Map>())
+            x['kind'],
+      };
+      expect(kinds, kCriterionLists.values.toSet());
+    });
+
+    test('the log is golden/defect_criteria/dart.log', () {
+      expect(defectCriteriaLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `release_views_cases.json` (the release view filter and the trace): the

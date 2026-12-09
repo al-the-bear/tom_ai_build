@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.32.0
+
+- The defect tools: `:spec-derivation-check` (every criterion and example
+  has a mapped test, every mapped id exists, every category F item's
+  clarification its regression test, no test derived from an item kind
+  without a criterion place; the F4 report of the escape note's places),
+  `:spec-red-green` (a defect item's regression tests on the base, in a git
+  worktree, and on the release, repeated; the verdicts `red-green`,
+  `notReproduced`, `redByCompileFailure`, `stillRed`, `unstable`; the
+  evidence in `<release>/evidence/<item>/red_green.yaml` and `.md`, named in
+  the `PRM`), `:spec-suite-check` (the tests mapped to clarifications are in
+  the suite's testkit baseline and pass; a removal the release lists
+  excused).
+- Built on `tom_som_dart_runtime` 1.28.0 (`specCriteria`).
+
 ## 0.31.0
 
 - `:spec-merge-driver`: the git merge driver of `*.tomspecs.yaml` (`%O %A

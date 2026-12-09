@@ -839,6 +839,9 @@ export {
   clarificationWorklist,
   checkClarifications,
 } from './release/spec_major_baseline';
+// the defect tools' document side: every criterion and example with its
+// item and origin (a clarification carries an origin)
+export { K_CRITERION_LISTS, SpecCriterion, specCriteria } from './release/spec_defect_tools';
 // release views and traces: the view filtered by the features a release
 // delivers, its notes, and the trace from a change item to its sections,
 // areas, code and tests

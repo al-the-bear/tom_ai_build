@@ -36,6 +36,9 @@ package folder does the same.
 | `:spec-sync-check` | `(--release <folder> \| --files <file>…) [--partner <folder>] [--partner-product <id>] [--agreed <folder>] [--point <id>] [--out <file.md>] [--result <file>] [--plan-out <file>] [--filed <file>] [--json]` | One verdict per shared section against the partner product and the agreed versions; see [Shared sections between products](#shared-sections-between-products). Exits `1` on differences. |
 | `:spec-sync-agree` | `--release <folder> --partner <folder> --point <id> [--decision <file>] [--date <date>] [--expected-revision <rev>] [--stage-folder <dir>] [--force-released] [--dry-run] [--json]` | Writes the agreed versions of a synchronization point that passes, the point `agreed` or `decided`; see [When a point passes](#when-a-point-passes-spec-sync-agree). |
 | `:spec-consolidate` | `(--releases <folder>… \| --tag <tag>:<folder>…) [--repo <dir>] [--major <n>] [--out <file.md>] [--json]` | What the released releases of a major delivered; see [Consolidating a major](#consolidating-a-major). Exits `1` with findings. |
+| `:spec-derivation-check` | `(--release <folder> \| --files <file>…) --backlinks <file> [--tests-map <file>] [--out <file.md>] [--result <file>] [--json]` | Every criterion and example has a mapped test, every mapped id exists, every category F item's clarification its regression test; see [The defect tools](#the-defect-tools). |
+| `:spec-red-green` | `--release <folder> --item <id> --repo <dir> --base-ref <tag> [--release-ref <ref>] [--worktrees <dir>] [--package <path>] [--repeat <n>] [--runner testkit\|command] [--test-command <template>] [--tests <id>…] [--backlinks <file>] [--tests-map <file>] [--dry-run] [--json]` | A defect item's regression tests on the base and on the release, the evidence recorded; see [The defect tools](#the-defect-tools). |
+| `:spec-suite-check` | `(--release <folder> \| --files <file>…) --backlinks <file> --suite <baseline>… [--result <file>] [--json]` | Every test mapped to a clarification is in the suite and passes; see [The defect tools](#the-defect-tools). |
 | `:spec-release-view` | `--release <folder> [--later marked\|omitted] [--path <doc path>] [--out <file.md>] [--json]` | The release's documents filtered by the features it delivers; see [Release views, notes and traces](#release-views-notes-and-traces). |
 | `:spec-release-notes` | `--release <folder> [--base <folder>] [--out <file.md>] [--json]` | The release's change set, delivery and diff summary (DocSpecs `release-notes/1.0`); see [Release views, notes and traces](#release-views-notes-and-traces). |
 | `:spec-trace` | `--release <folder> (--item <id> \| --section <path>) [--extracts <dir>] [--backlinks <file>] [--tests-map <file>] [--evidence <dir>] [--phase <n>] [--out <file.md>] [--json]` | From a change item to its sections, areas, code and tests, with the trace strip; see [Release views, notes and traces](#release-views-notes-and-traces). |
@@ -634,6 +637,64 @@ assumes no layout of the release folders and only reads. A release whose
 (summary, delivered, not delivered, findings, and the embedded YAML section
 `RESULT` checked against `schemas/consolidation/1.0/consolidation.schema.json`),
 and the same result as `<file>.yaml` beside it.
+
+## The defect tools
+
+A defect closes through the specification (`tom_specs_release_cycles.md`
+§RCY-DEF-CLA, §RCY-DEF-RED): the criterion or example that makes the
+expectation explicit carries an `origin` — the release and the defect's change
+item — and is a **clarification**; its regression tests fail on the release's
+base and pass on the release; and every later release still runs them. A test
+is **mapped** to a criterion or example through its back-link: the `@DocSpec`
+tokens of the CodeSpecs code, read by `tomspecs :codespecs-validate
+--backlinks`.
+
+The criteria and examples are the examples-and-criteria facet (`FACRIT`,
+`FAEXM`) and the places that count as it: a requirement's acceptance criteria
+(`ACE`) and test cases (`RQTSC`), a business rule's examples (`RULEXM`), an
+interface's test scenarios (`INTESC`).
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-derivation-check \
+  --release products/tom_uam/releases/1.1.0 --backlinks backlinks.json
+dart run tom_specs_clitool:tomspecs :spec-red-green \
+  --release products/tom_uam/releases/1.1.0 --item CHI-ITEM-2 \
+  --repo ../tom_uam_code --base-ref v1.0.0 --backlinks backlinks.json
+dart run tom_specs_clitool:tomspecs :spec-suite-check \
+  --release products/tom_uam/releases/1.2.0 --backlinks backlinks.json \
+  --suite ../tom_uam_code/tom_uam_server
+```
+
+| Command | When | Findings or verdicts |
+| --- | --- | --- |
+| `:spec-derivation-check` | Gate G5.1, every release's Phase 5, an emergency's E3 (the clarification maps the tests E2 wrote) | `criterionWithoutTest`, `mappedIdMissing`, `clarificationWithoutRegressionTest` (a category F item of the `PRM`), `itemKindWithoutFacet` (a test derived from an item kind with no criterion place) |
+| `:spec-red-green` | A category F item's evidence, before its gate; an emergency red on the production tag, green on the fix | `red-green`, `notReproduced`, `redByCompileFailure` (`needsReviewerConfirmation`), `stillRed`, `unstable` |
+| `:spec-suite-check` | Every later release's regression run (R1) and gate GR | `clarificationTestMissing`, `clarificationWithoutTest`, `clarificationTestFailing` |
+
+**The red-green run** checks the base out with `git worktree add` beside the
+clone (`--worktrees`, default the folder holding the clone) and removes it
+afterwards; the release is the clone at `--release-ref` (default `HEAD`). The
+clone's working tree is never checked out to another ref. Each side runs
+`--repeat` times (default 3); results that differ between runs are `unstable`
+and are no evidence. The runner is testkit (`testkit :test --no-update
+--test-args="{tests}"`), or any command (`--runner command --test-command
+'<cmd with {tests} and {dir}>'`). The evidence — per side the ref, the commit,
+its date, the command and each run's result — goes to
+`<release>/evidence/<item>/red_green.yaml` with a Markdown rendering, and the
+item's defect detail in the `PRM` names it in its `evidence` entries (a
+second run replaces them).
+
+**The suite check** reads testkit's baselines (`testlog/baseline_*.csv`, `doc/`
+as fallback): a test's latest result is the last column's first part (`OK`,
+`X`, `--`). A clarification that a change item of the release removed or
+rewrote takes its tests with it: when the item's defect detail lists the
+clarification's id, a test still mapped to it is no finding.
+
+**F4 defects** (a test type missing from the strategy) are closed in the
+defect's own area in its release; full coverage is your decision at the gate.
+The derivation and suite checks report each F4 item with the places of its
+escape note (`sameGapElsewhere`) covered by a change item and not, so the gate
+can offer those answers; they decide nothing.
 
 ## Release views, notes and traces
 

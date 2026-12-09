@@ -1,0 +1,418 @@
+{
+  "metaSchemaVersion": 1,
+  "modelVersion": 1,
+  "modelVersionLabel": "defect-criteria-1.0",
+  "generatedAt": "2026-12-10T08:00:00.000000Z",
+  "classCount": 11,
+  "rootCount": 1,
+  "roots": [
+    {
+      "type": "D00SolutionBlueprint",
+      "title": "Solution Blueprint",
+      "sectionId": "SBP",
+      "description": "The defect-tools fixture: every place a criterion or example is written, two of them clarifications."
+    }
+  ],
+  "classes": {
+    "D00SolutionBlueprint": {
+      "name": "D00SolutionBlueprint",
+      "sectionId": "SBP",
+      "annotations": [
+        {
+          "name": "Document",
+          "arguments": {
+            "title": "Solution Blueprint"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SBP"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "contentType": "text",
+          "serializationOrder": 0
+        },
+        {
+          "name": "businessRules",
+          "kind": "list",
+          "sectionId": "BRULE-RULE-LST",
+          "sectionIdPattern": "BRULE-RULE-xxx",
+          "elementType": "BusinessRuleEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        },
+        {
+          "name": "functionalRequirements",
+          "kind": "list",
+          "sectionId": "FRE-REQU-LST",
+          "sectionIdPattern": "FRE-REQU-xxx",
+          "elementType": "RequirementEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        },
+        {
+          "name": "externalInterfaces",
+          "kind": "list",
+          "sectionId": "EXTINT-INTF-LST",
+          "sectionIdPattern": "EXTINT-INTF-xxx",
+          "elementType": "InterfaceEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 3
+        }
+      ]
+    },
+    "BusinessRuleEntry": {
+      "name": "BusinessRuleEntry",
+      "sectionId": "BRULE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "BRULE"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "statement",
+              "label": "statement",
+              "type": "String",
+              "required": true
+            }
+          ],
+          "serializationOrder": 0
+        },
+        {
+          "name": "examplesAndCriteria",
+          "kind": "complex",
+          "type": "ExamplesAndCriteria",
+          "serializationOrder": 1
+        },
+        {
+          "name": "examples",
+          "kind": "list",
+          "sectionId": "RULEXM-EXAM-LST",
+          "sectionIdPattern": "RULEXM-EXAM-xxx",
+          "elementType": "RuleExampleEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        }
+      ]
+    },
+    "ExamplesAndCriteria": {
+      "name": "ExamplesAndCriteria",
+      "sectionId": "EXACR",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "EXACR"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "contentType": "text",
+          "serializationOrder": 0
+        },
+        {
+          "name": "criteria",
+          "kind": "list",
+          "sectionId": "FACRIT-CRIT-LST",
+          "sectionIdPattern": "FACRIT-CRIT-xxx",
+          "elementType": "FacetCriterionEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        },
+        {
+          "name": "examples",
+          "kind": "list",
+          "sectionId": "FAEXM-EXAM-LST",
+          "sectionIdPattern": "FAEXM-EXAM-xxx",
+          "elementType": "FacetExampleEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        }
+      ]
+    },
+    "FacetCriterionEntry": {
+      "name": "FacetCriterionEntry",
+      "sectionId": "FACRIT",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FACRIT"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "then",
+              "label": "then",
+              "type": "String"
+            },
+            {
+              "name": "origin",
+              "label": "origin",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "FacetExampleEntry": {
+      "name": "FacetExampleEntry",
+      "sectionId": "FAEXM",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FAEXM"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "then",
+              "label": "then",
+              "type": "String"
+            },
+            {
+              "name": "origin",
+              "label": "origin",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "RuleExampleEntry": {
+      "name": "RuleExampleEntry",
+      "sectionId": "RULEXM",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "RULEXM"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "then",
+              "label": "then",
+              "type": "String"
+            },
+            {
+              "name": "origin",
+              "label": "origin",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "RequirementEntry": {
+      "name": "RequirementEntry",
+      "sectionId": "FRE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FRE"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "title",
+              "label": "title",
+              "type": "String",
+              "required": true
+            }
+          ],
+          "serializationOrder": 0
+        },
+        {
+          "name": "acceptanceCriteria",
+          "kind": "list",
+          "sectionId": "ACE-CRIT-LST",
+          "sectionIdPattern": "ACE-CRIT-xxx",
+          "elementType": "AcceptanceCriterionEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        },
+        {
+          "name": "testCases",
+          "kind": "list",
+          "sectionId": "RQTSC-TEST-LST",
+          "sectionIdPattern": "RQTSC-TEST-xxx",
+          "elementType": "RequirementTestCaseEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        }
+      ]
+    },
+    "AcceptanceCriterionEntry": {
+      "name": "AcceptanceCriterionEntry",
+      "sectionId": "ACE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "ACE"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "then",
+              "label": "then",
+              "type": "String"
+            },
+            {
+              "name": "origin",
+              "label": "origin",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "RequirementTestCaseEntry": {
+      "name": "RequirementTestCaseEntry",
+      "sectionId": "RQTSC",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "RQTSC"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "then",
+              "label": "then",
+              "type": "String"
+            },
+            {
+              "name": "origin",
+              "label": "origin",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "InterfaceEntry": {
+      "name": "InterfaceEntry",
+      "sectionId": "EXTINT",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "EXTINT"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "name",
+              "label": "name",
+              "type": "String",
+              "required": true
+            }
+          ],
+          "serializationOrder": 0
+        },
+        {
+          "name": "testScenarios",
+          "kind": "list",
+          "sectionId": "INTESC-TEST-LST",
+          "sectionIdPattern": "INTESC-TEST-xxx",
+          "elementType": "InterfaceTestScenarioEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        }
+      ]
+    },
+    "InterfaceTestScenarioEntry": {
+      "name": "InterfaceTestScenarioEntry",
+      "sectionId": "INTESC",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "INTESC"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "then",
+              "label": "then",
+              "type": "String"
+            },
+            {
+              "name": "origin",
+              "label": "origin",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    }
+  }
+}

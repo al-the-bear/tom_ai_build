@@ -1,0 +1,240 @@
+{
+  "description": "The document side of the defect tools: specCriteria collects every criterion and example of a document set - the examples-and-criteria facet (FACRIT, FAEXM) and the places that count as it (ACE acceptance criteria, RQTSC test cases, RULEXM rule examples, INTESC interface test scenarios) - with its section id, kind, the item it belongs to and its origin; an entry with an origin is a clarification. Model: defect_criteria.meta.json; the document file is relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/defect_criteria/<language>.log.",
+  "model": "defect_criteria.meta.json",
+  "document": "defect_criteria/defect_criteria.sbp.tomspecs.yaml",
+  "cases": [
+    {
+      "name": "every place: criteria, examples, two clarifications",
+      "edits": [],
+      "expect": {
+        "criteria": [
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/RULEXM-EXAM-LST-1",
+            "sectionId": "RULEXM-EXAM-1",
+            "kind": "example",
+            "item": "SBP/BRULE-RULE-LST-1",
+            "itemId": "BRULE-RULE-LIMIT",
+            "origin": null
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-1",
+            "sectionId": "FACRIT-CRIT-1",
+            "kind": "criterion",
+            "item": "SBP/BRULE-RULE-LST-1",
+            "itemId": "BRULE-RULE-LIMIT",
+            "origin": null
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-2",
+            "sectionId": "FACRIT-CRIT-2",
+            "kind": "criterion",
+            "item": "SBP/BRULE-RULE-LST-1",
+            "itemId": "BRULE-RULE-LIMIT",
+            "origin": "1.0.1:CHI-ITEM-1"
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1",
+            "sectionId": "FAEXM-EXAM-1",
+            "kind": "example",
+            "item": "SBP/BRULE-RULE-LST-1",
+            "itemId": "BRULE-RULE-LIMIT",
+            "origin": null
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/EXTINT-INTF-LST-1/INTESC-TEST-LST-1",
+            "sectionId": "INTESC-TEST-1",
+            "kind": "scenario",
+            "item": "SBP/EXTINT-INTF-LST-1",
+            "itemId": "EXTINT-INTF-ERP",
+            "origin": null
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/FRE-REQU-LST-1/ACE-CRIT-LST-1",
+            "sectionId": "ACE-CRIT-1",
+            "kind": "criterion",
+            "item": "SBP/FRE-REQU-LST-1",
+            "itemId": "FRE-REQU-ORDER",
+            "origin": "1.1.0:CHI-ITEM-2"
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/FRE-REQU-LST-1/RQTSC-TEST-LST-1",
+            "sectionId": "RQTSC-TEST-1",
+            "kind": "testCase",
+            "item": "SBP/FRE-REQU-LST-1",
+            "itemId": "FRE-REQU-ORDER",
+            "origin": null
+          }
+        ],
+        "clarifications": [
+          "FACRIT-CRIT-2",
+          "ACE-CRIT-1"
+        ]
+      }
+    },
+    {
+      "name": "an origin removed, another added",
+      "edits": [
+        {
+          "op": "formField",
+          "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-2/content",
+          "field": "origin",
+          "value": ""
+        },
+        {
+          "op": "formField",
+          "path": "SBP/EXTINT-INTF-LST-1/INTESC-TEST-LST-1/content",
+          "field": "origin",
+          "value": "1.2.0:CHI-ITEM-4"
+        }
+      ],
+      "expect": {
+        "criteria": [
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/RULEXM-EXAM-LST-1",
+            "sectionId": "RULEXM-EXAM-1",
+            "kind": "example",
+            "item": "SBP/BRULE-RULE-LST-1",
+            "itemId": "BRULE-RULE-LIMIT",
+            "origin": null
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-1",
+            "sectionId": "FACRIT-CRIT-1",
+            "kind": "criterion",
+            "item": "SBP/BRULE-RULE-LST-1",
+            "itemId": "BRULE-RULE-LIMIT",
+            "origin": null
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-2",
+            "sectionId": "FACRIT-CRIT-2",
+            "kind": "criterion",
+            "item": "SBP/BRULE-RULE-LST-1",
+            "itemId": "BRULE-RULE-LIMIT",
+            "origin": null
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1",
+            "sectionId": "FAEXM-EXAM-1",
+            "kind": "example",
+            "item": "SBP/BRULE-RULE-LST-1",
+            "itemId": "BRULE-RULE-LIMIT",
+            "origin": null
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/EXTINT-INTF-LST-1/INTESC-TEST-LST-1",
+            "sectionId": "INTESC-TEST-1",
+            "kind": "scenario",
+            "item": "SBP/EXTINT-INTF-LST-1",
+            "itemId": "EXTINT-INTF-ERP",
+            "origin": "1.2.0:CHI-ITEM-4"
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/FRE-REQU-LST-1/ACE-CRIT-LST-1",
+            "sectionId": "ACE-CRIT-1",
+            "kind": "criterion",
+            "item": "SBP/FRE-REQU-LST-1",
+            "itemId": "FRE-REQU-ORDER",
+            "origin": "1.1.0:CHI-ITEM-2"
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/FRE-REQU-LST-1/RQTSC-TEST-LST-1",
+            "sectionId": "RQTSC-TEST-1",
+            "kind": "testCase",
+            "item": "SBP/FRE-REQU-LST-1",
+            "itemId": "FRE-REQU-ORDER",
+            "origin": null
+          }
+        ],
+        "clarifications": [
+          "INTESC-TEST-1",
+          "ACE-CRIT-1"
+        ]
+      }
+    },
+    {
+      "name": "a list emptied",
+      "edits": [
+        {
+          "op": "clear",
+          "path": "SBP/FRE-REQU-LST-1/ACE-CRIT-LST"
+        }
+      ],
+      "expect": {
+        "criteria": [
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/RULEXM-EXAM-LST-1",
+            "sectionId": "RULEXM-EXAM-1",
+            "kind": "example",
+            "item": "SBP/BRULE-RULE-LST-1",
+            "itemId": "BRULE-RULE-LIMIT",
+            "origin": null
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-1",
+            "sectionId": "FACRIT-CRIT-1",
+            "kind": "criterion",
+            "item": "SBP/BRULE-RULE-LST-1",
+            "itemId": "BRULE-RULE-LIMIT",
+            "origin": null
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FACRIT-CRIT-LST-2",
+            "sectionId": "FACRIT-CRIT-2",
+            "kind": "criterion",
+            "item": "SBP/BRULE-RULE-LST-1",
+            "itemId": "BRULE-RULE-LIMIT",
+            "origin": "1.0.1:CHI-ITEM-1"
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/examplesAndCriteria/FAEXM-EXAM-LST-1",
+            "sectionId": "FAEXM-EXAM-1",
+            "kind": "example",
+            "item": "SBP/BRULE-RULE-LST-1",
+            "itemId": "BRULE-RULE-LIMIT",
+            "origin": null
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/EXTINT-INTF-LST-1/INTESC-TEST-LST-1",
+            "sectionId": "INTESC-TEST-1",
+            "kind": "scenario",
+            "item": "SBP/EXTINT-INTF-LST-1",
+            "itemId": "EXTINT-INTF-ERP",
+            "origin": null
+          },
+          {
+            "document": "defect_criteria.sbp.tomspecs.yaml",
+            "path": "SBP/FRE-REQU-LST-1/RQTSC-TEST-LST-1",
+            "sectionId": "RQTSC-TEST-1",
+            "kind": "testCase",
+            "item": "SBP/FRE-REQU-LST-1",
+            "itemId": "FRE-REQU-ORDER",
+            "origin": null
+          }
+        ],
+        "clarifications": [
+          "FACRIT-CRIT-2"
+        ]
+      }
+    }
+  ]
+}

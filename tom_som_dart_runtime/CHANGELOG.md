@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.28.0
+
+- The defect tools' document side (`tom_specs_release_cycles.md`
+  §RCY-DEF-CLA): `specCriteria` answers every criterion and example of a
+  document set (`SpecCriterion`: document, path, section id, kind, item,
+  `origin`; a clarification when it has one) over the lists
+  `kCriterionLists` names — the examples-and-criteria facet and the places
+  that count as it.
+
 ## 1.27.0
 
 - Release views and traces: `releaseViewFeatures` and `releaseView` (a

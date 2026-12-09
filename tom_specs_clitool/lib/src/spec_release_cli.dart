@@ -8059,3 +8059,1141 @@ int _renderMerged(String top, String from, ArgResults r, StringSink o) {
   }
   return skipped.isEmpty ? 0 : 1;
 }
+
+// ---------------------------------------------------------------------------
+// The defect tools: :spec-derivation-check, :spec-red-green, :spec-suite-check
+// ---------------------------------------------------------------------------
+
+/// The documents a defect tool reads: `--release <folder>` (its documents/
+/// and its release document) or `--files <file>…` (a release document among
+/// them gives the release).
+(Map<String, SpecDocument>, SpecRelease?) _defectDocuments(ArgResults r) {
+  final folder = r.option('release');
+  final files = r.multiOption('files');
+  if ((folder == null) == files.isEmpty) {
+    throw const _UsageError('give either --release or --files');
+  }
+  if (folder != null) {
+    final (release, _, docs) = _readReleaseFolder(folder);
+    return (docs, release);
+  }
+  final docs = <String, SpecDocument>{};
+  for (final f in files) {
+    if (!File(f).existsSync()) throw _UsageError('no such file: $f');
+    docs[p.basename(f)] = _decode(f).document;
+  }
+  SpecRelease? release;
+  try {
+    release = SpecRelease.read(SpecDocumentSet(somSpecModel, docs));
+  } on SpecDocumentSetError {
+    release = null;
+  }
+  if (release != null) docs.remove(release.prmName);
+  return (docs, release);
+}
+
+/// The tests of `--backlinks` (each declaration a test,
+/// `<package>/<file>#<name>`) and `--tests-map`.
+List<SpecImpactTestMapping> _defectTests(ArgResults r, {bool required = true}) {
+  final backlinks = r.option('backlinks');
+  if (backlinks == null && required) {
+    throw const _UsageError(
+      'give --backlinks, the back-link index (:codespecs-validate '
+      '--backlinks)',
+    );
+  }
+  final out = <SpecImpactTestMapping>[];
+  if (backlinks != null) {
+    final Object? json;
+    try {
+      json = jsonDecode(_readFile(backlinks));
+    } on FormatException catch (x) {
+      throw _UsageError('$backlinks is no JSON: ${x.message}');
+    }
+    if (json is! Map<String, Object?> ||
+        json['format'] != 'codespecs-backlinks') {
+      throw _UsageError('$backlinks is no codespecs-backlinks index');
+    }
+    out.addAll(testMappingsOfBacklinks(json));
+  }
+  final map = r.option('tests-map');
+  if (map != null) {
+    try {
+      out.addAll(readImpactTestsMap(_readFile(map)));
+    } on SpecImpactSetRefusal catch (x) {
+      throw _UsageError('$map: ${x.message}');
+    }
+  }
+  return out;
+}
+
+/// Whether [id] looks like a list item's section id (`STEM-TYPE-…`).
+final _itemIdPattern = RegExp(r'^[A-Z][A-Z0-9]*-[A-Z0-9]+-[A-Za-z0-9-]+$');
+
+/// Every list item of [docs] by its id: (document, path).
+Map<String, (String, String)> _itemIndex(Map<String, SpecDocument> docs) {
+  final out = <String, (String, String)>{};
+  for (final MapEntry(key: name, value: doc) in docs.entries) {
+    for (final list in doc.listPaths) {
+      for (final item in doc.listItems(list)) {
+        out.putIfAbsent(specItemIdOf(doc, item), () => (name, item));
+      }
+    }
+  }
+  return out;
+}
+
+Map<String, bool>? _facetListsCache;
+
+/// The list ids of the model whose items carry a criterion place
+/// ([kCriterionLists]) somewhere below them: list id → whether they do.
+Map<String, bool> _facetLists() => _facetListsCache ??= () {
+  final refl = SpecReflection(somSpecModel);
+  final out = <String, bool>{};
+  for (final root in somSpecModel.roots) {
+    final positions = specSectionPositions(refl, root.type);
+    for (final p in positions) {
+      if (!p.isMember || p.member?.kind != SpecFieldKind.list) continue;
+      final id = p.path.split('/').last;
+      if (!id.endsWith('-LST')) continue;
+      final carries = positions.any(
+        (q) =>
+            q.path.startsWith('${p.path}-*/') &&
+            kCriterionLists.containsKey(q.path.split('/').last),
+      );
+      out[id] = (out[id] ?? false) || carries;
+    }
+  }
+  return out;
+}();
+
+/// The clarifications of the change item [item] of [release]: the criteria
+/// whose origin names it at this release's version, and the ids its defect
+/// detail lists.
+Set<String> _clarificationsOf(
+  SpecChangeItem item,
+  String? version,
+  List<SpecCriterion> criteria,
+) {
+  final out = <String>{};
+  for (final c in criteria) {
+    final ref = c.origin == null ? null : SpecChangeItemRef.parse(c.origin!);
+    if (ref != null &&
+        ref.id == item.id &&
+        (version == null || ref.version == version)) {
+      out.add(c.sectionId);
+    }
+  }
+  return {...out, ...?item.defect?.clarifications};
+}
+
+/// The tests mapped to [c] (by section id or path).
+List<String> _testsOf(
+  List<SpecImpactTestMapping> tests,
+  String sectionId,
+  String? path,
+) => [
+  for (final t in tests)
+    if (t.sections.any(
+      (s) =>
+          s == sectionId ||
+          (path != null && (s == path || s.startsWith('$path/'))),
+    ))
+      t.test,
+];
+
+/// The F4 items of [release] (root cause `f4TestTypeMissing`) with the
+/// places of their escape note: covered (a change item closes it) and not.
+List<Map<String, Object?>> _f4Report(SpecRelease? release) => [
+  for (final i in release?.changeItems ?? const <SpecChangeItem>[])
+    if (i.defect?.rootCause == 'f4TestTypeMissing')
+      {
+        'item': i.id,
+        'escapeNote': i.defect!.escapeNote,
+        'covered': [
+          for (final g in i.defect!.sameGapElsewhere)
+            if ((g.closedBy ?? '').trim().isNotEmpty)
+              {'place': g.place, 'closedBy': g.closedBy},
+        ],
+        'uncovered': [
+          for (final g in i.defect!.sameGapElsewhere)
+            if ((g.closedBy ?? '').trim().isEmpty) {'place': g.place},
+        ],
+      },
+];
+
+/// Writes the result's JSON to `--result` and a Markdown report to `--out`.
+void _writeDefectOutputs(
+  ArgResults r,
+  Map<String, Object?> json,
+  String title,
+  List<Map<String, Object?>> findings,
+) {
+  final result = r.option('result');
+  if (result != null) {
+    _writeFile(result, '${const JsonEncoder.withIndent('  ').convert(json)}\n');
+  }
+  final out = r.options.contains('out') ? r.option('out') : null;
+  if (out != null) {
+    final b = StringBuffer()
+      ..writeln('# $title')
+      ..writeln()
+      ..writeln(
+        findings.isEmpty ? 'No finding.' : '${findings.length} finding(s):',
+      );
+    if (findings.isNotEmpty) b.writeln();
+    for (final f in findings) {
+      b.writeln('- `${f['code']}` ${f['message']}');
+    }
+    final f4 = (json['f4'] as List?) ?? const [];
+    if (f4.isNotEmpty) {
+      b
+        ..writeln()
+        ..writeln('## F4 items: the areas of their escape note')
+        ..writeln();
+      for (final x in f4.cast<Map>()) {
+        b.writeln(
+          '- ${x['item']}: covered '
+          '${(x['covered'] as List).isEmpty ? 'none' : [for (final c in (x['covered'] as List).cast<Map>()) '${c['place']} (${c['closedBy']})'].join(', ')}; '
+          'uncovered '
+          '${(x['uncovered'] as List).isEmpty ? 'none' : [for (final c in (x['uncovered'] as List).cast<Map>()) c['place']].join(', ')}',
+        );
+      }
+    }
+    _writeFile(out, b.toString());
+  }
+}
+
+/// `:spec-derivation-check` options.
+ArgParser specDerivationCheckParser() => ArgParser()
+  ..addOption(
+    'release',
+    help: 'The release folder: its documents/ and *.prm.tomspecs.yaml.',
+    valueHelp: 'folder',
+  )
+  ..addMultiOption(
+    'files',
+    help:
+        'Instead of --release: the documents (a release document among '
+        'them gives the change items).',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'backlinks',
+    help:
+        'The back-link index (:codespecs-validate --backlinks): each '
+        "declaration a test, mapped by its @DocSpec tokens.",
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'tests-map',
+    help: 'Also: the Phase 5 test mapping (tests: [{test, sections}]).',
+    valueHelp: 'file',
+  )
+  ..addOption('out', help: 'Write a Markdown report.', valueHelp: 'file.md')
+  ..addOption('result', help: 'Write the result as JSON.', valueHelp: 'file')
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _derivationUsage =
+    'spec-derivation-check (--release <folder> | --files <file>…) '
+    '--backlinks <file>';
+
+/// `:spec-derivation-check`: every criterion and example has a mapped
+/// test, every mapped id exists, every category F item's clarification has
+/// a regression test, every item a test is derived from carries the facet.
+///
+/// Exit codes: `0` clean; `1` findings; `2` a usage error or a refusal.
+Future<int> runSpecDerivationCheck(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _derivationUsage,
+  'Check the derivation of tests from the specification: criteria and '
+  'examples without a mapped test, mapped ids that do not exist, category F '
+  'items whose clarifications have no regression test, tests derived from an '
+  'item kind without the examples-and-criteria facet.',
+  specDerivationCheckParser(),
+  arguments,
+  out,
+  err,
+  _derivationCheck,
+);
+
+int _derivationCheck(ArgResults r, StringSink o) {
+  final (docs, release) = _defectDocuments(r);
+  final tests = _defectTests(r);
+  final criteria = specCriteria(docs);
+  final byId = {for (final c in criteria) c.sectionId: c};
+  final index = _itemIndex(docs);
+  final facet = _facetLists();
+  final findings = <Map<String, Object?>>[];
+
+  for (final c in criteria) {
+    if (_testsOf(tests, c.sectionId, c.path).isEmpty) {
+      findings.add({
+        'code': 'criterionWithoutTest',
+        'document': c.document,
+        'sectionId': c.sectionId,
+        'path': c.path,
+        'message': '${c.kind} ${c.sectionId} of ${c.itemId} has no mapped test',
+      });
+    }
+  }
+  for (final t in tests) {
+    for (final s in t.sections) {
+      if (!_itemIdPattern.hasMatch(s)) continue;
+      final at = index[s];
+      if (at == null) {
+        findings.add({
+          'code': 'mappedIdMissing',
+          'test': t.test,
+          'sectionId': s,
+          'message': '${t.test} names $s, which no document holds',
+        });
+        continue;
+      }
+      if (byId.containsKey(s)) continue;
+      final list = at.$2.replaceFirst(RegExp(r'-\d+$'), '').split('/').last;
+      if (facet[list] == false) {
+        findings.add({
+          'code': 'itemKindWithoutFacet',
+          'test': t.test,
+          'sectionId': s,
+          'document': at.$1,
+          'path': at.$2,
+          'message':
+              '${t.test} is derived from $s, an item of $list, a kind that '
+              'carries no examples-and-criteria facet',
+        });
+      }
+    }
+  }
+  final version = release?.release.version;
+  for (final i in release?.changeItems ?? const <SpecChangeItem>[]) {
+    if (i.category != 'fDefect') continue;
+    final cl = _clarificationsOf(i, version, criteria);
+    final mapped = [
+      for (final id in cl) ..._testsOf(tests, id, byId[id]?.path),
+    ];
+    if (mapped.isEmpty) {
+      findings.add({
+        'code': 'clarificationWithoutRegressionTest',
+        'item': i.id,
+        'clarifications': cl.toList()..sort(),
+        'message': cl.isEmpty
+            ? 'the category F item ${i.id} has no clarification yet'
+            : 'no regression test is mapped to the clarifications of the '
+                  'category F item ${i.id}: ${(cl.toList()..sort()).join(', ')}',
+      });
+    }
+  }
+
+  final json = <String, Object?>{
+    'criteria': criteria.length,
+    'clarifications': [
+      for (final c in criteria)
+        if (c.isClarification) c.sectionId,
+    ],
+    'tests': tests.length,
+    'findings': findings,
+    'f4': _f4Report(release),
+  };
+  _writeDefectOutputs(r, json, 'Derivation Check', findings);
+  if (r.flag('json')) {
+    o.writeln(jsonEncode(json));
+  } else {
+    for (final f in findings) {
+      o.writeln('FINDING  ${f['code']}: ${f['message']}');
+    }
+    for (final x in (json['f4'] as List).cast<Map>()) {
+      o.writeln(
+        'F4       ${x['item']}: ${(x['covered'] as List).length} area(s) '
+        'covered, ${(x['uncovered'] as List).length} not',
+      );
+    }
+    o.writeln(
+      'derivation-check: ${criteria.length} criteria and examples, '
+      '${tests.length} test(s), ${findings.length} finding(s)',
+    );
+  }
+  return findings.isEmpty ? 0 : 1;
+}
+
+/// `:spec-suite-check` options.
+ArgParser specSuiteCheckParser() => ArgParser()
+  ..addOption(
+    'release',
+    help: 'The release folder: its documents/ and *.prm.tomspecs.yaml.',
+    valueHelp: 'folder',
+  )
+  ..addMultiOption(
+    'files',
+    help: 'Instead of --release: the documents.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'backlinks',
+    help: 'The back-link index (:codespecs-validate --backlinks).',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'tests-map',
+    help: 'Also: the Phase 5 test mapping (tests: [{test, sections}]).',
+    valueHelp: 'file',
+  )
+  ..addMultiOption(
+    'suite',
+    help:
+        "A testkit baseline (baseline_*.csv), or a project folder: its "
+        'newest testlog/baseline_*.csv, else doc/. Repeatable.',
+    valueHelp: 'baseline',
+  )
+  ..addOption('result', help: 'Write the result as JSON.', valueHelp: 'file')
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _suiteUsage =
+    'spec-suite-check (--release <folder> | --files <file>…) '
+    '--backlinks <file> --suite <testkit baseline>…';
+
+/// `:spec-suite-check`: every test mapped to a clarification is still in the
+/// suite and runs (R1, gate GR).
+///
+/// Exit codes: `0` clean; `1` findings; `2` a usage error or a refusal.
+Future<int> runSpecSuiteCheck(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _suiteUsage,
+  'Check that every test mapped to a clarification is still in the suite '
+  'and passes in its latest run (testkit baselines).',
+  specSuiteCheckParser(),
+  arguments,
+  out,
+  err,
+  _suiteCheck,
+);
+
+/// The baseline file [suite] names: the file, or a project folder's newest
+/// `testlog/baseline_*.csv`, else `doc/`'s.
+String _baselineOf(String suite) {
+  if (File(suite).existsSync()) return suite;
+  if (!Directory(suite).existsSync()) {
+    throw _UsageError('no such file or folder: $suite');
+  }
+  for (final sub in ['testlog', 'doc']) {
+    final d = Directory(p.join(suite, sub));
+    if (!d.existsSync()) continue;
+    final files =
+        d
+            .listSync()
+            .whereType<File>()
+            .where((f) => RegExp(r'baseline_.*\.csv$').hasMatch(f.path))
+            .map((f) => f.path)
+            .toList()
+          ..sort();
+    if (files.isNotEmpty) return files.last;
+  }
+  throw _UsageError('$suite holds no testkit baseline (testlog/, doc/)');
+}
+
+/// The CSV fields of [line] (quotes honoured).
+List<String> _csvFields(String line) {
+  final out = <String>[];
+  final b = StringBuffer();
+  var quoted = false;
+  for (var i = 0; i < line.length; i++) {
+    final c = line[i];
+    if (quoted) {
+      if (c == '"' && i + 1 < line.length && line[i + 1] == '"') {
+        b.write('"');
+        i++;
+      } else if (c == '"') {
+        quoted = false;
+      } else {
+        b.write(c);
+      }
+    } else if (c == '"') {
+      quoted = true;
+    } else if (c == ',') {
+      out.add('$b');
+      b.clear();
+    } else {
+      b.write(c);
+    }
+  }
+  out.add('$b');
+  return out;
+}
+
+/// The latest result of every test of the baselines: name → `OK`, `X` or
+/// `--`. A test is known by its id, its description, and its groups and
+/// description joined by a space.
+Map<String, String> _readSuite(List<String> suites) {
+  final out = <String, String>{};
+  for (final s in suites) {
+    final lines = File(_baselineOf(s)).readAsLinesSync();
+    for (final line in lines.skip(1)) {
+      if (line.trim().isEmpty) continue;
+      final f = _csvFields(line);
+      if (f.length < 4) continue;
+      final result = f.last.split('/').first.trim();
+      final names = {
+        if (f[0].trim().isNotEmpty) f[0].trim(),
+        f[2].trim(),
+        '${f[1].trim()} ${f[2].trim()}'.trim(),
+      };
+      for (final n in names) {
+        out[n] = result;
+      }
+    }
+  }
+  return out;
+}
+
+/// The names a mapped test is looked up by in the suite: the test as
+/// mapped, and a back-link's declaration name.
+List<String> _suiteNames(String test) => [
+  test,
+  if (test.contains('#')) test.substring(test.indexOf('#') + 1),
+];
+
+int _suiteCheck(ArgResults r, StringSink o) {
+  final (docs, release) = _defectDocuments(r);
+  final tests = _defectTests(r);
+  final suites = r.multiOption('suite');
+  if (suites.isEmpty) {
+    throw const _UsageError('give --suite, a testkit baseline');
+  }
+  final suite = _readSuite(suites);
+  final criteria = specCriteria(docs);
+  final clarifications = [
+    for (final c in criteria)
+      if (c.isClarification) c,
+  ];
+  final index = _itemIndex(docs);
+  final removedByItems = {
+    for (final i in release?.changeItems ?? const <SpecChangeItem>[])
+      ...?i.defect?.clarifications,
+  };
+  final findings = <Map<String, Object?>>[];
+  final checked = <String>{};
+  for (final c in clarifications) {
+    final mapped = _testsOf(tests, c.sectionId, c.path);
+    if (mapped.isEmpty) {
+      findings.add({
+        'code': 'clarificationWithoutTest',
+        'sectionId': c.sectionId,
+        'origin': c.origin,
+        'message':
+            'the clarification ${c.sectionId} (${c.origin}) has no '
+            'mapped test',
+      });
+    }
+    for (final t in mapped) {
+      if (!checked.add('${c.sectionId} $t')) continue;
+      final result = _suiteNames(t).map((n) => suite[n]).nonNulls.firstOrNull;
+      if (result == null) {
+        findings.add({
+          'code': 'clarificationTestMissing',
+          'sectionId': c.sectionId,
+          'test': t,
+          'message':
+              '$t, mapped to the clarification ${c.sectionId}, is '
+              'not in the suite',
+        });
+      } else if (result != 'OK') {
+        findings.add({
+          'code': 'clarificationTestFailing',
+          'sectionId': c.sectionId,
+          'test': t,
+          'result': result,
+          'message':
+              '$t, mapped to the clarification ${c.sectionId}, '
+              '${result == '--' ? 'did not run' : 'fails'} in the latest run',
+        });
+      }
+    }
+  }
+  // Tests mapped to a clarification that is gone: taken with it when a
+  // change item of the release names it, else a finding.
+  final excused = <String>[];
+  for (final t in tests) {
+    for (final s in t.sections) {
+      if (!_itemIdPattern.hasMatch(s) || index.containsKey(s)) continue;
+      if (!kCriterionLists.keys.any(
+        (l) => s.startsWith(l.substring(0, l.length - 3)),
+      )) {
+        continue;
+      }
+      if (removedByItems.contains(s)) {
+        excused.add('$s ${t.test}');
+        continue;
+      }
+      findings.add({
+        'code': 'clarificationTestMissing',
+        'sectionId': s,
+        'test': t.test,
+        'message':
+            '${t.test} is mapped to $s, which is gone, and no change '
+            'item of the release says it was removed',
+      });
+    }
+  }
+  final json = <String, Object?>{
+    'clarifications': [for (final c in clarifications) c.sectionId],
+    'suiteTests': suite.length,
+    'excused': excused,
+    'findings': findings,
+    'f4': _f4Report(release),
+  };
+  _writeDefectOutputs(r, json, 'Suite Check', findings);
+  if (r.flag('json')) {
+    o.writeln(jsonEncode(json));
+  } else {
+    for (final f in findings) {
+      o.writeln('FINDING  ${f['code']}: ${f['message']}');
+    }
+    for (final e in excused) {
+      o.writeln('REMOVED  $e (its change item says so)');
+    }
+    o.writeln(
+      'suite-check: ${clarifications.length} clarification(s), '
+      '${findings.length} finding(s)',
+    );
+  }
+  return findings.isEmpty ? 0 : 1;
+}
+
+// -- :spec-red-green ----------------------------------------------------------
+
+/// The default test command of the testkit runner.
+const kRedGreenTestkitCommand =
+    'testkit :test --no-update --test-args="{tests}"';
+
+/// `:spec-red-green` options.
+ArgParser specRedGreenParser() => ArgParser()
+  ..addOption(
+    'release',
+    help: 'The release folder: its *.prm.tomspecs.yaml and documents/.',
+    valueHelp: 'folder',
+  )
+  ..addOption('item', help: 'The change item: CHI-ITEM-<n>.', valueHelp: 'id')
+  ..addOption(
+    'repo',
+    help: 'The clone of the code the tests run in.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'base-ref',
+    help: "The base's tag (an emergency: the production tag).",
+    valueHelp: 'tag',
+  )
+  ..addOption(
+    'release-ref',
+    help: 'The release side; the clone itself when it is HEAD.',
+    defaultsTo: 'HEAD',
+    valueHelp: 'ref',
+  )
+  ..addOption(
+    'worktrees',
+    help:
+        'Where the base worktree is added; default the folder that holds '
+        'the clone.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'package',
+    help: 'The folder inside the clone the tests run in.',
+    defaultsTo: '.',
+    valueHelp: 'path',
+  )
+  ..addOption(
+    'repeat',
+    help: 'Runs per side; results that differ are unstable.',
+    defaultsTo: '3',
+    valueHelp: 'n',
+  )
+  ..addOption(
+    'runner',
+    help: 'testkit (default) or command (--test-command).',
+    allowed: ['testkit', 'command'],
+    defaultsTo: 'testkit',
+  )
+  ..addOption(
+    'test-command',
+    help: 'With --runner command: the command, {tests} and {dir} replaced.',
+    valueHelp: 'template',
+  )
+  ..addMultiOption(
+    'tests',
+    help:
+        'The tests to run, named directly (an emergency before its '
+        'clarification exists); default the item\'s regression tests.',
+    valueHelp: 'test',
+  )
+  ..addOption(
+    'backlinks',
+    help:
+        "The back-link index: the files of the tests mapped to the item's "
+        'clarifications.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'tests-map',
+    help:
+        "The Phase 5 test mapping: the tests mapped to the item's "
+        'clarifications.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'expected-revision',
+    help:
+        "The release document's revision as last read; refused when it "
+        'moved since.',
+    valueHelp: 'rev',
+  )
+  ..addOption(
+    'stage-folder',
+    help: 'Keep a copy of the written release document here.',
+    valueHelp: 'dir',
+  )
+  ..addFlag(
+    'dry-run',
+    help: 'Show the commands; run nothing, write nothing.',
+    negatable: false,
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _redGreenUsage =
+    'spec-red-green --release <folder> --item <id> --repo <dir> '
+    '--base-ref <tag>';
+
+/// `:spec-red-green`: an item's regression tests on the base and on the
+/// release, the evidence recorded (`tom_specs_release_cycles.md`
+/// §RCY-DEF-RED).
+///
+/// Exit codes: `0` red-green (or a dry run); `1` another verdict; `2` a
+/// usage error or a refusal.
+Future<int> runSpecRedGreen(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _redGreenUsage,
+  "Run a defect item's regression tests on the base (a worktree beside the "
+  'clone) and on the release, each side several times: red on the base and '
+  'green on the release is the evidence, written to the release folder and '
+  'named in the release document.',
+  specRedGreenParser(),
+  arguments,
+  out,
+  err,
+  _redGreen,
+);
+
+/// One run of one side.
+class _Run {
+  _Run(this.n, this.command, this.result, this.exitCode, this.inTest);
+  final int n;
+  final String command;
+
+  /// `pass`, `fail` or `compileError`.
+  final String result;
+  final int exitCode;
+
+  /// With `compileError`: whether the error is in a test file.
+  final bool inTest;
+
+  Map<String, Object?> toJson() => {
+    'run': n,
+    'command': command,
+    'result': result,
+    'exitCode': exitCode,
+    if (result == 'compileError') 'compileErrorInTest': inTest,
+  };
+}
+
+/// [n] runs of [command] in [dir].
+List<_Run> _runSide(String dir, String command, int n, List<String> tests) => [
+  for (var i = 1; i <= n; i++)
+    () {
+      final r = Process.runSync(
+        'sh',
+        ['-c', command],
+        workingDirectory: dir,
+        stdoutEncoding: utf8,
+        stderrEncoding: utf8,
+      );
+      final text = '${r.stdout}\n${r.stderr}';
+      if (r.exitCode == 0) return _Run(i, command, 'pass', 0, false);
+      final compile = RegExp(
+        r'(Compilation failed|Failed to load|: Error: )',
+      ).hasMatch(text);
+      if (!compile) return _Run(i, command, 'fail', r.exitCode, false);
+      final inTest = RegExp(r'^\s*(\S+\.dart):\d+:\d+: Error', multiLine: true)
+          .allMatches(text)
+          .any((m) {
+            final f = m.group(1)!;
+            return tests.any(
+              (t) =>
+                  f.endsWith(t) ||
+                  t.endsWith(f) ||
+                  p.basename(f) == p.basename(t),
+            );
+          });
+      return _Run(i, command, 'compileError', r.exitCode, inTest);
+    }(),
+];
+
+int _redGreen(ArgResults r, StringSink o) {
+  final folder = _required(r, 'release');
+  final item = _required(r, 'item');
+  final repo = _required(r, 'repo');
+  final baseRef = _required(r, 'base-ref');
+  final releaseRef = r.option('release-ref')!;
+  final dryRun = r.flag('dry-run');
+  final repeat = int.tryParse(r.option('repeat')!);
+  if (repeat == null || repeat < 1) {
+    throw _UsageError(
+      '--repeat takes a number from 1, not "${r.option('repeat')}"',
+    );
+  }
+  if (!kChangeItemIdPattern.hasMatch(item)) {
+    throw _UsageError('--item $item is no CHI-ITEM-<n>');
+  }
+  final template = r.option('runner') == 'command'
+      ? (r.option('test-command') ??
+            (throw const _UsageError('--runner command needs --test-command')))
+      : (r.option('test-command') == null
+            ? kRedGreenTestkitCommand
+            : throw const _UsageError(
+                '--test-command goes with --runner command',
+              ));
+
+  final (release, prmName, docs) = _readReleaseFolder(folder);
+  final prmPath = p.join(folder, prmName);
+  final prmText = File(prmPath).readAsStringSync();
+  final expected = r.option('expected-revision');
+  if (expected != null && specDocumentRevision(prmText) != expected) {
+    throw _Refused({
+      'refused': {
+        'code': 'revisionConflict',
+        'file': prmPath,
+        'expected': expected,
+        'actual': specDocumentRevision(prmText),
+      },
+    }, '$prmPath moved since it was read');
+  }
+  final changeItem = release.changeItems.where((i) => i.id == item).firstOrNull;
+  if (changeItem == null) {
+    throw _Refused({
+      'refused': {'code': 'unknownItem', 'item': item},
+    }, '$prmName holds no change item $item');
+  }
+
+  // The tests: named, else the item's regression tests, else the tests
+  // mapped to its clarifications.
+  var tests = r.multiOption('tests');
+  var testsFrom = 'tests';
+  if (tests.isEmpty && (changeItem.defect?.regressionTests ?? []).isNotEmpty) {
+    tests = changeItem.defect!.regressionTests;
+    testsFrom = 'regressionTests';
+  }
+  if (tests.isEmpty) {
+    final criteria = specCriteria(docs);
+    final byId = {for (final c in criteria) c.sectionId: c};
+    final cl = _clarificationsOf(changeItem, release.release.version, criteria);
+    final mappings = _defectTests(r, required: false);
+    final names = {
+      for (final id in cl) ..._testsOf(mappings, id, byId[id]?.path),
+    };
+    // A back-link names a declaration; the test that runs is its file.
+    tests = {
+      for (final n in names)
+        n.contains('#') ? n.substring(n.indexOf('/') + 1, n.indexOf('#')) : n,
+    }.toList()..sort();
+    testsFrom = 'clarifications';
+  }
+  if (tests.isEmpty) {
+    throw _Refused(
+      {
+        'refused': {'code': 'noTests', 'item': item},
+      },
+      '$item has no regression test: name them with --tests, or map tests '
+      'to its clarifications',
+    );
+  }
+
+  // The two sides.
+  final top = _git(repo, ['rev-parse', '--show-toplevel'])?.trim();
+  if (top == null) {
+    throw _Refused({
+      'refused': {'code': 'notInGit', 'folder': repo},
+    }, '$repo is in no git repository');
+  }
+  String? commitOf(String ref) =>
+      _git(top, ['rev-parse', '--verify', '--quiet', '$ref^{commit}'])?.trim();
+  final baseCommit = commitOf(baseRef);
+  final releaseCommit = commitOf(releaseRef);
+  for (final (ref, c) in [(baseRef, baseCommit), (releaseRef, releaseCommit)]) {
+    if (c == null || c.isEmpty) {
+      throw _Refused({
+        'refused': {'code': 'refMissing', 'ref': ref},
+      }, 'no commit $ref in $top');
+    }
+  }
+  final head = commitOf('HEAD');
+  final worktrees = r.option('worktrees') ?? p.dirname(top);
+  final package = r.option('package')!;
+  String command(String dir) =>
+      template.replaceAll('{tests}', tests.join(' ')).replaceAll('{dir}', dir);
+  String dateOf(String commit) =>
+      (_git(top, ['log', '-1', '--format=%cI', commit]) ?? '').trim();
+
+  final added = <String>[];
+  String sideDir(String ref, String commit) {
+    if (commit == head) return top;
+    final dir = p.join(
+      worktrees,
+      '${p.basename(top)}-redgreen-${item.toLowerCase()}-${commit.substring(0, 8)}',
+    );
+    if (!dryRun) {
+      if (Directory(dir).existsSync()) {
+        Process.runSync('git', [
+          'worktree',
+          'remove',
+          '--force',
+          dir,
+        ], workingDirectory: top);
+      }
+      final w = Process.runSync('git', [
+        'worktree',
+        'add',
+        '--detach',
+        dir,
+        commit,
+      ], workingDirectory: top);
+      if (w.exitCode != 0) {
+        throw _Refused({
+          'refused': {'code': 'worktreeFailed', 'ref': ref, 'dir': dir},
+        }, 'git worktree add $dir $ref failed: ${w.stderr}');
+      }
+      added.add(dir);
+    }
+    return dir;
+  }
+
+  final sides = <String, Map<String, Object?>>{};
+  final runs = <String, List<_Run>>{};
+  try {
+    for (final (side, ref, commit) in [
+      ('base', baseRef, baseCommit!),
+      ('release', releaseRef, releaseCommit!),
+    ]) {
+      final root = sideDir(ref, commit);
+      final dir = p.normalize(p.join(root, package));
+      final cmd = command(dir);
+      sides[side] = {
+        'ref': ref,
+        'commit': commit,
+        'date': dateOf(commit),
+        'worktree': root == top ? null : root,
+        'command': cmd,
+      };
+      if (!dryRun) runs[side] = _runSide(dir, cmd, repeat, tests);
+    }
+  } finally {
+    for (final d in added) {
+      Process.runSync('git', [
+        'worktree',
+        'remove',
+        '--force',
+        d,
+      ], workingDirectory: top);
+    }
+  }
+
+  if (dryRun) {
+    final json = {
+      'item': item,
+      'tests': tests,
+      'testsFrom': testsFrom,
+      'sides': sides,
+      'dryRun': true,
+    };
+    if (r.flag('json')) {
+      o.writeln(jsonEncode(json));
+    } else {
+      for (final MapEntry(:key, :value) in sides.entries) {
+        o.writeln(
+          '${key.toUpperCase().padRight(8)} ${value['ref']} '
+          '(${value['commit']}): ${value['command']}',
+        );
+      }
+      o.writeln('red-green: dry run, nothing run');
+    }
+    return 0;
+  }
+
+  // The verdict.
+  String? stable(List<_Run> rs) =>
+      rs.map((x) => x.result).toSet().length == 1 ? rs.first.result : null;
+  final base = stable(runs['base']!);
+  final rel = stable(runs['release']!);
+  final String verdict;
+  var needsConfirmation = false;
+  var reason = '';
+  if (base == null || rel == null) {
+    verdict = 'unstable';
+    reason =
+        'the results differ between the runs of the '
+        '${base == null ? 'base' : 'release'}: no evidence';
+  } else if (rel != 'pass') {
+    verdict = 'stillRed';
+    reason =
+        'the tests ${rel == 'compileError' ? 'do not compile' : 'fail'} '
+        'on the release';
+  } else if (base == 'pass') {
+    verdict = 'notReproduced';
+    reason =
+        'the base passes: the defect is not reproduced; the item cannot '
+        'pass its gate until the test is corrected (root cause F2 on the '
+        'clarification)';
+  } else if (base == 'compileError') {
+    final inTest = runs['base']!.every((x) => x.inTest);
+    if (inTest) {
+      verdict = 'redByCompileFailure';
+      needsConfirmation = true;
+      reason =
+          'the tests do not compile on the base (the fix adds what they '
+          'call): red once the gate\'s reviewer confirms it';
+    } else {
+      verdict = 'unstable';
+      reason = 'the base does not compile outside its tests: no evidence';
+    }
+  } else {
+    verdict = 'red-green';
+    reason = 'fails on the base, passes on the release';
+  }
+
+  // The evidence, and the release document naming it.
+  final record = 'evidence/$item/red_green.yaml';
+  final evidence = <String, Object?>{
+    'item': item,
+    'verdict': verdict,
+    'needsReviewerConfirmation': needsConfirmation,
+    'reason': reason,
+    'tests': tests,
+    'runner': r.option('runner'),
+    'repeat': repeat,
+    'recorded': DateTime.now().toUtc().toIso8601String(),
+    'sides': {
+      for (final MapEntry(:key, :value) in sides.entries)
+        key: {
+          ...value,
+          'result': key == 'base' ? base : rel,
+          'runs': [for (final x in runs[key]!) x.toJson()],
+        },
+    },
+  };
+  final evidenceFile = p.join(folder, record);
+  _writeFile(evidenceFile, writeEmbeddedYaml(evidence));
+  final md = StringBuffer()
+    ..writeln('# Red-Green Evidence: $item')
+    ..writeln()
+    ..writeln(
+      'Verdict: **$verdict**${needsConfirmation ? ' (needs the reviewer\'s confirmation)' : ''}. $reason.',
+    )
+    ..writeln()
+    ..writeln('Tests: ${tests.map((t) => '`$t`').join(', ')}')
+    ..writeln()
+    ..writeln('| Side | Ref | Commit | Date | Run | Result | Command |')
+    ..writeln('| --- | --- | --- | --- | --- | --- | --- |');
+  for (final MapEntry(:key, :value) in sides.entries) {
+    for (final x in runs[key]!) {
+      md.writeln(
+        '| $key | ${value['ref']} | ${'${value['commit']}'.substring(0, 12)} | '
+        '${value['date']} | ${x.n} | ${x.result} | `${x.command.replaceAll('|', r'\|')}` |',
+      );
+    }
+  }
+  _writeFile(
+    evidenceFile.replaceFirst(RegExp(r'\.yaml$'), '.md'),
+    md.toString(),
+  );
+
+  final written = [
+    evidenceFile,
+    evidenceFile.replaceFirst(RegExp(r'\.yaml$'), '.md'),
+  ];
+  if (verdict != 'unstable') {
+    final contents = _decodeText(prmPath, prmText);
+    final prm = SpecDocument()..loadJson(contents.document.toJson());
+    final tree = _tree(_prmRoot);
+    final changeSet = tree.root.childByMember('changeSet')!;
+    final defectNode = changeSet.elementNode!.childByMember('defectDetail')!;
+    final evNode = defectNode.childByMember('evidence')!;
+    final list = '${changeItem.path}/${defectNode.segment}/${evNode.segment}';
+    for (final e in prm.listItems(list).reversed.toList()) {
+      if (prm.formField('$e/content', 'path') == record) prm.removeListItem(e);
+    }
+    for (final (side, result) in [
+      ('base', base == 'pass' ? 'pass' : 'fail'),
+      ('release', 'pass'),
+    ]) {
+      final e = prm.addListItem(list);
+      prm
+        ..setFormField('$e/content', 'side', side)
+        ..setFormField('$e/content', 'commit', '${sides[side]!['commit']}')
+        ..setFormField(
+          '$e/content',
+          'date',
+          '${sides[side]!['date']}'.split('T').first,
+        )
+        ..setFormField('$e/content', 'result', result)
+        ..setFormField('$e/content', 'path', record);
+    }
+    written.addAll(
+      _writePrm(prmPath, prmText, contents, prm, r.option('stage-folder')),
+    );
+  }
+
+  final json = {...evidence, 'record': record, 'written': written};
+  if (r.flag('json')) {
+    o.writeln(jsonEncode(json));
+  } else {
+    for (final MapEntry(:key, :value) in sides.entries) {
+      o.writeln(
+        '${key.toUpperCase().padRight(8)} ${value['ref']}: '
+        '${[for (final x in runs[key]!) x.result].join(', ')}',
+      );
+    }
+    o
+      ..writeln('VERDICT  $verdict: $reason')
+      ..writeln(
+        'red-green: evidence $record'
+        '${verdict == 'unstable' ? ' (not named in the release document: no evidence)' : ', named in $prmName'}',
+      );
+  }
+  return verdict == 'red-green' ? 0 : 1;
+}

@@ -141,7 +141,12 @@
  *     sections, areas, extracts, code and tests of a change item or a
  *     section, with every state of the trace strip covered — with the log
  *     `golden/release_views/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_RELEASE_VIEWS=1` rewrites it).
+ *     (`UPDATE_RELEASE_VIEWS=1` rewrites it);
+ *   * the defect tools' document side (`defect_criteria_cases.json`):
+ *     `specCriteria` — every criterion and example with its item and origin,
+ *     every criterion list kind covered — with the log
+ *     `golden/defect_criteria/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_DEFECT_CRITERIA=1` rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -286,6 +291,7 @@ import { runSyncCheckTier } from './sync_check_case_runner';
 import { runConsolidateTier } from './consolidate_case_runner';
 import { runMajorBaselineTier } from './major_baseline_case_runner';
 import { runReleaseViewsTier } from './release_views_case_runner';
+import { runDefectCriteriaTier } from './defect_criteria_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4617,6 +4623,10 @@ export function main(): number {
   // golden/release_views/typescript.log, byte-equal to
   // golden/release_views/dart.log.
   runReleaseViewsTier(_check);
+  // The defect tools' document side: defect_criteria_cases.json, and the log
+  // golden/defect_criteria/typescript.log, byte-equal to
+  // golden/defect_criteria/dart.log.
+  runDefectCriteriaTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

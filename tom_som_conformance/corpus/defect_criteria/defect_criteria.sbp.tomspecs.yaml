@@ -1,0 +1,60 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+document:
+  SBP D00SolutionBlueprint:
+    content: |2-
+      The order capture.
+    BRULE-RULE-LST businessRules:
+      BRULE-RULE-LIMIT:
+        content:
+          statement: |2-
+            An order above the limit fails.
+        EXACR examplesAndCriteria:
+          FACRIT-CRIT-LST criteria:
+            FACRIT-CRIT-1:
+              content:
+                then: |2-
+                  ok
+            FACRIT-CRIT-2:
+              content:
+                then: |2-
+                  exactly the limit is accepted
+                origin: |2-
+                  1.0.1:CHI-ITEM-1
+          FAEXM-EXAM-LST examples:
+            FAEXM-EXAM-1:
+              content:
+                then: |2-
+                  refused
+        RULEXM-EXAM-LST examples:
+          RULEXM-EXAM-1:
+            content:
+              then: |2-
+                refused above
+    FRE-REQU-LST functionalRequirements:
+      FRE-REQU-ORDER:
+        content:
+          title: |2-
+            Order capture
+        ACE-CRIT-LST acceptanceCriteria:
+          ACE-CRIT-1:
+            content:
+              then: |2-
+                stored in the tenant time zone
+              origin: |2-
+                1.1.0:CHI-ITEM-2
+        RQTSC-TEST-LST testCases:
+          RQTSC-TEST-1:
+            content:
+              then: |2-
+                an order is stored
+    EXTINT-INTF-LST externalInterfaces:
+      EXTINT-INTF-ERP:
+        content:
+          name: |2-
+            ERP
+        INTESC-TEST-LST testScenarios:
+          INTESC-TEST-1:
+            content:
+              then: |2-
+                the ERP answers

@@ -2701,3 +2701,13 @@ exceptions:
       `notAvailable`) exist in the Dart and TypeScript runtimes (09b_rcy4),
       both replaying `corpus/release_views_cases.json`; the other planes port
       them in 14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: specCriteria
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the defect tools' document side (`tom_specs_release_cycles.md`
+      §RCY-DEF-CLA): `specCriteria` (every criterion and example of a
+      document set with its item and `origin`, over `kCriterionLists`) exists
+      in the Dart and TypeScript runtimes (09b_rcy6), both replaying
+      `corpus/defect_criteria_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
