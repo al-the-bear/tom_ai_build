@@ -582,6 +582,13 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecReleaseReport,
   ),
   _tool(
+    'spec-change-set',
+    "Write a release's change set: change items added, taken, removed, "
+        'dropped and moved in its PRM',
+    specChangeSetParser,
+    runSpecChangeSet,
+  ),
+  _tool(
     'md-links',
     'List the links of Markdown files, the ones that do not resolve marked',
     mdLinksParser,

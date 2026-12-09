@@ -105,6 +105,15 @@ Every change item has one of six categories:
 | **E. Core ideas of a new major** | The new major's intended outcome; can be far-reaching, and brings migration and compatibility planning with it. | The product owner. |
 | **F. Defects** | The implementation does not do what the specification says ([RCY-DEF](#rcy-def-defects-through-the-specification)). | Issues, testing, operations. |
 
+A change item has two halves: its entry in the `PRM`'s change set and the
+todo it is planned as. `tomspecs :spec-change-set` writes the `PRM` half —
+items added, taken, removed, dropped and moved, refused where the release's
+kind does not take the category, a feature is still blocked or the item's
+status does not allow it (`tom_specs_clitool`'s `doc/release_tools.md`); the
+extension's planning tool keeps the todo half level with it. Removing an
+item is for one never specified; one that has changed sections is dropped or
+moved and keeps its id.
+
 ### RCY-MOD-KND The Four Release Kinds
 
 A release is one of four kinds, and the kind decides the categories it takes:

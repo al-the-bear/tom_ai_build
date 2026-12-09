@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.21.0
+
+- The change set of a release written (`tom_specs_release_cycles.md`
+  §RCY-MOD): `applyChangeSetOps` applies `SpecChangeSetOp`s — `add` (the
+  next number after the highest id, links sorted into features,
+  requirements and stages), `take`, `remove`, `drop`, `move` — to a `PRM` in
+  order and all or nothing, answering a `SpecChangeSetResult` (each
+  operation's item, status and `confirm` flags `fixSized` and `urgent`, or
+  its `SpecChangeSetRefusalCode`; the new document; `featureCheck`). No
+  change marks are written. Held to the TypeScript runtime by
+  `change_set_cases.json`.
+
 ## 1.20.0
 
 - A section's history through a release, from its round change reports

@@ -1,0 +1,2283 @@
+{
+  "description": "The change set of a release written (tom_specs_release_cycles.md §RCY-MOD): applyChangeSetOps — add (the next number after the highest id, links sorted into features, requirements and stages), take, remove (proposed or taken; its id may be given again), drop and move (from specified on, the reason kept), all or nothing, every operation answered with its item, status, confirm flags (fixSized, urgent) or refusal (invalidOp, releaseClosed, initialDevelopment, kindRefusesCategory, featureBlocked, todoInSet, wrongStatus, unknownItem, unknownLink). The documents are the release tier's; replayed by the Dart and TypeScript runtimes; their logs are golden/change_set/<language>.log.",
+  "model": "release.meta.json",
+  "documents": [
+    "release/release.prm.tomspecs.yaml",
+    "release/release.sbp.tomspecs.yaml"
+  ],
+  "cases": [
+    {
+      "name": "add: proposed by default, links sorted, the next id",
+      "edits": [],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/exp2_x-export-audit",
+          "category": "C",
+          "title": "Export audit",
+          "source": "stage",
+          "links": [
+            "FPE-ITEM-2",
+            "FRE-REQU-1",
+            "STAGE-STAG-2",
+            "TERQ-REQU-1"
+          ]
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": true,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": "CHI-ITEM-7",
+              "status": "proposed",
+              "confirm": [],
+              "refused": null
+            }
+          ]
+        },
+        "changeSet": [
+          {
+            "id": "CHI-ITEM-1",
+            "title": "Tenant export",
+            "category": "cFeature",
+            "todo": null,
+            "source": "stage",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "requirements": [
+              "FRE-REQU-1",
+              "SECRQ-REQU-1"
+            ],
+            "stages": [
+              "STAGE-STAG-2"
+            ],
+            "status": "specified",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": "A tenant administrator exports the tenant.",
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-2",
+            "title": "Delegations expire in the tenant time zone",
+            "category": "fDefect",
+            "todo": null,
+            "source": "issue",
+            "features": [],
+            "requirements": [
+              "FRE-REQU-2"
+            ],
+            "stages": [],
+            "status": "realized",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-3",
+            "title": "Review deadlines in the tenant time zone",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "ORRQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "taken",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-4",
+            "title": "Group sync for Forge",
+            "category": "aRequest",
+            "todo": null,
+            "source": "request",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "moved",
+            "statusReason": "Its dependency is not agreed; moved to 1.2.0.",
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-5",
+            "title": "Signed archives",
+            "category": "bInternal",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "TERQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "delivered",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-6",
+            "title": "Replayed lockout fix",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": "1.0.2:CHI-ITEM-1",
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-7",
+            "title": "Export audit",
+            "category": "cFeature",
+            "todo": "tom_uam/exp2_x-export-audit",
+            "source": "stage",
+            "features": [
+              "FPE-ITEM-2"
+            ],
+            "requirements": [
+              "FRE-REQU-1",
+              "TERQ-REQU-1"
+            ],
+            "stages": [
+              "STAGE-STAG-2"
+            ],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "add taken without the Blueprint: the feature check not run",
+      "edits": [],
+      "blueprint": false,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/fix9_x-typo",
+          "category": "D",
+          "title": "A typo in the export",
+          "links": [
+            "FPE-ITEM-9"
+          ],
+          "status": "taken"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": true,
+          "featureCheck": "notRun",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": "CHI-ITEM-7",
+              "status": "taken",
+              "confirm": [],
+              "refused": null
+            }
+          ]
+        },
+        "changeSet": [
+          {
+            "id": "CHI-ITEM-1",
+            "title": "Tenant export",
+            "category": "cFeature",
+            "todo": null,
+            "source": "stage",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "requirements": [
+              "FRE-REQU-1",
+              "SECRQ-REQU-1"
+            ],
+            "stages": [
+              "STAGE-STAG-2"
+            ],
+            "status": "specified",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": "A tenant administrator exports the tenant.",
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-2",
+            "title": "Delegations expire in the tenant time zone",
+            "category": "fDefect",
+            "todo": null,
+            "source": "issue",
+            "features": [],
+            "requirements": [
+              "FRE-REQU-2"
+            ],
+            "stages": [],
+            "status": "realized",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-3",
+            "title": "Review deadlines in the tenant time zone",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "ORRQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "taken",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-4",
+            "title": "Group sync for Forge",
+            "category": "aRequest",
+            "todo": null,
+            "source": "request",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "moved",
+            "statusReason": "Its dependency is not agreed; moved to 1.2.0.",
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-5",
+            "title": "Signed archives",
+            "category": "bInternal",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "TERQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "delivered",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-6",
+            "title": "Replayed lockout fix",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": "1.0.2:CHI-ITEM-1",
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-7",
+            "title": "A typo in the export",
+            "category": "dFix",
+            "todo": "tom_uam/fix9_x-typo",
+            "source": null,
+            "features": [
+              "FPE-ITEM-9"
+            ],
+            "requirements": [],
+            "stages": [],
+            "status": "taken",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "take a proposed item",
+      "edits": [],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "take",
+          "item": "CHI-ITEM-6"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": true,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "take",
+              "item": "CHI-ITEM-6",
+              "status": "taken",
+              "confirm": [],
+              "refused": null
+            }
+          ]
+        },
+        "changeSet": [
+          {
+            "id": "CHI-ITEM-1",
+            "title": "Tenant export",
+            "category": "cFeature",
+            "todo": null,
+            "source": "stage",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "requirements": [
+              "FRE-REQU-1",
+              "SECRQ-REQU-1"
+            ],
+            "stages": [
+              "STAGE-STAG-2"
+            ],
+            "status": "specified",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": "A tenant administrator exports the tenant.",
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-2",
+            "title": "Delegations expire in the tenant time zone",
+            "category": "fDefect",
+            "todo": null,
+            "source": "issue",
+            "features": [],
+            "requirements": [
+              "FRE-REQU-2"
+            ],
+            "stages": [],
+            "status": "realized",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-3",
+            "title": "Review deadlines in the tenant time zone",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "ORRQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "taken",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-4",
+            "title": "Group sync for Forge",
+            "category": "aRequest",
+            "todo": null,
+            "source": "request",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "moved",
+            "statusReason": "Its dependency is not agreed; moved to 1.2.0.",
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-5",
+            "title": "Signed archives",
+            "category": "bInternal",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "TERQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "delivered",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-6",
+            "title": "Replayed lockout fix",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "taken",
+            "statusReason": null,
+            "replaces": "1.0.2:CHI-ITEM-1",
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "remove a taken and a proposed item; the freed id is given again",
+      "edits": [],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "remove",
+          "item": "CHI-ITEM-3"
+        },
+        {
+          "op": "remove",
+          "item": "CHI-ITEM-6"
+        },
+        {
+          "op": "add",
+          "todo": "tom_uam/new1_x-again",
+          "category": "B",
+          "title": "A new item",
+          "source": "team"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": true,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "remove",
+              "item": "CHI-ITEM-3",
+              "status": "removed",
+              "confirm": [],
+              "refused": null
+            },
+            {
+              "index": 1,
+              "op": "remove",
+              "item": "CHI-ITEM-6",
+              "status": "removed",
+              "confirm": [],
+              "refused": null
+            },
+            {
+              "index": 2,
+              "op": "add",
+              "item": "CHI-ITEM-6",
+              "status": "proposed",
+              "confirm": [],
+              "refused": null
+            }
+          ]
+        },
+        "changeSet": [
+          {
+            "id": "CHI-ITEM-1",
+            "title": "Tenant export",
+            "category": "cFeature",
+            "todo": null,
+            "source": "stage",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "requirements": [
+              "FRE-REQU-1",
+              "SECRQ-REQU-1"
+            ],
+            "stages": [
+              "STAGE-STAG-2"
+            ],
+            "status": "specified",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": "A tenant administrator exports the tenant.",
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-2",
+            "title": "Delegations expire in the tenant time zone",
+            "category": "fDefect",
+            "todo": null,
+            "source": "issue",
+            "features": [],
+            "requirements": [
+              "FRE-REQU-2"
+            ],
+            "stages": [],
+            "status": "realized",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-4",
+            "title": "Group sync for Forge",
+            "category": "aRequest",
+            "todo": null,
+            "source": "request",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "moved",
+            "statusReason": "Its dependency is not agreed; moved to 1.2.0.",
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-5",
+            "title": "Signed archives",
+            "category": "bInternal",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "TERQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "delivered",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-6",
+            "title": "A new item",
+            "category": "bInternal",
+            "todo": "tom_uam/new1_x-again",
+            "source": "team",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "drop a specified item, move a realized one: kept with the reason",
+      "edits": [],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "drop",
+          "item": "CHI-ITEM-1",
+          "reason": "The export is out of scope."
+        },
+        {
+          "op": "move",
+          "item": "CHI-ITEM-2",
+          "reason": "Its test waits.",
+          "to": "1.2.0"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": true,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "drop",
+              "item": "CHI-ITEM-1",
+              "status": "dropped",
+              "confirm": [],
+              "refused": null
+            },
+            {
+              "index": 1,
+              "op": "move",
+              "item": "CHI-ITEM-2",
+              "status": "moved",
+              "confirm": [],
+              "refused": null
+            }
+          ]
+        },
+        "changeSet": [
+          {
+            "id": "CHI-ITEM-1",
+            "title": "Tenant export",
+            "category": "cFeature",
+            "todo": null,
+            "source": "stage",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "requirements": [
+              "FRE-REQU-1",
+              "SECRQ-REQU-1"
+            ],
+            "stages": [
+              "STAGE-STAG-2"
+            ],
+            "status": "dropped",
+            "statusReason": "The export is out of scope.",
+            "replaces": null,
+            "intendedEffect": "A tenant administrator exports the tenant.",
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-2",
+            "title": "Delegations expire in the tenant time zone",
+            "category": "fDefect",
+            "todo": null,
+            "source": "issue",
+            "features": [],
+            "requirements": [
+              "FRE-REQU-2"
+            ],
+            "stages": [],
+            "status": "moved",
+            "statusReason": "to 1.2.0: Its test waits.",
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-3",
+            "title": "Review deadlines in the tenant time zone",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "ORRQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "taken",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-4",
+            "title": "Group sync for Forge",
+            "category": "aRequest",
+            "todo": null,
+            "source": "request",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "moved",
+            "statusReason": "Its dependency is not agreed; moved to 1.2.0.",
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-5",
+            "title": "Signed archives",
+            "category": "bInternal",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "TERQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "delivered",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-6",
+            "title": "Replayed lockout fix",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": "1.0.2:CHI-ITEM-1",
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "a patch takes an A item, flagged fixSized",
+      "edits": [
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/release/content",
+          "field": "kind",
+          "value": "patch"
+        }
+      ],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/req1_x-group-sync",
+          "category": "A",
+          "title": "A new item",
+          "source": "request"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": true,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": "CHI-ITEM-7",
+              "status": "proposed",
+              "confirm": [
+                "fixSized"
+              ],
+              "refused": null
+            }
+          ]
+        },
+        "changeSet": [
+          {
+            "id": "CHI-ITEM-1",
+            "title": "Tenant export",
+            "category": "cFeature",
+            "todo": null,
+            "source": "stage",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "requirements": [
+              "FRE-REQU-1",
+              "SECRQ-REQU-1"
+            ],
+            "stages": [
+              "STAGE-STAG-2"
+            ],
+            "status": "specified",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": "A tenant administrator exports the tenant.",
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-2",
+            "title": "Delegations expire in the tenant time zone",
+            "category": "fDefect",
+            "todo": null,
+            "source": "issue",
+            "features": [],
+            "requirements": [
+              "FRE-REQU-2"
+            ],
+            "stages": [],
+            "status": "realized",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-3",
+            "title": "Review deadlines in the tenant time zone",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "ORRQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "taken",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-4",
+            "title": "Group sync for Forge",
+            "category": "aRequest",
+            "todo": null,
+            "source": "request",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "moved",
+            "statusReason": "Its dependency is not agreed; moved to 1.2.0.",
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-5",
+            "title": "Signed archives",
+            "category": "bInternal",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "TERQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "delivered",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-6",
+            "title": "Replayed lockout fix",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": "1.0.2:CHI-ITEM-1",
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-7",
+            "title": "A new item",
+            "category": "aRequest",
+            "todo": "tom_uam/req1_x-group-sync",
+            "source": "request",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "an emergency takes a D and an F item, flagged urgent",
+      "edits": [
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/release/content",
+          "field": "kind",
+          "value": "emergency"
+        }
+      ],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/fix1_x-lockout",
+          "category": "D",
+          "title": "A new item"
+        },
+        {
+          "op": "add",
+          "todo": "tom_uam/def1_x-crash",
+          "category": "F",
+          "title": "A new item",
+          "source": "issue"
+        },
+        {
+          "op": "take",
+          "item": "CHI-ITEM-6"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": true,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": "CHI-ITEM-7",
+              "status": "proposed",
+              "confirm": [
+                "urgent"
+              ],
+              "refused": null
+            },
+            {
+              "index": 1,
+              "op": "add",
+              "item": "CHI-ITEM-8",
+              "status": "proposed",
+              "confirm": [
+                "urgent"
+              ],
+              "refused": null
+            },
+            {
+              "index": 2,
+              "op": "take",
+              "item": "CHI-ITEM-6",
+              "status": "taken",
+              "confirm": [
+                "urgent"
+              ],
+              "refused": null
+            }
+          ]
+        },
+        "changeSet": [
+          {
+            "id": "CHI-ITEM-1",
+            "title": "Tenant export",
+            "category": "cFeature",
+            "todo": null,
+            "source": "stage",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "requirements": [
+              "FRE-REQU-1",
+              "SECRQ-REQU-1"
+            ],
+            "stages": [
+              "STAGE-STAG-2"
+            ],
+            "status": "specified",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": "A tenant administrator exports the tenant.",
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-2",
+            "title": "Delegations expire in the tenant time zone",
+            "category": "fDefect",
+            "todo": null,
+            "source": "issue",
+            "features": [],
+            "requirements": [
+              "FRE-REQU-2"
+            ],
+            "stages": [],
+            "status": "realized",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-3",
+            "title": "Review deadlines in the tenant time zone",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "ORRQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "taken",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-4",
+            "title": "Group sync for Forge",
+            "category": "aRequest",
+            "todo": null,
+            "source": "request",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "moved",
+            "statusReason": "Its dependency is not agreed; moved to 1.2.0.",
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-5",
+            "title": "Signed archives",
+            "category": "bInternal",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "TERQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "delivered",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-6",
+            "title": "Replayed lockout fix",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "taken",
+            "statusReason": null,
+            "replaces": "1.0.2:CHI-ITEM-1",
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-7",
+            "title": "A new item",
+            "category": "dFix",
+            "todo": "tom_uam/fix1_x-lockout",
+            "source": null,
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-8",
+            "title": "A new item",
+            "category": "fDefect",
+            "todo": "tom_uam/def1_x-crash",
+            "source": "issue",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "kindRefusesCategory: a patch takes no B item",
+      "edits": [
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/release/content",
+          "field": "kind",
+          "value": "patch"
+        }
+      ],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/int1_x-refactor",
+          "category": "B",
+          "title": "A new item"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": null,
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "kindRefusesCategory",
+                "message": "a patch release takes no bInternal item"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    },
+    {
+      "name": "kindRefusesCategory: an emergency takes no A item",
+      "edits": [
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/release/content",
+          "field": "kind",
+          "value": "emergency"
+        }
+      ],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/req2_x-request",
+          "category": "A",
+          "title": "A new item"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": null,
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "kindRefusesCategory",
+                "message": "an emergency release takes no aRequest item"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    },
+    {
+      "name": "kindRefusesCategory: a minor takes no E item",
+      "edits": [],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/core1_x-idea",
+          "category": "E",
+          "title": "A new item"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": null,
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "kindRefusesCategory",
+                "message": "a minor release takes no eCoreIdea item"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    },
+    {
+      "name": "a major takes an E item",
+      "edits": [
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/release/content",
+          "field": "kind",
+          "value": "major"
+        }
+      ],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/core1_x-idea",
+          "category": "eCoreIdea",
+          "title": "The core idea"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": true,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": "CHI-ITEM-7",
+              "status": "proposed",
+              "confirm": [],
+              "refused": null
+            }
+          ]
+        },
+        "changeSet": [
+          {
+            "id": "CHI-ITEM-1",
+            "title": "Tenant export",
+            "category": "cFeature",
+            "todo": null,
+            "source": "stage",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "requirements": [
+              "FRE-REQU-1",
+              "SECRQ-REQU-1"
+            ],
+            "stages": [
+              "STAGE-STAG-2"
+            ],
+            "status": "specified",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": "A tenant administrator exports the tenant.",
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-2",
+            "title": "Delegations expire in the tenant time zone",
+            "category": "fDefect",
+            "todo": null,
+            "source": "issue",
+            "features": [],
+            "requirements": [
+              "FRE-REQU-2"
+            ],
+            "stages": [],
+            "status": "realized",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-3",
+            "title": "Review deadlines in the tenant time zone",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "ORRQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "taken",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-4",
+            "title": "Group sync for Forge",
+            "category": "aRequest",
+            "todo": null,
+            "source": "request",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "moved",
+            "statusReason": "Its dependency is not agreed; moved to 1.2.0.",
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-5",
+            "title": "Signed archives",
+            "category": "bInternal",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "TERQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "delivered",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-6",
+            "title": "Replayed lockout fix",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": "1.0.2:CHI-ITEM-1",
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-7",
+            "title": "The core idea",
+            "category": "eCoreIdea",
+            "todo": "tom_uam/core1_x-idea",
+            "source": null,
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "releaseClosed: a released release",
+      "edits": [
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/release/content",
+          "field": "status",
+          "value": "released"
+        }
+      ],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "take",
+          "item": "CHI-ITEM-6"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "take",
+              "item": "CHI-ITEM-6",
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "releaseClosed",
+                "message": "the release 1.1.0 is released: its change set is closed"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    },
+    {
+      "name": "releaseClosed: a withdrawn release",
+      "edits": [
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/release/content",
+          "field": "status",
+          "value": "withdrawn"
+        }
+      ],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/x1_x-late",
+          "category": "D",
+          "title": "A new item"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": null,
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "releaseClosed",
+                "message": "the release 1.1.0 is withdrawn: its change set is closed"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    },
+    {
+      "name": "initialDevelopment: the initial development has no change set",
+      "edits": [
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/release/content",
+          "field": "kind",
+          "value": "initial"
+        }
+      ],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/x2_x-first",
+          "category": "D",
+          "title": "A new item"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": null,
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "initialDevelopment",
+                "message": "the initial development has no change set"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    },
+    {
+      "name": "featureBlocked: a C item on a feature a dependency change still blocks",
+      "edits": [
+        {
+          "op": "embedded",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/dependencyChanges/content",
+          "value": [
+            {
+              "id": "DEP-1",
+              "title": "Tenant export API in tom_core",
+              "description": "The export endpoint the tenant export calls.",
+              "status": "in-progress",
+              "due": "2027-06-01",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-1",
+                "form": "candidate",
+                "interface": "SBP/EXTINT-ITEM-LST-1",
+                "neededBy": {
+                  "changeItems": [
+                    "CHI-ITEM-1"
+                  ],
+                  "features": [
+                    "FPE-ITEM-1"
+                  ],
+                  "stages": [
+                    "STAGE-STAG-2"
+                  ],
+                  "byContract": "phase4"
+                },
+                "changeItems": [
+                  "tom_uam@1.1.0#CHI-ITEM-1"
+                ],
+                "generated": [
+                  {
+                    "todo": "tom_core/cand_algs-tenant-export",
+                    "flow": "candidate@tom_core",
+                    "status": "in-progress"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/feat1_x-export",
+          "category": "C",
+          "title": "A new item",
+          "links": [
+            "FPE-ITEM-1"
+          ]
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": null,
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "featureBlocked",
+                "message": "feature FPE-ITEM-1 needs DEP-1, which is still unavailable for this release"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    },
+    {
+      "name": "the same without the Blueprint: not checked, applied",
+      "edits": [
+        {
+          "op": "embedded",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/dependencyChanges/content",
+          "value": [
+            {
+              "id": "DEP-1",
+              "title": "Tenant export API in tom_core",
+              "description": "The export endpoint the tenant export calls.",
+              "status": "in-progress",
+              "due": "2027-06-01",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-1",
+                "form": "candidate",
+                "interface": "SBP/EXTINT-ITEM-LST-1",
+                "neededBy": {
+                  "changeItems": [
+                    "CHI-ITEM-1"
+                  ],
+                  "features": [
+                    "FPE-ITEM-1"
+                  ],
+                  "stages": [
+                    "STAGE-STAG-2"
+                  ],
+                  "byContract": "phase4"
+                },
+                "changeItems": [
+                  "tom_uam@1.1.0#CHI-ITEM-1"
+                ],
+                "generated": [
+                  {
+                    "todo": "tom_core/cand_algs-tenant-export",
+                    "flow": "candidate@tom_core",
+                    "status": "in-progress"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "blueprint": false,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/feat1_x-export",
+          "category": "C",
+          "title": "A new item",
+          "links": [
+            "FPE-ITEM-1"
+          ]
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": true,
+          "featureCheck": "notRun",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": "CHI-ITEM-7",
+              "status": "proposed",
+              "confirm": [],
+              "refused": null
+            }
+          ]
+        },
+        "changeSet": [
+          {
+            "id": "CHI-ITEM-1",
+            "title": "Tenant export",
+            "category": "cFeature",
+            "todo": null,
+            "source": "stage",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "requirements": [
+              "FRE-REQU-1",
+              "SECRQ-REQU-1"
+            ],
+            "stages": [
+              "STAGE-STAG-2"
+            ],
+            "status": "specified",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": "A tenant administrator exports the tenant.",
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-2",
+            "title": "Delegations expire in the tenant time zone",
+            "category": "fDefect",
+            "todo": null,
+            "source": "issue",
+            "features": [],
+            "requirements": [
+              "FRE-REQU-2"
+            ],
+            "stages": [],
+            "status": "realized",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-3",
+            "title": "Review deadlines in the tenant time zone",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "ORRQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "taken",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-4",
+            "title": "Group sync for Forge",
+            "category": "aRequest",
+            "todo": null,
+            "source": "request",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "moved",
+            "statusReason": "Its dependency is not agreed; moved to 1.2.0.",
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-5",
+            "title": "Signed archives",
+            "category": "bInternal",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [
+              "TERQ-REQU-1"
+            ],
+            "stages": [],
+            "status": "delivered",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-6",
+            "title": "Replayed lockout fix",
+            "category": "dFix",
+            "todo": null,
+            "source": "team",
+            "features": [],
+            "requirements": [],
+            "stages": [],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": "1.0.2:CHI-ITEM-1",
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          },
+          {
+            "id": "CHI-ITEM-7",
+            "title": "A new item",
+            "category": "cFeature",
+            "todo": "tom_uam/feat1_x-export",
+            "source": null,
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "requirements": [],
+            "stages": [],
+            "status": "proposed",
+            "statusReason": null,
+            "replaces": null,
+            "intendedEffect": null,
+            "exclusions": null,
+            "userVisibleOutcome": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "todoInSet: a todo an item names already, and one named twice",
+      "edits": [
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-3/content",
+          "field": "todo",
+          "value": "tom_uam/rev1_x-deadlines"
+        }
+      ],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/rev1_x-deadlines",
+          "category": "D",
+          "title": "A new item"
+        },
+        {
+          "op": "add",
+          "todo": "tom_uam/new2_x-twice",
+          "category": "D",
+          "title": "A new item"
+        },
+        {
+          "op": "add",
+          "todo": "tom_uam/new2_x-twice",
+          "category": "F",
+          "title": "A new item"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": "CHI-ITEM-3",
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "todoInSet",
+                "message": "the todo tom_uam/rev1_x-deadlines is CHI-ITEM-3 of the change set already"
+              }
+            },
+            {
+              "index": 1,
+              "op": "add",
+              "item": "CHI-ITEM-7",
+              "status": "proposed",
+              "confirm": [],
+              "refused": null
+            },
+            {
+              "index": 2,
+              "op": "add",
+              "item": "CHI-ITEM-7",
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "todoInSet",
+                "message": "the todo tom_uam/new2_x-twice is CHI-ITEM-7 of the change set already"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    },
+    {
+      "name": "wrongStatus: each operation on an item in the wrong status",
+      "edits": [],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "remove",
+          "item": "CHI-ITEM-1"
+        },
+        {
+          "op": "drop",
+          "item": "CHI-ITEM-6",
+          "reason": "Not needed."
+        },
+        {
+          "op": "move",
+          "item": "CHI-ITEM-4",
+          "reason": "Again.",
+          "to": "1.3.0"
+        },
+        {
+          "op": "take",
+          "item": "CHI-ITEM-3"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "remove",
+              "item": "CHI-ITEM-1",
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "wrongStatus",
+                "message": "CHI-ITEM-1 is specified; only a proposed or taken item is removed (drop or move it instead)"
+              }
+            },
+            {
+              "index": 1,
+              "op": "drop",
+              "item": "CHI-ITEM-6",
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "wrongStatus",
+                "message": "CHI-ITEM-6 is proposed; only an item from specified on is dropped (remove it instead)"
+              }
+            },
+            {
+              "index": 2,
+              "op": "move",
+              "item": "CHI-ITEM-4",
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "wrongStatus",
+                "message": "CHI-ITEM-4 is moved; only an item from specified on is moved"
+              }
+            },
+            {
+              "index": 3,
+              "op": "take",
+              "item": "CHI-ITEM-3",
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "wrongStatus",
+                "message": "CHI-ITEM-3 is taken; only a proposed item is taken"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    },
+    {
+      "name": "unknownItem",
+      "edits": [],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "take",
+          "item": "CHI-ITEM-99"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "take",
+              "item": "CHI-ITEM-99",
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "unknownItem",
+                "message": "no item of the change set is CHI-ITEM-99"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    },
+    {
+      "name": "unknownLink: no known prefix, and a feature the Blueprint lacks",
+      "edits": [],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/l1_x-a",
+          "category": "D",
+          "title": "A new item",
+          "links": [
+            "XYZ-1"
+          ]
+        },
+        {
+          "op": "add",
+          "todo": "tom_uam/l2_x-b",
+          "category": "D",
+          "title": "A new item",
+          "links": [
+            "FPE-ITEM-9"
+          ]
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": null,
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "unknownLink",
+                "message": "the link \"XYZ-1\" is no feature (FPE-), requirement (FRE-, TERQ-, SECRQ-, ORRQ-) or stage (STAGE-)"
+              }
+            },
+            {
+              "index": 1,
+              "op": "add",
+              "item": null,
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "unknownLink",
+                "message": "the link FPE-ITEM-9 is declared by no entry of FPE in the Blueprint"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    },
+    {
+      "name": "invalidOp: each malformed operation",
+      "edits": [],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "rename",
+          "item": "CHI-ITEM-1"
+        },
+        {
+          "op": "add",
+          "category": "D",
+          "title": "No todo"
+        },
+        {
+          "op": "add",
+          "todo": "tom_uam/c1_x-g",
+          "category": "G",
+          "title": "A new item"
+        },
+        {
+          "op": "add",
+          "todo": "tom_uam/s1_x-s",
+          "category": "D",
+          "title": "A new item",
+          "source": "email"
+        },
+        {
+          "op": "add",
+          "todo": "tom_uam/s2_x-s",
+          "category": "D",
+          "title": "A new item",
+          "status": "specified"
+        },
+        {
+          "op": "drop",
+          "item": "CHI-ITEM-1"
+        },
+        {
+          "op": "move",
+          "item": "CHI-ITEM-2",
+          "reason": "Later."
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "rename",
+              "item": "CHI-ITEM-1",
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "invalidOp",
+                "message": "\"rename\" is no operation (add, take, remove, drop, move)"
+              }
+            },
+            {
+              "index": 1,
+              "op": "add",
+              "item": null,
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "invalidOp",
+                "message": "add names no todo as <quest>/<id> (none)"
+              }
+            },
+            {
+              "index": 2,
+              "op": "add",
+              "item": null,
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "invalidOp",
+                "message": "add of tom_uam/c1_x-g gives no category A to F (\"G\")"
+              }
+            },
+            {
+              "index": 3,
+              "op": "add",
+              "item": null,
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "invalidOp",
+                "message": "the source \"email\" is none of request, issue, feature, stage, team"
+              }
+            },
+            {
+              "index": 4,
+              "op": "add",
+              "item": null,
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "invalidOp",
+                "message": "an item is added proposed or taken, not \"specified\""
+              }
+            },
+            {
+              "index": 5,
+              "op": "drop",
+              "item": "CHI-ITEM-1",
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "invalidOp",
+                "message": "drop of CHI-ITEM-1 gives no reason"
+              }
+            },
+            {
+              "index": 6,
+              "op": "move",
+              "item": "CHI-ITEM-2",
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "invalidOp",
+                "message": "move of CHI-ITEM-2 names no release version to move to (none)"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    },
+    {
+      "name": "all or nothing: one refused operation writes nothing",
+      "edits": [],
+      "blueprint": true,
+      "ops": [
+        {
+          "op": "add",
+          "todo": "tom_uam/ok1_x-fine",
+          "category": "D",
+          "title": "A new item"
+        },
+        {
+          "op": "take",
+          "item": "CHI-ITEM-99"
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "result": {
+          "applied": false,
+          "featureCheck": "run",
+          "ops": [
+            {
+              "index": 0,
+              "op": "add",
+              "item": "CHI-ITEM-7",
+              "status": "proposed",
+              "confirm": [],
+              "refused": null
+            },
+            {
+              "index": 1,
+              "op": "take",
+              "item": "CHI-ITEM-99",
+              "status": null,
+              "confirm": [],
+              "refused": {
+                "code": "unknownItem",
+                "message": "no item of the change set is CHI-ITEM-99"
+              }
+            }
+          ]
+        },
+        "changeSet": null
+      }
+    }
+  ]
+}

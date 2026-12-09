@@ -1958,3 +1958,135 @@ exceptions:
       and TypeScript runtimes (04_rcy9), both replaying
       `corpus/release_report_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: applyChangeSetOps
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change set of a release written
+      (`tom_specs_release_cycles.md` §RCY-MOD): `applyChangeSetOps` (its
+      `featureCheck` and refusals `invalidOp`, `releaseClosed`,
+      `initialDevelopment`, `kindRefusesCategory`, `featureBlocked`,
+      `todoInSet`, `wrongStatus`, `unknownItem`, `unknownLink`) exists in the
+      Dart and TypeScript runtimes (06_rcy1), both replaying
+      `corpus/change_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: featureBlocked
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change set of a release written
+      (`tom_specs_release_cycles.md` §RCY-MOD): `applyChangeSetOps` (its
+      `featureCheck` and refusals `invalidOp`, `releaseClosed`,
+      `initialDevelopment`, `kindRefusesCategory`, `featureBlocked`,
+      `todoInSet`, `wrongStatus`, `unknownItem`, `unknownLink`) exists in the
+      Dart and TypeScript runtimes (06_rcy1), both replaying
+      `corpus/change_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: featureCheck
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change set of a release written
+      (`tom_specs_release_cycles.md` §RCY-MOD): `applyChangeSetOps` (its
+      `featureCheck` and refusals `invalidOp`, `releaseClosed`,
+      `initialDevelopment`, `kindRefusesCategory`, `featureBlocked`,
+      `todoInSet`, `wrongStatus`, `unknownItem`, `unknownLink`) exists in the
+      Dart and TypeScript runtimes (06_rcy1), both replaying
+      `corpus/change_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: initialDevelopment
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change set of a release written
+      (`tom_specs_release_cycles.md` §RCY-MOD): `applyChangeSetOps` (its
+      `featureCheck` and refusals `invalidOp`, `releaseClosed`,
+      `initialDevelopment`, `kindRefusesCategory`, `featureBlocked`,
+      `todoInSet`, `wrongStatus`, `unknownItem`, `unknownLink`) exists in the
+      Dart and TypeScript runtimes (06_rcy1), both replaying
+      `corpus/change_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: invalidOp
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change set of a release written
+      (`tom_specs_release_cycles.md` §RCY-MOD): `applyChangeSetOps` (its
+      `featureCheck` and refusals `invalidOp`, `releaseClosed`,
+      `initialDevelopment`, `kindRefusesCategory`, `featureBlocked`,
+      `todoInSet`, `wrongStatus`, `unknownItem`, `unknownLink`) exists in the
+      Dart and TypeScript runtimes (06_rcy1), both replaying
+      `corpus/change_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: kindRefusesCategory
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change set of a release written
+      (`tom_specs_release_cycles.md` §RCY-MOD): `applyChangeSetOps` (its
+      `featureCheck` and refusals `invalidOp`, `releaseClosed`,
+      `initialDevelopment`, `kindRefusesCategory`, `featureBlocked`,
+      `todoInSet`, `wrongStatus`, `unknownItem`, `unknownLink`) exists in the
+      Dart and TypeScript runtimes (06_rcy1), both replaying
+      `corpus/change_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: releaseClosed
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change set of a release written
+      (`tom_specs_release_cycles.md` §RCY-MOD): `applyChangeSetOps` (its
+      `featureCheck` and refusals `invalidOp`, `releaseClosed`,
+      `initialDevelopment`, `kindRefusesCategory`, `featureBlocked`,
+      `todoInSet`, `wrongStatus`, `unknownItem`, `unknownLink`) exists in the
+      Dart and TypeScript runtimes (06_rcy1), both replaying
+      `corpus/change_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: todoInSet
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change set of a release written
+      (`tom_specs_release_cycles.md` §RCY-MOD): `applyChangeSetOps` (its
+      `featureCheck` and refusals `invalidOp`, `releaseClosed`,
+      `initialDevelopment`, `kindRefusesCategory`, `featureBlocked`,
+      `todoInSet`, `wrongStatus`, `unknownItem`, `unknownLink`) exists in the
+      Dart and TypeScript runtimes (06_rcy1), both replaying
+      `corpus/change_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: unknownItem
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change set of a release written
+      (`tom_specs_release_cycles.md` §RCY-MOD): `applyChangeSetOps` (its
+      `featureCheck` and refusals `invalidOp`, `releaseClosed`,
+      `initialDevelopment`, `kindRefusesCategory`, `featureBlocked`,
+      `todoInSet`, `wrongStatus`, `unknownItem`, `unknownLink`) exists in the
+      Dart and TypeScript runtimes (06_rcy1), both replaying
+      `corpus/change_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: unknownLink
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change set of a release written
+      (`tom_specs_release_cycles.md` §RCY-MOD): `applyChangeSetOps` (its
+      `featureCheck` and refusals `invalidOp`, `releaseClosed`,
+      `initialDevelopment`, `kindRefusesCategory`, `featureBlocked`,
+      `todoInSet`, `wrongStatus`, `unknownItem`, `unknownLink`) exists in the
+      Dart and TypeScript runtimes (06_rcy1), both replaying
+      `corpus/change_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: wrongStatus
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change set of a release written
+      (`tom_specs_release_cycles.md` §RCY-MOD): `applyChangeSetOps` (its
+      `featureCheck` and refusals `invalidOp`, `releaseClosed`,
+      `initialDevelopment`, `kindRefusesCategory`, `featureBlocked`,
+      `todoInSet`, `wrongStatus`, `unknownItem`, `unknownLink`) exists in the
+      Dart and TypeScript runtimes (06_rcy1), both replaying
+      `corpus/change_set_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.

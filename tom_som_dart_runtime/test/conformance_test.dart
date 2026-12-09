@@ -29,6 +29,7 @@ import 'release_case_runner.dart';
 import 'release_folder_case_runner.dart';
 import 'diff_case_runner.dart';
 import 'impact_set_case_runner.dart';
+import 'change_set_case_runner.dart';
 import 'release_report_case_runner.dart';
 import 'round_end_case_runner.dart';
 import 'section_history_case_runner.dart';
@@ -2171,6 +2172,119 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_RELEASE_REPORT'] == '1',
   );
+
+  // `UPDATE_CHANGE_SET=1` rewrites this tier's files alone.
+  _changeSetGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_CHANGE_SET'] == '1',
+  );
+}
+
+/// `change_set_cases.json` (the change set of a release written,
+/// `tom_specs_release_cycles.md` §RCY-MOD): the case file the builder writes
+/// (`UPDATE_CORPUS=1`, or `UPDATE_CHANGE_SET=1` for this tier alone) over the
+/// release tier's documents, every case replayed to its `expect`, every
+/// refusal code covered, every new PRM round-tripping through YAML, and the
+/// log equal to `golden/change_set/dart.log` (the TypeScript runtime writes
+/// `typescript.log`, which must equal it).
+void _changeSetGroup(Directory corpusDir, bool update) {
+  group('change_set_cases.json (the change set of a release written)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/change_set_cases.json');
+    final golden = File('$corpus/../golden/change_set/dart.log');
+    ReleaseCaseContext context() => ReleaseCaseContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/release.meta.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      final cases = buildChangeSetCases(context());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          changeSetLog((cases['cases'] as List).cast<Map<String, dynamic>>()),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(changeSetCaseInputs(context()))));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = context();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runChangeSetCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every refusal code has a case', () {
+      final codes = {
+        for (final c in onDisk())
+          for (final o
+              in (((c['expect'] as Map)['result'] as Map?)?['ops'] as List?) ??
+                  const [])
+            if ((o as Map)['refused'] case final Map r) r['code'],
+      };
+      expect(codes, {for (final c in SpecChangeSetRefusalCode.values) c.name});
+    });
+
+    test('every new PRM writes and reads back through YAML', () {
+      final ctx = context();
+      final tree = ctx.tree('D14ProductReleaseManagement');
+      for (final c in onDisk()) {
+        final docs = ctx.documents([
+          releasePrmFile,
+          releaseSbpFile,
+        ], c['edits'] as List);
+        final r =
+            applyChangeSetOps(ctx.model, docs['release.prm.tomspecs.yaml']!, [
+              for (final o in (c['ops'] as List).cast<Map>())
+                SpecChangeSetOp.fromJson(o),
+            ], blueprint: docs['release.sbp.tomspecs.yaml']);
+        final out = r.prm;
+        if (out == null) continue;
+        // YAML numbers list items by position, so the paths of a removed
+        // item's followers move; the text and the items do not.
+        final yaml = SpecDocumentYaml.encode(document: out, tree: tree);
+        final again = SpecDocument.fromYaml(yaml, tree);
+        expect(
+          SpecDocumentYaml.encode(document: again, tree: tree),
+          yaml,
+          reason: '${c['name']}',
+        );
+        List<Object?> items(SpecDocument d) => [
+          for (final i in SpecRelease.read(
+            SpecDocumentSet(ctx.model, {'prm.tomspecs.yaml': d}),
+          )!.changeItems)
+            {...i.toJson()}..remove('path'),
+        ];
+        expect(
+          jsonEncode(items(again)),
+          jsonEncode(items(out)),
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('the log is golden/change_set/dart.log', () {
+      expect(changeSetLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `release_report_cases.json` (a release's change report, BP-9): the case

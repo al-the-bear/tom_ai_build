@@ -11,18 +11,18 @@ here cite it rather than restating it
 ## Guides
 
 | Document | Covers |
-|----------|--------|
+| --- | --- |
 | [generating.md](generating.md) | The canonical `tomspecs :som-generate` run and its five phases, reading its output, stamping serialization order (and the two numbers that do not mean what they look like), the ad-hoc entry points, and the freshness stamp |
 | [inspecting_the_model.md](inspecting_the_model.md) | The outliner, the JSON exporter and the summary builder: running them, **reading an outline's notation**, and refreshing the two committed assets |
 | [validating_a_document.md](validating_a_document.md) | `tomspecs :spec-validate`: checking a project's `*.tomspecs.yaml` or rendered `*.tomspecs.md` on the three tiers (decode, DocSpecs schema, instance), reading its report, and the `--json` shape |
 | [process_checks.md](process_checks.md) | the `tomspecs :spec-*` commands: the process checks a project runs at a gate (the rendition, readable renditions and their merge back, secondary prose marked, answer import, mark acceptance, required fields, registers, coverage, authorization) and the project data they read from `<spec-root>/checks/` |
-| [release_tools.md](release_tools.md) | The release commands on a product's release folders: creating a release folder from its base (`:spec-release-create`) and ending a review round with its change report and the release change marks removed (`:spec-round-end`), a section's history through the release from its round reports (`:spec-section-history`), the semantic diff of two specification versions (`:spec-diff`), the impact set of a release (`:spec-impact-set`, with the impact walk's `--documents`), the change report of a release (`:spec-release-report`) — what each reads, writes and refuses |
+| [release_tools.md](release_tools.md) | The release commands on a product's release folders: creating a release folder from its base (`:spec-release-create`) and ending a review round with its change report and the release change marks removed (`:spec-round-end`), a section's history through the release from its round reports (`:spec-section-history`), the semantic diff of two specification versions (`:spec-diff`), the impact set of a release (`:spec-impact-set`, with the impact walk's `--documents`), the change report of a release (`:spec-release-report`), the change set of a release written (`:spec-change-set`) — what each reads, writes and refuses |
 | [gates.md](gates.md) | The three citation gates, the release-closure walker and the CodeSpecs validator: running each, **reading a citation failure**, and why the scan sets are closed |
 
 ## API reference
 
 | Document | Covers |
-|----------|--------|
+| --- | --- |
 | [api/api_summary_index.md](api/api_summary_index.md) | The index of the per-module API summaries |
 | [api/api_summary_model_reading.md](api/api_summary_model_reading.md) | The reader, the outline writer, the exporter, the validator, the stamps |
 | [api/api_summary_generation.md](api/api_summary_generation.md) | The config, the metadata tree, the schema and ops generators, the packaging |
@@ -57,7 +57,7 @@ what it covers, what it ignores, and the gap it leaves — is in
 ## Beyond this package
 
 | Where | What it decides |
-|-------|-----------------|
+| --- | --- |
 | [`som_generator_config.md`](../../tom_specs_model/doc/som_generator_config.md) | The `tom-spec-object-model` config block this tool reads |
 | [`som_multiplatform_spec_model.md`](../../tom_specs_model/doc/som_multiplatform_spec_model.md) | What the generator must emit, per language |
 | [`tom_specs_model_rules.md`](../../tom_specs_model/doc/tom_specs_model_rules.md) | The model-authoring rules the validator enforces, and — in `tom_specs_model_rules.md` §11 — the outliner's rendering rules |

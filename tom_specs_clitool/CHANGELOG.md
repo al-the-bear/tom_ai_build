@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.24.0
+
+- `:spec-change-set`: the change set of a release written — change items
+  added, taken, removed, dropped and moved in its `PRM`, from an `--ops`
+  file or one shorthand, all or nothing, refused per operation with a code;
+  the staged write, refused when the document moved since
+  `--expected-revision`. No change marks are written.
+- `doc/index.md`: its tables' delimiter rows are padded (markdownlint
+  MD060).
+- Requires `tom_som_dart_runtime` 1.21.0.
+
 ## 0.23.0
 
 - `:spec-section-history`: one section's history through a release from its

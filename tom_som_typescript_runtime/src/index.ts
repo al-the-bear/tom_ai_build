@@ -736,6 +736,24 @@ export {
   releaseReport,
 } from './release/spec_release_report';
 export type { ReleaseReportOptions } from './release/spec_release_report';
+// the change set of a release written: change items added, taken, removed,
+// dropped and moved in its PRM (tom_specs_release_cycles.md §RCY-MOD)
+export {
+  SpecChangeSetRefusalCode,
+  SpecChangeSetError,
+  K_CHANGE_CATEGORY_LETTERS,
+  K_CHANGE_SOURCES,
+  K_CHANGE_LINK_FIELDS,
+  K_REMOVABLE_ITEM_STATUSES,
+  SpecChangeSetOp,
+  SpecChangeSetOpResult,
+  SpecChangeSetResult,
+  applyChangeSetOps,
+} from './release/spec_change_set';
+export type {
+  SpecChangeSetRefusalCodeValue,
+  ChangeSetOptions,
+} from './release/spec_change_set';
 // the semantic diff of two specification versions, document by document and
 // section by section, and its report (RC-T1, tom_specs_release_cycles.md)
 export {

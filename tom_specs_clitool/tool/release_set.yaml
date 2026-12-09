@@ -111,7 +111,8 @@ unpublished_drift:
     commands that write the section history, the semantic difference and the
     release's change report (§RCY-MRK-HIS, §RCY-MRK-REP),
     tom_specs_change_report.md its readers and the release's index
-    (change-report/1.1) (04_rcy6, 04_rcy7, 04_rcy9). No model change: a
+    (change-report/1.1), and the command that writes the change set
+    (§RCY-MOD-CAT) (04_rcy6, 04_rcy7, 04_rcy9, 06_rcy1). No model change: a
     version of its own would regenerate the nine facades for prose, so it is
     published with the next model change.
 

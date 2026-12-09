@@ -14,7 +14,12 @@
   (`specImpactDocumentFiles`); the change report of a release
   (`release_report_cases.json`: `releaseReport`, `baseToReleaseReport`,
   `SpecEscapedChange`, `SpecReleaseArtefactPart`,
-  `K_RELEASE_REPORT_INDEX_DOC_SPEC`).
+  `K_RELEASE_REPORT_INDEX_DOC_SPEC`); the change set of a release written
+  (`change_set_cases.json`: `applyChangeSetOps`, `SpecChangeSetOp`,
+  `SpecChangeSetOpResult`, `SpecChangeSetResult`,
+  `SpecChangeSetRefusalCode`, `SpecChangeSetError`,
+  `K_CHANGE_CATEGORY_LETTERS`, `K_CHANGE_SOURCES`, `K_CHANGE_LINK_FIELDS`,
+  `K_REMOVABLE_ITEM_STATUSES`).
 - The end of a review round (`tom_specs_release_cycles.md` §RCY-MRK-RND;
   the change report format, `tom_specs_change_report.md`),
   `src/release/spec_version_compare.ts` and `src/release/spec_round_end.ts`,

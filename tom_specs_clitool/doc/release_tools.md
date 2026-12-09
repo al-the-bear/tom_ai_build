@@ -1,4 +1,4 @@
-# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set` and `:spec-release-report`
+# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report` and `:spec-change-set`
 
 The release tools work on a product's **release folders**: one folder per
 release, each holding the release's own copy of the specification and its
@@ -15,6 +15,7 @@ dart pub global run tom_specs_clitool:tomspecs :spec-section-history <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-diff <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-impact-set <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-release-report <options>
+dart pub global run tom_specs_clitool:tomspecs :spec-change-set <options>
 ```
 
 Inside this repository, `dart run tom_specs_clitool:tomspecs` from the
@@ -35,12 +36,13 @@ paths.
 | `:spec-diff` | `(--from <file\|folder>... \| --from-ref <ref>:<path> \| --from-empty) (--to <file\|folder>... \| --to-ref <ref>:<path>) [--path <document path>] [--marks accept\|reject\|keep] [--json] [--out <file.md>]` | Compares two versions of the specification: every change added, removed, moved or changed; see [The semantic diff](#the-semantic-diff). |
 | `:spec-impact-set` | `--walk <file> --verdicts <file> --documents <folder> --out <file> [--extracts <folder>] [--backlinks <file>] [--tests-map <file>] [--prm <file>] [--evaluation <file.md>] [--stage-folder <dir>] [--dry-run] [--json]` | Writes the release's impact set from the impact walk and the verdicts; see [The impact set](#the-impact-set). |
 | `:spec-release-report` | `--release <folder> (--base <folder> \| --from-empty) --out <folder> [--reports <file>]... [--prm <file>] [--base-ref <ref>] [--release-ref <ref>] [--extracts <folder>] [--ir <folder>] [--code <folder>]... [--tests <folder>]... [--max-diff-lines <n>] [--overwrite] [--stage-folder <dir>] [--dry-run] [--json]` | Writes the release's change report; see [The change report of a release](#the-change-report-of-a-release). |
+| `:spec-change-set` | `--prm <file> [--blueprint <file>] (--ops <file> \| <shorthand>) [--stage-folder <dir>] [--expected-revision <rev>] [--dry-run] [--json]` | Writes the release's change set: change items added, taken, removed, dropped and moved; see [The change set](#the-change-set). |
 
 Exit codes: `0` done (or a dry run, a fresh history, no history), `2` a
 usage error or a refusal; `:spec-diff` answers `0` when the two versions are
 equal and `1` when they differ, `:spec-impact-set` `1` when the verdicts
 have findings, `:spec-release-report` `1` when a change from the base is in
-no round report. With
+no round report, `:spec-change-set` `1` when an operation is refused. With
 `--json` a refusal is printed as `{"refused": {"code": …}}`.
 
 ## Creating a release folder
@@ -618,3 +620,81 @@ The decisions are the runtime's `releaseReport` and `baseToReleaseReport`
 (`tom_som_dart_runtime`, `lib/src/release/spec_release_report.dart` and
 `spec_round_end.dart`); this command finds the reports, reads the folders,
 renders part two from git and writes the folder.
+
+## The change set
+
+```bash
+tomspecs :spec-change-set \
+  --prm products/tom_uam/releases/1.2.0/tom_uam.prm.tomspecs.yaml \
+  --blueprint products/tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml \
+  --add tom_uam/exp2_alfj-export-audit --category C --title "Export audit" \
+  --source stage --link FPE-ITEM-2 --link STAGE-STAG-2 --json
+```
+
+The change set of a release written (`tom_specs_release_cycles.md` §RCY-MOD):
+the `PRM` half of a change item. The todo half — `change_item` on the todo —
+is the extension's planning tool's, which keeps the two level; this command
+never writes a todo.
+
+### The operations
+
+`--ops <file>` is a YAML or JSON list, applied in order, all or nothing:
+
+```yaml
+- {op: add, todo: tom_uam/exp2_alfj-export-audit, category: C,
+   title: Export audit, source: stage, links: [FPE-ITEM-2, STAGE-STAG-2]}
+- {op: take, item: CHI-ITEM-6}
+- {op: remove, item: CHI-ITEM-3}
+- {op: drop, item: CHI-ITEM-1, reason: The export is out of scope.}
+- {op: move, item: CHI-ITEM-2, to: 1.3.0, reason: Its test waits.}
+```
+
+| Operation | Shorthand | What it writes |
+| --- | --- | --- |
+| `add` | `--add <quest>/<id> --category <c> --title <t> [--source <s>] [--link <id>]... [--status <s>]` | A new item with the next number after the highest id of the change set: its title as the headline, its category (`A` to `F`), todo, source (`request`, `issue`, `feature`, `stage`, `team`), links sorted by prefix into `features` (`FPE-`), `requirements` (`FRE-`, `TERQ-`, `SECRQ-`, `ORRQ-`) and `stages` (`STAGE-`), and status `proposed` (or `taken`). |
+| `take` | `--take <item>` | A `proposed` item `taken`. |
+| `remove` | `--remove <item>` | Deletes a `proposed` or `taken` item. It was never specified, so its id was never in a change mark and may be given again. |
+| `drop` | `--drop <item> --reason <r>` | An item from `specified` on `dropped`, the reason in `statusReason`; the item and its id stay for ever. |
+| `move` | `--move <item> --to <version> --reason <r>` | An item from `specified` on `moved`, `statusReason` `to <version>: <reason>`; the item and its id stay. |
+
+### Refusals and flags
+
+Each operation is checked against the change set as the operations before
+it left it, and answered with its item, its new status and its flags, or a
+refusal. When one is refused nothing is written (exit `1`); the others are
+still answered.
+
+| Code | Refused when |
+| --- | --- |
+| `invalidOp` | The operation does not read: an unknown `op`, a todo that is not `<quest>/<id>`, a category that is not A to F, a source or status out of its domain, a `drop` or `move` without a reason, a `move` without a version. |
+| `releaseClosed` | The release is `released` or `withdrawn`. |
+| `initialDevelopment` | The release is the initial development, which has no change set. |
+| `kindRefusesCategory` | The kind does not take the category: an emergency takes D and F, a patch A, D and F, a minor A, B, C, D and F, a major all. |
+| `featureBlocked` | A C item links a feature that a dependency change of the `PRM` needs while it is still unavailable for the release (its todos not completed and due after the planned release). Needs `--blueprint`; without it the answer says `featureCheck: notRun`. |
+| `todoInSet` | The todo is named by an item of the change set already. |
+| `wrongStatus` | `remove` from `specified` on, `drop` or `move` before `specified` (or of an item dropped or moved already), `take` of an item that is not `proposed`. |
+| `unknownItem` | No item of the change set has the id. |
+| `unknownLink` | A link has none of the prefixes; with `--blueprint`, one no entry of its registry declares. |
+
+"Urgent" and "fix-sized" need judgement and are not refused: every A item of
+a patch is flagged `confirm: fixSized` and every item of an emergency
+`confirm: urgent`, and the planning review confirms them.
+
+### The write
+
+The new `PRM` and its rendition are staged (`--stage-folder`, kept; else
+beside the document, removed) and copied over the document of record, its
+model stamp and YAML layout kept. It is refused (`revisionConflict`, exit
+`2`) when the document's revision — the sha256 of its bytes — is not
+`--expected-revision`, or when it moved while the command ran. The write is
+planning state, not a specification change: no change marks and no heading
+change ids are written. `--dry-run` answers the operations and writes
+nothing. `--json` prints `{applied, featureCheck, ops: [{index, op, item,
+status, confirm, refused}], revision, newRevision, written, dryRun}`.
+
+Refused, exit `2`: `revisionConflict`, `prmInvalid` (the document holds no
+release), `opsInvalid` (`--ops` is no list of operations), `notEditable`.
+
+The decisions are the runtime's `applyChangeSetOps`
+(`tom_som_dart_runtime`, `lib/src/release/spec_change_set.dart`); this
+command reads the documents and the operations and writes the result.

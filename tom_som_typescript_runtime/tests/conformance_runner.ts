@@ -83,7 +83,13 @@
  *     (`baseToReleaseReport`), the completeness check (`escapedChange`) and
  *     the index — every written report passing its schema, with the log
  *     `golden/release_report/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_RELEASE_REPORT=1` rewrites it).
+ *     (`UPDATE_RELEASE_REPORT=1` rewrites it);
+ *   * the change set of a release written (`change_set_cases.json`,
+ *     `tom_specs_release_cycles.md` §RCY-MOD): `applyChangeSetOps` — add,
+ *     take, remove, drop and move, all or nothing, the confirm flags and
+ *     every refusal — every new PRM round-tripping through YAML, with the log
+ *     `golden/change_set/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_CHANGE_SET=1` rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -220,6 +226,7 @@ import { runSectionHistoryTier } from './section_history_case_runner';
 import { runDiffTier } from './diff_case_runner';
 import { runImpactSetTier } from './impact_set_case_runner';
 import { runReleaseReportTier } from './release_report_case_runner';
+import { runChangeSetTier } from './change_set_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4517,6 +4524,11 @@ export function main(): number {
   // golden/release_report/typescript.log, byte-equal to
   // golden/release_report/dart.log.
   runReleaseReportTier(_check);
+  // The change set of a release written (tom_specs_release_cycles.md
+  // §RCY-MOD): change_set_cases.json, and the log
+  // golden/change_set/typescript.log, byte-equal to
+  // golden/change_set/dart.log.
+  runChangeSetTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

@@ -362,6 +362,21 @@ final List<CorpusGuardedEnum> _guarded = [
     why: 'the impact set: every finding on the verdicts has a case',
   ),
   CorpusGuardedEnum(
+    enumName: 'SpecChangeSetRefusalCode',
+    declared: _wire(SpecChangeSetRefusalCode.values),
+    corpusFile: 'change_set_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        for (final o
+            in (((k['expect'] as Map)['result'] as Map?)?['ops'] as List?) ??
+                const [])
+          if ((o as Map)['refused'] case final Map r) '${r['code']}',
+    },
+    why: 'the change set: every refusal of an operation has a case',
+  ),
+  CorpusGuardedEnum(
     enumName: 'SpecImpactSetRefusalCode',
     declared: _wire(SpecImpactSetRefusalCode.values),
     corpusFile: 'impact_set_cases.json',

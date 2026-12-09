@@ -33,6 +33,7 @@ import 'package:path/path.dart' as p;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'package:tom_specs_model/codespecs_areas.dart';
+import 'package:yaml/yaml.dart';
 
 import 'bundled_schemas.dart';
 import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
@@ -2650,6 +2651,21 @@ List<String> _recordChangeReport(String prmPath, String index) {
     return const [];
   }
   final doc = prm.document..setFormField(path, 'changeReport', reference);
+  return _writePrm(prmPath, text, prm, doc, null);
+}
+
+/// [doc], the release document [prmPath] read from [text] as [prm], written
+/// back with its rendition: the stamp and the YAML layout kept, staged in
+/// [stageFolder] (kept) or beside the file (removed), refused when the file
+/// moved since it was read. A plain write: no change mark. Answers the
+/// files written.
+List<String> _writePrm(
+  String prmPath,
+  String text,
+  SpecYamlContents prm,
+  SpecDocument doc,
+  String? stageFolder,
+) {
   final root = somSpecModel.rootByType(_prmRoot);
   final stamp = somWriteStamp(
     somSpecModel.modelVersionString,
@@ -2682,7 +2698,7 @@ List<String> _recordChangeReport(String prmPath, String index) {
       'refused': {'code': 'revisionConflict', 'file': prmPath},
     }, '$prmPath moved since it was read');
   }
-  _stageAndWrite(prmPath, yaml, markdown, null, null, {
+  _stageAndWrite(prmPath, yaml, markdown, stageFolder, null, {
     renditionFileName(p.basename(prmPath)),
   });
   return [prmPath, _renditionOf(prmPath)];
@@ -2950,4 +2966,299 @@ String _extractComparison(
       ..writeln(lines.join('\n'));
   }
   return '${names.length} area(s), $total entry change(s) in $areas area(s)';
+}
+
+// ---------------------------------------------------------------------------
+// :spec-change-set
+// ---------------------------------------------------------------------------
+
+/// `:spec-change-set` `--prm <file> [--blueprint <file>]`
+/// `(--ops <file> | <shorthand>) [--stage-folder <dir>]`
+/// `[--expected-revision <rev>] [--dry-run] [--json]`.
+ArgParser specChangeSetParser() => ArgParser()
+  ..addOption(
+    'prm',
+    help: "The release's release document (*.prm.tomspecs.yaml).",
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'blueprint',
+    help:
+        "The release's Solution Blueprint: links are resolved against it and "
+        "a C item's features against the dependency changes; without it "
+        'only the links\' prefixes are checked (featureCheck: notRun).',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'ops',
+    help:
+        'A YAML or JSON list of operations, applied in order, all or '
+        'nothing: {op: add, todo, category, title, source, links, status}, '
+        '{op: take|remove, item}, {op: drop, item, reason}, '
+        '{op: move, item, to, reason}.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'add',
+    help: 'Add an item planned as this todo (with --category, --title).',
+    valueHelp: 'quest/id',
+  )
+  ..addOption('category', help: 'With --add: A to F.', valueHelp: 'c')
+  ..addOption('title', help: "With --add: the item's title.", valueHelp: 't')
+  ..addOption(
+    'source',
+    help: 'With --add: request, issue, feature, stage or team.',
+    valueHelp: 's',
+  )
+  ..addMultiOption(
+    'link',
+    help: 'With --add: a feature, requirement or stage it concerns.',
+    valueHelp: 'section id',
+  )
+  ..addOption(
+    'status',
+    help: 'With --add: proposed (default) or taken.',
+    valueHelp: 's',
+  )
+  ..addOption('take', help: 'Take a proposed item.', valueHelp: 'CHI-ITEM-n')
+  ..addOption(
+    'remove',
+    help: 'Remove a proposed or taken item.',
+    valueHelp: 'CHI-ITEM-n',
+  )
+  ..addOption(
+    'drop',
+    help: 'Drop an item from specified on (with --reason).',
+    valueHelp: 'CHI-ITEM-n',
+  )
+  ..addOption(
+    'move',
+    help: 'Move an item from specified on (with --to, --reason).',
+    valueHelp: 'CHI-ITEM-n',
+  )
+  ..addOption('to', help: 'With --move: the release.', valueHelp: 'version')
+  ..addOption('reason', help: 'With --drop and --move: why.', valueHelp: 'r')
+  ..addOption(
+    'stage-folder',
+    help:
+        'Stage the new document here before it is copied over the document '
+        'of record, and keep that copy. Without it the stage is a scratch '
+        'file beside the document, removed.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'expected-revision',
+    help:
+        "The release document's revision as last read (the sha256 of its "
+        'bytes); refused when it moved since.',
+    valueHelp: 'rev',
+  )
+  ..addFlag(
+    'dry-run',
+    help: 'Answer the operations, write nothing.',
+    negatable: false,
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _changeSetUsage =
+    'spec-change-set --prm <file> [--blueprint <file>] '
+    '(--ops <file> | --add <quest>/<id> --category <c> --title <t> | '
+    '--take <item> | --remove <item> | --drop <item> --reason <r> | '
+    '--move <item> --to <version> --reason <r>)';
+
+/// `:spec-change-set`: the change set of a release written — change items
+/// added, taken, removed, dropped and moved in its `PRM`
+/// (`tom_specs_release_cycles.md` §RCY-MOD).
+///
+/// Exit codes: `0` applied (or a dry run), `1` an operation refused (nothing
+/// written), `2` a usage error or a refusal.
+Future<int> runSpecChangeSet(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  final parser = specChangeSetParser();
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$_changeSetUsage [options]')
+        ..writeln()
+        ..writeln(
+          "Write a release's change set: change items added, taken, removed, "
+          'dropped and moved in its release document, all or nothing. '
+          'Planning state: no change marks are written.',
+        )
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    return _changeSet(r, o);
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$_changeSetUsage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+/// The operations [r] names: `--ops`, or one shorthand.
+List<SpecChangeSetOp> _changeSetOps(ArgResults r) {
+  const shorthands = ['add', 'take', 'remove', 'drop', 'move'];
+  final given = [
+    if (r.option('ops') != null) 'ops',
+    for (final s in shorthands)
+      if (r.option(s) != null) s,
+  ];
+  if (given.length != 1) {
+    throw _UsageError(
+      given.isEmpty
+          ? 'give --ops or one of --add, --take, --remove, --drop, --move'
+          : 'give one of --ops, --add, --take, --remove, --drop, --move, not '
+                '${given.map((g) => '--$g').join(' and ')}',
+    );
+  }
+  final which = given.single;
+  if (which == 'ops') {
+    final path = r.option('ops')!;
+    final Object? list;
+    try {
+      list = _plain(loadYaml(_readFile(path)));
+    } on YamlException catch (x) {
+      throw _Refused({
+        'refused': {'code': 'opsInvalid', 'file': path},
+      }, '$path does not read as YAML or JSON: ${x.message}');
+    }
+    if (list is! List || list.any((x) => x is! Map)) {
+      throw _Refused({
+        'refused': {'code': 'opsInvalid', 'file': path},
+      }, '$path holds no list of operations');
+    }
+    return [for (final m in list.cast<Map>()) SpecChangeSetOp.fromJson(m)];
+  }
+  final value = r.option(which)!;
+  return [
+    switch (which) {
+      'add' => SpecChangeSetOp(
+        op: 'add',
+        todo: value,
+        category: r.option('category'),
+        title: r.option('title'),
+        source: r.option('source'),
+        links: r.multiOption('link'),
+        status: r.option('status'),
+      ),
+      _ => SpecChangeSetOp(
+        op: which,
+        item: value,
+        reason: r.option('reason'),
+        to: r.option('to'),
+      ),
+    },
+  ];
+}
+
+/// [value] from `loadYaml` as plain lists, maps and scalars.
+Object? _plain(Object? value) => switch (value) {
+  YamlMap m => {for (final e in m.entries) '${e.key}': _plain(e.value)},
+  YamlList l => [for (final x in l) _plain(x)],
+  _ => value,
+};
+
+int _changeSet(ArgResults r, StringSink o) {
+  final prmPath = _required(r, 'prm');
+  final json = r.flag('json');
+  final dryRun = r.flag('dry-run');
+  final ops = _changeSetOps(r);
+  final text = _readFile(prmPath);
+  final revision = specDocumentRevision(text);
+  final expected = r.option('expected-revision');
+  if (expected != null && expected != revision) {
+    throw _Refused(
+      {
+        'refused': {
+          'code': 'revisionConflict',
+          'file': prmPath,
+          'expected': expected,
+          'actual': revision,
+        },
+      },
+      '$prmPath moved since it was read (revision $revision, expected '
+      '$expected)',
+    );
+  }
+  final prm = _decodeText(prmPath, text);
+  final blueprintPath = r.option('blueprint');
+  final blueprint = blueprintPath == null
+      ? null
+      : _decodeToRead(blueprintPath, _readFile(blueprintPath));
+
+  final SpecChangeSetResult result;
+  try {
+    result = applyChangeSetOps(
+      somSpecModel,
+      prm.document,
+      ops,
+      blueprint: blueprint,
+    );
+  } on SpecChangeSetError catch (x) {
+    throw _Refused({'refused': x.toJson()}, '$prmPath: ${x.message}');
+  }
+
+  final written = <String>[];
+  String? newRevision;
+  if (result.applied && !dryRun) {
+    written.addAll(
+      _writePrm(prmPath, text, prm, result.prm!, r.option('stage-folder')),
+    );
+    newRevision = specDocumentRevision(File(prmPath).readAsStringSync());
+  }
+  if (json) {
+    o.writeln(
+      jsonEncode({
+        ...result.toJson(),
+        'revision': revision,
+        'newRevision': newRevision,
+        'written': written,
+        'dryRun': dryRun,
+      }),
+    );
+  } else {
+    for (final x in result.ops) {
+      o.writeln(
+        x.refused == null
+            ? '  ${x.op} ${x.item}: ${x.status}'
+                  '${x.confirm.isEmpty ? '' : ' (confirm: ${x.confirm.join(', ')})'}'
+            : '  ${x.op}${x.item == null ? '' : ' ${x.item}'}: refused '
+                  '${x.refused!.name} — ${x.message}',
+      );
+    }
+    o.writeln(
+      'spec-change-set: ${result.ops.length} operation(s), '
+      '${result.applied ? (dryRun ? 'applied (dry run, nothing written)' : 'written to $prmPath') : '${result.refusals.length} refused, nothing written'}'
+      '${result.featureCheck == 'notRun' ? '; featureCheck: notRun (no --blueprint)' : ''}',
+    );
+  }
+  return result.applied ? 0 : 1;
 }
