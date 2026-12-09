@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.28.0
+
+- `:spec-consolidate`: what the released releases of a major delivered,
+  from `--releases` folders or `--tag <tag>:<folder>` read with `git show`
+  (`--repo`); `--major` refuses another major's folder; `--out` writes the
+  report (DocSpecs `consolidation/1.0`, the result in its embedded YAML
+  section) and `<file>.yaml` beside it. Exit `1` with findings.
+- The schemas `consolidation/1.0` (DocSpecs and JSON), bundled.
+- `:spec-diff` and `:spec-merge` take `--repo <dir>`, the folder a
+  `--<side>-ref` path is relative to (default the current directory), so a
+  caller need not change the process's working directory; their tests no
+  longer do, which raced the suites running beside them.
+- `:spec-merge` no longer rewrites a fragment of ours the merge left
+  unchanged.
+- Requires `tom_som_dart_runtime` 1.25.0.
+
 ## 0.27.0
 
 - `:spec-sync-check`: the shared sections checked against a partner

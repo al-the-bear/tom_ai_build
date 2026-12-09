@@ -2440,3 +2440,99 @@ exceptions:
       Dart and TypeScript runtimes (09b_rcy1), both replaying
       `corpus/sync_check_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: deliveredBy
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the consolidation of a major (`tom_specs_release_cycles.md`
+      §RCY-PRM-DLV): `consolidate` (its entries' `deliveredBy`,
+      `deliveredIn`, `switchedOffIn`, the items' `replayedBy`, the result's
+      `notDelivered` and `openDependencyChanges`, the findings
+      `deliveredWithoutRelease` and `deliveredTwice`) exists in the Dart and
+      TypeScript runtimes (09b_rcy2), both replaying
+      `corpus/consolidate_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: deliveredIn
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the consolidation of a major (`tom_specs_release_cycles.md`
+      §RCY-PRM-DLV): `consolidate` (its entries' `deliveredBy`,
+      `deliveredIn`, `switchedOffIn`, the items' `replayedBy`, the result's
+      `notDelivered` and `openDependencyChanges`, the findings
+      `deliveredWithoutRelease` and `deliveredTwice`) exists in the Dart and
+      TypeScript runtimes (09b_rcy2), both replaying
+      `corpus/consolidate_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: deliveredTwice
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the consolidation of a major (`tom_specs_release_cycles.md`
+      §RCY-PRM-DLV): `consolidate` (its entries' `deliveredBy`,
+      `deliveredIn`, `switchedOffIn`, the items' `replayedBy`, the result's
+      `notDelivered` and `openDependencyChanges`, the findings
+      `deliveredWithoutRelease` and `deliveredTwice`) exists in the Dart and
+      TypeScript runtimes (09b_rcy2), both replaying
+      `corpus/consolidate_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: deliveredWithoutRelease
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the consolidation of a major (`tom_specs_release_cycles.md`
+      §RCY-PRM-DLV): `consolidate` (its entries' `deliveredBy`,
+      `deliveredIn`, `switchedOffIn`, the items' `replayedBy`, the result's
+      `notDelivered` and `openDependencyChanges`, the findings
+      `deliveredWithoutRelease` and `deliveredTwice`) exists in the Dart and
+      TypeScript runtimes (09b_rcy2), both replaying
+      `corpus/consolidate_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: notDelivered
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the consolidation of a major (`tom_specs_release_cycles.md`
+      §RCY-PRM-DLV): `consolidate` (its entries' `deliveredBy`,
+      `deliveredIn`, `switchedOffIn`, the items' `replayedBy`, the result's
+      `notDelivered` and `openDependencyChanges`, the findings
+      `deliveredWithoutRelease` and `deliveredTwice`) exists in the Dart and
+      TypeScript runtimes (09b_rcy2), both replaying
+      `corpus/consolidate_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: openDependencyChanges
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the consolidation of a major (`tom_specs_release_cycles.md`
+      §RCY-PRM-DLV): `consolidate` (its entries' `deliveredBy`,
+      `deliveredIn`, `switchedOffIn`, the items' `replayedBy`, the result's
+      `notDelivered` and `openDependencyChanges`, the findings
+      `deliveredWithoutRelease` and `deliveredTwice`) exists in the Dart and
+      TypeScript runtimes (09b_rcy2), both replaying
+      `corpus/consolidate_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: replayedBy
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the consolidation of a major (`tom_specs_release_cycles.md`
+      §RCY-PRM-DLV): `consolidate` (its entries' `deliveredBy`,
+      `deliveredIn`, `switchedOffIn`, the items' `replayedBy`, the result's
+      `notDelivered` and `openDependencyChanges`, the findings
+      `deliveredWithoutRelease` and `deliveredTwice`) exists in the Dart and
+      TypeScript runtimes (09b_rcy2), both replaying
+      `corpus/consolidate_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: switchedOffIn
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the consolidation of a major (`tom_specs_release_cycles.md`
+      §RCY-PRM-DLV): `consolidate` (its entries' `deliveredBy`,
+      `deliveredIn`, `switchedOffIn`, the items' `replayedBy`, the result's
+      `notDelivered` and `openDependencyChanges`, the findings
+      `deliveredWithoutRelease` and `deliveredTwice`) exists in the Dart and
+      TypeScript runtimes (09b_rcy2), both replaying
+      `corpus/consolidate_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.

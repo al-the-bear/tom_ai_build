@@ -10,6 +10,7 @@ library;
 
 import '../spec_document.dart';
 import '../spec_document_set.dart';
+import '../spec_model.dart';
 import '../spec_reflection.dart';
 import '../spec_section_id.dart';
 import 'spec_change_items.dart';
@@ -216,6 +217,40 @@ const List<String> kStageRegistry = ['STAGE'];
 
 /// The shared sections register.
 const List<String> kSharedSectionRegistry = ['SHSEC'];
+
+/// The ids the list entries of [documents] declare, by the section id of
+/// their element class (`FPE`, `FRE`, `STAGE`, …): each entry's stored id,
+/// else its positional one, in list order (lists sorted by path).
+Map<String, Set<String>> releaseRegistryIds(
+  SpecModel model,
+  Iterable<SpecDocument> documents,
+) {
+  final refl = SpecReflection(model);
+  final ids = <String, Set<String>>{};
+  for (final d in documents) {
+    for (final listPath in d.listPaths.toList()..sort()) {
+      final listRes = refl.resolve(listPath);
+      final pattern = listRes?.field?.sectionIdPattern;
+      final stem = listRes?.field?.name ?? listPath.split('/').last;
+      final items = d.listItems(listPath);
+      for (var i = 0; i < items.length; i++) {
+        final sectionId = refl.resolve(items[i])?.targetClass?.sectionId;
+        if (sectionId == null || sectionId.isEmpty) continue;
+        ids
+            .putIfAbsent(sectionId, () => <String>{})
+            .add(
+              effectiveListItemSectionId(
+                storedId: d.itemSectionId(items[i]),
+                pattern: pattern,
+                position: i + 1,
+                fallbackStem: stem,
+              ),
+            );
+      }
+    }
+  }
+  return ids;
+}
 
 /// The checks of the release of [set] (`tom_specs_model_rules.md` §2.7,
 /// checks 1 to 5 and 7; check 6 is [releaseLineFindings]). A set without a
@@ -441,32 +476,10 @@ class _Checks {
 
   /// Element class section id → the ids its entries declare, over every
   /// document of the set other than the `PRM`.
-  late final Map<String, Set<String>> declared = () {
-    final ids = <String, Set<String>>{};
-    for (final (_, d) in specDocuments) {
-      for (final listPath in d.listPaths.toList()..sort()) {
-        final listRes = refl.resolve(listPath);
-        final pattern = listRes?.field?.sectionIdPattern;
-        final stem = listRes?.field?.name ?? listPath.split('/').last;
-        final items = d.listItems(listPath);
-        for (var i = 0; i < items.length; i++) {
-          final sectionId = refl.resolve(items[i])?.targetClass?.sectionId;
-          if (sectionId == null || sectionId.isEmpty) continue;
-          ids
-              .putIfAbsent(sectionId, () => <String>{})
-              .add(
-                effectiveListItemSectionId(
-                  storedId: d.itemSectionId(items[i]),
-                  pattern: pattern,
-                  position: i + 1,
-                  fallbackStem: stem,
-                ),
-              );
-        }
-      }
-    }
-    return ids;
-  }();
+  late final Map<String, Set<String>> declared = releaseRegistryIds(
+    r.set.model,
+    [for (final (_, d) in specDocuments) d],
+  );
 
   // ---------------------------------------------------------------------
   // 1. References

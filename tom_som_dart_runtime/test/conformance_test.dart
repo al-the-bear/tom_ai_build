@@ -32,6 +32,7 @@ import 'sync_check_case_runner.dart';
 import 'diff_case_runner.dart';
 import 'impact_set_case_runner.dart';
 import 'change_set_case_runner.dart';
+import 'consolidate_case_runner.dart';
 import 'take_in_case_runner.dart';
 import 'three_way_merge_case_runner.dart';
 import 'release_report_case_runner.dart';
@@ -2204,6 +2205,81 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_SYNC_CHECK'] == '1',
   );
+  // `UPDATE_CONSOLIDATE=1` rewrites this tier's files alone.
+  _consolidateGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_CONSOLIDATE'] == '1',
+  );
+}
+
+/// `consolidate_cases.json` (the consolidation of a major,
+/// `tom_specs_release_cycles.md` §RCY-PRM-DLV): the case file the builder
+/// writes (`UPDATE_CORPUS=1`, or `UPDATE_CONSOLIDATE=1` for this tier alone)
+/// over the release tier's model and documents, every case replayed to its
+/// `expect`, every finding code covered, and the log equal to
+/// `golden/consolidate/dart.log` (the TypeScript runtime writes
+/// `typescript.log`, which must equal it).
+void _consolidateGroup(Directory corpusDir, bool update) {
+  group('consolidate_cases.json (the consolidation of a major)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/consolidate_cases.json');
+    final golden = File('$corpus/../golden/consolidate/dart.log');
+    ReleaseCaseContext context() => ReleaseCaseContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/release.meta.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      final cases = buildConsolidateCases(context());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          consolidateLog((cases['cases'] as List).cast<Map<String, dynamic>>()),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(consolidateCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = context();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runConsolidateCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every finding code has a case', () {
+      final codes = {
+        for (final c in onDisk())
+          for (final f
+              in ((c['expect'] as Map)['findings'] as List).cast<Map>())
+            f['code'],
+      };
+      expect(codes, {
+        for (final c in SpecConsolidationFindingCode.values) c.name,
+      });
+    });
+
+    test('the log is golden/consolidate/dart.log', () {
+      expect(consolidateLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `sync_check_cases.json` (the cross-product check over shared sections,

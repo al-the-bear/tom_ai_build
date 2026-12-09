@@ -35,6 +35,7 @@ package folder does the same.
 | `:spec-prm-migrate` | `--blueprint <sbp.tomspecs.yaml> [--detail <doc.tomspecs.yaml>…] --prm <prm.tomspecs.yaml> [--expected-revision <rev>] [--stage-folder <dir>] [--dry-run] [--json]` | Moves the Blueprint's deprecated release fields into a release document (`PRM`) and lists the texts a person moves; see [Moving the release fields into the PRM](#moving-the-release-fields-into-the-prm). |
 | `:spec-sync-check` | `(--release <folder> \| --files <file>…) [--partner <folder>] [--partner-product <id>] [--agreed <folder>] [--point <id>] [--out <file.md>] [--result <file>] [--plan-out <file>] [--filed <file>] [--json]` | One verdict per shared section against the partner product and the agreed versions; see [Shared sections between products](#shared-sections-between-products). Exits `1` on differences. |
 | `:spec-sync-agree` | `--release <folder> --partner <folder> --point <id> [--decision <file>] [--date <date>] [--expected-revision <rev>] [--stage-folder <dir>] [--force-released] [--dry-run] [--json]` | Writes the agreed versions of a synchronization point that passes, the point `agreed` or `decided`; see [When a point passes](#when-a-point-passes-spec-sync-agree). |
+| `:spec-consolidate` | `(--releases <folder>… \| --tag <tag>:<folder>…) [--repo <dir>] [--major <n>] [--out <file.md>] [--json]` | What the released releases of a major delivered; see [Consolidating a major](#consolidating-a-major). Exits `1` with findings. |
 
 Exit codes: `0` clean, `1` findings, `2` usage error (or a refused import).
 The model is the one the installed `tom_som_dart_v0` embeds; the document's
@@ -591,6 +592,44 @@ rename an id in a shared section. With `--shared-ok` it renames it, updates
 our register entry's `localSection` where it names the id, and answers, under
 `plan` in `--json`, a candidate for the partner naming the old and the new id.
 Until the partner follows, `:spec-sync-check` reports the section `oneSided`.
+
+## Consolidating a major
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-consolidate \
+  --releases products/tom_uam/releases/1.0.0 \
+  --releases products/tom_uam/releases/1.0.1 \
+  --releases products/tom_uam/releases/1.1.0 \
+  --major 1 --out products/tom_uam/consolidation/major-1.md
+```
+
+Delivery is recorded only in each release's `PRM`, in its delivery record
+(`DLR`): per change item delivered or not with its conditions, the features
+switched off after a late slip, the stages delivered
+(`tom_specs_release_cycles.md` §RCY-PRM-DLV). The Blueprint holds no delivery
+status, so the consolidation is the one place the delivered state of a major
+is read. Its result is the input to the next major's baseline (the reference
+to the previous major's delivery, §RCY-MAJ) and to the step of a major that
+takes over, moves or drops each stage the production line will not deliver.
+
+Each folder is a release folder: its release document and `documents/` with
+the release's Blueprint copy. `--tag <tag>:<folder>` reads a folder as it was
+at a git tag (`git show`, never a checkout), relative to `--repo`; the command
+assumes no layout of the release folders and only reads. A release whose
+`PRM` is not `released` is reported and left out.
+
+| Part | What it holds |
+| --- | --- |
+| Features, requirements, stages | Per id (the newest Blueprint's and the ones change items name): the release that delivered it first, every release that did, the releases that switched a feature off, whether it is planned. A feature is delivered by a delivered change item linking it, or by its delivery status `Delivered`, unless the release switched it off; a requirement by a delivered item linking it; a stage by the record's `stagesDelivered`. |
+| Change items | Per item, at its original release (`1.4.1:CHI-ITEM-2`): its status, the releases and lines (`<major>.<minor>`) it was delivered on, the items replaying it. A replay delivers the item it replays on its own line; a taken-in item counts once, at its original release. |
+| Not delivered | Items `taken` or later that the record does not say delivered (`recorded`: whether it has an entry), features switched off and delivered by no release, stages planned and delivered by none. |
+| Open dependency changes | The dependency changes of the newest released `PRM` not completed nor cancelled. |
+| Findings | `deliveredWithoutRelease` (a record names an item delivered while its release is not released), `deliveredTwice` (one feature or item delivered by two releases of one line, a replay excepted), `notReleased`, `baseMissing` (a release whose base is not among the ones given and that is not the major's first). |
+
+`--out <file.md>` writes the report, a DocSpecs document `consolidation/1.0`
+(summary, delivered, not delivered, findings, and the embedded YAML section
+`RESULT` checked against `schemas/consolidation/1.0/consolidation.schema.json`),
+and the same result as `<file>.yaml` beside it.
 
 ## The project's data: `<spec-root>/checks/`
 

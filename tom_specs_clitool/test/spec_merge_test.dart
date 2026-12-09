@@ -47,14 +47,10 @@ void main() {
 
   Future<(int, String, String)> run(List<String> args) async {
     final o = StringBuffer(), e = StringBuffer();
-    final cwd = Directory.current;
-    Directory.current = repo;
-    try {
-      final c = await runSpecMerge(args, out: o, err: e);
-      return (c, '$o', '$e');
-    } finally {
-      Directory.current = cwd;
-    }
+    // --repo, not a chdir: the working directory is the whole test
+    // process's, so a chdir here races every suite running beside it.
+    final c = await runSpecMerge([...args, '--repo', repo], out: o, err: e);
+    return (c, '$o', '$e');
   }
 
   void write(String path, SpecDocument doc, {String? stamp}) => File(path)
@@ -96,9 +92,9 @@ void main() {
     '--base-ref',
     'base:docs',
     '--ours',
-    'docs',
+    docs,
     '--theirs',
-    'theirs',
+    theirs,
     ...more,
   ];
 
@@ -230,9 +226,9 @@ void main() {
       '--base-ref',
       'nosuchtag:docs',
       '--ours',
-      'docs',
+      docs,
       '--theirs',
-      'theirs',
+      theirs,
       '--json',
     ]);
     expect(c1, 2, reason: e1);
@@ -255,7 +251,7 @@ void main() {
         '--ours',
         oursFile.replaceFirst('.yaml', '.md'),
         '--theirs',
-        'theirs',
+        theirs,
       ])).$1,
       2,
     );
@@ -266,7 +262,7 @@ void main() {
         '--ours-ref',
         'base:docs',
         '--theirs',
-        'theirs',
+        theirs,
       ])).$1,
       2,
     );

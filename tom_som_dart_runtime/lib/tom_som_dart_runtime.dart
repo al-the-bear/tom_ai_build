@@ -125,6 +125,7 @@ export 'src/spec_place.dart';
 export 'src/release/spec_change_items.dart';
 export 'src/release/spec_change_marks.dart';
 export 'src/release/spec_change_set.dart';
+export 'src/release/spec_consolidate.dart';
 export 'src/release/spec_diff.dart';
 export 'src/release/spec_sync_check.dart';
 export 'src/release/spec_impact_set.dart';

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.25.0
+
+- The consolidation of a major (`tom_specs_release_cycles.md`
+  §RCY-PRM-DLV): `consolidate` over the releases as read answers, from the
+  released releases' delivery records, what delivered each feature,
+  requirement and stage, each change item's releases and lines (replays and
+  take-ins counted once), what was planned and not delivered, the open
+  dependency changes of the newest release, and the findings
+  `deliveredWithoutRelease`, `deliveredTwice`, `notReleased`, `baseMissing`
+  (`SpecConsolidation`, `SpecConsolidatedEntry`, `SpecConsolidatedItem`,
+  `SpecNotDelivered`, `SpecConsolidationFinding`); `releaseMinorLine`,
+  `kTakenItemStatuses`.
+- `releaseRegistryIds`: the ids each registry's entries declare, one helper
+  for the release checks, the change set and the consolidation.
+
 ## 1.24.0
 
 - The cross-product check over shared sections (`tom_specs_release_cycles.md`

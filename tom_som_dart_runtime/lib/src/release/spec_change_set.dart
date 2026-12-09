@@ -11,8 +11,6 @@ library;
 import '../spec_document.dart';
 import '../spec_document_set.dart';
 import '../spec_model.dart';
-import '../spec_reflection.dart';
-import '../spec_section_id.dart';
 import 'spec_change_items.dart';
 import 'spec_release.dart';
 import 'spec_release_checks.dart';
@@ -336,30 +334,9 @@ SpecChangeSetResult applyChangeSetOps(
   }
 
   // The ids the Blueprint declares, by the section id of their class.
-  final declared = <String, Set<String>>{};
-  if (blueprint != null) {
-    final refl = SpecReflection(model);
-    for (final listPath in blueprint.listPaths.toList()..sort()) {
-      final res = refl.resolve(listPath);
-      final pattern = res?.field?.sectionIdPattern;
-      final stem = res?.field?.name ?? listPath.split('/').last;
-      final items = blueprint.listItems(listPath);
-      for (var i = 0; i < items.length; i++) {
-        final sectionId = refl.resolve(items[i])?.targetClass?.sectionId;
-        if (sectionId == null || sectionId.isEmpty) continue;
-        declared
-            .putIfAbsent(sectionId, () => <String>{})
-            .add(
-              effectiveListItemSectionId(
-                storedId: blueprint.itemSectionId(items[i]),
-                pattern: pattern,
-                position: i + 1,
-                fallbackStem: stem,
-              ),
-            );
-      }
-    }
-  }
+  final declared = blueprint == null
+      ? <String, Set<String>>{}
+      : releaseRegistryIds(model, [blueprint]);
   const registries = {
     'features': kFeatureRegistry,
     'requirements': kRequirementRegistries,

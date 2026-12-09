@@ -1,0 +1,3808 @@
+{
+  "description": "The consolidation of a major (tom_specs_release_cycles.md §RCY-PRM-DLV, §RCY-MAJ): consolidate reads the released releases' delivery records and answers per feature, requirement and stage the release that delivered it, per change item its release, status, the releases and lines it was delivered on (a replay adds its line, a taken-in item counts once at its original release), what was planned and not delivered, the open dependency changes of the newest release and the findings deliveredWithoutRelease, deliveredTwice, notReleased, baseMissing. Model: release.meta.json; document files are relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/consolidate/<language>.log.",
+  "model": "release.meta.json",
+  "cases": [
+    {
+      "name": "a major: three released releases and one in work",
+      "releases": [
+        {
+          "name": "1.0.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "cFeature"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": "FPE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": "STAGE-STAG-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/content",
+              "field": "stagesDelivered",
+              "value": "STAGE-STAG-1"
+            }
+          ]
+        },
+        {
+          "name": "1.0.1/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "patch"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "dFix"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "name": "1.1.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "minor"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "cFeature"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "specified"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": "FPE-ITEM-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": "STAGE-STAG-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-2/content",
+              "field": "category",
+              "value": "aRequest"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-2/content",
+              "field": "status",
+              "value": "proposed"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-2/content",
+              "field": "features",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-2/content",
+              "field": "requirements",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-2/content",
+              "field": "stages",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-2/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-3"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-3/content",
+              "field": "category",
+              "value": "dFix"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-3/content",
+              "field": "status",
+              "value": "taken"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-3/content",
+              "field": "features",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-3/content",
+              "field": "requirements",
+              "value": "FRE-REQU-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-3/content",
+              "field": "stages",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-3/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "false"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/SWOFEA-SWIT-LST",
+              "sectionId": "SWOFEA-SWIT-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/SWOFEA-SWIT-LST-1/content",
+              "field": "feature",
+              "value": "FPE-ITEM-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/SWOFEA-SWIT-LST-1/content",
+              "field": "dependency",
+              "value": "Billing: the invoice export interface"
+            }
+          ]
+        },
+        {
+          "name": "1.2.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.2.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "minor"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "inWork"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.1.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "cFeature"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "realized"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": "FPE-ITEM-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "product": "tom_uam",
+        "major": 1,
+        "releases": [
+          "1.0.0",
+          "1.0.1",
+          "1.1.0"
+        ],
+        "leftOut": [
+          "1.2.0/release.prm.tomspecs.yaml"
+        ],
+        "features": [
+          {
+            "id": "FPE-ITEM-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FPE-ITEM-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [
+              "1.1.0"
+            ],
+            "planned": true
+          }
+        ],
+        "requirements": [
+          {
+            "id": "FRE-REQU-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FRE-REQU-2",
+            "deliveredBy": "1.0.1",
+            "deliveredIn": [
+              "1.0.1"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "TERQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "SECRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "ORRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "stages": [
+          {
+            "id": "STAGE-STAG-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "STAGE-STAG-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "items": [
+          {
+            "item": "1.0.0:CHI-ITEM-1",
+            "release": "1.0.0",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          },
+          {
+            "item": "1.0.1:CHI-ITEM-1",
+            "release": "1.0.1",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.1"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          },
+          {
+            "item": "1.1.0:CHI-ITEM-1",
+            "release": "1.1.0",
+            "title": null,
+            "status": "specified",
+            "replaces": null,
+            "delivered": false,
+            "deliveredIn": [],
+            "lines": [],
+            "replayedBy": []
+          },
+          {
+            "item": "1.1.0:CHI-ITEM-2",
+            "release": "1.1.0",
+            "title": null,
+            "status": "proposed",
+            "replaces": null,
+            "delivered": false,
+            "deliveredIn": [],
+            "lines": [],
+            "replayedBy": []
+          },
+          {
+            "item": "1.1.0:CHI-ITEM-3",
+            "release": "1.1.0",
+            "title": null,
+            "status": "taken",
+            "replaces": null,
+            "delivered": false,
+            "deliveredIn": [],
+            "lines": [],
+            "replayedBy": []
+          }
+        ],
+        "notDelivered": {
+          "items": [
+            {
+              "item": "1.1.0:CHI-ITEM-1",
+              "title": null,
+              "status": "specified",
+              "recorded": true
+            },
+            {
+              "item": "1.1.0:CHI-ITEM-3",
+              "title": null,
+              "status": "taken",
+              "recorded": false
+            }
+          ],
+          "switchedOff": [
+            {
+              "feature": "FPE-ITEM-2",
+              "release": "1.1.0",
+              "dependency": "Billing: the invoice export interface"
+            }
+          ],
+          "stages": [
+            "STAGE-STAG-2"
+          ]
+        },
+        "openDependencyChanges": [
+          {
+            "release": "1.1.0",
+            "id": "DEP-1",
+            "title": "Tenant export API in tom_core",
+            "status": "in-progress",
+            "provider": "PRV-PROV-1"
+          }
+        ],
+        "findings": [
+          {
+            "code": "deliveredWithoutRelease",
+            "release": "tom_uam@1.2.0",
+            "document": "1.2.0/release.prm.tomspecs.yaml",
+            "concerns": "CHI-ITEM-1",
+            "message": "the delivery record of tom_uam@1.2.0 names CHI-ITEM-1 delivered, but the release is not released"
+          },
+          {
+            "code": "notReleased",
+            "release": "tom_uam@1.2.0",
+            "document": "1.2.0/release.prm.tomspecs.yaml",
+            "concerns": "1.2.0",
+            "message": "tom_uam@1.2.0 is inWork, not released: its content is left out"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a replay on two lines: the item delivered on both",
+      "releases": [
+        {
+          "name": "1.0.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "cFeature"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": "FPE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": "STAGE-STAG-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/content",
+              "field": "stagesDelivered",
+              "value": "STAGE-STAG-1"
+            }
+          ]
+        },
+        {
+          "name": "1.0.1/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "patch"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "dFix"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "name": "1.1.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "minor"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            }
+          ]
+        },
+        {
+          "name": "1.1.1/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1.1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "patch"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.1.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "dFix"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": "1.0.1:CHI-ITEM-1"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "product": "tom_uam",
+        "major": 1,
+        "releases": [
+          "1.0.0",
+          "1.0.1",
+          "1.1.0",
+          "1.1.1"
+        ],
+        "leftOut": [],
+        "features": [
+          {
+            "id": "FPE-ITEM-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FPE-ITEM-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "requirements": [
+          {
+            "id": "FRE-REQU-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FRE-REQU-2",
+            "deliveredBy": "1.0.1",
+            "deliveredIn": [
+              "1.0.1",
+              "1.1.1"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "TERQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "SECRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "ORRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "stages": [
+          {
+            "id": "STAGE-STAG-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "STAGE-STAG-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "items": [
+          {
+            "item": "1.0.0:CHI-ITEM-1",
+            "release": "1.0.0",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          },
+          {
+            "item": "1.0.1:CHI-ITEM-1",
+            "release": "1.0.1",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.1",
+              "1.1.1"
+            ],
+            "lines": [
+              "1.0",
+              "1.1"
+            ],
+            "replayedBy": [
+              "1.1.1:CHI-ITEM-1"
+            ]
+          },
+          {
+            "item": "1.1.1:CHI-ITEM-1",
+            "release": "1.1.1",
+            "title": null,
+            "status": "delivered",
+            "replaces": "1.0.1:CHI-ITEM-1",
+            "delivered": true,
+            "deliveredIn": [
+              "1.1.1"
+            ],
+            "lines": [
+              "1.1"
+            ],
+            "replayedBy": []
+          }
+        ],
+        "notDelivered": {
+          "items": [],
+          "switchedOff": [],
+          "stages": [
+            "STAGE-STAG-2"
+          ]
+        },
+        "openDependencyChanges": [
+          {
+            "release": "1.1.1",
+            "id": "DEP-1",
+            "title": "Tenant export API in tom_core",
+            "status": "in-progress",
+            "provider": "PRV-PROV-1"
+          }
+        ],
+        "findings": []
+      }
+    },
+    {
+      "name": "a replay on its own line: no second delivery",
+      "releases": [
+        {
+          "name": "1.0.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "cFeature"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": "FPE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": "STAGE-STAG-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/content",
+              "field": "stagesDelivered",
+              "value": "STAGE-STAG-1"
+            }
+          ]
+        },
+        {
+          "name": "1.0.1/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "patch"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "dFix"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "name": "1.0.2/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "patch"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.1"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "dFix"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": "1.0.1:CHI-ITEM-1"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "product": "tom_uam",
+        "major": 1,
+        "releases": [
+          "1.0.0",
+          "1.0.1",
+          "1.0.2"
+        ],
+        "leftOut": [],
+        "features": [
+          {
+            "id": "FPE-ITEM-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FPE-ITEM-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "requirements": [
+          {
+            "id": "FRE-REQU-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FRE-REQU-2",
+            "deliveredBy": "1.0.1",
+            "deliveredIn": [
+              "1.0.1",
+              "1.0.2"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "TERQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "SECRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "ORRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "stages": [
+          {
+            "id": "STAGE-STAG-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "STAGE-STAG-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "items": [
+          {
+            "item": "1.0.0:CHI-ITEM-1",
+            "release": "1.0.0",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          },
+          {
+            "item": "1.0.1:CHI-ITEM-1",
+            "release": "1.0.1",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.1",
+              "1.0.2"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": [
+              "1.0.2:CHI-ITEM-1"
+            ]
+          },
+          {
+            "item": "1.0.2:CHI-ITEM-1",
+            "release": "1.0.2",
+            "title": null,
+            "status": "delivered",
+            "replaces": "1.0.1:CHI-ITEM-1",
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.2"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          }
+        ],
+        "notDelivered": {
+          "items": [],
+          "switchedOff": [],
+          "stages": [
+            "STAGE-STAG-2"
+          ]
+        },
+        "openDependencyChanges": [
+          {
+            "release": "1.0.2",
+            "id": "DEP-1",
+            "title": "Tenant export API in tom_core",
+            "status": "in-progress",
+            "provider": "PRV-PROV-1"
+          }
+        ],
+        "findings": []
+      }
+    },
+    {
+      "name": "a take-in: the item counted once, at its original release",
+      "releases": [
+        {
+          "name": "1.0.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "cFeature"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": "FPE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": "STAGE-STAG-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/content",
+              "field": "stagesDelivered",
+              "value": "STAGE-STAG-1"
+            }
+          ]
+        },
+        {
+          "name": "1.0.1/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "patch"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "dFix"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "name": "1.1.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "minor"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "1.0.1:CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "product": "tom_uam",
+        "major": 1,
+        "releases": [
+          "1.0.0",
+          "1.0.1",
+          "1.1.0"
+        ],
+        "leftOut": [],
+        "features": [
+          {
+            "id": "FPE-ITEM-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FPE-ITEM-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "requirements": [
+          {
+            "id": "FRE-REQU-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FRE-REQU-2",
+            "deliveredBy": "1.0.1",
+            "deliveredIn": [
+              "1.0.1"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "TERQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "SECRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "ORRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "stages": [
+          {
+            "id": "STAGE-STAG-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "STAGE-STAG-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "items": [
+          {
+            "item": "1.0.0:CHI-ITEM-1",
+            "release": "1.0.0",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          },
+          {
+            "item": "1.0.1:CHI-ITEM-1",
+            "release": "1.0.1",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.1"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          }
+        ],
+        "notDelivered": {
+          "items": [],
+          "switchedOff": [],
+          "stages": [
+            "STAGE-STAG-2"
+          ]
+        },
+        "openDependencyChanges": [
+          {
+            "release": "1.1.0",
+            "id": "DEP-1",
+            "title": "Tenant export API in tom_core",
+            "status": "in-progress",
+            "provider": "PRV-PROV-1"
+          }
+        ],
+        "findings": []
+      }
+    },
+    {
+      "name": "deliveredTwice: an item delivered again on its own line",
+      "releases": [
+        {
+          "name": "1.0.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "cFeature"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": "FPE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": "STAGE-STAG-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/content",
+              "field": "stagesDelivered",
+              "value": "STAGE-STAG-1"
+            }
+          ]
+        },
+        {
+          "name": "1.0.1/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "patch"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "dFix"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "name": "1.0.2/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "patch"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.1"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "1.0.1:CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "product": "tom_uam",
+        "major": 1,
+        "releases": [
+          "1.0.0",
+          "1.0.1",
+          "1.0.2"
+        ],
+        "leftOut": [],
+        "features": [
+          {
+            "id": "FPE-ITEM-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FPE-ITEM-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "requirements": [
+          {
+            "id": "FRE-REQU-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FRE-REQU-2",
+            "deliveredBy": "1.0.1",
+            "deliveredIn": [
+              "1.0.1",
+              "1.0.2"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "TERQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "SECRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "ORRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "stages": [
+          {
+            "id": "STAGE-STAG-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "STAGE-STAG-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "items": [
+          {
+            "item": "1.0.0:CHI-ITEM-1",
+            "release": "1.0.0",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          },
+          {
+            "item": "1.0.1:CHI-ITEM-1",
+            "release": "1.0.1",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.1",
+              "1.0.2"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          }
+        ],
+        "notDelivered": {
+          "items": [],
+          "switchedOff": [],
+          "stages": [
+            "STAGE-STAG-2"
+          ]
+        },
+        "openDependencyChanges": [
+          {
+            "release": "1.0.2",
+            "id": "DEP-1",
+            "title": "Tenant export API in tom_core",
+            "status": "in-progress",
+            "provider": "PRV-PROV-1"
+          }
+        ],
+        "findings": [
+          {
+            "code": "deliveredTwice",
+            "release": "tom_uam@1.0.2",
+            "document": "1.0.2/release.prm.tomspecs.yaml",
+            "concerns": "1.0.1:CHI-ITEM-1",
+            "message": "1.0.1:CHI-ITEM-1 is delivered by 1.0.1 and 1.0.2, two releases of line 1.0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "deliveredTwice: a feature delivered by two releases of one line",
+      "releases": [
+        {
+          "name": "1.0.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "cFeature"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": "FPE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": "STAGE-STAG-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/content",
+              "field": "stagesDelivered",
+              "value": "STAGE-STAG-1"
+            }
+          ]
+        },
+        {
+          "name": "1.0.1/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "patch"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/FEDLST-FEAT-LST",
+              "sectionId": "FEDLST-FEAT-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/FEDLST-FEAT-LST-1/content",
+              "field": "feature",
+              "value": "FPE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/FEDLST-FEAT-LST-1/content",
+              "field": "status",
+              "value": "Delivered"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "product": "tom_uam",
+        "major": 1,
+        "releases": [
+          "1.0.0",
+          "1.0.1"
+        ],
+        "leftOut": [],
+        "features": [
+          {
+            "id": "FPE-ITEM-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0",
+              "1.0.1"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FPE-ITEM-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "requirements": [
+          {
+            "id": "FRE-REQU-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FRE-REQU-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "TERQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "SECRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "ORRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "stages": [
+          {
+            "id": "STAGE-STAG-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "STAGE-STAG-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "items": [
+          {
+            "item": "1.0.0:CHI-ITEM-1",
+            "release": "1.0.0",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          }
+        ],
+        "notDelivered": {
+          "items": [],
+          "switchedOff": [],
+          "stages": [
+            "STAGE-STAG-2"
+          ]
+        },
+        "openDependencyChanges": [
+          {
+            "release": "1.0.1",
+            "id": "DEP-1",
+            "title": "Tenant export API in tom_core",
+            "status": "in-progress",
+            "provider": "PRV-PROV-1"
+          }
+        ],
+        "findings": [
+          {
+            "code": "deliveredTwice",
+            "release": "tom_uam@1.0.1",
+            "document": "1.0.1/release.prm.tomspecs.yaml",
+            "concerns": "FPE-ITEM-1",
+            "message": "feature FPE-ITEM-1 is delivered by 1.0.0 and 1.0.1, two releases of line 1.0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a feature switched off, then delivered by a later release",
+      "releases": [
+        {
+          "name": "1.0.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "cFeature"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": "FPE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": "STAGE-STAG-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/content",
+              "field": "stagesDelivered",
+              "value": "STAGE-STAG-1"
+            }
+          ]
+        },
+        {
+          "name": "1.1.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "minor"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "cFeature"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": "FPE-ITEM-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": "STAGE-STAG-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/SWOFEA-SWIT-LST",
+              "sectionId": "SWOFEA-SWIT-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/SWOFEA-SWIT-LST-1/content",
+              "field": "feature",
+              "value": "FPE-ITEM-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/SWOFEA-SWIT-LST-1/content",
+              "field": "dependency",
+              "value": "Billing"
+            }
+          ]
+        },
+        {
+          "name": "1.2.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.2.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "minor"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.1.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "cFeature"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": "FPE-ITEM-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/content",
+              "field": "stagesDelivered",
+              "value": "STAGE-STAG-2"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "product": "tom_uam",
+        "major": 1,
+        "releases": [
+          "1.0.0",
+          "1.1.0",
+          "1.2.0"
+        ],
+        "leftOut": [],
+        "features": [
+          {
+            "id": "FPE-ITEM-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FPE-ITEM-2",
+            "deliveredBy": "1.2.0",
+            "deliveredIn": [
+              "1.2.0"
+            ],
+            "switchedOffIn": [
+              "1.1.0"
+            ],
+            "planned": true
+          }
+        ],
+        "requirements": [
+          {
+            "id": "FRE-REQU-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FRE-REQU-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "TERQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "SECRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "ORRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "stages": [
+          {
+            "id": "STAGE-STAG-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "STAGE-STAG-2",
+            "deliveredBy": "1.2.0",
+            "deliveredIn": [
+              "1.2.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "items": [
+          {
+            "item": "1.0.0:CHI-ITEM-1",
+            "release": "1.0.0",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          },
+          {
+            "item": "1.1.0:CHI-ITEM-1",
+            "release": "1.1.0",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.1.0"
+            ],
+            "lines": [
+              "1.1"
+            ],
+            "replayedBy": []
+          },
+          {
+            "item": "1.2.0:CHI-ITEM-1",
+            "release": "1.2.0",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.2.0"
+            ],
+            "lines": [
+              "1.2"
+            ],
+            "replayedBy": []
+          }
+        ],
+        "notDelivered": {
+          "items": [],
+          "switchedOff": [],
+          "stages": []
+        },
+        "openDependencyChanges": [
+          {
+            "release": "1.2.0",
+            "id": "DEP-1",
+            "title": "Tenant export API in tom_core",
+            "status": "in-progress",
+            "provider": "PRV-PROV-1"
+          }
+        ],
+        "findings": []
+      }
+    },
+    {
+      "name": "baseMissing: a release whose base was not given",
+      "releases": [
+        {
+          "name": "1.0.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "cFeature"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": "FPE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": "STAGE-STAG-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/content",
+              "field": "stagesDelivered",
+              "value": "STAGE-STAG-1"
+            }
+          ]
+        },
+        {
+          "name": "1.0.2/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "patch"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.0.1"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/CHI-ITEM-LST",
+              "sectionId": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "category",
+              "value": "dFix"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "status",
+              "value": "delivered"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "features",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "requirements",
+              "value": "FRE-REQU-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "stages",
+              "value": ""
+            },
+            {
+              "op": "formField",
+              "path": "PRM/CHI-ITEM-LST-1/content",
+              "field": "replaces",
+              "value": ""
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST",
+              "sectionId": "DELITE-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "changeItem",
+              "value": "CHI-ITEM-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1/content",
+              "field": "delivered",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "product": "tom_uam",
+        "major": 1,
+        "releases": [
+          "1.0.0",
+          "1.0.2"
+        ],
+        "leftOut": [],
+        "features": [
+          {
+            "id": "FPE-ITEM-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FPE-ITEM-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "requirements": [
+          {
+            "id": "FRE-REQU-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "FRE-REQU-2",
+            "deliveredBy": "1.0.2",
+            "deliveredIn": [
+              "1.0.2"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "TERQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "SECRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "ORRQ-REQU-1",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "stages": [
+          {
+            "id": "STAGE-STAG-1",
+            "deliveredBy": "1.0.0",
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "switchedOffIn": [],
+            "planned": true
+          },
+          {
+            "id": "STAGE-STAG-2",
+            "deliveredBy": null,
+            "deliveredIn": [],
+            "switchedOffIn": [],
+            "planned": true
+          }
+        ],
+        "items": [
+          {
+            "item": "1.0.0:CHI-ITEM-1",
+            "release": "1.0.0",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.0"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          },
+          {
+            "item": "1.0.2:CHI-ITEM-1",
+            "release": "1.0.2",
+            "title": null,
+            "status": "delivered",
+            "replaces": null,
+            "delivered": true,
+            "deliveredIn": [
+              "1.0.2"
+            ],
+            "lines": [
+              "1.0"
+            ],
+            "replayedBy": []
+          }
+        ],
+        "notDelivered": {
+          "items": [],
+          "switchedOff": [],
+          "stages": [
+            "STAGE-STAG-2"
+          ]
+        },
+        "openDependencyChanges": [
+          {
+            "release": "1.0.2",
+            "id": "DEP-1",
+            "title": "Tenant export API in tom_core",
+            "status": "in-progress",
+            "provider": "PRV-PROV-1"
+          }
+        ],
+        "findings": [
+          {
+            "code": "baseMissing",
+            "release": "tom_uam@1.0.2",
+            "document": "1.0.2/release.prm.tomspecs.yaml",
+            "concerns": "1.0.1",
+            "message": "the base 1.0.1 of tom_uam@1.0.2 is not among the releases given, and tom_uam@1.0.2 is not the major's first"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing released: everything left out",
+      "releases": [
+        {
+          "name": "2.0.0/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "2.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "major"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "planned"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.2.0"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/CHI-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/deliveryRecord"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/TAKREL-TAKE-LST"
+            },
+            {
+              "op": "clear",
+              "path": "PRM/release/REPREL-REPL-LST"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "product": "tom_uam",
+        "major": null,
+        "releases": [],
+        "leftOut": [
+          "2.0.0/release.prm.tomspecs.yaml"
+        ],
+        "features": [],
+        "requirements": [],
+        "stages": [],
+        "items": [],
+        "notDelivered": {
+          "items": [],
+          "switchedOff": [],
+          "stages": []
+        },
+        "openDependencyChanges": [],
+        "findings": [
+          {
+            "code": "notReleased",
+            "release": "tom_uam@2.0.0",
+            "document": "2.0.0/release.prm.tomspecs.yaml",
+            "concerns": "2.0.0",
+            "message": "tom_uam@2.0.0 is planned, not released: its content is left out"
+          }
+        ]
+      }
+    }
+  ]
+}

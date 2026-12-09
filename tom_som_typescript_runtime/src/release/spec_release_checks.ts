@@ -12,6 +12,7 @@
 
 import { SpecDocument } from '../spec_document';
 import { SpecDocumentSet } from '../spec_document_set';
+import { SpecModel } from '../spec_model';
 import { SpecReflection } from '../spec_reflection';
 import { effectiveListItemSectionId } from '../spec_section_id';
 import { K_RELEASE_VERSION_PATTERN, SpecChangeItemRef } from './spec_change_items';
@@ -289,6 +290,38 @@ export const K_STAGE_REGISTRY: readonly string[] = Object.freeze(['STAGE']);
 export const K_SHARED_SECTION_REGISTRY: readonly string[] = Object.freeze(['SHSEC']);
 
 /**
+ * The ids the list entries of `documents` declare, by the section id of
+ * their element class (`FPE`, `FRE`, `STAGE`, …): each entry's stored id,
+ * else its positional one, in list order (lists sorted by path).
+ */
+export function releaseRegistryIds(
+  model: SpecModel,
+  documents: Iterable<SpecDocument>,
+): Map<string, Set<string>> {
+  const refl = new SpecReflection(model);
+  const ids = new Map<string, Set<string>>();
+  for (const d of documents) {
+    for (const listPath of Array.from(d.listPaths).sort(_cmp)) {
+      const listRes = refl.resolve(listPath);
+      const pattern = listRes?.field?.sectionIdPattern ?? null;
+      const stem = listRes?.field?.name ?? (listPath.split('/').pop() as string);
+      const items = d.listItems(listPath);
+      for (let i = 0; i < items.length; i++) {
+        const sectionId = refl.resolve(items[i])?.targetClass?.sectionId ?? null;
+        if (sectionId === null || sectionId === '') continue;
+        let set = ids.get(sectionId);
+        if (set === undefined) {
+          set = new Set<string>();
+          ids.set(sectionId, set);
+        }
+        set.add(effectiveListItemSectionId(d.itemSectionId(items[i]), pattern, i + 1, stem));
+      }
+    }
+  }
+  return ids;
+}
+
+/**
  * The checks of the release of `set` (`tom_specs_model_rules.md` §2.7,
  * checks 1 to 5 and 7; check 6 is {@link releaseLineFindings}). A set without
  * a `PRM` answers no finding. `atGate`: the defect details are complete at a
@@ -543,27 +576,11 @@ class _Checks {
    */
   get declared(): Map<string, Set<string>> {
     if (this._declared !== null) return this._declared;
-    const ids = new Map<string, Set<string>>();
-    for (const [, d] of this.specDocuments) {
-      for (const listPath of Array.from(d.listPaths).sort(_cmp)) {
-        const listRes = this.refl.resolve(listPath);
-        const pattern = listRes?.field?.sectionIdPattern ?? null;
-        const stem = listRes?.field?.name ?? (listPath.split('/').pop() as string);
-        const items = d.listItems(listPath);
-        for (let i = 0; i < items.length; i++) {
-          const sectionId = this.refl.resolve(items[i])?.targetClass?.sectionId ?? null;
-          if (sectionId === null || sectionId === '') continue;
-          let set = ids.get(sectionId);
-          if (set === undefined) {
-            set = new Set<string>();
-            ids.set(sectionId, set);
-          }
-          set.add(effectiveListItemSectionId(d.itemSectionId(items[i]), pattern, i + 1, stem));
-        }
-      }
-    }
-    this._declared = ids;
-    return ids;
+    this._declared = releaseRegistryIds(
+      this.r.set.model,
+      this.specDocuments.map(([, d]) => d),
+    );
+    return this._declared;
   }
 
   // -------------------------------------------------------------------------

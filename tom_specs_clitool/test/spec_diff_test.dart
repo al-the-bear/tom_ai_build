@@ -40,11 +40,12 @@ void main() {
   late Directory tmp;
   late String repo, docs, sbpFile;
   late SpecDocument v1;
-  final savedCwd = Directory.current;
 
   Future<(int, String, String)> run(List<String> args) async {
     final o = StringBuffer(), e = StringBuffer();
-    final code = await runSpecDiff(args, out: o, err: e);
+    // --repo, not a chdir: the working directory is the whole test
+    // process's, so a chdir here races every suite running beside it.
+    final code = await runSpecDiff([...args, '--repo', repo], out: o, err: e);
     return (code, '$o', '$e');
   }
 
@@ -98,10 +99,8 @@ void main() {
       model: somSpecModel,
     ).setFormField('$_fre-2/FREV', 'fitCriterion', 'Measured weekly.');
     File(sbpFile).writeAsStringSync(_yaml(v3));
-    Directory.current = repo;
   });
   tearDownAll(() {
-    Directory.current = savedCwd;
     tmp.deleteSync(recursive: true);
   });
 

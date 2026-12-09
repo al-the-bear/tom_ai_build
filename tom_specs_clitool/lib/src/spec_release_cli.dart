@@ -1541,6 +1541,13 @@ ArgParser specDiffParser() => ArgParser()
     valueHelp: 'ref:path',
   )
   ..addOption(
+    'repo',
+    help:
+        'The folder a --from-ref or --to-ref path is relative to, in its git '
+        'repository; default the current directory.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
     'to-ref',
     help: 'The later side at a git version, as --from-ref.',
     valueHelp: 'ref:path',
@@ -1706,7 +1713,7 @@ _Side _readSide(ArgResults r, String side) {
     );
   }
   if (empty) return (<String, SpecDocument>{}, '(empty)');
-  if (ref != null) return _readRefSide(ref);
+  if (ref != null) return _readRefSide(ref, repo: r.option('repo'));
 
   final docs = <String, SpecDocument>{};
   for (final f in files) {
@@ -1737,12 +1744,16 @@ _Side _readSide(ArgResults r, String side) {
 
 /// The side `<ref>:<path>`: the path a file or a folder at the ref, read
 /// through `git ls-tree` and `git show`, never a checkout.
-_Side _readRefSide(String spec) {
+_Side _readRefSide(String spec, {String? repo}) {
   final colon = spec.indexOf(':');
   if (colon <= 0) throw _UsageError('$spec is not <ref>:<path>');
   final ref = spec.substring(0, colon);
   final path = spec.substring(colon + 1);
-  final cwd = Directory.current.resolveSymbolicLinksSync();
+  if (repo != null && !Directory(repo).existsSync()) {
+    throw _UsageError('no such folder: $repo');
+  }
+  final cwd = (repo == null ? Directory.current : Directory(repo))
+      .resolveSymbolicLinksSync();
   final top = _git(cwd, ['rev-parse', '--show-toplevel'])?.trim();
   if (top == null) {
     throw _Refused({
@@ -3298,6 +3309,13 @@ ArgParser specMergeParser() {
   }
   return p
     ..addOption(
+      'repo',
+      help:
+          'The folder a --<side>-ref path is relative to, in its git '
+          'repository; default the current directory.',
+      valueHelp: 'dir',
+    )
+    ..addOption(
       'out',
       help:
           'Write the merged documents into this folder instead of over '
@@ -3417,7 +3435,7 @@ List<_MergeInput> _mergeSide(ArgResults r, String side) {
     throw _UsageError('give --$side or --$side-ref, once');
   }
   if (ref != null) {
-    final (docs, _) = _readRefSide(ref);
+    final (docs, _) = _readRefSide(ref, repo: r.option('repo'));
     return [
       for (final MapEntry(:key, :value) in docs.entries)
         _MergeInput(key, value),
@@ -3585,6 +3603,12 @@ int _merge(ArgResults r, StringSink o) {
         : {name: result.merged};
     for (final MapEntry(key: n, value: doc) in parts.entries) {
       final input = mine.where((i) => i.name == n).firstOrNull;
+      // A fragment the merge left as it was is not rewritten in place.
+      if (outDir == null &&
+          input != null &&
+          jsonEncode(doc.toJson()) == jsonEncode(input.doc.toJson())) {
+        continue;
+      }
       final target = outDir != null ? p.join(outDir, n) : input!.file!;
       writes[target] = (doc, root, input);
     }
@@ -4643,6 +4667,25 @@ _SyncRead _readSyncSide({
       inputs.add(read(f));
     }
   }
+  return _sideOf(
+    inputs,
+    prm,
+    product,
+    folder ?? files.join(', '),
+    folder: folder,
+  );
+}
+
+/// A side from its documents' [inputs] and its release document [prm]
+/// (`null`: the one among the inputs, if any); [product] names it, default
+/// the release document's product; [label] names it in a usage error.
+_SyncRead _sideOf(
+  List<_MergeInput> inputs,
+  _MergeInput? prm,
+  String? product,
+  String label, {
+  String? folder,
+}) {
   final byRoot = _byRoot([...inputs, ?prm]);
   final docs = <String, SpecDocument>{
     for (final MapEntry(key: root, value: list) in byRoot.entries)
@@ -4665,7 +4708,7 @@ _SyncRead _readSyncSide({
   }
   if (name == null || name.isEmpty) {
     throw _UsageError(
-      'the product of ${folder ?? files.join(', ')} is not known: name it '
+      'the product of $label is not known: name it '
       '(--product / --partner-product)',
     );
   }
@@ -5708,4 +5751,380 @@ _SyncDecision _readSyncDecision(String file, Set<String> sections) {
     y['by'] == null ? null : '${y['by']}',
     y['note'] == null ? null : '${y['note']}',
   );
+}
+
+// ---------------------------------------------------------------------------
+// :spec-consolidate
+// ---------------------------------------------------------------------------
+
+/// The DocSpecs schema of a consolidation report.
+const kConsolidationDocSpec = 'consolidation/1.0';
+
+/// `:spec-consolidate` options.
+ArgParser specConsolidateParser() => ArgParser()
+  ..addMultiOption(
+    'releases',
+    help:
+        'A released release folder of the major: its *.prm.tomspecs.yaml and '
+        'its documents/ (the release\'s Blueprint copy). Repeatable.',
+    valueHelp: 'folder',
+  )
+  ..addMultiOption(
+    'tag',
+    help:
+        'A release folder read at a git tag, <tag>:<folder> (git show, never '
+        'a checkout); the folder relative to --repo. Repeatable.',
+    valueHelp: 'tag:folder',
+  )
+  ..addOption(
+    'repo',
+    help:
+        'The git repository the --tag folders are read from; default the '
+        'current directory\'s.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'major',
+    help: 'The major: a folder of another major is refused.',
+    valueHelp: 'n',
+  )
+  ..addOption(
+    'out',
+    help:
+        'Write the report (DocSpecs consolidation/1.0) to this file, and the '
+        'result beside it as <file>.yaml (a .md extension replaced).',
+    valueHelp: 'file.md',
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _consolidateUsage =
+    'spec-consolidate (--releases <folder>… | --tag <tag>:<folder>…) '
+    '[--major <n>] [--out <file.md>]';
+
+/// `:spec-consolidate`: what the released releases of a major delivered
+/// (`tom_specs_release_cycles.md` §RCY-PRM-DLV, §RCY-MAJ). It only reads,
+/// except the report `--out` names.
+///
+/// Exit codes: `0` consolidated without findings; `1` with findings; `2` a
+/// usage error or a refusal.
+Future<int> runSpecConsolidate(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _consolidateUsage,
+  "Consolidate what a major's released releases delivered: per feature, "
+  'requirement, stage and change item, what was not delivered, the open '
+  'dependency changes, and the findings.',
+  specConsolidateParser(),
+  arguments,
+  out,
+  err,
+  _consolidate,
+);
+
+/// The `SpecRelease` of a side as read.
+SpecRelease _specReleaseOf(_SyncRead side, String label) {
+  final r = side.release;
+  if (r == null) {
+    throw _Refused({
+      'refused': {'code': 'prmInvalid', 'folder': label},
+    }, '$label holds no release document (PRM)');
+  }
+  return r;
+}
+
+/// The release folder [folder] read at [tag] in the git repository [repo]
+/// (`git show`, never a checkout): its release document and `documents/`.
+_SyncRead _readAtTag(String repo, String tag, String folder) {
+  final top = _git(repo, ['rev-parse', '--show-toplevel'])?.trim();
+  if (top == null) {
+    throw _Refused({
+      'refused': {'code': 'notInGit', 'folder': repo},
+    }, '$repo is in no git repository');
+  }
+  final commit = _git(top, [
+    'rev-parse',
+    '--verify',
+    '--quiet',
+    '$tag^{commit}',
+  ])?.trim();
+  if (commit == null || commit.isEmpty) {
+    throw _Refused({
+      'refused': {'code': 'refMissing', 'ref': tag},
+    }, 'no commit $tag in ${p.normalize(top)} (fetch it first)');
+  }
+  final rel = p.posix.normalize(folder.replaceAll(r'\', '/'));
+  final listed =
+      (_git(top, ['ls-tree', '-r', '--name-only', commit, '--', '$rel/']) ?? '')
+          .split('\n')
+          .where((l) => l.endsWith('.tomspecs.yaml'))
+          .toList()
+        ..sort();
+  final prms = [
+    for (final f in listed)
+      if (p.posix.dirname(f) == rel && f.endsWith('.prm.tomspecs.yaml')) f,
+  ];
+  if (prms.length != 1) {
+    throw _Refused(
+      {
+        'refused': {
+          'code': prms.isEmpty ? 'prmMissing' : 'prmAmbiguous',
+          'ref': tag,
+          'folder': rel,
+          'found': prms,
+        },
+      },
+      '$rel at $tag holds ${prms.length} release documents '
+      '(*.prm.tomspecs.yaml); one is needed',
+    );
+  }
+  _MergeInput read(String file) {
+    final text = _git(top, ['show', '$commit:$file']);
+    if (text == null) {
+      throw _Refused({
+        'refused': {'code': 'pathMissing', 'ref': tag, 'path': file},
+      }, '$file does not read at $tag');
+    }
+    return _MergeInput(
+      p.posix.basename(file),
+      _decodeToRead('$tag:$file', text),
+      file: '$tag:$file',
+      text: text,
+    );
+  }
+
+  return _sideOf(
+    [
+      for (final f in listed)
+        if (p.posix.dirname(f) == '$rel/documents') read(f),
+    ],
+    read(prms.single),
+    null,
+    '$tag:$rel',
+  );
+}
+
+int _consolidate(ArgResults r, StringSink o) {
+  final folders = r.multiOption('releases');
+  final tags = r.multiOption('tag');
+  if (folders.isEmpty && tags.isEmpty) {
+    throw const _UsageError('give --releases or --tag');
+  }
+  final majorText = r.option('major');
+  final major = majorText == null ? null : int.tryParse(majorText);
+  if (majorText != null && major == null) {
+    throw _UsageError('--major takes a number, not "$majorText"');
+  }
+  final read = <(String, _SyncRead)>[];
+  for (final f in folders) {
+    if (!Directory(f).existsSync()) throw _UsageError('no such folder: $f');
+    read.add((f, _readSyncSide(folder: f)));
+  }
+  final repo = r.option('repo') ?? Directory.current.path;
+  for (final t in tags) {
+    final colon = t.indexOf(':');
+    if (colon <= 0 || colon == t.length - 1) {
+      throw _UsageError('--tag $t is not <tag>:<folder>');
+    }
+    read.add((
+      t,
+      _readAtTag(repo, t.substring(0, colon), t.substring(colon + 1)),
+    ));
+  }
+  final releases = <SpecRelease>[];
+  for (final (label, side) in read) {
+    final rel = _specReleaseOf(side, label);
+    final m = int.tryParse(
+      RegExp(r'^([0-9]+)\.').firstMatch(rel.release.version ?? '')?.group(1) ??
+          '',
+    );
+    if (major != null && m != major) {
+      throw _Refused(
+        {
+          'refused': {
+            'code': 'otherMajor',
+            'folder': label,
+            'version': rel.release.version,
+            'major': major,
+          },
+        },
+        '$label is ${rel.label}, a release of major '
+        '${m ?? '(none)'}, not of $major',
+      );
+    }
+    releases.add(rel);
+  }
+  final products = {for (final x in releases) x.release.product};
+  if (products.length > 1) {
+    throw _Refused({
+      'refused': {'code': 'productMismatch', 'products': products.toList()},
+    }, 'the releases are of several products: ${products.join(', ')}');
+  }
+  final result = consolidate(releases);
+  final json = result.toJson();
+
+  final outFile = r.option('out');
+  final written = <String>[];
+  if (outFile != null) {
+    final yamlFile = outFile.endsWith('.md')
+        ? '${outFile.substring(0, outFile.length - 3)}.yaml'
+        : '$outFile.yaml';
+    _writeFile(outFile, _consolidationReport(result));
+    _writeFile(yamlFile, writeEmbeddedYaml(json));
+    written.addAll([outFile, yamlFile]);
+  }
+  if (r.flag('json')) {
+    o.writeln(jsonEncode({...json, 'written': written}));
+  } else {
+    o.writeln(
+      'consolidate: ${result.product ?? '?'} major ${result.major ?? '?'}, '
+      '${result.releases.length} released release(s)'
+      '${result.leftOut.isEmpty ? '' : ', ${result.leftOut.length} left out'}',
+    );
+    for (final e in result.features) {
+      o.writeln(
+        'FEATURE  ${e.id} ${e.deliveredBy == null ? 'not delivered' : 'delivered by ${e.deliveredBy}'}',
+      );
+    }
+    for (final e in result.stages) {
+      if (!e.planned && e.deliveredBy == null) continue;
+      o.writeln(
+        'STAGE    ${e.id} ${e.deliveredBy == null ? 'not delivered' : 'delivered by ${e.deliveredBy}'}',
+      );
+    }
+    for (final n in result.notDelivered.items) {
+      o.writeln('NOTDONE  ${n['item']} (${n['status']})');
+    }
+    for (final d in result.openDependencyChanges) {
+      o.writeln('OPEN     ${d['id']} ${d['status']} ${d['title'] ?? ''}');
+    }
+    for (final f in result.findings) {
+      o.writeln('FINDING  ${f.code.name} ${f.release}: ${f.message}');
+    }
+    for (final w in written) {
+      o.writeln('wrote $w');
+    }
+  }
+  return result.findings.isEmpty ? 0 : 1;
+}
+
+/// The consolidation report (DocSpecs `consolidation/1.0`).
+String _consolidationReport(SpecConsolidation c) {
+  String cell(Object? s) =>
+      s == null || '$s'.isEmpty ? '—' : '$s'.replaceAll('|', r'\|');
+  String list(List<String> l) => l.isEmpty ? '—' : l.join(', ');
+  final b = StringBuffer()
+    ..writeln('<!-- docspec: $kConsolidationDocSpec -->')
+    ..writeln(
+      '# <!--[CONSOLIDATION]--> Consolidation: ${c.product ?? '?'} '
+      'major ${c.major ?? '?'}',
+    )
+    ..writeln()
+    ..writeln('## <!--[SUMMARY]--> Summary')
+    ..writeln()
+    ..writeln('Product: ${c.product ?? '-'}')
+    ..writeln('Major: ${c.major ?? '-'}')
+    ..writeln('Releases: ${c.releases.isEmpty ? '-' : c.releases.join(', ')}')
+    ..writeln('LeftOut: ${c.leftOut.isEmpty ? '-' : c.leftOut.join(', ')}')
+    ..writeln('Findings: ${c.findings.length}')
+    ..writeln()
+    ..writeln('## <!--[DELIVERED]--> Delivered')
+    ..writeln()
+    ..writeln(
+      'What each released release delivered, read from its delivery record.',
+    );
+  for (final (title, entries) in [
+    ('Features', c.features),
+    ('Requirements', c.requirements),
+    ('Stages', c.stages),
+  ]) {
+    b
+      ..writeln()
+      ..writeln('$title:')
+      ..writeln()
+      ..writeln(
+        '| Id | Delivered by | Delivered in | Switched off in | Planned |',
+      )
+      ..writeln('| --- | --- | --- | --- | --- |');
+    for (final e in entries) {
+      b.writeln(
+        '| ${e.id} | ${cell(e.deliveredBy)} | ${list(e.deliveredIn)} | '
+        '${list(e.switchedOffIn)} | ${e.planned ? 'yes' : 'no'} |',
+      );
+    }
+  }
+  b
+    ..writeln()
+    ..writeln('Change items:')
+    ..writeln()
+    ..writeln(
+      '| Item | Title | Status | Replaces | Delivered in | Lines | Replayed by |',
+    )
+    ..writeln('| --- | --- | --- | --- | --- | --- | --- |');
+  for (final i in c.items) {
+    b.writeln(
+      '| ${i.item} | ${cell(i.title)} | ${cell(i.status)} | '
+      '${cell(i.replaces)} | ${list(i.deliveredIn)} | ${list(i.lines)} | '
+      '${list(i.replayedBy)} |',
+    );
+  }
+  b
+    ..writeln()
+    ..writeln('## <!--[NOTDELIVERED]--> Not Delivered')
+    ..writeln();
+  final nd = c.notDelivered;
+  if (nd.items.isEmpty &&
+      nd.switchedOff.isEmpty &&
+      nd.stages.isEmpty &&
+      c.openDependencyChanges.isEmpty) {
+    b.writeln(
+      'Everything planned was delivered; no dependency change is open.',
+    );
+  } else {
+    for (final n in nd.items) {
+      b.writeln(
+        '- Change item ${n['item']} (${cell(n['title'])}, ${n['status']})'
+        '${n['recorded'] == true ? ': recorded not delivered' : ': no delivery recorded'}',
+      );
+    }
+    for (final s in nd.switchedOff) {
+      b.writeln(
+        '- Feature ${s['feature']} switched off in ${s['release']}'
+        '${s['dependency'] == null ? '' : ' (${s['dependency']})'}',
+      );
+    }
+    for (final s in nd.stages) {
+      b.writeln('- Stage $s planned and not delivered');
+    }
+    for (final d in c.openDependencyChanges) {
+      b.writeln(
+        '- Dependency change ${d['id']} open in ${d['release']}: '
+        '${cell(d['title'])} (${d['status']})',
+      );
+    }
+  }
+  b
+    ..writeln()
+    ..writeln('## <!--[FINDINGS]--> Findings')
+    ..writeln();
+  if (c.findings.isEmpty) {
+    b.writeln('No finding.');
+  } else {
+    for (final f in c.findings) {
+      b.writeln('- `${f.code.name}` ${f.release}: ${f.message}');
+    }
+  }
+  b
+    ..writeln()
+    ..writeln('## <!--[RESULT]--> Result')
+    ..writeln()
+    ..writeln(embeddedYamlFence(writeEmbeddedYaml(c.toJson())));
+  return b.toString();
 }

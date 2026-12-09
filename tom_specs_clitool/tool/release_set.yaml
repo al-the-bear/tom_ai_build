@@ -113,7 +113,8 @@ unpublished_drift:
   tom_specs_model: >-
     Since 1.23.0: documentation only — tom_specs_model_rules.md §9.7.1 and
     tom_specs_release_cycles.md §RCY-SYN-CHK name the cross-product check's
-    verdicts as implemented and the commands that run it (09b_rcy1). No
+    verdicts as implemented and the commands that run it (09b_rcy1);
+    §RCY-PRM-DLV names the consolidation's command (09b_rcy2). No
     model change: a version of its own would regenerate the nine facades
     for prose, so it is published with the next model change.
 

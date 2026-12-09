@@ -1,0 +1,76 @@
+# Schema: consolidation/1.0
+#
+# The consolidation of a major (tom_specs_release_cycles.md §RCY-PRM-DLV,
+# §RCY-MAJ): one DocSpecs Markdown document written by
+# `tomspecs :spec-consolidate --out <file>` — what the released releases of a
+# major delivered, read from their release documents' delivery records. The
+# summary, the delivered and the not-delivered state for a person, the
+# findings, and the embedded YAML section `RESULT` holding the whole result as
+# data, checked against the JSON Schema `consolidation/1.0`. The same result
+# is written beside the report as `<file>.yaml`.
+#
+# Owner: tom_specs_clitool. The canonical copy is
+# tom_specs_clitool/schemas/consolidation/1.0/, bundled into the `tomspecs`
+# binary by tool/bundle_schemas.dart beside the JSON Schema of the same
+# folder.
+title-format: "# <!--[CONSOLIDATION]--> Consolidation"
+
+section-types:
+  summary:
+    prefix: SUMMARY
+    format: summary-form
+    description: "The product, the major, the releases consolidated and left out, the findings counted"
+
+  delivered:
+    prefix: DELIVERED
+    text-required: true
+    description: "Per feature, requirement and stage the release that delivered it; per change item the releases and lines it was delivered on"
+
+  not-delivered:
+    prefix: NOTDELIVERED
+    text-required: true
+    description: "What was planned and not delivered: change items, features switched off, stages; the open dependency changes"
+
+  findings:
+    prefix: FINDINGS
+    text-required: true
+    description: "The findings: deliveredWithoutRelease, deliveredTwice, notReleased, baseMissing"
+
+  result:
+    prefix: RESULT
+    format: yaml
+    content:
+      media-type: application/vnd.tom.tomspecs.consolidation+yaml
+      schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/consolidation/1.0/consolidation.schema.json
+      shape: map
+    description: "Embedded YAML: the result as data (consolidation.schema.json)"
+
+form-types:
+  summary-form:
+    fields:
+      - fieldname: Product
+        required: true
+      - fieldname: Major
+        required: true
+      - fieldname: Releases
+        required: true
+      - fieldname: LeftOut
+        required: true
+      - fieldname: Findings
+        required: true
+        pattern-check:
+          pattern: "^[0-9]+$"
+          error-message: "Findings is a count"
+
+document:
+  sections:
+    summary:
+      section-type: summary
+    delivered:
+      section-type: delivered
+    not-delivered:
+      section-type: not-delivered
+    findings:
+      section-type: findings
+    result:
+      section-type: result

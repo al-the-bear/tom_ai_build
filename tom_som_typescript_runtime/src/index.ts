@@ -644,6 +644,7 @@ export {
   releaseLineFindings,
   releaseLineOf,
   dependencyChangeAvailable,
+  releaseRegistryIds,
 } from './release/spec_release_checks';
 export type {
   SpecReleaseFindingCodeValue,
@@ -795,6 +796,21 @@ export {
   owedReplayStates,
 } from './release/spec_replay';
 export type { SpecReplayRefusalCodeValue, ReplayOptions, OweReplayOptions } from './release/spec_replay';
+// the consolidation of a major: what its released releases delivered, read
+// from their delivery records (tom_specs_release_cycles.md §RCY-PRM-DLV,
+// §RCY-MAJ)
+export {
+  SpecConsolidationFindingCode,
+  SpecConsolidationFinding,
+  SpecConsolidatedEntry,
+  SpecConsolidatedItem,
+  SpecNotDelivered,
+  SpecConsolidation,
+  K_TAKEN_ITEM_STATUSES,
+  releaseMinorLine,
+  consolidate,
+} from './release/spec_consolidate';
+export type { SpecConsolidationFindingCodeValue } from './release/spec_consolidate';
 // the semantic diff of two specification versions, document by document and
 // section by section, and its report (RC-T1, tom_specs_release_cycles.md)
 export {

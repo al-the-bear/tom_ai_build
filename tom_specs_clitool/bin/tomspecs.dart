@@ -613,6 +613,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecSyncCheck,
   ),
   _tool(
+    'spec-consolidate',
+    "Consolidate what a major's released releases delivered",
+    specConsolidateParser,
+    runSpecConsolidate,
+  ),
+  _tool(
     'spec-sync-agree',
     'Record a passed synchronization point and its agreed versions',
     specSyncAgreeParser,

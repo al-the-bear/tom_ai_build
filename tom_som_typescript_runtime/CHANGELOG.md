@@ -18,6 +18,13 @@
   `sharedSectionsOf`, `SpecSharedSection`, `resolveSharedSection`,
   `SpecResolvedSection`, `sharedSectionValues`, `sectionExtract`,
   `SpecSectionExtract`.
+- Bundled later at the same version: the consolidation of a major, held to
+  the Dart reference byte for byte by `consolidate_cases.json` —
+  `consolidate`, `SpecConsolidation`, `SpecConsolidatedEntry`,
+  `SpecConsolidatedItem`, `SpecNotDelivered`, `SpecConsolidationFinding`
+  (`SpecConsolidationFindingCode`), `releaseMinorLine`,
+  `K_TAKEN_ITEM_STATUSES`; and `releaseRegistryIds`, now shared by the
+  release checks and the change set.
 
 ## 1.19.0
 

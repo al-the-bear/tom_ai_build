@@ -320,8 +320,9 @@ A change item is **delivered** when
 
 A stage is delivered when each of its features is delivered, moved or dropped.
 Because every release has its own `PRM`, what has been delivered is spread over
-many files; the **consolidation** reads the released folders and answers it per
-feature, requirement, stage and change item.
+many files; the **consolidation** (`tomspecs :spec-consolidate`) reads the
+released folders and answers it per feature, requirement, stage and change item,
+with what was planned and not delivered.
 
 ---
 

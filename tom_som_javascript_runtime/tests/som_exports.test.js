@@ -339,6 +339,19 @@ const PENDING_PARITY = new Set([
   'sharedSectionValues',
   'SpecSectionExtract',
   'sectionExtract',
+  // The consolidation of a major: release/spec_consolidate.ts, and the
+  // registry-ids helper of the release checks — ported by
+  // 14_rcy3_alfj-round-end-section-history-diff-merge.
+  'releaseRegistryIds',
+  'SpecConsolidationFindingCode',
+  'SpecConsolidationFinding',
+  'SpecConsolidatedEntry',
+  'SpecConsolidatedItem',
+  'SpecNotDelivered',
+  'SpecConsolidation',
+  'K_TAKEN_ITEM_STATUSES',
+  'releaseMinorLine',
+  'consolidate',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

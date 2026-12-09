@@ -13,8 +13,6 @@
 import { SpecDocument } from '../spec_document';
 import { SpecDocumentSet, SpecDocumentSetError } from '../spec_document_set';
 import { SpecModel } from '../spec_model';
-import { SpecReflection } from '../spec_reflection';
-import { effectiveListItemSectionId } from '../spec_section_id';
 import { K_RELEASE_VERSION_PATTERN } from './spec_change_items';
 import { SpecChangeItem, SpecRelease, splitReleaseList } from './spec_release';
 import {
@@ -25,6 +23,7 @@ import {
   K_STAGE_REGISTRY,
   dependencyChangeAvailable,
   releaseCategoryCondition,
+  releaseRegistryIds,
 } from './spec_release_checks';
 
 /** Why an operation of {@link applyChangeSetOps} is refused. */
@@ -338,10 +337,6 @@ class _Refuse {
   ) {}
 }
 
-function _cmp(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
-
 /**
  * Applies `ops` to the change set of the release document `prm`, in order and
  * all or nothing: every operation is checked against the change set as the
@@ -400,26 +395,8 @@ export function applyChangeSetOps(
   };
 
   // The ids the Blueprint declares, by the section id of their class.
-  const declared = new Map<string, Set<string>>();
-  if (blueprint !== null) {
-    const refl = new SpecReflection(model);
-    for (const listPath of Array.from(blueprint.listPaths).sort(_cmp)) {
-      const res = refl.resolve(listPath);
-      const pattern = res?.field?.sectionIdPattern ?? null;
-      const stem = res?.field?.name ?? (listPath.split('/').pop() as string);
-      const items = blueprint.listItems(listPath);
-      for (let i = 0; i < items.length; i++) {
-        const sectionId = refl.resolve(items[i])?.targetClass?.sectionId ?? null;
-        if (sectionId === null || sectionId === '') continue;
-        let set = declared.get(sectionId);
-        if (set === undefined) {
-          set = new Set<string>();
-          declared.set(sectionId, set);
-        }
-        set.add(effectiveListItemSectionId(blueprint.itemSectionId(items[i]), pattern, i + 1, stem));
-      }
-    }
-  }
+  const declared =
+    blueprint === null ? new Map<string, Set<string>>() : releaseRegistryIds(model, [blueprint]);
   const registries = new Map<string, readonly string[]>([
     ['features', K_FEATURE_REGISTRY],
     ['requirements', K_REQUIREMENT_REGISTRIES],
