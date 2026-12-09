@@ -988,8 +988,9 @@ function _mergeMarkdown(
  * A document's paths with every list item named by its section id instead of
  * its position (`DEMO/CARD-LST#CARD-BETA/content`), so the same item has the
  * same name in the base, in every copy and in the merged document.
+ * @internal Shared with the three-way merge (`release/spec_three_way_merge.ts`).
  */
-class _CanonicalPaths {
+export class _CanonicalPaths {
   private readonly _listOf = new Map<string, string>();
   private readonly _ids = new Map<string, string>();
   private readonly _byCanonical = new Map<string, string>();
@@ -1058,8 +1059,8 @@ class _CanonicalPaths {
   }
 }
 
-/** Whether canonical `path` is `item` or lies under it. */
-function _under(path: string, item: string): boolean {
+/** Whether canonical `path` is `item` or lies under it. @internal */
+export function _under(path: string, item: string): boolean {
   return path === item || path.startsWith(`${item}/`);
 }
 
@@ -1082,7 +1083,8 @@ function _checkStructure(doc: SpecDocument, what: string, refl: SpecReflection):
   }
 }
 
-function _copyDocument(doc: SpecDocument): SpecDocument {
+/** A deep copy of `doc`. @internal */
+export function _copyDocument(doc: SpecDocument): SpecDocument {
   const out = new SpecDocument();
   out.loadJson(JSON.parse(JSON.stringify(doc.toJson())));
   return out;
@@ -1098,8 +1100,9 @@ function _formField(refl: SpecReflection, path: string, field: string): FormFiel
  * Whether the value at `path` / `field` is text, which can hold marks: a
  * content value (a form's preamble included) or a String form field that is
  * not code. Scalar and enum leaves, and typed or code fields, are not.
+ * @internal
  */
-function _isText(refl: SpecReflection, path: string, field: string | null): boolean {
+export function _isText(refl: SpecReflection, path: string, field: string | null): boolean {
   if (field !== null) {
     const spec = _formField(refl, path, field);
     return spec === null || (spec.type === 'String' && !spec.code);
@@ -1132,8 +1135,9 @@ function _firstContentSlot(refl: SpecReflection, path: string, deep: boolean): s
  * Where a block about the node at `path` goes (SOM §11.9.9, "Structure"): the
  * first content value at or below it in document order; else the first node
  * at or below it that can hold content; else its nearest ancestor's own.
+ * @internal
  */
-function _blockHome(doc: SpecDocument, refl: SpecReflection, path: string, ownFirst: boolean): string | null {
+export function _blockHome(doc: SpecDocument, refl: SpecReflection, path: string, ownFirst: boolean): string | null {
   if (ownFirst) {
     const existing = Array.from(doc.contentPaths).filter((p) => _under(p, path)).sort();
     if (existing.length > 0) return existing[0];
@@ -1178,8 +1182,8 @@ function _addStructural(
   else g.members.push(member);
 }
 
-/** The positions of `ids` that are not in their longest common subsequence with `order`. */
-function _moved(order: string[], ids: string[]): Set<string> {
+/** The positions of `ids` that are not in their longest common subsequence with `order`. @internal */
+export function _moved(order: string[], ids: string[]): Set<string> {
   const n = order.length;
   const m = ids.length;
   const l: number[][] = [];
@@ -1216,13 +1220,18 @@ function _asInsertion(value: string, members: string[]): string {
     .join('\n\n');
 }
 
-/** Copies item `from` of `src`, with everything under it, to item `to` of `dst`. */
-function _copyItem(
+/**
+ * Copies item `from` of `src`, with everything under it, to item `to` of
+ * `dst`: its text written as insertions attributed to `members`, or as it
+ * stands when `members` is null (a three-way merge takes a side's item as
+ * written). @internal
+ */
+export function _copyItem(
   src: SpecDocument,
   from: string,
   dst: SpecDocument,
   to: string,
-  members: string[],
+  members: string[] | null,
   refl: SpecReflection,
 ): void {
   const moved = new Map<string, string>([[from, to]]);
@@ -1245,7 +1254,7 @@ function _copyItem(
   }
   for (const p of Array.from(src.contentPaths).filter((x) => _under(x, from))) {
     const value = src.content(p) as string;
-    const written = _isText(refl, p, null) ? _asInsertion(value, members) : value;
+    const written = members !== null && _isText(refl, p, null) ? _asInsertion(value, members) : value;
     // An embedded member's YAML is kept canonical when it still reads
     // (SOM §11.3 rule 7); merged review text that does not is kept as written.
     dst.setContent(remap(p), embeddedCanonicalText(refl.model, p, written) ?? written);
@@ -1253,7 +1262,11 @@ function _copyItem(
   for (const p of Array.from(src.formPaths).filter((x) => _under(x, from))) {
     for (const f of src.formFieldNames(p)) {
       const value = src.formField(p, f) as string;
-      dst.setFormField(remap(p), f, _isText(refl, p, f) ? _asInsertion(value, members) : value);
+      dst.setFormField(
+        remap(p),
+        f,
+        members !== null && _isText(refl, p, f) ? _asInsertion(value, members) : value,
+      );
     }
   }
   for (const p of Array.from(src.headlinePaths).filter((x) => _under(x, from))) {
@@ -1270,8 +1283,8 @@ function _copyItem(
   }
 }
 
-/** Everything under an item, as one comparable value: copies adding the same item alike add it once. */
-function _itemSignature(doc: SpecDocument, item: string): string {
+/** Everything under an item, as one comparable value: copies adding the same item alike add it once. @internal */
+export function _itemSignature(doc: SpecDocument, item: string): string {
   const json = doc.toJson();
   const pick = <V>(o: Record<string, V> | undefined): Array<[string, V]> =>
     Object.entries(o ?? {})
@@ -1508,8 +1521,8 @@ function _somValues(
   return values.sort((a, b) => (order(a) < order(b) ? -1 : order(a) > order(b) ? 1 : 0));
 }
 
-/** The class field of `cls` named `name` with kind `kind`, or null. */
-function _classField(cls: SpecClass | null, name: string, kind: string): SpecField | null {
+/** The class field of `cls` named `name` with kind `kind`, or null. @internal */
+export function _classField(cls: SpecClass | null, name: string, kind: string): SpecField | null {
   const f = cls?.fieldNamed(name) ?? null;
   return f !== null && f.kind === kind ? f : null;
 }
@@ -1616,8 +1629,8 @@ function _addRevisionEntry(
   ctx.report.revision = { path: item, version };
 }
 
-/** The root segment of a document: the first segment of its paths. */
-function _rootOf(doc: SpecDocument, refl: SpecReflection): string | null {
+/** The root segment of a document: the first segment of its paths. @internal */
+export function _rootOf(doc: SpecDocument, refl: SpecReflection): string | null {
   const json = doc.toJson();
   const any = [
     ...Object.keys(json.content ?? {}),

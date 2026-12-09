@@ -4055,6 +4055,16 @@ class SpecReviewAnnotations {
   ) {
     if (_structuralTopics.contains(c.topic)) return value;
     final target = RegExp(r'^(\S+) (\S+)$').firstMatch(c.text);
+    // A heading's markers (a three-way merge's `Value changed`): the chosen
+    // codeSpec or units goes to the heading.
+    if (target != null && target.group(2) == 'codeSpec') {
+      doc.setCodeSpec(target.group(1)!, result);
+      return value;
+    }
+    if (target != null && target.group(2) == 'units') {
+      doc.setUnits(target.group(1)!, result);
+      return value;
+    }
     if (target != null &&
         doc.formField(target.group(1)!, target.group(2)!) != null) {
       doc.setFormField(target.group(1)!, target.group(2)!, result);

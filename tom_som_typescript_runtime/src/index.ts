@@ -754,6 +754,18 @@ export type {
   SpecChangeSetRefusalCodeValue,
   ChangeSetOptions,
 } from './release/spec_change_set';
+// the three-way merge of two versions of a specification against their
+// common base, and its split back into fragments
+// (tom_specs_release_cycles.md §RCY-PAR-TAK)
+export {
+  SpecThreeWayConflict,
+  SpecThreeWayChange,
+  SpecThreeWayReport,
+  SpecThreeWayResult,
+  mergeThreeWay,
+  splitIntoFragments,
+} from './release/spec_three_way_merge';
+export type { SpecThreeWayOptions } from './release/spec_three_way_merge';
 // the semantic diff of two specification versions, document by document and
 // section by section, and its report (RC-T1, tom_specs_release_cycles.md)
 export {

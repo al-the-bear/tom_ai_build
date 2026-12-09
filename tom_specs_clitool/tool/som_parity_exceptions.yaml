@@ -2090,3 +2090,25 @@ exceptions:
       Dart and TypeScript runtimes (06_rcy1), both replaying
       `corpus/change_set_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: mergeThreeWay
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the three-way merge of two specification versions
+      (`tom_specs_release_cycles.md` §RCY-PAR-TAK): `mergeThreeWay` and
+      `splitIntoFragments` exist in the Dart and TypeScript runtimes
+      (06_rcy2), both replaying `corpus/three_way_merge_cases.json`; the
+      other planes port them, with the review-annotation apply step's
+      `<path> codeSpec` / `<path> units` targets, in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: splitIntoFragments
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the three-way merge of two specification versions
+      (`tom_specs_release_cycles.md` §RCY-PAR-TAK): `mergeThreeWay` and
+      `splitIntoFragments` exist in the Dart and TypeScript runtimes
+      (06_rcy2), both replaying `corpus/three_way_merge_cases.json`; the
+      other planes port them, with the review-annotation apply step's
+      `<path> codeSpec` / `<path> units` targets, in
+      14_rcy3_alfj-round-end-section-history-diff-merge.

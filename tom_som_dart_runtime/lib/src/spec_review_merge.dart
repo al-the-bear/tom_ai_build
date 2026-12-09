@@ -27,6 +27,8 @@ import 'spec_reflection.dart';
 import 'spec_review_annotations.dart';
 import 'spec_section_id.dart';
 
+part 'release/spec_three_way_merge.dart';
+
 // ---------------------------------------------------------------------------
 // Inputs, report and result.
 // ---------------------------------------------------------------------------
@@ -1604,13 +1606,15 @@ String _asInsertion(String value, List<String> members) {
 }
 
 /// Copies item [from] of [src], with everything under it, to item [to] of
-/// [dst].
+/// [dst]: its text written as insertions attributed to [members], or as it
+/// stands when [members] is null (a three-way merge takes a side's item as
+/// written).
 void _copyItem(
   SpecDocument src,
   String from,
   SpecDocument dst,
   String to,
-  List<String> members,
+  List<String>? members,
   SpecReflection refl,
 ) {
   final moved = <String, String>{from: to};
@@ -1641,7 +1645,7 @@ void _copyItem(
       if (_under(x, from)) x,
   ]) {
     final value = src.content(p)!;
-    final written = _isText(refl, p, null)
+    final written = members != null && _isText(refl, p, null)
         ? _asInsertion(value, members)
         : value;
     // An embedded member's YAML is kept canonical when it still reads
@@ -1660,7 +1664,9 @@ void _copyItem(
       dst.setFormField(
         remap(p),
         f,
-        _isText(refl, p, f) ? _asInsertion(value, members) : value,
+        members != null && _isText(refl, p, f)
+            ? _asInsertion(value, members)
+            : value,
       );
     }
   }

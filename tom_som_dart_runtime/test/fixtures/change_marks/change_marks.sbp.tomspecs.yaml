@@ -1,0 +1,111 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+document:
+  SBP D00SolutionBlueprint:
+    content: |2-
+      The Tom UAM Solution Blueprint, cut down.
+    SCOPE scopeNote: |2-
+      The release covers the export.
+
+      Sessions expire after 30 minutes of inactivity.
+    REQS requirements:
+      FRE-REQU-LST functionalRequirements:
+        FRE-REQU-1:
+          headline: |2-
+            Tenant export
+          changes:
+            - CHI-ITEM-1
+          content:
+            statement: |2-
+              Tenant export
+            description: |2-
+              A tenant administrator exports the tenant.
+            priority: |2-
+              high
+            effort: 8
+        FRE-REQU-2:
+          content:
+            statement: |2-
+              Delegation expiry
+            description: |2-
+              A delegation ends at the end of its validity window.
+          FACRIT-CRIT-LST acceptanceCriteria:
+            FACRIT-CRIT-1:
+              changes:
+                - CHI-ITEM-2
+              content:
+                given: |2-
+                  a delegation valid until 2027-03-01 in a tenant in UTC+2
+                when: |2-
+                  the clock reaches 2027-03-01T00:00+02:00
+                then: |2-
+                  the delegate loses access
+                origin: |2-
+                  1.1.0:CHI-ITEM-2
+      TERQ-REQU-LST technicalRequirements:
+        TERQ-REQU-1:
+          changes:
+            - CHI-ITEM-5
+            - 1.0.1:CHI-ITEM-4
+          content:
+            statement: |2-
+              Signed archives
+      SECRQ-REQU-LST securityRequirements:
+        SECRQ-REQU-1:
+          content:
+            statement: |2-
+              Export is audited
+      ORRQ-REQU-LST organizationalRequirements:
+        ORRQ-REQU-1:
+          content:
+            statement: |2-
+              Review deadlines
+    FPE-ITEM-LST features:
+      FPE-ITEM-1:
+        content:
+          name: |2-
+            Tenant export
+      FPE-ITEM-2:
+        content:
+          name: |2-
+            Invoice export
+    STAGE-STAG-LST stages:
+      STAGE-STAG-1:
+        content:
+          name: |2-
+            Stage 1
+      STAGE-STAG-2:
+        content:
+          name: |2-
+            Stage 2
+    SHSEC-SHAR-LST sharedSections:
+      SHSEC-SHAR-1:
+        content:
+          localSection: |2-
+            SBP/EXTINT-ITEM-LST-1
+          partnerProduct: |2-
+            tom_core
+          relation: |2-
+            equal
+    EXTINT-ITEM-LST externalInterfaces:
+      EXTINT-ITEM-1:
+        content:
+          name: |2-
+            Tenant export API
+          provider: |2-
+            tom_core
+    TASKS tasks:
+      content:
+        - id: T-1
+          title: Export audit
+          description: Write the export to the audit log.
+          status: open
+          due: 2027-03-01
+          details:
+            rationale: Auditors ask for it.
+            owner: platform
+        - id: T-2
+          title: Expiry job
+          description: Run the expiry job every hour.
+          status: open
+          due: 2027-03-15

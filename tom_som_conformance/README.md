@@ -1547,6 +1547,42 @@ applied). Fields are separated by a tab, text escaped (`\\`, `\n`, `\r`,
 `UPDATE_CHANGE_SET=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
+##### …and the three-way merge — Dart and TypeScript
+
+[`corpus/three_way_merge_cases.json`](corpus/three_way_merge_cases.json)
+pins the three-way merge of two versions of a specification against their
+common base (`tom_specs_release_cycles.md` §RCY-PAR-TAK): `mergeThreeWay` —
+list items added, removed and moved (within a list and to another parent, by
+section id), values merged per section (paragraphs, form fields by name,
+typed values, headlines), embedded values as data by item key, heading change
+ids as sets, marks kept, every difference both sides made written as an
+`X-<n>` block — and `splitIntoFragments`. It runs over the change-marks
+tier's model and document (`change_marks.meta.json`,
+`change_marks/change_marks.sbp.tomspecs.yaml`), the documents built as the
+round-end tier builds them (`{file, edits}`). The team review merge's table,
+`review_merge_cases.json`, is untouched: the three-way merge works on its
+engine beside it. It is replayed by the Dart and TypeScript runtimes only,
+until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the
+other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
+`partial_suites`.
+
+<!-- markdownlint-disable MD013 -->
+| Inputs | `expect` |
+| ------ | -------- |
+| `kind` (`merge`, or `split`: `ours` given as fragments `{name, file, edits}`), `base`, `ours`, `theirs` (`{file, edits}`), `path` | `result` (`SpecThreeWayReport.toJson` with `clean`); `yaml` (the merged document's YAML) or, with `split`, `fragments` ({name: YAML}) |
+<!-- markdownlint-enable MD013 -->
+
+Both runners write one log —
+[`golden/three_way_merge/dart.log`](golden/three_way_merge/dart.log) and
+`golden/three_way_merge/typescript.log`, committed — which must be
+byte-identical: a header, `FORMAT 1`, then per case a `CASE <index> <name>`
+line, `RESULT <json>` and either `YAML <text>` or one `FRAGMENT <name> <text>`
+line per fragment. Fields are separated by a tab, text escaped (`\\`, `\n`,
+`\r`, `\t`).
+
+`UPDATE_THREE_WAY_MERGE=1 dart test test/conformance_test.dart` (in
+`tom_som_dart_runtime`) rewrites the table and the Dart log.
+
 ##### Proving a table is load-bearing: `tool/parity_gate.sh`
 
 Nine green suites do not show that nine runners read a table, and check counts
@@ -1865,7 +1901,7 @@ tom_som_conformance/
 | [`samples/`](samples/) | The shared specification samples: the Meridian pair (`meridian_order_management.tomspecs.yaml` + `.md`, authored through the Dart typed facade and loaded by every language's golden generator), the hand-authored UAM access-hub sample, the generated full-model exercise sample, and the deliberately invalid companion fixture. Together the `*.tomspecs.yaml` samples instantiate the **full** SBP-reachable model (the coverage manifest is empty); only the Meridian pair feeds the golden harness. See [`samples/README.md`](samples/README.md). |
 | [`samples/meridian_codespecs/`](samples/meridian_codespecs/) | The Phase-4 CodeSpecs trio authored from the Meridian sample's extracts — `meridian_codespec_shared` / `_client` / `_server`, the three-project split. Skeletal `Cs*`-annotated Dart depending only on [`tom_code_specs`](../tom_code_specs/), kept as a worked reference for what Phase 4 produces; outside the golden harness and outside the coverage gate, which read `*.tomspecs.yaml` only. |
 | [`corpus/`](corpus/) | Language-agnostic case tables plus their expected outputs, consumed by each runtime's conformance runner. **Every tier has a `##### …and so does the <tier>` subsection above, and each one names its own tables** — the tiers are not listed here, because a list in two places is a list that goes stale in one of them (it did: the scripting tier and the version check were both added without this row noticing). What keeps the tables *complete* is the enum-coverage guard — see "Corpus completeness" above before adding a check to any runtime. |
-| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by [`tool/regenerate_golden.sh`](tool/regenerate_golden.sh). The exceptions are `golden/embedded/`, `golden/release/`, `golden/release_marks/`, `golden/change_write/`, `golden/release_folder/`, `golden/round_end/`, `golden/section_history/`, `golden/diff/`, `golden/impact_set/`, `golden/release_report/` and `golden/change_set/`: the embedded-sections, release-checks, release-change-marks, release write-path, release-folder, round-end, section-history, semantic-diff, impact-set, release-report and change-set logs of the Dart and TypeScript conformance runners, committed (each with its own `.gitignore`). |
+| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by [`tool/regenerate_golden.sh`](tool/regenerate_golden.sh). The exceptions are `golden/embedded/`, `golden/release/`, `golden/release_marks/`, `golden/change_write/`, `golden/release_folder/`, `golden/round_end/`, `golden/section_history/`, `golden/diff/`, `golden/impact_set/`, `golden/release_report/`, `golden/change_set/` and `golden/three_way_merge/`: the embedded-sections, release-checks, release-change-marks, release write-path, release-folder, round-end, section-history, semantic-diff, impact-set, release-report, change-set and three-way-merge logs of the Dart and TypeScript conformance runners, committed (each with its own `.gitignore`). |
 | [`generated-doc/`](generated-doc/) | Generator output, kept out of the hand-written tree so a stray ad-hoc run cannot leave a stale copy among authored files. One type so far: `codespecs_extracts/`, the 27 per-area Phase-4 extracts emitted by `spec_codespecs_extract` over the Meridian sample, as `.extract.yaml` (the artifact of record) / `.extract.md` (the rendered view) pairs plus `gate.verdicts.yaml`. |
 | [`tool/`](tool/) | Nine files, five concerns. The golden harness — [`regenerate_golden.sh`](tool/regenerate_golden.sh) + [`compare_golden.dart`](tool/compare_golden.dart). The aggregate driver — [`run_all_suites.sh`](tool/run_all_suites.sh), four sample/corpus gates, eighteen test suites and the editor's Flutter suite. The `sample_coverage` gate — [`check_sample_coverage.dart`](tool/check_sample_coverage.dart) with its committed remaining set [`sample_coverage_manifest.yaml`](tool/sample_coverage_manifest.yaml) (now empty — see "The parity claim's bound") and the exercise-sample generator [`build_exercise_sample.dart`](tool/build_exercise_sample.dart). And the corpus load-bearing gate — [`parity_gate.sh`](tool/parity_gate.sh). The bundled schemas of the embedded sections — [`bundle_embedded_schemas.dart`](tool/bundle_embedded_schemas.dart). The `sample_decode` and `sample_validate` gates' tools live with the Dart facade ([`verify_samples.dart`](../tom_som_dart_v0/tool/verify_samples.dart), [`validate_samples.dart`](../tom_som_dart_v0/tool/validate_samples.dart)). |
 

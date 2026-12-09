@@ -1,0 +1,1533 @@
+{
+  "description": "The three-way merge of two versions of a specification against their common base (tom_specs_release_cycles.md §RCY-PAR-TAK): mergeThreeWay — items added, removed and moved (within a list and to another parent, by section id), values merged per section (paragraphs, form fields by name, typed values, headlines), embedded values as data by item key, heading change ids as sets, marks kept; conflicts written as X-<n> blocks — and splitIntoFragments. Over change_marks.meta.json and change_marks/change_marks.sbp.tomspecs.yaml; replayed by the Dart and TypeScript runtimes; their logs are golden/three_way_merge/<language>.log.",
+  "model": "change_marks.meta.json",
+  "schemas": "change_schemas",
+  "cases": [
+    {
+      "name": "clean: a paragraph on our side, a form field on theirs",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "content",
+            "path": "SBP/SCOPE",
+            "value": "The release covers the export of tenants.\n\nSessions expire after 30 minutes of inactivity."
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "description",
+            "value": "An admin exports it."
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [
+            {
+              "path": "SBP/SCOPE",
+              "field": null,
+              "from": "ours",
+              "kind": "changed"
+            },
+            {
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "description",
+              "from": "theirs",
+              "kind": "changed"
+            }
+          ],
+          "conflicts": [],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export of tenants.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              An admin exports it.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "the same change on both sides is taken once",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "statement",
+            "value": "Tenant export v2"
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "statement",
+            "value": "Tenant export v2"
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [
+            {
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "from": "both",
+              "kind": "changed"
+            }
+          ],
+          "conflicts": [],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export v2\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "a paragraph changed differently: the base paragraph and a block",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "content",
+            "path": "SBP/SCOPE",
+            "value": "The release covers the export.\n\nSessions expire after 15 minutes."
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "content",
+            "path": "SBP/SCOPE",
+            "value": "The release covers the export.\n\nSessions expire after 60 minutes."
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": false,
+          "merged": [
+            {
+              "path": "SBP/SCOPE",
+              "field": null,
+              "from": "both",
+              "kind": "changed"
+            }
+          ],
+          "conflicts": [
+            {
+              "id": "X-1",
+              "topic": "Conflicting changes",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "paragraph": 1,
+              "base": "Sessions expire after 30 minutes of inactivity.",
+              "ours": "Sessions expire after 15 minutes.",
+              "theirs": "Sessions expire after 60 minutes."
+            }
+          ],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n\n      > ⚖️ **X-1 — Conflicting changes:** SBP/SCOPE, paragraph 1\n      > - (base) Sessions expire after 30 minutes of inactivity.\n      > - (a) **ours:** Sessions expire after 15 minutes.\n      > - (b) **theirs:** Sessions expire after 60 minutes.\n      >\n      > **Decision:**\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "paragraph counts differ: the whole value is one unit",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "content",
+            "path": "SBP/SCOPE",
+            "value": "The release covers the export.\n\nSessions expire after 30 minutes of inactivity.\n\nA third paragraph."
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "content",
+            "path": "SBP/SCOPE",
+            "value": "The release covers everything.\n\nSessions expire after 30 minutes of inactivity."
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": false,
+          "merged": [],
+          "conflicts": [
+            {
+              "id": "X-1",
+              "topic": "Conflicting changes",
+              "path": "SBP/SCOPE",
+              "field": null,
+              "paragraph": null,
+              "base": "The release covers the export.\n\nSessions expire after 30 minutes of inactivity.",
+              "ours": "The release covers the export.\n\nSessions expire after 30 minutes of inactivity.\n\nA third paragraph.",
+              "theirs": "The release covers everything.\n\nSessions expire after 30 minutes of inactivity."
+            }
+          ],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n\n      > ⚖️ **X-1 — Conflicting changes:** SBP/SCOPE\n      > - (base) The release covers the export.\n      >   \n      >   Sessions expire after 30 minutes of inactivity.\n      > - (a) **ours:** The release covers the export.\n      >   \n      >   Sessions expire after 30 minutes of inactivity.\n      >   \n      >   A third paragraph.\n      > - (b) **theirs:** The release covers everything.\n      >   \n      >   Sessions expire after 30 minutes of inactivity.\n      >\n      > **Decision:**\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "a form field changed differently: a block at the form",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "description",
+            "value": "Ours."
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "description",
+            "value": "Theirs."
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": false,
+          "merged": [],
+          "conflicts": [
+            {
+              "id": "X-1",
+              "topic": "Conflicting changes",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "description",
+              "paragraph": null,
+              "base": "A tenant administrator exports the tenant.",
+              "ours": "Ours.",
+              "theirs": "Theirs."
+            }
+          ],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            content: |2-\n              > ⚖️ **X-1 — Conflicting changes:** SBP/requirements/FRE-REQU-LST-1/content description\n              > - (base) A tenant administrator exports the tenant.\n              > - (a) **ours:** Ours.\n              > - (b) **theirs:** Theirs.\n              >\n              > **Decision:**\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "a typed field changed differently: Value changed",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "effort",
+            "value": "5"
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "effort",
+            "value": "13"
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": false,
+          "merged": [],
+          "conflicts": [
+            {
+              "id": "X-1",
+              "topic": "Value changed",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "effort",
+              "paragraph": null,
+              "base": "8",
+              "ours": "5",
+              "theirs": "13"
+            }
+          ],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            content: |2-\n              > ⚖️ **X-1 — Value changed:** SBP/requirements/FRE-REQU-LST-1/content effort\n              > - (base) 8\n              > - (a) **ours:** 5\n              > - (b) **theirs:** 13\n              >\n              > **Decision:**\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "a headline changed differently: Headline changed",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "headline",
+            "path": "SBP/requirements/FRE-REQU-LST-1",
+            "value": "Tenant export (ours)"
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "headline",
+            "path": "SBP/requirements/FRE-REQU-LST-1",
+            "value": "Tenant export (theirs)"
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": false,
+          "merged": [],
+          "conflicts": [
+            {
+              "id": "X-1",
+              "topic": "Headline changed",
+              "path": "SBP/requirements/FRE-REQU-LST-1",
+              "field": "headline",
+              "paragraph": null,
+              "base": "Tenant export",
+              "ours": "Tenant export (ours)",
+              "theirs": "Tenant export (theirs)"
+            }
+          ],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            content: |2-\n              > ⚖️ **X-1 — Headline changed:** SBP/requirements/FRE-REQU-LST-1\n              > - (base) Tenant export\n              > - (a) **ours:** Tenant export (ours)\n              > - (b) **theirs:** Tenant export (theirs)\n              >\n              > **Decision:**\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "an item added on their side is taken after its predecessor",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-3"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Report export"
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [
+            {
+              "path": "SBP/FPE-ITEM-LST-3/content",
+              "field": "name",
+              "from": "theirs",
+              "kind": "added"
+            }
+          ],
+          "conflicts": [],
+          "added": [
+            {
+              "path": "SBP/FPE-ITEM-LST-3",
+              "field": null,
+              "from": "theirs",
+              "kind": "added"
+            }
+          ],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n      FPE-ITEM-3:\n        content:\n          name: |2-\n            Report export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "an item added alike on both sides is taken once",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-3"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Report export"
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-3"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Report export"
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [
+            {
+              "path": "SBP/FPE-ITEM-LST-3/content",
+              "field": "name",
+              "from": "both",
+              "kind": "added"
+            }
+          ],
+          "conflicts": [],
+          "added": [
+            {
+              "path": "SBP/FPE-ITEM-LST-3",
+              "field": null,
+              "from": "both",
+              "kind": "added"
+            }
+          ],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n      FPE-ITEM-3:\n        content:\n          name: |2-\n            Report export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "an item added on both sides with different content: its values merged against nothing",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-3"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Report export"
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-3"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Audit export"
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": false,
+          "merged": [],
+          "conflicts": [
+            {
+              "id": "X-1",
+              "topic": "Conflicting changes",
+              "path": "SBP/FPE-ITEM-LST-3/content",
+              "field": "name",
+              "paragraph": null,
+              "base": "",
+              "ours": "Report export",
+              "theirs": "Audit export"
+            }
+          ],
+          "added": [
+            {
+              "path": "SBP/FPE-ITEM-LST-3",
+              "field": null,
+              "from": "both",
+              "kind": "added"
+            }
+          ],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n      FPE-ITEM-3:\n        content:\n          content: |2-\n            > ⚖️ **X-1 — Conflicting changes:** SBP/FPE-ITEM-LST-3/content name\n            > - (base)\n            > - (a) **ours:** Report export\n            > - (b) **theirs:** Audit export\n            >\n            > **Decision:**\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "removed on their side, unchanged on ours: removed",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "removeItem",
+            "path": "SBP/STAGE-STAG-LST-1"
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [],
+          "conflicts": [],
+          "added": [],
+          "removed": [
+            {
+              "path": "SBP/STAGE-STAG-LST-1",
+              "field": null,
+              "from": "theirs",
+              "kind": "removed"
+            }
+          ],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "removed on our side, unchanged on theirs: removed",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "removeItem",
+            "path": "SBP/STAGE-STAG-LST-1"
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [],
+          "conflicts": [],
+          "added": [],
+          "removed": [
+            {
+              "path": "SBP/STAGE-STAG-LST-1",
+              "field": null,
+              "from": "ours",
+              "kind": "removed"
+            }
+          ],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "removed on their side, changed on ours: kept with Item removed",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/STAGE-STAG-LST-1/content",
+            "field": "name",
+            "value": "Stage one"
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "removeItem",
+            "path": "SBP/STAGE-STAG-LST-1"
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": false,
+          "merged": [
+            {
+              "path": "SBP/STAGE-STAG-LST-1/content",
+              "field": "name",
+              "from": "ours",
+              "kind": "changed"
+            }
+          ],
+          "conflicts": [
+            {
+              "id": "X-1",
+              "topic": "Item removed",
+              "path": "SBP/STAGE-STAG-LST-1",
+              "field": null,
+              "paragraph": null,
+              "base": "kept",
+              "ours": "changed",
+              "theirs": "removed"
+            }
+          ],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          content: |2-\n            > ⚖️ **X-1 — Item removed:** SBP/STAGE-STAG-LST-1\n            > - (base) kept\n            > - (a) **ours:** changed\n            > - (b) **theirs:** removed\n            >\n            > **Decision:**\n          name: |2-\n            Stage one\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "removed on our side, changed on theirs: their item back with Item removed",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "removeItem",
+            "path": "SBP/STAGE-STAG-LST-1"
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/STAGE-STAG-LST-1/content",
+            "field": "name",
+            "value": "Stage one"
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": false,
+          "merged": [
+            {
+              "path": "SBP/STAGE-STAG-LST-1/content",
+              "field": "name",
+              "from": "theirs",
+              "kind": "changed"
+            }
+          ],
+          "conflicts": [
+            {
+              "id": "X-1",
+              "topic": "Item removed",
+              "path": "SBP/STAGE-STAG-LST-1",
+              "field": null,
+              "paragraph": null,
+              "base": "kept",
+              "ours": "removed",
+              "theirs": "changed"
+            }
+          ],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          content: |2-\n            > ⚖️ **X-1 — Item removed:** SBP/STAGE-STAG-LST-1\n            > - (base) kept\n            > - (a) **ours:** removed\n            > - (b) **theirs:** changed\n            >\n            > **Decision:**\n          name: |2-\n            Stage one\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "moved on their side within its list: moved",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-3"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Report export"
+          }
+        ]
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-3"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Report export"
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-3"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Report export"
+          },
+          {
+            "op": "moveItem",
+            "path": "SBP/FPE-ITEM-LST-3",
+            "toIndex": 0
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [],
+          "conflicts": [],
+          "added": [],
+          "removed": [],
+          "moved": [
+            {
+              "path": "SBP/FPE-ITEM-LST-1",
+              "field": null,
+              "from": "theirs",
+              "kind": "moved"
+            }
+          ]
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-3:\n        content:\n          name: |2-\n            Report export\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "moved differently on both sides: where ours put it, with Item moved",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-3"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Report export"
+          }
+        ]
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-3"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Report export"
+          },
+          {
+            "op": "moveItem",
+            "path": "SBP/FPE-ITEM-LST-1",
+            "toIndex": 2
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-3"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Report export"
+          },
+          {
+            "op": "moveItem",
+            "path": "SBP/FPE-ITEM-LST-1",
+            "toIndex": 1
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": false,
+          "merged": [],
+          "conflicts": [
+            {
+              "id": "X-1",
+              "topic": "Item moved",
+              "path": "SBP/FPE-ITEM-LST-3",
+              "field": null,
+              "paragraph": null,
+              "base": "position 1",
+              "ours": "moved to position 3",
+              "theirs": "moved to position 2"
+            }
+          ],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n      FPE-ITEM-3:\n        content:\n          name: |2-\n            Report export\n      FPE-ITEM-1:\n        content:\n          content: |2-\n            > ⚖️ **X-1 — Item moved:** SBP/FPE-ITEM-LST-3\n            > - (base) position 1\n            > - (a) **ours:** moved to position 3\n            > - (b) **theirs:** moved to position 2\n            >\n            > **Decision:**\n          name: |2-\n            Tenant export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "moved to another parent on their side and changed on ours: both applied",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content",
+            "field": "then",
+            "value": "access ends"
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "removeItem",
+            "path": "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1"
+          },
+          {
+            "op": "addItem",
+            "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST",
+            "sectionId": "FACRIT-CRIT-1"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content",
+            "field": "given",
+            "value": "a delegation valid until 2027-03-01 in a tenant in UTC+2"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content",
+            "field": "when",
+            "value": "the clock reaches 2027-03-01T00:00+02:00"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content",
+            "field": "then",
+            "value": "the delegate loses access"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content",
+            "field": "origin",
+            "value": "1.1.0:CHI-ITEM-2"
+          },
+          {
+            "op": "changes",
+            "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1",
+            "value": [
+              "CHI-ITEM-2"
+            ]
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [
+            {
+              "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1/content",
+              "field": "then",
+              "from": "ours",
+              "kind": "changed"
+            }
+          ],
+          "conflicts": [],
+          "added": [],
+          "removed": [],
+          "moved": [
+            {
+              "path": "SBP/requirements/FRE-REQU-LST-1/FACRIT-CRIT-LST-1",
+              "field": null,
+              "from": "theirs",
+              "kind": "moved"
+            }
+          ]
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  access ends\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "embedded entries merged by item key: changed, added, removed",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "embedded",
+            "path": "SBP/tasks/content",
+            "value": [
+              {
+                "id": "T-1",
+                "title": "Export audit",
+                "description": "Write the export to the audit log.",
+                "status": "open",
+                "due": "2027-03-01",
+                "details": {
+                  "rationale": "Auditors ask for it.",
+                  "owner": "platform"
+                }
+              },
+              {
+                "id": "T-2",
+                "title": "Expiry job",
+                "description": "Run the expiry job every hour.",
+                "status": "open",
+                "due": "2027-04-01"
+              }
+            ]
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "embedded",
+            "path": "SBP/tasks/content",
+            "value": [
+              {
+                "id": "T-1",
+                "title": "Export audit",
+                "description": "Write the export to the audit log.",
+                "status": "done",
+                "due": "2027-03-01",
+                "details": {
+                  "rationale": "Auditors ask for it.",
+                  "owner": "platform"
+                }
+              },
+              {
+                "id": "T-2",
+                "title": "Expiry job",
+                "description": "Run the expiry job every hour.",
+                "status": "open",
+                "due": "2027-03-15"
+              },
+              {
+                "id": "T-3",
+                "title": "Archive job",
+                "description": "Archive weekly.",
+                "status": "open",
+                "due": "2027-05-01"
+              }
+            ]
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [
+            {
+              "path": "SBP/tasks/content",
+              "field": null,
+              "from": "both",
+              "kind": "changed"
+            }
+          ],
+          "conflicts": [],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: done\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-04-01\n        - id: T-3\n          title: Archive job\n          description: Archive weekly.\n          status: open\n          due: 2027-05-01\n"
+      }
+    },
+    {
+      "name": "embedded: an entry removed on one side and unchanged on the other",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "embedded",
+            "path": "SBP/tasks/content",
+            "value": [
+              {
+                "id": "T-1",
+                "title": "Export audit",
+                "description": "Write the export to the audit log.",
+                "status": "open",
+                "due": "2027-03-01",
+                "details": {
+                  "rationale": "Auditors ask for it.",
+                  "owner": "platform"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [
+            {
+              "path": "SBP/tasks/content",
+              "field": null,
+              "from": "ours",
+              "kind": "changed"
+            }
+          ],
+          "conflicts": [],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n"
+      }
+    },
+    {
+      "name": "embedded: a field changed differently, one block offering the three values",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "embedded",
+            "path": "SBP/tasks/content",
+            "value": [
+              {
+                "id": "T-1",
+                "title": "Export audit (ours)",
+                "description": "Write the export to the audit log.",
+                "status": "open",
+                "due": "2027-03-01",
+                "details": {
+                  "rationale": "Auditors ask for it.",
+                  "owner": "platform"
+                }
+              },
+              {
+                "id": "T-2",
+                "title": "Expiry job",
+                "description": "Run the expiry job every hour.",
+                "status": "open",
+                "due": "2027-03-15"
+              }
+            ]
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "embedded",
+            "path": "SBP/tasks/content",
+            "value": [
+              {
+                "id": "T-1",
+                "title": "Export audit (theirs)",
+                "description": "Write the export to the audit log.",
+                "status": "open",
+                "due": "2027-03-01",
+                "details": {
+                  "rationale": "Auditors ask for it.",
+                  "owner": "platform"
+                }
+              },
+              {
+                "id": "T-2",
+                "title": "Expiry job",
+                "description": "Run the expiry job every hour.",
+                "status": "open",
+                "due": "2027-03-15"
+              }
+            ]
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": false,
+          "merged": [],
+          "conflicts": [
+            {
+              "id": "X-1",
+              "topic": "Conflicting changes",
+              "path": "SBP/tasks/content",
+              "field": null,
+              "paragraph": null,
+              "base": "- id: T-1\n  title: Export audit\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15",
+              "ours": "- id: T-1\n  title: Export audit (ours)\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15",
+              "theirs": "- id: T-1\n  title: Export audit (theirs)\n  description: Write the export to the audit log.\n  status: open\n  due: 2027-03-01\n  details:\n    rationale: Auditors ask for it.\n    owner: platform\n- id: T-2\n  title: Expiry job\n  description: Run the expiry job every hour.\n  status: open\n  due: 2027-03-15"
+            }
+          ],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n\n      > ⚖️ **X-1 — Conflicting changes:** SBP/tasks/content\n      > - (base) - id: T-1\n      >     title: Export audit\n      >     description: Write the export to the audit log.\n      >     status: open\n      >     due: 2027-03-01\n      >     details:\n      >       rationale: Auditors ask for it.\n      >       owner: platform\n      >   - id: T-2\n      >     title: Expiry job\n      >     description: Run the expiry job every hour.\n      >     status: open\n      >     due: 2027-03-15\n      > - (a) **ours:** - id: T-1\n      >     title: Export audit (ours)\n      >     description: Write the export to the audit log.\n      >     status: open\n      >     due: 2027-03-01\n      >     details:\n      >       rationale: Auditors ask for it.\n      >       owner: platform\n      >   - id: T-2\n      >     title: Expiry job\n      >     description: Run the expiry job every hour.\n      >     status: open\n      >     due: 2027-03-15\n      > - (b) **theirs:** - id: T-1\n      >     title: Export audit (theirs)\n      >     description: Write the export to the audit log.\n      >     status: open\n      >     due: 2027-03-01\n      >     details:\n      >       rationale: Auditors ask for it.\n      >       owner: platform\n      >   - id: T-2\n      >     title: Expiry job\n      >     description: Run the expiry job every hour.\n      >     status: open\n      >     due: 2027-03-15\n      >\n      > **Decision:**\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "heading change ids merged as sets; marks taken as written",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "changes",
+            "path": "SBP/requirements/FRE-REQU-LST-1",
+            "value": [
+              "CHI-ITEM-1",
+              "CHI-ITEM-3"
+            ]
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "changes",
+            "path": "SBP/requirements/FRE-REQU-LST-1",
+            "value": []
+          },
+          {
+            "op": "content",
+            "path": "SBP/SCOPE",
+            "value": "The release covers {++the tenant++}{@alice} export.\n\nSessions expire after 30 minutes of inactivity."
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [
+            {
+              "path": "SBP/SCOPE",
+              "field": null,
+              "from": "theirs",
+              "kind": "changed"
+            },
+            {
+              "path": "SBP/requirements/FRE-REQU-LST-1",
+              "field": "changes",
+              "from": "both",
+              "kind": "changed"
+            }
+          ],
+          "conflicts": [],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers {++the tenant++}{@alice} export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-3\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "a value one side lacks (another model version) is removed, never a conflict",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "statement",
+            "value": "Tenant export v2"
+          }
+        ]
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "priority",
+            "value": ""
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [
+            {
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "priority",
+              "from": "theirs",
+              "kind": "removed"
+            },
+            {
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "from": "ours",
+              "kind": "changed"
+            }
+          ],
+          "conflicts": [],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export v2\n            description: |2-\n              A tenant administrator exports the tenant.\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "--path: only their changes at or below it are taken",
+      "kind": "merge",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-1/content",
+            "field": "description",
+            "value": "Theirs."
+          },
+          {
+            "op": "content",
+            "path": "SBP/SCOPE",
+            "value": "Theirs.\n\nSessions expire."
+          }
+        ]
+      },
+      "path": "SBP/requirements",
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [
+            {
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "description",
+              "from": "theirs",
+              "kind": "changed"
+            }
+          ],
+          "conflicts": [],
+          "added": [],
+          "removed": [],
+          "moved": []
+        },
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              Theirs.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n"
+      }
+    },
+    {
+      "name": "fragments: assembled first, written back to their fragments",
+      "kind": "split",
+      "base": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": []
+      },
+      "ours": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "clear",
+              "path": "SBP/requirements"
+            }
+          ]
+        },
+        {
+          "name": "b.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "clear",
+              "path": "SBP/content"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/SCOPE"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/FPE-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/STAGE-STAG-LST"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/SHSEC-SHAR-LST"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/EXTINT-ITEM-LST"
+            },
+            {
+              "op": "clear",
+              "path": "SBP/tasks"
+            },
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "value": "Tenant export (ours)"
+            }
+          ]
+        }
+      ],
+      "theirs": {
+        "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "SBP/requirements/FRE-REQU-LST-2/content",
+            "field": "statement",
+            "value": "Delegation expiry (theirs)"
+          },
+          {
+            "op": "addItem",
+            "path": "SBP/FPE-ITEM-LST",
+            "sectionId": "FPE-ITEM-3"
+          },
+          {
+            "op": "formField",
+            "path": "SBP/FPE-ITEM-LST-3/content",
+            "field": "name",
+            "value": "Report export"
+          }
+        ]
+      },
+      "path": null,
+      "expect": {
+        "result": {
+          "clean": true,
+          "merged": [
+            {
+              "path": "SBP/FPE-ITEM-LST-3/content",
+              "field": "name",
+              "from": "theirs",
+              "kind": "added"
+            },
+            {
+              "path": "SBP/requirements/FRE-REQU-LST-1/content",
+              "field": "statement",
+              "from": "ours",
+              "kind": "changed"
+            },
+            {
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "field": "statement",
+              "from": "theirs",
+              "kind": "changed"
+            }
+          ],
+          "conflicts": [],
+          "added": [
+            {
+              "path": "SBP/FPE-ITEM-LST-3",
+              "field": null,
+              "from": "theirs",
+              "kind": "added"
+            }
+          ],
+          "removed": [],
+          "moved": []
+        },
+        "fragments": {
+          "a.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote: |2-\n      The release covers the export.\n\n      Sessions expire after 30 minutes of inactivity.\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n      FPE-ITEM-3:\n        content:\n          name: |2-\n            Report export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n    TASKS tasks:\n      content:\n        - id: T-1\n          title: Export audit\n          description: Write the export to the audit log.\n          status: open\n          due: 2027-03-01\n          details:\n            rationale: Auditors ask for it.\n            owner: platform\n        - id: T-2\n          title: Expiry job\n          description: Run the expiry job every hour.\n          status: open\n          due: 2027-03-15\n",
+          "b.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export (ours)\n            description: |2-\n              A tenant administrator exports the tenant.\n            priority: |2-\n              high\n            effort: 8\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry (theirs)\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n"
+        }
+      }
+    }
+  ]
+}

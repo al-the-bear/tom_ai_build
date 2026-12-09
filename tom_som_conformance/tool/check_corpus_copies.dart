@@ -48,6 +48,16 @@ const List<(String, String)> _copies = [
     '../tom_som_dart_runtime/test/fixtures/release/release.prm.tomspecs.yaml',
     'release/release.prm.tomspecs.yaml',
   ),
+  // The three-way merge's fixtures (test/spec_three_way_merge_test.dart).
+  (
+    '../tom_som_dart_runtime/test/fixtures/change_marks/change_marks.meta.json',
+    'change_marks.meta.json',
+  ),
+  (
+    '../tom_som_dart_runtime/test/fixtures/change_marks/'
+        'change_marks.sbp.tomspecs.yaml',
+    'change_marks/change_marks.sbp.tomspecs.yaml',
+  ),
   // The same fixtures in the TypeScript runtime (tests/spec_release_test.ts).
   (
     '../tom_som_typescript_runtime/tests/fixtures/release/release.meta.json',

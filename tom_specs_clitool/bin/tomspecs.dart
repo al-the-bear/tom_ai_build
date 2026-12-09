@@ -589,6 +589,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecChangeSet,
   ),
   _tool(
+    'spec-merge',
+    'Merge two versions of a specification against their common base',
+    specMergeParser,
+    runSpecMerge,
+  ),
+  _tool(
     'md-links',
     'List the links of Markdown files, the ones that do not resolve marked',
     mdLinksParser,

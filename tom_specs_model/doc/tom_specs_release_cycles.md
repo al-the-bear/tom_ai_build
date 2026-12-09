@@ -655,7 +655,10 @@ While the release in work is still specifying:
    release's folder three-way, against their common base folder. Values only one
    side changed merge on their own; values both changed differently are a
    conflict a person decides. The merged changes carry change marks naming the
-   other release's qualified items (`1.4.1:CHI-ITEM-2`).
+   other release's qualified items (`1.4.1:CHI-ITEM-2`). The merge itself is
+   `tomspecs :spec-merge` (`tom_specs_clitool`'s `doc/release_tools.md`): per
+   document and per section, list items matched by section id, conflicts left
+   as blocks decided as a review round's are.
 2. **Recheck.** The consistency checks run over the merged document set.
 3. **Re-evaluate the overlap.** Where the taken-in changes touch sections the
    release's impact set writes or relies on, the release's own items are

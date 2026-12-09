@@ -27,7 +27,8 @@
 #             change_write_cases.json, release_folder_cases.json,
 #             round_end_cases.json, section_history_cases.json,
 #             diff_cases.json, impact_set_cases.json,
-#             release_report_cases.json and change_set_cases.json
+#             release_report_cases.json, change_set_cases.json and
+#             three_way_merge_cases.json
 #             → dart_runtime typescript_runtime).
 #
 # Example — the editor tier's integral-double rule (`2.0`, never `2`), the one
@@ -69,8 +70,8 @@ fi
 #   round_end_cases.json — Dart and TypeScript only, until
 #   14_rcy2_alfj-embedded-sections-prm-checks-change-marks ports them to the
 #   other seven; section_history_cases.json, diff_cases.json,
-#   impact_set_cases.json, release_report_cases.json and
-#   change_set_cases.json likewise, until
+#   impact_set_cases.json, release_report_cases.json,
+#   change_set_cases.json and three_way_merge_cases.json likewise, until
 #   14_rcy3_alfj-round-end-section-history-diff-merge.
 partial_suites() {
   case "$(basename "$1")" in
@@ -85,6 +86,7 @@ partial_suites() {
     impact_set_cases.json) echo "dart_runtime typescript_runtime" ;;
     release_report_cases.json) echo "dart_runtime typescript_runtime" ;;
     change_set_cases.json) echo "dart_runtime typescript_runtime" ;;
+    three_way_merge_cases.json) echo "dart_runtime typescript_runtime" ;;
     *) echo "" ;;
   esac
 }

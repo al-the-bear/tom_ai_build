@@ -1,4 +1,4 @@
-# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report` and `:spec-change-set`
+# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report`, `:spec-change-set` and `:spec-merge`
 
 The release tools work on a product's **release folders**: one folder per
 release, each holding the release's own copy of the specification and its
@@ -16,6 +16,7 @@ dart pub global run tom_specs_clitool:tomspecs :spec-diff <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-impact-set <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-release-report <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-change-set <options>
+dart pub global run tom_specs_clitool:tomspecs :spec-merge <options>
 ```
 
 Inside this repository, `dart run tom_specs_clitool:tomspecs` from the
@@ -37,12 +38,14 @@ paths.
 | `:spec-impact-set` | `--walk <file> --verdicts <file> --documents <folder> --out <file> [--extracts <folder>] [--backlinks <file>] [--tests-map <file>] [--prm <file>] [--evaluation <file.md>] [--stage-folder <dir>] [--dry-run] [--json]` | Writes the release's impact set from the impact walk and the verdicts; see [The impact set](#the-impact-set). |
 | `:spec-release-report` | `--release <folder> (--base <folder> \| --from-empty) --out <folder> [--reports <file>]... [--prm <file>] [--base-ref <ref>] [--release-ref <ref>] [--extracts <folder>] [--ir <folder>] [--code <folder>]... [--tests <folder>]... [--max-diff-lines <n>] [--overwrite] [--stage-folder <dir>] [--dry-run] [--json]` | Writes the release's change report; see [The change report of a release](#the-change-report-of-a-release). |
 | `:spec-change-set` | `--prm <file> [--blueprint <file>] (--ops <file> \| <shorthand>) [--stage-folder <dir>] [--expected-revision <rev>] [--dry-run] [--json]` | Writes the release's change set: change items added, taken, removed, dropped and moved; see [The change set](#the-change-set). |
+| `:spec-merge` | `(--base <set> \| --base-ref <ref>:<path>) (--ours <set> \| --ours-ref <ref>:<path>) (--theirs <set> \| --theirs-ref <ref>:<path>) [--out <folder>] [--path <document path>] [--report <file.md>] [--stage-folder <dir>] [--expected-revision <file>=<rev>]... [--dry-run] [--json]` | Merges two versions of a specification against their common base; see [The three-way merge](#the-three-way-merge). |
 
 Exit codes: `0` done (or a dry run, a fresh history, no history), `2` a
 usage error or a refusal; `:spec-diff` answers `0` when the two versions are
 equal and `1` when they differ, `:spec-impact-set` `1` when the verdicts
 have findings, `:spec-release-report` `1` when a change from the base is in
-no round report, `:spec-change-set` `1` when an operation is refused. With
+no round report, `:spec-change-set` `1` when an operation is refused,
+`:spec-merge` `1` when the merge left conflicts. With
 `--json` a refusal is printed as `{"refused": {"code": …}}`.
 
 ## Creating a release folder
@@ -698,3 +701,82 @@ release), `opsInvalid` (`--ops` is no list of operations), `notEditable`.
 The decisions are the runtime's `applyChangeSetOps`
 (`tom_som_dart_runtime`, `lib/src/release/spec_change_set.dart`); this
 command reads the documents and the operations and writes the result.
+
+## The three-way merge
+
+```bash
+tomspecs :spec-merge \
+  --base-ref tom_uam-1.4.0:products/tom_uam/releases/1.4.0/documents \
+  --ours products/tom_uam/releases/1.5.0/documents \
+  --theirs products/tom_uam/releases/1.4.1/documents \
+  --report products/tom_uam/releases/1.5.0/take_in/1.4.1.merge.md --json
+```
+
+The three-way merge of two versions of a specification against their common
+base (`tom_specs_release_cycles.md` §RCY-PAR-TAK): a take-in merges another
+line's released folder into a release in work this way.
+
+### The sets
+
+Each side is a set of documents:
+
+| Option | What |
+| --- | --- |
+| `--base`, `--ours`, `--theirs` | `*.tomspecs.yaml` files or a folder (its `*.tomspecs.yaml` directly in it); repeatable. |
+| `--base-ref`, `--ours-ref`, `--theirs-ref` | `<ref>:<path>`: a file or a folder at a git version, read through `git ls-tree` and `git show`, never by checking out the working tree. A ref git does not know is refused naming it (`refMissing`). |
+
+A merge reads the YAML of record only: a rendition is refused as an input,
+never merged as text. Files of one root are fragments of one document,
+assembled first (`fragmentsOverlap` when they overlap). Every document is read
+with the installed model; a value one side holds only because its model
+version differs is added or removed like any other, never a conflict.
+
+### What is merged
+
+The merge works per document and per section, never as one text:
+
+| What | Merged |
+| --- | --- |
+| List items | Matched by section id. Added on one side: taken, after the item that precedes it there. Added on both with different content: its values merged against nothing. Removed on one side and unchanged on the other: removed. Removed on one side and changed (or moved) on the other: kept, with an `Item removed` block naming both. |
+| Moves | Within a list or to another parent (an item keeps its id): a move on one side is applied; different moves on both stay where ours put the item, with an `Item moved` block; a move and a change are both applied. |
+| Content values | Paragraph by paragraph; the whole value as one unit when the paragraph counts differ. A paragraph both changed differently keeps the base's, followed by a `Conflicting changes` block. |
+| Form fields | By name; both changed differently: the base value, and a block at the form. A typed field (a number, an enum) is compared as a value: `Value changed`. |
+| Headlines, `codeSpec`, `units` | As values: `Headline changed`, or `Value changed` naming the marker. |
+| Embedded values | As data: a keyed list's entries by the section type's item key, a mapping's entries by key. A place both changed differently keeps the base's, and one block at the nearest ancestor's content offers the three whole values. |
+| Heading change ids | As sets: an id one side added is added, one it removed is removed. |
+| Marks | Taken as each side wrote them. |
+
+Only their changes at or below `--path <document path>` are taken; its root's
+document alone is merged.
+
+### Conflicts and the result
+
+A conflict is an `X-<n>` block, numbered after the highest id ours holds,
+naming `ours` and `theirs`. It is decided with `tomAi_specDecideConflicts`
+and applied as a review round applies one (`tomAi_specRemoveAllAnnotations`):
+a field's, a value's or a heading marker's decision writes the chosen text;
+a structural one (`Item removed`, `Item moved`, `Headline changed`) is
+recorded, and the change is a person's.
+
+The result is written over `--ours` — a document assembled from fragments
+back to its fragments, each value to the fragment that holds it or its
+nearest ancestor, the model stamp kept — through the staged write
+(`--stage-folder`, kept; else beside the document, removed), refused when a
+document moved since `--expected-revision <file>=<rev>` or while the command
+ran. With `--out <folder>` it is written there and ours is left as it is
+(needed when ours is a git version). Only the documents the merge changed
+are written, each with its rendition regenerated.
+
+`--report <file.md>` writes, per document, the conflicts (base, ours, theirs),
+the merged values and the items added, removed and moved, each with the side
+it came from. `--json` prints `{clean, conflicts, documents: {<name>: {clean,
+merged, conflicts, added, removed, moved}}, written, dryRun}`. `--dry-run`
+merges and reports, and writes nothing.
+
+Refused, exit `2`: `refMissing`, `pathMissing`, `notInGit`, `noRoot`,
+`fragmentsOverlap`, `revisionConflict`, `notEditable`, `verification`.
+
+The decisions are the runtime's `mergeThreeWay` and `splitIntoFragments`
+(`tom_som_dart_runtime`, `lib/src/release/spec_three_way_merge.dart`, on the
+team review merge's engine); this command reads the sets and writes the
+result.

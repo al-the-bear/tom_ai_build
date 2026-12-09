@@ -3262,3 +3262,501 @@ int _changeSet(ArgResults r, StringSink o) {
   }
   return result.applied ? 0 : 1;
 }
+
+// ---------------------------------------------------------------------------
+// :spec-merge
+// ---------------------------------------------------------------------------
+
+/// `:spec-merge` `(--base <set> | --base-ref <ref>:<path>)`
+/// `(--ours <set> | --ours-ref <ref>:<path>)`
+/// `(--theirs <set> | --theirs-ref <ref>:<path>) [--out <folder>]`
+/// `[--path <document path>] [--report <file>] [--stage-folder <dir>]`
+/// `[--expected-revision <file>=<rev>]... [--dry-run] [--json]`.
+ArgParser specMergeParser() {
+  final p = ArgParser();
+  for (final (side, what) in [
+    ('base', 'The common base'),
+    ('ours', 'Our version, written in place unless --out'),
+    ('theirs', 'Their version'),
+  ]) {
+    p
+      ..addMultiOption(
+        side,
+        help:
+            '$what: *.tomspecs.yaml files or a folder (its *.tomspecs.yaml '
+            'directly in it); repeatable. Files of one root are fragments of '
+            'one document.',
+        valueHelp: 'file|folder',
+      )
+      ..addOption(
+        '$side-ref',
+        help:
+            '$what at a git version: <ref>:<path>, a file or a folder, read '
+            'through git ls-tree and git show (never a checkout).',
+        valueHelp: 'ref:path',
+      );
+  }
+  return p
+    ..addOption(
+      'out',
+      help:
+          'Write the merged documents into this folder instead of over '
+          '--ours.',
+      valueHelp: 'folder',
+    )
+    ..addOption(
+      'path',
+      help:
+          'Take their changes at or below this document path only; its '
+          "root's document alone is merged.",
+      valueHelp: 'path',
+    )
+    ..addOption(
+      'report',
+      help: 'Write the Markdown report to this file.',
+      valueHelp: 'file.md',
+    )
+    ..addOption(
+      'stage-folder',
+      help:
+          'Stage the written documents here before they are copied over the '
+          'documents of record, and keep that copy.',
+      valueHelp: 'dir',
+    )
+    ..addMultiOption(
+      'expected-revision',
+      help:
+          "A document of ours's revision as last read, <file>=<sha256 of its "
+          'bytes>; refused when it moved since. Repeatable.',
+      valueHelp: 'file=rev',
+    )
+    ..addFlag(
+      'dry-run',
+      help: 'Merge and report, write nothing.',
+      negatable: false,
+    )
+    ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+    ..addFlag(
+      'help',
+      abbr: 'h',
+      help: 'Show usage information.',
+      negatable: false,
+    );
+}
+
+const _mergeUsage =
+    'spec-merge --base <set> --ours <set> --theirs <set> [--out <folder>]';
+
+/// `:spec-merge`: the three-way merge of two versions of a specification
+/// against their common base (`tom_specs_release_cycles.md` §RCY-PAR-TAK).
+///
+/// Exit codes: `0` merged clean (or a dry run of one), `1` merged with
+/// conflicts (written as `X-<n>` blocks), `2` a usage error or a refusal.
+Future<int> runSpecMerge(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  final parser = specMergeParser();
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$_mergeUsage [options]')
+        ..writeln()
+        ..writeln(
+          'Merge two versions of a specification against their common base, '
+          'per document and per section: items added, removed and moved, '
+          'values merged, conflicts left as X-<n> blocks to decide.',
+        )
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    return _merge(r, o);
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$_mergeUsage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+/// One input document of a merge: its name (file name), and for a file of
+/// ours its path, text and contents (what it is written back with).
+class _MergeInput {
+  _MergeInput(this.name, this.doc, {this.file, this.text, this.contents});
+  final String name;
+  final SpecDocument doc;
+  final String? file;
+  final String? text;
+  final SpecYamlContents? contents;
+}
+
+/// The documents of one side: `--<side>` files or folders, or
+/// `--<side>-ref`. Renditions are never read: a side is its YAML.
+List<_MergeInput> _mergeSide(ArgResults r, String side) {
+  final files = r.multiOption(side);
+  final ref = r.option('$side-ref');
+  if ((files.isEmpty) == (ref == null)) {
+    throw _UsageError('give --$side or --$side-ref, once');
+  }
+  if (ref != null) {
+    final (docs, _) = _readRefSide(ref);
+    return [
+      for (final MapEntry(:key, :value) in docs.entries)
+        _MergeInput(key, value),
+    ];
+  }
+  final paths = <String>[];
+  for (final f in files) {
+    if (Directory(f).existsSync()) {
+      paths.addAll(
+        Directory(f)
+            .listSync()
+            .whereType<File>()
+            .map((x) => x.path)
+            .where((x) => x.endsWith('.tomspecs.yaml'))
+            .toList()
+          ..sort(),
+      );
+    } else if (File(f).existsSync()) {
+      if (!f.endsWith('.tomspecs.yaml')) {
+        throw _UsageError(
+          '$f is no *.tomspecs.yaml: a merge reads the YAML of record, never '
+          'a rendition',
+        );
+      }
+      paths.add(f);
+    } else {
+      throw _UsageError('no such file or folder: $f');
+    }
+  }
+  return [
+    for (final path in paths)
+      () {
+        final text = File(path).readAsStringSync();
+        final contents = _decodeText(path, text);
+        return _MergeInput(
+          p.basename(path),
+          contents.document,
+          file: path,
+          text: text,
+          contents: contents,
+        );
+      }(),
+  ];
+}
+
+/// [file] as one name whichever way it was given: absolute, symbolic links
+/// resolved when it exists.
+String _canonicalFile(String file) => File(file).existsSync()
+    ? File(file).resolveSymbolicLinksSync()
+    : p.normalize(p.absolute(file));
+
+/// [inputs] grouped by the root they populate: root type → inputs.
+Map<String, List<_MergeInput>> _byRoot(List<_MergeInput> inputs) {
+  final refl = SpecReflection(somSpecModel);
+  final out = <String, List<_MergeInput>>{};
+  for (final i in inputs) {
+    final root = somSpecModel.roots
+        .where((x) => i.doc.hasValuesUnder(refl.rootSegment(x)))
+        .firstOrNull;
+    if (root == null) {
+      throw _Refused({
+        'refused': {'code': 'noRoot', 'file': i.file ?? i.name},
+      }, '${i.file ?? i.name} holds no value of any root');
+    }
+    out.putIfAbsent(root.type, () => []).add(i);
+  }
+  return out;
+}
+
+/// The one document [inputs] (fragments of one root) make.
+SpecDocument _assembled(List<_MergeInput>? inputs, String what) {
+  if (inputs == null || inputs.isEmpty) return SpecDocument();
+  if (inputs.length == 1) return inputs.single.doc;
+  final a = SpecDocument.assemble({for (final i in inputs) i.name: i.doc});
+  if (!a.ok) {
+    throw _Refused({
+      'refused': {
+        'code': 'fragmentsOverlap',
+        'side': what,
+        'documents': [for (final i in inputs) i.name],
+      },
+    }, 'the $what fragments ${inputs.map((i) => i.name).join(', ')} overlap');
+  }
+  return a.document!;
+}
+
+int _merge(ArgResults r, StringSink o) {
+  final outDir = r.option('out');
+  final json = r.flag('json');
+  final dryRun = r.flag('dry-run');
+  final scope = r.option('path');
+  if (outDir == null && r.option('ours-ref') != null) {
+    throw const _UsageError(
+      'ours at a git version is not written: give --out, or --ours files',
+    );
+  }
+  final base = _byRoot(_mergeSide(r, 'base'));
+  final ours = _byRoot(_mergeSide(r, 'ours'));
+  final theirs = _byRoot(_mergeSide(r, 'theirs'));
+
+  // The revisions ours was read at.
+  final expected = <String, String>{};
+  for (final spec in r.multiOption('expected-revision')) {
+    final eq = spec.lastIndexOf('=');
+    if (eq <= 0) {
+      throw _UsageError('--expected-revision $spec is not <file>=<revision>');
+    }
+    expected[_canonicalFile(spec.substring(0, eq))] = spec.substring(eq + 1);
+  }
+  for (final i in ours.values.expand((l) => l)) {
+    if (i.file == null) continue;
+    final want = expected.remove(_canonicalFile(i.file!));
+    if (want != null && want != specDocumentRevision(i.text!)) {
+      throw _Refused({
+        'refused': {
+          'code': 'revisionConflict',
+          'file': i.file,
+          'expected': want,
+          'actual': specDocumentRevision(i.text!),
+        },
+      }, '${i.file} moved since it was read');
+    }
+  }
+  if (expected.isNotEmpty) {
+    throw _UsageError(
+      '--expected-revision names ${expected.keys.first}, no document of ours',
+    );
+  }
+
+  final refl = SpecReflection(somSpecModel);
+  final scopeRoot = scope == null
+      ? null
+      : refl.rootForSegment(scope.split('/').first)?.type;
+  if (scope != null && scopeRoot == null) {
+    throw _UsageError('--path $scope names no root of the model');
+  }
+  final roots = {...base.keys, ...ours.keys, ...theirs.keys}.toList()..sort();
+  final results = <String, (String, SpecThreeWayResult)>{};
+  // The written documents, by output path: (yaml, root type, doc).
+  final writes = <String, (SpecDocument, String, _MergeInput?)>{};
+  for (final root in roots) {
+    if (scopeRoot != null && root != scopeRoot) continue;
+    final b = _assembled(base[root], 'base');
+    final us = _assembled(ours[root], 'ours');
+    final th = _assembled(theirs[root], 'theirs');
+    final result = mergeThreeWay(
+      b,
+      us,
+      th,
+      SpecThreeWayOptions(model: somSpecModel, path: scope),
+    );
+    final mine = ours[root] ?? const <_MergeInput>[];
+    final name = mine.isNotEmpty
+        ? mine.first.name
+        : (theirs[root] ?? base[root])!.first.name;
+    results[root] = (name, result);
+    if (jsonEncode(result.merged.toJson()) == jsonEncode(us.toJson()) &&
+        outDir == null) {
+      continue; // nothing to write
+    }
+    final parts = mine.length > 1
+        ? splitIntoFragments(somSpecModel, result.merged, {
+            for (final i in mine) i.name: i.doc,
+          })
+        : {name: result.merged};
+    for (final MapEntry(key: n, value: doc) in parts.entries) {
+      final input = mine.where((i) => i.name == n).firstOrNull;
+      final target = outDir != null ? p.join(outDir, n) : input!.file!;
+      writes[target] = (doc, root, input);
+    }
+  }
+
+  // The renditions are rendered with the whole merged set, so the links
+  // between its documents resolve.
+  final members = [
+    for (final MapEntry(key: root, value: (name, res)) in results.entries)
+      SpecSetRenditionMember(
+        renditionFileName(name),
+        res.merged,
+        somSpecModel.rootByType(root),
+      ),
+  ];
+  final written = <String>[];
+  if (!dryRun) {
+    for (final MapEntry(key: path, value: (doc, root, input))
+        in writes.entries) {
+      final rootSpec = somSpecModel.rootByType(root);
+      final stamp = input?.contents == null
+          ? somSpecModel.modelVersionString
+          : somWriteStamp(
+              somSpecModel.modelVersionString,
+              input!.contents!.modelVersion,
+              keepStamp: true,
+            );
+      if (stamp == null) {
+        throw _Refused({
+          'refused': {'code': 'notEditable', 'file': input?.file ?? path},
+        }, '${input?.file ?? path} may not be written');
+      }
+      final encoded = SpecDocumentYaml.encode(
+        document: doc,
+        tree: _tree(root),
+        modelVersion: stamp,
+        review: input?.contents?.review,
+      );
+      final yaml = input?.text == null
+          ? encoded
+          : keepYamlLayout(input!.text!, encoded, _tree(root));
+      final again = SpecDocumentYaml.decode(yaml, _tree(root));
+      if (jsonEncode(again.document.toJson()) != jsonEncode(doc.toJson())) {
+        throw _Refused({
+          'refused': {'code': 'verification', 'file': path},
+        }, 'the YAML written for $path does not decode to the document');
+      }
+      final markdown = renderInDocumentSet(
+        somSpecModel,
+        doc,
+        rootSpec,
+        path,
+        set: members,
+      );
+      if (outDir == null) {
+        if (File(path).readAsStringSync() != input!.text) {
+          throw _Refused({
+            'refused': {'code': 'revisionConflict', 'file': path},
+          }, '$path moved since it was read');
+        }
+        _stageAndWrite(path, yaml, markdown, r.option('stage-folder'), null, {
+          for (final m in members) m.file,
+        });
+      } else {
+        Directory(outDir).createSync(recursive: true);
+        _writeAtomic(path, yaml);
+        _writeAtomic(_renditionOf(path), markdown);
+      }
+      written
+        ..add(path)
+        ..add(_renditionOf(path));
+    }
+  }
+
+  final conflicts = results.values.fold<int>(
+    0,
+    (n, x) => n + x.$2.report.conflicts.length,
+  );
+  final reportPath = r.option('report');
+  if (reportPath != null && !dryRun) {
+    File(reportPath)
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(_mergeReport(results));
+    written.add(reportPath);
+  }
+  if (json) {
+    o.writeln(
+      jsonEncode({
+        'clean': conflicts == 0,
+        'conflicts': conflicts,
+        'documents': {
+          for (final (name, res) in results.values)
+            name: {'clean': res.clean, ...res.report.toJson()},
+        },
+        'written': written,
+        'dryRun': dryRun,
+      }),
+    );
+  } else {
+    for (final (name, res) in results.values) {
+      final rep = res.report;
+      o.writeln(
+        '  $name: ${rep.merged.length} value(s) merged, '
+        '${rep.added.length} added, ${rep.removed.length} removed, '
+        '${rep.moved.length} moved, ${rep.conflicts.length} conflict(s)',
+      );
+    }
+    o.writeln(
+      'spec-merge: ${results.length} document(s), $conflicts conflict(s)'
+      '${dryRun ? ' (dry run, nothing written)' : ', ${written.length} file(s) written'}',
+    );
+  }
+  return conflicts == 0 ? 0 : 1;
+}
+
+/// The Markdown report of a merge: per document what was taken from which
+/// side, the conflicts with base, ours and theirs, and the items added,
+/// removed and moved.
+String _mergeReport(Map<String, (String, SpecThreeWayResult)> results) {
+  final b = StringBuffer()..writeln('# Merge Report');
+  String cell(String s) {
+    final one = s.replaceAll('\n', ' ').replaceAll('|', r'\|');
+    return one.length > 80 ? '${one.substring(0, 77)}...' : one;
+  }
+
+  for (final (name, res) in results.values) {
+    final rep = res.report;
+    b
+      ..writeln()
+      ..writeln('## $name')
+      ..writeln()
+      ..writeln(
+        res.clean
+            ? 'Merged clean.'
+            : '${rep.conflicts.length} conflict(s), left as blocks to '
+                  'decide.',
+      );
+    if (rep.conflicts.isNotEmpty) {
+      b
+        ..writeln()
+        ..writeln('### Conflicts')
+        ..writeln()
+        ..writeln('| Id | Topic | Path | Base | Ours | Theirs |')
+        ..writeln('| --- | --- | --- | --- | --- | --- |');
+      for (final c in rep.conflicts) {
+        final where =
+            '${c.path}${c.field == null ? '' : ' ${c.field}'}'
+            '${c.paragraph == null ? '' : ', paragraph ${c.paragraph}'}';
+        b.writeln(
+          '| ${c.id} | ${c.topic} | `$where` | ${cell(c.base)} | '
+          '${cell(c.ours)} | ${cell(c.theirs)} |',
+        );
+      }
+    }
+    for (final (title, list) in [
+      ('Merged values', rep.merged),
+      ('Added', rep.added),
+      ('Removed', rep.removed),
+      ('Moved', rep.moved),
+    ]) {
+      if (list.isEmpty) continue;
+      b
+        ..writeln()
+        ..writeln('### $title')
+        ..writeln();
+      for (final x in list) {
+        b.writeln(
+          '- `${x.path}${x.field == null ? '' : ' ${x.field}'}`: ${x.kind} '
+          '(${x.from})',
+        );
+      }
+    }
+  }
+  return b.toString();
+}

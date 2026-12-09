@@ -89,7 +89,15 @@
  *     take, remove, drop and move, all or nothing, the confirm flags and
  *     every refusal — every new PRM round-tripping through YAML, with the log
  *     `golden/change_set/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_CHANGE_SET=1` rewrites it).
+ *     (`UPDATE_CHANGE_SET=1` rewrites it);
+ *   * the three-way merge of two versions of a specification
+ *     (`three_way_merge_cases.json`, `tom_specs_release_cycles.md`
+ *     §RCY-PAR-TAK): `mergeThreeWay` — items added, removed and moved,
+ *     values merged per section, embedded values as data, heading change ids
+ *     as sets, conflicts as `X-<n>` blocks — and `splitIntoFragments`, every
+ *     merged document reading back from its YAML, with the log
+ *     `golden/three_way_merge/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_THREE_WAY_MERGE=1` rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -227,6 +235,7 @@ import { runDiffTier } from './diff_case_runner';
 import { runImpactSetTier } from './impact_set_case_runner';
 import { runReleaseReportTier } from './release_report_case_runner';
 import { runChangeSetTier } from './change_set_case_runner';
+import { runThreeWayMergeTier } from './three_way_merge_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4529,6 +4538,11 @@ export function main(): number {
   // golden/change_set/typescript.log, byte-equal to
   // golden/change_set/dart.log.
   runChangeSetTier(_check);
+  // The three-way merge of two versions of a specification
+  // (tom_specs_release_cycles.md §RCY-PAR-TAK): three_way_merge_cases.json,
+  // and the log golden/three_way_merge/typescript.log, byte-equal to
+  // golden/three_way_merge/dart.log.
+  runThreeWayMergeTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

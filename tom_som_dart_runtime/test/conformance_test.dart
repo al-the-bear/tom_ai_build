@@ -30,6 +30,7 @@ import 'release_folder_case_runner.dart';
 import 'diff_case_runner.dart';
 import 'impact_set_case_runner.dart';
 import 'change_set_case_runner.dart';
+import 'three_way_merge_case_runner.dart';
 import 'release_report_case_runner.dart';
 import 'round_end_case_runner.dart';
 import 'section_history_case_runner.dart';
@@ -2178,6 +2179,93 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_CHANGE_SET'] == '1',
   );
+
+  // `UPDATE_THREE_WAY_MERGE=1` rewrites this tier's files alone.
+  _threeWayMergeGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_THREE_WAY_MERGE'] == '1',
+  );
+}
+
+/// `three_way_merge_cases.json` (the three-way merge of two versions of a
+/// specification, `tom_specs_release_cycles.md` §RCY-PAR-TAK): the case file the
+/// builder writes (`UPDATE_CORPUS=1`, or `UPDATE_THREE_WAY_MERGE=1` for this
+/// tier alone) over the change-marks tier's model and document, every case
+/// replayed to its `expect`, every merged document reading back from its
+/// YAML, the team review merge's table untouched, and the log equal to
+/// `golden/three_way_merge/dart.log` (the TypeScript runtime writes
+/// `typescript.log`, which must equal it).
+void _threeWayMergeGroup(Directory corpusDir, bool update) {
+  group('three_way_merge_cases.json (the three-way merge)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/three_way_merge_cases.json');
+    final golden = File('$corpus/../golden/three_way_merge/dart.log');
+    ChangeMarksContext context() => ChangeMarksContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/change_marks.meta.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      final cases = buildThreeWayMergeCases(context());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          threeWayMergeLog(
+            (cases['cases'] as List).cast<Map<String, dynamic>>(),
+          ),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(threeWayMergeCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = context();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runThreeWayMergeCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every merged document reads back from its YAML', () {
+      final ctx = context();
+      final tree = ctx.tree('D00SolutionBlueprint');
+      for (final c in onDisk()) {
+        final e = c['expect'] as Map;
+        for (final yaml in <String>[
+          if (e['yaml'] != null) e['yaml'] as String,
+          ...((e['fragments'] as Map?)?.values.cast<String>() ??
+              const <String>[]),
+        ]) {
+          final again = SpecDocument.fromYaml(yaml, tree);
+          expect(
+            SpecDocumentYaml.encode(document: again, tree: tree),
+            yaml,
+            reason: '${c['name']}',
+          );
+        }
+      }
+    });
+
+    test('the log is golden/three_way_merge/dart.log', () {
+      expect(threeWayMergeLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `change_set_cases.json` (the change set of a release written,

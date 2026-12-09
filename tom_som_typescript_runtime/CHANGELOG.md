@@ -19,7 +19,12 @@
   `SpecChangeSetOpResult`, `SpecChangeSetResult`,
   `SpecChangeSetRefusalCode`, `SpecChangeSetError`,
   `K_CHANGE_CATEGORY_LETTERS`, `K_CHANGE_SOURCES`, `K_CHANGE_LINK_FIELDS`,
-  `K_REMOVABLE_ITEM_STATUSES`).
+  `K_REMOVABLE_ITEM_STATUSES`); the three-way merge of two versions of a
+  specification against their common base (`three_way_merge_cases.json`:
+  `mergeThreeWay`, `splitIntoFragments`, `SpecThreeWayResult`,
+  `SpecThreeWayReport`, `SpecThreeWayConflict`, `SpecThreeWayChange`), whose
+  `Value changed` blocks on a heading's `codeSpec` or `units` apply to the
+  heading.
 - The end of a review round (`tom_specs_release_cycles.md` §RCY-MRK-RND;
   the change report format, `tom_specs_change_report.md`),
   `src/release/spec_version_compare.ts` and `src/release/spec_round_end.ts`,

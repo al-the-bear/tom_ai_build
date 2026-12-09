@@ -4053,6 +4053,16 @@ export class SpecReviewAnnotations {
   ): string {
     if (_STRUCTURAL_TOPICS.has(c.topic)) return value;
     const target = /^(\S+) (\S+)$/.exec(c.text);
+    // A heading's markers (a three-way merge's `Value changed`): the chosen
+    // codeSpec or units goes to the heading.
+    if (target !== null && target[2] === 'codeSpec') {
+      this.doc.setCodeSpec(target[1], result);
+      return value;
+    }
+    if (target !== null && target[2] === 'units') {
+      this.doc.setUnits(target[1], result);
+      return value;
+    }
     if (target !== null && this.doc.formField(target[1], target[2]) !== null) {
       this.doc.setFormField(target[1], target[2], result);
       return value;

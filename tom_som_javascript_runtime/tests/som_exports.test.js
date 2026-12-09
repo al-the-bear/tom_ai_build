@@ -290,6 +290,14 @@ const PENDING_PARITY = new Set([
   'SpecChangeSetOpResult',
   'SpecChangeSetResult',
   'applyChangeSetOps',
+  // The three-way merge: release/spec_three_way_merge.ts — ported by
+  // 14_rcy3_alfj-round-end-section-history-diff-merge.
+  'SpecThreeWayConflict',
+  'SpecThreeWayChange',
+  'SpecThreeWayReport',
+  'SpecThreeWayResult',
+  'mergeThreeWay',
+  'splitIntoFragments',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

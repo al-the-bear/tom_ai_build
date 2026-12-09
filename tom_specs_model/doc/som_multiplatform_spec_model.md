@@ -2908,7 +2908,9 @@ headline) into the owning section's text, as §11.9.4 places any block:
   `unresolved`; the paragraph list (§11.9.1) marks the block `conflict`.
 - **Applying.** A decision chooses a text (the base, an alternative, or the
   rewritten text), puts it in place and removes the block. Where it goes
-  follows the conflict's text, as the merge (§11.9.9) writes it:
+  follows the conflict's text, as the merge (§11.9.9) or the three-way merge
+  of two specification versions writes it:
+  - `<path> codeSpec` or `<path> units`: the heading marker at `<path>`;
   - `<path> <field>`, naming a field of the form at `<path>`: that field's value;
   - `<path>`, the path of the value holding the block (a whole-value unit): the
     run of text paragraphs directly before the block;

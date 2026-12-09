@@ -1,0 +1,1450 @@
+{
+  "metaSchemaVersion": 1,
+  "modelVersion": 1,
+  "modelVersionLabel": "change-marks-1.0",
+  "generatedAt": "2026-12-08T08:00:00.000000Z",
+  "classCount": 28,
+  "rootCount": 2,
+  "roots": [
+    {
+      "type": "D00SolutionBlueprint",
+      "title": "Solution Blueprint",
+      "sectionId": "SBP",
+      "description": "The release-checks fixture: a Solution Blueprint cut down to the registries the release document refers into."
+    },
+    {
+      "type": "D14ProductReleaseManagement",
+      "title": "Product and Release Management",
+      "sectionId": "PRM",
+      "description": "The release-checks fixture: the release document with the model's members, classes and section ids."
+    }
+  ],
+  "classes": {
+    "D14ProductReleaseManagement": {
+      "name": "D14ProductReleaseManagement",
+      "sectionId": "PRM",
+      "annotations": [
+        {
+          "name": "Document",
+          "arguments": {
+            "title": "Product and Release Management"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "PRM"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "contentType": "text",
+          "serializationOrder": 0
+        },
+        {
+          "name": "release",
+          "kind": "complex",
+          "type": "ReleaseDefinition",
+          "serializationOrder": 1
+        },
+        {
+          "name": "changeSet",
+          "kind": "list",
+          "sectionId": "CHI-ITEM-LST",
+          "sectionIdPattern": "CHI-ITEM-xxx",
+          "elementType": "ChangeItemEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        },
+        {
+          "name": "providers",
+          "kind": "list",
+          "sectionId": "PRV-PROV-LST",
+          "sectionIdPattern": "PRV-PROV-xxx",
+          "elementType": "ProviderEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 3
+        },
+        {
+          "name": "synchronizationPoints",
+          "kind": "list",
+          "sectionId": "SYNPOI-SYNC-LST",
+          "sectionIdPattern": "SYNPOI-SYNC-xxx",
+          "elementType": "SyncPointEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 4
+        },
+        {
+          "name": "dependencyChanges",
+          "kind": "complex",
+          "type": "DependencyChanges",
+          "serializationOrder": 5
+        },
+        {
+          "name": "impactSet",
+          "kind": "complex",
+          "type": "ImpactSetReference",
+          "serializationOrder": 6
+        },
+        {
+          "name": "deliveryRecord",
+          "kind": "complex",
+          "type": "DeliveryRecord",
+          "serializationOrder": 7
+        }
+      ]
+    },
+    "ReleaseDefinition": {
+      "name": "ReleaseDefinition",
+      "sectionId": "REL",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "REL"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "product",
+              "label": "product",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "version",
+              "label": "version",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "kind",
+              "label": "kind",
+              "type": "ReleaseKind",
+              "enumValues": [
+                "initial",
+                "emergency",
+                "patch",
+                "minor",
+                "major"
+              ]
+            },
+            {
+              "name": "line",
+              "label": "line",
+              "type": "String"
+            },
+            {
+              "name": "path",
+              "label": "path",
+              "type": "ReleasePath",
+              "enumValues": [
+                "initial",
+                "full",
+                "short",
+                "emergency"
+              ]
+            },
+            {
+              "name": "status",
+              "label": "status",
+              "type": "ReleaseStatus",
+              "enumValues": [
+                "planned",
+                "inWork",
+                "released",
+                "withdrawn"
+              ]
+            },
+            {
+              "name": "base",
+              "label": "base",
+              "type": "String"
+            },
+            {
+              "name": "plannedStart",
+              "label": "plannedStart",
+              "type": "String"
+            },
+            {
+              "name": "actualStart",
+              "label": "actualStart",
+              "type": "String"
+            },
+            {
+              "name": "plannedRelease",
+              "label": "plannedRelease",
+              "type": "String"
+            },
+            {
+              "name": "actualRelease",
+              "label": "actualRelease",
+              "type": "String"
+            },
+            {
+              "name": "tag",
+              "label": "tag",
+              "type": "String"
+            },
+            {
+              "name": "nextReview",
+              "label": "nextReview",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        },
+        {
+          "name": "takenIn",
+          "kind": "list",
+          "sectionId": "TAKREL-TAKE-LST",
+          "sectionIdPattern": "TAKREL-TAKE-xxx",
+          "elementType": "TakenInRelease",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        },
+        {
+          "name": "replays",
+          "kind": "list",
+          "sectionId": "REPREL-REPL-LST",
+          "sectionIdPattern": "REPREL-REPL-xxx",
+          "elementType": "ReplayedRelease",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        }
+      ]
+    },
+    "TakenInRelease": {
+      "name": "TakenInRelease",
+      "sectionId": "TAKREL",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "TAKREL"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "version",
+              "label": "version",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "date",
+              "label": "date",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "ReplayedRelease": {
+      "name": "ReplayedRelease",
+      "sectionId": "REPREL",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "REPREL"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "version",
+              "label": "version",
+              "type": "String",
+              "required": true
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "ChangeItemEntry": {
+      "name": "ChangeItemEntry",
+      "sectionId": "CHI",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "CHI"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "category",
+              "label": "category",
+              "type": "ChangeCategory",
+              "required": true,
+              "enumValues": [
+                "aRequest",
+                "bInternal",
+                "cFeature",
+                "dFix",
+                "eCoreIdea",
+                "fDefect"
+              ]
+            },
+            {
+              "name": "todo",
+              "label": "todo",
+              "type": "String"
+            },
+            {
+              "name": "source",
+              "label": "source",
+              "type": "ChangeSource",
+              "enumValues": [
+                "request",
+                "issue",
+                "feature",
+                "stage",
+                "team"
+              ]
+            },
+            {
+              "name": "features",
+              "label": "features",
+              "type": "String",
+              "refersTo": [
+                "FPE.@sectionId"
+              ],
+              "multiple": true
+            },
+            {
+              "name": "requirements",
+              "label": "requirements",
+              "type": "String",
+              "refersTo": [
+                "FRE.@sectionId",
+                "TERQ.@sectionId",
+                "SECRQ.@sectionId",
+                "ORRQ.@sectionId"
+              ],
+              "multiple": true
+            },
+            {
+              "name": "stages",
+              "label": "stages",
+              "type": "String",
+              "refersTo": [
+                "STAGE.@sectionId"
+              ],
+              "multiple": true
+            },
+            {
+              "name": "status",
+              "label": "status",
+              "type": "ChangeItemStatus",
+              "required": true,
+              "enumValues": [
+                "proposed",
+                "taken",
+                "specified",
+                "realized",
+                "delivered",
+                "dropped",
+                "moved"
+              ]
+            },
+            {
+              "name": "statusReason",
+              "label": "statusReason",
+              "type": "String"
+            },
+            {
+              "name": "replaces",
+              "label": "replaces",
+              "type": "String"
+            },
+            {
+              "name": "intendedEffect",
+              "label": "intendedEffect",
+              "type": "String"
+            },
+            {
+              "name": "exclusions",
+              "label": "exclusions",
+              "type": "String"
+            },
+            {
+              "name": "userVisibleOutcome",
+              "label": "userVisibleOutcome",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        },
+        {
+          "name": "defectDetail",
+          "kind": "complex",
+          "type": "DefectDetail",
+          "serializationOrder": 1
+        }
+      ]
+    },
+    "DefectDetail": {
+      "name": "DefectDetail",
+      "sectionId": "DEFDET",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DEFDET"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "rootCause",
+              "label": "rootCause",
+              "type": "DefectRootCause",
+              "enumValues": [
+                "f1TestNotDerived",
+                "f2TestWrong",
+                "f3SpecificationImplicit",
+                "f4TestTypeMissing",
+                "f5ProviderBehavesOtherwise"
+              ]
+            },
+            {
+              "name": "clarifications",
+              "label": "clarifications",
+              "type": "String"
+            },
+            {
+              "name": "regressionTests",
+              "label": "regressionTests",
+              "type": "String"
+            },
+            {
+              "name": "escapeNote",
+              "label": "escapeNote",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        },
+        {
+          "name": "evidence",
+          "kind": "list",
+          "sectionId": "EVIRUN-RUNS-LST",
+          "sectionIdPattern": "EVIRUN-RUNS-xxx",
+          "elementType": "EvidenceRun",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        },
+        {
+          "name": "sameGapElsewhere",
+          "kind": "list",
+          "sectionId": "GAPCLO-GAPS-LST",
+          "sectionIdPattern": "GAPCLO-GAPS-xxx",
+          "elementType": "GapClosure",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        }
+      ]
+    },
+    "EvidenceRun": {
+      "name": "EvidenceRun",
+      "sectionId": "EVIRUN",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "EVIRUN"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "side",
+              "label": "side",
+              "type": "EvidenceSide",
+              "required": true,
+              "enumValues": [
+                "base",
+                "release"
+              ]
+            },
+            {
+              "name": "commit",
+              "label": "commit",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "date",
+              "label": "date",
+              "type": "String"
+            },
+            {
+              "name": "result",
+              "label": "result",
+              "type": "EvidenceResult",
+              "required": true,
+              "enumValues": [
+                "fail",
+                "pass"
+              ]
+            },
+            {
+              "name": "path",
+              "label": "path",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "GapClosure": {
+      "name": "GapClosure",
+      "sectionId": "GAPCLO",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "GAPCLO"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "place",
+              "label": "place",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "closedBy",
+              "label": "closedBy",
+              "type": "String",
+              "refersTo": [
+                "CHI.@sectionId"
+              ]
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "ProviderEntry": {
+      "name": "ProviderEntry",
+      "sectionId": "PRV",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "PRV"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "kind",
+              "label": "kind",
+              "type": "ProviderKind",
+              "required": true,
+              "enumValues": [
+                "internalTomSpecs",
+                "internalOther",
+                "openSource",
+                "externalInfluenceable",
+                "externalProduct"
+              ]
+            },
+            {
+              "name": "quest",
+              "label": "quest",
+              "type": "String"
+            },
+            {
+              "name": "repository",
+              "label": "repository",
+              "type": "String"
+            },
+            {
+              "name": "forkOrOrganisation",
+              "label": "forkOrOrganisation",
+              "type": "String"
+            },
+            {
+              "name": "specRoot",
+              "label": "specRoot",
+              "type": "String"
+            },
+            {
+              "name": "flow",
+              "label": "flow",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "SyncPointEntry": {
+      "name": "SyncPointEntry",
+      "sectionId": "SYNPOI",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SYNPOI"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "partnerProduct",
+              "label": "partnerProduct",
+              "type": "String",
+              "required": true,
+              "refersTo": [
+                "PRV.@sectionId"
+              ]
+            },
+            {
+              "name": "partnerRelease",
+              "label": "partnerRelease",
+              "type": "String"
+            },
+            {
+              "name": "position",
+              "label": "position",
+              "type": "SyncPosition",
+              "required": true,
+              "enumValues": [
+                "beforePhase4",
+                "beforeRelease"
+              ]
+            },
+            {
+              "name": "state",
+              "label": "state",
+              "type": "SyncPointState",
+              "required": true,
+              "enumValues": [
+                "open",
+                "differences",
+                "agreed",
+                "decided"
+              ]
+            },
+            {
+              "name": "agreedDate",
+              "label": "agreedDate",
+              "type": "String"
+            },
+            {
+              "name": "decision",
+              "label": "decision",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        },
+        {
+          "name": "sharedSections",
+          "kind": "form",
+          "sectionId": "SYNPOI-SHAR-REF",
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "SYNPOI-SHAR-REF"
+              }
+            },
+            {
+              "name": "Reference",
+              "arguments": {
+                "description": "Shared Sections"
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "refs",
+              "label": "refs",
+              "type": "String",
+              "refersTo": [
+                "SHSEC.@sectionId"
+              ],
+              "multiple": true
+            }
+          ],
+          "serializationOrder": 1
+        }
+      ]
+    },
+    "DependencyChanges": {
+      "name": "DependencyChanges",
+      "sectionId": "DEPCH",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DEPCH"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "annotations": [
+            {
+              "name": "ContentType",
+              "arguments": {
+                "type": "Embedded",
+                "description": "The dependency changes of this release.",
+                "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+                "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+                "shape": "list",
+                "itemKey": "id"
+              }
+            }
+          ],
+          "contentType": "Embedded",
+          "embedded": {
+            "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+            "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+            "shape": "list",
+            "itemKey": "id"
+          },
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "ImpactSetReference": {
+      "name": "ImpactSetReference",
+      "sectionId": "IMPSET",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "IMPSET"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "path",
+              "label": "path",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "DeliveryRecord": {
+      "name": "DeliveryRecord",
+      "sectionId": "DLR",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DLR"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "stagesDelivered",
+              "label": "stagesDelivered",
+              "type": "String",
+              "refersTo": [
+                "STAGE.@sectionId"
+              ],
+              "multiple": true
+            },
+            {
+              "name": "changeReport",
+              "label": "changeReport",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        },
+        {
+          "name": "items",
+          "kind": "list",
+          "sectionId": "DELITE-ITEM-LST",
+          "sectionIdPattern": "DELITE-ITEM-xxx",
+          "elementType": "DeliveredItem",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        },
+        {
+          "name": "switchedOff",
+          "kind": "list",
+          "sectionId": "SWOFEA-SWIT-LST",
+          "sectionIdPattern": "SWOFEA-SWIT-xxx",
+          "elementType": "SwitchedOffFeature",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        },
+        {
+          "name": "featureStatus",
+          "kind": "list",
+          "sectionId": "FEDLST-FEAT-LST",
+          "sectionIdPattern": "FEDLST-FEAT-xxx",
+          "elementType": "FeatureDeliveryStatus",
+          "elementIsComplex": true,
+          "serializationOrder": 3
+        }
+      ]
+    },
+    "DeliveredItem": {
+      "name": "DeliveredItem",
+      "sectionId": "DELITE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DELITE"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "changeItem",
+              "label": "changeItem",
+              "type": "String",
+              "required": true,
+              "refersTo": [
+                "CHI.@sectionId"
+              ]
+            },
+            {
+              "name": "delivered",
+              "label": "delivered",
+              "type": "bool",
+              "required": true
+            },
+            {
+              "name": "released",
+              "label": "released",
+              "type": "bool"
+            },
+            {
+              "name": "acceptancePassed",
+              "label": "acceptancePassed",
+              "type": "bool"
+            },
+            {
+              "name": "dependenciesInProduction",
+              "label": "dependenciesInProduction",
+              "type": "bool"
+            },
+            {
+              "name": "enabledForUsers",
+              "label": "enabledForUsers",
+              "type": "bool"
+            },
+            {
+              "name": "documentationUpdated",
+              "label": "documentationUpdated",
+              "type": "bool"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "SwitchedOffFeature": {
+      "name": "SwitchedOffFeature",
+      "sectionId": "SWOFEA",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SWOFEA"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "feature",
+              "label": "feature",
+              "type": "String",
+              "required": true,
+              "refersTo": [
+                "FPE.@sectionId"
+              ]
+            },
+            {
+              "name": "dependency",
+              "label": "dependency",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "FeatureDeliveryStatus": {
+      "name": "FeatureDeliveryStatus",
+      "sectionId": "FEDLST",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FEDLST"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "feature",
+              "label": "feature",
+              "type": "String",
+              "required": true,
+              "refersTo": [
+                "FPE.@sectionId"
+              ]
+            },
+            {
+              "name": "status",
+              "label": "status",
+              "type": "String",
+              "required": true
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "D00SolutionBlueprint": {
+      "name": "D00SolutionBlueprint",
+      "sectionId": "SBP",
+      "annotations": [
+        {
+          "name": "Document",
+          "arguments": {
+            "title": "Solution Blueprint"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SBP"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "contentType": "text",
+          "serializationOrder": 0
+        },
+        {
+          "name": "scopeNote",
+          "kind": "content",
+          "sectionId": "SCOPE",
+          "contentType": "text",
+          "serializationOrder": 1
+        },
+        {
+          "name": "requirements",
+          "kind": "complex",
+          "type": "Requirements",
+          "serializationOrder": 2
+        },
+        {
+          "name": "features",
+          "kind": "list",
+          "sectionId": "FPE-ITEM-LST",
+          "sectionIdPattern": "FPE-ITEM-xxx",
+          "elementType": "FeaturePriorityEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 3
+        },
+        {
+          "name": "stages",
+          "kind": "list",
+          "sectionId": "STAGE-STAG-LST",
+          "sectionIdPattern": "STAGE-STAG-xxx",
+          "elementType": "StageEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 4
+        },
+        {
+          "name": "sharedSections",
+          "kind": "list",
+          "sectionId": "SHSEC-SHAR-LST",
+          "sectionIdPattern": "SHSEC-SHAR-xxx",
+          "elementType": "SharedSectionEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 5
+        },
+        {
+          "name": "externalInterfaces",
+          "kind": "list",
+          "sectionId": "EXTINT-ITEM-LST",
+          "sectionIdPattern": "EXTINT-ITEM-xxx",
+          "elementType": "ExternalInterfaceEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 6
+        },
+        {
+          "name": "tasks",
+          "kind": "complex",
+          "type": "TaskRegister",
+          "serializationOrder": 7
+        }
+      ]
+    },
+    "Requirements": {
+      "name": "Requirements",
+      "sectionId": "REQS",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "REQS"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "functionalRequirements",
+          "kind": "list",
+          "sectionId": "FRE-REQU-LST",
+          "sectionIdPattern": "FRE-REQU-xxx",
+          "elementType": "FunctionalRequirementEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 0
+        },
+        {
+          "name": "technicalRequirements",
+          "kind": "list",
+          "sectionId": "TERQ-REQU-LST",
+          "sectionIdPattern": "TERQ-REQU-xxx",
+          "elementType": "TechnicalRequirementEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        },
+        {
+          "name": "securityRequirements",
+          "kind": "list",
+          "sectionId": "SECRQ-REQU-LST",
+          "sectionIdPattern": "SECRQ-REQU-xxx",
+          "elementType": "SecurityRequirementEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        },
+        {
+          "name": "organizationalRequirements",
+          "kind": "list",
+          "sectionId": "ORRQ-REQU-LST",
+          "sectionIdPattern": "ORRQ-REQU-xxx",
+          "elementType": "OrganizationalRequirementEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 3
+        }
+      ]
+    },
+    "FunctionalRequirementEntry": {
+      "name": "FunctionalRequirementEntry",
+      "sectionId": "FRE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FRE"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "statement",
+              "label": "statement",
+              "type": "String"
+            },
+            {
+              "name": "description",
+              "label": "description",
+              "type": "String"
+            },
+            {
+              "name": "priority",
+              "label": "priority",
+              "type": "Priority",
+              "enumValues": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            {
+              "name": "effort",
+              "label": "effort",
+              "type": "int"
+            }
+          ],
+          "serializationOrder": 0
+        },
+        {
+          "name": "acceptanceCriteria",
+          "kind": "list",
+          "sectionId": "FACRIT-CRIT-LST",
+          "sectionIdPattern": "FACRIT-CRIT-xxx",
+          "elementType": "FacetCriterionEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        }
+      ]
+    },
+    "FacetCriterionEntry": {
+      "name": "FacetCriterionEntry",
+      "sectionId": "FACRIT",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FACRIT"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "given",
+              "label": "given",
+              "type": "String"
+            },
+            {
+              "name": "when",
+              "label": "when",
+              "type": "String"
+            },
+            {
+              "name": "then",
+              "label": "then",
+              "type": "String"
+            },
+            {
+              "name": "origin",
+              "label": "origin",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "TechnicalRequirementEntry": {
+      "name": "TechnicalRequirementEntry",
+      "sectionId": "TERQ",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "TERQ"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "statement",
+              "label": "statement",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "SecurityRequirementEntry": {
+      "name": "SecurityRequirementEntry",
+      "sectionId": "SECRQ",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SECRQ"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "statement",
+              "label": "statement",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "OrganizationalRequirementEntry": {
+      "name": "OrganizationalRequirementEntry",
+      "sectionId": "ORRQ",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "ORRQ"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "statement",
+              "label": "statement",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "FeaturePriorityEntry": {
+      "name": "FeaturePriorityEntry",
+      "sectionId": "FPE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FPE"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "name",
+              "label": "name",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "StageEntry": {
+      "name": "StageEntry",
+      "sectionId": "STAGE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "STAGE"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "name",
+              "label": "name",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "SharedSectionEntry": {
+      "name": "SharedSectionEntry",
+      "sectionId": "SHSEC",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SHSEC"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "localSection",
+              "label": "localSection",
+              "type": "String"
+            },
+            {
+              "name": "partnerProduct",
+              "label": "partnerProduct",
+              "type": "String"
+            },
+            {
+              "name": "relation",
+              "label": "relation",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "ExternalInterfaceEntry": {
+      "name": "ExternalInterfaceEntry",
+      "sectionId": "EXTINT",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "EXTINT"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "name",
+              "label": "name",
+              "type": "String"
+            },
+            {
+              "name": "provider",
+              "label": "provider",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "TaskRegister": {
+      "name": "TaskRegister",
+      "sectionId": "TASKS",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "TASKS"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "annotations": [
+            {
+              "name": "ContentType",
+              "arguments": {
+                "type": "Embedded",
+                "description": "The tasks of the release.",
+                "mediaType": "application/vnd.tom.conformance.tasks+yaml",
+                "schema": "https://example.org/tom-som-conformance/changetodo/1.0/changetodo.schema.json",
+                "shape": "list",
+                "itemKey": "id"
+              }
+            }
+          ],
+          "contentType": "Embedded",
+          "embedded": {
+            "mediaType": "application/vnd.tom.conformance.tasks+yaml",
+            "schema": "https://example.org/tom-som-conformance/changetodo/1.0/changetodo.schema.json",
+            "shape": "list",
+            "itemKey": "id"
+          },
+          "serializationOrder": 0
+        }
+      ]
+    }
+  }
+}
