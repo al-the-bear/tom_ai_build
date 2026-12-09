@@ -131,4 +131,4 @@ published_from:
   tom_specs_model: {version: '1.19.0', commit: '6edadfb1'}
   tom_code_specs: {version: '0.19.3', commit: 'e19a08c5'}
   tom_core_codespecs: {version: '0.14.3', commit: '5fae638f'}
-  tom_specs_clitool: {version: '0.22.0', commit: '6edadfb1'}
+  tom_specs_clitool: {version: '0.25.0', commit: '805bad33'}
