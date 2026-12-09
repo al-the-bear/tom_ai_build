@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.27.0
+
+- Release views and traces: `releaseViewFeatures` and `releaseView` (a
+  release's documents filtered by the features it delivers: items of later
+  features marked or omitted, deferred ones marked deferred, restricted to a
+  path), `releaseNotes` (the change set, delivered and not, the diff summary
+  per document), `specTrace` (from a change item or a section to its
+  sections, routed areas and IR documents, extract entries, code and tests,
+  with the trace strip `specified` / `codeSpecs` / `test` / `implemented` /
+  `verified`, each `yes`, `no`, `notApplicable` or `notAvailable`).
+- `codeSpecsIrDocument`: an area's IR document name, public (it was the
+  impact set's private helper).
+
 ## 1.26.0
 
 - The history reset at a major (`tom_specs_release_cycles.md` §RCY-MAJ):

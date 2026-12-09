@@ -316,7 +316,7 @@ bool _covers(String section, String path) {
 
 /// The IR document of [area]: `<CE-CODE>_<canonical id in snake case>.ir.yaml`
 /// (`CE-DB_data_access.ir.yaml`).
-String _irDocument(CodeSpecsArea area) {
+String codeSpecsIrDocument(CodeSpecsArea area) {
   final snake = area.canonicalId
       .replaceAllMapped(
         RegExp(r'([a-z0-9])([A-Z])'),
@@ -581,7 +581,7 @@ SpecImpactSet impactSet({
     areas.add({
       'area': a.code,
       'part': a.part,
-      'ir': 'irspecs/${_irDocument(a)}',
+      'ir': 'irspecs/${codeSpecsIrDocument(a)}',
       'written': pathsOf(hit, written),
       'reliedOn': pathsOf(hit, relied),
       'changeItems': itemsOf(hit),

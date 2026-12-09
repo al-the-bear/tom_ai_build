@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.30.0
+
+- `:spec-release-view`: a release's documents filtered by the features it
+  delivers (`--later marked|omitted`, `--path`), rendered for the MD Browser
+  beside the folder, never over a document of record.
+- `:spec-release-notes`: the change set, delivered and not, and the
+  base-to-release diff summary (DocSpecs `release-notes/1.0`, validated);
+  an initial development lists the change set only.
+- `:spec-trace`: from a change item (`--item`, own or taken-in) or a section
+  (`--section`) to the sections, routed areas and IR documents, extract
+  entries (`--extracts`), code (`--backlinks`), tests (`--tests-map`) and
+  the recorded runs (`--evidence`), with the trace strip; a missing input is
+  `notAvailable`, `--phase` makes later columns `notApplicable`.
+- The schema `release-notes/1.0` (DocSpecs), bundled.
+- Requires `tom_som_dart_runtime` 1.27.0.
+
 ## 0.29.0
 
 - `:spec-major-baseline`: the history reset at a major — the baseline entry

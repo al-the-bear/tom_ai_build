@@ -1,0 +1,70 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+document:
+  SBP D00SolutionBlueprint:
+    content: |2-
+      The order capture.
+    FPE-ITEM-LST featurePriorityRegister:
+      FPE-ITEM-1:
+        headline: |2-
+          Order capture
+        content:
+          featureName: |2-
+            Order capture
+          prioritizationStatus: |2-
+            Prioritized
+      FPE-ITEM-2:
+        headline: |2-
+          Invoices
+        content:
+          featureName: |2-
+            Invoices
+          prioritizationStatus: |2-
+            Prioritized
+      FPE-ITEM-3:
+        headline: |2-
+          Loyalty points
+        content:
+          featureName: |2-
+            Loyalty points
+          prioritizationStatus: |2-
+            Deferred
+    BRULE-RULE-LST businessRules:
+      BRULE-RULE-1:
+        headline: |2-
+          Rule 1
+        changes:
+          - CHI-ITEM-1
+        content:
+          statement: |2-
+            An order needs a customer.
+          featureId: |2-
+            FPE-ITEM-1
+        FAEXM-EXAM-LST examples:
+          FAEXM-EXAM-1:
+            changes:
+              - CHI-ITEM-1
+            content:
+              input: |2-
+                no customer
+              expectedOutcome: |2-
+                refused
+      BRULE-RULE-2:
+        headline: |2-
+          Rule 2
+        changes:
+          - CHI-ITEM-2
+          - 1.4.1:CHI-ITEM-3
+        content:
+          statement: |2-
+            An invoice is written per order.
+          featureId: |2-
+            FPE-ITEM-2
+      BRULE-RULE-3:
+        headline: |2-
+          Rule 3
+        content:
+          statement: |2-
+            Points are earned per order.
+          featureId: |2-
+            FPE-ITEM-3

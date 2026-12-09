@@ -34,6 +34,7 @@ import 'impact_set_case_runner.dart';
 import 'change_set_case_runner.dart';
 import 'consolidate_case_runner.dart';
 import 'major_baseline_case_runner.dart';
+import 'release_views_case_runner.dart';
 import 'take_in_case_runner.dart';
 import 'three_way_merge_case_runner.dart';
 import 'release_report_case_runner.dart';
@@ -2216,6 +2217,90 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_MAJOR_BASELINE'] == '1',
   );
+  // `UPDATE_RELEASE_VIEWS=1` rewrites this tier's files alone.
+  _releaseViewsGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_RELEASE_VIEWS'] == '1',
+  );
+}
+
+/// `release_views_cases.json` (the release view filter and the trace): the
+/// model, the document and the case file the builder writes
+/// (`UPDATE_CORPUS=1`, or `UPDATE_RELEASE_VIEWS=1` for this tier alone),
+/// every case replayed to its `expect`, every view state and trace state
+/// covered, and the log equal to `golden/release_views/dart.log` (the
+/// TypeScript runtime writes `typescript.log`, which must equal it).
+void _releaseViewsGroup(Directory corpusDir, bool update) {
+  group('release_views_cases.json (release views and traces)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/release_views_cases.json');
+    final golden = File('$corpus/../golden/release_views/dart.log');
+
+    setUpAll(() {
+      if (!update) return;
+      for (final MapEntry(:key, :value) in releaseViewsCorpusFiles().entries) {
+        File('$corpus/$key')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(value);
+      }
+      final cases = buildReleaseViewsCases(ReleaseViewsCaseContext(corpus));
+      file.writeAsStringSync(releaseViewsJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          releaseViewsLog(
+            (cases['cases'] as List).cast<Map<String, dynamic>>(),
+          ),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the model and the document are the builder\'s', () {
+      for (final MapEntry(:key, :value) in releaseViewsCorpusFiles().entries) {
+        expect(File('$corpus/$key').readAsStringSync(), value, reason: key);
+      }
+    });
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(releaseViewsCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = ReleaseViewsCaseContext(corpus);
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runReleaseViewsCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every view state and trace state has a case', () {
+      final views = {
+        for (final c in onDisk())
+          if (c['kind'] == 'view')
+            for (final i in ((c['expect'] as Map)['items'] as List).cast<Map>())
+              i['state'],
+      };
+      expect(views, {for (final s in SpecReleaseViewState.values) s.name});
+      final traces = {
+        for (final c in onDisk())
+          if (c['kind'] == 'trace')
+            ...((c['expect'] as Map)['strip'] as Map).values,
+      };
+      expect(traces, {for (final s in SpecTraceState.values) s.name});
+    });
+
+    test('the log is golden/release_views/dart.log', () {
+      expect(releaseViewsLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `major_baseline_cases.json` (the history reset at a major,

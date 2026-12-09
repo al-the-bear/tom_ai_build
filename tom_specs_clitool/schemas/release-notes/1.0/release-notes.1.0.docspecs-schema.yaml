@@ -1,0 +1,65 @@
+# Schema: release-notes/1.0
+#
+# The notes of a release (tom_specs_release_cycles.md §RCY-PRM-DLV,
+# §RCY-MRK-REP): one DocSpecs Markdown document written by
+# `tomspecs :spec-release-notes --out <file>` — the release, its change set
+# with titles, categories and status, what was delivered and what not (from
+# the delivery record once released), and the base-to-release diff summary
+# (the changes counted per document and the sections changed). An initial
+# development has no base: its notes list the change set only.
+#
+# Owner: tom_specs_clitool. The canonical copy is
+# tom_specs_clitool/schemas/release-notes/1.0/, bundled into the `tomspecs`
+# binary by tool/bundle_schemas.dart.
+title-format: "# <!--[RELEASENOTES]--> Release Notes"
+
+section-types:
+  summary:
+    prefix: SUMMARY
+    format: summary-form
+    description: "The product, the version, the kind, the status, the base, the change items counted"
+
+  changes:
+    prefix: CHANGES
+    text-required: true
+    description: "The change set: per item its id, title, category and status"
+
+  delivery:
+    prefix: DELIVERY
+    text-required: true
+    description: "What was delivered and what not, from the delivery record once the release is released"
+
+  diff:
+    prefix: DIFF
+    text-required: true
+    description: "The base-to-release diff summary: the changes per document by kind and the sections changed"
+
+form-types:
+  summary-form:
+    fields:
+      - fieldname: Product
+        required: true
+      - fieldname: Version
+        required: true
+      - fieldname: Kind
+        required: true
+      - fieldname: Status
+        required: true
+      - fieldname: Base
+        required: true
+      - fieldname: Items
+        required: true
+        pattern-check:
+          pattern: "^[0-9]+$"
+          error-message: "Items is a count"
+
+document:
+  sections:
+    summary:
+      section-type: summary
+    changes:
+      section-type: changes
+    delivery:
+      section-type: delivery
+    diff:
+      section-type: diff

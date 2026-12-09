@@ -1,0 +1,1462 @@
+{
+  "description": "Release views and traces: releaseView filters a release's documents by the features it delivers (an entry of the feature register, or an item naming one in featureId, is release, later, or deferred when all its features have prioritizationStatus Deferred; marked in its headline or omitted; restricted to a path); specTrace follows a change item (own or qualified) or a section through the heading change ids to the routed areas, the extract entries, the back-link declarations and the mapped tests, with the trace strip specified / codeSpecs / test / implemented / verified (yes, no, notApplicable by phase, notAvailable when an input is missing; red-green evidence verifies a category F item). Model: release_views.meta.json; the document file is relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/release_views/<language>.log.",
+  "model": "release_views.meta.json",
+  "document": "release_views/release_views.sbp.tomspecs.yaml",
+  "cases": [
+    {
+      "name": "later features marked, the deferred one marked deferred",
+      "kind": "view",
+      "features": [
+        "FPE-ITEM-1"
+      ],
+      "later": "marked",
+      "path": null,
+      "expect": {
+        "features": [
+          "FPE-ITEM-1"
+        ],
+        "deferred": [
+          "FPE-ITEM-3"
+        ],
+        "later": "marked",
+        "path": null,
+        "items": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1",
+            "id": "BRULE-RULE-1",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "state": "release"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-2",
+            "id": "BRULE-RULE-2",
+            "features": [
+              "FPE-ITEM-2"
+            ],
+            "state": "later"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-3",
+            "id": "BRULE-RULE-3",
+            "features": [
+              "FPE-ITEM-3"
+            ],
+            "state": "deferred"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/FPE-ITEM-LST-1",
+            "id": "FPE-ITEM-1",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "state": "release"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/FPE-ITEM-LST-2",
+            "id": "FPE-ITEM-2",
+            "features": [
+              "FPE-ITEM-2"
+            ],
+            "state": "later"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/FPE-ITEM-LST-3",
+            "id": "FPE-ITEM-3",
+            "features": [
+              "FPE-ITEM-3"
+            ],
+            "state": "deferred"
+          }
+        ],
+        "documents": {
+          "release_views.sbp.tomspecs.yaml": [
+            {
+              "path": "SBP/BRULE-RULE-LST-1",
+              "id": "BRULE-RULE-1",
+              "headline": "Rule 1"
+            },
+            {
+              "path": "SBP/BRULE-RULE-LST-2",
+              "id": "BRULE-RULE-2",
+              "headline": "Rule 2 (later)"
+            },
+            {
+              "path": "SBP/BRULE-RULE-LST-3",
+              "id": "BRULE-RULE-3",
+              "headline": "Rule 3 (deferred)"
+            },
+            {
+              "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1",
+              "id": "FAEXM-EXAM-1",
+              "headline": null
+            },
+            {
+              "path": "SBP/FPE-ITEM-LST-1",
+              "id": "FPE-ITEM-1",
+              "headline": "Order capture"
+            },
+            {
+              "path": "SBP/FPE-ITEM-LST-2",
+              "id": "FPE-ITEM-2",
+              "headline": "Invoices (later)"
+            },
+            {
+              "path": "SBP/FPE-ITEM-LST-3",
+              "id": "FPE-ITEM-3",
+              "headline": "Loyalty points (deferred)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "later features omitted",
+      "kind": "view",
+      "features": [
+        "FPE-ITEM-1"
+      ],
+      "later": "omitted",
+      "path": null,
+      "expect": {
+        "features": [
+          "FPE-ITEM-1"
+        ],
+        "deferred": [
+          "FPE-ITEM-3"
+        ],
+        "later": "omitted",
+        "path": null,
+        "items": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1",
+            "id": "BRULE-RULE-1",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "state": "release"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-2",
+            "id": "BRULE-RULE-2",
+            "features": [
+              "FPE-ITEM-2"
+            ],
+            "state": "later"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-3",
+            "id": "BRULE-RULE-3",
+            "features": [
+              "FPE-ITEM-3"
+            ],
+            "state": "deferred"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/FPE-ITEM-LST-1",
+            "id": "FPE-ITEM-1",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "state": "release"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/FPE-ITEM-LST-2",
+            "id": "FPE-ITEM-2",
+            "features": [
+              "FPE-ITEM-2"
+            ],
+            "state": "later"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/FPE-ITEM-LST-3",
+            "id": "FPE-ITEM-3",
+            "features": [
+              "FPE-ITEM-3"
+            ],
+            "state": "deferred"
+          }
+        ],
+        "documents": {
+          "release_views.sbp.tomspecs.yaml": [
+            {
+              "path": "SBP/BRULE-RULE-LST-1",
+              "id": "BRULE-RULE-1",
+              "headline": "Rule 1"
+            },
+            {
+              "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1",
+              "id": "FAEXM-EXAM-1",
+              "headline": null
+            },
+            {
+              "path": "SBP/FPE-ITEM-LST-1",
+              "id": "FPE-ITEM-1",
+              "headline": "Order capture"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "two features delivered",
+      "kind": "view",
+      "features": [
+        "FPE-ITEM-1",
+        "FPE-ITEM-2"
+      ],
+      "later": "marked",
+      "path": null,
+      "expect": {
+        "features": [
+          "FPE-ITEM-1",
+          "FPE-ITEM-2"
+        ],
+        "deferred": [
+          "FPE-ITEM-3"
+        ],
+        "later": "marked",
+        "path": null,
+        "items": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1",
+            "id": "BRULE-RULE-1",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "state": "release"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-2",
+            "id": "BRULE-RULE-2",
+            "features": [
+              "FPE-ITEM-2"
+            ],
+            "state": "release"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-3",
+            "id": "BRULE-RULE-3",
+            "features": [
+              "FPE-ITEM-3"
+            ],
+            "state": "deferred"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/FPE-ITEM-LST-1",
+            "id": "FPE-ITEM-1",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "state": "release"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/FPE-ITEM-LST-2",
+            "id": "FPE-ITEM-2",
+            "features": [
+              "FPE-ITEM-2"
+            ],
+            "state": "release"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/FPE-ITEM-LST-3",
+            "id": "FPE-ITEM-3",
+            "features": [
+              "FPE-ITEM-3"
+            ],
+            "state": "deferred"
+          }
+        ],
+        "documents": {
+          "release_views.sbp.tomspecs.yaml": [
+            {
+              "path": "SBP/BRULE-RULE-LST-1",
+              "id": "BRULE-RULE-1",
+              "headline": "Rule 1"
+            },
+            {
+              "path": "SBP/BRULE-RULE-LST-2",
+              "id": "BRULE-RULE-2",
+              "headline": "Rule 2"
+            },
+            {
+              "path": "SBP/BRULE-RULE-LST-3",
+              "id": "BRULE-RULE-3",
+              "headline": "Rule 3 (deferred)"
+            },
+            {
+              "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1",
+              "id": "FAEXM-EXAM-1",
+              "headline": null
+            },
+            {
+              "path": "SBP/FPE-ITEM-LST-1",
+              "id": "FPE-ITEM-1",
+              "headline": "Order capture"
+            },
+            {
+              "path": "SBP/FPE-ITEM-LST-2",
+              "id": "FPE-ITEM-2",
+              "headline": "Invoices"
+            },
+            {
+              "path": "SBP/FPE-ITEM-LST-3",
+              "id": "FPE-ITEM-3",
+              "headline": "Loyalty points (deferred)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "restricted to a path",
+      "kind": "view",
+      "features": [
+        "FPE-ITEM-1"
+      ],
+      "later": "marked",
+      "path": "SBP/BRULE-RULE-LST-2",
+      "expect": {
+        "features": [
+          "FPE-ITEM-1"
+        ],
+        "deferred": [
+          "FPE-ITEM-3"
+        ],
+        "later": "marked",
+        "path": "SBP/BRULE-RULE-LST-2",
+        "items": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-2",
+            "id": "BRULE-RULE-2",
+            "features": [
+              "FPE-ITEM-2"
+            ],
+            "state": "later"
+          }
+        ],
+        "documents": {
+          "release_views.sbp.tomspecs.yaml": [
+            {
+              "path": "SBP/BRULE-RULE-LST-2",
+              "id": "BRULE-RULE-2",
+              "headline": "Rule 2 (later)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "restricted to a list: its items",
+      "kind": "view",
+      "features": [
+        "FPE-ITEM-1"
+      ],
+      "later": "omitted",
+      "path": "SBP/FPE-ITEM-LST",
+      "expect": {
+        "features": [
+          "FPE-ITEM-1"
+        ],
+        "deferred": [
+          "FPE-ITEM-3"
+        ],
+        "later": "omitted",
+        "path": "SBP/FPE-ITEM-LST",
+        "items": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/FPE-ITEM-LST-1",
+            "id": "FPE-ITEM-1",
+            "features": [
+              "FPE-ITEM-1"
+            ],
+            "state": "release"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/FPE-ITEM-LST-2",
+            "id": "FPE-ITEM-2",
+            "features": [
+              "FPE-ITEM-2"
+            ],
+            "state": "later"
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/FPE-ITEM-LST-3",
+            "id": "FPE-ITEM-3",
+            "features": [
+              "FPE-ITEM-3"
+            ],
+            "state": "deferred"
+          }
+        ],
+        "documents": {
+          "release_views.sbp.tomspecs.yaml": [
+            {
+              "path": "SBP/FPE-ITEM-LST-1",
+              "id": "FPE-ITEM-1",
+              "headline": "Order capture"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "an item: sections, areas, extracts, code, tests; verified",
+      "kind": "trace",
+      "item": "CHI-ITEM-1",
+      "section": null,
+      "routes": [
+        {
+          "path": "SBP/BRULE-RULE-LST-1",
+          "area": "CE-VA",
+          "irDocument": "CE-VA_validation.ir.yaml"
+        },
+        {
+          "path": "SBP/BRULE-RULE-LST-2",
+          "area": "CE-BR",
+          "irDocument": "CE-BR_business_rule.ir.yaml"
+        }
+      ],
+      "extracts": [
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/content",
+          "sectionId": "BRULE"
+        },
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1/content",
+          "sectionId": "FAEXM"
+        }
+      ],
+      "backlinks": {
+        "format": "codespecs-backlinks",
+        "declarations": [
+          {
+            "package": "shop_shared",
+            "file": "lib/order.dart",
+            "name": "OrderRules",
+            "docSpec": [
+              {
+                "token": "BRULE-RULE-1",
+                "description": "the customer rule"
+              }
+            ],
+            "tokens": [
+              "BRULE-RULE-1"
+            ]
+          },
+          {
+            "package": "shop_server",
+            "file": "lib/invoice.dart",
+            "name": "InvoiceWriter",
+            "docSpec": null,
+            "tokens": [
+              "BRULE-RULE-2"
+            ]
+          }
+        ]
+      },
+      "tests": [
+        {
+          "test": "test/order_rules_test.dart",
+          "sections": [
+            "BRULE-RULE-1"
+          ]
+        },
+        {
+          "test": "test/order_example_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "runs": [
+        {
+          "test": "test/order_rules_test.dart",
+          "result": "pass"
+        },
+        {
+          "test": "test/order_example_test.dart",
+          "result": "pass"
+        }
+      ],
+      "phase": null,
+      "changeItems": [],
+      "expect": {
+        "item": "CHI-ITEM-1",
+        "section": null,
+        "sections": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1",
+            "sectionId": "BRULE-RULE-1",
+            "headline": "Rule 1",
+            "changeItems": [
+              "CHI-ITEM-1"
+            ],
+            "history": {
+              "section": "SBP/BRULE-RULE-LST-1",
+              "document": "release_views.sbp.tomspecs.yaml"
+            }
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1",
+            "sectionId": "FAEXM-EXAM-1",
+            "headline": null,
+            "changeItems": [
+              "CHI-ITEM-1"
+            ],
+            "history": {
+              "section": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1",
+              "document": "release_views.sbp.tomspecs.yaml"
+            }
+          }
+        ],
+        "items": [
+          "CHI-ITEM-1"
+        ],
+        "areas": [
+          {
+            "path": "SBP/BRULE-RULE-LST-1",
+            "area": "CE-VA",
+            "irDocument": "CE-VA_validation.ir.yaml"
+          }
+        ],
+        "extractAreas": [
+          "CE-VA"
+        ],
+        "code": [
+          "shop_shared/lib/order.dart#OrderRules"
+        ],
+        "tests": [
+          "test/order_rules_test.dart",
+          "test/order_example_test.dart"
+        ],
+        "strip": {
+          "specified": "yes",
+          "codeSpecs": "yes",
+          "test": "yes",
+          "implemented": "yes",
+          "verified": "yes"
+        }
+      }
+    },
+    {
+      "name": "a test failed in the last run: not verified",
+      "kind": "trace",
+      "item": "CHI-ITEM-1",
+      "section": null,
+      "routes": [
+        {
+          "path": "SBP/BRULE-RULE-LST-1",
+          "area": "CE-VA",
+          "irDocument": "CE-VA_validation.ir.yaml"
+        },
+        {
+          "path": "SBP/BRULE-RULE-LST-2",
+          "area": "CE-BR",
+          "irDocument": "CE-BR_business_rule.ir.yaml"
+        }
+      ],
+      "extracts": [
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/content",
+          "sectionId": "BRULE"
+        },
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1/content",
+          "sectionId": "FAEXM"
+        }
+      ],
+      "backlinks": {
+        "format": "codespecs-backlinks",
+        "declarations": [
+          {
+            "package": "shop_shared",
+            "file": "lib/order.dart",
+            "name": "OrderRules",
+            "docSpec": [
+              {
+                "token": "BRULE-RULE-1",
+                "description": "the customer rule"
+              }
+            ],
+            "tokens": [
+              "BRULE-RULE-1"
+            ]
+          },
+          {
+            "package": "shop_server",
+            "file": "lib/invoice.dart",
+            "name": "InvoiceWriter",
+            "docSpec": null,
+            "tokens": [
+              "BRULE-RULE-2"
+            ]
+          }
+        ]
+      },
+      "tests": [
+        {
+          "test": "test/order_rules_test.dart",
+          "sections": [
+            "BRULE-RULE-1"
+          ]
+        },
+        {
+          "test": "test/order_example_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "runs": [
+        {
+          "test": "test/order_rules_test.dart",
+          "result": "pass"
+        },
+        {
+          "test": "test/order_example_test.dart",
+          "result": "fail"
+        }
+      ],
+      "phase": null,
+      "changeItems": [],
+      "expect": {
+        "item": "CHI-ITEM-1",
+        "section": null,
+        "sections": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1",
+            "sectionId": "BRULE-RULE-1",
+            "headline": "Rule 1",
+            "changeItems": [
+              "CHI-ITEM-1"
+            ],
+            "history": {
+              "section": "SBP/BRULE-RULE-LST-1",
+              "document": "release_views.sbp.tomspecs.yaml"
+            }
+          },
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1",
+            "sectionId": "FAEXM-EXAM-1",
+            "headline": null,
+            "changeItems": [
+              "CHI-ITEM-1"
+            ],
+            "history": {
+              "section": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1",
+              "document": "release_views.sbp.tomspecs.yaml"
+            }
+          }
+        ],
+        "items": [
+          "CHI-ITEM-1"
+        ],
+        "areas": [
+          {
+            "path": "SBP/BRULE-RULE-LST-1",
+            "area": "CE-VA",
+            "irDocument": "CE-VA_validation.ir.yaml"
+          }
+        ],
+        "extractAreas": [
+          "CE-VA"
+        ],
+        "code": [
+          "shop_shared/lib/order.dart#OrderRules"
+        ],
+        "tests": [
+          "test/order_rules_test.dart",
+          "test/order_example_test.dart"
+        ],
+        "strip": {
+          "specified": "yes",
+          "codeSpecs": "yes",
+          "test": "yes",
+          "implemented": "yes",
+          "verified": "no"
+        }
+      }
+    },
+    {
+      "name": "a qualified taken-in item traces like an own item",
+      "kind": "trace",
+      "item": "1.4.1:CHI-ITEM-3",
+      "section": null,
+      "routes": [
+        {
+          "path": "SBP/BRULE-RULE-LST-1",
+          "area": "CE-VA",
+          "irDocument": "CE-VA_validation.ir.yaml"
+        },
+        {
+          "path": "SBP/BRULE-RULE-LST-2",
+          "area": "CE-BR",
+          "irDocument": "CE-BR_business_rule.ir.yaml"
+        }
+      ],
+      "extracts": [
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/content",
+          "sectionId": "BRULE"
+        },
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1/content",
+          "sectionId": "FAEXM"
+        }
+      ],
+      "backlinks": {
+        "format": "codespecs-backlinks",
+        "declarations": [
+          {
+            "package": "shop_shared",
+            "file": "lib/order.dart",
+            "name": "OrderRules",
+            "docSpec": [
+              {
+                "token": "BRULE-RULE-1",
+                "description": "the customer rule"
+              }
+            ],
+            "tokens": [
+              "BRULE-RULE-1"
+            ]
+          },
+          {
+            "package": "shop_server",
+            "file": "lib/invoice.dart",
+            "name": "InvoiceWriter",
+            "docSpec": null,
+            "tokens": [
+              "BRULE-RULE-2"
+            ]
+          }
+        ]
+      },
+      "tests": [
+        {
+          "test": "test/order_rules_test.dart",
+          "sections": [
+            "BRULE-RULE-1"
+          ]
+        },
+        {
+          "test": "test/order_example_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "runs": null,
+      "phase": null,
+      "changeItems": [],
+      "expect": {
+        "item": "1.4.1:CHI-ITEM-3",
+        "section": null,
+        "sections": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-2",
+            "sectionId": "BRULE-RULE-2",
+            "headline": "Rule 2",
+            "changeItems": [
+              "CHI-ITEM-2",
+              "1.4.1:CHI-ITEM-3"
+            ],
+            "history": {
+              "section": "SBP/BRULE-RULE-LST-2",
+              "document": "release_views.sbp.tomspecs.yaml"
+            }
+          }
+        ],
+        "items": [
+          "1.4.1:CHI-ITEM-3"
+        ],
+        "areas": [
+          {
+            "path": "SBP/BRULE-RULE-LST-2",
+            "area": "CE-BR",
+            "irDocument": "CE-BR_business_rule.ir.yaml"
+          }
+        ],
+        "extractAreas": [],
+        "code": [
+          "shop_server/lib/invoice.dart#InvoiceWriter"
+        ],
+        "tests": [],
+        "strip": {
+          "specified": "yes",
+          "codeSpecs": "no",
+          "test": "no",
+          "implemented": "yes",
+          "verified": "notAvailable"
+        }
+      }
+    },
+    {
+      "name": "missing inputs are notAvailable",
+      "kind": "trace",
+      "item": "CHI-ITEM-2",
+      "section": null,
+      "routes": null,
+      "extracts": null,
+      "backlinks": null,
+      "tests": null,
+      "runs": null,
+      "phase": null,
+      "changeItems": [],
+      "expect": {
+        "item": "CHI-ITEM-2",
+        "section": null,
+        "sections": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-2",
+            "sectionId": "BRULE-RULE-2",
+            "headline": "Rule 2",
+            "changeItems": [
+              "CHI-ITEM-2",
+              "1.4.1:CHI-ITEM-3"
+            ],
+            "history": {
+              "section": "SBP/BRULE-RULE-LST-2",
+              "document": "release_views.sbp.tomspecs.yaml"
+            }
+          }
+        ],
+        "items": [
+          "CHI-ITEM-2"
+        ],
+        "areas": "notAvailable",
+        "extractAreas": "notAvailable",
+        "code": "notAvailable",
+        "tests": "notAvailable",
+        "strip": {
+          "specified": "yes",
+          "codeSpecs": "notAvailable",
+          "test": "notAvailable",
+          "implemented": "notAvailable",
+          "verified": "notAvailable"
+        }
+      }
+    },
+    {
+      "name": "before Phase 4: the later columns notApplicable",
+      "kind": "trace",
+      "item": "CHI-ITEM-2",
+      "section": null,
+      "routes": [
+        {
+          "path": "SBP/BRULE-RULE-LST-1",
+          "area": "CE-VA",
+          "irDocument": "CE-VA_validation.ir.yaml"
+        },
+        {
+          "path": "SBP/BRULE-RULE-LST-2",
+          "area": "CE-BR",
+          "irDocument": "CE-BR_business_rule.ir.yaml"
+        }
+      ],
+      "extracts": [
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/content",
+          "sectionId": "BRULE"
+        },
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1/content",
+          "sectionId": "FAEXM"
+        }
+      ],
+      "backlinks": {
+        "format": "codespecs-backlinks",
+        "declarations": [
+          {
+            "package": "shop_shared",
+            "file": "lib/order.dart",
+            "name": "OrderRules",
+            "docSpec": [
+              {
+                "token": "BRULE-RULE-1",
+                "description": "the customer rule"
+              }
+            ],
+            "tokens": [
+              "BRULE-RULE-1"
+            ]
+          },
+          {
+            "package": "shop_server",
+            "file": "lib/invoice.dart",
+            "name": "InvoiceWriter",
+            "docSpec": null,
+            "tokens": [
+              "BRULE-RULE-2"
+            ]
+          }
+        ]
+      },
+      "tests": [
+        {
+          "test": "test/order_rules_test.dart",
+          "sections": [
+            "BRULE-RULE-1"
+          ]
+        },
+        {
+          "test": "test/order_example_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "runs": null,
+      "phase": 3,
+      "changeItems": [],
+      "expect": {
+        "item": "CHI-ITEM-2",
+        "section": null,
+        "sections": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-2",
+            "sectionId": "BRULE-RULE-2",
+            "headline": "Rule 2",
+            "changeItems": [
+              "CHI-ITEM-2",
+              "1.4.1:CHI-ITEM-3"
+            ],
+            "history": {
+              "section": "SBP/BRULE-RULE-LST-2",
+              "document": "release_views.sbp.tomspecs.yaml"
+            }
+          }
+        ],
+        "items": [
+          "CHI-ITEM-2"
+        ],
+        "areas": [
+          {
+            "path": "SBP/BRULE-RULE-LST-2",
+            "area": "CE-BR",
+            "irDocument": "CE-BR_business_rule.ir.yaml"
+          }
+        ],
+        "extractAreas": [],
+        "code": [
+          "shop_server/lib/invoice.dart#InvoiceWriter"
+        ],
+        "tests": [],
+        "strip": {
+          "specified": "yes",
+          "codeSpecs": "notApplicable",
+          "test": "notApplicable",
+          "implemented": "notApplicable",
+          "verified": "notApplicable"
+        }
+      }
+    },
+    {
+      "name": "an item no section names",
+      "kind": "trace",
+      "item": "CHI-ITEM-9",
+      "section": null,
+      "routes": [
+        {
+          "path": "SBP/BRULE-RULE-LST-1",
+          "area": "CE-VA",
+          "irDocument": "CE-VA_validation.ir.yaml"
+        },
+        {
+          "path": "SBP/BRULE-RULE-LST-2",
+          "area": "CE-BR",
+          "irDocument": "CE-BR_business_rule.ir.yaml"
+        }
+      ],
+      "extracts": [
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/content",
+          "sectionId": "BRULE"
+        },
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1/content",
+          "sectionId": "FAEXM"
+        }
+      ],
+      "backlinks": {
+        "format": "codespecs-backlinks",
+        "declarations": [
+          {
+            "package": "shop_shared",
+            "file": "lib/order.dart",
+            "name": "OrderRules",
+            "docSpec": [
+              {
+                "token": "BRULE-RULE-1",
+                "description": "the customer rule"
+              }
+            ],
+            "tokens": [
+              "BRULE-RULE-1"
+            ]
+          },
+          {
+            "package": "shop_server",
+            "file": "lib/invoice.dart",
+            "name": "InvoiceWriter",
+            "docSpec": null,
+            "tokens": [
+              "BRULE-RULE-2"
+            ]
+          }
+        ]
+      },
+      "tests": [
+        {
+          "test": "test/order_rules_test.dart",
+          "sections": [
+            "BRULE-RULE-1"
+          ]
+        },
+        {
+          "test": "test/order_example_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "runs": null,
+      "phase": null,
+      "changeItems": [],
+      "expect": {
+        "item": "CHI-ITEM-9",
+        "section": null,
+        "sections": [],
+        "items": [],
+        "areas": [],
+        "extractAreas": [],
+        "code": [],
+        "tests": [],
+        "strip": {
+          "specified": "no",
+          "codeSpecs": "no",
+          "test": "no",
+          "implemented": "no",
+          "verified": "notAvailable"
+        }
+      }
+    },
+    {
+      "name": "a category F item verified by red-green evidence",
+      "kind": "trace",
+      "item": "CHI-ITEM-2",
+      "section": null,
+      "routes": [
+        {
+          "path": "SBP/BRULE-RULE-LST-1",
+          "area": "CE-VA",
+          "irDocument": "CE-VA_validation.ir.yaml"
+        },
+        {
+          "path": "SBP/BRULE-RULE-LST-2",
+          "area": "CE-BR",
+          "irDocument": "CE-BR_business_rule.ir.yaml"
+        }
+      ],
+      "extracts": [
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/content",
+          "sectionId": "BRULE"
+        },
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1/content",
+          "sectionId": "FAEXM"
+        }
+      ],
+      "backlinks": {
+        "format": "codespecs-backlinks",
+        "declarations": [
+          {
+            "package": "shop_shared",
+            "file": "lib/order.dart",
+            "name": "OrderRules",
+            "docSpec": [
+              {
+                "token": "BRULE-RULE-1",
+                "description": "the customer rule"
+              }
+            ],
+            "tokens": [
+              "BRULE-RULE-1"
+            ]
+          },
+          {
+            "package": "shop_server",
+            "file": "lib/invoice.dart",
+            "name": "InvoiceWriter",
+            "docSpec": null,
+            "tokens": [
+              "BRULE-RULE-2"
+            ]
+          }
+        ]
+      },
+      "tests": [
+        {
+          "test": "test/order_rules_test.dart",
+          "sections": [
+            "BRULE-RULE-1"
+          ]
+        },
+        {
+          "test": "test/order_example_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "runs": null,
+      "phase": null,
+      "changeItems": [
+        {
+          "id": "CHI-ITEM-2",
+          "category": "fDefect",
+          "evidence": [
+            {
+              "side": "base",
+              "result": "fail"
+            },
+            {
+              "side": "release",
+              "result": "pass"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "item": "CHI-ITEM-2",
+        "section": null,
+        "sections": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-2",
+            "sectionId": "BRULE-RULE-2",
+            "headline": "Rule 2",
+            "changeItems": [
+              "CHI-ITEM-2",
+              "1.4.1:CHI-ITEM-3"
+            ],
+            "history": {
+              "section": "SBP/BRULE-RULE-LST-2",
+              "document": "release_views.sbp.tomspecs.yaml"
+            }
+          }
+        ],
+        "items": [
+          "CHI-ITEM-2"
+        ],
+        "areas": [
+          {
+            "path": "SBP/BRULE-RULE-LST-2",
+            "area": "CE-BR",
+            "irDocument": "CE-BR_business_rule.ir.yaml"
+          }
+        ],
+        "extractAreas": [],
+        "code": [
+          "shop_server/lib/invoice.dart#InvoiceWriter"
+        ],
+        "tests": [],
+        "strip": {
+          "specified": "yes",
+          "codeSpecs": "no",
+          "test": "no",
+          "implemented": "yes",
+          "verified": "yes"
+        }
+      }
+    },
+    {
+      "name": "a category F item without evidence: not verified",
+      "kind": "trace",
+      "item": "CHI-ITEM-2",
+      "section": null,
+      "routes": [
+        {
+          "path": "SBP/BRULE-RULE-LST-1",
+          "area": "CE-VA",
+          "irDocument": "CE-VA_validation.ir.yaml"
+        },
+        {
+          "path": "SBP/BRULE-RULE-LST-2",
+          "area": "CE-BR",
+          "irDocument": "CE-BR_business_rule.ir.yaml"
+        }
+      ],
+      "extracts": [
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/content",
+          "sectionId": "BRULE"
+        },
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1/content",
+          "sectionId": "FAEXM"
+        }
+      ],
+      "backlinks": {
+        "format": "codespecs-backlinks",
+        "declarations": [
+          {
+            "package": "shop_shared",
+            "file": "lib/order.dart",
+            "name": "OrderRules",
+            "docSpec": [
+              {
+                "token": "BRULE-RULE-1",
+                "description": "the customer rule"
+              }
+            ],
+            "tokens": [
+              "BRULE-RULE-1"
+            ]
+          },
+          {
+            "package": "shop_server",
+            "file": "lib/invoice.dart",
+            "name": "InvoiceWriter",
+            "docSpec": null,
+            "tokens": [
+              "BRULE-RULE-2"
+            ]
+          }
+        ]
+      },
+      "tests": [
+        {
+          "test": "test/order_rules_test.dart",
+          "sections": [
+            "BRULE-RULE-1"
+          ]
+        },
+        {
+          "test": "test/order_example_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "runs": null,
+      "phase": null,
+      "changeItems": [
+        {
+          "id": "CHI-ITEM-2",
+          "category": "fDefect",
+          "evidence": []
+        }
+      ],
+      "expect": {
+        "item": "CHI-ITEM-2",
+        "section": null,
+        "sections": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-2",
+            "sectionId": "BRULE-RULE-2",
+            "headline": "Rule 2",
+            "changeItems": [
+              "CHI-ITEM-2",
+              "1.4.1:CHI-ITEM-3"
+            ],
+            "history": {
+              "section": "SBP/BRULE-RULE-LST-2",
+              "document": "release_views.sbp.tomspecs.yaml"
+            }
+          }
+        ],
+        "items": [
+          "CHI-ITEM-2"
+        ],
+        "areas": [
+          {
+            "path": "SBP/BRULE-RULE-LST-2",
+            "area": "CE-BR",
+            "irDocument": "CE-BR_business_rule.ir.yaml"
+          }
+        ],
+        "extractAreas": [],
+        "code": [
+          "shop_server/lib/invoice.dart#InvoiceWriter"
+        ],
+        "tests": [],
+        "strip": {
+          "specified": "yes",
+          "codeSpecs": "no",
+          "test": "no",
+          "implemented": "yes",
+          "verified": "no"
+        }
+      }
+    },
+    {
+      "name": "a section back to its items",
+      "kind": "trace",
+      "item": null,
+      "section": "SBP/BRULE-RULE-LST-1",
+      "routes": [
+        {
+          "path": "SBP/BRULE-RULE-LST-1",
+          "area": "CE-VA",
+          "irDocument": "CE-VA_validation.ir.yaml"
+        },
+        {
+          "path": "SBP/BRULE-RULE-LST-2",
+          "area": "CE-BR",
+          "irDocument": "CE-BR_business_rule.ir.yaml"
+        }
+      ],
+      "extracts": [
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/content",
+          "sectionId": "BRULE"
+        },
+        {
+          "area": "CE-VA",
+          "path": "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1/content",
+          "sectionId": "FAEXM"
+        }
+      ],
+      "backlinks": {
+        "format": "codespecs-backlinks",
+        "declarations": [
+          {
+            "package": "shop_shared",
+            "file": "lib/order.dart",
+            "name": "OrderRules",
+            "docSpec": [
+              {
+                "token": "BRULE-RULE-1",
+                "description": "the customer rule"
+              }
+            ],
+            "tokens": [
+              "BRULE-RULE-1"
+            ]
+          },
+          {
+            "package": "shop_server",
+            "file": "lib/invoice.dart",
+            "name": "InvoiceWriter",
+            "docSpec": null,
+            "tokens": [
+              "BRULE-RULE-2"
+            ]
+          }
+        ]
+      },
+      "tests": [
+        {
+          "test": "test/order_rules_test.dart",
+          "sections": [
+            "BRULE-RULE-1"
+          ]
+        },
+        {
+          "test": "test/order_example_test.dart",
+          "sections": [
+            "SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1"
+          ]
+        }
+      ],
+      "runs": null,
+      "phase": null,
+      "changeItems": [],
+      "expect": {
+        "item": null,
+        "section": "SBP/BRULE-RULE-LST-1",
+        "sections": [
+          {
+            "document": "release_views.sbp.tomspecs.yaml",
+            "path": "SBP/BRULE-RULE-LST-1",
+            "sectionId": "BRULE-RULE-1",
+            "headline": "Rule 1",
+            "changeItems": [
+              "CHI-ITEM-1"
+            ],
+            "history": {
+              "section": "SBP/BRULE-RULE-LST-1",
+              "document": "release_views.sbp.tomspecs.yaml"
+            }
+          }
+        ],
+        "items": [
+          "CHI-ITEM-1"
+        ],
+        "areas": [
+          {
+            "path": "SBP/BRULE-RULE-LST-1",
+            "area": "CE-VA",
+            "irDocument": "CE-VA_validation.ir.yaml"
+          }
+        ],
+        "extractAreas": [
+          "CE-VA"
+        ],
+        "code": [
+          "shop_shared/lib/order.dart#OrderRules"
+        ],
+        "tests": [
+          "test/order_rules_test.dart",
+          "test/order_example_test.dart"
+        ],
+        "strip": {
+          "specified": "yes",
+          "codeSpecs": "yes",
+          "test": "yes",
+          "implemented": "yes",
+          "verified": "notAvailable"
+        }
+      }
+    }
+  ]
+}

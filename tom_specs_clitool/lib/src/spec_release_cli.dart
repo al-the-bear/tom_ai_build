@@ -6769,3 +6769,699 @@ String _worklistReport(
     ..writeln(embeddedYamlFence(writeEmbeddedYaml(w.toJson())));
   return b.toString();
 }
+
+// ---------------------------------------------------------------------------
+// :spec-release-view, :spec-release-notes, :spec-trace
+// ---------------------------------------------------------------------------
+
+/// The DocSpecs schema of the release notes.
+const kReleaseNotesDocSpec = 'release-notes/1.0';
+
+/// The release of [folder] read with its documents: the release, the
+/// release document's file name, and the documents of `documents/` by name.
+(SpecRelease, String, Map<String, SpecDocument>) _readReleaseFolder(
+  String folder,
+) {
+  if (!Directory(folder).existsSync()) {
+    throw _UsageError('no such folder: $folder');
+  }
+  final prmPath = _basePrmOf(folder);
+  final prmName = p.basename(prmPath);
+  final prm = _decode(prmPath).document;
+  final docs = {
+    for (final e in _releaseDocuments(folder).entries)
+      e.key: e.value.contents.document,
+  };
+  final SpecRelease? release;
+  try {
+    release = SpecRelease.read(
+      SpecDocumentSet(somSpecModel, {prmName: prm, ...docs}),
+    );
+  } on SpecDocumentSetError catch (x) {
+    throw _Refused({
+      'refused': {'code': 'setRefused', 'folder': folder, 'message': '$x'},
+    }, 'the documents of $folder do not form a set: $x');
+  }
+  if (release == null) {
+    throw _Refused({
+      'refused': {'code': 'prmInvalid', 'file': prmPath},
+    }, '$prmPath holds no release');
+  }
+  return (release, prmName, docs);
+}
+
+/// Refuses an `--out` that would write over a document of record of
+/// [folder] or its rendition.
+void _guardOut(String? out, String folder) {
+  if (out == null) return;
+  final abs = p.normalize(p.absolute(out));
+  final root = p.normalize(p.absolute(folder));
+  if ((p.isWithin(root, abs) || p.dirname(abs) == root) &&
+      RegExp(r'\.tomspecs\.(yaml|md)$').hasMatch(abs)) {
+    throw _UsageError(
+      '--out $out would write over a document of the release folder; '
+      'a view is written beside it, never over a document of record',
+    );
+  }
+}
+
+/// `:spec-release-view` options.
+ArgParser specReleaseViewParser() => ArgParser()
+  ..addOption(
+    'release',
+    help: 'The release folder: its *.prm.tomspecs.yaml and documents/.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'later',
+    help:
+        'What is done with an item of a feature the release does not '
+        'deliver: marked (its headline says later or deferred) or omitted.',
+    allowed: ['marked', 'omitted'],
+    defaultsTo: 'marked',
+  )
+  ..addOption(
+    'path',
+    help: 'Only this document path and what is below it.',
+    valueHelp: 'doc path',
+  )
+  ..addOption(
+    'out',
+    help: 'Write the view (Markdown) to this file, never a document of record.',
+    valueHelp: 'file.md',
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _releaseViewUsage =
+    'spec-release-view --release <folder> [--later marked|omitted] '
+    '[--path <doc path>] [--out <file.md>]';
+
+/// `:spec-release-view`: the release's documents filtered by the features
+/// its `PRM` delivers. It only reads, except the view `--out` names.
+///
+/// Exit codes: `0` written or printed; `2` a usage error or a refusal.
+Future<int> runSpecReleaseView(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _releaseViewUsage,
+  "Render a release's documents filtered by the features it delivers: the "
+  'items of later stages marked as later (or deferred), or left out.',
+  specReleaseViewParser(),
+  arguments,
+  out,
+  err,
+  _releaseViewCommand,
+);
+
+int _releaseViewCommand(ArgResults r, StringSink o) {
+  final folder = _required(r, 'release');
+  final outFile = r.option('out');
+  _guardOut(outFile, folder);
+  final (release, _, docs) = _readReleaseFolder(folder);
+  final features = releaseViewFeatures(release);
+  final view = releaseView(
+    docs,
+    features: features,
+    later: SpecReleaseViewLater.values.byName(r.option('later')!),
+    path: r.option('path'),
+  );
+  final part = release.release;
+  final b = StringBuffer()
+    ..writeln(
+      '<!-- release view: ${part.product ?? '?'}@${part.version ?? '?'}; '
+      'later=${view.later.name}'
+      '${view.path == null ? '' : '; path=${view.path}'} -->',
+    );
+  for (final MapEntry(key: name, value: doc) in view.documents.entries) {
+    final stripped = SpecDocumentStrip.strip(
+      doc,
+      const SpecStripOptions(drop: {'comments'}),
+    ).document;
+    b
+      ..writeln()
+      ..writeln('<!-- document: $name -->')
+      ..write(stripped.toMarkdown(somSpecModel));
+  }
+  final markdown = b.toString();
+  if (outFile != null) _writeFile(outFile, markdown);
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({
+        ...view.toJson(),
+        'release': folder,
+        'documents': view.documents.keys.toList(),
+        'written': outFile,
+      }),
+    );
+  } else if (outFile == null) {
+    o.write(markdown);
+  } else {
+    for (final i in view.items) {
+      if (i.state == SpecReleaseViewState.release) continue;
+      o.writeln(
+        '${i.state.name.toUpperCase().padRight(8)} ${i.document} ${i.id}',
+      );
+    }
+    o.writeln(
+      'release-view: ${features.length} feature(s) delivered, '
+      '${view.items.where((i) => i.state != SpecReleaseViewState.release).length} '
+      'item(s) ${view.later == SpecReleaseViewLater.marked ? 'marked' : 'left out'}; '
+      'wrote $outFile',
+    );
+  }
+  return 0;
+}
+
+/// `:spec-release-notes` options.
+ArgParser specReleaseNotesParser() => ArgParser()
+  ..addOption(
+    'release',
+    help: 'The release folder: its *.prm.tomspecs.yaml and documents/.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'base',
+    help:
+        "The base release's folder, for the base-to-release diff; not with "
+        'an initial development.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'out',
+    help: 'Write the notes (DocSpecs $kReleaseNotesDocSpec) to this file.',
+    valueHelp: 'file.md',
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _releaseNotesUsage =
+    'spec-release-notes --release <folder> [--base <folder>] [--out <file.md>]';
+
+/// `:spec-release-notes`: the release's change set, what was delivered and
+/// the base-to-release diff summary. It only reads, except `--out`.
+///
+/// Exit codes: `0` written or printed; `2` a usage error or a refusal.
+Future<int> runSpecReleaseNotes(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _releaseNotesUsage,
+  'Write the notes of a release: its change set, what was delivered and '
+  'what not, and the summary of the diff from its base.',
+  specReleaseNotesParser(),
+  arguments,
+  out,
+  err,
+  _releaseNotesCommand,
+);
+
+int _releaseNotesCommand(ArgResults r, StringSink o) {
+  final folder = _required(r, 'release');
+  final outFile = r.option('out');
+  _guardOut(outFile, folder);
+  final (release, _, docs) = _readReleaseFolder(folder);
+  final initial = release.release.kind == 'initial';
+  final baseDir = r.option('base');
+  if (initial && baseDir != null) {
+    throw const _UsageError('an initial development has no base: no --base');
+  }
+  if (!initial && baseDir == null) {
+    throw const _UsageError(
+      'give --base, the base release folder (only an initial development '
+      'has none)',
+    );
+  }
+  SpecDiff? diff;
+  if (baseDir != null) {
+    final (base, _, baseDocs) = _readReleaseFolder(baseDir);
+    try {
+      diff = specDiff(
+        somSpecModel,
+        from: baseDocs,
+        to: docs,
+        fromLabel: base.release.version ?? baseDir,
+        toLabel: release.release.version ?? folder,
+      );
+    } on SpecDiffRefusal catch (x) {
+      throw _Refused({'refused': x.toJson()}, x.message);
+    }
+  }
+  final notes = releaseNotes(release, diff: diff);
+  final markdown = _releaseNotesReport(notes);
+  final violations = DocSpecsValidator(
+    DocSpecsSchema.fromYamlText(
+      tomSpecsBundledDocSpecsSchemas[kReleaseNotesDocSpec]!,
+    ),
+    schemas: tomSpecsSchemaResolver(),
+  ).validateMarkdown(markdown);
+  if (violations.isNotEmpty) {
+    throw _Refused(
+      {
+        'refused': {
+          'code': 'notesInvalid',
+          'violations': [
+            for (final v in violations)
+              {'rule': v.rule.name, 'line': v.line, 'message': v.message},
+          ],
+        },
+      },
+      'the notes do not pass $kReleaseNotesDocSpec: '
+      '${violations.first.message}',
+    );
+  }
+  if (outFile != null) _writeFile(outFile, markdown);
+  if (r.flag('json')) {
+    o.writeln(jsonEncode({...notes.toJson(), 'written': outFile}));
+  } else if (outFile == null) {
+    o.write(markdown);
+  } else {
+    o.writeln(
+      'release-notes: ${notes.items.length} change item(s)'
+      '${notes.released ? ', ${notes.delivered.length} delivered' : ''}'
+      '${notes.diff == null ? '' : ', ${notes.diff!.length} document(s) compared'}; '
+      'wrote $outFile',
+    );
+  }
+  return 0;
+}
+
+/// The release notes (DocSpecs `release-notes/1.0`).
+String _releaseNotesReport(SpecReleaseNotes n) {
+  String cell(Object? s) =>
+      s == null || '$s'.isEmpty ? '—' : '$s'.replaceAll('|', r'\|');
+  final b = StringBuffer()
+    ..writeln('<!-- docspec: $kReleaseNotesDocSpec -->')
+    ..writeln(
+      '# <!--[RELEASENOTES]--> Release Notes: ${n.product ?? '?'} '
+      '${n.version ?? '?'}',
+    )
+    ..writeln()
+    ..writeln('## <!--[SUMMARY]--> Summary')
+    ..writeln()
+    ..writeln('Product: ${n.product ?? '-'}')
+    ..writeln('Version: ${n.version ?? '-'}')
+    ..writeln('Kind: ${n.kind ?? '-'}')
+    ..writeln('Status: ${n.status ?? '-'}')
+    ..writeln('Base: ${n.base == null || n.base!.isEmpty ? '-' : n.base}')
+    ..writeln('Items: ${n.items.length}')
+    ..writeln()
+    ..writeln('## <!--[CHANGES]--> Changes')
+    ..writeln();
+  if (n.items.isEmpty) {
+    b.writeln('The change set is empty.');
+  } else {
+    b
+      ..writeln('| Item | Title | Category | Status |')
+      ..writeln('| --- | --- | --- | --- |');
+    for (final i in n.items) {
+      b.writeln(
+        '| ${i.id} | ${cell(i.title)} | ${cell(i.category)} | '
+        '${cell(i.status)} |',
+      );
+    }
+  }
+  b
+    ..writeln()
+    ..writeln('## <!--[DELIVERY]--> Delivery')
+    ..writeln();
+  if (!n.released) {
+    b.writeln(
+      'The release is ${n.status ?? 'not released'}: its delivery record '
+      'counts once it is released.',
+    );
+  } else {
+    b.writeln(
+      'Delivered: '
+      '${n.delivered.isEmpty ? 'none' : n.delivered.map((i) => i.id).join(', ')}.',
+    );
+    b.writeln();
+    b.writeln(
+      'Not delivered: '
+      '${n.notDelivered.isEmpty ? 'none' : n.notDelivered.map((i) => i.id).join(', ')}.',
+    );
+  }
+  b
+    ..writeln()
+    ..writeln('## <!--[DIFF]--> Changes From the Base')
+    ..writeln();
+  final diff = n.diff;
+  if (diff == null) {
+    b.writeln(
+      'An initial development has no base: the change set above is the '
+      'release.',
+    );
+  } else if (diff.every((d) => d.counts.values.every((c) => c == 0))) {
+    b.writeln('No document changed from the base.');
+  } else {
+    b
+      ..writeln('| Document | Added | Removed | Moved | Changed |')
+      ..writeln('| --- | --- | --- | --- | --- |');
+    for (final d in diff) {
+      b.writeln(
+        '| ${d.document} | ${d.counts['added']} | ${d.counts['removed']} | '
+        '${d.counts['moved']} | ${d.counts['changed']} |',
+      );
+    }
+    for (final d in diff) {
+      if (d.sections.isEmpty) continue;
+      b
+        ..writeln()
+        ..writeln('Sections changed in ${d.document}:')
+        ..writeln();
+      for (final s in d.sections) {
+        b.writeln('- ${s.isEmpty ? '(the document)' : s}');
+      }
+    }
+  }
+  return b.toString();
+}
+
+/// `:spec-trace` options.
+ArgParser specTraceParser() => ArgParser()
+  ..addOption(
+    'release',
+    help: 'The release folder: its *.prm.tomspecs.yaml and documents/.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'item',
+    help:
+        'The change item traced: CHI-ITEM-<n>, or a taken-in item '
+        '<version>:CHI-ITEM-<n>.',
+    valueHelp: 'id',
+  )
+  ..addOption(
+    'section',
+    help: 'Instead of --item: the document path traced back to its items.',
+    valueHelp: 'doc path',
+  )
+  ..addOption(
+    'extracts',
+    help: 'The CodeSpecs extract folder (CE-*.extract.yaml).',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'backlinks',
+    help: 'The back-link index (:codespecs-validate --backlinks).',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'tests-map',
+    help: 'The Phase 5 test mapping (tests: [{test, sections}]).',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'evidence',
+    help:
+        "The release's recorded test runs (*.testrun.yaml / *.testrun.json: "
+        'date, results [{test, result}]); the newest counts.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'phase',
+    help: "The release's phase: the columns of later phases are notApplicable.",
+    valueHelp: 'n',
+  )
+  ..addOption(
+    'out',
+    help: 'Write the trace (Markdown) to this file.',
+    valueHelp: 'file.md',
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _traceUsage =
+    'spec-trace --release <folder> (--item <id> | --section <path>) '
+    '[--extracts <dir>] [--backlinks <file>] [--tests-map <file>] '
+    '[--evidence <dir>] [--out <file.md>]';
+
+/// `:spec-trace`: from a change item to its sections, areas, code and
+/// tests, or from a section back to its items, with the trace strip. It
+/// only reads, except `--out`.
+///
+/// Exit codes: `0` traced; `2` a usage error or a refusal.
+Future<int> runSpecTrace(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _traceUsage,
+  'Trace a change item to the sections whose heading change ids name it, '
+  'the CodeSpecs areas they route to, the code citing them and the tests '
+  'mapped to them; or a section back to its items.',
+  specTraceParser(),
+  arguments,
+  out,
+  err,
+  _traceCommand,
+);
+
+/// The newest recorded test run of [dir].
+List<SpecTraceRun> _readRuns(String dir) {
+  if (!Directory(dir).existsSync()) throw _UsageError('no such folder: $dir');
+  final files =
+      Directory(dir)
+          .listSync()
+          .whereType<File>()
+          .where((f) => RegExp(r'\.testrun\.(ya?ml|json)$').hasMatch(f.path))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+  (String, List<SpecTraceRun>)? newest;
+  for (final f in files) {
+    final parsed = parseEmbeddedYaml(f.readAsStringSync());
+    final v = parsed.value;
+    if (parsed.errors.isNotEmpty || v is! Map || v['results'] is! List) {
+      throw _UsageError('${f.path} is no test run (date, results)');
+    }
+    final runs = [
+      for (final x in (v['results'] as List))
+        if (x is Map && x['test'] is String && x['result'] is String)
+          SpecTraceRun(x['test'] as String, x['result'] as String),
+    ];
+    final date = '${v['date'] ?? ''}';
+    if (newest == null || date.compareTo(newest.$1) >= 0) {
+      newest = (date, runs);
+    }
+  }
+  return newest?.$2 ?? const [];
+}
+
+int _traceCommand(ArgResults r, StringSink o) {
+  final folder = _required(r, 'release');
+  final item = r.option('item');
+  final section = r.option('section');
+  if ((item == null) == (section == null)) {
+    throw const _UsageError('give either --item or --section');
+  }
+  if (item != null && !kChangeItemPattern.hasMatch(item)) {
+    throw _UsageError(
+      '--item $item is neither CHI-ITEM-<n> nor <version>:CHI-ITEM-<n>',
+    );
+  }
+  final phaseText = r.option('phase');
+  final phase = phaseText == null ? null : int.tryParse(phaseText);
+  if (phaseText != null && phase == null) {
+    throw _UsageError('--phase takes a number, not "$phaseText"');
+  }
+  final outFile = r.option('out');
+  _guardOut(outFile, folder);
+  final (release, _, docs) = _readReleaseFolder(folder);
+
+  // The routing of every document: its feedsCode nodes, by area.
+  final routes = <SpecTraceRoute>[];
+  for (final doc in docs.values) {
+    final List<CodeSpecsRouting> routings;
+    try {
+      routings = CodeSpecsExtractor(
+        model: somSpecModel,
+        document: doc,
+        catalog: somCodeSpecsAreas,
+      ).routings();
+    } on Object {
+      continue;
+    }
+    for (final x in routings) {
+      if (x.verdict != CodeSpecsRoutingVerdict.feedsCode) continue;
+      for (final v in x.values) {
+        final area = somCodeSpecsAreas.byPart(v);
+        if (area == null) continue;
+        routes.add(
+          SpecTraceRoute(
+            x.path,
+            area.code,
+            'irspecs/${codeSpecsIrDocument(area)}',
+          ),
+        );
+      }
+    }
+  }
+
+  List<SpecTraceExtractEntry>? extracts;
+  final extractsDir = r.option('extracts');
+  if (extractsDir != null) {
+    if (!Directory(extractsDir).existsSync()) {
+      throw _UsageError('no such folder: $extractsDir');
+    }
+    extracts = [];
+    final files =
+        Directory(extractsDir)
+            .listSync()
+            .whereType<File>()
+            .where(
+              (f) =>
+                  p.basename(f.path).startsWith('CE-') &&
+                  f.path.endsWith('.extract.yaml'),
+            )
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
+    for (final f in files) {
+      final CodeSpecsExtract x;
+      try {
+        x = CodeSpecsExtract.fromYaml(f.readAsStringSync(), source: f.path);
+      } on Object catch (e) {
+        throw _UsageError('${f.path} does not read: $e');
+      }
+      for (final e in x.entries) {
+        extracts.add(SpecTraceExtractEntry(e.areaCode, e.path, e.sectionId));
+        if (e.instanceId != null) {
+          extracts.add(
+            SpecTraceExtractEntry(e.areaCode, e.path, e.instanceId!),
+          );
+        }
+      }
+    }
+  }
+  Map<String, Object?>? backlinks;
+  final backlinksPath = r.option('backlinks');
+  if (backlinksPath != null) {
+    final Object? json;
+    try {
+      json = jsonDecode(_readFile(backlinksPath));
+    } on FormatException catch (x) {
+      throw _UsageError('$backlinksPath is no JSON: ${x.message}');
+    }
+    if (json is! Map<String, Object?> ||
+        json['format'] != 'codespecs-backlinks') {
+      throw _UsageError('$backlinksPath is no codespecs-backlinks index');
+    }
+    backlinks = json;
+  }
+  List<SpecImpactTestMapping>? tests;
+  final testsMap = r.option('tests-map');
+  if (testsMap != null) {
+    try {
+      tests = readImpactTestsMap(_readFile(testsMap));
+    } on SpecImpactSetRefusal catch (x) {
+      throw _UsageError('$testsMap: ${x.message}');
+    }
+  }
+  final evidence = r.option('evidence');
+  final runs = evidence == null ? null : _readRuns(evidence);
+
+  final trace = specTrace(
+    docs,
+    item: item,
+    section: section,
+    changeItems: release.changeItems,
+    routes: routes,
+    extracts: extracts,
+    backlinks: backlinks,
+    tests: tests,
+    runs: runs,
+    phase: phase,
+  );
+  final markdown = _traceReport(trace, release);
+  if (outFile != null) _writeFile(outFile, markdown);
+  if (r.flag('json')) {
+    o.writeln(jsonEncode({...trace.toJson(), 'written': outFile}));
+  } else if (outFile == null) {
+    o.write(markdown);
+  } else {
+    o.writeln(
+      'trace: ${trace.sections.length} section(s); '
+      '${[for (final e in trace.strip.entries) '${e.key} ${e.value.name}'].join(', ')}; '
+      'wrote $outFile',
+    );
+  }
+  return 0;
+}
+
+/// The trace as Markdown, for the MD Browser.
+String _traceReport(SpecTrace t, SpecRelease release) {
+  final part = release.release;
+  String list(List<String>? l) => l == null
+      ? 'not available (its input was not given)'
+      : l.isEmpty
+      ? 'none'
+      : l.map((x) => '`$x`').join(', ');
+  final b = StringBuffer()
+    ..writeln(
+      '# Trace of ${t.item ?? t.section} in ${part.product ?? '?'} '
+      '${part.version ?? '?'}',
+    )
+    ..writeln()
+    ..writeln('| ${kTraceStripColumns.join(' | ')} |')
+    ..writeln('| ${[for (final _ in kTraceStripColumns) '---'].join(' | ')} |')
+    ..writeln(
+      '| ${[for (final k in kTraceStripColumns) t.strip[k]!.name].join(' | ')} |',
+    )
+    ..writeln()
+    ..writeln('## Sections')
+    ..writeln();
+  if (t.sections.isEmpty) {
+    b.writeln('No section names it.');
+  } else {
+    for (final s in t.sections) {
+      b.writeln(
+        '- ${s.document} `${s.path}` (${s.sectionId})'
+        '${s.headline == null ? '' : ' ${s.headline}'}: '
+        '${s.changeItems.join(', ')}',
+      );
+    }
+  }
+  b
+    ..writeln()
+    ..writeln('## Items')
+    ..writeln()
+    ..writeln(list(t.items))
+    ..writeln()
+    ..writeln('## CodeSpecs')
+    ..writeln()
+    ..writeln(
+      'Areas routed: ${t.areas == null
+          ? 'not available'
+          : t.areas!.isEmpty
+          ? 'none'
+          : [for (final a in t.areas!) '${a.area} (`${a.irDocument}`)'].join(', ')}',
+    )
+    ..writeln()
+    ..writeln('Extract entries: ${list(t.extractAreas)}')
+    ..writeln()
+    ..writeln('## Code')
+    ..writeln()
+    ..writeln(list(t.code))
+    ..writeln()
+    ..writeln('## Tests')
+    ..writeln()
+    ..writeln(list(t.tests));
+  return b.toString();
+}

@@ -2624,3 +2624,80 @@ exceptions:
       exists in the Dart and TypeScript runtimes (09b_rcy3), both replaying
       `corpus/major_baseline_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: extractAreas
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release views and traces (`tom_specs_release_cycles.md`
+      §RCY-MRK-HDG): `releaseView` (the feature membership read from
+      `featureId` and the deferral from `prioritizationStatus`) and
+      `specTrace` (its `irDocument` routes, `extractAreas`, a missing input
+      `notAvailable`) exist in the Dart and TypeScript runtimes (09b_rcy4),
+      both replaying `corpus/release_views_cases.json`; the other planes port
+      them in 14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: featureId
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release views and traces (`tom_specs_release_cycles.md`
+      §RCY-MRK-HDG): `releaseView` (the feature membership read from
+      `featureId` and the deferral from `prioritizationStatus`) and
+      `specTrace` (its `irDocument` routes, `extractAreas`, a missing input
+      `notAvailable`) exist in the Dart and TypeScript runtimes (09b_rcy4),
+      both replaying `corpus/release_views_cases.json`; the other planes port
+      them in 14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: irDocument
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release views and traces (`tom_specs_release_cycles.md`
+      §RCY-MRK-HDG): `releaseView` (the feature membership read from
+      `featureId` and the deferral from `prioritizationStatus`) and
+      `specTrace` (its `irDocument` routes, `extractAreas`, a missing input
+      `notAvailable`) exist in the Dart and TypeScript runtimes (09b_rcy4),
+      both replaying `corpus/release_views_cases.json`; the other planes port
+      them in 14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: notAvailable
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release views and traces (`tom_specs_release_cycles.md`
+      §RCY-MRK-HDG): `releaseView` (the feature membership read from
+      `featureId` and the deferral from `prioritizationStatus`) and
+      `specTrace` (its `irDocument` routes, `extractAreas`, a missing input
+      `notAvailable`) exist in the Dart and TypeScript runtimes (09b_rcy4),
+      both replaying `corpus/release_views_cases.json`; the other planes port
+      them in 14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: prioritizationStatus
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release views and traces (`tom_specs_release_cycles.md`
+      §RCY-MRK-HDG): `releaseView` (the feature membership read from
+      `featureId` and the deferral from `prioritizationStatus`) and
+      `specTrace` (its `irDocument` routes, `extractAreas`, a missing input
+      `notAvailable`) exist in the Dart and TypeScript runtimes (09b_rcy4),
+      both replaying `corpus/release_views_cases.json`; the other planes port
+      them in 14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: releaseView
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release views and traces (`tom_specs_release_cycles.md`
+      §RCY-MRK-HDG): `releaseView` (the feature membership read from
+      `featureId` and the deferral from `prioritizationStatus`) and
+      `specTrace` (its `irDocument` routes, `extractAreas`, a missing input
+      `notAvailable`) exist in the Dart and TypeScript runtimes (09b_rcy4),
+      both replaying `corpus/release_views_cases.json`; the other planes port
+      them in 14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: specTrace
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: release views and traces (`tom_specs_release_cycles.md`
+      §RCY-MRK-HDG): `releaseView` (the feature membership read from
+      `featureId` and the deferral from `prioritizationStatus`) and
+      `specTrace` (its `irDocument` routes, `extractAreas`, a missing input
+      `notAvailable`) exist in the Dart and TypeScript runtimes (09b_rcy4),
+      both replaying `corpus/release_views_cases.json`; the other planes port
+      them in 14_rcy3_alfj-round-end-section-history-diff-merge.

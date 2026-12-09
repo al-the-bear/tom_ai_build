@@ -619,6 +619,24 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecConsolidate,
   ),
   _tool(
+    'spec-release-view',
+    "Render a release's documents filtered by the features it delivers",
+    specReleaseViewParser,
+    runSpecReleaseView,
+  ),
+  _tool(
+    'spec-release-notes',
+    'Write the notes of a release: change set, delivery, diff summary',
+    specReleaseNotesParser,
+    runSpecReleaseNotes,
+  ),
+  _tool(
+    'spec-trace',
+    'Trace a change item to its sections, areas, code and tests',
+    specTraceParser,
+    runSpecTrace,
+  ),
+  _tool(
     'spec-major-baseline',
     'Reset the history at a major; the clarification merge worklist and check',
     specMajorBaselineParser,

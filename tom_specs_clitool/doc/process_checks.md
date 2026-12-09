@@ -36,6 +36,9 @@ package folder does the same.
 | `:spec-sync-check` | `(--release <folder> \| --files <file>…) [--partner <folder>] [--partner-product <id>] [--agreed <folder>] [--point <id>] [--out <file.md>] [--result <file>] [--plan-out <file>] [--filed <file>] [--json]` | One verdict per shared section against the partner product and the agreed versions; see [Shared sections between products](#shared-sections-between-products). Exits `1` on differences. |
 | `:spec-sync-agree` | `--release <folder> --partner <folder> --point <id> [--decision <file>] [--date <date>] [--expected-revision <rev>] [--stage-folder <dir>] [--force-released] [--dry-run] [--json]` | Writes the agreed versions of a synchronization point that passes, the point `agreed` or `decided`; see [When a point passes](#when-a-point-passes-spec-sync-agree). |
 | `:spec-consolidate` | `(--releases <folder>… \| --tag <tag>:<folder>…) [--repo <dir>] [--major <n>] [--out <file.md>] [--json]` | What the released releases of a major delivered; see [Consolidating a major](#consolidating-a-major). Exits `1` with findings. |
+| `:spec-release-view` | `--release <folder> [--later marked\|omitted] [--path <doc path>] [--out <file.md>] [--json]` | The release's documents filtered by the features it delivers; see [Release views, notes and traces](#release-views-notes-and-traces). |
+| `:spec-release-notes` | `--release <folder> [--base <folder>] [--out <file.md>] [--json]` | The release's change set, delivery and diff summary (DocSpecs `release-notes/1.0`); see [Release views, notes and traces](#release-views-notes-and-traces). |
+| `:spec-trace` | `--release <folder> (--item <id> \| --section <path>) [--extracts <dir>] [--backlinks <file>] [--tests-map <file>] [--evidence <dir>] [--phase <n>] [--out <file.md>] [--json]` | From a change item to its sections, areas, code and tests, with the trace strip; see [Release views, notes and traces](#release-views-notes-and-traces). |
 | `:spec-major-baseline` | `--release <folder> (--previous <folder> --repo <dir> [--consolidation <file>] [--date <date>] [--author <id>] [--expected-revision <file>=<rev>] [--stage-folder <dir>] [--dry-run] \| --clarifications <file.md> [--change-item <id>] \| --check-clarifications <worklist.md>) [--backlinks <file>] [--tests-map <file>] [--json]` | The history reset at a major, and the clarification merge's worklist and check; see [The history reset at a major](#the-history-reset-at-a-major). The check exits `1` with findings. |
 
 Exit codes: `0` clean, `1` findings, `2` usage error (or a refused import).
@@ -631,6 +634,64 @@ assumes no layout of the release folders and only reads. A release whose
 (summary, delivered, not delivered, findings, and the embedded YAML section
 `RESULT` checked against `schemas/consolidation/1.0/consolidation.schema.json`),
 and the same result as `<file>.yaml` beside it.
+
+## Release views, notes and traces
+
+Three read-only commands over a release folder (its `PRM` and `documents/`),
+each with `--json` and `--out <file>`, every path an argument.
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-release-view \
+  --release products/tom_uam/releases/1.1.0 --out ztmp/view-1.1.0.md
+dart run tom_specs_clitool:tomspecs :spec-release-notes \
+  --release products/tom_uam/releases/1.1.0 \
+  --base products/tom_uam/releases/1.0.0 --out notes-1.1.0.md
+dart run tom_specs_clitool:tomspecs :spec-trace \
+  --release products/tom_uam/releases/1.1.0 --item CHI-ITEM-2 \
+  --extracts products/tom_uam/releases/1.1.0/generated-doc/codespecs_extracts \
+  --backlinks backlinks.json --tests-map tests_map.yaml --evidence runs/
+```
+
+**The view** shows what the documents say for this release. The features
+(`FPE`) it delivers are those its change items link (an item `dropped` or
+`moved` delivers none), and for an initial development also those the stages
+its items name include (`includedFeatures`). An item belongs to features when
+it is an entry of the feature register or names one in `featureId`; it is
+`release` when one of its features is delivered, `deferred` when all of them
+have the prioritization status `Deferred`, else `later`. Later and deferred
+items are marked after their headline (`--later marked`, the default) or left
+out (`--later omitted`); `--path` restricts the view to a subtree. The view is
+the documents stripped of their review annotations and rendered, written for
+the MD Browser beside the folder, never over a document of record.
+
+**The notes** (DocSpecs `release-notes/1.0`) give the change set with titles,
+categories and status, what was delivered and what not (from the delivery
+record, once the release is released), and the base-to-release diff summary:
+per document the changes counted by kind, as `:spec-diff` counts them, and
+the sections changed. An initial development has no base, and its notes list
+the change set only.
+
+**The trace** follows a change item — an own `CHI-ITEM-<n>` or a taken-in
+`<version>:CHI-ITEM-<n>`, alike — to the sections whose heading change ids
+name it, and from there to:
+
+| Column | Read from | `yes` when |
+| --- | --- | --- |
+| `specified` | the heading change ids | a section names the item |
+| `codeSpecs` | `--extracts`, the extract folder | an extract entry lies at or below a section |
+| `test` | `--tests-map`, the Phase 5 test map | a test is mapped to a section (by path or section id) |
+| `implemented` | `--backlinks`, the back-link index | a declaration cites a section id at or below a section, or an extract entry's |
+| `verified` | `--evidence`, the release's recorded runs | every mapped test passed in the newest run; for a category F item, red-green evidence in the `PRM` (a `base` run failed, a `release` run passed) |
+
+A column whose input is not given is `notAvailable`, never guessed; with
+`--phase` the columns of later phases are `notApplicable` (before Phase 4
+`codeSpecs`, before 5 `test`, before 6 `implemented` and `verified`). Each
+section carries its `history` (section and document), the input of
+`:spec-section-history`; the areas come from the model's routing, each with
+its IR document. A run file of `--evidence` is `*.testrun.yaml` (or `.json`):
+`date: <ISO date>` and `results: [{test, result}]`, `result` `pass` or
+`fail`; the newest by date counts. `--section <path>` traces a section back
+to its items: the change ids of its heading and of the headings below it.
 
 ## The history reset at a major
 

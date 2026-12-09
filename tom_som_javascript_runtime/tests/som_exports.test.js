@@ -379,6 +379,28 @@ const PENDING_PARITY = new Set([
   'testMappingsOfBacklinks',
   'clarificationWorklist',
   'checkClarifications',
+  // Release views and traces: release/spec_release_views.ts — ported by
+  // 14_rcy3_alfj-round-end-section-history-diff-merge.
+  'K_RELEASE_VIEW_EXCLUDED_STATUSES',
+  'K_TRACE_STRIP_COLUMNS',
+  'SpecReleaseViewLater',
+  'SpecReleaseViewState',
+  'SpecReleaseViewItem',
+  'SpecReleaseView',
+  'SpecReleaseNoteItem',
+  'SpecReleaseNoteDocument',
+  'SpecReleaseNotes',
+  'SpecTraceState',
+  'SpecTraceRoute',
+  'SpecTraceExtractEntry',
+  'SpecTraceRun',
+  'SpecTraceSection',
+  'SpecTrace',
+  'releaseViewFeatures',
+  'releaseView',
+  'releaseNotes',
+  'specTrace',
+  'codeSpecsIrDocument',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

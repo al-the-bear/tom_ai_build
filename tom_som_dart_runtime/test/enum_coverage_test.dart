@@ -413,6 +413,46 @@ final List<CorpusGuardedEnum> _guarded = [
     why: 'the consolidation: every finding has a case',
   ),
   CorpusGuardedEnum(
+    enumName: 'SpecReleaseViewLater',
+    declared: _wire(SpecReleaseViewLater.values),
+    corpusFile: 'release_views_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        if (k['kind'] == 'view') k['later'] as String,
+    },
+    why: 'the release view: marked and omitted each have a case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecReleaseViewState',
+    declared: _wire(SpecReleaseViewState.values),
+    corpusFile: 'release_views_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        if (k['kind'] == 'view')
+          for (final i in ((k['expect'] as Map)['items'] as List).cast<Map>())
+            i['state'] as String,
+    },
+    why: 'the release view: every item state has a case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecTraceState',
+    declared: _wire(SpecTraceState.values),
+    corpusFile: 'release_views_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        if (k['kind'] == 'trace')
+          for (final v in ((k['expect'] as Map)['strip'] as Map).values)
+            v as String,
+    },
+    why: 'the trace strip: every state has a case',
+  ),
+  CorpusGuardedEnum(
     enumName: 'SpecMajorBaselineRefusalCode',
     declared: _wire(SpecMajorBaselineRefusalCode.values),
     corpusFile: 'major_baseline_cases.json',

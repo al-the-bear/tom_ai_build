@@ -25,6 +25,10 @@
   `SpecMajorBaselineRefusal`, `revisionListPath`, `baselineEntryId`,
   `releaseMajorOf`, `specItemIdOf`, `clarificationWorklist`,
   `testMappingsOfBacklinks`, `checkClarifications` and their types.
+- Bundled later at the same version: release views and traces, held to the
+  Dart reference byte for byte by `release_views_cases.json` —
+  `releaseViewFeatures`, `releaseView`, `releaseNotes`, `specTrace` and their
+  types; `codeSpecsIrDocument` exported.
 - Bundled later at the same version: the consolidation of a major, held to
   the Dart reference byte for byte by `consolidate_cases.json` —
   `consolidate`, `SpecConsolidation`, `SpecConsolidatedEntry`,

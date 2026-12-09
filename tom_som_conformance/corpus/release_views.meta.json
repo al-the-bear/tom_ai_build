@@ -1,0 +1,167 @@
+{
+  "metaSchemaVersion": 1,
+  "modelVersion": 1,
+  "modelVersionLabel": "release-views-1.0",
+  "generatedAt": "2026-12-09T08:00:00.000000Z",
+  "classCount": 4,
+  "rootCount": 1,
+  "roots": [
+    {
+      "type": "D00SolutionBlueprint",
+      "title": "Solution Blueprint",
+      "sectionId": "SBP",
+      "description": "The release-views fixture: the feature register and business rules with heading change ids."
+    }
+  ],
+  "classes": {
+    "D00SolutionBlueprint": {
+      "name": "D00SolutionBlueprint",
+      "sectionId": "SBP",
+      "annotations": [
+        {
+          "name": "Document",
+          "arguments": {
+            "title": "Solution Blueprint"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SBP"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "contentType": "text",
+          "serializationOrder": 0
+        },
+        {
+          "name": "featurePriorityRegister",
+          "kind": "list",
+          "sectionId": "FPE-ITEM-LST",
+          "sectionIdPattern": "FPE-ITEM-xxx",
+          "elementType": "FeaturePriorityEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        },
+        {
+          "name": "businessRules",
+          "kind": "list",
+          "sectionId": "BRULE-RULE-LST",
+          "sectionIdPattern": "BRULE-RULE-xxx",
+          "elementType": "BusinessRuleEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        }
+      ]
+    },
+    "FeaturePriorityEntry": {
+      "name": "FeaturePriorityEntry",
+      "sectionId": "FPE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FPE"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "featureName",
+              "label": "featureName",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "prioritizationStatus",
+              "label": "prioritizationStatus",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "BusinessRuleEntry": {
+      "name": "BusinessRuleEntry",
+      "sectionId": "BRULE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "BRULE"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "statement",
+              "label": "statement",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "featureId",
+              "label": "featureId",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        },
+        {
+          "name": "examples",
+          "kind": "list",
+          "sectionId": "FAEXM-EXAM-LST",
+          "sectionIdPattern": "FAEXM-EXAM-xxx",
+          "elementType": "FacetExampleEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        }
+      ]
+    },
+    "FacetExampleEntry": {
+      "name": "FacetExampleEntry",
+      "sectionId": "FAEXM",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FAEXM"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "input",
+              "label": "input",
+              "type": "String"
+            },
+            {
+              "name": "expectedOutcome",
+              "label": "expectedOutcome",
+              "type": "String",
+              "required": true
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    }
+  }
+}

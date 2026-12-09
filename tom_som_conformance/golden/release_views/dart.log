@@ -1,0 +1,132 @@
+# TomSpecs SOM release views and traces — corpus/release_views_cases.json.
+# Dart and TypeScript must emit byte-identical output.
+FORMAT	1
+CASE	0	view	later features marked, the deferred one marked deferred
+FEATURES	FPE-ITEM-1
+DEFERRED	FPE-ITEM-3
+ITEM	release_views.sbp.tomspecs.yaml	BRULE-RULE-1	release	FPE-ITEM-1
+ITEM	release_views.sbp.tomspecs.yaml	BRULE-RULE-2	later	FPE-ITEM-2
+ITEM	release_views.sbp.tomspecs.yaml	BRULE-RULE-3	deferred	FPE-ITEM-3
+ITEM	release_views.sbp.tomspecs.yaml	FPE-ITEM-1	release	FPE-ITEM-1
+ITEM	release_views.sbp.tomspecs.yaml	FPE-ITEM-2	later	FPE-ITEM-2
+ITEM	release_views.sbp.tomspecs.yaml	FPE-ITEM-3	deferred	FPE-ITEM-3
+KEPT	release_views.sbp.tomspecs.yaml	BRULE-RULE-1	Rule 1
+KEPT	release_views.sbp.tomspecs.yaml	BRULE-RULE-2	Rule 2 (later)
+KEPT	release_views.sbp.tomspecs.yaml	BRULE-RULE-3	Rule 3 (deferred)
+KEPT	release_views.sbp.tomspecs.yaml	FAEXM-EXAM-1	-
+KEPT	release_views.sbp.tomspecs.yaml	FPE-ITEM-1	Order capture
+KEPT	release_views.sbp.tomspecs.yaml	FPE-ITEM-2	Invoices (later)
+KEPT	release_views.sbp.tomspecs.yaml	FPE-ITEM-3	Loyalty points (deferred)
+CASE	1	view	later features omitted
+FEATURES	FPE-ITEM-1
+DEFERRED	FPE-ITEM-3
+ITEM	release_views.sbp.tomspecs.yaml	BRULE-RULE-1	release	FPE-ITEM-1
+ITEM	release_views.sbp.tomspecs.yaml	BRULE-RULE-2	later	FPE-ITEM-2
+ITEM	release_views.sbp.tomspecs.yaml	BRULE-RULE-3	deferred	FPE-ITEM-3
+ITEM	release_views.sbp.tomspecs.yaml	FPE-ITEM-1	release	FPE-ITEM-1
+ITEM	release_views.sbp.tomspecs.yaml	FPE-ITEM-2	later	FPE-ITEM-2
+ITEM	release_views.sbp.tomspecs.yaml	FPE-ITEM-3	deferred	FPE-ITEM-3
+KEPT	release_views.sbp.tomspecs.yaml	BRULE-RULE-1	Rule 1
+KEPT	release_views.sbp.tomspecs.yaml	FAEXM-EXAM-1	-
+KEPT	release_views.sbp.tomspecs.yaml	FPE-ITEM-1	Order capture
+CASE	2	view	two features delivered
+FEATURES	FPE-ITEM-1,FPE-ITEM-2
+DEFERRED	FPE-ITEM-3
+ITEM	release_views.sbp.tomspecs.yaml	BRULE-RULE-1	release	FPE-ITEM-1
+ITEM	release_views.sbp.tomspecs.yaml	BRULE-RULE-2	release	FPE-ITEM-2
+ITEM	release_views.sbp.tomspecs.yaml	BRULE-RULE-3	deferred	FPE-ITEM-3
+ITEM	release_views.sbp.tomspecs.yaml	FPE-ITEM-1	release	FPE-ITEM-1
+ITEM	release_views.sbp.tomspecs.yaml	FPE-ITEM-2	release	FPE-ITEM-2
+ITEM	release_views.sbp.tomspecs.yaml	FPE-ITEM-3	deferred	FPE-ITEM-3
+KEPT	release_views.sbp.tomspecs.yaml	BRULE-RULE-1	Rule 1
+KEPT	release_views.sbp.tomspecs.yaml	BRULE-RULE-2	Rule 2
+KEPT	release_views.sbp.tomspecs.yaml	BRULE-RULE-3	Rule 3 (deferred)
+KEPT	release_views.sbp.tomspecs.yaml	FAEXM-EXAM-1	-
+KEPT	release_views.sbp.tomspecs.yaml	FPE-ITEM-1	Order capture
+KEPT	release_views.sbp.tomspecs.yaml	FPE-ITEM-2	Invoices
+KEPT	release_views.sbp.tomspecs.yaml	FPE-ITEM-3	Loyalty points (deferred)
+CASE	3	view	restricted to a path
+FEATURES	FPE-ITEM-1
+DEFERRED	FPE-ITEM-3
+ITEM	release_views.sbp.tomspecs.yaml	BRULE-RULE-2	later	FPE-ITEM-2
+KEPT	release_views.sbp.tomspecs.yaml	BRULE-RULE-2	Rule 2 (later)
+CASE	4	view	restricted to a list: its items
+FEATURES	FPE-ITEM-1
+DEFERRED	FPE-ITEM-3
+ITEM	release_views.sbp.tomspecs.yaml	FPE-ITEM-1	release	FPE-ITEM-1
+ITEM	release_views.sbp.tomspecs.yaml	FPE-ITEM-2	later	FPE-ITEM-2
+ITEM	release_views.sbp.tomspecs.yaml	FPE-ITEM-3	deferred	FPE-ITEM-3
+KEPT	release_views.sbp.tomspecs.yaml	FPE-ITEM-1	Order capture
+CASE	5	trace	an item: sections, areas, extracts, code, tests; verified
+SECTION	release_views.sbp.tomspecs.yaml	SBP/BRULE-RULE-LST-1	BRULE-RULE-1	CHI-ITEM-1
+SECTION	release_views.sbp.tomspecs.yaml	SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1	FAEXM-EXAM-1	CHI-ITEM-1
+ITEMS	CHI-ITEM-1
+AREAS	CE-VA:CE-VA_validation.ir.yaml
+EXTRACTS	CE-VA
+CODE	shop_shared/lib/order.dart#OrderRules
+TESTS	test/order_rules_test.dart,test/order_example_test.dart
+STRIP	specified=yes,codeSpecs=yes,test=yes,implemented=yes,verified=yes
+CASE	6	trace	a test failed in the last run: not verified
+SECTION	release_views.sbp.tomspecs.yaml	SBP/BRULE-RULE-LST-1	BRULE-RULE-1	CHI-ITEM-1
+SECTION	release_views.sbp.tomspecs.yaml	SBP/BRULE-RULE-LST-1/FAEXM-EXAM-LST-1	FAEXM-EXAM-1	CHI-ITEM-1
+ITEMS	CHI-ITEM-1
+AREAS	CE-VA:CE-VA_validation.ir.yaml
+EXTRACTS	CE-VA
+CODE	shop_shared/lib/order.dart#OrderRules
+TESTS	test/order_rules_test.dart,test/order_example_test.dart
+STRIP	specified=yes,codeSpecs=yes,test=yes,implemented=yes,verified=no
+CASE	7	trace	a qualified taken-in item traces like an own item
+SECTION	release_views.sbp.tomspecs.yaml	SBP/BRULE-RULE-LST-2	BRULE-RULE-2	CHI-ITEM-2,1.4.1:CHI-ITEM-3
+ITEMS	1.4.1:CHI-ITEM-3
+AREAS	CE-BR:CE-BR_business_rule.ir.yaml
+EXTRACTS	-
+CODE	shop_server/lib/invoice.dart#InvoiceWriter
+TESTS	-
+STRIP	specified=yes,codeSpecs=no,test=no,implemented=yes,verified=notAvailable
+CASE	8	trace	missing inputs are notAvailable
+SECTION	release_views.sbp.tomspecs.yaml	SBP/BRULE-RULE-LST-2	BRULE-RULE-2	CHI-ITEM-2,1.4.1:CHI-ITEM-3
+ITEMS	CHI-ITEM-2
+AREAS	notAvailable
+EXTRACTS	notAvailable
+CODE	notAvailable
+TESTS	notAvailable
+STRIP	specified=yes,codeSpecs=notAvailable,test=notAvailable,implemented=notAvailable,verified=notAvailable
+CASE	9	trace	before Phase 4: the later columns notApplicable
+SECTION	release_views.sbp.tomspecs.yaml	SBP/BRULE-RULE-LST-2	BRULE-RULE-2	CHI-ITEM-2,1.4.1:CHI-ITEM-3
+ITEMS	CHI-ITEM-2
+AREAS	CE-BR:CE-BR_business_rule.ir.yaml
+EXTRACTS	-
+CODE	shop_server/lib/invoice.dart#InvoiceWriter
+TESTS	-
+STRIP	specified=yes,codeSpecs=notApplicable,test=notApplicable,implemented=notApplicable,verified=notApplicable
+CASE	10	trace	an item no section names
+ITEMS	-
+AREAS	-
+EXTRACTS	-
+CODE	-
+TESTS	-
+STRIP	specified=no,codeSpecs=no,test=no,implemented=no,verified=notAvailable
+CASE	11	trace	a category F item verified by red-green evidence
+SECTION	release_views.sbp.tomspecs.yaml	SBP/BRULE-RULE-LST-2	BRULE-RULE-2	CHI-ITEM-2,1.4.1:CHI-ITEM-3
+ITEMS	CHI-ITEM-2
+AREAS	CE-BR:CE-BR_business_rule.ir.yaml
+EXTRACTS	-
+CODE	shop_server/lib/invoice.dart#InvoiceWriter
+TESTS	-
+STRIP	specified=yes,codeSpecs=no,test=no,implemented=yes,verified=yes
+CASE	12	trace	a category F item without evidence: not verified
+SECTION	release_views.sbp.tomspecs.yaml	SBP/BRULE-RULE-LST-2	BRULE-RULE-2	CHI-ITEM-2,1.4.1:CHI-ITEM-3
+ITEMS	CHI-ITEM-2
+AREAS	CE-BR:CE-BR_business_rule.ir.yaml
+EXTRACTS	-
+CODE	shop_server/lib/invoice.dart#InvoiceWriter
+TESTS	-
+STRIP	specified=yes,codeSpecs=no,test=no,implemented=yes,verified=no
+CASE	13	trace	a section back to its items
+SECTION	release_views.sbp.tomspecs.yaml	SBP/BRULE-RULE-LST-1	BRULE-RULE-1	CHI-ITEM-1
+ITEMS	CHI-ITEM-1
+AREAS	CE-VA:CE-VA_validation.ir.yaml
+EXTRACTS	CE-VA
+CODE	shop_shared/lib/order.dart#OrderRules
+TESTS	test/order_rules_test.dart,test/order_example_test.dart
+STRIP	specified=yes,codeSpecs=yes,test=yes,implemented=yes,verified=notAvailable

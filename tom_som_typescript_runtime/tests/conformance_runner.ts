@@ -134,7 +134,14 @@
  *     the tag (the git check stubbed), a document with the entry left as it
  *     is, every refusal and status covered — with the log
  *     `golden/major_baseline/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_MAJOR_BASELINE=1` rewrites it).
+ *     (`UPDATE_MAJOR_BASELINE=1` rewrites it);
+ *   * release views and traces (`release_views_cases.json`): `releaseView` —
+ *     items of features the release does not deliver marked later or
+ *     deferred, or omitted, restricted to a path — and `specTrace` — the
+ *     sections, areas, extracts, code and tests of a change item or a
+ *     section, with every state of the trace strip covered — with the log
+ *     `golden/release_views/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_RELEASE_VIEWS=1` rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -278,6 +285,7 @@ import { runReplayTier } from './replay_case_runner';
 import { runSyncCheckTier } from './sync_check_case_runner';
 import { runConsolidateTier } from './consolidate_case_runner';
 import { runMajorBaselineTier } from './major_baseline_case_runner';
+import { runReleaseViewsTier } from './release_views_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4605,6 +4613,10 @@ export function main(): number {
   // major_baseline_cases.json, and the log golden/major_baseline/typescript.log,
   // byte-equal to golden/major_baseline/dart.log.
   runMajorBaselineTier(_check);
+  // Release views and traces: release_views_cases.json, and the log
+  // golden/release_views/typescript.log, byte-equal to
+  // golden/release_views/dart.log.
+  runReleaseViewsTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

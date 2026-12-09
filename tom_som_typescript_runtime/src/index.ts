@@ -839,6 +839,35 @@ export {
   clarificationWorklist,
   checkClarifications,
 } from './release/spec_major_baseline';
+// release views and traces: the view filtered by the features a release
+// delivers, its notes, and the trace from a change item to its sections,
+// areas, code and tests
+export {
+  K_RELEASE_VIEW_EXCLUDED_STATUSES,
+  K_TRACE_STRIP_COLUMNS,
+  SpecReleaseViewLater,
+  SpecReleaseViewState,
+  SpecReleaseViewItem,
+  SpecReleaseView,
+  SpecReleaseNoteItem,
+  SpecReleaseNoteDocument,
+  SpecReleaseNotes,
+  SpecTraceState,
+  SpecTraceRoute,
+  SpecTraceExtractEntry,
+  SpecTraceRun,
+  SpecTraceSection,
+  SpecTrace,
+  releaseViewFeatures,
+  releaseView,
+  releaseNotes,
+  specTrace,
+} from './release/spec_release_views';
+export type {
+  SpecReleaseViewLaterValue,
+  SpecReleaseViewStateValue,
+  SpecTraceStateValue,
+} from './release/spec_release_views';
 export type {
   SpecMajorBaselineRefusalCodeValue,
   SpecBaselineStatusValue,
@@ -891,6 +920,7 @@ export type { SpecSyncVerdictValue, SyncCheckOptions } from './release/spec_sync
 // on, their CodeSpecs areas, tests and code, per change item (RC-T4,
 // tom_specs_release_cycles.md §RCY-PTH-P0)
 export {
+  codeSpecsIrDocument,
   K_IMPACT_SET_FORMAT,
   K_IMPACT_SET_FORMAT_VERSION,
   SpecImpactVerdictKind,

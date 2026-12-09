@@ -380,7 +380,7 @@ function _covers(section: string, path: string): boolean {
  * The IR document of `area`: `<CE-CODE>_<canonical id in snake case>.ir.yaml`
  * (`CE-DB_data_access.ir.yaml`).
  */
-function _irDocument(area: CodeSpecsArea): string {
+export function codeSpecsIrDocument(area: CodeSpecsArea): string {
   const snake = area.canonicalId.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
   return `${area.code}_${snake}.ir.yaml`;
 }
@@ -653,7 +653,7 @@ export function impactSet(options: ImpactSetOptions): SpecImpactSet {
     areas.push({
       area: a.code,
       part: a.part,
-      ir: `irspecs/${_irDocument(a)}`,
+      ir: `irspecs/${codeSpecsIrDocument(a)}`,
       written: pathsOf(hit, written),
       reliedOn: pathsOf(hit, relied),
       changeItems: itemsOf(hit),
