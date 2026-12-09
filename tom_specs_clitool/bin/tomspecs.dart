@@ -28,6 +28,7 @@ import 'package:tom_build_base/tom_build_base_v2.dart';
 import 'package:tom_specs_clitool/src/bundled_schemas.dart';
 import 'package:tom_specs_clitool/src/spec_checks_cli.dart';
 import 'package:tom_specs_clitool/src/md_links_cli.dart';
+import 'package:tom_specs_clitool/src/spec_release_cli.dart';
 import 'package:tom_specs_clitool/src/spec_sync_cli.dart';
 import 'package:tom_specs_clitool/src/spec_status_cli.dart';
 import 'package:tom_specs_clitool/src/version.versioner.dart';
@@ -540,6 +541,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     'Write the specification status matrix (quality/status.md)',
     specStatusParser,
     runSpecStatus,
+  ),
+  _tool(
+    'spec-release-create',
+    "Create a release folder from its base release's folder",
+    specReleaseCreateParser,
+    runSpecReleaseCreate,
   ),
   _tool(
     'md-links',

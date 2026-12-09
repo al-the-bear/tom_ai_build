@@ -245,6 +245,20 @@ final List<CorpusGuardedEnum> _guarded = [
         'a write in a case',
   ),
   CorpusGuardedEnum(
+    enumName: 'SpecReleaseFolderRefusalCode',
+    declared: _wire(SpecReleaseFolderRefusalCode.values),
+    corpusFile: 'release_folder_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        ..._refusedCodes(k['expect']),
+    },
+    why:
+        'a release folder from its base (`tom_specs_release_cycles.md` '
+        '§RCY-FLD-CRE): every refusal of createReleaseFolder has a case',
+  ),
+  CorpusGuardedEnum(
     enumName: 'SpecChangeMode',
     declared: _wire(SpecChangeMode.values),
     corpusFile: 'change_write_cases.json',

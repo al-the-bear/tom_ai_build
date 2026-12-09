@@ -26,6 +26,7 @@ import 'notation_docspecs_cases.dart';
 import 'reading_view_docspecs_cases.dart';
 import 'reading_view_markdown_import_cases.dart';
 import 'release_case_runner.dart';
+import 'release_folder_case_runner.dart';
 import 'strip_case_runner.dart';
 
 void main() {
@@ -2131,6 +2132,12 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_CHANGE_MARKS'] == '1',
   );
+
+  // `UPDATE_RELEASE_FOLDER=1` rewrites this tier's files alone.
+  _releaseFolderGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_RELEASE_FOLDER'] == '1',
+  );
 }
 
 /// `release_mark_cases.json` and `change_write_cases.json` (release change
@@ -2357,6 +2364,76 @@ void _releaseGroup(Directory corpusDir, bool update) {
     test('the log equals golden/release/dart.log', () {
       final cases = (onDisk()['cases'] as List).cast<Map<String, dynamic>>();
       expect(releaseLog(cases), golden.readAsStringSync());
+    });
+  });
+}
+
+/// `release_folder_cases.json` (a release folder created from its base,
+/// `tom_specs_release_cycles.md` §RCY-FLD-CRE): the case file the builder
+/// writes (`UPDATE_CORPUS=1`, or `UPDATE_RELEASE_FOLDER=1` for this tier
+/// alone) over the release tier's model and documents, every case replayed
+/// to its `expect`, and the log equal to `golden/release_folder/dart.log`
+/// (the TypeScript runtime writes `typescript.log`, which must equal it).
+void _releaseFolderGroup(Directory corpusDir, bool update) {
+  group('release_folder_cases.json (a release folder from its base, '
+      '`tom_specs_release_cycles.md` §RCY-FLD-CRE)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/release_folder_cases.json');
+    final golden = File('$corpus/../golden/release_folder/dart.log');
+    ReleaseCaseContext context() => ReleaseCaseContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/release.meta.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      final cases = buildReleaseFolderCases(context());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          releaseFolderLog(
+            (cases['cases'] as List).cast<Map<String, dynamic>>(),
+          ),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(releaseFolderCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = context();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runReleaseFolderCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every refusal code has a case', () {
+      final codes = {
+        for (final c in onDisk())
+          if ((c['expect'] as Map)['refused'] case final Map r) r['code'],
+      };
+      expect(codes, {
+        for (final v in SpecReleaseFolderRefusalCode.values) v.name,
+      });
+    });
+
+    test('the log equals golden/release_folder/dart.log', () {
+      expect(releaseFolderLog(onDisk()), golden.readAsStringSync());
     });
   });
 }

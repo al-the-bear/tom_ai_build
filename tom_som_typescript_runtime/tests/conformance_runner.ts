@@ -183,6 +183,7 @@ import type { SpecNodeKindValue, SpecStateFilterValue } from '../src/index';
 import { runEmbeddedTier } from './embedded_case_runner';
 import { runReleaseTier } from './release_case_runner';
 import { runChangeMarksTier } from './change_mark_case_runner';
+import { runReleaseFolderTier } from './release_folder_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4454,6 +4455,10 @@ export function main(): number {
   // golden/release_marks/typescript.log and golden/change_write/typescript.log,
   // each byte-equal to its dart.log.
   runChangeMarksTier(_check);
+  // Release folders (tom_specs_release_cycles.md §RCY-FLD-CRE, §RCY-FLD-INI):
+  // release_folder_cases.json, and the log golden/release_folder/typescript.log,
+  // byte-equal to golden/release_folder/dart.log.
+  runReleaseFolderTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

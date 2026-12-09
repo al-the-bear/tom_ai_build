@@ -1,0 +1,601 @@
+/// The release commands of `tomspecs` (`doc/release_tools.md`):
+/// `:spec-release-create`, a release folder created from its base release's
+/// folder (`tom_specs_release_cycles.md` §RCY-FLD-CRE, §RCY-FLD-INI).
+///
+/// The decisions are the runtime's `createReleaseFolder`; this file reads
+/// the base folder and writes the new one. Every path is an argument: the
+/// command assumes no layout (`tom_specs_release_cycles.md` §RCY-FLD-ARG). In the base folder it reads the
+/// release document `<product>.prm.tomspecs.yaml` (else the one
+/// `*.prm.tomspecs.yaml` there), `documents/`, `checks/` and `sync/`; under
+/// `--releases`, the `<product>.prm.tomspecs.yaml` of every folder directly
+/// below it.
+///
+/// **The folder appears complete or not at all.** It is staged first — in
+/// `--stage-folder` when given (and kept there), else in a scratch folder
+/// beside `--to` that is removed — and renamed into place only when
+/// complete. The base folder is never written.
+///
+/// Exit codes: `0` created (or a dry run), `2` a usage error or a refusal.
+/// `--json` prints the result (a refusal as `{"refused": …}`).
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:args/args.dart';
+import 'package:path/path.dart' as p;
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
+import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
+
+import 'spec_rendition_set.dart';
+
+class _UsageError implements Exception {
+  const _UsageError(this.message);
+  final String message;
+}
+
+/// A refusal: printed, exit 2, nothing written.
+class _Refused implements Exception {
+  const _Refused(this.json, this.message);
+  final Map<String, Object?> json;
+  final String message;
+}
+
+/// Called once the new folder is staged, before it is renamed into place,
+/// with the stage folder and the target. Tests look at both there. Null in
+/// normal runs.
+typedef SpecReleaseStageHook = void Function(String stage, String target);
+
+/// `:spec-release-create` `--to <folder> --version <v> --kind <kind>`
+/// `[--line] [--product] [--from <folder>] [--releases <dir>]`
+/// `[--stage-folder <dir>] [--dry-run] [--json]`.
+ArgParser specReleaseCreateParser() => ArgParser()
+  ..addOption(
+    'to',
+    help: 'The new release folder; it must not exist.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'version',
+    help: "The new release's version (semantic, above the base's).",
+    valueHelp: 'version',
+  )
+  ..addOption(
+    'kind',
+    help:
+        'The release kind: initial, emergency, patch, minor or major. A '
+        'major raises the major version, a minor the minor, a patch and an '
+        'emergency the patch.',
+    valueHelp: 'kind',
+  )
+  ..addOption(
+    'line',
+    help: 'The release line; default <major>.x of the version (1.x).',
+    valueHelp: 'line',
+  )
+  ..addOption(
+    'product',
+    help:
+        "The product; default the base release's. Required for the initial "
+        'development.',
+    valueHelp: 'product',
+  )
+  ..addOption(
+    'from',
+    help:
+        "The base release's folder, a released release; absent for the "
+        'initial development.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'releases',
+    help:
+        "The folder holding the product's release folders: the version is "
+        'refused when one of them has it, and a release that is not an '
+        'emergency when one is in work on its line.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'stage-folder',
+    help:
+        'Stage the new folder here before it is renamed into place, and '
+        'keep that copy. Without it the stage is a scratch folder beside '
+        '--to, removed once the folder is in place.',
+    valueHelp: 'dir',
+  )
+  ..addFlag(
+    'dry-run',
+    help: 'Show what would be written, write nothing.',
+    negatable: false,
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _usage =
+    'spec-release-create --to <folder> --version <version> --kind <kind> '
+    '[--from <folder>]';
+
+const _prmRoot = 'D14ProductReleaseManagement';
+
+/// `:spec-release-create`: a release folder created from its base.
+Future<int> runSpecReleaseCreate(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+  SpecReleaseStageHook? onStaged,
+}) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  final parser = specReleaseCreateParser();
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$_usage [options]')
+        ..writeln()
+        ..writeln(
+          "Create a release folder from its base release's folder: the "
+          'documents copied with their heading change ids stripped, a new '
+          'release document (PRM) with the open state of the base.',
+        )
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    return _create(r, o, onStaged);
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$_usage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+String _required(ArgResults r, String name) {
+  final v = r.option(name);
+  if (v == null || v.isEmpty) throw _UsageError('--$name is required');
+  return v;
+}
+
+int _create(ArgResults r, StringSink o, SpecReleaseStageHook? onStaged) {
+  final to = _required(r, 'to');
+  final version = _required(r, 'version');
+  final kind = _required(r, 'kind');
+  final from = r.option('from');
+  final releasesDir = r.option('releases');
+  final stageFolder = r.option('stage-folder');
+  final dryRun = r.flag('dry-run');
+
+  if (FileSystemEntity.typeSync(to) != FileSystemEntityType.notFound) {
+    throw _Refused({
+      'refused': {'code': 'targetExists', 'folder': to},
+    }, '$to exists; a release folder is created new');
+  }
+  if (from != null && !Directory(from).existsSync()) {
+    throw _UsageError('no such folder: $from');
+  }
+  if (releasesDir != null && !Directory(releasesDir).existsSync()) {
+    throw _UsageError('no such folder: $releasesDir');
+  }
+  if (stageFolder != null &&
+      Directory(stageFolder).existsSync() &&
+      Directory(stageFolder).listSync().isNotEmpty) {
+    throw _UsageError('the stage folder $stageFolder is not empty');
+  }
+
+  final base = from == null ? null : _Base.read(from, r.option('product'));
+  final product = r.option('product') ?? base?.release?.release.product;
+  if (product == null || product.isEmpty) {
+    throw const _UsageError(
+      '--product is required without a base release document naming it',
+    );
+  }
+  final releases = releasesDir == null
+      ? const <SpecRelease>[]
+      : _readReleases(releasesDir, product);
+
+  final SpecReleaseFolder folder;
+  try {
+    folder = createReleaseFolder(
+      somSpecModel,
+      product: product,
+      version: version,
+      kind: kind,
+      line: r.option('line'),
+      base: base?.asBase,
+      releases: releases,
+    );
+  } on SpecReleaseFolderRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  }
+
+  final files = _render(folder, base);
+  final copied = base?.copies ?? const <String>[];
+  if (!dryRun) _write(to, stageFolder, files, base, onStaged);
+
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({
+        ...folder.toJson(),
+        'to': to,
+        'from': from,
+        'dryRun': dryRun,
+        'written': files.keys.toList(),
+        'copied': copied,
+      }),
+    );
+  } else {
+    final rel = folder.release;
+    o.writeln(
+      'RELEASE  ${rel['product']}@${rel['version']} ${rel['kind']}, line '
+      '${rel['line']}, ${rel['status']}'
+      '${rel['base'] == null ? ', no base' : ', base ${rel['base']}'}',
+    );
+    for (final n in folder.documents.keys) {
+      final s = folder.stripped[n]?.length ?? 0;
+      o.writeln(
+        'DOCUMENT documents/$n'
+        '${s == 0 ? '' : ' ($s heading change id(s) stripped)'}',
+      );
+    }
+    for (final c in copied) {
+      o.writeln('COPIED   $c');
+    }
+    for (final (what, ids) in [
+      ('dependency change', folder.carriedDependencyChanges),
+      ('synchronization point', folder.carriedSyncPoints),
+      ('provider', folder.carriedProviders),
+    ]) {
+      for (final id in ids) {
+        o.writeln('CARRIED  $what $id');
+      }
+    }
+    for (final (what, ids) in [
+      ('dependency change', folder.leftDependencyChanges),
+      ('synchronization point', folder.leftSyncPoints),
+    ]) {
+      for (final id in ids) {
+        o.writeln('LEFT     $what $id');
+      }
+    }
+    o.writeln(
+      'release-create: ${folder.documents.length} document(s), '
+      '${files.length} file(s) written; '
+      '${dryRun ? 'dry run, nothing written' : 'created $to'}',
+    );
+  }
+  return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Reading
+// ---------------------------------------------------------------------------
+
+final Map<String, SomMetaTree> _trees = {};
+SomMetaTree _tree(String rootType) => _trees.putIfAbsent(
+  rootType,
+  () => buildSomMetaTree(somSpecModel, rootType: rootType),
+);
+
+SpecRoot? _yamlRoot(String text) => somSpecModel.roots
+    .where(
+      (r) => RegExp(
+        '^\\s*${RegExp.escape(r.sectionId ?? '')} '
+        '${RegExp.escape(r.type)}:',
+        multiLine: true,
+      ).hasMatch(text),
+    )
+    .firstOrNull;
+
+/// [path] decoded with the current model; a stamp it may not edit is
+/// refused (SOM §4.2), as is a file naming no root.
+SpecYamlContents _decode(String path) {
+  final text = File(path).readAsStringSync();
+  final root = _yamlRoot(text);
+  if (root == null) {
+    throw _Refused({
+      'refused': {'code': 'noRoot', 'file': path},
+    }, '$path names no root of the model');
+  }
+  final SpecYamlContents contents;
+  try {
+    contents = SpecDocumentYaml.decode(text, _tree(root.type));
+  } on Object catch (x) {
+    throw _Refused({
+      'refused': {'code': 'unreadable', 'file': path},
+    }, '$path does not read: $x');
+  }
+  try {
+    checkSomModelVersion(
+      somSpecModel.modelVersionString,
+      contents.modelVersion,
+    );
+  } on SomVersionException catch (x) {
+    throw _Refused({
+      'refused': {
+        'code': 'notEditable',
+        'file': path,
+        'stamp': contents.modelVersion,
+      },
+    }, '$path is not read: ${x.message}');
+  }
+  return contents;
+}
+
+/// The base folder as read: its release document, its documents (each
+/// with its review pass and root), and the files copied as they are.
+class _Base {
+  _Base(this.folder, this.prmName, this.prm, this.documents, this.copies);
+
+  final String folder;
+  final String prmName;
+  final SpecDocument prm;
+
+  /// File name → the decoded document.
+  final Map<String, SpecYamlContents> documents;
+
+  /// The paths below the base folder copied byte for byte: every file of
+  /// `checks/` and `sync/`, and the files of `documents/` that are neither
+  /// a document nor its rendition.
+  final List<String> copies;
+
+  SpecRelease? get release {
+    try {
+      return SpecRelease.read(SpecDocumentSet(somSpecModel, {prmName: prm}));
+    } on SpecDocumentSetError {
+      return null;
+    }
+  }
+
+  SpecReleaseFolderBase get asBase => SpecReleaseFolderBase(
+    documents: {for (final e in documents.entries) e.key: e.value.document},
+    prmName: prmName,
+    prm: prm,
+  );
+
+  static _Base read(String folder, String? product) {
+    final prmPath = _basePrm(folder, product);
+    final prm = _decode(prmPath).document;
+    final documents = <String, SpecYamlContents>{};
+    final copies = <String>[];
+    final docsDir = Directory(p.join(folder, 'documents'));
+    if (docsDir.existsSync()) {
+      final entries = docsDir.listSync()
+        ..sort((a, b) => a.path.compareTo(b.path));
+      final yamlNames = {
+        for (final f in entries.whereType<File>())
+          if (f.path.endsWith('.tomspecs.yaml')) p.basename(f.path),
+      };
+      for (final f in entries) {
+        final name = p.basename(f.path);
+        if (f is File && name.endsWith('.tomspecs.yaml')) {
+          documents[name] = _decode(f.path);
+        } else if (f is File && name.endsWith('.tomspecs.md')) {
+          if (!yamlNames.contains(
+            name.replaceFirst(RegExp(r'\.md$'), '.yaml'),
+          )) {
+            throw _Refused({
+              'refused': {'code': 'notYaml', 'file': f.path},
+            }, '${f.path} is a document without its YAML; it is not copied');
+          }
+        } else {
+          copies.addAll(_filesUnder(folder, f));
+        }
+      }
+    }
+    for (final sub in ['checks', 'sync']) {
+      final d = Directory(p.join(folder, sub));
+      if (d.existsSync()) copies.addAll(_filesUnder(folder, d));
+    }
+    return _Base(folder, p.basename(prmPath), prm, documents, copies);
+  }
+
+  /// The base's release document: `<product>.prm.tomspecs.yaml`, else the
+  /// one `*.prm.tomspecs.yaml` of [folder].
+  static String _basePrm(String folder, String? product) {
+    if (product != null) {
+      final named = p.join(folder, '$product.prm.tomspecs.yaml');
+      if (File(named).existsSync()) return named;
+    }
+    final found =
+        Directory(folder)
+            .listSync()
+            .whereType<File>()
+            .map((f) => f.path)
+            .where((f) => f.endsWith('.prm.tomspecs.yaml'))
+            .toList()
+          ..sort();
+    if (found.length != 1) {
+      throw _Refused(
+        {
+          'refused': {
+            'code': 'basePrmMissing',
+            'folder': folder,
+            'found': [for (final f in found) p.basename(f)],
+          },
+        },
+        found.isEmpty
+            ? '$folder holds no release document (*.prm.tomspecs.yaml)'
+            : '$folder holds ${found.length} release documents; name the '
+                  'product with --product',
+      );
+    }
+    return found.single;
+  }
+}
+
+/// Every file at or below [entity], relative to [root], sorted.
+List<String> _filesUnder(String root, FileSystemEntity entity) {
+  if (entity is File) return [p.relative(entity.path, from: root)];
+  if (entity is! Directory) return const [];
+  return [
+    for (final f in entity.listSync(recursive: true).whereType<File>())
+      p.relative(f.path, from: root),
+  ]..sort();
+}
+
+/// The release documents of [product] in the folders directly below [dir],
+/// each named in its set `<folder>/<file>`.
+List<SpecRelease> _readReleases(String dir, String product) {
+  final out = <SpecRelease>[];
+  final folders = Directory(dir).listSync().whereType<Directory>().toList()
+    ..sort((a, b) => a.path.compareTo(b.path));
+  for (final f in folders) {
+    final file = p.join(f.path, '$product.prm.tomspecs.yaml');
+    if (!File(file).existsSync()) continue;
+    final name = '${p.basename(f.path)}/$product.prm.tomspecs.yaml';
+    final doc = _decode(file).document;
+    SpecRelease? release;
+    try {
+      release = SpecRelease.read(SpecDocumentSet(somSpecModel, {name: doc}));
+    } on SpecDocumentSetError {
+      release = null;
+    }
+    if (release == null) {
+      throw _Refused({
+        'refused': {'code': 'releaseUnreadable', 'file': file},
+      }, '$file is no release document (PRM)');
+    }
+    out.add(release);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Writing
+// ---------------------------------------------------------------------------
+
+/// The files of the new folder, by path relative to it, with their text:
+/// the `PRM` and every document as YAML (written with the current model's
+/// stamp, verified by decoding it again) with their renditions.
+Map<String, String> _render(SpecReleaseFolder folder, _Base? base) {
+  final model = somSpecModel;
+  final stamp = model.modelVersionString;
+  final out = <String, String>{};
+  SpecRoot root(String type) => model.roots.firstWhere((r) => r.type == type);
+
+  String yaml(String name, SpecDocument doc, String type, Map? review) {
+    final text = SpecDocumentYaml.encode(
+      document: doc,
+      tree: _tree(type),
+      modelVersion: stamp,
+      review: review,
+    );
+    final again = SpecDocumentYaml.decode(text, _tree(type));
+    if (jsonEncode(again.document.toJson()) != jsonEncode(doc.toJson())) {
+      throw _Refused({
+        'refused': {'code': 'verification', 'file': name},
+      }, 'the YAML written for $name does not decode to the document');
+    }
+    return text;
+  }
+
+  // The documents: the set's members (a fragmented root assembled, named by
+  // its first fragment) link one another; each file is rendered with them.
+  final refl = SpecReflection(model);
+  final rootOf = <String, String>{
+    for (final MapEntry(:key, :value) in folder.documents.entries)
+      key: _populatedRoot(refl, value),
+  };
+  final members = <SpecSetRenditionMember>[];
+  if (folder.documents.isNotEmpty) {
+    final set = SpecDocumentSet.fromFragments(model, folder.documents);
+    for (final n in set.names) {
+      members.add(
+        SpecSetRenditionMember(
+          renditionFileName(n),
+          set[n]!,
+          root(set.rootOf(n)!),
+        ),
+      );
+    }
+  }
+  for (final MapEntry(key: n, value: doc) in folder.documents.entries) {
+    final type = rootOf[n]!;
+    out['documents/$n'] = yaml(n, doc, type, base?.documents[n]?.review);
+    out['documents/${renditionFileName(n)}'] = renderInDocumentSet(
+      model,
+      doc,
+      root(type),
+      n,
+      set: members,
+    );
+  }
+  out[folder.prmName] = yaml(folder.prmName, folder.prm, _prmRoot, null);
+  out[renditionFileName(folder.prmName)] = renderInDocumentSet(
+    model,
+    folder.prm,
+    root(_prmRoot),
+    folder.prmName,
+    set: const [],
+  );
+  return out;
+}
+
+String _populatedRoot(SpecReflection refl, SpecDocument doc) {
+  for (final r in somSpecModel.roots) {
+    if (doc.hasValuesUnder(refl.rootSegment(r))) return r.type;
+  }
+  throw StateError('a document populating no root');
+}
+
+/// Stages the new folder ([files], the base's copies, an empty
+/// `documents/`) and renames it into place at [to].
+void _write(
+  String to,
+  String? stageFolder,
+  Map<String, String> files,
+  _Base? base,
+  SpecReleaseStageHook? onStaged,
+) {
+  final parent = Directory(p.dirname(p.absolute(to)))
+    ..createSync(recursive: true);
+  final scratch = p.join(parent.path, '.${p.basename(to)}.stage');
+  if (Directory(scratch).existsSync()) {
+    Directory(scratch).deleteSync(recursive: true);
+  }
+  final stage = stageFolder ?? scratch;
+  Directory(p.join(stage, 'documents')).createSync(recursive: true);
+  for (final MapEntry(key: rel, value: text) in files.entries) {
+    File(p.join(stage, rel))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(text, flush: true);
+  }
+  for (final rel in base?.copies ?? const <String>[]) {
+    final target = File(p.join(stage, rel))..parent.createSync(recursive: true);
+    File(p.join(base!.folder, rel)).copySync(target.path);
+  }
+  onStaged?.call(stage, to);
+  if (stageFolder != null) {
+    // The stage is kept: its copy goes into place.
+    for (final f in Directory(stage).listSync(recursive: true)) {
+      final target = p.join(scratch, p.relative(f.path, from: stage));
+      if (f is Directory) {
+        Directory(target).createSync(recursive: true);
+      } else if (f is File) {
+        File(target).parent.createSync(recursive: true);
+        f.copySync(target);
+      }
+    }
+    Directory(p.join(scratch, 'documents')).createSync(recursive: true);
+  }
+  Directory(scratch).renameSync(to);
+}

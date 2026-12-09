@@ -1,0 +1,219 @@
+# TomSpecs SOM release folders — corpus/release_folder_cases.json.
+# Dart and TypeScript must emit byte-identical output.
+FORMAT	1
+CASE	0	versions	versions
+VERSION	1.0.0	1.0.1	above	patch
+VERSION	1.0.0	1.0.12	above	patch
+VERSION	1.0.9	1.0.10	above	patch
+VERSION	1.1.0	1.2.0	above	minor
+VERSION	1.1.3	1.2.0	above	minor
+VERSION	1.1.3	1.2.1	above	-
+VERSION	1.4.2	2.0.0	above	major
+VERSION	1.4.2	3.0.0	above	major
+VERSION	1.4.2	2.1.0	above	-
+VERSION	1.1.0	1.1.0	equal	-
+VERSION	1.1.0	1.0.9	below	-
+VERSION	2.0.0	1.9.9	below	-
+VERSION	1.1.0	1.2.0-rc.1	above	minor
+VERSION	1.2.0-rc.1	1.2.0	above	-
+VERSION	1.2.0-rc.1	1.2.0-rc.2	above	-
+VERSION	1.2.0-rc.2	1.2.0-rc.10	above	-
+VERSION	1.2.0-alpha	1.2.0-1	below	-
+VERSION	1.2.0-alpha	1.2.0-alpha.1	above	-
+VERSION	1.2.0-beta	1.2.0-alpha	below	-
+VERSION	1.2.0+build.1	1.2.0+build.2	equal	-
+VERSION	99999999999999999999.0.0	100000000000000000000.0.0	above	major
+COUNT	21
+CASE	1	create	minor-from-released
+REFUSED	-
+RELEASE	product	tom_uam
+RELEASE	version	1.2.0
+RELEASE	kind	minor
+RELEASE	line	1.x
+RELEASE	status	planned
+RELEASE	base	1.1.0
+CARRIED	dependencyChanges	DEP-1,DEP-4
+CARRIED	synchronizationPoints	SYNPOI-SYNC-1,SYNPOI-SYNC-7
+CARRIED	providers	PRV-PROV-1
+LEFT	dependencyChanges	DEP-2,DEP-3
+LEFT	synchronizationPoints	SYNPOI-SYNC-2
+STRIPPED	release.sbp.tomspecs.yaml	SBP/requirements/FRE-REQU-LST-1,SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1,SBP/requirements/TERQ-REQU-LST-1
+DOCUMENT	release.sbp.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n
+COUNT	1
+PRM	tom_uam.prm.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.2.0\n        kind: |2-\n          minor\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n      SYNPOI-SYNC-7:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.4.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            differences\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n        - id: DEP-4\n          title: Billing export\n          description: The export endpoint the tenant export calls.\n          status: blocked\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n
+CASE	2	create	major-from-released
+REFUSED	-
+RELEASE	product	tom_uam
+RELEASE	version	2.0.0
+RELEASE	kind	major
+RELEASE	line	2.x
+RELEASE	status	planned
+RELEASE	base	1.1.0
+CARRIED	dependencyChanges	DEP-1,DEP-4
+CARRIED	synchronizationPoints	SYNPOI-SYNC-1,SYNPOI-SYNC-7
+CARRIED	providers	PRV-PROV-1
+LEFT	dependencyChanges	DEP-2,DEP-3
+LEFT	synchronizationPoints	SYNPOI-SYNC-2
+STRIPPED	release.sbp.tomspecs.yaml	SBP/requirements/FRE-REQU-LST-1,SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1,SBP/requirements/TERQ-REQU-LST-1
+DOCUMENT	release.sbp.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n
+COUNT	1
+PRM	tom_uam.prm.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          2.0.0\n        kind: |2-\n          major\n        line: |2-\n          2.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n      SYNPOI-SYNC-7:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.4.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            differences\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n        - id: DEP-4\n          title: Billing export\n          description: The export endpoint the tenant export calls.\n          status: blocked\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n
+CASE	3	create	patch-from-released
+REFUSED	-
+RELEASE	product	tom_uam
+RELEASE	version	1.1.1
+RELEASE	kind	patch
+RELEASE	line	1.x
+RELEASE	status	planned
+RELEASE	base	1.1.0
+CARRIED	dependencyChanges	DEP-1
+CARRIED	synchronizationPoints	SYNPOI-SYNC-1
+CARRIED	providers	PRV-PROV-1
+LEFT	dependencyChanges	-
+LEFT	synchronizationPoints	-
+STRIPPED	release.sbp.tomspecs.yaml	SBP/requirements/FRE-REQU-LST-1,SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1,SBP/requirements/TERQ-REQU-LST-1
+DOCUMENT	release.sbp.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n
+COUNT	1
+PRM	tom_uam.prm.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.1.1\n        kind: |2-\n          patch\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n
+CASE	4	create	emergency-from-production-while-a-minor-is-in-work
+REFUSED	-
+RELEASE	product	tom_uam
+RELEASE	version	1.0.1
+RELEASE	kind	emergency
+RELEASE	line	1.x
+RELEASE	status	planned
+RELEASE	base	1.0.0
+CARRIED	dependencyChanges	DEP-1
+CARRIED	synchronizationPoints	SYNPOI-SYNC-1
+CARRIED	providers	PRV-PROV-1
+LEFT	dependencyChanges	-
+LEFT	synchronizationPoints	-
+STRIPPED	release.sbp.tomspecs.yaml	SBP/requirements/FRE-REQU-LST-1,SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1,SBP/requirements/TERQ-REQU-LST-1
+DOCUMENT	release.sbp.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n
+COUNT	1
+PRM	tom_uam.prm.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.0.1\n        kind: |2-\n          emergency\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.0.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n
+CASE	5	create	minor-with-the-line-free
+REFUSED	-
+RELEASE	product	tom_uam
+RELEASE	version	1.2.0
+RELEASE	kind	minor
+RELEASE	line	1.x
+RELEASE	status	planned
+RELEASE	base	1.1.0
+CARRIED	dependencyChanges	DEP-1
+CARRIED	synchronizationPoints	SYNPOI-SYNC-1
+CARRIED	providers	PRV-PROV-1
+LEFT	dependencyChanges	-
+LEFT	synchronizationPoints	-
+STRIPPED	release.sbp.tomspecs.yaml	SBP/requirements/FRE-REQU-LST-1,SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1,SBP/requirements/TERQ-REQU-LST-1
+DOCUMENT	release.sbp.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n
+COUNT	1
+PRM	tom_uam.prm.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.2.0\n        kind: |2-\n          minor\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n
+CASE	6	create	initial-development
+REFUSED	-
+RELEASE	product	tom_uam
+RELEASE	version	1.0.0
+RELEASE	kind	initial
+RELEASE	line	1.x
+RELEASE	status	planned
+RELEASE	base	-
+CARRIED	dependencyChanges	-
+CARRIED	synchronizationPoints	-
+CARRIED	providers	-
+LEFT	dependencyChanges	-
+LEFT	synchronizationPoints	-
+COUNT	0
+PRM	tom_uam.prm.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.0.0\n        kind: |2-\n          initial\n        line: |2-\n          1.x\n        status: |2-\n          planned\n
+CASE	7	create	line-and-name-given
+REFUSED	-
+RELEASE	product	tom_uam
+RELEASE	version	1.2.0
+RELEASE	kind	minor
+RELEASE	line	one
+RELEASE	status	planned
+RELEASE	base	1.1.0
+CARRIED	dependencyChanges	DEP-1
+CARRIED	synchronizationPoints	SYNPOI-SYNC-1
+CARRIED	providers	PRV-PROV-1
+LEFT	dependencyChanges	-
+LEFT	synchronizationPoints	-
+STRIPPED	release.sbp.tomspecs.yaml	SBP/requirements/FRE-REQU-LST-1,SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1,SBP/requirements/TERQ-REQU-LST-1
+DOCUMENT	release.sbp.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n
+COUNT	1
+PRM	uam.prm.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.2.0\n        kind: |2-\n          minor\n        line: |2-\n          one\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n
+CASE	8	create	fragments
+REFUSED	-
+RELEASE	product	tom_uam
+RELEASE	version	1.2.0
+RELEASE	kind	minor
+RELEASE	line	1.x
+RELEASE	status	planned
+RELEASE	base	1.1.0
+CARRIED	dependencyChanges	DEP-1
+CARRIED	synchronizationPoints	SYNPOI-SYNC-1
+CARRIED	providers	PRV-PROV-1
+LEFT	dependencyChanges	-
+LEFT	synchronizationPoints	-
+STRIPPED	release.sbp.requirements.tomspecs.yaml	SBP/requirements/FRE-REQU-LST-1,SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1,SBP/requirements/TERQ-REQU-LST-1
+DOCUMENT	release.sbp.registers.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n
+DOCUMENT	release.sbp.requirements.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n
+COUNT	2
+PRM	tom_uam.prm.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.2.0\n        kind: |2-\n          minor\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n
+CASE	9	create	base-without-documents
+REFUSED	-
+RELEASE	product	tom_uam
+RELEASE	version	1.2.0
+RELEASE	kind	minor
+RELEASE	line	1.x
+RELEASE	status	planned
+RELEASE	base	1.1.0
+CARRIED	dependencyChanges	DEP-1
+CARRIED	synchronizationPoints	SYNPOI-SYNC-1
+CARRIED	providers	PRV-PROV-1
+LEFT	dependencyChanges	-
+LEFT	synchronizationPoints	-
+COUNT	0
+PRM	tom_uam.prm.tomspecs.yaml	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.2.0\n        kind: |2-\n          minor\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n
+CASE	10	create	refused-kind
+REFUSED	kindInvalid	hotfix	the kind hotfix is none of initial, emergency, patch, minor, major
+CASE	11	create	refused-no-product
+REFUSED	productMissing	-	the release names no product
+CASE	12	create	refused-version-not-semantic
+REFUSED	versionInvalid	1.2	the version 1.2 is not semantic (major.minor.patch)
+CASE	13	create	refused-initial-with-base
+REFUSED	initialWithBase	release.prm.tomspecs.yaml	the initial development is created without a base
+CASE	14	create	refused-no-base
+REFUSED	baseMissing	-	a minor release is created from its base release
+CASE	15	create	refused-base-no-prm
+REFUSED	basePrmInvalid	release.prm.tomspecs.yaml	release.prm.tomspecs.yaml is no release document (PRM)
+CASE	16	create	refused-other-product
+REFUSED	productMismatch	release.prm.tomspecs.yaml	the base tom_uam@1.1.0 is a release of tom_uam, not of tom_forge
+CASE	17	create	refused-base-in-work
+REFUSED	baseNotReleased	release.prm.tomspecs.yaml	the base tom_uam@1.1.0 is inWork, not released
+CASE	18	create	refused-base-withdrawn
+REFUSED	baseNotReleased	release.prm.tomspecs.yaml	the base tom_uam@1.1.0 is withdrawn, not released; a withdrawn release is never a base
+CASE	19	create	refused-base-version-not-semantic
+REFUSED	baseVersionInvalid	release.prm.tomspecs.yaml	the base's version 1.1 is not semantic
+CASE	20	create	refused-version-equal
+REFUSED	versionNotAbove	1.1.0	the version 1.1.0 is not above the base 1.1.0
+CASE	21	create	refused-version-below
+REFUSED	versionNotAbove	1.1.0	the version 1.0.5 is not above the base 1.1.0
+CASE	22	create	refused-minor-with-a-patch-step
+REFUSED	versionBump	1.1.0	from 1.1.0, 1.1.1 is a patch step; a minor release is a minor step
+CASE	23	create	refused-minor-with-a-patch-number
+REFUSED	versionBump	1.1.0	from 1.1.0, 1.2.1 is no major, minor or patch step; a minor release is a minor step
+CASE	24	create	refused-major-with-a-minor-number
+REFUSED	versionBump	1.1.0	from 1.1.0, 2.1.0 is no major, minor or patch step; a major release is a major step
+CASE	25	create	refused-patch-with-a-minor-step
+REFUSED	versionBump	1.1.0	from 1.1.0, 1.2.0 is a minor step; a patch release is a patch step
+CASE	26	create	refused-emergency-with-a-minor-step
+REFUSED	versionBump	1.1.0	from 1.1.0, 1.2.0 is a minor step; an emergency release is a patch step of the production release
+CASE	27	create	refused-version-used
+REFUSED	versionUsed	1.2.0/release.prm.tomspecs.yaml	the version 1.2.0 of tom_uam is the version of 1.2.0/release.prm.tomspecs.yaml already
+CASE	28	create	refused-line-in-work
+REFUSED	lineInWork	1.1.0/release.prm.tomspecs.yaml	line 1.x of tom_uam has 1.1.0/release.prm.tomspecs.yaml in work already; one release that is not an emergency is in work per line
+CASE	29	create	refused-base-documents-overlap
+REFUSED	baseDocuments	-	the base's documents do not form a document set: the fragments release.sbp.tomspecs.yaml, copy.sbp.tomspecs.yaml overlap
+SET	{"refusal":"overlap","documents":["release.sbp.tomspecs.yaml","copy.sbp.tomspecs.yaml"]}
+CASE	30	create	refused-base-dependency-changes
+REFUSED	baseDependencyChanges	PRM/dependencyChanges/content	the base's dependency changes do not read (embeddedParse)

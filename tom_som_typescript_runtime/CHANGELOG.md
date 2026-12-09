@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Release folders (`tom_specs_release_cycles.md` §RCY-FLD-CRE,
+  §RCY-FLD-INI), `src/release/spec_release_folder.ts`, a port of the Dart
+  reference held to it by `release_folder_cases.json` (the log
+  `golden/release_folder/typescript.log` equals its `dart.log` byte for byte;
+  the conformance runner runs the tier, `UPDATE_RELEASE_FOLDER=1` rewrites the
+  log): `createReleaseFolder` (options object: `product`, `version`, `kind`,
+  `line`, `base`, `releases`, `prmName`, `schemas`) answering a
+  `SpecReleaseFolder` (`prmName`, `prm`, `documents`, `stripped`, `release`,
+  the carried and left dependency changes, synchronization points and
+  providers; `toJson`) from a `SpecReleaseFolderBase`, or throwing a
+  `SpecReleaseFolderRefusal` (`SpecReleaseFolderRefusalCode`: `kindInvalid`,
+  `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+  `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+  `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+  `lineInWork`, `baseDocuments`, `baseDependencyChanges`);
+  `compareReleaseVersions`, `releaseVersionBump`,
+  `K_FINISHED_DEPENDENCY_CHANGE_STATUSES`, `K_OPEN_SYNC_POINT_STATES`,
+  `K_NEW_RELEASE_STATUS`.
 - Release change marks (SOM §11.9.3 *Release change marks*, SOM §11.9.5,
   SOM §11.2 `changes`), a port of the Dart reference held to it by
   `release_mark_cases.json` and `change_write_cases.json` (the logs

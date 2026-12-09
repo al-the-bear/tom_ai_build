@@ -1,0 +1,2530 @@
+{
+  "description": "A release folder created from its base (tom_specs_release_cycles.md §RCY-FLD-CRE, §RCY-FLD-INI, §RCY-PAR-ONE; tom_specs_model_rules.md §2.7): createReleaseFolder — the base documents with their heading change ids stripped, the new PRM with its release part and the open state of the base PRM, and the refusals. Model: release.meta.json; document files are relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/release_folder/<language>.log.",
+  "model": "release.meta.json",
+  "cases": [
+    {
+      "name": "versions",
+      "kind": "versions",
+      "pairs": [
+        [
+          "1.0.0",
+          "1.0.1"
+        ],
+        [
+          "1.0.0",
+          "1.0.12"
+        ],
+        [
+          "1.0.9",
+          "1.0.10"
+        ],
+        [
+          "1.1.0",
+          "1.2.0"
+        ],
+        [
+          "1.1.3",
+          "1.2.0"
+        ],
+        [
+          "1.1.3",
+          "1.2.1"
+        ],
+        [
+          "1.4.2",
+          "2.0.0"
+        ],
+        [
+          "1.4.2",
+          "3.0.0"
+        ],
+        [
+          "1.4.2",
+          "2.1.0"
+        ],
+        [
+          "1.1.0",
+          "1.1.0"
+        ],
+        [
+          "1.1.0",
+          "1.0.9"
+        ],
+        [
+          "2.0.0",
+          "1.9.9"
+        ],
+        [
+          "1.1.0",
+          "1.2.0-rc.1"
+        ],
+        [
+          "1.2.0-rc.1",
+          "1.2.0"
+        ],
+        [
+          "1.2.0-rc.1",
+          "1.2.0-rc.2"
+        ],
+        [
+          "1.2.0-rc.2",
+          "1.2.0-rc.10"
+        ],
+        [
+          "1.2.0-alpha",
+          "1.2.0-1"
+        ],
+        [
+          "1.2.0-alpha",
+          "1.2.0-alpha.1"
+        ],
+        [
+          "1.2.0-beta",
+          "1.2.0-alpha"
+        ],
+        [
+          "1.2.0+build.1",
+          "1.2.0+build.2"
+        ],
+        [
+          "99999999999999999999.0.0",
+          "100000000000000000000.0.0"
+        ]
+      ],
+      "expect": {
+        "rows": [
+          [
+            "1.0.0",
+            "1.0.1",
+            "above",
+            "patch"
+          ],
+          [
+            "1.0.0",
+            "1.0.12",
+            "above",
+            "patch"
+          ],
+          [
+            "1.0.9",
+            "1.0.10",
+            "above",
+            "patch"
+          ],
+          [
+            "1.1.0",
+            "1.2.0",
+            "above",
+            "minor"
+          ],
+          [
+            "1.1.3",
+            "1.2.0",
+            "above",
+            "minor"
+          ],
+          [
+            "1.1.3",
+            "1.2.1",
+            "above",
+            null
+          ],
+          [
+            "1.4.2",
+            "2.0.0",
+            "above",
+            "major"
+          ],
+          [
+            "1.4.2",
+            "3.0.0",
+            "above",
+            "major"
+          ],
+          [
+            "1.4.2",
+            "2.1.0",
+            "above",
+            null
+          ],
+          [
+            "1.1.0",
+            "1.1.0",
+            "equal",
+            null
+          ],
+          [
+            "1.1.0",
+            "1.0.9",
+            "below",
+            null
+          ],
+          [
+            "2.0.0",
+            "1.9.9",
+            "below",
+            null
+          ],
+          [
+            "1.1.0",
+            "1.2.0-rc.1",
+            "above",
+            "minor"
+          ],
+          [
+            "1.2.0-rc.1",
+            "1.2.0",
+            "above",
+            null
+          ],
+          [
+            "1.2.0-rc.1",
+            "1.2.0-rc.2",
+            "above",
+            null
+          ],
+          [
+            "1.2.0-rc.2",
+            "1.2.0-rc.10",
+            "above",
+            null
+          ],
+          [
+            "1.2.0-alpha",
+            "1.2.0-1",
+            "below",
+            null
+          ],
+          [
+            "1.2.0-alpha",
+            "1.2.0-alpha.1",
+            "above",
+            null
+          ],
+          [
+            "1.2.0-beta",
+            "1.2.0-alpha",
+            "below",
+            null
+          ],
+          [
+            "1.2.0+build.1",
+            "1.2.0+build.2",
+            "equal",
+            null
+          ],
+          [
+            "99999999999999999999.0.0",
+            "100000000000000000000.0.0",
+            "above",
+            "major"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "minor-from-released",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "embedded",
+              "path": "PRM/dependencyChanges/content",
+              "value": [
+                {
+                  "id": "DEP-1",
+                  "title": "Tenant export API in tom_core",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "in-progress",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "DEP-2",
+                  "title": "Audit stream",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "completed",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "DEP-3",
+                  "title": "Group sync",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "cancelled",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "DEP-4",
+                  "title": "Billing export",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "blocked",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/SYNPOI-SYNC-LST",
+              "sectionId": "SYNPOI-SYNC-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-2/content",
+              "field": "partnerProduct",
+              "value": "PRV-PROV-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-2/content",
+              "field": "position",
+              "value": "beforeRelease"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-2/content",
+              "field": "state",
+              "value": "agreed"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-2/content",
+              "field": "agreedDate",
+              "value": "2027-04-20"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/SYNPOI-SYNC-LST",
+              "sectionId": "SYNPOI-SYNC-7"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-3/content",
+              "field": "partnerProduct",
+              "value": "PRV-PROV-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-3/content",
+              "field": "partnerRelease",
+              "value": "2.4.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-3/content",
+              "field": "position",
+              "value": "beforePhase4"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-3/content",
+              "field": "state",
+              "value": "differences"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-3/SYNPOI-SHAR-REF",
+              "field": "refs",
+              "value": "SHSEC-SHAR-1"
+            },
+            {
+              "op": "changes",
+              "path": "PRM/SYNPOI-SYNC-LST-3",
+              "value": [
+                "CHI-ITEM-1"
+              ]
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": null,
+        "folder": {
+          "prm": "tom_uam.prm.tomspecs.yaml",
+          "release": {
+            "product": "tom_uam",
+            "version": "1.2.0",
+            "kind": "minor",
+            "line": "1.x",
+            "status": "planned",
+            "base": "1.1.0"
+          },
+          "documents": [
+            "release.sbp.tomspecs.yaml"
+          ],
+          "stripped": {
+            "release.sbp.tomspecs.yaml": [
+              "SBP/requirements/FRE-REQU-LST-1",
+              "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+              "SBP/requirements/TERQ-REQU-LST-1"
+            ]
+          },
+          "carried": {
+            "dependencyChanges": [
+              "DEP-1",
+              "DEP-4"
+            ],
+            "synchronizationPoints": [
+              "SYNPOI-SYNC-1",
+              "SYNPOI-SYNC-7"
+            ],
+            "providers": [
+              "PRV-PROV-1"
+            ]
+          },
+          "left": {
+            "dependencyChanges": [
+              "DEP-2",
+              "DEP-3"
+            ],
+            "synchronizationPoints": [
+              "SYNPOI-SYNC-2"
+            ]
+          }
+        },
+        "documents": {
+          "release.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n"
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.2.0\n        kind: |2-\n          minor\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n      SYNPOI-SYNC-7:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.4.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            differences\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n        - id: DEP-4\n          title: Billing export\n          description: The export endpoint the tenant export calls.\n          status: blocked\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n"
+      }
+    },
+    {
+      "name": "major-from-released",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "2.0.0",
+        "kind": "major"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "embedded",
+              "path": "PRM/dependencyChanges/content",
+              "value": [
+                {
+                  "id": "DEP-1",
+                  "title": "Tenant export API in tom_core",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "in-progress",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "DEP-2",
+                  "title": "Audit stream",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "completed",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "DEP-3",
+                  "title": "Group sync",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "cancelled",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "DEP-4",
+                  "title": "Billing export",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "blocked",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/SYNPOI-SYNC-LST",
+              "sectionId": "SYNPOI-SYNC-2"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-2/content",
+              "field": "partnerProduct",
+              "value": "PRV-PROV-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-2/content",
+              "field": "position",
+              "value": "beforeRelease"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-2/content",
+              "field": "state",
+              "value": "agreed"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-2/content",
+              "field": "agreedDate",
+              "value": "2027-04-20"
+            },
+            {
+              "op": "addItem",
+              "path": "PRM/SYNPOI-SYNC-LST",
+              "sectionId": "SYNPOI-SYNC-7"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-3/content",
+              "field": "partnerProduct",
+              "value": "PRV-PROV-1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-3/content",
+              "field": "partnerRelease",
+              "value": "2.4.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-3/content",
+              "field": "position",
+              "value": "beforePhase4"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-3/content",
+              "field": "state",
+              "value": "differences"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/SYNPOI-SYNC-LST-3/SYNPOI-SHAR-REF",
+              "field": "refs",
+              "value": "SHSEC-SHAR-1"
+            },
+            {
+              "op": "changes",
+              "path": "PRM/SYNPOI-SYNC-LST-3",
+              "value": [
+                "CHI-ITEM-1"
+              ]
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": null,
+        "folder": {
+          "prm": "tom_uam.prm.tomspecs.yaml",
+          "release": {
+            "product": "tom_uam",
+            "version": "2.0.0",
+            "kind": "major",
+            "line": "2.x",
+            "status": "planned",
+            "base": "1.1.0"
+          },
+          "documents": [
+            "release.sbp.tomspecs.yaml"
+          ],
+          "stripped": {
+            "release.sbp.tomspecs.yaml": [
+              "SBP/requirements/FRE-REQU-LST-1",
+              "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+              "SBP/requirements/TERQ-REQU-LST-1"
+            ]
+          },
+          "carried": {
+            "dependencyChanges": [
+              "DEP-1",
+              "DEP-4"
+            ],
+            "synchronizationPoints": [
+              "SYNPOI-SYNC-1",
+              "SYNPOI-SYNC-7"
+            ],
+            "providers": [
+              "PRV-PROV-1"
+            ]
+          },
+          "left": {
+            "dependencyChanges": [
+              "DEP-2",
+              "DEP-3"
+            ],
+            "synchronizationPoints": [
+              "SYNPOI-SYNC-2"
+            ]
+          }
+        },
+        "documents": {
+          "release.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n"
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          2.0.0\n        kind: |2-\n          major\n        line: |2-\n          2.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n      SYNPOI-SYNC-7:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.4.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            differences\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n        - id: DEP-4\n          title: Billing export\n          description: The export endpoint the tenant export calls.\n          status: blocked\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n"
+      }
+    },
+    {
+      "name": "patch-from-released",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.1.1",
+        "kind": "patch"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": null,
+        "folder": {
+          "prm": "tom_uam.prm.tomspecs.yaml",
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.1",
+            "kind": "patch",
+            "line": "1.x",
+            "status": "planned",
+            "base": "1.1.0"
+          },
+          "documents": [
+            "release.sbp.tomspecs.yaml"
+          ],
+          "stripped": {
+            "release.sbp.tomspecs.yaml": [
+              "SBP/requirements/FRE-REQU-LST-1",
+              "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+              "SBP/requirements/TERQ-REQU-LST-1"
+            ]
+          },
+          "carried": {
+            "dependencyChanges": [
+              "DEP-1"
+            ],
+            "synchronizationPoints": [
+              "SYNPOI-SYNC-1"
+            ],
+            "providers": [
+              "PRV-PROV-1"
+            ]
+          },
+          "left": {
+            "dependencyChanges": [],
+            "synchronizationPoints": []
+          }
+        },
+        "documents": {
+          "release.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n"
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.1.1\n        kind: |2-\n          patch\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n"
+      }
+    },
+    {
+      "name": "emergency-from-production-while-a-minor-is-in-work",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.0.1",
+        "kind": "emergency"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [
+        {
+          "name": "1.0.0/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            }
+          ]
+        },
+        {
+          "name": "1.1.0/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1.0"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "folder": {
+          "prm": "tom_uam.prm.tomspecs.yaml",
+          "release": {
+            "product": "tom_uam",
+            "version": "1.0.1",
+            "kind": "emergency",
+            "line": "1.x",
+            "status": "planned",
+            "base": "1.0.0"
+          },
+          "documents": [
+            "release.sbp.tomspecs.yaml"
+          ],
+          "stripped": {
+            "release.sbp.tomspecs.yaml": [
+              "SBP/requirements/FRE-REQU-LST-1",
+              "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+              "SBP/requirements/TERQ-REQU-LST-1"
+            ]
+          },
+          "carried": {
+            "dependencyChanges": [
+              "DEP-1"
+            ],
+            "synchronizationPoints": [
+              "SYNPOI-SYNC-1"
+            ],
+            "providers": [
+              "PRV-PROV-1"
+            ]
+          },
+          "left": {
+            "dependencyChanges": [],
+            "synchronizationPoints": []
+          }
+        },
+        "documents": {
+          "release.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n"
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.0.1\n        kind: |2-\n          emergency\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.0.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n"
+      }
+    },
+    {
+      "name": "minor-with-the-line-free",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [
+        {
+          "name": "1.0.0/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            }
+          ]
+        },
+        {
+          "name": "1.1.0/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        {
+          "name": "1.1.1/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1.1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "emergency"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.1.0"
+            }
+          ]
+        },
+        {
+          "name": "1.3.0/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.3.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "planned"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": "1.1.0"
+            }
+          ]
+        },
+        {
+          "name": "2.0.0/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "2.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "major"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "line",
+              "value": "2.x"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "refused": null,
+        "folder": {
+          "prm": "tom_uam.prm.tomspecs.yaml",
+          "release": {
+            "product": "tom_uam",
+            "version": "1.2.0",
+            "kind": "minor",
+            "line": "1.x",
+            "status": "planned",
+            "base": "1.1.0"
+          },
+          "documents": [
+            "release.sbp.tomspecs.yaml"
+          ],
+          "stripped": {
+            "release.sbp.tomspecs.yaml": [
+              "SBP/requirements/FRE-REQU-LST-1",
+              "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+              "SBP/requirements/TERQ-REQU-LST-1"
+            ]
+          },
+          "carried": {
+            "dependencyChanges": [
+              "DEP-1"
+            ],
+            "synchronizationPoints": [
+              "SYNPOI-SYNC-1"
+            ],
+            "providers": [
+              "PRV-PROV-1"
+            ]
+          },
+          "left": {
+            "dependencyChanges": [],
+            "synchronizationPoints": []
+          }
+        },
+        "documents": {
+          "release.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n"
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.2.0\n        kind: |2-\n          minor\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n"
+      }
+    },
+    {
+      "name": "initial-development",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.0.0",
+        "kind": "initial"
+      },
+      "base": null,
+      "releases": [],
+      "expect": {
+        "refused": null,
+        "folder": {
+          "prm": "tom_uam.prm.tomspecs.yaml",
+          "release": {
+            "product": "tom_uam",
+            "version": "1.0.0",
+            "kind": "initial",
+            "line": "1.x",
+            "status": "planned",
+            "base": null
+          },
+          "documents": [],
+          "stripped": {},
+          "carried": {
+            "dependencyChanges": [],
+            "synchronizationPoints": [],
+            "providers": []
+          },
+          "left": {
+            "dependencyChanges": [],
+            "synchronizationPoints": []
+          }
+        },
+        "documents": {},
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.0.0\n        kind: |2-\n          initial\n        line: |2-\n          1.x\n        status: |2-\n          planned\n"
+      }
+    },
+    {
+      "name": "line-and-name-given",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor",
+        "line": "one",
+        "prmName": "uam.prm.tomspecs.yaml"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": null,
+        "folder": {
+          "prm": "uam.prm.tomspecs.yaml",
+          "release": {
+            "product": "tom_uam",
+            "version": "1.2.0",
+            "kind": "minor",
+            "line": "one",
+            "status": "planned",
+            "base": "1.1.0"
+          },
+          "documents": [
+            "release.sbp.tomspecs.yaml"
+          ],
+          "stripped": {
+            "release.sbp.tomspecs.yaml": [
+              "SBP/requirements/FRE-REQU-LST-1",
+              "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+              "SBP/requirements/TERQ-REQU-LST-1"
+            ]
+          },
+          "carried": {
+            "dependencyChanges": [
+              "DEP-1"
+            ],
+            "synchronizationPoints": [
+              "SYNPOI-SYNC-1"
+            ],
+            "providers": [
+              "PRV-PROV-1"
+            ]
+          },
+          "left": {
+            "dependencyChanges": [],
+            "synchronizationPoints": []
+          }
+        },
+        "documents": {
+          "release.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n"
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.2.0\n        kind: |2-\n          minor\n        line: |2-\n          one\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n"
+      }
+    },
+    {
+      "name": "fragments",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.registers.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "clear",
+                "path": "SBP/requirements"
+              }
+            ]
+          },
+          {
+            "name": "release.sbp.requirements.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": [
+              {
+                "op": "clear",
+                "path": "SBP/content"
+              },
+              {
+                "op": "clear",
+                "path": "SBP/SCOPE"
+              },
+              {
+                "op": "clear",
+                "path": "SBP/FPE-ITEM-LST"
+              },
+              {
+                "op": "clear",
+                "path": "SBP/STAGE-STAG-LST"
+              },
+              {
+                "op": "clear",
+                "path": "SBP/SHSEC-SHAR-LST"
+              },
+              {
+                "op": "clear",
+                "path": "SBP/EXTINT-ITEM-LST"
+              }
+            ]
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": null,
+        "folder": {
+          "prm": "tom_uam.prm.tomspecs.yaml",
+          "release": {
+            "product": "tom_uam",
+            "version": "1.2.0",
+            "kind": "minor",
+            "line": "1.x",
+            "status": "planned",
+            "base": "1.1.0"
+          },
+          "documents": [
+            "release.sbp.registers.tomspecs.yaml",
+            "release.sbp.requirements.tomspecs.yaml"
+          ],
+          "stripped": {
+            "release.sbp.requirements.tomspecs.yaml": [
+              "SBP/requirements/FRE-REQU-LST-1",
+              "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+              "SBP/requirements/TERQ-REQU-LST-1"
+            ]
+          },
+          "carried": {
+            "dependencyChanges": [
+              "DEP-1"
+            ],
+            "synchronizationPoints": [
+              "SYNPOI-SYNC-1"
+            ],
+            "providers": [
+              "PRV-PROV-1"
+            ]
+          },
+          "left": {
+            "dependencyChanges": [],
+            "synchronizationPoints": []
+          }
+        },
+        "documents": {
+          "release.sbp.registers.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n",
+          "release.sbp.requirements.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n"
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.2.0\n        kind: |2-\n          minor\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n"
+      }
+    },
+    {
+      "name": "base-without-documents",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": []
+      },
+      "releases": [],
+      "expect": {
+        "refused": null,
+        "folder": {
+          "prm": "tom_uam.prm.tomspecs.yaml",
+          "release": {
+            "product": "tom_uam",
+            "version": "1.2.0",
+            "kind": "minor",
+            "line": "1.x",
+            "status": "planned",
+            "base": "1.1.0"
+          },
+          "documents": [],
+          "stripped": {},
+          "carried": {
+            "dependencyChanges": [
+              "DEP-1"
+            ],
+            "synchronizationPoints": [
+              "SYNPOI-SYNC-1"
+            ],
+            "providers": [
+              "PRV-PROV-1"
+            ]
+          },
+          "left": {
+            "dependencyChanges": [],
+            "synchronizationPoints": []
+          }
+        },
+        "documents": {},
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.2.0\n        kind: |2-\n          minor\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n"
+      }
+    },
+    {
+      "name": "refused-kind",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "hotfix"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "kindInvalid",
+          "concerns": "hotfix",
+          "set": null,
+          "message": "the kind hotfix is none of initial, emergency, patch, minor, major"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-no-product",
+      "kind": "create",
+      "request": {
+        "product": "",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "productMissing",
+          "concerns": null,
+          "set": null,
+          "message": "the release names no product"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-version-not-semantic",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "versionInvalid",
+          "concerns": "1.2",
+          "set": null,
+          "message": "the version 1.2 is not semantic (major.minor.patch)"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-initial-with-base",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.0.0",
+        "kind": "initial"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "initialWithBase",
+          "concerns": "release.prm.tomspecs.yaml",
+          "set": null,
+          "message": "the initial development is created without a base"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-no-base",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": null,
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "baseMissing",
+          "concerns": null,
+          "set": null,
+          "message": "a minor release is created from its base release"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-base-no-prm",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        "documents": []
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "basePrmInvalid",
+          "concerns": "release.prm.tomspecs.yaml",
+          "set": null,
+          "message": "release.prm.tomspecs.yaml is no release document (PRM)"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-other-product",
+      "kind": "create",
+      "request": {
+        "product": "tom_forge",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "productMismatch",
+          "concerns": "release.prm.tomspecs.yaml",
+          "set": null,
+          "message": "the base tom_uam@1.1.0 is a release of tom_uam, not of tom_forge"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-base-in-work",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "inWork"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "baseNotReleased",
+          "concerns": "release.prm.tomspecs.yaml",
+          "set": null,
+          "message": "the base tom_uam@1.1.0 is inWork, not released"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-base-withdrawn",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "withdrawn"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "baseNotReleased",
+          "concerns": "release.prm.tomspecs.yaml",
+          "set": null,
+          "message": "the base tom_uam@1.1.0 is withdrawn, not released; a withdrawn release is never a base"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-base-version-not-semantic",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "baseVersionInvalid",
+          "concerns": "release.prm.tomspecs.yaml",
+          "set": null,
+          "message": "the base's version 1.1 is not semantic"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-version-equal",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.1.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "versionNotAbove",
+          "concerns": "1.1.0",
+          "set": null,
+          "message": "the version 1.1.0 is not above the base 1.1.0"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-version-below",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.0.5",
+        "kind": "patch"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "versionNotAbove",
+          "concerns": "1.1.0",
+          "set": null,
+          "message": "the version 1.0.5 is not above the base 1.1.0"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-minor-with-a-patch-step",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.1.1",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "versionBump",
+          "concerns": "1.1.0",
+          "set": null,
+          "message": "from 1.1.0, 1.1.1 is a patch step; a minor release is a minor step"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-minor-with-a-patch-number",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.1",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "versionBump",
+          "concerns": "1.1.0",
+          "set": null,
+          "message": "from 1.1.0, 1.2.1 is no major, minor or patch step; a minor release is a minor step"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-major-with-a-minor-number",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "2.1.0",
+        "kind": "major"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "versionBump",
+          "concerns": "1.1.0",
+          "set": null,
+          "message": "from 1.1.0, 2.1.0 is no major, minor or patch step; a major release is a major step"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-patch-with-a-minor-step",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "patch"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "versionBump",
+          "concerns": "1.1.0",
+          "set": null,
+          "message": "from 1.1.0, 1.2.0 is a minor step; a patch release is a patch step"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-emergency-with-a-minor-step",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "emergency"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "versionBump",
+          "concerns": "1.1.0",
+          "set": null,
+          "message": "from 1.1.0, 1.2.0 is a minor step; an emergency release is a patch step of the production release"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-version-used",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [
+        {
+          "name": "1.0.0/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            }
+          ]
+        },
+        {
+          "name": "1.1.0/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1.0"
+            }
+          ]
+        },
+        {
+          "name": "1.2.0/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.2.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "withdrawn"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "refused": {
+          "code": "versionUsed",
+          "concerns": "1.2.0/release.prm.tomspecs.yaml",
+          "set": null,
+          "message": "the version 1.2.0 of tom_uam is the version of 1.2.0/release.prm.tomspecs.yaml already"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-line-in-work",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [
+        {
+          "name": "1.0.0/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "initial"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "base",
+              "value": ""
+            }
+          ]
+        },
+        {
+          "name": "1.1.0/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1.0"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "refused": {
+          "code": "lineInWork",
+          "concerns": "1.1.0/release.prm.tomspecs.yaml",
+          "set": null,
+          "message": "line 1.x of tom_uam has 1.1.0/release.prm.tomspecs.yaml in work already; one release that is not an emergency is in work per line"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-base-documents-overlap",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          },
+          {
+            "name": "copy.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "baseDocuments",
+          "concerns": null,
+          "set": {
+            "refusal": "overlap",
+            "documents": [
+              "release.sbp.tomspecs.yaml",
+              "copy.sbp.tomspecs.yaml"
+            ]
+          },
+          "message": "the base's documents do not form a document set: the fragments release.sbp.tomspecs.yaml, copy.sbp.tomspecs.yaml overlap"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "refused-base-dependency-changes",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "raw",
+              "path": "PRM/dependencyChanges/content",
+              "value": "- id: [DEP-1\n"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "code": "baseDependencyChanges",
+          "concerns": "PRM/dependencyChanges/content",
+          "set": null,
+          "message": "the base's dependency changes do not read (embeddedParse)"
+        },
+        "folder": null,
+        "documents": null,
+        "prm": null
+      }
+    }
+  ]
+}

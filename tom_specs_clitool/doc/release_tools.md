@@ -1,0 +1,144 @@
+# The release tools: the `tomspecs :spec-release-*` commands
+
+The release tools work on a product's **release folders**: one folder per
+release, each holding the release's own copy of the specification and its
+release document `PRM` (`tom_specs_release_cycles.md` §RCY-FLD-LAY). What a
+release folder is, and why it is created the way it is, is decided in
+`tom_specs_release_cycles.md` §RCY-FLD; the `PRM` and its checks in
+`tom_specs_model_rules.md` §2.7. This page says how to run the commands.
+
+```bash
+dart pub global activate tom_specs_clitool
+dart pub global run tom_specs_clitool:tomspecs :spec-release-create <options>
+```
+
+Inside this repository, `dart run tom_specs_clitool:tomspecs` from the
+package folder does the same.
+
+Every document, folder and release a command works on is an argument: the
+commands assume no layout (`tom_specs_release_cycles.md` §RCY-FLD-ARG). The
+`releases/<version>/` convention is the VS Code extension's, which passes the
+paths.
+
+## The commands
+
+| Command | Arguments | What it does |
+| --- | --- | --- |
+| `:spec-release-create` | `--to <folder> --version <version> --kind <kind> [--from <folder>] [--product <product>] [--line <line>] [--releases <dir>] [--stage-folder <dir>] [--dry-run] [--json]` | Creates a release folder from its base release's folder; see [Creating a release folder](#creating-a-release-folder). |
+
+Exit codes: `0` done (or a dry run), `2` a usage error or a refusal. With
+`--json` a refusal is printed as `{"refused": {"code": …}}`.
+
+## Creating a release folder
+
+```bash
+tomspecs :spec-release-create \
+  --from products/tom_uam/releases/1.1.0 \
+  --to products/tom_uam/releases/1.2.0 \
+  --version 1.2.0 --kind minor \
+  --releases products/tom_uam/releases
+```
+
+A release folder is created from its **base release's** folder
+(`tom_specs_release_cycles.md` §RCY-FLD-CRE). The base is a released
+release; the new release is `planned` until its run starts.
+
+### What it reads
+
+In the base folder (`--from`):
+
+- the release document `<product>.prm.tomspecs.yaml` (`--product` names the
+  product; without it, the one `*.prm.tomspecs.yaml` of the folder);
+- every `*.tomspecs.yaml` directly in `documents/` — the files of one root
+  are fragments of one document;
+- `checks/` and `sync/`, when it has them.
+
+Under `--releases`, the `<product>.prm.tomspecs.yaml` of every folder
+directly below it: the product's other releases, for the version and line
+checks.
+
+### What it writes
+
+Into `--to`, which must not exist:
+
+| What | How |
+| --- | --- |
+| `documents/<file>` | Every base document read, every heading change id stripped (`tom_specs_release_cycles.md` §RCY-MRK-HDG), written canonically with the current model's stamp, decoded again to verify it. A fragment is written back to a file of its own name. |
+| `documents/<file>.md` renditions | Regenerated, never copied: the documents link one another. |
+| Other files of `documents/`, `checks/`, `sync/` | Copied as they are. |
+| `<product>.prm.tomspecs.yaml` and its rendition | A new release document; see below. |
+
+Step folders, `impact/` and `change_report/` are not copied: the process
+creates its own. The base folder is never written.
+
+The new release document holds:
+
+- the **release part**: the product (`--product`, default the base's), the
+  version, the kind, the line (`--line`, default `<major>.x` of the version),
+  the status `planned` and the base (the base's version); no tag, no dates;
+- an **empty change set** — the planning fills it;
+- the **open state of the base** (`tom_specs_release_cycles.md`
+  §RCY-FLD-CRE, §RCY-MAJ): its providers, its dependency changes not yet
+  finished (every status but `completed` and `cancelled`) and its
+  synchronization points not yet reached (state `open` or `differences`),
+  copied as they are with their ids. The others stay in the base.
+
+The **initial development** (`--kind initial`, no `--from`;
+`tom_specs_release_cycles.md` §RCY-FLD-INI) gets an empty `documents/` and a
+release document without a base; `--product` is required.
+
+### What it refuses
+
+Every refusal exits `2` and writes nothing.
+
+| Code | When |
+| --- | --- |
+| `targetExists` | `--to` exists. |
+| `kindInvalid` | The kind is none of `initial`, `emergency`, `patch`, `minor`, `major`. |
+| `versionInvalid` | The version is not semantic (`major.minor.patch`, an optional pre-release and build part). |
+| `initialWithBase` | `--kind initial` with `--from`. |
+| `baseMissing` | Another kind without `--from`. |
+| `basePrmMissing` | The base folder holds no release document, or several and `--product` names none. |
+| `basePrmInvalid` | The base's release document holds no release. |
+| `productMismatch` | The base is a release of another product. |
+| `baseNotReleased` | The base is not released; a withdrawn release is never a base (`tom_specs_release_cycles.md` §RCY-FLD-REC). |
+| `baseVersionInvalid` | The base's version is not semantic. |
+| `versionNotAbove` | The version is not above the base's (semver precedence). |
+| `versionBump` | The step does not fit the kind: a major raises the major (minor and patch `0`), a minor the minor (patch `0`), a patch the patch. An emergency is a patch of the production release (`tom_specs_release_cycles.md` §RCY-EMG-DIF). |
+| `versionUsed` | With `--releases`: another release of the product has the version. |
+| `lineInWork` | With `--releases`: a release that is not an emergency is in work on the line already (`tom_specs_release_cycles.md` §RCY-PAR-ONE); an emergency runs beside it. |
+| `baseDocuments` | The base's documents do not form a document set (two documents of one root that overlap, a document of no root). |
+| `baseDependencyChanges` | The base's dependency changes do not read. |
+| `notEditable` | A document's model stamp is newer than the installed model, or of another major (SOM §4.2). An older stamp is read and written with the current one. |
+| `notYaml` | `documents/` holds a `*.tomspecs.md` without its YAML. |
+| `noRoot`, `unreadable`, `releaseUnreadable`, `verification` | A file names no root, does not decode, a release under `--releases` holds no release, or a written YAML does not decode to its document. |
+
+The line checks are the ones `tomspecs :spec-sync-report` runs over a
+product's releases (`tom_specs_model_rules.md` §2.7, check 6), with the new
+release taken as in work.
+
+### How it writes
+
+The folder appears complete or not at all. It is staged first — in
+`--stage-folder` when given (and kept there), else in a scratch folder
+`.<name>.stage` beside `--to` — and renamed to `--to` only when every file is
+written.
+
+`--dry-run` prints what it would write and writes nothing. `--json` prints
+the result:
+
+| Key | Holds |
+| --- | --- |
+| `prm` | The release document's file name |
+| `release` | The release part written |
+| `documents` | The documents written, by file name |
+| `stripped` | Per document, the paths whose heading change ids were stripped |
+| `carried`, `left` | The dependency changes, synchronization points (and providers, carried) by id |
+| `to`, `from`, `dryRun` | The arguments |
+| `written` | The files written from documents, relative to `--to` |
+| `copied` | The files copied as they are, relative to the base folder |
+
+The decisions are the runtime's `createReleaseFolder`
+(`tom_som_dart_runtime`, `lib/src/release/spec_release_folder.dart`), the
+same function the TypeScript runtime implements; this command reads and
+writes the files around it.

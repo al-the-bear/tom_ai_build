@@ -645,3 +645,21 @@ export type {
   SpecReleaseFindingCodeValue,
   SpecReleaseSeverityValue,
 } from './release/spec_release_checks';
+// a release folder created from its base (tom_specs_release_cycles.md
+// §RCY-FLD-CRE, §RCY-FLD-INI): the base documents stripped, the new PRM
+export {
+  SpecReleaseFolderRefusalCode,
+  SpecReleaseFolderRefusal,
+  SpecReleaseFolderBase,
+  SpecReleaseFolder,
+  K_FINISHED_DEPENDENCY_CHANGE_STATUSES,
+  K_OPEN_SYNC_POINT_STATES,
+  K_NEW_RELEASE_STATUS,
+  createReleaseFolder,
+  compareReleaseVersions,
+  releaseVersionBump,
+} from './release/spec_release_folder';
+export type {
+  SpecReleaseFolderRefusalCodeValue,
+  CreateReleaseFolderOptions,
+} from './release/spec_release_folder';

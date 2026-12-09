@@ -185,6 +185,19 @@ const PENDING_PARITY = new Set([
   'SpecChangeContext',
   'specChangeSectionOf',
   'SpecChangeWriter',
+  // Release folders (tom_specs_release_cycles.md §RCY-FLD-CRE, §RCY-FLD-INI):
+  // release/spec_release_folder.ts — ported by
+  // 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+  'SpecReleaseFolderRefusalCode',
+  'SpecReleaseFolderRefusal',
+  'SpecReleaseFolderBase',
+  'SpecReleaseFolder',
+  'K_FINISHED_DEPENDENCY_CHANGE_STATUSES',
+  'K_OPEN_SYNC_POINT_STATES',
+  'K_NEW_RELEASE_STATUS',
+  'createReleaseFolder',
+  'compareReleaseVersions',
+  'releaseVersionBump',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

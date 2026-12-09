@@ -119,8 +119,8 @@ unpublished_drift:
     resolver and checker, the bundled schemas, the YAML and Markdown codecs,
     the instance-tier and DocSpecs findings, the embedded binding) and the
     release area (04_rcy2: heading change ids, SpecRelease, releaseChecks,
-    releaseLineFindings). Published with the runtime group's release
-    (04_rcy5).
+    releaseLineFindings; 04_rcy4: createReleaseFolder, a release folder from
+    its base). Published with the runtime group's release (04_rcy5).
   tom_som_dart_v0: >-
     Since 1.18.0: the PRM facade root binds its document to the canonical
     embedded writing (04_rcy1), with its test; regenerated at model 1.19.0
@@ -129,7 +129,8 @@ unpublished_drift:
     Since 0.21.0: the Dart and TypeScript emitters bind a facade root that
     reaches an embedded member (04_rcy1); the SOM parity acknowledgements of
     the Dart and TypeScript-only embedded and release tokens; :spec-sync-report
-    runs the release checks with --at-gate (04_rcy2). Released with the
+    runs the release checks with --at-gate (04_rcy2); :spec-release-create
+    creates a release folder from its base (04_rcy4). Released with the
     runtime group (04_rcy5).
 
 published_from:

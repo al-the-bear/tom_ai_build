@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- A release folder created from its base (`tom_specs_release_cycles.md`
+  §RCY-FLD-CRE), `lib/src/release/spec_release_folder.dart`:
+  `createReleaseFolder` — pure, over the base's documents and `PRM`
+  (`SpecReleaseFolderBase`) — answers a `SpecReleaseFolder`: the documents
+  (fragments included) with every heading change id stripped, and a new
+  `PRM` with its release part (status `planned`, the base's version as
+  base), an empty change set and the base's open state (its providers, the
+  dependency changes not finished, the synchronization points not yet
+  reached, copied with their ids). `SpecReleaseFolderRefusal`
+  (`SpecReleaseFolderRefusalCode`) refuses a bad kind, product or version,
+  an initial development with a base and another kind without one, a base
+  that is not released, a version not above the base's or whose step does
+  not fit the kind, and — given the product's other releases — a version in
+  use and a second release in work on a line (`releaseLineFindings`).
+  `compareReleaseVersions`, `releaseVersionBump`,
+  `kFinishedDependencyChangeStatuses`, `kOpenSyncPointStates`,
+  `kNewReleaseStatus`. Conformance: `release_folder_cases.json` (Dart and
+  TypeScript).
 - Release change marks (SOM §11.9.3 *Release change marks*, SOM §11.9.5):
   `SpecReviewAnnotations` reads the change-item token `{#CHI-ITEM-3,…}`
   after a mark (and its attribution token): `SpecMarkEntry`,

@@ -1215,6 +1215,59 @@ float. `UPDATE_CHANGE_MARKS=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites both tables, the model, the document, the
 schema and the Dart logs.
 
+##### …and the release folders — Dart and TypeScript
+
+[`corpus/release_folder_cases.json`](corpus/release_folder_cases.json) pins
+`createReleaseFolder`: a release folder created from its base release's
+folder — the base's documents (fragments included) with every heading change
+id stripped, a new `PRM` with its release part (status `planned`, the base's
+version as base), an empty change set and the open state of the base PRM
+(its providers, its dependency changes not `completed` nor `cancelled`, its
+synchronization points `open` or `differences`, copied with their ids), and
+the refusals. It is replayed by the Dart and TypeScript runtimes only, until
+`14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports it to the
+other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
+`partial_suites`.
+
+It uses the release checks' model and documents (`corpus/release.meta.json`,
+`corpus/release/`). A document of a case is `{name, file, edits}`: the corpus
+file read from YAML, named `name`, with its `edits` applied in order:
+`formField`, `embedded` (`setEmbedded` with the bundled schemas), `raw`
+(`setContent` with the embedded binding off: a value that does not read),
+`changes` (`setChanges`), `clear` (`removeValuesUnder`), `addItem`
+(`addListItem` with a `sectionId`). A release of `releases` is read from its
+one document, named in its set by `name`.
+
+<!-- markdownlint-disable MD013 -->
+| Kind | Inputs | `expect` |
+| ---- | ------ | -------- |
+| `versions` | `pairs` (`[base, version]`) | `rows`: `[base, version, order, bump]` — `order` `below`, `equal` or `above` (`compareReleaseVersions(version, base)`), `bump` `major`, `minor`, `patch` or `null` (`releaseVersionBump`) |
+| `create` | `request` (`product`, `version`, `kind`, `line`, `prmName`), `base` (`prm`, `documents`) or `null`, `releases` | `refused` (`code`, `concerns`, `set`, `message`) or `null`; `folder` (`SpecReleaseFolder.toJson`: `prm`, `release`, `documents`, `stripped`, `carried`, `left`) or `null`; `documents` (name → YAML); `prm` (YAML) |
+<!-- markdownlint-enable MD013 -->
+
+The YAML is `SpecDocumentYaml.encode` with the root's tree and no model
+version stamp. The refusal codes are `kindInvalid`, `productMissing`,
+`versionInvalid`, `initialWithBase`, `baseMissing`, `basePrmInvalid`,
+`productMismatch`, `baseNotReleased`, `baseVersionInvalid`,
+`versionNotAbove`, `versionBump`, `versionUsed`, `lineInWork`,
+`baseDocuments` and `baseDependencyChanges`, checked in that order; each has
+a case.
+
+Both runners write one log —
+[`golden/release_folder/dart.log`](golden/release_folder/dart.log) and
+`golden/release_folder/typescript.log`, committed — which must be
+byte-identical: a header, `FORMAT 1`, then per case a
+`CASE <index> <kind> <name>` line and its outcome lines: `VERSION <base>
+<version> <order> <bump>` with `COUNT`; `REFUSED <code> <concerns>
+<message>` (and `SET <json>` for a refused document set), or `REFUSED -`
+followed by `RELEASE <field> <value>`, `CARRIED <kind> <ids>`,
+`LEFT <kind> <ids>`, `STRIPPED <document> <paths>`, `DOCUMENT <name> <yaml>`
+with `COUNT`, and `PRM <name> <yaml>`. Fields are separated by a tab, text
+escaped (`\\`, `\n`, `\r`, `\t`), a missing value or an empty list `-`, a
+list joined with `,`. No value is a number but a case index or a count.
+`UPDATE_RELEASE_FOLDER=1 dart test test/conformance_test.dart` (in
+`tom_som_dart_runtime`) rewrites the table and the Dart log.
+
 ##### Proving a table is load-bearing: `tool/parity_gate.sh`
 
 Nine green suites do not show that nine runners read a table, and check counts
@@ -1533,7 +1586,7 @@ tom_som_conformance/
 | [`samples/`](samples/) | The shared specification samples: the Meridian pair (`meridian_order_management.tomspecs.yaml` + `.md`, authored through the Dart typed facade and loaded by every language's golden generator), the hand-authored UAM access-hub sample, the generated full-model exercise sample, and the deliberately invalid companion fixture. Together the `*.tomspecs.yaml` samples instantiate the **full** SBP-reachable model (the coverage manifest is empty); only the Meridian pair feeds the golden harness. See [`samples/README.md`](samples/README.md). |
 | [`samples/meridian_codespecs/`](samples/meridian_codespecs/) | The Phase-4 CodeSpecs trio authored from the Meridian sample's extracts — `meridian_codespec_shared` / `_client` / `_server`, the three-project split. Skeletal `Cs*`-annotated Dart depending only on [`tom_code_specs`](../tom_code_specs/), kept as a worked reference for what Phase 4 produces; outside the golden harness and outside the coverage gate, which read `*.tomspecs.yaml` only. |
 | [`corpus/`](corpus/) | Language-agnostic case tables plus their expected outputs, consumed by each runtime's conformance runner. **Every tier has a `##### …and so does the <tier>` subsection above, and each one names its own tables** — the tiers are not listed here, because a list in two places is a list that goes stale in one of them (it did: the scripting tier and the version check were both added without this row noticing). What keeps the tables *complete* is the enum-coverage guard — see "Corpus completeness" above before adding a check to any runtime. |
-| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by [`tool/regenerate_golden.sh`](tool/regenerate_golden.sh). The exceptions are `golden/embedded/`, `golden/release/`, `golden/release_marks/` and `golden/change_write/`: the embedded-sections, release-checks, release-change-marks and release write-path logs of the Dart and TypeScript conformance runners, committed (each with its own `.gitignore`). |
+| `golden/` | Per-language golden logs (`<lang>.log`) written by the nine golden generators. **Git-ignored** — regenerated on demand by [`tool/regenerate_golden.sh`](tool/regenerate_golden.sh). The exceptions are `golden/embedded/`, `golden/release/`, `golden/release_marks/`, `golden/change_write/` and `golden/release_folder/`: the embedded-sections, release-checks, release-change-marks, release write-path and release-folder logs of the Dart and TypeScript conformance runners, committed (each with its own `.gitignore`). |
 | [`generated-doc/`](generated-doc/) | Generator output, kept out of the hand-written tree so a stray ad-hoc run cannot leave a stale copy among authored files. One type so far: `codespecs_extracts/`, the 27 per-area Phase-4 extracts emitted by `spec_codespecs_extract` over the Meridian sample, as `.extract.yaml` (the artifact of record) / `.extract.md` (the rendered view) pairs plus `gate.verdicts.yaml`. |
 | [`tool/`](tool/) | Nine files, five concerns. The golden harness — [`regenerate_golden.sh`](tool/regenerate_golden.sh) + [`compare_golden.dart`](tool/compare_golden.dart). The aggregate driver — [`run_all_suites.sh`](tool/run_all_suites.sh), four sample/corpus gates, eighteen test suites and the editor's Flutter suite. The `sample_coverage` gate — [`check_sample_coverage.dart`](tool/check_sample_coverage.dart) with its committed remaining set [`sample_coverage_manifest.yaml`](tool/sample_coverage_manifest.yaml) (now empty — see "The parity claim's bound") and the exercise-sample generator [`build_exercise_sample.dart`](tool/build_exercise_sample.dart). And the corpus load-bearing gate — [`parity_gate.sh`](tool/parity_gate.sh). The bundled schemas of the embedded sections — [`bundle_embedded_schemas.dart`](tool/bundle_embedded_schemas.dart). The `sample_decode` and `sample_validate` gates' tools live with the Dart facade ([`verify_samples.dart`](../tom_som_dart_v0/tool/verify_samples.dart), [`validate_samples.dart`](../tom_som_dart_v0/tool/validate_samples.dart)). |
 

@@ -1131,3 +1131,288 @@ exceptions:
       paths read it (`SpecSchemaView.contentMediaType`: release change marks
       inside an embedded value's prose fields, SOM §11.9.3). The other planes
       port it in 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: baseDependencyChanges
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: baseDocuments
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: baseMissing
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: baseNotReleased
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: basePrmInvalid
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: baseVersionInvalid
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: compareReleaseVersions
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: createReleaseFolder
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: initialWithBase
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: kindInvalid
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: lineInWork
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: prmName
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: productMismatch
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: productMissing
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: releaseVersionBump
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: versionBump
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: versionInvalid
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: versionNotAbove
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: versionUsed
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a release folder created from its base
+      (`tom_specs_release_cycles.md` §RCY-FLD-CRE): `createReleaseFolder`, its
+      version rules (`compareReleaseVersions`, `releaseVersionBump`), its
+      request (`prmName`) and its refusal codes (`kindInvalid`,
+      `productMissing`, `versionInvalid`, `initialWithBase`, `baseMissing`,
+      `basePrmInvalid`, `productMismatch`, `baseNotReleased`,
+      `baseVersionInvalid`, `versionNotAbove`, `versionBump`, `versionUsed`,
+      `lineInWork`, `baseDocuments`, `baseDependencyChanges`) exist in the
+      Dart and TypeScript runtimes (04_rcy4), both replaying
+      `corpus/release_folder_cases.json`; the other planes port it in
+      14_rcy2_alfj-embedded-sections-prm-checks-change-marks.

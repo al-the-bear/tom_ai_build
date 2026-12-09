@@ -136,6 +136,28 @@ writer to `SpecEditor` (`{ changes }`) or `SpecReviewAnnotations`
 (`{ changeWriter }`), and pass the `SpecChangeContext` as `{ changes }` to
 `deriveFields`, `backfill`, `prefill`, `renameId` and `SpecStripMerge.merge`.
 
+### Creating a release folder
+
+`createReleaseFolder(model, { product, version, kind, base, releases })` is
+pure: it takes the base release's documents and its `PRM` as data
+(`SpecReleaseFolderBase`) and answers what the new folder holds
+(`SpecReleaseFolder`: the documents with their heading change ids stripped, the
+new `PRM` with its release part and the base's open state), or throws a
+`SpecReleaseFolderRefusal`. Reading the base folder and writing the new one is
+the caller's; the clitool's `tomspecs :spec-release-create` is the Dart caller.
+
+```typescript
+import { SpecReleaseFolderBase, createReleaseFolder } from 'tom_som_typescript_runtime';
+
+const folder = createReleaseFolder(model, {
+  product: 'tom_uam',
+  version: '1.2.0',
+  kind: 'minor',
+  base: new SpecReleaseFolderBase({ documents, prmName: 'tom_uam.prm.tomspecs.yaml', prm }),
+});
+// folder.documents (Map name -> SpecDocument), folder.prmName, folder.prm
+```
+
 ## Pinning the version
 
 `tom_som_typescript_runtime` and `tom_som_typescript_v0` both carry the TomSpecs
