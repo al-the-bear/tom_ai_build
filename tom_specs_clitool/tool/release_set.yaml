@@ -105,45 +105,15 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift:
-  tom_specs_model: >-
-    1.19.0: the dependency changes (DEPCH) checked against
-    dependency-change 1.1, whose entries are todos of the todo schema 1.2 with
-    its prose fields (04_rcy3). Published with the runtime group's release
-    (04_rcy5).
-  tom_doc_specs: >-
-    0.5.4: bundles the todo schema 1.2 (04_rcy3). Published with the runtime
-    group's release (04_rcy5).
-  tom_som_dart_runtime: >-
-    Since 1.18.0: embedded sections (04_rcy1: spec_embedded, the schema
-    resolver and checker, the bundled schemas, the YAML and Markdown codecs,
-    the instance-tier and DocSpecs findings, the embedded binding) and the
-    release area (04_rcy2: heading change ids, SpecRelease, releaseChecks,
-    releaseLineFindings; 04_rcy4: createReleaseFolder, a release folder from
-    its base; 04_rcy5: compareSpecVersions and roundEnd, the round change
-    report and the release change marks removed). Published with the runtime
-    group's release (04_rcy5).
-  tom_som_dart_v0: >-
-    Since 1.18.0: the PRM facade root binds its document to the canonical
-    embedded writing (04_rcy1), with its test; regenerated at model 1.19.0
-    (04_rcy3). Published with the runtime group's release (04_rcy5).
-  tom_specs_clitool: >-
-    Since 0.21.0: the Dart and TypeScript emitters bind a facade root that
-    reaches an embedded member (04_rcy1); the SOM parity acknowledgements of
-    the Dart and TypeScript-only embedded and release tokens; :spec-sync-report
-    runs the release checks with --at-gate (04_rcy2); :spec-release-create
-    creates a release folder from its base (04_rcy4); :spec-round-end ends a
-    review round with its change report, and the change-report schemas
-    (DocSpecs and JSON, schemas/change-report/1.0) are bundled (04_rcy5).
-    Released with the runtime group (04_rcy5).
+unpublished_drift: {}
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
   tom_doc_scanner: {version: '0.3.2', commit: '5fae638f'}
-  tom_doc_specs: {version: '0.5.3', commit: 'ca4cc2b7'}
-  tom_som_dart_runtime: {version: '1.18.0', commit: 'e19a08c5'}
-  tom_som_dart_v0: {version: '1.18.0', commit: 'e19a08c5'}
-  tom_specs_model: {version: '1.18.0', commit: 'e19a08c5'}
+  tom_doc_specs: {version: '0.5.4', commit: '6edadfb1'}
+  tom_som_dart_runtime: {version: '1.19.0', commit: '6edadfb1'}
+  tom_som_dart_v0: {version: '1.19.0', commit: '6edadfb1'}
+  tom_specs_model: {version: '1.19.0', commit: '6edadfb1'}
   tom_code_specs: {version: '0.19.3', commit: 'e19a08c5'}
   tom_core_codespecs: {version: '0.14.3', commit: '5fae638f'}
-  tom_specs_clitool: {version: '0.21.0', commit: 'e19a08c5'}
+  tom_specs_clitool: {version: '0.22.0', commit: '6edadfb1'}

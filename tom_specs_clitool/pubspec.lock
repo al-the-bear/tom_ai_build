@@ -661,10 +661,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_doc_specs
-      sha256: "5bccfc521e0db39483133abfb802a57d08c81620a3975265d631b1d98e6884e5"
+      sha256: bd78766f059158c93483765edccd494f320768207f60a3c38c0497b0a0365049
       url: "https://pub.dev"
     source: hosted
-    version: "0.5.2"
+    version: "0.5.4"
   tom_som_dart_runtime:
     dependency: "direct main"
     description:
