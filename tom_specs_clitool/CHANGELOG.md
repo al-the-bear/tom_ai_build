@@ -14,7 +14,7 @@
   `baseMismatch`) writes nothing.
 - The documents a merge or a take-in writes are all encoded and verified
   before the first is written.
-- Requires `tom_som_dart_runtime` 1.22.0.
+- Requires `tom_som_dart_runtime` 1.22.0 and `tom_analyzer_shared` 0.15.0.
 
 ## 0.24.0
 
