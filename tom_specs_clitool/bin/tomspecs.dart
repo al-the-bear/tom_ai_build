@@ -601,6 +601,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecTakeIn,
   ),
   _tool(
+    'spec-replay',
+    "Set up another line's released release as a new patch release",
+    specReplayParser,
+    runSpecReplay,
+  ),
+  _tool(
     'md-links',
     'List the links of Markdown files, the ones that do not resolve marked',
     mdLinksParser,

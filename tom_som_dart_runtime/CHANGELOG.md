@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.23.0
+
+- The model 1.23.0: the release part's owed replays `owedReplays`
+  (`OWEREP-OWED-LST`, `OwedReplay` `OWEREP`: version, date), read as
+  `SpecReleasePart.owedReplays` (`SpecOwedReplay`).
+- The replay (`tom_specs_release_cycles.md` §RCY-PAR-REP), a part of the team
+  review merge's library beside the take-in: `replay` sets up a released
+  release of another line as a new patch release on a released release — the
+  folder `createReleaseFolder` creates, one proposed change item per item
+  replayed (title, category and links copied, `replaces`), the version in its
+  `replays` (`SpecReplayResult`, `SpecReplayedItem`); `oweReplay` records in a
+  release in work that it owes that replay (`SpecOweReplayResult`,
+  `alreadyOwed`); `owedReplayStates` settles each owed replay by the
+  product's `replays` (`SpecOwedReplayState`). Refusals: `SpecReplayRefusal`
+  (`SpecReplayRefusalCode`). The take-in writes its `takenIn` entry through
+  the same release-list helper.
+
 ## 1.22.0
 
 - The three-way merge of two specification versions against their common

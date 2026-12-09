@@ -27,6 +27,7 @@ import 'reading_view_docspecs_cases.dart';
 import 'reading_view_markdown_import_cases.dart';
 import 'release_case_runner.dart';
 import 'release_folder_case_runner.dart';
+import 'replay_case_runner.dart';
 import 'diff_case_runner.dart';
 import 'impact_set_case_runner.dart';
 import 'change_set_case_runner.dart';
@@ -2192,6 +2193,92 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_TAKE_IN'] == '1',
   );
+  // `UPDATE_REPLAY=1` rewrites this tier's files alone.
+  _replayGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_REPLAY'] == '1',
+  );
+}
+
+/// `replay_cases.json` (a replay, `tom_specs_release_cycles.md`
+/// §RCY-PAR-REP): the case file the builder writes (`UPDATE_CORPUS=1`, or
+/// `UPDATE_REPLAY=1` for this tier alone) over the release tier's model and
+/// documents, every case replayed to its `expect`, every refusal code
+/// covered, and the log equal to `golden/replay/dart.log` (the TypeScript
+/// runtime writes `typescript.log`, which must equal it).
+void _replayGroup(Directory corpusDir, bool update) {
+  group('replay_cases.json (a replay)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/replay_cases.json');
+    final golden = File('$corpus/../golden/replay/dart.log');
+    ReleaseCaseContext context() => ReleaseCaseContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/release.meta.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      final cases = buildReplayCases(context());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          replayLog((cases['cases'] as List).cast<Map<String, dynamic>>()),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(replayCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = context();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runReplayCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every refusal code has a case; alreadyOwed and settlement too', () {
+      final codes = {
+        for (final c in onDisk())
+          if ((c['expect'] as Map)['refused'] case final Map r)
+            if (r['source'] == 'replay') r['code'],
+      };
+      expect(codes, {for (final c in SpecReplayRefusalCode.values) c.name});
+      expect(
+        onDisk().any(
+          (c) =>
+              ((c['expect'] as Map)['result'] as Map?)?['alreadyOwed'] == true,
+        ),
+        isTrue,
+      );
+      final settled = {
+        for (final c in onDisk())
+          if (c['kind'] == 'states')
+            for (final s
+                in ((c['expect'] as Map)['states'] as List).cast<Map>())
+              s['settled'],
+      };
+      expect(settled, {true, false});
+    });
+
+    test('the log is golden/replay/dart.log', () {
+      expect(replayLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `take_in_cases.json` (a take-in, `tom_specs_release_cycles.md`

@@ -1,4 +1,4 @@
-# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report`, `:spec-change-set`, `:spec-merge` and `:spec-take-in`
+# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report`, `:spec-change-set`, `:spec-merge`, `:spec-take-in` and `:spec-replay`
 
 The release tools work on a product's **release folders**: one folder per
 release, each holding the release's own copy of the specification and its
@@ -41,6 +41,7 @@ paths.
 | `:spec-change-set` | `--prm <file> [--blueprint <file>] (--ops <file> \| <shorthand>) [--stage-folder <dir>] [--expected-revision <rev>] [--dry-run] [--json]` | Writes the release's change set: change items added, taken, removed, dropped and moved; see [The change set](#the-change-set). |
 | `:spec-merge` | `(--base <set> \| --base-ref <ref>:<path>) (--ours <set> \| --ours-ref <ref>:<path>) (--theirs <set> \| --theirs-ref <ref>:<path>) [--out <folder>] [--path <document path>] [--report <file.md>] [--stage-folder <dir>] [--expected-revision <file>=<rev>]... [--dry-run] [--json]` | Merges two versions of a specification against their common base; see [The three-way merge](#the-three-way-merge). |
 | `:spec-take-in` | `--release <folder> --from <folder> --base <folder> [--impact <file>] [--phase <n>] [--releases <dir>] [--report <file.md>] [--date <date>] [--author <id>] [--stage-folder <dir>] [--expected-revision <file>=<rev>]... [--dry-run] [--json]` | Takes another line's released release into a release in work; see [The take-in](#the-take-in). |
+| `:spec-replay` | `--items <folder> --onto <folder> --to <folder> --version <version> [--line <line>] [--select <item>]... [--releases <dir>] [--stage-folder <dir>] [--dry-run] [--json]`, or `--owe --release <folder> --items <folder> [--date <date>] [--stage-folder <dir>] [--dry-run] [--json]` | Sets up another line's released release as a new patch release, or records in a release in work that it owes that replay; see [The replay](#the-replay). |
 
 Exit codes: `0` done (or a dry run, a fresh history, no history), `2` a
 usage error or a refusal; `:spec-diff` answers `0` when the two versions are
@@ -580,7 +581,7 @@ reviewed, not hidden.
 An initial development (`--from-empty`, no `--base`) compares against
 nothing: its base-to-release report lists every section as added, and the
 check does not run, because its documents were written before its first
-round (§RCY-MRK-BND). Its round reports are copied when there are any.
+round (`tom_specs_release_cycles.md` §RCY-MRK-BND). Its round reports are copied when there are any.
 
 ### The generated artefacts
 
@@ -859,3 +860,77 @@ new, exit `0`).
 The decisions are the runtime's `takeIn` (`tom_som_dart_runtime`,
 `lib/src/release/spec_take_in.dart`, on `mergeThreeWay` and the release mark
 write path); this command reads the folders and writes the result.
+
+## The replay
+
+```bash
+tomspecs :spec-replay \
+  --items products/tom_uam/releases/1.4.1 \
+  --onto products/tom_uam/releases/1.5.0 \
+  --to products/tom_uam/releases/1.5.1 --version 1.5.1 \
+  --releases products/tom_uam/releases
+```
+
+Past Phase 3 a release in work no longer takes in another line's release
+(`tom_specs_release_cycles.md` §RCY-PAR-REP): its change items, not its edits,
+run again as a new patch release on it once it is released. The release
+received is recorded as an owed replay while the release is in work, and the
+replay is set up at its release.
+
+### What a replay sets up
+
+`--items` is the other line's released folder, `--onto` the released folder
+the patch is set up on. The new folder `--to` is created from `--onto` as
+[`:spec-release-create`](#creating-a-release-folder) creates one: the
+documents copied with their heading change ids stripped, the base's other
+files copied, a new release document of kind `patch` with base the version of
+`--onto` and its line (`--line` to name another), status `planned`. Its change
+set holds one item per replayed item of `--items` — every item it did not drop
+or move, or the items `--select` names (`CHI-ITEM-<n>`, repeatable or
+comma-separated, each once, in the order named) — each with the title, the
+category and the links to features, requirements and stages copied,
+`replaces: <items version>:CHI-ITEM-<n>`, status `proposed` and no todo: the
+process files the todos when it runs the items again. Its `replays` gets the
+version of `--items`. The folder is staged (`--stage-folder`, kept; else
+beside `--to`, removed) and renamed into place; `--dry-run` writes nothing.
+`--json` prints `{folder, replayed, items, to, itemsFolder, ontoFolder,
+dryRun, written, copied}`.
+
+### An owed replay
+
+```bash
+tomspecs :spec-replay --owe \
+  --release products/tom_uam/releases/1.5.0 \
+  --items products/tom_uam/releases/1.4.1
+```
+
+When a release of another line is tagged while a release is past Phase 3,
+the release in work records the debt: its release document's `owedReplays`
+gets the version of `--items` and `--date` (default today). A version owed
+already answers `alreadyOwed` and writes nothing. The release document and
+its rendition are written through the staged write. Nothing is ever written
+into a released folder: the debt is settled once some release document of
+the product names the version in its `replays` (the runtime's
+`owedReplayStates`), which the replay above does. `--json` prints `{version,
+entry, alreadyOwed, release, date, dryRun, written}`.
+
+### The refusals of a replay
+
+Refused, exit `2`, nothing written:
+
+| Code | When |
+| --- | --- |
+| `notReleased` | `--items` or `--onto` is not `released`. |
+| `productMismatch` | The two are releases of different products. |
+| `alreadyTakenIn` | The release replayed onto (with `--owe`, the release in work) took the version in already. |
+| `wrongDirection` | Results flow forward only, as for a take-in. |
+| `unknownItem` | A `--select` item is no item of `--items`, or one it dropped or moved. |
+| `nothingToReplay` | No item is left to replay. |
+| `kindRefusesCategory` | A replayed item's category is one a patch does not take; the item is named so it can be planned by hand. |
+| `notInWork` | With `--owe`: the release is `released` or `withdrawn`. |
+| `prmInvalid` | A release document holds no release. |
+| `targetExists` and the release folder's refusals (`versionUsed` with `--releases`, `versionBump`, …) | As for `:spec-release-create`. |
+
+The decisions are the runtime's `replay`, `oweReplay` and `owedReplayStates`
+(`tom_som_dart_runtime`, `lib/src/release/spec_replay.dart`, on
+`createReleaseFolder`); this command reads the folders and writes the result.

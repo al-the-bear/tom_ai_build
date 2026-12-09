@@ -553,31 +553,14 @@ SpecTakeInResult takeIn(
 
   // The take-in recorded in the PRM.
   final prm = SpecDocument()..loadJson(release.prm.toJson());
-  final listPath = _takenInList(model);
-  // The entry's id: the next number of the list's pattern.
-  final pattern =
-      SpecReflection(model).resolve(listPath)?.field?.sectionIdPattern ??
-      'TAKREL-TAKE-xxx';
-  final stem = pattern.replaceFirst(RegExp(r'-?x+$'), '');
-  var next = 1;
-  for (final id in prm.listItems(listPath).map(prm.itemSectionId)) {
-    final m = RegExp('^${RegExp.escape(stem)}-([0-9]+)\$').firstMatch(id ?? '');
-    if (m != null && int.parse(m.group(1)!) >= next) {
-      next = int.parse(m.group(1)!) + 1;
-    }
-  }
-  final count = prm.listItems(listPath).length + 1;
-  if (count > next) next = count;
-  final item = prm.addListItem(listPath, sectionId: '$stem-$next');
   final kindName = (frm.kind ?? 'release');
-  prm.setHeadline(
-    item,
+  _addReleaseEntry(
+    model,
+    prm,
+    'takenIn',
     '${kindName[0].toUpperCase()}${kindName.substring(1)} $version taken in',
+    {'version': version, 'date': date},
   );
-  final form = _takenInForm(model);
-  prm
-    ..setFormField('$item/$form', 'version', version)
-    ..setFormField('$item/$form', 'date', date);
 
   // The document-set checks over the merged set.
   Map<String, Object?>? checks;
@@ -627,31 +610,67 @@ SpecTakeInResult takeIn(
   );
 }
 
-/// The path of a `PRM`'s `takenIn` list.
-String _takenInList(SpecModel model) {
+/// The path of the `PRM`'s release part list [member] (`takenIn`, `replays`,
+/// `owedReplays`).
+String _releaseList(SpecModel model, String member) {
   final refl = SpecReflection(model);
   final root = model.roots.firstWhere((r) => r.sectionId == kPrmRootSectionId);
   final cls = refl.classNamed(root.type);
   final release = cls?.fieldNamed('release');
   final relClass = refl.classNamed(release?.type);
-  final list = relClass?.fieldNamed('takenIn');
+  final list = relClass?.fieldNamed(member);
   return [
     refl.rootSegment(root),
     release == null ? 'release' : refl.fieldSegment(release),
-    list == null ? 'takenIn' : refl.fieldSegment(list),
+    list == null ? member : refl.fieldSegment(list),
   ].join('/');
 }
 
-/// The form segment of a `takenIn` entry.
-String _takenInForm(SpecModel model) {
+/// The form segment of an entry of the release part's list [member].
+String _releaseEntryForm(SpecModel model, String member) {
   final refl = SpecReflection(model);
   final cls = refl.classNamed(
     model.roots.firstWhere((r) => r.sectionId == kPrmRootSectionId).type,
   );
   final relClass = refl.classNamed(cls?.fieldNamed('release')?.type);
-  final entry = refl.classNamed(relClass?.fieldNamed('takenIn')?.elementType);
+  final entry = refl.classNamed(relClass?.fieldNamed(member)?.elementType);
   final form = _classField(entry, 'content', SpecFieldKind.form);
   return form == null ? 'content' : refl.fieldSegment(form);
+}
+
+/// Adds an entry to the release part's list [member] of [prm]: its id the
+/// next number of the list's pattern, its [headline], its form [values]
+/// (a `null` value left out). Answers the entry's path.
+String _addReleaseEntry(
+  SpecModel model,
+  SpecDocument prm,
+  String member,
+  String headline,
+  Map<String, String?> values,
+) {
+  final listPath = _releaseList(model, member);
+  final pattern = SpecReflection(
+    model,
+  ).resolve(listPath)?.field?.sectionIdPattern;
+  final stem = pattern == null
+      ? listPath.split('/').last.replaceFirst(RegExp(r'-LST$'), '')
+      : pattern.replaceFirst(RegExp(r'-?x+$'), '');
+  var next = 1;
+  for (final id in prm.listItems(listPath).map(prm.itemSectionId)) {
+    final m = RegExp('^${RegExp.escape(stem)}-([0-9]+)\$').firstMatch(id ?? '');
+    if (m != null && int.parse(m.group(1)!) >= next) {
+      next = int.parse(m.group(1)!) + 1;
+    }
+  }
+  final count = prm.listItems(listPath).length + 1;
+  if (count > next) next = count;
+  final item = prm.addListItem(listPath, sectionId: '$stem-$next');
+  prm.setHeadline(item, headline);
+  final form = '$item/${_releaseEntryForm(model, member)}';
+  for (final MapEntry(:key, :value) in values.entries) {
+    if (value != null) prm.setFormField(form, key, value);
+  }
+  return item;
 }
 
 /// The list path of the item at [item] (`<list>-<n>`).

@@ -769,6 +769,7 @@ void buildOsCompatibilityEntryChildren(som::SomMetaNode& parent, std::vector<std
 void buildOtherAgreementEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildOutOfScopeChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildOutOfScopeEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildOwedReplayChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildPackageOrganizationChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildPainPointEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildPainPointGapCorrelationChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -57732,6 +57733,24 @@ void buildOutOfScopeEntryChildren(som::SomMetaNode& parent, std::vector<std::str
   }
 }
 
+void buildOwedReplayChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "OwedReplay";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"version", "String", "Version", true, "The version whose change items are owed a replay, e.g. \"1.4.1\".", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"date", "String", "Date", false, "ISO 8601 date the owed replay was recorded.", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false});
+    parent.addChild(std::move(n));
+  }
+}
+
 void buildPackageOrganizationChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
   (void)stack;
   {
@@ -66180,6 +66199,30 @@ void buildReleaseDefinitionChildren(som::SomMetaNode& parent, std::vector<std::s
         n.classDocComment = "A release whose change items this release replays (form).";
       },
       buildReplayedReleaseChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "ReleaseDefinition";
+    (*ln).memberName = "owedReplays";
+    (*ln).sectionId = "OWEREP-OWED-LST";
+    (*ln).sectionIdPattern = "OWEREP-OWED-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "OwedReplay";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 3;
+    (*ln).contentHelp = "Add one entry per release of another line whose change items this release owes a replay of.";
+    (*ln).docComment = "The releases of other lines this release owes a replay of: tagged once\nthis release had passed Phase 3, so not taken in but replayed as a new\npatch release on it when it is released. An owed replay is settled once\na release document of the product names the version in its `replays`.";
+    ln->elementNode = metaCx("OwedReplay", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "OwedReplay";
+        n.classSectionId = "OWEREP";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "OwedReplay";
+        n.docComment = "A release of another line this release owes a replay of (form).";
+        n.classDocComment = "A release of another line this release owes a replay of (form).";
+      },
+      buildOwedReplayChildren);
     parent.addChild(std::move(ln));
   }
 }
@@ -98837,6 +98880,9 @@ void* metaNavFactoryOtherAgreementEntry(const som::SomMetaTree* tree, const std:
 void* metaNavFactoryOutOfScopeEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavOutOfScopeEntry{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactoryOwedReplay(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavOwedReplay{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactoryPainPointEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavPainPointEntry{som::SomMetaRef(tree, path)};
 }
@@ -100447,6 +100493,9 @@ void* metaIdFactoryOtherAgreementEntry(const som::SomMetaTree* tree, const std::
 }
 void* metaIdFactoryOutOfScopeEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdOutOfScopeEntry{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactoryOwedReplay(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdOwedReplay{som::SomMetaRef(tree, path)};
 }
 void* metaIdFactoryPainPointEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdPainPointEntry{som::SomMetaRef(tree, path)};
@@ -110904,6 +110953,9 @@ som::SomMetaRef navOutOfScopeEntry_decision(NavOutOfScopeEntry x) {
 som::SomMetaRef navOutOfScopeEntry_mitigation(NavOutOfScopeEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "OOSEM"));
 }
+som::SomMetaRef navOwedReplay_content(NavOwedReplay x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
 som::SomMetaRef navPackageOrganization_content(NavPackageOrganization x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -112256,6 +112308,9 @@ som::SomListMetaRef navReleaseDefinition_takenIn(NavReleaseDefinition x) {
 }
 som::SomListMetaRef navReleaseDefinition_replays(NavReleaseDefinition x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "REPREL-REPL-LST"), metaNavFactoryReplayedRelease);
+}
+som::SomListMetaRef navReleaseDefinition_owedReplays(NavReleaseDefinition x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "OWEREP-OWED-LST"), metaNavFactoryOwedReplay);
 }
 som::SomMetaRef navReleaseStrategy_content(NavReleaseStrategy x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -128085,6 +128140,9 @@ som::SomListMetaRef idD14ProductReleaseManagement_TAKREL_TAKE_LST(IdD14ProductRe
 }
 som::SomListMetaRef idD14ProductReleaseManagement_REPREL_REPL_LST(IdD14ProductReleaseManagement x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "release/REPREL-REPL-LST"), metaIdFactoryReplayedRelease);
+}
+som::SomListMetaRef idD14ProductReleaseManagement_OWEREP_OWED_LST(IdD14ProductReleaseManagement x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "release/OWEREP-OWED-LST"), metaIdFactoryOwedReplay);
 }
 som::SomListMetaRef idD14ProductReleaseManagement_CHI_ITEM_LST(IdD14ProductReleaseManagement x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "CHI-ITEM-LST"), metaIdFactoryChangeItemEntry);

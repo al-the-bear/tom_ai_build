@@ -10395,7 +10395,7 @@ class D00SolutionBlueprint(SomNode):
     per the public-standards order of the `@StandardReferences` below.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SBP")
@@ -10522,7 +10522,7 @@ class D01CurrentLandscapeAssessment(SomNode):
     and the inventory / migration plan for the systems being replaced.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CLA")
@@ -10636,7 +10636,7 @@ class D02TargetOperatingModel(SomNode):
     cross-process analysis, exception handling, and KPIs.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TOM")
@@ -10761,7 +10761,7 @@ class D03InformationModel(SomNode):
     integrity constraints.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IFM")
@@ -10950,7 +10950,7 @@ class D04RequirementsSpecification(SomNode):
     and coverage analysis.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "RSP")
@@ -11067,7 +11067,7 @@ class D05InteractionScenarios(SomNode):
     and traceability.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ISC")
@@ -11177,7 +11177,7 @@ class D06ArchitectureTechnologySpecification(SomNode):
     and translation handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ATS")
@@ -11311,7 +11311,7 @@ class D07IntegrationInterfaceSpecification(SomNode):
     migration, operational concerns, and cross-boundary error handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IIS")
@@ -11441,7 +11441,7 @@ class D08SecurityAccessSpecification(SomNode):
     compliance framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SAS")
@@ -11568,7 +11568,7 @@ class D09ExperienceDesignSpecification(SomNode):
     mockups.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "XDS")
@@ -11708,7 +11708,7 @@ class D10QualityAcceptancePlan(SomNode):
     Full quality plan combining quality goals and the acceptance plan.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "QAP")
@@ -11878,7 +11878,7 @@ class D11DeliveryRoadmap(SomNode):
     framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "DRM")
@@ -11998,7 +11998,7 @@ class D12TransitionRolloutPlan(SomNode):
     transfer, and warranty/support.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TRP")
@@ -12148,7 +12148,7 @@ class D13CodeSpecsProjection(SomNode):
     models, the process-step interactions, and the client-side experience seed.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CGP")
@@ -12392,7 +12392,7 @@ class D14ProductReleaseManagement(SomNode):
     delivery record.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.19'
+    model_version = '1.23'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "PRM")
@@ -28360,6 +28360,18 @@ class OutOfScopeEntry(SomNode):
     def mitigation(self):
         return OutOfScopeEntryMitigationForm(self.doc, f"{self.path}/OOSEM")
 
+class OwedReplay(SomNode):
+    """A release of another line this release owes a replay of (form)."""
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return OwedReplayContentForm(self.doc, f"{self.path}/content")
+
 class PackageOrganization(SomNode):
     """Package organization and naming structure."""
     def __init__(self, doc, path):
@@ -32258,6 +32270,14 @@ class ReleaseDefinition(SomNode):
     @property
     def replays(self):
         return SomList(self.doc, f"{self.path}/REPREL-REPL-LST", lambda d, p: ReplayedRelease(d, p), pattern="REPREL-REPL-xxx")
+
+    # The releases of other lines this release owes a replay of: tagged once
+    # this release had passed Phase 3, so not taken in but replayed as a new
+    # patch release on it when it is released. An owed replay is settled once
+    # a release document of the product names the version in its `replays`.
+    @property
+    def owedReplays(self):
+        return SomList(self.doc, f"{self.path}/OWEREP-OWED-LST", lambda d, p: OwedReplay(d, p), pattern="OWEREP-OWED-xxx")
 
 class ReleaseStrategy(SomNode):
     """Release strategy."""
@@ -129716,6 +129736,39 @@ class OutOfScopeEntryMitigationForm(SomNode):
     @riskIfIncluded.setter
     def riskIfIncluded(self, value):
         self.doc.set_form_field(self.path, "riskIfIncluded", value)
+
+class OwedReplayContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def version(self) -> str:
+        return self.doc.form_field(self.path, "version") or ""
+
+    @version.setter
+    def version(self, value):
+        self.doc.set_form_field(self.path, "version", value)
+
+    @property
+    def date(self) -> str:
+        return self.doc.form_field(self.path, "date") or ""
+
+    @date.setter
+    def date(self, value):
+        self.doc.set_form_field(self.path, "date", value)
 
 class PackageOrganizationContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""

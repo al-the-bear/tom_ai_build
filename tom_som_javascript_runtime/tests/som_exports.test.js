@@ -126,6 +126,7 @@ const PENDING_PARITY = new Set([
   'SpecReleasePart',
   'SpecTakenInRelease',
   'SpecReplayedRelease',
+  'SpecOwedReplay',
   'SpecChangeItem',
   'SpecDefectDetail',
   'SpecEvidenceRun',
@@ -308,6 +309,17 @@ const PENDING_PARITY = new Set([
   'SpecTakeInResult',
   'takeIn',
   'takeInFlowsForward',
+  // The replay: release/spec_replay.ts — ported by
+  // 14_rcy3_alfj-round-end-section-history-diff-merge.
+  'SpecReplayRefusalCode',
+  'SpecReplayRefusal',
+  'SpecReplayedItem',
+  'SpecReplayResult',
+  'SpecOweReplayResult',
+  'SpecOwedReplayState',
+  'replay',
+  'oweReplay',
+  'owedReplayStates',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

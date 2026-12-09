@@ -524,24 +524,14 @@ export function takeIn(model: SpecModel, options: TakeInOptions): SpecTakeInResu
   // The take-in recorded in the PRM.
   const prm = new SpecDocument();
   prm.loadJson(release.prm.toJson());
-  const listPath = _takenInList(model);
-  // The entry's id: the next number of the list's pattern.
-  const pattern = new SpecReflection(model).resolve(listPath)?.field?.sectionIdPattern ?? 'TAKREL-TAKE-xxx';
-  const stem = pattern.replace(/-?x+$/, '');
-  let next = 1;
-  const idRe = new RegExp(`^${_escapeRegExp(stem)}-([0-9]+)$`);
-  for (const id of prm.listItems(listPath).map((i) => prm.itemSectionId(i))) {
-    const m = idRe.exec(id ?? '');
-    if (m !== null && parseInt(m[1], 10) >= next) next = parseInt(m[1], 10) + 1;
-  }
-  const count = prm.listItems(listPath).length + 1;
-  if (count > next) next = count;
-  const item = prm.addListItem(listPath, `${stem}-${next}`);
   const kindName = frm.kind ?? 'release';
-  prm.setHeadline(item, `${kindName[0].toUpperCase()}${kindName.substring(1)} ${version} taken in`);
-  const form = _takenInForm(model);
-  prm.setFormField(`${item}/${form}`, 'version', version);
-  prm.setFormField(`${item}/${form}`, 'date', date);
+  _addReleaseEntry(
+    model,
+    prm,
+    'takenIn',
+    `${kindName[0].toUpperCase()}${kindName.substring(1)} ${version} taken in`,
+    { version, date },
+  );
 
   // The document-set checks over the merged set.
   let checks: Record<string, unknown> | null;
@@ -586,32 +576,70 @@ export function takeIn(model: SpecModel, options: TakeInOptions): SpecTakeInResu
   });
 }
 
-/** The path of a `PRM`'s `takenIn` list. */
-function _takenInList(model: SpecModel): string {
+/**
+ * The path of the `PRM`'s release part list `member` (`takenIn`, `replays`,
+ * `owedReplays`).
+ */
+export function _releaseList(model: SpecModel, member: string): string {
   const refl = new SpecReflection(model);
   const root = model.roots.find((r) => r.sectionId === K_PRM_ROOT_SECTION_ID);
   if (root === undefined) throw new Error('the model has no PRM root');
   const cls = refl.classNamed(root.type);
   const rel = cls?.fieldNamed('release') ?? null;
   const relClass = refl.classNamed(rel?.type);
-  const list = relClass?.fieldNamed('takenIn') ?? null;
+  const list = relClass?.fieldNamed(member) ?? null;
   return [
     refl.rootSegment(root),
     rel === null ? 'release' : refl.fieldSegment(rel),
-    list === null ? 'takenIn' : refl.fieldSegment(list),
+    list === null ? member : refl.fieldSegment(list),
   ].join('/');
 }
 
-/** The form segment of a `takenIn` entry. */
-function _takenInForm(model: SpecModel): string {
+/** The form segment of an entry of the release part's list `member`. */
+export function _releaseEntryForm(model: SpecModel, member: string): string {
   const refl = new SpecReflection(model);
   const root = model.roots.find((r) => r.sectionId === K_PRM_ROOT_SECTION_ID);
   if (root === undefined) throw new Error('the model has no PRM root');
   const cls = refl.classNamed(root.type);
   const relClass = refl.classNamed(cls?.fieldNamed('release')?.type);
-  const entry = refl.classNamed(relClass?.fieldNamed('takenIn')?.elementType);
+  const entry = refl.classNamed(relClass?.fieldNamed(member)?.elementType);
   const form = _classField(entry, 'content', SpecFieldKind.FORM);
   return form === null ? 'content' : refl.fieldSegment(form);
+}
+
+/**
+ * Adds an entry to the release part's list `member` of `prm`: its id the next
+ * number of the list's pattern, its `headline`, its form `values` (a `null`
+ * value left out). Answers the entry's path.
+ */
+export function _addReleaseEntry(
+  model: SpecModel,
+  prm: SpecDocument,
+  member: string,
+  headline: string,
+  values: Record<string, string | null | undefined>,
+): string {
+  const listPath = _releaseList(model, member);
+  const pattern = new SpecReflection(model).resolve(listPath)?.field?.sectionIdPattern ?? null;
+  const stem =
+    pattern === null
+      ? (listPath.split('/').pop() as string).replace(/-LST$/, '')
+      : pattern.replace(/-?x+$/, '');
+  let next = 1;
+  const idRe = new RegExp(`^${_escapeRegExp(stem)}-([0-9]+)$`);
+  for (const id of prm.listItems(listPath).map((i) => prm.itemSectionId(i))) {
+    const m = idRe.exec(id ?? '');
+    if (m !== null && parseInt(m[1], 10) >= next) next = parseInt(m[1], 10) + 1;
+  }
+  const count = prm.listItems(listPath).length + 1;
+  if (count > next) next = count;
+  const item = prm.addListItem(listPath, `${stem}-${next}`);
+  prm.setHeadline(item, headline);
+  const form = `${item}/${_releaseEntryForm(model, member)}`;
+  for (const [key, value] of Object.entries(values)) {
+    if (value !== null && value !== undefined) prm.setFormField(form, key, value);
+  }
+  return item;
 }
 
 /** The list path of the item at `item` (`<list>-<n>`). */

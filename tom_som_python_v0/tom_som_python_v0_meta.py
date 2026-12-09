@@ -35369,6 +35369,19 @@ def _mc_OutOfScopeEntry(s):
     ]
 
 
+def _mc_OwedReplay(s):
+    return [
+         SomMetaNode(
+            class_name="OwedReplay",
+            member_name="content",
+            kind=SomMetaKind.FORM,
+            type_name="String",
+            serialization_order=0,
+            doc_comment="The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+            form=SomFormMeta(fields=[SomFormFieldMeta(name="version", type_name="String", description="Version", required=True, hint="The version whose change items are owed a replay, e.g. \"1.4.1\".", order=0), SomFormFieldMeta(name="date", type_name="String", description="Date", hint="ISO 8601 date the owed replay was recorded.", order=1)])),
+    ]
+
+
 def _mc_PackageOrganization(s):
     return [
          SomMetaNode(
@@ -40500,6 +40513,17 @@ def _mc_ReleaseDefinition(s):
             content_help="Add one entry per release this release replays.",
             doc_comment="The releases whose change items this release replays.",
             element_node=_cx("ReplayedRelease", s, _mc_ReplayedRelease, lambda r, c: SomMetaNode(class_name="ReplayedRelease", class_section_id="REPREL", kind=SomMetaKind.COMPLEX, type_name="ReplayedRelease", doc_comment="A release whose change items this release replays (form).", class_doc_comment="A release whose change items this release replays (form).", recursive=r, children=c))),
+         SomMetaNode(
+            class_name="ReleaseDefinition",
+            member_name="owedReplays",
+            section_id="OWEREP-OWED-LST",
+            section_id_pattern="OWEREP-OWED-xxx",
+            kind=SomMetaKind.LIST,
+            type_name="OwedReplay",
+            serialization_order=3,
+            content_help="Add one entry per release of another line whose change items this release owes a replay of.",
+            doc_comment="The releases of other lines this release owes a replay of: tagged once\nthis release had passed Phase 3, so not taken in but replayed as a new\npatch release on it when it is released. An owed replay is settled once\na release document of the product names the version in its `replays`.",
+            element_node=_cx("OwedReplay", s, _mc_OwedReplay, lambda r, c: SomMetaNode(class_name="OwedReplay", class_section_id="OWEREP", kind=SomMetaKind.COMPLEX, type_name="OwedReplay", doc_comment="A release of another line this release owes a replay of (form).", class_doc_comment="A release of another line this release owes a replay of (form).", recursive=r, children=c))),
     ]
 
 
@@ -77481,6 +77505,17 @@ class OutOfScopeEntryNav(SomMetaRef):
         return SomMetaRef(self.tree, f"{self.path}/OOSEM")
 
 
+class OwedReplayNav(SomMetaRef):
+    """Dot-notation accessors of ``OwedReplay`` (SOM §8). Every getter is
+    one navigable position: ``.path`` is the absolute document path, ``.meta``
+    the metadata node. Past a recursive re-entry ``.path`` chains remain valid
+    document positions while ``.meta`` raises (the metadata tree ends there)."""
+
+    @property
+    def content(self):
+        return SomMetaRef(self.tree, f"{self.path}/content")
+
+
 class PackageOrganizationNav(SomMetaRef):
     """Dot-notation accessors of ``PackageOrganization`` (SOM §8). Every getter is
     one navigable position: ``.path`` is the absolute document path, ``.meta``
@@ -80221,6 +80256,10 @@ class ReleaseDefinitionNav(SomMetaRef):
     @property
     def replays(self):
         return SomListMetaRef(self.tree, f"{self.path}/REPREL-REPL-LST", ReplayedReleaseNav)
+
+    @property
+    def owedReplays(self):
+        return SomListMetaRef(self.tree, f"{self.path}/OWEREP-OWED-LST", OwedReplayNav)
 
 
 class ReleaseStrategyNav(SomMetaRef):
@@ -105095,6 +105134,10 @@ class D14ProductReleaseManagementId(SomMetaRef):
         return SomListMetaRef(self.tree, f"{self.path}/release/REPREL-REPL-LST", ReplayedReleaseId)
 
     @property
+    def OWEREP_OWED_LST(self):
+        return SomListMetaRef(self.tree, f"{self.path}/release/OWEREP-OWED-LST", OwedReplayId)
+
+    @property
     def CHI_ITEM_LST(self):
         return SomListMetaRef(self.tree, f"{self.path}/CHI-ITEM-LST", ChangeItemEntryId)
 
@@ -108537,6 +108580,13 @@ class OutOfScopeEntryId(SomMetaRef):
     @property
     def OOSEM(self):
         return SomMetaRef(self.tree, f"{self.path}/OOSEM")
+
+
+class OwedReplayId(SomMetaRef):
+    """ID-tree accessors of ``OwedReplay`` (SOM §8): getters named by
+    section id (``-`` → ``_``), hoisted through id-less members so every
+    reachable id is one step. ``.path`` and ``.meta`` agree with the
+    dot-notation surface."""
 
 
 class PainPointEntryId(SomMetaRef):

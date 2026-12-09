@@ -13327,6 +13327,12 @@ OutOfScopeEntryMitigationForm OutOfScopeEntry::mitigation() const {
   return OutOfScopeEntryMitigationForm(doc(), som::joinPath(path(), "OOSEM"));
 }
 
+OwedReplay::OwedReplay(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+OwedReplayContentForm OwedReplay::content() const {
+  return OwedReplayContentForm(doc(), som::joinPath(path(), "content"));
+}
+
 PackageOrganization::PackageOrganization(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 PackageOrganizationContentForm PackageOrganization::content() const {
@@ -15143,6 +15149,9 @@ som::SomList ReleaseDefinition::takenIn() const {
 }
 som::SomList ReleaseDefinition::replays() const {
   return som::SomList(doc(), som::joinPath(path(), "REPREL-REPL-LST"), "REPREL-REPL-xxx");
+}
+som::SomList ReleaseDefinition::owedReplays() const {
+  return som::SomList(doc(), som::joinPath(path(), "OWEREP-OWED-LST"), "OWEREP-OWED-xxx");
 }
 
 ReleaseStrategy::ReleaseStrategy(som::SpecDocument& doc, std::string path)
@@ -78100,6 +78109,27 @@ std::string OutOfScopeEntryMitigationForm::riskIfIncluded() const {
 }
 void OutOfScopeEntryMitigationForm::setRiskIfIncluded(const std::string& value) {
   doc().setFormField(path(), "riskIfIncluded", value);
+}
+
+OwedReplayContentForm::OwedReplayContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string OwedReplayContentForm::content() const {
+  return doc().content(path());
+}
+void OwedReplayContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string OwedReplayContentForm::version() const {
+  return doc().formField(path(), "version");
+}
+void OwedReplayContentForm::setVersion(const std::string& value) {
+  doc().setFormField(path(), "version", value);
+}
+std::string OwedReplayContentForm::date() const {
+  return doc().formField(path(), "date");
+}
+void OwedReplayContentForm::setDate(const std::string& value) {
+  doc().setFormField(path(), "date", value);
 }
 
 PackageOrganizationContentForm::PackageOrganizationContentForm(som::SpecDocument& doc, std::string path)

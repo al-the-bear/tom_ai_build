@@ -4218,3 +4218,312 @@ String _takeInReport(SpecTakeInResult r) {
   }
   return b.toString();
 }
+
+// ---------------------------------------------------------------------------
+// :spec-replay
+// ---------------------------------------------------------------------------
+
+/// `:spec-replay` `--items <folder> --onto <folder> --to <folder>`
+/// `--version <v> [--line] [--select <item>…] [--releases <dir>]`
+/// `[--stage-folder <dir>] [--dry-run] [--json]`, or
+/// `--owe --release <folder> --items <folder> [--date]`.
+ArgParser specReplayParser() => ArgParser()
+  ..addOption(
+    'items',
+    help:
+        "The released folder whose change items are replayed (another line's "
+        'release; read only).',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'onto',
+    help:
+        'The released folder the replay is set up on: the new patch '
+        "release's base (read only).",
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'to',
+    help: 'The new patch release folder; it must not exist.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'version',
+    help: "The new patch release's version (a patch step of --onto's).",
+    valueHelp: 'version',
+  )
+  ..addOption(
+    'line',
+    help: "The new release's line; default that of --onto.",
+    valueHelp: 'line',
+  )
+  ..addMultiOption(
+    'select',
+    help:
+        'Replay only these change items of --items (CHI-ITEM-<n>, repeatable '
+        'or comma-separated); default every item it did not drop or move.',
+    valueHelp: 'item',
+  )
+  ..addOption(
+    'releases',
+    help:
+        "The folder holding the product's release folders: the version is "
+        'refused when one of them has it.',
+    valueHelp: 'dir',
+  )
+  ..addFlag(
+    'owe',
+    help:
+        'Record instead, in the release document of the release in work '
+        '--release, that it owes a replay of --items.',
+    negatable: false,
+  )
+  ..addOption(
+    'release',
+    help: 'With --owe: the folder of the release in work (its PRM written).',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'date',
+    help: 'With --owe: the date recorded (YYYY-MM-DD); default today.',
+    valueHelp: 'date',
+  )
+  ..addOption(
+    'stage-folder',
+    help:
+        'Stage what is written here before it goes into place, and keep '
+        'that copy.',
+    valueHelp: 'dir',
+  )
+  ..addFlag(
+    'dry-run',
+    help: 'Show what would be written, write nothing.',
+    negatable: false,
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _replayUsage =
+    'spec-replay --items <folder> --onto <folder> --to <folder> '
+    '--version <version> | --owe --release <folder> --items <folder>';
+
+/// `:spec-replay`: another line's released release set up as a new patch
+/// release on a released release, once the release that receives it is past
+/// Phase 3 (`tom_specs_release_cycles.md` §RCY-PAR-REP); with `--owe`, the
+/// debt recorded in the release in work.
+///
+/// Exit codes: `0` set up or recorded (or owed already); `2` a usage error
+/// or a refusal, nothing written.
+Future<int> runSpecReplay(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  final parser = specReplayParser();
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$_replayUsage [options]')
+        ..writeln()
+        ..writeln(
+          "Set up another line's released release as a new patch release on "
+          'a released release: the folder created from --onto, one proposed '
+          'change item per replayed item (replaces <version>:<item>), the '
+          'version in its replays. With --owe, record in a release in work '
+          'that it owes that replay.',
+        )
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    return r.flag('owe') ? _owe(r, o) : _replay(r, o);
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$_replayUsage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+/// The release document of the folder [dir]: its path, text and contents.
+(String, String, SpecYamlContents) _prmIn(String dir) {
+  if (!Directory(dir).existsSync()) throw _UsageError('no such folder: $dir');
+  final path = _basePrmOf(dir);
+  final text = File(path).readAsStringSync();
+  return (path, text, _decodeText(path, text));
+}
+
+int _replay(ArgResults r, StringSink o) {
+  for (final only in ['release', 'date']) {
+    if (r.option(only) != null) {
+      throw _UsageError('--$only belongs to --owe');
+    }
+  }
+  final itemsDir = _required(r, 'items');
+  final ontoDir = _required(r, 'onto');
+  final to = _required(r, 'to');
+  final version = _required(r, 'version');
+  final releasesDir = r.option('releases');
+  final stageFolder = r.option('stage-folder');
+  final dryRun = r.flag('dry-run');
+  if (FileSystemEntity.typeSync(to) != FileSystemEntityType.notFound) {
+    throw _Refused({
+      'refused': {'code': 'targetExists', 'folder': to},
+    }, '$to exists; a release folder is created new');
+  }
+  if (!Directory(ontoDir).existsSync()) {
+    throw _UsageError('no such folder: $ontoDir');
+  }
+  if (releasesDir != null && !Directory(releasesDir).existsSync()) {
+    throw _UsageError('no such folder: $releasesDir');
+  }
+  if (stageFolder != null &&
+      Directory(stageFolder).existsSync() &&
+      Directory(stageFolder).listSync().isNotEmpty) {
+    throw _UsageError('the stage folder $stageFolder is not empty');
+  }
+  final (_, _, items) = _prmIn(itemsDir);
+  final onto = _Base.read(ontoDir, null);
+  final product = onto.release?.release.product;
+  final releases = releasesDir == null || product == null
+      ? const <SpecRelease>[]
+      : _readReleases(releasesDir, product);
+  final select = r.multiOption('select');
+
+  final SpecReplayResult result;
+  try {
+    result = replay(
+      somSpecModel,
+      items: items.document,
+      onto: onto.asBase,
+      version: version,
+      line: r.option('line'),
+      select: r.wasParsed('select') ? select : null,
+      releases: releases,
+    );
+  } on SpecReplayRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  } on SpecReleaseFolderRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  }
+
+  final files = _render(result.folder, onto);
+  if (!dryRun) _write(to, stageFolder, files, onto, null);
+
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({
+        ...result.toJson(),
+        'to': to,
+        'itemsFolder': itemsDir,
+        'ontoFolder': ontoDir,
+        'dryRun': dryRun,
+        'written': files.keys.toList(),
+        'copied': onto.copies,
+      }),
+    );
+  } else {
+    final rel = result.folder.release;
+    o.writeln(
+      'RELEASE  ${rel['product']}@${rel['version']} ${rel['kind']}, line '
+      '${rel['line']}, ${rel['status']}, base ${rel['base']}',
+    );
+    o.writeln('REPLAYS  ${result.replayed}');
+    for (final i in result.items) {
+      o.writeln(
+        'ITEM     ${i.item} replaces ${i.replaces}: ${i.title ?? '(untitled)'}'
+        '${i.category == null ? '' : ' [${i.category}]'}',
+      );
+    }
+    for (final n in result.folder.documents.keys) {
+      o.writeln('DOCUMENT documents/$n');
+    }
+    for (final c in onto.copies) {
+      o.writeln('COPIED   $c');
+    }
+    o.writeln(
+      'replay: ${result.items.length} item(s) of ${result.replayed} set up; '
+      '${dryRun ? 'dry run, nothing written' : 'created $to'}',
+    );
+  }
+  return 0;
+}
+
+int _owe(ArgResults r, StringSink o) {
+  for (final only in ['onto', 'to', 'version', 'line', 'releases']) {
+    if (r.option(only) != null) {
+      throw _UsageError('--$only does not go with --owe');
+    }
+  }
+  if (r.wasParsed('select')) {
+    throw const _UsageError('--select does not go with --owe');
+  }
+  final releaseDir = _required(r, 'release');
+  final itemsDir = _required(r, 'items');
+  final date =
+      r.option('date') ?? DateTime.now().toIso8601String().substring(0, 10);
+  if (!RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(date)) {
+    throw _UsageError('--date takes YYYY-MM-DD, not "$date"');
+  }
+  final dryRun = r.flag('dry-run');
+  final (prmPath, text, release) = _prmIn(releaseDir);
+  final (_, _, items) = _prmIn(itemsDir);
+
+  final SpecOweReplayResult result;
+  try {
+    result = oweReplay(
+      somSpecModel,
+      release: release.document,
+      items: items.document,
+      date: date,
+    );
+  } on SpecReplayRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  }
+  final written = result.alreadyOwed || dryRun
+      ? const <String>[]
+      : _writePrm(prmPath, text, release, result.prm, r.option('stage-folder'));
+
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({
+        ...result.toJson(),
+        'release': prmPath,
+        'date': date,
+        'dryRun': dryRun,
+        'written': written,
+      }),
+    );
+  } else {
+    o.writeln(
+      result.alreadyOwed
+          ? 'replay: a replay of ${result.version} is owed already '
+                '(${result.entry}); nothing written'
+          : 'replay: a replay of ${result.version} owed, recorded as '
+                '${result.entry} on $date; '
+                '${dryRun ? 'dry run, nothing written' : 'wrote $prmPath'}',
+    );
+  }
+  return 0;
+}

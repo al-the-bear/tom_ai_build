@@ -1,0 +1,2132 @@
+{
+  "description": "A replay (tom_specs_release_cycles.md §RCY-PAR-REP): replay sets up a released release of another line as a new patch release on a released release — the release folder created from it, one change item per replayed item (title, category and links copied, replaces <version>:<item>, status proposed, no todo), the version in the PRM's replays; oweReplay records in a release in work that it owes a replay (owedReplays: version, date), owedReplayStates settles each owed replay by the replays of the product's release documents. Refusals: prmInvalid, notReleased, productMismatch, alreadyTakenIn, wrongDirection, unknownItem, nothingToReplay, kindRefusesCategory, notInWork, and the release folder's. Model: release.meta.json; document files are relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/replay/<language>.log.",
+  "model": "release.meta.json",
+  "cases": [
+    {
+      "name": "an emergency replayed onto a released minor: every item it did not drop or move",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1"
+      },
+      "releases": [],
+      "expect": {
+        "refused": null,
+        "result": {
+          "folder": {
+            "prm": "tom_uam.prm.tomspecs.yaml",
+            "release": {
+              "product": "tom_uam",
+              "version": "1.1.1",
+              "kind": "patch",
+              "line": "1.x",
+              "status": "planned",
+              "base": "1.1.0"
+            },
+            "documents": [
+              "release.sbp.tomspecs.yaml"
+            ],
+            "stripped": {
+              "release.sbp.tomspecs.yaml": [
+                "SBP/requirements/FRE-REQU-LST-1",
+                "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+                "SBP/requirements/TERQ-REQU-LST-1"
+              ]
+            },
+            "carried": {
+              "dependencyChanges": [
+                "DEP-1"
+              ],
+              "synchronizationPoints": [
+                "SYNPOI-SYNC-1"
+              ],
+              "providers": [
+                "PRV-PROV-1"
+              ]
+            },
+            "left": {
+              "dependencyChanges": [],
+              "synchronizationPoints": []
+            }
+          },
+          "replayed": "1.0.3",
+          "items": [
+            {
+              "item": "CHI-ITEM-1",
+              "replaces": "1.0.3:CHI-ITEM-1",
+              "title": "Tenant export",
+              "category": "dFix"
+            },
+            {
+              "item": "CHI-ITEM-2",
+              "replaces": "1.0.3:CHI-ITEM-2",
+              "title": "Delegations expire in the tenant time zone",
+              "category": "fDefect"
+            },
+            {
+              "item": "CHI-ITEM-3",
+              "replaces": "1.0.3:CHI-ITEM-3",
+              "title": "Review deadlines in the tenant time zone",
+              "category": "dFix"
+            },
+            {
+              "item": "CHI-ITEM-4",
+              "replaces": "1.0.3:CHI-ITEM-5",
+              "title": "Signed archives",
+              "category": "aRequest"
+            },
+            {
+              "item": "CHI-ITEM-5",
+              "replaces": "1.0.3:CHI-ITEM-6",
+              "title": "Replayed lockout fix",
+              "category": "dFix"
+            }
+          ]
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.1.1\n        kind: |2-\n          patch\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n      REPREL-REPL-LST replays:\n        REPREL-REPL-1:\n          headline: |2-\n            Emergency 1.0.3 replayed\n          content:\n            version: |2-\n              1.0.3\n    CHI-ITEM-LST changeSet:\n      CHI-ITEM-1:\n        headline: |2-\n          Tenant export\n        content:\n          category: |2-\n            dFix\n          features: |2-\n            FPE-ITEM-1\n          requirements: |2-\n            FRE-REQU-1, SECRQ-REQU-1\n          stages: |2-\n            STAGE-STAG-2\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.3:CHI-ITEM-1\n      CHI-ITEM-2:\n        headline: |2-\n          Delegations expire in the tenant time zone\n        content:\n          category: |2-\n            fDefect\n          requirements: |2-\n            FRE-REQU-2\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.3:CHI-ITEM-2\n      CHI-ITEM-3:\n        headline: |2-\n          Review deadlines in the tenant time zone\n        content:\n          category: |2-\n            dFix\n          requirements: |2-\n            ORRQ-REQU-1\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.3:CHI-ITEM-3\n      CHI-ITEM-4:\n        headline: |2-\n          Signed archives\n        content:\n          category: |2-\n            aRequest\n          requirements: |2-\n            TERQ-REQU-1\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.3:CHI-ITEM-5\n      CHI-ITEM-5:\n        headline: |2-\n          Replayed lockout fix\n        content:\n          category: |2-\n            dFix\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.3:CHI-ITEM-6\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n"
+      }
+    },
+    {
+      "name": "select: the items named, in the order named",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1",
+        "select": [
+          "CHI-ITEM-3",
+          "CHI-ITEM-2",
+          "CHI-ITEM-3"
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": null,
+        "result": {
+          "folder": {
+            "prm": "tom_uam.prm.tomspecs.yaml",
+            "release": {
+              "product": "tom_uam",
+              "version": "1.1.1",
+              "kind": "patch",
+              "line": "1.x",
+              "status": "planned",
+              "base": "1.1.0"
+            },
+            "documents": [
+              "release.sbp.tomspecs.yaml"
+            ],
+            "stripped": {
+              "release.sbp.tomspecs.yaml": [
+                "SBP/requirements/FRE-REQU-LST-1",
+                "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+                "SBP/requirements/TERQ-REQU-LST-1"
+              ]
+            },
+            "carried": {
+              "dependencyChanges": [
+                "DEP-1"
+              ],
+              "synchronizationPoints": [
+                "SYNPOI-SYNC-1"
+              ],
+              "providers": [
+                "PRV-PROV-1"
+              ]
+            },
+            "left": {
+              "dependencyChanges": [],
+              "synchronizationPoints": []
+            }
+          },
+          "replayed": "1.0.3",
+          "items": [
+            {
+              "item": "CHI-ITEM-1",
+              "replaces": "1.0.3:CHI-ITEM-3",
+              "title": "Review deadlines in the tenant time zone",
+              "category": "dFix"
+            },
+            {
+              "item": "CHI-ITEM-2",
+              "replaces": "1.0.3:CHI-ITEM-2",
+              "title": "Delegations expire in the tenant time zone",
+              "category": "fDefect"
+            }
+          ]
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.1.1\n        kind: |2-\n          patch\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n      REPREL-REPL-LST replays:\n        REPREL-REPL-1:\n          headline: |2-\n            Emergency 1.0.3 replayed\n          content:\n            version: |2-\n              1.0.3\n    CHI-ITEM-LST changeSet:\n      CHI-ITEM-1:\n        headline: |2-\n          Review deadlines in the tenant time zone\n        content:\n          category: |2-\n            dFix\n          requirements: |2-\n            ORRQ-REQU-1\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.3:CHI-ITEM-3\n      CHI-ITEM-2:\n        headline: |2-\n          Delegations expire in the tenant time zone\n        content:\n          category: |2-\n            fDefect\n          requirements: |2-\n            FRE-REQU-2\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.3:CHI-ITEM-2\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n"
+      }
+    },
+    {
+      "name": "the line given",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1",
+        "line": "1.1.x"
+      },
+      "releases": [],
+      "expect": {
+        "refused": null,
+        "result": {
+          "folder": {
+            "prm": "tom_uam.prm.tomspecs.yaml",
+            "release": {
+              "product": "tom_uam",
+              "version": "1.1.1",
+              "kind": "patch",
+              "line": "1.1.x",
+              "status": "planned",
+              "base": "1.1.0"
+            },
+            "documents": [
+              "release.sbp.tomspecs.yaml"
+            ],
+            "stripped": {
+              "release.sbp.tomspecs.yaml": [
+                "SBP/requirements/FRE-REQU-LST-1",
+                "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+                "SBP/requirements/TERQ-REQU-LST-1"
+              ]
+            },
+            "carried": {
+              "dependencyChanges": [
+                "DEP-1"
+              ],
+              "synchronizationPoints": [
+                "SYNPOI-SYNC-1"
+              ],
+              "providers": [
+                "PRV-PROV-1"
+              ]
+            },
+            "left": {
+              "dependencyChanges": [],
+              "synchronizationPoints": []
+            }
+          },
+          "replayed": "1.0.3",
+          "items": [
+            {
+              "item": "CHI-ITEM-1",
+              "replaces": "1.0.3:CHI-ITEM-1",
+              "title": "Tenant export",
+              "category": "dFix"
+            },
+            {
+              "item": "CHI-ITEM-2",
+              "replaces": "1.0.3:CHI-ITEM-2",
+              "title": "Delegations expire in the tenant time zone",
+              "category": "fDefect"
+            },
+            {
+              "item": "CHI-ITEM-3",
+              "replaces": "1.0.3:CHI-ITEM-3",
+              "title": "Review deadlines in the tenant time zone",
+              "category": "dFix"
+            },
+            {
+              "item": "CHI-ITEM-4",
+              "replaces": "1.0.3:CHI-ITEM-5",
+              "title": "Signed archives",
+              "category": "aRequest"
+            },
+            {
+              "item": "CHI-ITEM-5",
+              "replaces": "1.0.3:CHI-ITEM-6",
+              "title": "Replayed lockout fix",
+              "category": "dFix"
+            }
+          ]
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.1.1\n        kind: |2-\n          patch\n        line: |2-\n          1.1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n      REPREL-REPL-LST replays:\n        REPREL-REPL-1:\n          headline: |2-\n            Emergency 1.0.3 replayed\n          content:\n            version: |2-\n              1.0.3\n    CHI-ITEM-LST changeSet:\n      CHI-ITEM-1:\n        headline: |2-\n          Tenant export\n        content:\n          category: |2-\n            dFix\n          features: |2-\n            FPE-ITEM-1\n          requirements: |2-\n            FRE-REQU-1, SECRQ-REQU-1\n          stages: |2-\n            STAGE-STAG-2\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.3:CHI-ITEM-1\n      CHI-ITEM-2:\n        headline: |2-\n          Delegations expire in the tenant time zone\n        content:\n          category: |2-\n            fDefect\n          requirements: |2-\n            FRE-REQU-2\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.3:CHI-ITEM-2\n      CHI-ITEM-3:\n        headline: |2-\n          Review deadlines in the tenant time zone\n        content:\n          category: |2-\n            dFix\n          requirements: |2-\n            ORRQ-REQU-1\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.3:CHI-ITEM-3\n      CHI-ITEM-4:\n        headline: |2-\n          Signed archives\n        content:\n          category: |2-\n            aRequest\n          requirements: |2-\n            TERQ-REQU-1\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.3:CHI-ITEM-5\n      CHI-ITEM-5:\n        headline: |2-\n          Replayed lockout fix\n        content:\n          category: |2-\n            dFix\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.3:CHI-ITEM-6\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n"
+      }
+    },
+    {
+      "name": "notReleased: the replayed release is in work",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "inWork"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1"
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "notReleased",
+          "concerns": "1.0.3",
+          "message": "the replayed release tom_uam@1.0.3 is inWork, not released"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "notReleased: the release replayed onto is in work",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "inWork"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1"
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "notReleased",
+          "concerns": "1.1.0",
+          "message": "the release replayed onto tom_uam@1.1.0 is inWork, not released; a replay is set up on a released release"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "productMismatch: a release of another product",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "product",
+            "value": "tom_sqm"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1"
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "productMismatch",
+          "concerns": "tom_sqm",
+          "message": "tom_sqm@1.0.3 and tom_uam@1.1.0 are releases of different products"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "alreadyTakenIn: the release replayed onto took the version in",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.1"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "patch"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1"
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "alreadyTakenIn",
+          "concerns": "1.0.1",
+          "message": "tom_uam@1.1.0 took 1.0.1 in already"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "wrongDirection: a minor does not flow into a minor",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "minor"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.9"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1"
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "wrongDirection",
+          "concerns": "1.0.9",
+          "message": "results flow forward only: minor 1.0.9 does not flow into minor 1.1.0 (replayed onto)"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "wrongDirection: a later release does not flow back",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.1.4"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1"
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "wrongDirection",
+          "concerns": "1.1.4",
+          "message": "results flow forward only: emergency 1.1.4 does not flow into minor 1.1.0 (replayed onto)"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "unknownItem: no item of the replayed release",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1",
+        "select": [
+          "CHI-ITEM-9"
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "unknownItem",
+          "concerns": "CHI-ITEM-9",
+          "message": "CHI-ITEM-9 is no item tom_uam@1.0.3 delivered"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "unknownItem: an item the replayed release moved",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1",
+        "select": [
+          "CHI-ITEM-4"
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "unknownItem",
+          "concerns": "CHI-ITEM-4",
+          "message": "CHI-ITEM-4 is no item tom_uam@1.0.3 delivered (dropped or moved)"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "nothingToReplay: nothing selected",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1",
+        "select": []
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "nothingToReplay",
+          "concerns": "1.0.3",
+          "message": "tom_uam@1.0.3 has no item to replay"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "kindRefusesCategory: a patch takes no feature",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1"
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "kindRefusesCategory",
+          "concerns": "1.0.3:CHI-ITEM-1",
+          "message": "a patch release takes no cFeature item: 1.0.3:CHI-ITEM-1 is planned by hand"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "prmInvalid: the replayed release document holds no release",
+      "kind": "replay",
+      "items": {
+        "name": "empty",
+        "file": null,
+        "edits": []
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1"
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "prmInvalid",
+          "concerns": null,
+          "message": "the replayed release has no release document (PRM) with a version"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "the release folder refuses: the version is used already",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.1.1"
+      },
+      "releases": [
+        {
+          "name": "1.1.1/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1.1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "patch"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "refused": {
+          "source": "folder",
+          "code": "versionUsed",
+          "concerns": "1.1.1/release.prm.tomspecs.yaml",
+          "message": "the version 1.1.1 of tom_uam is the version of 1.1.1/release.prm.tomspecs.yaml already"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "the release folder refuses: a patch is a patch step",
+      "kind": "replay",
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "onto": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "request": {
+        "version": "1.2.0"
+      },
+      "releases": [],
+      "expect": {
+        "refused": {
+          "source": "folder",
+          "code": "versionBump",
+          "concerns": "1.1.0",
+          "message": "from 1.1.0, 1.2.0 is a minor step; a patch release is a patch step"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "owed: recorded in the release in work",
+      "kind": "owe",
+      "release": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "date": "2027-03-10",
+      "expect": {
+        "refused": null,
+        "result": {
+          "version": "1.0.3",
+          "entry": "OWEREP-OWED-1",
+          "alreadyOwed": false
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    content: |2-\n      Tom UAM 1.1.0, a minor release of line 1.x.\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.1.0\n        kind: |2-\n          minor\n        line: |2-\n          1.x\n        path: |2-\n          full\n        status: |2-\n          inWork\n        base: |2-\n          1.0.0\n        plannedStart: |2-\n          2027-02-01\n        plannedRelease: |2-\n          2027-04-30\n      TAKREL-TAKE-LST takenIn:\n        TAKREL-TAKE-1:\n          headline: |2-\n            Patch 1.0.1 taken in\n          content:\n            version: |2-\n              1.0.1\n            date: |2-\n              2027-02-20\n      REPREL-REPL-LST replays:\n        REPREL-REPL-1:\n          content:\n            version: |2-\n              1.0.2\n      OWEREP-OWED-LST owedReplays:\n        OWEREP-OWED-1:\n          headline: |2-\n            Replay of emergency 1.0.3 owed\n          content:\n            version: |2-\n              1.0.3\n            date: |2-\n              2027-03-10\n    CHI-ITEM-LST changeSet:\n      CHI-ITEM-1:\n        headline: |2-\n          Tenant export\n        content:\n          category: |2-\n            cFeature\n          source: |2-\n            stage\n          features: |2-\n            FPE-ITEM-1\n          requirements: |2-\n            FRE-REQU-1, SECRQ-REQU-1\n          stages: |2-\n            STAGE-STAG-2\n          status: |2-\n            specified\n          intendedEffect: |2-\n            A tenant administrator exports the tenant.\n      CHI-ITEM-2:\n        headline: |2-\n          Delegations expire in the tenant time zone\n        content:\n          category: |2-\n            fDefect\n          source: |2-\n            issue\n          requirements: |2-\n            FRE-REQU-2\n          status: |2-\n            realized\n        DEFDET defectDetail:\n          content:\n            rootCause: |2-\n              f3SpecificationImplicit\n            clarifications: |2-\n              FACRIT-CRIT-1\n            regressionTests: |2-\n              UAM-412-1, UAM-412-2\n            escapeNote: |2-\n              The requirement named no time zone; access reviews too.\n          EVIRUN-RUNS-LST evidence:\n            EVIRUN-RUNS-1:\n              content:\n                side: |2-\n                  base\n                commit: |2-\n                  4f2a9c1\n                result: |2-\n                  fail\n            EVIRUN-RUNS-2:\n              content:\n                side: |2-\n                  release\n                commit: |2-\n                  9b07e33\n                result: |2-\n                  pass\n          GAPCLO-GAPS-LST sameGapElsewhere:\n            GAPCLO-GAPS-1:\n              content:\n                place: |2-\n                  SBP/requirements/ORRQ-REQU-LST-1\n                closedBy: |2-\n                  CHI-ITEM-3\n      CHI-ITEM-3:\n        headline: |2-\n          Review deadlines in the tenant time zone\n        content:\n          category: |2-\n            dFix\n          source: |2-\n            team\n          requirements: |2-\n            ORRQ-REQU-1\n          status: |2-\n            taken\n      CHI-ITEM-4:\n        headline: |2-\n          Group sync for Forge\n        content:\n          category: |2-\n            aRequest\n          source: |2-\n            request\n          status: |2-\n            moved\n          statusReason: |2-\n            Its dependency is not agreed; moved to 1.2.0.\n      CHI-ITEM-5:\n        headline: |2-\n          Signed archives\n        content:\n          category: |2-\n            bInternal\n          source: |2-\n            team\n          requirements: |2-\n            TERQ-REQU-1\n          status: |2-\n            delivered\n      CHI-ITEM-6:\n        headline: |2-\n          Replayed lockout fix\n        content:\n          category: |2-\n            dFix\n          source: |2-\n            team\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.2:CHI-ITEM-1\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n    IMPSET impactSet:\n      content:\n        path: |2-\n          impact/impact_set.yaml\n    DLR deliveryRecord:\n      DELITE-ITEM-LST items:\n        DELITE-ITEM-1:\n          content:\n            changeItem: |2-\n              CHI-ITEM-5\n            delivered: true\n            released: true\n            acceptancePassed: true\n            dependenciesInProduction: true\n            enabledForUsers: true\n            documentationUpdated: true\n      SWOFEA-SWIT-LST switchedOff:\n        SWOFEA-SWIT-1:\n          content:\n            feature: |2-\n              FPE-ITEM-2\n            dependency: |2-\n              Billing: the invoice export interface\n      FEDLST-FEAT-LST featureStatus:\n        FEDLST-FEAT-1:\n          content:\n            feature: |2-\n              FPE-ITEM-1\n            status: |2-\n              InDevelopment\n"
+      }
+    },
+    {
+      "name": "owed again: nothing new written",
+      "kind": "owe",
+      "release": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "PRM/release/OWEREP-OWED-LST",
+            "sectionId": "OWEREP-OWED-1"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/OWEREP-OWED-LST-1/content",
+            "field": "version",
+            "value": "1.0.3"
+          }
+        ]
+      },
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "date": "2027-03-10",
+      "expect": {
+        "refused": null,
+        "result": {
+          "version": "1.0.3",
+          "entry": "OWEREP-OWED-1",
+          "alreadyOwed": true
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    content: |2-\n      Tom UAM 1.1.0, a minor release of line 1.x.\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.1.0\n        kind: |2-\n          minor\n        line: |2-\n          1.x\n        path: |2-\n          full\n        status: |2-\n          inWork\n        base: |2-\n          1.0.0\n        plannedStart: |2-\n          2027-02-01\n        plannedRelease: |2-\n          2027-04-30\n      TAKREL-TAKE-LST takenIn:\n        TAKREL-TAKE-1:\n          headline: |2-\n            Patch 1.0.1 taken in\n          content:\n            version: |2-\n              1.0.1\n            date: |2-\n              2027-02-20\n      REPREL-REPL-LST replays:\n        REPREL-REPL-1:\n          content:\n            version: |2-\n              1.0.2\n      OWEREP-OWED-LST owedReplays:\n        OWEREP-OWED-1:\n          content:\n            version: |2-\n              1.0.3\n    CHI-ITEM-LST changeSet:\n      CHI-ITEM-1:\n        headline: |2-\n          Tenant export\n        content:\n          category: |2-\n            cFeature\n          source: |2-\n            stage\n          features: |2-\n            FPE-ITEM-1\n          requirements: |2-\n            FRE-REQU-1, SECRQ-REQU-1\n          stages: |2-\n            STAGE-STAG-2\n          status: |2-\n            specified\n          intendedEffect: |2-\n            A tenant administrator exports the tenant.\n      CHI-ITEM-2:\n        headline: |2-\n          Delegations expire in the tenant time zone\n        content:\n          category: |2-\n            fDefect\n          source: |2-\n            issue\n          requirements: |2-\n            FRE-REQU-2\n          status: |2-\n            realized\n        DEFDET defectDetail:\n          content:\n            rootCause: |2-\n              f3SpecificationImplicit\n            clarifications: |2-\n              FACRIT-CRIT-1\n            regressionTests: |2-\n              UAM-412-1, UAM-412-2\n            escapeNote: |2-\n              The requirement named no time zone; access reviews too.\n          EVIRUN-RUNS-LST evidence:\n            EVIRUN-RUNS-1:\n              content:\n                side: |2-\n                  base\n                commit: |2-\n                  4f2a9c1\n                result: |2-\n                  fail\n            EVIRUN-RUNS-2:\n              content:\n                side: |2-\n                  release\n                commit: |2-\n                  9b07e33\n                result: |2-\n                  pass\n          GAPCLO-GAPS-LST sameGapElsewhere:\n            GAPCLO-GAPS-1:\n              content:\n                place: |2-\n                  SBP/requirements/ORRQ-REQU-LST-1\n                closedBy: |2-\n                  CHI-ITEM-3\n      CHI-ITEM-3:\n        headline: |2-\n          Review deadlines in the tenant time zone\n        content:\n          category: |2-\n            dFix\n          source: |2-\n            team\n          requirements: |2-\n            ORRQ-REQU-1\n          status: |2-\n            taken\n      CHI-ITEM-4:\n        headline: |2-\n          Group sync for Forge\n        content:\n          category: |2-\n            aRequest\n          source: |2-\n            request\n          status: |2-\n            moved\n          statusReason: |2-\n            Its dependency is not agreed; moved to 1.2.0.\n      CHI-ITEM-5:\n        headline: |2-\n          Signed archives\n        content:\n          category: |2-\n            bInternal\n          source: |2-\n            team\n          requirements: |2-\n            TERQ-REQU-1\n          status: |2-\n            delivered\n      CHI-ITEM-6:\n        headline: |2-\n          Replayed lockout fix\n        content:\n          category: |2-\n            dFix\n          source: |2-\n            team\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.2:CHI-ITEM-1\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n    IMPSET impactSet:\n      content:\n        path: |2-\n          impact/impact_set.yaml\n    DLR deliveryRecord:\n      DELITE-ITEM-LST items:\n        DELITE-ITEM-1:\n          content:\n            changeItem: |2-\n              CHI-ITEM-5\n            delivered: true\n            released: true\n            acceptancePassed: true\n            dependenciesInProduction: true\n            enabledForUsers: true\n            documentationUpdated: true\n      SWOFEA-SWIT-LST switchedOff:\n        SWOFEA-SWIT-1:\n          content:\n            feature: |2-\n              FPE-ITEM-2\n            dependency: |2-\n              Billing: the invoice export interface\n      FEDLST-FEAT-LST featureStatus:\n        FEDLST-FEAT-1:\n          content:\n            feature: |2-\n              FPE-ITEM-1\n            status: |2-\n              InDevelopment\n"
+      }
+    },
+    {
+      "name": "owed beside an earlier debt: the next entry",
+      "kind": "owe",
+      "release": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "PRM/release/OWEREP-OWED-LST",
+            "sectionId": "OWEREP-OWED-1"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/OWEREP-OWED-LST-1/content",
+            "field": "version",
+            "value": "1.0.2"
+          }
+        ]
+      },
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "date": "2027-03-10",
+      "expect": {
+        "refused": null,
+        "result": {
+          "version": "1.0.3",
+          "entry": "OWEREP-OWED-2",
+          "alreadyOwed": false
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    content: |2-\n      Tom UAM 1.1.0, a minor release of line 1.x.\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.1.0\n        kind: |2-\n          minor\n        line: |2-\n          1.x\n        path: |2-\n          full\n        status: |2-\n          inWork\n        base: |2-\n          1.0.0\n        plannedStart: |2-\n          2027-02-01\n        plannedRelease: |2-\n          2027-04-30\n      TAKREL-TAKE-LST takenIn:\n        TAKREL-TAKE-1:\n          headline: |2-\n            Patch 1.0.1 taken in\n          content:\n            version: |2-\n              1.0.1\n            date: |2-\n              2027-02-20\n      REPREL-REPL-LST replays:\n        REPREL-REPL-1:\n          content:\n            version: |2-\n              1.0.2\n      OWEREP-OWED-LST owedReplays:\n        OWEREP-OWED-1:\n          content:\n            version: |2-\n              1.0.2\n        OWEREP-OWED-2:\n          headline: |2-\n            Replay of emergency 1.0.3 owed\n          content:\n            version: |2-\n              1.0.3\n            date: |2-\n              2027-03-10\n    CHI-ITEM-LST changeSet:\n      CHI-ITEM-1:\n        headline: |2-\n          Tenant export\n        content:\n          category: |2-\n            cFeature\n          source: |2-\n            stage\n          features: |2-\n            FPE-ITEM-1\n          requirements: |2-\n            FRE-REQU-1, SECRQ-REQU-1\n          stages: |2-\n            STAGE-STAG-2\n          status: |2-\n            specified\n          intendedEffect: |2-\n            A tenant administrator exports the tenant.\n      CHI-ITEM-2:\n        headline: |2-\n          Delegations expire in the tenant time zone\n        content:\n          category: |2-\n            fDefect\n          source: |2-\n            issue\n          requirements: |2-\n            FRE-REQU-2\n          status: |2-\n            realized\n        DEFDET defectDetail:\n          content:\n            rootCause: |2-\n              f3SpecificationImplicit\n            clarifications: |2-\n              FACRIT-CRIT-1\n            regressionTests: |2-\n              UAM-412-1, UAM-412-2\n            escapeNote: |2-\n              The requirement named no time zone; access reviews too.\n          EVIRUN-RUNS-LST evidence:\n            EVIRUN-RUNS-1:\n              content:\n                side: |2-\n                  base\n                commit: |2-\n                  4f2a9c1\n                result: |2-\n                  fail\n            EVIRUN-RUNS-2:\n              content:\n                side: |2-\n                  release\n                commit: |2-\n                  9b07e33\n                result: |2-\n                  pass\n          GAPCLO-GAPS-LST sameGapElsewhere:\n            GAPCLO-GAPS-1:\n              content:\n                place: |2-\n                  SBP/requirements/ORRQ-REQU-LST-1\n                closedBy: |2-\n                  CHI-ITEM-3\n      CHI-ITEM-3:\n        headline: |2-\n          Review deadlines in the tenant time zone\n        content:\n          category: |2-\n            dFix\n          source: |2-\n            team\n          requirements: |2-\n            ORRQ-REQU-1\n          status: |2-\n            taken\n      CHI-ITEM-4:\n        headline: |2-\n          Group sync for Forge\n        content:\n          category: |2-\n            aRequest\n          source: |2-\n            request\n          status: |2-\n            moved\n          statusReason: |2-\n            Its dependency is not agreed; moved to 1.2.0.\n      CHI-ITEM-5:\n        headline: |2-\n          Signed archives\n        content:\n          category: |2-\n            bInternal\n          source: |2-\n            team\n          requirements: |2-\n            TERQ-REQU-1\n          status: |2-\n            delivered\n      CHI-ITEM-6:\n        headline: |2-\n          Replayed lockout fix\n        content:\n          category: |2-\n            dFix\n          source: |2-\n            team\n          status: |2-\n            proposed\n          replaces: |2-\n            1.0.2:CHI-ITEM-1\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n    IMPSET impactSet:\n      content:\n        path: |2-\n          impact/impact_set.yaml\n    DLR deliveryRecord:\n      DELITE-ITEM-LST items:\n        DELITE-ITEM-1:\n          content:\n            changeItem: |2-\n              CHI-ITEM-5\n            delivered: true\n            released: true\n            acceptancePassed: true\n            dependenciesInProduction: true\n            enabledForUsers: true\n            documentationUpdated: true\n      SWOFEA-SWIT-LST switchedOff:\n        SWOFEA-SWIT-1:\n          content:\n            feature: |2-\n              FPE-ITEM-2\n            dependency: |2-\n              Billing: the invoice export interface\n      FEDLST-FEAT-LST featureStatus:\n        FEDLST-FEAT-1:\n          content:\n            feature: |2-\n              FPE-ITEM-1\n            status: |2-\n              InDevelopment\n"
+      }
+    },
+    {
+      "name": "notInWork: the release is released",
+      "kind": "owe",
+      "release": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          }
+        ]
+      },
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          }
+        ]
+      },
+      "date": "2027-03-10",
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "notInWork",
+          "concerns": "1.1.0",
+          "message": "tom_uam@1.1.0 is released; nothing is written into a released folder"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "notReleased: the replayed release is in work",
+      "kind": "owe",
+      "release": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "inWork"
+          }
+        ]
+      },
+      "date": "2027-03-10",
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "notReleased",
+          "concerns": "1.0.3",
+          "message": "the replayed release tom_uam@1.0.3 is inWork, not released"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "alreadyTakenIn: the release took the version in",
+      "kind": "owe",
+      "release": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.1"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "patch"
+          }
+        ]
+      },
+      "date": "2027-03-10",
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "alreadyTakenIn",
+          "concerns": "1.0.1",
+          "message": "tom_uam@1.1.0 took 1.0.1 in already"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "wrongDirection: a later release does not flow back",
+      "kind": "owe",
+      "release": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "items": {
+        "name": "1.0.3/release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "kind",
+            "value": "emergency"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "status",
+            "value": "released"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "base",
+            "value": "1.0.0"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-1/content",
+            "field": "category",
+            "value": "dFix"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/CHI-ITEM-LST-5/content",
+            "field": "category",
+            "value": "aRequest"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/content",
+            "field": "version",
+            "value": "1.2.1"
+          }
+        ]
+      },
+      "date": "2027-03-10",
+      "expect": {
+        "refused": {
+          "source": "replay",
+          "code": "wrongDirection",
+          "concerns": "1.2.1",
+          "message": "results flow forward only: emergency 1.2.1 does not flow into minor 1.1.0 (owing the replay)"
+        },
+        "result": null,
+        "prm": null
+      }
+    },
+    {
+      "name": "settlement: replayed by a release of the product, open, another product ignored",
+      "kind": "states",
+      "release": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": [
+          {
+            "op": "addItem",
+            "path": "PRM/release/OWEREP-OWED-LST",
+            "sectionId": "OWEREP-OWED-1"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/OWEREP-OWED-LST-1/content",
+            "field": "version",
+            "value": "1.0.3"
+          },
+          {
+            "op": "addItem",
+            "path": "PRM/release/OWEREP-OWED-LST",
+            "sectionId": "OWEREP-OWED-2"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/OWEREP-OWED-LST-2/content",
+            "field": "version",
+            "value": "1.0.4"
+          },
+          {
+            "op": "addItem",
+            "path": "PRM/release/OWEREP-OWED-LST",
+            "sectionId": "OWEREP-OWED-3"
+          },
+          {
+            "op": "formField",
+            "path": "PRM/release/OWEREP-OWED-LST-3/content",
+            "field": "version",
+            "value": "1.0.2"
+          }
+        ]
+      },
+      "product": [
+        {
+          "name": "1.1.1/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "version",
+              "value": "1.1.1"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "kind",
+              "value": "patch"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/REPREL-REPL-LST-1/content",
+              "field": "version",
+              "value": "1.0.3"
+            }
+          ]
+        },
+        {
+          "name": "other/release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "product",
+              "value": "tom_sqm"
+            },
+            {
+              "op": "formField",
+              "path": "PRM/release/REPREL-REPL-LST-1/content",
+              "field": "version",
+              "value": "1.0.4"
+            }
+          ]
+        },
+        {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": []
+        }
+      ],
+      "expect": {
+        "states": [
+          {
+            "owed": {
+              "path": "PRM/release/OWEREP-OWED-LST-1",
+              "id": "OWEREP-OWED-1",
+              "version": "1.0.3",
+              "date": null
+            },
+            "settled": true,
+            "settledBy": [
+              "1.1.1/release.prm.tomspecs.yaml"
+            ]
+          },
+          {
+            "owed": {
+              "path": "PRM/release/OWEREP-OWED-LST-2",
+              "id": "OWEREP-OWED-2",
+              "version": "1.0.4",
+              "date": null
+            },
+            "settled": false,
+            "settledBy": []
+          },
+          {
+            "owed": {
+              "path": "PRM/release/OWEREP-OWED-LST-3",
+              "id": "OWEREP-OWED-3",
+              "version": "1.0.2",
+              "date": null
+            },
+            "settled": true,
+            "settledBy": [
+              "release.prm.tomspecs.yaml"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

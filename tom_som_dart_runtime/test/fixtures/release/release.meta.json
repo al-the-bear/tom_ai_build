@@ -3,7 +3,7 @@
   "modelVersion": 1,
   "modelVersionLabel": "release-1.0",
   "generatedAt": "2026-12-08T08:00:00.000000Z",
-  "classCount": 27,
+  "classCount": 28,
   "rootCount": 2,
   "roots": [
     {
@@ -219,6 +219,15 @@
           "elementType": "ReplayedRelease",
           "elementIsComplex": true,
           "serializationOrder": 2
+        },
+        {
+          "name": "owedReplays",
+          "kind": "list",
+          "sectionId": "OWEREP-OWED-LST",
+          "sectionIdPattern": "OWEREP-OWED-xxx",
+          "elementType": "OwedReplay",
+          "elementIsComplex": true,
+          "serializationOrder": 3
         }
       ]
     },
@@ -275,6 +284,38 @@
               "label": "version",
               "type": "String",
               "required": true
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "OwedReplay": {
+      "name": "OwedReplay",
+      "sectionId": "OWEREP",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "OWEREP"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "version",
+              "label": "version",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "date",
+              "label": "date",
+              "type": "String"
             }
           ],
           "serializationOrder": 0

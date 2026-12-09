@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.23.0
+
+- The model 1.23.0 (the model's version follows the Dart runtime, released
+  past 1.19.0 without a model change): the release part's owed replays,
+  read as `SpecReleasePart.owedReplays` (`SpecOwedReplay`).
+- The replay, a port of the Dart reference held to it byte for byte by
+  `replay_cases.json`: `replay`, `oweReplay`, `owedReplayStates`,
+  `SpecReplayResult`, `SpecReplayedItem`, `SpecOweReplayResult`,
+  `SpecOwedReplayState`, `SpecReplayRefusal` (`SpecReplayRefusalCode`). The
+  take-in writes its `takenIn` entry through the same release-list helper.
+
 ## 1.19.0
 
 - Bundled later at the same version (the runtime carries the model

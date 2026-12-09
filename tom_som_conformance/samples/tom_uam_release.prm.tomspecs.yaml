@@ -69,6 +69,15 @@ document:
           content:
             version: |2-
               1.0.2
+      OWEREP-OWED-LST owedReplays:
+        OWEREP-OWED-1:
+          headline: |2-
+            Replay of emergency 1.0.3 owed
+          content:
+            version: |2-
+              1.0.3
+            date: |2-
+              2027-03-10
     CHI-ITEM-LST changeSet:
       CHI-ITEM-1:
         headline: |2-

@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: product-and-release-management/1.19
+# Schema: product-and-release-management/1.23
 
 title-format: "# <!--[PRM]--> Product and Release Management"
 section-types:
@@ -35,6 +35,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: "Add one entry per place with the same gap: its section path and the change item that closes it."
+  owerep-owed-lst:
+    prefix: OWEREP_OWED_LST
+    subsection-types:
+      owerep-owed:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one entry per release of another line whose change items this release owes a replay of.
   reprel-repl-lst:
     prefix: REPREL_REPL_LST
     subsection-types:
@@ -135,6 +143,12 @@ section-types:
       pattern: ^GAPCLO-GAPS-.+$
       error-message: IDs of this section must match GAPCLO-GAPS-xxx
     description: "Add one entry per place with the same gap: its section path and the change item that closes it."
+  owerep-owed:
+    prefix: OWEREP_OWED_
+    pattern-check-id:
+      pattern: ^OWEREP-OWED-.+$
+      error-message: IDs of this section must match OWEREP-OWED-xxx
+    description: Add one entry per release of another line whose change items this release owes a replay of.
   prv-prov-lst:
     prefix: PRV_PROV_LST
     subsection-types:
@@ -259,6 +273,8 @@ section-types:
       takrel-take-lst:
         max-count: 1
       reprel-repl-lst:
+        max-count: 1
+      owerep-owed-lst:
         max-count: 1
     description: The release this document records.
 form-types:

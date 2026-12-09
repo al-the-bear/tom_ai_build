@@ -1535,35 +1535,35 @@ char *parse_translation_review_status(const char *token);
 char *parse_user_attribute_placement(const char *token);
 
 // D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version the D00SolutionBlueprint object model was generated against (SOM §4.2).
-#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.19"
+#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.23"
 // D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version the D01CurrentLandscapeAssessment object model was generated against (SOM §4.2).
-#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.19"
+#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.23"
 // D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version the D02TargetOperatingModel object model was generated against (SOM §4.2).
-#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.19"
+#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.23"
 // D03_INFORMATION_MODEL_MODEL_VERSION is the model version the D03InformationModel object model was generated against (SOM §4.2).
-#define D03_INFORMATION_MODEL_MODEL_VERSION "1.19"
+#define D03_INFORMATION_MODEL_MODEL_VERSION "1.23"
 // D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version the D04RequirementsSpecification object model was generated against (SOM §4.2).
-#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.19"
+#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.23"
 // D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version the D05InteractionScenarios object model was generated against (SOM §4.2).
-#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.19"
+#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.23"
 // D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version the D06ArchitectureTechnologySpecification object model was generated against (SOM §4.2).
-#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.19"
+#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.23"
 // D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version the D07IntegrationInterfaceSpecification object model was generated against (SOM §4.2).
-#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.19"
+#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.23"
 // D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version the D08SecurityAccessSpecification object model was generated against (SOM §4.2).
-#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.19"
+#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.23"
 // D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version the D09ExperienceDesignSpecification object model was generated against (SOM §4.2).
-#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.19"
+#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.23"
 // D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version the D10QualityAcceptancePlan object model was generated against (SOM §4.2).
-#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.19"
+#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.23"
 // D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version the D11DeliveryRoadmap object model was generated against (SOM §4.2).
-#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.19"
+#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.23"
 // D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version the D12TransitionRolloutPlan object model was generated against (SOM §4.2).
-#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.19"
+#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.23"
 // D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version the D13CodeSpecsProjection object model was generated against (SOM §4.2).
-#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.19"
+#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.23"
 // D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version the D14ProductReleaseManagement object model was generated against (SOM §4.2).
-#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.19"
+#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.23"
 
 // Typed facade structs — each binds a node (document + path).
 typedef struct { SomNode node; } AcceptanceCriteriaList;
@@ -2299,6 +2299,7 @@ typedef struct { SomNode node; } OsCompatibilityEntry;
 typedef struct { SomNode node; } OtherAgreementEntry;
 typedef struct { SomNode node; } OutOfScope;
 typedef struct { SomNode node; } OutOfScopeEntry;
+typedef struct { SomNode node; } OwedReplay;
 typedef struct { SomNode node; } PackageOrganization;
 typedef struct { SomNode node; } PainPointEntry;
 typedef struct { SomNode node; } PainPointGapCorrelation;
@@ -4499,6 +4500,7 @@ typedef struct { SomNode node; } OtherAgreementEntryContentForm;
 typedef struct { SomNode node; } OutOfScopeEntryContentForm;
 typedef struct { SomNode node; } OutOfScopeEntryDecisionForm;
 typedef struct { SomNode node; } OutOfScopeEntryMitigationForm;
+typedef struct { SomNode node; } OwedReplayContentForm;
 typedef struct { SomNode node; } PackageOrganizationContentForm;
 typedef struct { SomNode node; } PackageOrganizationDependenciesForm;
 typedef struct { SomNode node; } PackageOrganizationDocumentationForm;
@@ -22242,6 +22244,17 @@ OutOfScopeEntryDecisionForm out_of_scope_entry_decision(const OutOfScopeEntry *s
 // Alternatives and inclusion risk.
 OutOfScopeEntryMitigationForm out_of_scope_entry_mitigation(const OutOfScopeEntry *self);
 
+// A release of another line this release owes a replay of (form).
+// Binds a OwedReplay facade to a document and a path (path copied).
+void owed_replay_init(OwedReplay *self, SpecDocument *doc, const char *path);
+void owed_replay_free(OwedReplay *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int owed_replay_can_have_content(const OwedReplay *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+OwedReplayContentForm owed_replay_content(const OwedReplay *self);
+
 // Package organization and naming structure.
 // Binds a PackageOrganization facade to a document and a path (path copied).
 void package_organization_init(PackageOrganization *self, SpecDocument *doc, const char *path);
@@ -24713,6 +24726,12 @@ SomList release_definition_taken_in(const ReleaseDefinition *self);
 // The releases whose change items this release replays.
 // Returns the list view; element type: ReplayedRelease (construct from item paths).
 SomList release_definition_replays(const ReleaseDefinition *self);
+// The releases of other lines this release owes a replay of: tagged once
+// this release had passed Phase 3, so not taken in but replayed as a new
+// patch release on it when it is released. An owed replay is settled once
+// a release document of the product names the version in its `replays`.
+// Returns the list view; element type: OwedReplay (construct from item paths).
+SomList release_definition_owed_replays(const ReleaseDefinition *self);
 
 // Release strategy.
 // Binds a ReleaseStrategy facade to a document and a path (path copied).
@@ -58785,6 +58804,17 @@ char *out_of_scope_entry_mitigation_form_alternative_solution(const OutOfScopeEn
 void out_of_scope_entry_mitigation_form_set_alternative_solution(OutOfScopeEntryMitigationForm *self, const char *value);
 char *out_of_scope_entry_mitigation_form_risk_if_included(const OutOfScopeEntryMitigationForm *self);
 void out_of_scope_entry_mitigation_form_set_risk_if_included(OutOfScopeEntryMitigationForm *self, const char *value);
+
+// OwedReplayContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void owed_replay_content_form_init(OwedReplayContentForm *self, SpecDocument *doc, const char *path);
+void owed_replay_content_form_free(OwedReplayContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *owed_replay_content_form_content(const OwedReplayContentForm *self);
+void owed_replay_content_form_set_content(OwedReplayContentForm *self, const char *value);
+char *owed_replay_content_form_version(const OwedReplayContentForm *self);
+void owed_replay_content_form_set_version(OwedReplayContentForm *self, const char *value);
+char *owed_replay_content_form_date(const OwedReplayContentForm *self);
+void owed_replay_content_form_set_date(OwedReplayContentForm *self, const char *value);
 
 // PackageOrganizationContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void package_organization_content_form_init(PackageOrganizationContentForm *self, SpecDocument *doc, const char *path);

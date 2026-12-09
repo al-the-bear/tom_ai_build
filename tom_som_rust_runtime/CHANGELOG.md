@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.23.0
 
+- Released with the TomSpecs set at model 1.23.0 (the model's version
+  follows the Dart runtime, released past 1.19.0 without a model change):
+  the release part's owed replays `owedReplays` (`OWEREP-OWED-LST`, `OwedReplay`
+  `OWEREP`) in the meta. The replay (`replay`, `oweReplay`,
+  `owedReplayStates`) is in the Dart and TypeScript runtimes; this runtime
+  takes it over with 14_rcy3_alfj-round-end-section-history-diff-merge.
 - The impact walk reads a release folder's `documents/` first, and the
   phase layout only without one, as the Dart reference does
   (`impact_walk_cases.json`).

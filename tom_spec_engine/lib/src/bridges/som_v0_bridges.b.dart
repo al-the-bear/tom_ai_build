@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-09T02:35:48.763566 by tom_d4rt_generator 1.72.0
+// Generated: 2026-12-09T15:11:12.105848 by tom_d4rt_generator 1.72.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -759,6 +759,7 @@ class SomV0Bridge {
       _createOtherAgreementEntryBridge(),
       _createOutOfScopeBridge(),
       _createOutOfScopeEntryBridge(),
+      _createOwedReplayBridge(),
       _createPackageOrganizationBridge(),
       _createPainPointEntryBridge(),
       _createPainPointGapCorrelationBridge(),
@@ -2959,6 +2960,7 @@ class SomV0Bridge {
       _createOutOfScopeEntryContentFormBridge(),
       _createOutOfScopeEntryDecisionFormBridge(),
       _createOutOfScopeEntryMitigationFormBridge(),
+      _createOwedReplayContentFormBridge(),
       _createPackageOrganizationContentFormBridge(),
       _createPackageOrganizationDependenciesFormBridge(),
       _createPackageOrganizationDocumentationFormBridge(),
@@ -4926,6 +4928,7 @@ class SomV0Bridge {
       _createOtherAgreementEntry$NavBridge(),
       _createOutOfScope$NavBridge(),
       _createOutOfScopeEntry$NavBridge(),
+      _createOwedReplay$NavBridge(),
       _createPackageOrganization$NavBridge(),
       _createPainPointEntry$NavBridge(),
       _createPainPointGapCorrelation$NavBridge(),
@@ -5794,6 +5797,7 @@ class SomV0Bridge {
       _createOsCompatibilityEntry$IdBridge(),
       _createOtherAgreementEntry$IdBridge(),
       _createOutOfScopeEntry$IdBridge(),
+      _createOwedReplay$IdBridge(),
       _createPainPointEntry$IdBridge(),
       _createPainPointGapCorrelationEntry$IdBridge(),
       _createPainPointRelationships$IdBridge(),
@@ -6849,6 +6853,7 @@ class SomV0Bridge {
       'OtherAgreementEntry': _createOtherAgreementEntryBridge,
       'OutOfScope': _createOutOfScopeBridge,
       'OutOfScopeEntry': _createOutOfScopeEntryBridge,
+      'OwedReplay': _createOwedReplayBridge,
       'PackageOrganization': _createPackageOrganizationBridge,
       'PainPointEntry': _createPainPointEntryBridge,
       'PainPointGapCorrelation': _createPainPointGapCorrelationBridge,
@@ -10496,6 +10501,7 @@ class SomV0Bridge {
       'OutOfScopeEntryDecisionForm': _createOutOfScopeEntryDecisionFormBridge,
       'OutOfScopeEntryMitigationForm':
           _createOutOfScopeEntryMitigationFormBridge,
+      'OwedReplayContentForm': _createOwedReplayContentFormBridge,
       'PackageOrganizationContentForm':
           _createPackageOrganizationContentFormBridge,
       'PackageOrganizationDependenciesForm':
@@ -13621,6 +13627,7 @@ class SomV0Bridge {
       'OtherAgreementEntry\$Nav': _createOtherAgreementEntry$NavBridge,
       'OutOfScope\$Nav': _createOutOfScope$NavBridge,
       'OutOfScopeEntry\$Nav': _createOutOfScopeEntry$NavBridge,
+      'OwedReplay\$Nav': _createOwedReplay$NavBridge,
       'PackageOrganization\$Nav': _createPackageOrganization$NavBridge,
       'PainPointEntry\$Nav': _createPainPointEntry$NavBridge,
       'PainPointGapCorrelation\$Nav': _createPainPointGapCorrelation$NavBridge,
@@ -14716,6 +14723,7 @@ class SomV0Bridge {
       'OsCompatibilityEntry\$Id': _createOsCompatibilityEntry$IdBridge,
       'OtherAgreementEntry\$Id': _createOtherAgreementEntry$IdBridge,
       'OutOfScopeEntry\$Id': _createOutOfScopeEntry$IdBridge,
+      'OwedReplay\$Id': _createOwedReplay$IdBridge,
       'PainPointEntry\$Id': _createPainPointEntry$IdBridge,
       'PainPointGapCorrelationEntry\$Id':
           _createPainPointGapCorrelationEntry$IdBridge,
@@ -15904,6 +15912,7 @@ class SomV0Bridge {
       'OtherAgreementEntry': $tom_som_dart_v0_1.OtherAgreementEntry,
       'OutOfScope': $tom_som_dart_v0_1.OutOfScope,
       'OutOfScopeEntry': $tom_som_dart_v0_1.OutOfScopeEntry,
+      'OwedReplay': $tom_som_dart_v0_1.OwedReplay,
       'PackageOrganization': $tom_som_dart_v0_1.PackageOrganization,
       'PainPointEntry': $tom_som_dart_v0_1.PainPointEntry,
       'PainPointGapCorrelation': $tom_som_dart_v0_1.PainPointGapCorrelation,
@@ -19764,6 +19773,7 @@ class SomV0Bridge {
           $tom_som_dart_v0_1.OutOfScopeEntryDecisionForm,
       'OutOfScopeEntryMitigationForm':
           $tom_som_dart_v0_1.OutOfScopeEntryMitigationForm,
+      'OwedReplayContentForm': $tom_som_dart_v0_1.OwedReplayContentForm,
       'PackageOrganizationContentForm':
           $tom_som_dart_v0_1.PackageOrganizationContentForm,
       'PackageOrganizationDependenciesForm':
@@ -23229,6 +23239,7 @@ class SomV0Bridge {
       'OtherAgreementEntry\$Nav': $tom_som_dart_v0_2.OtherAgreementEntry$Nav,
       'OutOfScope\$Nav': $tom_som_dart_v0_2.OutOfScope$Nav,
       'OutOfScopeEntry\$Nav': $tom_som_dart_v0_2.OutOfScopeEntry$Nav,
+      'OwedReplay\$Nav': $tom_som_dart_v0_2.OwedReplay$Nav,
       'PackageOrganization\$Nav': $tom_som_dart_v0_2.PackageOrganization$Nav,
       'PainPointEntry\$Nav': $tom_som_dart_v0_2.PainPointEntry$Nav,
       'PainPointGapCorrelation\$Nav':
@@ -24485,6 +24496,7 @@ class SomV0Bridge {
       'OsCompatibilityEntry\$Id': $tom_som_dart_v0_2.OsCompatibilityEntry$Id,
       'OtherAgreementEntry\$Id': $tom_som_dart_v0_2.OtherAgreementEntry$Id,
       'OutOfScopeEntry\$Id': $tom_som_dart_v0_2.OutOfScopeEntry$Id,
+      'OwedReplay\$Id': $tom_som_dart_v0_2.OwedReplay$Id,
       'PainPointEntry\$Id': $tom_som_dart_v0_2.PainPointEntry$Id,
       'PainPointGapCorrelationEntry\$Id':
           $tom_som_dart_v0_2.PainPointGapCorrelationEntry$Id,
@@ -25798,6 +25810,7 @@ class SomV0Bridge {
       'OtherAgreementEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OutOfScope': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OutOfScopeEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'OwedReplay': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'PackageOrganization': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'PainPointEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'PainPointGapCorrelation': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -29766,6 +29779,7 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'OutOfScopeEntryMitigationForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'OwedReplayContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'PackageOrganizationContentForm':
           'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'PackageOrganizationDependenciesForm':
@@ -33587,6 +33601,7 @@ class SomV0Bridge {
       'OutOfScope\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'OutOfScopeEntry\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'OwedReplay\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'PackageOrganization\$Nav':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'PainPointEntry\$Nav':
@@ -35243,6 +35258,7 @@ class SomV0Bridge {
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'OutOfScopeEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'OwedReplay\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'PainPointEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'PainPointGapCorrelationEntry\$Id':
           'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -36455,6 +36471,7 @@ class SomV0Bridge {
       'OtherAgreementEntry': ['SomNode'],
       'OutOfScope': ['SomNode'],
       'OutOfScopeEntry': ['SomNode'],
+      'OwedReplay': ['SomNode'],
       'PackageOrganization': ['SomNode'],
       'PainPointEntry': ['SomNode'],
       'PainPointGapCorrelation': ['SomNode'],
@@ -38661,6 +38678,7 @@ class SomV0Bridge {
       'OutOfScopeEntryContentForm': ['SomNode'],
       'OutOfScopeEntryDecisionForm': ['SomNode'],
       'OutOfScopeEntryMitigationForm': ['SomNode'],
+      'OwedReplayContentForm': ['SomNode'],
       'PackageOrganizationContentForm': ['SomNode'],
       'PackageOrganizationDependenciesForm': ['SomNode'],
       'PackageOrganizationDocumentationForm': ['SomNode'],
@@ -40629,6 +40647,7 @@ class SomV0Bridge {
       'OtherAgreementEntry\$Nav': ['SomMetaRef'],
       'OutOfScope\$Nav': ['SomMetaRef'],
       'OutOfScopeEntry\$Nav': ['SomMetaRef'],
+      'OwedReplay\$Nav': ['SomMetaRef'],
       'PackageOrganization\$Nav': ['SomMetaRef'],
       'PainPointEntry\$Nav': ['SomMetaRef'],
       'PainPointGapCorrelation\$Nav': ['SomMetaRef'],
@@ -41497,6 +41516,7 @@ class SomV0Bridge {
       'OsCompatibilityEntry\$Id': ['SomMetaRef'],
       'OtherAgreementEntry\$Id': ['SomMetaRef'],
       'OutOfScopeEntry\$Id': ['SomMetaRef'],
+      'OwedReplay\$Id': ['SomMetaRef'],
       'PainPointEntry\$Id': ['SomMetaRef'],
       'PainPointGapCorrelationEntry\$Id': ['SomMetaRef'],
       'PainPointRelationships\$Id': ['SomMetaRef'],
@@ -170428,6 +170448,126 @@ BridgedClass _createOutOfScopeEntryBridge() {
 }
 
 // =============================================================================
+// OwedReplay Bridge
+// =============================================================================
+
+BridgedClass _createOwedReplayBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.OwedReplay,
+    name: 'OwedReplay',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.OwedReplay,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'OwedReplay');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'OwedReplay',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'OwedReplay',
+        );
+        return $tom_som_dart_v0_1.OwedReplay(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplay>(target, 'OwedReplay')
+          .content,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplay>(target, 'OwedReplay')
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplay>(target, 'OwedReplay')
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplay>(target, 'OwedReplay')
+          .isEmpty,
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplay>(target, 'OwedReplay')
+          .canHaveContent,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplay>(target, 'OwedReplay')
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplay>(target, 'OwedReplay')
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplay>(target, 'OwedReplay')
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplay>(target, 'OwedReplay')
+          .$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.OwedReplay>(
+                target,
+                'OwedReplay',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.OwedReplay>(
+                target,
+                'OwedReplay',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.OwedReplay>(
+                target,
+                'OwedReplay',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.OwedReplay>(
+                target,
+                'OwedReplay',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {'': 'OwedReplay(SpecDocument doc, String path)'},
+    getterSignatures: {
+      'content': 'OwedReplayContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // PackageOrganization Bridge
 // =============================================================================
 
@@ -192644,6 +192784,12 @@ BridgedClass _createReleaseDefinitionBridge() {
             'ReleaseDefinition',
           )
           .replays,
+      'owedReplays': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
+            target,
+            'ReleaseDefinition',
+          )
+          .owedReplays,
       'doc': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_1.ReleaseDefinition>(
             target,
@@ -192742,6 +192888,7 @@ BridgedClass _createReleaseDefinitionBridge() {
       'content': 'ReleaseDefinitionContentForm get content',
       'takenIn': 'SomList<TakenInRelease> get takenIn',
       'replays': 'SomList<ReplayedRelease> get replays',
+      'owedReplays': 'SomList<OwedReplay> get owedReplays',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -633138,6 +633285,202 @@ BridgedClass _createOutOfScopeEntryMitigationFormBridge() {
 }
 
 // =============================================================================
+// OwedReplayContentForm Bridge
+// =============================================================================
+
+BridgedClass _createOwedReplayContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.OwedReplayContentForm,
+    name: 'OwedReplayContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.OwedReplayContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'OwedReplayContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(
+          positional,
+          0,
+          'doc',
+          'OwedReplayContentForm',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'OwedReplayContentForm',
+        );
+        return $tom_som_dart_v0_1.OwedReplayContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+            target,
+            'OwedReplayContentForm',
+          )
+          .canHaveContent,
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+            target,
+            'OwedReplayContentForm',
+          )
+          .content,
+      'version': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+            target,
+            'OwedReplayContentForm',
+          )
+          .version,
+      'date': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+            target,
+            'OwedReplayContentForm',
+          )
+          .date,
+      'doc': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+            target,
+            'OwedReplayContentForm',
+          )
+          .doc,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+            target,
+            'OwedReplayContentForm',
+          )
+          .path,
+      'isEmpty': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+            target,
+            'OwedReplayContentForm',
+          )
+          .isEmpty,
+      '\$sectionId': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+            target,
+            'OwedReplayContentForm',
+          )
+          .$sectionId,
+      '\$headline': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+            target,
+            'OwedReplayContentForm',
+          )
+          .$headline,
+      '\$codeSpec': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+            target,
+            'OwedReplayContentForm',
+          )
+          .$codeSpec,
+      '\$units': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+            target,
+            'OwedReplayContentForm',
+          )
+          .$units,
+    },
+    setters: {
+      'content': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+                target,
+                'OwedReplayContentForm',
+              )
+              .content = D4.extractBridgedArg<String>(
+            value,
+            'content',
+          ),
+      'version': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+                target,
+                'OwedReplayContentForm',
+              )
+              .version = D4.extractBridgedArg<String>(
+            value,
+            'version',
+          ),
+      'date': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+                target,
+                'OwedReplayContentForm',
+              )
+              .date = D4.extractBridgedArg<String>(
+            value,
+            'date',
+          ),
+      '\$sectionId': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+                target,
+                'OwedReplayContentForm',
+              )
+              .$sectionId = D4.extractBridgedArg<String>(
+            value,
+            '\\\$sectionId',
+          ),
+      '\$headline': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+                target,
+                'OwedReplayContentForm',
+              )
+              .$headline = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$headline',
+          ),
+      '\$codeSpec': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+                target,
+                'OwedReplayContentForm',
+              )
+              .$codeSpec = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$codeSpec',
+          ),
+      '\$units': (visitor, target, value) =>
+          D4
+              .validateTarget<$tom_som_dart_v0_1.OwedReplayContentForm>(
+                target,
+                'OwedReplayContentForm',
+              )
+              .$units = D4.extractBridgedArgOrNull<String>(
+            value,
+            '\\\$units',
+          ),
+    },
+    constructorSignatures: {
+      '': 'OwedReplayContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'version': 'String get version',
+      'date': 'String get date',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'version': 'set version(String value)',
+      'date': 'set date(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // PackageOrganizationContentForm Bridge
 // =============================================================================
 
@@ -981387,6 +981730,72 @@ BridgedClass _createOutOfScopeEntry$NavBridge() {
 }
 
 // =============================================================================
+// OwedReplay$Nav Bridge
+// =============================================================================
+
+BridgedClass _createOwedReplay$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.OwedReplay$Nav,
+    name: 'OwedReplay\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.OwedReplay$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'OwedReplay\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'OwedReplay\$Nav',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'OwedReplay\$Nav',
+        );
+        return $tom_som_dart_v0_2.OwedReplay$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.OwedReplay$Nav>(
+            target,
+            'OwedReplay\$Nav',
+          )
+          .content,
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.OwedReplay$Nav>(
+            target,
+            'OwedReplay\$Nav',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.OwedReplay$Nav>(
+            target,
+            'OwedReplay\$Nav',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.OwedReplay$Nav>(
+            target,
+            'OwedReplay\$Nav',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'OwedReplay\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // PackageOrganization$Nav Bridge
 // =============================================================================
 
@@ -992473,6 +992882,12 @@ BridgedClass _createReleaseDefinition$NavBridge() {
             'ReleaseDefinition\$Nav',
           )
           .replays,
+      'owedReplays': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.ReleaseDefinition$Nav>(
+            target,
+            'ReleaseDefinition\$Nav',
+          )
+          .owedReplays,
       'tree': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.ReleaseDefinition$Nav>(
             target,
@@ -992499,6 +992914,7 @@ BridgedClass _createReleaseDefinition$NavBridge() {
       'content': 'SomMetaRef get content',
       'takenIn': 'SomListMetaRef<TakenInRelease\$Nav> get takenIn',
       'replays': 'SomListMetaRef<ReplayedRelease\$Nav> get replays',
+      'owedReplays': 'SomListMetaRef<OwedReplay\$Nav> get owedReplays',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -1061269,6 +1061685,12 @@ BridgedClass _createD14ProductReleaseManagement$IdBridge() {
             'D14ProductReleaseManagement\$Id',
           )
           .REPREL_REPL_LST,
+      'OWEREP_OWED_LST': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
+            target,
+            'D14ProductReleaseManagement\$Id',
+          )
+          .OWEREP_OWED_LST,
       'CHI_ITEM_LST': (visitor, target) => D4
           .validateTarget<$tom_som_dart_v0_2.D14ProductReleaseManagement$Id>(
             target,
@@ -1061335,6 +1061757,7 @@ BridgedClass _createD14ProductReleaseManagement$IdBridge() {
           'SomListMetaRef<TakenInRelease\$Id> get TAKREL_TAKE_LST',
       'REPREL_REPL_LST':
           'SomListMetaRef<ReplayedRelease\$Id> get REPREL_REPL_LST',
+      'OWEREP_OWED_LST': 'SomListMetaRef<OwedReplay\$Id> get OWEREP_OWED_LST',
       'CHI_ITEM_LST': 'SomListMetaRef<ChangeItemEntry\$Id> get CHI_ITEM_LST',
       'PRV_PROV_LST': 'SomListMetaRef<ProviderEntry\$Id> get PRV_PROV_LST',
       'SYNPOI_SYNC_LST':
@@ -1076578,6 +1077001,65 @@ BridgedClass _createOutOfScopeEntry$IdBridge() {
     getterSignatures: {
       'OOSED': 'SomMetaRef get OOSED',
       'OOSEM': 'SomMetaRef get OOSEM',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// OwedReplay$Id Bridge
+// =============================================================================
+
+BridgedClass _createOwedReplay$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.OwedReplay$Id,
+    name: 'OwedReplay\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.OwedReplay$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'OwedReplay\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(
+          positional,
+          0,
+          'tree',
+          'OwedReplay\$Id',
+        );
+        final path = D4.getRequiredArg<String>(
+          positional,
+          1,
+          'path',
+          'OwedReplay\$Id',
+        );
+        return $tom_som_dart_v0_2.OwedReplay$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.OwedReplay$Id>(
+            target,
+            'OwedReplay\$Id',
+          )
+          .tree,
+      'path': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.OwedReplay$Id>(
+            target,
+            'OwedReplay\$Id',
+          )
+          .path,
+      'meta': (visitor, target) => D4
+          .validateTarget<$tom_som_dart_v0_2.OwedReplay$Id>(
+            target,
+            'OwedReplay\$Id',
+          )
+          .meta,
+    },
+    constructorSignatures: {
+      '': 'OwedReplay\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',

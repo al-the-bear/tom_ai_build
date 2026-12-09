@@ -11129,6 +11129,12 @@ fn meta_children_out_of_scope_entry(_s: &mut HashSet<String>) -> Vec<Rc<som::Som
     ]
 }
 
+fn meta_children_owed_replay(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
+    vec![
+        Rc::new(som::SomMetaNode { class_name: "OwedReplay".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "version".to_string(), type_name: "String".to_string(), description: "Version".to_string(), required: true, hint: "The version whose change items are owed a replay, e.g. \"1.4.1\".".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "date".to_string(), type_name: "String".to_string(), description: "Date".to_string(), required: false, hint: "ISO 8601 date the owed replay was recorded.".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
+    ]
+}
+
 fn meta_children_package_organization(_s: &mut HashSet<String>) -> Vec<Rc<som::SomMetaNode>> {
     vec![
         Rc::new(som::SomMetaNode { class_name: "PackageOrganization".to_string(), member_name: "content".to_string(), kind: som::SOM_META_KIND_FORM.to_string(), type_name: "String".to_string(), serialization_order: Some(0), doc_comment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.".to_string(), form: Some(som::SomFormMeta { fields: vec![som::SomFormFieldMeta { name: "namingConvention".to_string(), type_name: "String".to_string(), description: "Naming Convention".to_string(), required: false, hint: "Package/module naming pattern".to_string(), order: 0, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "prefixStrategy".to_string(), type_name: "String".to_string(), description: "Prefix Strategy".to_string(), required: false, hint: "Prefix for all packages (e.g., org name)".to_string(), order: 1, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }, som::SomFormFieldMeta { name: "suffixConventions".to_string(), type_name: "String".to_string(), description: "Suffix Conventions".to_string(), required: false, hint: "Standard suffixes (_core, _ui, _api, etc.)".to_string(), order: 2, enum_values: vec![], refers_to: vec![], code: false, multi_paragraph: false }] }), ..som::SomMetaNode::default() }),
@@ -12830,6 +12836,14 @@ fn meta_children_release_definition(s: &mut HashSet<String>) -> Vec<Rc<som::SomM
             let mut n = som::SomMetaNode { class_name: "ReleaseDefinition".to_string(), member_name: "replays".to_string(), section_id: "REPREL-REPL-LST".to_string(), section_id_pattern: "REPREL-REPL-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "ReplayedRelease".to_string(), serialization_order: Some(2), content_help: "Add one entry per release this release replays.".to_string(), doc_comment: "The releases whose change items this release replays.".to_string(), ..som::SomMetaNode::default() };
             n.element_node = Some(meta_cx("ReplayedRelease", s, meta_children_replayed_release, |r, c| som::SomMetaNode {
                 class_name: "ReplayedRelease".to_string(), class_section_id: "REPREL".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "ReplayedRelease".to_string(), doc_comment: "A release whose change items this release replays (form).".to_string(), class_doc_comment: "A release whose change items this release replays (form).".to_string(), recursive: r, children: c,
+                ..som::SomMetaNode::default()
+            }));
+            Rc::new(n)
+        },
+        {
+            let mut n = som::SomMetaNode { class_name: "ReleaseDefinition".to_string(), member_name: "owedReplays".to_string(), section_id: "OWEREP-OWED-LST".to_string(), section_id_pattern: "OWEREP-OWED-xxx".to_string(), kind: som::SOM_META_KIND_LIST.to_string(), type_name: "OwedReplay".to_string(), serialization_order: Some(3), content_help: "Add one entry per release of another line whose change items this release owes a replay of.".to_string(), doc_comment: "The releases of other lines this release owes a replay of: tagged once\nthis release had passed Phase 3, so not taken in but replayed as a new\npatch release on it when it is released. An owed replay is settled once\na release document of the product names the version in its `replays`.".to_string(), ..som::SomMetaNode::default() };
+            n.element_node = Some(meta_cx("OwedReplay", s, meta_children_owed_replay, |r, c| som::SomMetaNode {
+                class_name: "OwedReplay".to_string(), class_section_id: "OWEREP".to_string(), kind: som::SOM_META_KIND_COMPLEX.to_string(), type_name: "OwedReplay".to_string(), doc_comment: "A release of another line this release owes a replay of (form).".to_string(), class_doc_comment: "A release of another line this release owes a replay of (form).".to_string(), recursive: r, children: c,
                 ..som::SomMetaNode::default()
             }));
             Rc::new(n)
@@ -51091,6 +51105,37 @@ impl<'a> OutOfScopeEntryNav<'a> {
     }
 }
 
+/// OwedReplayNav holds the dot-notation accessors of `OwedReplay` (SOM §8).
+/// Every method is one navigable position: `.path()` is the absolute document
+/// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
+/// chains remain valid document positions while `.meta()` returns an error
+/// (the metadata tree ends there).
+pub struct OwedReplayNav<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> OwedReplayNav<'a> {
+    /// Binds a OwedReplayNav accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> OwedReplayNav<'a> {
+        OwedReplayNav { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
+    }
+
+    pub fn content(&self) -> som::SomMetaRef<'a> {
+        som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "content"))
+    }
+}
+
 /// PackageOrganizationNav holds the dot-notation accessors of `PackageOrganization` (SOM §8).
 /// Every method is one navigable position: `.path()` is the absolute document
 /// path, `.meta()` the metadata node. Past a recursive re-entry `.path()`
@@ -56510,6 +56555,10 @@ impl<'a> ReleaseDefinitionNav<'a> {
 
     pub fn replays(&self) -> som::SomListMetaRef<'a, ReplayedReleaseNav<'a>> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "REPREL-REPL-LST"), ReplayedReleaseNav::new)
+    }
+
+    pub fn owed_replays(&self) -> som::SomListMetaRef<'a, OwedReplayNav<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "OWEREP-OWED-LST"), OwedReplayNav::new)
     }
 }
 
@@ -92034,6 +92083,10 @@ impl<'a> D14ProductReleaseManagementId<'a> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "release/REPREL-REPL-LST"), ReplayedReleaseId::new)
     }
 
+    pub fn OWEREP_OWED_LST(&self) -> som::SomListMetaRef<'a, OwedReplayId<'a>> {
+        som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "release/OWEREP-OWED-LST"), OwedReplayId::new)
+    }
+
     pub fn CHI_ITEM_LST(&self) -> som::SomListMetaRef<'a, ChangeItemEntryId<'a>> {
         som::SomListMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "CHI-ITEM-LST"), ChangeItemEntryId::new)
     }
@@ -99200,6 +99253,32 @@ impl<'a> OutOfScopeEntryId<'a> {
 
     pub fn OOSEM(&self) -> som::SomMetaRef<'a> {
         som::SomMetaRef::new(self.meta_ref.tree, format!("{}/{}", self.meta_ref.path, "OOSEM"))
+    }
+}
+
+/// OwedReplayId holds the ID-tree accessors of `OwedReplay` (SOM §8):
+/// methods named by section id (`-` → `_`), hoisted through id-less members
+/// so every reachable id is one step. `.path` and `.meta()` agree with the
+/// dot-notation surface.
+pub struct OwedReplayId<'a> {
+    /// The bound tree/path position of this accessor.
+    pub meta_ref: som::SomMetaRef<'a>,
+}
+
+impl<'a> OwedReplayId<'a> {
+    /// Binds a OwedReplayId accessor to a tree and a path.
+    pub fn new(tree: &'a som::SomMetaTree, path: String) -> OwedReplayId<'a> {
+        OwedReplayId { meta_ref: som::SomMetaRef::new(tree, path) }
+    }
+
+    /// The absolute document path of this position (SOM §8 path grammar).
+    pub fn path(&self) -> &str {
+        &self.meta_ref.path
+    }
+
+    /// The metadata node at this position (an error past a recursive re-entry).
+    pub fn meta(&self) -> Result<Rc<som::SomMetaNode>, String> {
+        self.meta_ref.meta()
     }
 }
 

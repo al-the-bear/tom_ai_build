@@ -28117,6 +28117,17 @@ void registerSpecOps() {
     ),
   );
   SpecRegistry.register(
+    OwedReplay,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as OwedReplay;
+        return OwedReplay()..content = n.content;
+      },
+      yamlScalar: (o) => (o as OwedReplay).content,
+    ),
+  );
+  SpecRegistry.register(
     PackageOrganization,
     SpecClassOps(
       slots: (o) {
@@ -32253,6 +32264,12 @@ void registerSpecOps() {
             label: 'replays',
             sectionId: 'REPREL-REPL-LST',
           ),
+          SpecSlot.list(
+            () => n.owedReplays,
+            (v) => n.owedReplays = v.cast<OwedReplay>(),
+            label: 'owedReplays',
+            sectionId: 'OWEREP-OWED-LST',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -32260,7 +32277,8 @@ void registerSpecOps() {
         return ReleaseDefinition()
           ..content = n.content
           ..takenIn = n.takenIn
-          ..replays = n.replays;
+          ..replays = n.replays
+          ..owedReplays = n.owedReplays;
       },
       yamlScalar: (o) => (o as ReleaseDefinition).content,
     ),

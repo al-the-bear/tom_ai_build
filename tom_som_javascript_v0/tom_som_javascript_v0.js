@@ -10947,7 +10947,7 @@ class CutoverProcedure extends SomNode {
 // per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11077,7 +11077,7 @@ class D00SolutionBlueprint extends SomNode {
 // and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11194,7 +11194,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 // cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11322,7 +11322,7 @@ class D02TargetOperatingModel extends SomNode {
 // integrity constraints.
 class D03InformationModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11514,7 +11514,7 @@ class D03InformationModel extends SomNode {
 // and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11634,7 +11634,7 @@ class D04RequirementsSpecification extends SomNode {
 // and traceability.
 class D05InteractionScenarios extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11747,7 +11747,7 @@ class D05InteractionScenarios extends SomNode {
 // and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11884,7 +11884,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 // migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12017,7 +12017,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 // compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12147,7 +12147,7 @@ class D08SecurityAccessSpecification extends SomNode {
 // mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12290,7 +12290,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 // Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12463,7 +12463,7 @@ class D10QualityAcceptancePlan extends SomNode {
 // framework.
 class D11DeliveryRoadmap extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12586,7 +12586,7 @@ class D11DeliveryRoadmap extends SomNode {
 // transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12739,7 +12739,7 @@ class D12TransitionRolloutPlan extends SomNode {
 // models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12986,7 +12986,7 @@ class D13CodeSpecsProjection extends SomNode {
 // delivery record.
 class D14ProductReleaseManagement extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.19";
+  static MODEL_VERSION = "1.23";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -29652,6 +29652,20 @@ class OutOfScopeEntry extends SomNode {
   }
 }
 
+// A release of another line this release owes a replay of (form).
+class OwedReplay extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new OwedReplayContentForm(this.doc, this.path + "/content");
+  }
+}
+
 // Package organization and naming structure.
 class PackageOrganization extends SomNode {
   constructor(doc, path) {
@@ -33760,6 +33774,14 @@ class ReleaseDefinition extends SomNode {
   // The releases whose change items this release replays.
   get replays() {
     return new SomList(this.doc, this.path + "/REPREL-REPL-LST", (d, p) => new ReplayedRelease(d, p), "REPREL-REPL-xxx");
+  }
+
+  // The releases of other lines this release owes a replay of: tagged once
+  // this release had passed Phase 3, so not taken in but replayed as a new
+  // patch release on it when it is released. An owed replay is settled once
+  // a release document of the product names the version in its `replays`.
+  get owedReplays() {
+    return new SomList(this.doc, this.path + "/OWEREP-OWED-LST", (d, p) => new OwedReplay(d, p), "OWEREP-OWED-xxx");
   }
 }
 
@@ -134527,6 +134549,41 @@ class OutOfScopeEntryMitigationForm extends SomNode {
 }
 
 // Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class OwedReplayContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get version() {
+    return this.doc.formField(this.path, "version") || '';
+  }
+
+  set version(value) {
+    this.doc.setFormField(this.path, "version", value);
+  }
+
+  get date() {
+    return this.doc.formField(this.path, "date") || '';
+  }
+
+  set date(value) {
+    this.doc.setFormField(this.path, "date", value);
+  }
+}
+
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
 class PackageOrganizationContentForm extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -201904,6 +201961,7 @@ module.exports = {
   OtherAgreementEntry,
   OutOfScope,
   OutOfScopeEntry,
+  OwedReplay,
   PackageOrganization,
   PainPointEntry,
   PainPointGapCorrelation,
@@ -204104,6 +204162,7 @@ module.exports = {
   OutOfScopeEntryContentForm,
   OutOfScopeEntryDecisionForm,
   OutOfScopeEntryMitigationForm,
+  OwedReplayContentForm,
   PackageOrganizationContentForm,
   PackageOrganizationDependenciesForm,
   PackageOrganizationDocumentationForm,

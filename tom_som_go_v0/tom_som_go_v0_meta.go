@@ -10149,6 +10149,12 @@ func metaChildrenOutOfScopeEntry(s map[string]bool) []*som.SomMetaNode {
 	}
 }
 
+func metaChildrenOwedReplay(s map[string]bool) []*som.SomMetaNode {
+	return []*som.SomMetaNode{
+		{ClassName: "OwedReplay", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "version", TypeName: "String", Description: "Version", Required: true, Hint: "The version whose change items are owed a replay, e.g. \"1.4.1\".", Order: 0}, {Name: "date", TypeName: "String", Description: "Date", Hint: "ISO 8601 date the owed replay was recorded.", Order: 1}}}},
+	}
+}
+
 func metaChildrenPackageOrganization(s map[string]bool) []*som.SomMetaNode {
 	return []*som.SomMetaNode{
 		{ClassName: "PackageOrganization", MemberName: "content", Kind: som.SomMetaKindForm, TypeName: "String", SerializationOrder: metaIntPtr(0), DocComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.", Form: &som.SomFormMeta{Fields: []*som.SomFormFieldMeta{{Name: "namingConvention", TypeName: "String", Description: "Naming Convention", Hint: "Package/module naming pattern", Order: 0}, {Name: "prefixStrategy", TypeName: "String", Description: "Prefix Strategy", Hint: "Prefix for all packages (e.g., org name)", Order: 1}, {Name: "suffixConventions", TypeName: "String", Description: "Suffix Conventions", Hint: "Standard suffixes (_core, _ui, _api, etc.)", Order: 2}}}},
@@ -11738,6 +11744,13 @@ func metaChildrenReleaseDefinition(s map[string]bool) []*som.SomMetaNode {
 			n := &som.SomMetaNode{ClassName: "ReleaseDefinition", MemberName: "replays", SectionID: "REPREL-REPL-LST", SectionIDPattern: "REPREL-REPL-xxx", Kind: som.SomMetaKindList, TypeName: "ReplayedRelease", SerializationOrder: metaIntPtr(2), ContentHelp: "Add one entry per release this release replays.", DocComment: "The releases whose change items this release replays."}
 			n.ElementNode = metaCx("ReplayedRelease", s, metaChildrenReplayedRelease, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
 				return &som.SomMetaNode{ClassName: "ReplayedRelease", ClassSectionID: "REPREL", Kind: som.SomMetaKindComplex, TypeName: "ReplayedRelease", DocComment: "A release whose change items this release replays (form).", ClassDocComment: "A release whose change items this release replays (form).", Recursive: r, Children: c}
+			})
+			return n
+		}(),
+		func() *som.SomMetaNode {
+			n := &som.SomMetaNode{ClassName: "ReleaseDefinition", MemberName: "owedReplays", SectionID: "OWEREP-OWED-LST", SectionIDPattern: "OWEREP-OWED-xxx", Kind: som.SomMetaKindList, TypeName: "OwedReplay", SerializationOrder: metaIntPtr(3), ContentHelp: "Add one entry per release of another line whose change items this release owes a replay of.", DocComment: "The releases of other lines this release owes a replay of: tagged once\nthis release had passed Phase 3, so not taken in but replayed as a new\npatch release on it when it is released. An owed replay is settled once\na release document of the product names the version in its `replays`."}
+			n.ElementNode = metaCx("OwedReplay", s, metaChildrenOwedReplay, func(r bool, c []*som.SomMetaNode) *som.SomMetaNode {
+				return &som.SomMetaNode{ClassName: "OwedReplay", ClassSectionID: "OWEREP", Kind: som.SomMetaKindComplex, TypeName: "OwedReplay", DocComment: "A release of another line this release owes a replay of (form).", ClassDocComment: "A release of another line this release owes a replay of (form).", Recursive: r, Children: c}
 			})
 			return n
 		}(),
@@ -40726,6 +40739,24 @@ func (x *OutOfScopeEntryNav) Mitigation() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/OOSEM"}
 }
 
+// OwedReplayNav holds the dot-notation accessors of `OwedReplay` (SOM §8).
+// Every method is one navigable position: `.Path` is the absolute document
+// path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
+// remain valid document positions while `.Meta()` returns an error (the
+// metadata tree ends there).
+type OwedReplayNav struct {
+	som.SomMetaRef
+}
+
+// newOwedReplayNav binds a OwedReplayNav accessor to a tree and a path.
+func newOwedReplayNav(tree *som.SomMetaTree, path string) *OwedReplayNav {
+	return &OwedReplayNav{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
+}
+
+func (x *OwedReplayNav) Content() *som.SomMetaRef {
+	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/content"}
+}
+
 // PackageOrganizationNav holds the dot-notation accessors of `PackageOrganization` (SOM §8).
 // Every method is one navigable position: `.Path` is the absolute document
 // path, `.Meta()` the metadata node. Past a recursive re-entry `.Path` chains
@@ -44531,6 +44562,12 @@ func (x *ReleaseDefinitionNav) TakenIn() *som.SomListMetaRef[*TakenInReleaseNav]
 func (x *ReleaseDefinitionNav) Replays() *som.SomListMetaRef[*ReplayedReleaseNav] {
 	return som.NewSomListMetaRef(x.Tree, x.Path+"/REPREL-REPL-LST", func(t *som.SomMetaTree, p string) *ReplayedReleaseNav {
 		return newReplayedReleaseNav(t, p)
+	})
+}
+
+func (x *ReleaseDefinitionNav) OwedReplays() *som.SomListMetaRef[*OwedReplayNav] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/OWEREP-OWED-LST", func(t *som.SomMetaTree, p string) *OwedReplayNav {
+		return newOwedReplayNav(t, p)
 	})
 }
 
@@ -75184,6 +75221,12 @@ func (x *D14ProductReleaseManagementID) REPREL_REPL_LST() *som.SomListMetaRef[*R
 	})
 }
 
+func (x *D14ProductReleaseManagementID) OWEREP_OWED_LST() *som.SomListMetaRef[*OwedReplayID] {
+	return som.NewSomListMetaRef(x.Tree, x.Path+"/release/OWEREP-OWED-LST", func(t *som.SomMetaTree, p string) *OwedReplayID {
+		return newOwedReplayID(t, p)
+	})
+}
+
 func (x *D14ProductReleaseManagementID) CHI_ITEM_LST() *som.SomListMetaRef[*ChangeItemEntryID] {
 	return som.NewSomListMetaRef(x.Tree, x.Path+"/CHI-ITEM-LST", func(t *som.SomMetaTree, p string) *ChangeItemEntryID {
 		return newChangeItemEntryID(t, p)
@@ -79982,6 +80025,19 @@ func (x *OutOfScopeEntryID) OOSED() *som.SomMetaRef {
 
 func (x *OutOfScopeEntryID) OOSEM() *som.SomMetaRef {
 	return &som.SomMetaRef{Tree: x.Tree, Path: x.Path + "/OOSEM"}
+}
+
+// OwedReplayID holds the ID-tree accessors of `OwedReplay` (SOM §8): methods
+// named by section id (`-` → `_`), hoisted through id-less members so every
+// reachable id is one step. `.Path` and `.Meta()` agree with the dot-notation
+// surface.
+type OwedReplayID struct {
+	som.SomMetaRef
+}
+
+// newOwedReplayID binds a OwedReplayID accessor to a tree and a path.
+func newOwedReplayID(tree *som.SomMetaTree, path string) *OwedReplayID {
+	return &OwedReplayID{SomMetaRef: som.SomMetaRef{Tree: tree, Path: path}}
 }
 
 // PainPointEntryID holds the ID-tree accessors of `PainPointEntry` (SOM §8): methods

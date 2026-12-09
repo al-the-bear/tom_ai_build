@@ -590,6 +590,7 @@ export {
   SpecReleasePart,
   SpecTakenInRelease,
   SpecReplayedRelease,
+  SpecOwedReplay,
   SpecChangeItem,
   SpecDefectDetail,
   SpecEvidenceRun,
@@ -779,6 +780,21 @@ export {
   takeInFlowsForward,
 } from './release/spec_take_in';
 export type { SpecTakeInRefusalCodeValue, TakeInOptions } from './release/spec_take_in';
+// a replay: another line's released release run again as a new patch
+// release, and the debt recorded before it (tom_specs_release_cycles.md
+// §RCY-PAR-REP)
+export {
+  SpecReplayRefusalCode,
+  SpecReplayRefusal,
+  SpecReplayedItem,
+  SpecReplayResult,
+  SpecOweReplayResult,
+  SpecOwedReplayState,
+  replay,
+  oweReplay,
+  owedReplayStates,
+} from './release/spec_replay';
+export type { SpecReplayRefusalCodeValue, ReplayOptions, OweReplayOptions } from './release/spec_replay';
 // the semantic diff of two specification versions, document by document and
 // section by section, and its report (RC-T1, tom_specs_release_cycles.md)
 export {

@@ -110,25 +110,10 @@ unpublished_drift:
     Since 0.14.3: documentation only — codespecs_mapping.md and the
     CHANGELOG name the editor's folder tom_ai/modules_forge (tom_forge
     moreforge1, bb3334ed). Published with the package's next release.
-  tom_specs_model: >-
-    Since 1.19.0: documentation only — tom_specs_release_cycles.md names the
-    commands that write the section history, the semantic difference and the
-    release's change report (§RCY-MRK-HIS, §RCY-MRK-REP),
-    tom_specs_change_report.md its readers and the release's index
-    (change-report/1.1), the commands that write the change set and the
-    merge and the take-in (§RCY-MOD-CAT, §RCY-PAR-TAK), and SOM §11.9.8 the
-    heading markers a decision applies to (04_rcy6, 04_rcy7, 04_rcy9,
-    06_rcy1, 06_rcy2, 06_rcy3). No model change: a
-    version of its own would regenerate the nine facades for prose, so it is
-    published with the next model change.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
   tom_doc_scanner: {version: '0.3.2', commit: '5fae638f'}
   tom_doc_specs: {version: '0.5.4', commit: '6edadfb1'}
-  tom_som_dart_runtime: {version: '1.19.1', commit: '42bcb845'}
-  tom_som_dart_v0: {version: '1.19.0', commit: '6edadfb1'}
-  tom_specs_model: {version: '1.19.0', commit: '6edadfb1'}
   tom_code_specs: {version: '0.19.3', commit: 'e19a08c5'}
   tom_core_codespecs: {version: '0.14.3', commit: '5fae638f'}
-  tom_specs_clitool: {version: '0.25.0', commit: '805bad33'}

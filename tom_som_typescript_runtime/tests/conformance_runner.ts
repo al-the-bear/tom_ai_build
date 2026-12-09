@@ -106,7 +106,14 @@
  *     with the impact set, every refusal and `alreadyTakenIn` — every written
  *     document reading back from its YAML, with the log
  *     `golden/take_in/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_TAKE_IN=1` rewrites it).
+ *     (`UPDATE_TAKE_IN=1` rewrites it);
+ *   * a replay (`replay_cases.json`, `tom_specs_release_cycles.md`
+ *     §RCY-PAR-REP): `replay` — a released release of another line set up as
+ *     a new patch release on a released release, its items copied with
+ *     `replaces`, the version in the `PRM`'s `replays` — `oweReplay` (the
+ *     debt in `owedReplays`) and `owedReplayStates`, every refusal, with the
+ *     log `golden/replay/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_REPLAY=1` rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -246,6 +253,7 @@ import { runReleaseReportTier } from './release_report_case_runner';
 import { runChangeSetTier } from './change_set_case_runner';
 import { runThreeWayMergeTier } from './three_way_merge_case_runner';
 import { runTakeInTier } from './take_in_case_runner';
+import { runReplayTier } from './replay_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4557,6 +4565,10 @@ export function main(): number {
   // and the log golden/take_in/typescript.log, byte-equal to
   // golden/take_in/dart.log.
   runTakeInTier(_check);
+  // A replay (tom_specs_release_cycles.md §RCY-PAR-REP): replay_cases.json,
+  // and the log golden/replay/typescript.log, byte-equal to
+  // golden/replay/dart.log.
+  runReplayTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

@@ -19,6 +19,8 @@
       - content @Form(version, date)
     - replays: `ReplayedRelease`[]
       - content @Form(version)
+    - owedReplays: `OwedReplay`[]
+      - content @Form(version, date)
   - changeSet: `ChangeItemEntry`[]
     - content @Form(category, todo, source, features, requirements, stages, status, statusReason, replaces, intendedEffect, exclusions, userVisibleOutcome)
     - `DefectDetail`

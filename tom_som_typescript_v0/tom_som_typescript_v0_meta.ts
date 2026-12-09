@@ -35379,6 +35379,19 @@ function _mc_OutOfScopeEntry(s: Set<string>): SomMetaNode[] {
   ];
 }
 
+function _mc_OwedReplay(s: Set<string>): SomMetaNode[] {
+  return [
+     new SomMetaNode({
+      className: "OwedReplay",
+      memberName: "content",
+      kind: SomMetaKind.FORM,
+      typeName: "String",
+      serializationOrder: 0,
+      docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+      form: new SomFormMeta([new SomFormFieldMeta({name: "version", typeName: "String", description: "Version", required: true, hint: "The version whose change items are owed a replay, e.g. \"1.4.1\".", order: 0}), new SomFormFieldMeta({name: "date", typeName: "String", description: "Date", hint: "ISO 8601 date the owed replay was recorded.", order: 1})])}),
+  ];
+}
+
 function _mc_PackageOrganization(s: Set<string>): SomMetaNode[] {
   return [
      new SomMetaNode({
@@ -40510,6 +40523,17 @@ function _mc_ReleaseDefinition(s: Set<string>): SomMetaNode[] {
       contentHelp: "Add one entry per release this release replays.",
       docComment: "The releases whose change items this release replays.",
       elementNode: _cx("ReplayedRelease", s, _mc_ReplayedRelease, (r, c) => new SomMetaNode({className: "ReplayedRelease", classSectionId: "REPREL", kind: SomMetaKind.COMPLEX, typeName: "ReplayedRelease", docComment: "A release whose change items this release replays (form).", classDocComment: "A release whose change items this release replays (form).", recursive: r, children: c}))}),
+     new SomMetaNode({
+      className: "ReleaseDefinition",
+      memberName: "owedReplays",
+      sectionId: "OWEREP-OWED-LST",
+      sectionIdPattern: "OWEREP-OWED-xxx",
+      kind: SomMetaKind.LIST,
+      typeName: "OwedReplay",
+      serializationOrder: 3,
+      contentHelp: "Add one entry per release of another line whose change items this release owes a replay of.",
+      docComment: "The releases of other lines this release owes a replay of: tagged once\nthis release had passed Phase 3, so not taken in but replayed as a new\npatch release on it when it is released. An owed replay is settled once\na release document of the product names the version in its `replays`.",
+      elementNode: _cx("OwedReplay", s, _mc_OwedReplay, (r, c) => new SomMetaNode({className: "OwedReplay", classSectionId: "OWEREP", kind: SomMetaKind.COMPLEX, typeName: "OwedReplay", docComment: "A release of another line this release owes a replay of (form).", classDocComment: "A release of another line this release owes a replay of (form).", recursive: r, children: c}))}),
   ];
 }
 
@@ -76757,6 +76781,16 @@ export class OutOfScopeEntry$Nav extends SomMetaRef {
   }
 }
 
+// Dot-notation accessors of `OwedReplay` (SOM §8). Every getter is one
+// navigable position: `.path` is the absolute document path, `.meta` the
+// metadata node. Past a recursive re-entry `.path` chains remain valid
+// document positions while `.meta` throws (the metadata tree ends there).
+export class OwedReplay$Nav extends SomMetaRef {
+  get content(): SomMetaRef {
+    return new SomMetaRef(this.tree, this.path + "/content");
+  }
+}
+
 // Dot-notation accessors of `PackageOrganization` (SOM §8). Every getter is one
 // navigable position: `.path` is the absolute document path, `.meta` the
 // metadata node. Past a recursive re-entry `.path` chains remain valid
@@ -79362,6 +79396,10 @@ export class ReleaseDefinition$Nav extends SomMetaRef {
 
   get replays(): SomListMetaRef<ReplayedRelease$Nav> {
     return new SomListMetaRef(this.tree, this.path + "/REPREL-REPL-LST", (t: SomMetaTree, p: string) => new ReplayedRelease$Nav(t, p));
+  }
+
+  get owedReplays(): SomListMetaRef<OwedReplay$Nav> {
+    return new SomListMetaRef(this.tree, this.path + "/OWEREP-OWED-LST", (t: SomMetaTree, p: string) => new OwedReplay$Nav(t, p));
   }
 }
 
@@ -103628,6 +103666,10 @@ export class D14ProductReleaseManagement$Id extends SomMetaRef {
     return new SomListMetaRef(this.tree, this.path + "/release/REPREL-REPL-LST", (t: SomMetaTree, p: string) => new ReplayedRelease$Id(t, p));
   }
 
+  get OWEREP_OWED_LST(): SomListMetaRef<OwedReplay$Id> {
+    return new SomListMetaRef(this.tree, this.path + "/release/OWEREP-OWED-LST", (t: SomMetaTree, p: string) => new OwedReplay$Id(t, p));
+  }
+
   get CHI_ITEM_LST(): SomListMetaRef<ChangeItemEntry$Id> {
     return new SomListMetaRef(this.tree, this.path + "/CHI-ITEM-LST", (t: SomMetaTree, p: string) => new ChangeItemEntry$Id(t, p));
   }
@@ -106773,6 +106815,12 @@ export class OutOfScopeEntry$Id extends SomMetaRef {
   get OOSEM(): SomMetaRef {
     return new SomMetaRef(this.tree, this.path + "/OOSEM");
   }
+}
+
+// ID-tree accessors of `OwedReplay` (SOM §8): getters named by section id
+// (`-` → `_`), hoisted through id-less members so every reachable id is one
+// step. `.path` and `.meta` agree with the dot-notation surface.
+export class OwedReplay$Id extends SomMetaRef {
 }
 
 // ID-tree accessors of `PainPointEntry` (SOM §8): getters named by section id

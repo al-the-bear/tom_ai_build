@@ -374,6 +374,19 @@ final List<CorpusGuardedEnum> _guarded = [
     why: 'the take-in: every refusal has a case',
   ),
   CorpusGuardedEnum(
+    enumName: 'SpecReplayRefusalCode',
+    declared: _wire(SpecReplayRefusalCode.values),
+    corpusFile: 'replay_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        if ((k['expect'] as Map)['refused'] case final Map r)
+          if (r['source'] == 'replay') r['code'] as String,
+    },
+    why: 'the replay: every refusal of replay and oweReplay has a case',
+  ),
+  CorpusGuardedEnum(
     enumName: 'SpecChangeSetRefusalCode',
     declared: _wire(SpecChangeSetRefusalCode.values),
     corpusFile: 'change_set_cases.json',

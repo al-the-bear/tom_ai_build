@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.26.0
+
+- `:spec-replay`: another line's released release set up as a new patch
+  release on a released release (`--items`, `--onto`, `--to`, `--version`,
+  `--line`, `--select`, `--releases`) — the folder created as
+  `:spec-release-create` creates one, one proposed change item per replayed
+  item with `replaces: <version>:CHI-ITEM-<n>`, the version in its
+  `replays`; with `--owe --release <folder> --items <folder>` the debt
+  recorded in the release in work's `owedReplays`. Every refusal
+  (`notReleased`, `productMismatch`, `alreadyTakenIn`, `wrongDirection`,
+  `unknownItem`, `nothingToReplay`, `kindRefusesCategory`, `notInWork`,
+  `prmInvalid`, the release folder's) writes nothing.
+- The model 1.23.0 (the release part's `owedReplays`): the nine SOM
+  languages regenerated, the stamp.
+- Requires `tom_som_dart_runtime`, `tom_som_dart_v0` and `tom_specs_model`
+  1.23.0.
+
 ## 0.25.0
 
 - `:spec-merge`: the three-way merge of two specification versions —

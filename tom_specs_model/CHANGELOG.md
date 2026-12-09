@@ -1,3 +1,12 @@
+## 1.23.0
+
+- The release part's owed replays `owedReplays` (`OWEREP-OWED-LST`,
+  `OwedReplay` `OWEREP`: version, date): the releases of other lines a
+  release owes a replay of, tagged once it had passed Phase 3. An owed replay
+  is settled once a release document of the product names the version in its
+  `replays`. The version follows the runtimes, released past 1.19.0 without
+  a model change.
+
 ## 1.19.0
 
 - The release document's dependency changes (`DEPCH`) are checked against

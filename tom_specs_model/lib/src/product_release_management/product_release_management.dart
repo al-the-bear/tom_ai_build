@@ -422,6 +422,19 @@ class ReleaseDefinition extends DocSpecsSection {
   @ContentHelp('Add one entry per release this release replays.')
   @SerializationOrder(2)
   List<ReplayedRelease> replays = [];
+
+  /// The releases of other lines this release owes a replay of: tagged once
+  /// this release had passed Phase 3, so not taken in but replayed as a new
+  /// patch release on it when it is released. An owed replay is settled once
+  /// a release document of the product names the version in its `replays`.
+  @SectionId('OWEREP-OWED-LST')
+  @SectionIdPattern('OWEREP-OWED-xxx')
+  @ContentHelp(
+    'Add one entry per release of another line whose change items this '
+    'release owes a replay of.',
+  )
+  @SerializationOrder(3)
+  List<OwedReplay> owedReplays = [];
 }
 
 /// A release of another line taken into this one (form).
@@ -454,6 +467,33 @@ class ReplayedRelease extends DocSpecsSection {
       'Version',
       required: true,
       hint: 'The version replayed, e.g. "1.4.1".',
+    ),
+  ])
+  @override
+  @SerializationOrder(0)
+  String? content;
+}
+
+/// A release of another line this release owes a replay of (form).
+@NoArtifact(
+  NoArtifactReason.release,
+  note: 'an owed replay recorded on the release',
+)
+@SectionId('OWEREP')
+class OwedReplay extends DocSpecsSection {
+  @Form([
+    Field(
+      'version',
+      String,
+      'Version',
+      required: true,
+      hint: 'The version whose change items are owed a replay, e.g. "1.4.1".',
+    ),
+    Field(
+      'date',
+      String,
+      'Date',
+      hint: 'ISO 8601 date the owed replay was recorded.',
     ),
   ])
   @override

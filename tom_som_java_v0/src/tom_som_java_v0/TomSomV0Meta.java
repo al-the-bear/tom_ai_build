@@ -65490,6 +65490,37 @@ public final class TomSomV0Meta {
     }
   }
 
+  // OwedReplayNav holds the dot-notation accessors of `OwedReplay` (SOM §8).
+  // Every method is one navigable position: `.path` is the absolute document
+  // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
+  // remain valid document positions while `.meta()` throws (the metadata tree
+  // ends there).
+  public static final class OwedReplayNav extends SomMetaRef {
+    public OwedReplayNav(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+
+    // The metadata children of `OwedReplay` (SOM §7.2), bridge-identical.
+    static List<SomMetaNode> metaChildren(Set<String> s) {
+      List<SomMetaNode> out = new ArrayList<>();
+      {
+        SomMetaNode n = new SomMetaNode("OwedReplay", SomMetaKind.FORM, "String");
+        n.memberName = "content";
+        n.serializationOrder = 0;
+        n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+        n.form = new SomFormMeta(Arrays.asList(
+            new SomFormFieldMeta("version", "String", "Version", true, "The version whose change items are owed a replay, e.g. \"1.4.1\".", 0),
+            new SomFormFieldMeta("date", "String", "Date", false, "ISO 8601 date the owed replay was recorded.", 1)));
+        out.add(n);
+      }
+      return out;
+    }
+
+    public SomMetaRef content() {
+      return new SomMetaRef(tree, path + "/content");
+    }
+  }
+
   // PackageOrganizationNav holds the dot-notation accessors of `PackageOrganization` (SOM §8).
   // Every method is one navigable position: `.path` is the absolute document
   // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
@@ -75605,6 +75636,25 @@ public final class TomSomV0Meta {
         });
         out.add(n);
       }
+      {
+        SomMetaNode n = new SomMetaNode("ReleaseDefinition", SomMetaKind.LIST, "OwedReplay");
+        n.memberName = "owedReplays";
+        n.sectionId = "OWEREP-OWED-LST";
+        n.sectionIdPattern = "OWEREP-OWED-xxx";
+        n.serializationOrder = 3;
+        n.contentHelp = "Add one entry per release of another line whose change items this release owes a replay of.";
+        n.docComment = "The releases of other lines this release owes a replay of: tagged once\nthis release had passed Phase 3, so not taken in but replayed as a new\npatch release on it when it is released. An owed replay is settled once\na release document of the product names the version in its `replays`.";
+        n.elementNode = metaCx("OwedReplay", s, OwedReplayNav::metaChildren, (r, c) -> {
+          SomMetaNode e = new SomMetaNode("OwedReplay", SomMetaKind.COMPLEX, "OwedReplay");
+          e.classSectionId = "OWEREP";
+          e.docComment = "A release of another line this release owes a replay of (form).";
+          e.classDocComment = "A release of another line this release owes a replay of (form).";
+          e.recursive = r;
+          e.children = c;
+          return e;
+        });
+        out.add(n);
+      }
       return out;
     }
 
@@ -75618,6 +75668,10 @@ public final class TomSomV0Meta {
 
     public SomListMetaRef<ReplayedReleaseNav> replays() {
       return new SomListMetaRef<>(tree, path + "/REPREL-REPL-LST", (t, p) -> new ReplayedReleaseNav(t, p));
+    }
+
+    public SomListMetaRef<OwedReplayNav> owedReplays() {
+      return new SomListMetaRef<>(tree, path + "/OWEREP-OWED-LST", (t, p) -> new OwedReplayNav(t, p));
     }
   }
 
@@ -127887,6 +127941,10 @@ public final class TomSomV0Meta {
       return new SomListMetaRef<>(tree, path + "/release/REPREL-REPL-LST", (t, p) -> new ReplayedReleaseId(t, p));
     }
 
+    public SomListMetaRef<OwedReplayId> OWEREP_OWED_LST() {
+      return new SomListMetaRef<>(tree, path + "/release/OWEREP-OWED-LST", (t, p) -> new OwedReplayId(t, p));
+    }
+
     public SomListMetaRef<ChangeItemEntryId> CHI_ITEM_LST() {
       return new SomListMetaRef<>(tree, path + "/CHI-ITEM-LST", (t, p) -> new ChangeItemEntryId(t, p));
     }
@@ -131917,6 +131975,16 @@ public final class TomSomV0Meta {
 
     public SomMetaRef OOSEM() {
       return new SomMetaRef(tree, path + "/OOSEM");
+    }
+  }
+
+  // OwedReplayId holds the ID-tree accessors of `OwedReplay` (SOM §8): methods
+  // named by section id (`-` → `_`), hoisted through id-less members so every
+  // reachable id is one step. `.path` and `.meta()` agree with the dot-notation
+  // surface.
+  public static final class OwedReplayId extends SomMetaRef {
+    public OwedReplayId(SomMetaTree tree, String path) {
+      super(tree, path);
     }
   }
 

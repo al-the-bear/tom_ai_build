@@ -51,6 +51,11 @@ export class SpecReleasePart {
   readonly takenIn: readonly SpecTakenInRelease[];
   /** The releases replayed (`REPREL`), in list order. */
   readonly replays: readonly SpecReplayedRelease[];
+  /**
+   * The releases of other lines this release owes a replay of (`OWEREP`),
+   * in list order.
+   */
+  readonly owedReplays: readonly SpecOwedReplay[];
 
   constructor(p: {
     path: string;
@@ -69,6 +74,7 @@ export class SpecReleasePart {
     nextReview?: string | null;
     takenIn?: readonly SpecTakenInRelease[];
     replays?: readonly SpecReplayedRelease[];
+    owedReplays?: readonly SpecOwedReplay[];
   }) {
     this.path = p.path;
     this.product = p.product ?? null;
@@ -86,6 +92,7 @@ export class SpecReleasePart {
     this.nextReview = p.nextReview ?? null;
     this.takenIn = p.takenIn ?? [];
     this.replays = p.replays ?? [];
+    this.owedReplays = p.owedReplays ?? [];
   }
 
   /** The canonical JSON form (every key, `null` when absent). */
@@ -107,6 +114,7 @@ export class SpecReleasePart {
       nextReview: this.nextReview,
       takenIn: this.takenIn.map((t) => t.toJson()),
       replays: this.replays.map((r) => r.toJson()),
+      owedReplays: this.owedReplays.map((o) => o.toJson()),
     };
   }
 }
@@ -150,6 +158,28 @@ export class SpecReplayedRelease {
   /** The canonical JSON form. */
   toJson(): Record<string, unknown> {
     return { path: this.path, id: this.id, version: this.version };
+  }
+}
+
+/** A release of another line this release owes a replay of (`OWEREP`). */
+export class SpecOwedReplay {
+  /** The entry's path and id. */
+  readonly path: string;
+  readonly id: string;
+  /** The version owed a replay, and the date the debt was recorded. */
+  readonly version: string | null;
+  readonly date: string | null;
+
+  constructor(p: { path: string; id: string; version?: string | null; date?: string | null }) {
+    this.path = p.path;
+    this.id = p.id;
+    this.version = p.version ?? null;
+    this.date = p.date ?? null;
+  }
+
+  /** The canonical JSON form. */
+  toJson(): Record<string, unknown> {
+    return { path: this.path, id: this.id, version: this.version, date: this.date };
   }
 }
 
@@ -957,6 +987,10 @@ class _Reader {
       ),
       replays: this._items(relPath, rel, 'replays').map(
         ([p, id, v]) => new SpecReplayedRelease({ path: p, id, version: f(v, 'version') }),
+      ),
+      owedReplays: this._items(relPath, rel, 'owedReplays').map(
+        ([p, id, v]) =>
+          new SpecOwedReplay({ path: p, id, version: f(v, 'version'), date: f(v, 'date') }),
       ),
     });
 

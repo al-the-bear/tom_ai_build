@@ -30949,6 +30949,24 @@ OutOfScopeEntryMitigationForm out_of_scope_entry_mitigation(const OutOfScopeEntr
   return out;
 }
 
+void owed_replay_init(OwedReplay *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void owed_replay_free(OwedReplay *self) {
+  som_node_free(&self->node);
+}
+int owed_replay_can_have_content(const OwedReplay *self) {
+  (void)self;
+  return 0;
+}
+OwedReplayContentForm owed_replay_content(const OwedReplay *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  OwedReplayContentForm out;
+  owed_replay_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
 void package_organization_init(PackageOrganization *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -35615,6 +35633,13 @@ SomList release_definition_replays(const ReleaseDefinition *self) {
   char *path = spec_path_join(self->node.path, "REPREL-REPL-LST");
   SomList out;
   som_list_init_pattern(&out, self->node.doc, path, "REPREL-REPL-xxx");
+  free(path);
+  return out;
+}
+SomList release_definition_owed_replays(const ReleaseDefinition *self) {
+  char *path = spec_path_join(self->node.path, "OWEREP-OWED-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "OWEREP-OWED-xxx");
   free(path);
   return out;
 }
@@ -122810,6 +122835,34 @@ char *out_of_scope_entry_mitigation_form_risk_if_included(const OutOfScopeEntryM
 }
 void out_of_scope_entry_mitigation_form_set_risk_if_included(OutOfScopeEntryMitigationForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "riskIfIncluded", value);
+}
+
+void owed_replay_content_form_init(OwedReplayContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void owed_replay_content_form_free(OwedReplayContentForm *self) {
+  som_node_free(&self->node);
+}
+char *owed_replay_content_form_content(const OwedReplayContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void owed_replay_content_form_set_content(OwedReplayContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *owed_replay_content_form_version(const OwedReplayContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "version");
+  return som_strdup(v != NULL ? v : "");
+}
+void owed_replay_content_form_set_version(OwedReplayContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "version", value);
+}
+char *owed_replay_content_form_date(const OwedReplayContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "date");
+  return som_strdup(v != NULL ? v : "");
+}
+void owed_replay_content_form_set_date(OwedReplayContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "date", value);
 }
 
 void package_organization_content_form_init(PackageOrganizationContentForm *self, SpecDocument *doc, const char *path) {

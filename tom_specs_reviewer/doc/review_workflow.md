@@ -30,7 +30,7 @@ and what can be recorded is the [README](../README.md).
 
 The reviewer is **not a specification editor.** It never changes a document; it
 changes nothing at all except the review file. The thing it browses is the
-*model* — the ~1296 classes and 15 document roots that decide what a
+*model* — the ~1297 classes and 15 document roots that decide what a
 specification may contain — and the thing it produces is a list of judgements
 about that model.
 

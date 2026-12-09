@@ -20,7 +20,7 @@ import (
 // Version is the semantic version of this generated facade module, matching the
 // object-model version it was generated against (vMAJOR.MINOR.PATCH). It is the
 // in-source counterpart of the VCS tag used to pin the module (SOM §4.2).
-const Version = "v1.19.0"
+const Version = "v1.23.0"
 
 // ActionTriggerKind is the generated named type for `ActionTriggerKind` values. Its underlying type is
 // `string` and its value IS the stored token, byte-identical across every
@@ -12105,7 +12105,7 @@ type D00SolutionBlueprint struct {
 
 // D00SolutionBlueprintModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D00SolutionBlueprintModelVersion = "1.19"
+const D00SolutionBlueprintModelVersion = "1.23"
 
 // NewD00SolutionBlueprint creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12255,7 +12255,7 @@ type D01CurrentLandscapeAssessment struct {
 
 // D01CurrentLandscapeAssessmentModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D01CurrentLandscapeAssessmentModelVersion = "1.19"
+const D01CurrentLandscapeAssessmentModelVersion = "1.23"
 
 // NewD01CurrentLandscapeAssessment creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12396,7 +12396,7 @@ type D02TargetOperatingModel struct {
 
 // D02TargetOperatingModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D02TargetOperatingModelModelVersion = "1.19"
+const D02TargetOperatingModelModelVersion = "1.23"
 
 // NewD02TargetOperatingModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12550,7 +12550,7 @@ type D03InformationModel struct {
 
 // D03InformationModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D03InformationModelModelVersion = "1.19"
+const D03InformationModelModelVersion = "1.23"
 
 // NewD03InformationModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12770,7 +12770,7 @@ type D04RequirementsSpecification struct {
 
 // D04RequirementsSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D04RequirementsSpecificationModelVersion = "1.19"
+const D04RequirementsSpecificationModelVersion = "1.23"
 
 // NewD04RequirementsSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12914,7 +12914,7 @@ type D05InteractionScenarios struct {
 
 // D05InteractionScenariosModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D05InteractionScenariosModelVersion = "1.19"
+const D05InteractionScenariosModelVersion = "1.23"
 
 // NewD05InteractionScenarios creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13051,7 +13051,7 @@ type D06ArchitectureTechnologySpecification struct {
 
 // D06ArchitectureTechnologySpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D06ArchitectureTechnologySpecificationModelVersion = "1.19"
+const D06ArchitectureTechnologySpecificationModelVersion = "1.23"
 
 // NewD06ArchitectureTechnologySpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13210,7 +13210,7 @@ type D07IntegrationInterfaceSpecification struct {
 
 // D07IntegrationInterfaceSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D07IntegrationInterfaceSpecificationModelVersion = "1.19"
+const D07IntegrationInterfaceSpecificationModelVersion = "1.23"
 
 // NewD07IntegrationInterfaceSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13373,7 +13373,7 @@ type D08SecurityAccessSpecification struct {
 
 // D08SecurityAccessSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D08SecurityAccessSpecificationModelVersion = "1.19"
+const D08SecurityAccessSpecificationModelVersion = "1.23"
 
 // NewD08SecurityAccessSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13525,7 +13525,7 @@ type D09ExperienceDesignSpecification struct {
 
 // D09ExperienceDesignSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D09ExperienceDesignSpecificationModelVersion = "1.19"
+const D09ExperienceDesignSpecificationModelVersion = "1.23"
 
 // NewD09ExperienceDesignSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13690,7 +13690,7 @@ type D10QualityAcceptancePlan struct {
 
 // D10QualityAcceptancePlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D10QualityAcceptancePlanModelVersion = "1.19"
+const D10QualityAcceptancePlanModelVersion = "1.23"
 
 // NewD10QualityAcceptancePlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13885,7 +13885,7 @@ type D11DeliveryRoadmap struct {
 
 // D11DeliveryRoadmapModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D11DeliveryRoadmapModelVersion = "1.19"
+const D11DeliveryRoadmapModelVersion = "1.23"
 
 // NewD11DeliveryRoadmap creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14032,7 +14032,7 @@ type D12TransitionRolloutPlan struct {
 
 // D12TransitionRolloutPlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D12TransitionRolloutPlanModelVersion = "1.19"
+const D12TransitionRolloutPlanModelVersion = "1.23"
 
 // NewD12TransitionRolloutPlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14207,7 +14207,7 @@ type D13CodeSpecsProjection struct {
 
 // D13CodeSpecsProjectionModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D13CodeSpecsProjectionModelVersion = "1.19"
+const D13CodeSpecsProjectionModelVersion = "1.23"
 
 // NewD13CodeSpecsProjection creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14474,7 +14474,7 @@ type D14ProductReleaseManagement struct {
 
 // D14ProductReleaseManagementModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D14ProductReleaseManagementModelVersion = "1.19"
+const D14ProductReleaseManagementModelVersion = "1.23"
 
 // NewD14ProductReleaseManagement creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -33068,6 +33068,23 @@ func (x *OutOfScopeEntry) Mitigation() *OutOfScopeEntryMitigationForm {
 	return NewOutOfScopeEntryMitigationForm(x.Doc(), x.Path()+"/OOSEM")
 }
 
+// A release of another line this release owes a replay of (form).
+type OwedReplay struct {
+	som.SomNode
+}
+
+// NewOwedReplay binds a OwedReplay facade to a document and a path.
+func NewOwedReplay(doc *som.SpecDocument, path string) *OwedReplay {
+	return &OwedReplay{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *OwedReplay) Content() *OwedReplayContentForm {
+	return NewOwedReplayContentForm(x.Doc(), x.Path()+"/content")
+}
+
 // Package organization and naming structure.
 type PackageOrganization struct {
 	som.SomNode
@@ -37735,6 +37752,16 @@ func (x *ReleaseDefinition) Replays() *som.SomList[*ReplayedRelease] {
 	return som.NewSomList(x.Doc(), x.Path()+"/REPREL-REPL-LST", func(d *som.SpecDocument, p string) *ReplayedRelease {
 		return NewReplayedRelease(d, p)
 	}, "REPREL-REPL-xxx")
+}
+
+// The releases of other lines this release owes a replay of: tagged once
+// this release had passed Phase 3, so not taken in but replayed as a new
+// patch release on it when it is released. An owed replay is settled once
+// a release document of the product names the version in its `replays`.
+func (x *ReleaseDefinition) OwedReplays() *som.SomList[*OwedReplay] {
+	return som.NewSomList(x.Doc(), x.Path()+"/OWEREP-OWED-LST", func(d *som.SpecDocument, p string) *OwedReplay {
+		return NewOwedReplay(d, p)
+	}, "OWEREP-OWED-xxx")
 }
 
 // Release strategy.
@@ -158515,6 +158542,48 @@ func (x *OutOfScopeEntryMitigationForm) RiskIfIncluded() string {
 
 func (x *OutOfScopeEntryMitigationForm) SetRiskIfIncluded(value string) {
 	x.Doc().SetFormField(x.Path(), "riskIfIncluded", value)
+}
+
+// OwedReplayContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type OwedReplayContentForm struct {
+	som.SomNode
+}
+
+// NewOwedReplayContentForm binds a OwedReplayContentForm facade to a document and a path.
+func NewOwedReplayContentForm(doc *som.SpecDocument, path string) *OwedReplayContentForm {
+	return &OwedReplayContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *OwedReplayContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *OwedReplayContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *OwedReplayContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *OwedReplayContentForm) Version() string {
+	return x.Doc().FormFieldOr(x.Path(), "version")
+}
+
+func (x *OwedReplayContentForm) SetVersion(value string) {
+	x.Doc().SetFormField(x.Path(), "version", value)
+}
+
+func (x *OwedReplayContentForm) Date() string {
+	return x.Doc().FormFieldOr(x.Path(), "date")
+}
+
+func (x *OwedReplayContentForm) SetDate(value string) {
+	x.Doc().SetFormField(x.Path(), "date", value)
 }
 
 // PackageOrganizationContentForm is the generated section facade for the `content` @Form section: its own

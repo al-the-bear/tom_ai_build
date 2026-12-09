@@ -243,7 +243,8 @@
                 "id": "REPREL-REPL-1",
                 "version": "1.0.2"
               }
-            ]
+            ],
+            "owedReplays": []
           },
           "changeSet": "PRM/CHI-ITEM-LST",
           "changeItems": [

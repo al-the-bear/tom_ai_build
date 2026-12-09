@@ -791,6 +791,7 @@ static SomMetaNode **meta_children_os_compatibility_entry(SomStrList *stack, siz
 static SomMetaNode **meta_children_other_agreement_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_out_of_scope(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_out_of_scope_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_owed_replay(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_package_organization(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_pain_point_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_pain_point_gap_correlation(SomStrList *stack, size_t *len);
@@ -4787,6 +4788,7 @@ static void meta_build_out_of_scope_items_elem(SomMetaNode *n);
 static void meta_build_out_of_scope_entry_content(SomMetaNode *n);
 static void meta_build_out_of_scope_entry_decision(SomMetaNode *n);
 static void meta_build_out_of_scope_entry_mitigation(SomMetaNode *n);
+static void meta_build_owed_replay_content(SomMetaNode *n);
 static void meta_build_package_organization_content(SomMetaNode *n);
 static void meta_build_package_organization_structure(SomMetaNode *n);
 static void meta_build_package_organization_types(SomMetaNode *n);
@@ -5300,6 +5302,8 @@ static void meta_build_release_definition_taken_in(SomMetaNode *n);
 static void meta_build_release_definition_taken_in_elem(SomMetaNode *n);
 static void meta_build_release_definition_replays(SomMetaNode *n);
 static void meta_build_release_definition_replays_elem(SomMetaNode *n);
+static void meta_build_release_definition_owed_replays(SomMetaNode *n);
+static void meta_build_release_definition_owed_replays_elem(SomMetaNode *n);
 static void meta_build_release_strategy_content(SomMetaNode *n);
 static void meta_build_release_strategy_blue_green(SomMetaNode *n);
 static void meta_build_release_strategy_canary(SomMetaNode *n);
@@ -8683,6 +8687,11 @@ static void *meta_nav_factory_out_of_scope_entry(const SomMetaTree *tree, const 
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_owed_replay(const SomMetaTree *tree, const char *path) {
+  som_nav_owed_replay *r = (som_nav_owed_replay *)malloc(sizeof(som_nav_owed_replay));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_pain_point_entry(const SomMetaTree *tree, const char *path) {
   som_nav_pain_point_entry *r = (som_nav_pain_point_entry *)malloc(sizeof(som_nav_pain_point_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -11365,6 +11374,11 @@ static void *meta_id_factory_other_agreement_entry(const SomMetaTree *tree, cons
 }
 static void *meta_id_factory_out_of_scope_entry(const SomMetaTree *tree, const char *path) {
   som_id_out_of_scope_entry *r = (som_id_out_of_scope_entry *)malloc(sizeof(som_id_out_of_scope_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_owed_replay(const SomMetaTree *tree, const char *path) {
+  som_id_owed_replay *r = (som_id_owed_replay *)malloc(sizeof(som_id_owed_replay));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -100896,6 +100910,30 @@ static void meta_build_out_of_scope_entry_mitigation(SomMetaNode *n) {
   n->extra[0].annotation = som_strdup("StandardReferences");
   n->extra[0].args = som_json_parse("{\"standards\":[\"ISO 31000 — risk management (assumption risk)\",\"PMBOK — scope management & assumption log\"],\"connotation\":\"Captures workarounds for the excluded item and the risk that would arise if it were brought back into scope.\"}", NULL);
 }
+static void meta_build_owed_replay_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "OwedReplay");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 2;
+  n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("version");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Version");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("The version whose change items are owed a replay, e.g. \"1.4.1\".");
+  n->form->fields[0].order = 0;
+  n->form->fields[1].name = som_strdup("date");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Date");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("ISO 8601 date the owed replay was recorded.");
+  n->form->fields[1].order = 1;
+}
 static void meta_build_package_organization_content(SomMetaNode *n) {
   meta_set(&n->class_name, "PackageOrganization");
   meta_set(&n->member_name, "content");
@@ -114937,6 +114975,26 @@ static void meta_build_release_definition_replays_elem(SomMetaNode *n) {
   meta_set(&n->type_name, "ReplayedRelease");
   meta_set(&n->doc_comment, "A release whose change items this release replays (form).");
   meta_set(&n->class_doc_comment, "A release whose change items this release replays (form).");
+}
+static void meta_build_release_definition_owed_replays(SomMetaNode *n) {
+  meta_set(&n->class_name, "ReleaseDefinition");
+  meta_set(&n->member_name, "owedReplays");
+  meta_set(&n->section_id, "OWEREP-OWED-LST");
+  meta_set(&n->section_id_pattern, "OWEREP-OWED-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "OwedReplay");
+  n->has_serialization_order = 1;
+  n->serialization_order = 3;
+  meta_set(&n->content_help, "Add one entry per release of another line whose change items this release owes a replay of.");
+  meta_set(&n->doc_comment, "The releases of other lines this release owes a replay of: tagged once\nthis release had passed Phase 3, so not taken in but replayed as a new\npatch release on it when it is released. An owed replay is settled once\na release document of the product names the version in its `replays`.");
+}
+static void meta_build_release_definition_owed_replays_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "OwedReplay");
+  meta_set(&n->class_section_id, "OWEREP");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "OwedReplay");
+  meta_set(&n->doc_comment, "A release of another line this release owes a replay of (form).");
+  meta_set(&n->class_doc_comment, "A release of another line this release owes a replay of (form).");
 }
 static void meta_build_release_strategy_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ReleaseStrategy");
@@ -186534,6 +186592,19 @@ static SomMetaNode **meta_children_out_of_scope_entry(SomStrList *stack, size_t 
   return arr;
 }
 
+static SomMetaNode **meta_children_owed_replay(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_owed_replay_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
 static SomMetaNode **meta_children_package_organization(SomStrList *stack, size_t *len) {
   (void)stack;
   SomMetaNode **arr = NULL;
@@ -189660,6 +189731,12 @@ static SomMetaNode **meta_children_release_definition(SomStrList *stack, size_t 
     SomMetaNode *ln = som_meta_node_new();
     meta_build_release_definition_replays(ln);
     ln->element_node = meta_cx("ReplayedRelease", stack, meta_children_replayed_release, meta_build_release_definition_replays_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_release_definition_owed_replays(ln);
+    ln->element_node = meta_cx("OwedReplay", stack, meta_children_owed_replay, meta_build_release_definition_owed_replays_elem);
     meta_push(&arr, len, &cap, ln);
   }
   return arr;
@@ -223091,6 +223168,13 @@ SomMetaRef out_of_scope_entry_nav_mitigation(som_nav_out_of_scope_entry x) {
   free(path);
   return out;
 }
+SomMetaRef owed_replay_nav_content(som_nav_owed_replay x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef package_organization_nav_content(som_nav_package_organization x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -226245,6 +226329,13 @@ SomListMetaRef release_definition_nav_replays(som_nav_release_definition x) {
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "REPREL-REPL-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_replayed_release);
+  free(path);
+  return out;
+}
+SomListMetaRef release_definition_nav_owed_replays(som_nav_release_definition x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "OWEREP-OWED-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_owed_replay);
   free(path);
   return out;
 }
@@ -263178,6 +263269,13 @@ SomListMetaRef d14_product_release_management_id_reprel_repl_lst(som_id_d14_prod
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "release/REPREL-REPL-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_replayed_release);
+  free(path);
+  return out;
+}
+SomListMetaRef d14_product_release_management_id_owerep_owed_lst(som_id_d14_product_release_management x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "release/OWEREP-OWED-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_owed_replay);
   free(path);
   return out;
 }

@@ -45,6 +45,10 @@ class SpecReleasePart {
   /// The releases replayed (`REPREL`), in list order.
   final List<SpecReplayedRelease> replays;
 
+  /// The releases of other lines this release owes a replay of (`OWEREP`),
+  /// in list order.
+  final List<SpecOwedReplay> owedReplays;
+
   /// Every part; [SpecRelease.read] builds it.
   const SpecReleasePart({
     required this.path,
@@ -63,6 +67,7 @@ class SpecReleasePart {
     this.nextReview,
     this.takenIn = const [],
     this.replays = const [],
+    this.owedReplays = const [],
   });
 
   /// The canonical JSON form (every key, `null` when absent).
@@ -83,6 +88,7 @@ class SpecReleasePart {
     'nextReview': nextReview,
     'takenIn': [for (final t in takenIn) t.toJson()],
     'replays': [for (final r in replays) r.toJson()],
+    'owedReplays': [for (final o in owedReplays) o.toJson()],
   };
 }
 
@@ -128,6 +134,31 @@ class SpecReplayedRelease {
 
   /// The canonical JSON form.
   Map<String, Object?> toJson() => {'path': path, 'id': id, 'version': version};
+}
+
+/// A release of another line this release owes a replay of (`OWEREP`).
+class SpecOwedReplay {
+  /// The entry's path and id.
+  final String path, id;
+
+  /// The version owed a replay, and the date the debt was recorded.
+  final String? version, date;
+
+  /// Every part.
+  const SpecOwedReplay({
+    required this.path,
+    required this.id,
+    this.version,
+    this.date,
+  });
+
+  /// The canonical JSON form.
+  Map<String, Object?> toJson() => {
+    'path': path,
+    'id': id,
+    'version': version,
+    'date': date,
+  };
 }
 
 /// One change item of the change set (`CHI`), `CHI-ITEM-<n>`.
@@ -787,6 +818,15 @@ class _Reader {
       replays: [
         for (final (p, id, f) in _items(relPath, rel, 'replays'))
           SpecReplayedRelease(path: p, id: id, version: f['version']),
+      ],
+      owedReplays: [
+        for (final (p, id, f) in _items(relPath, rel, 'owedReplays'))
+          SpecOwedReplay(
+            path: p,
+            id: id,
+            version: f['version'],
+            date: f['date'],
+          ),
       ],
     );
 

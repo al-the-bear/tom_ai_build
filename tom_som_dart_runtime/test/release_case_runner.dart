@@ -169,12 +169,16 @@ Map<String, Object?> releaseMeta() {
       ]),
       _list('takenIn', 'TAKREL-TAKE', 'TakenInRelease'),
       _list('replays', 'REPREL-REPL', 'ReplayedRelease'),
+      _list('owedReplays', 'OWEREP-OWED', 'OwedReplay'),
     ]),
     _class('TakenInRelease', 'TAKREL', [
       _form([_ff('version', required: true), _ff('date')]),
     ]),
     _class('ReplayedRelease', 'REPREL', [
       _form([_ff('version', required: true)]),
+    ]),
+    _class('OwedReplay', 'OWEREP', [
+      _form([_ff('version', required: true), _ff('date')]),
     ]),
     _class('ChangeItemEntry', 'CHI', [
       _form([

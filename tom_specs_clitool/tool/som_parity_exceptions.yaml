@@ -2211,3 +2211,63 @@ exceptions:
       options exist in the Dart and TypeScript runtimes (06_rcy3), both
       replaying `corpus/take_in_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: alreadyOwed
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the replay (`tom_specs_release_cycles.md` §RCY-PAR-REP):
+      `replay`, `oweReplay` (its `alreadyOwed`), `owedReplayStates` (its
+      `settledBy`), the release part's `owedReplays` and the refusal
+      `nothingToReplay` exist in the Dart and TypeScript runtimes (06_rcy4),
+      both replaying `corpus/replay_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: nothingToReplay
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the replay (`tom_specs_release_cycles.md` §RCY-PAR-REP):
+      `replay`, `oweReplay` (its `alreadyOwed`), `owedReplayStates` (its
+      `settledBy`), the release part's `owedReplays` and the refusal
+      `nothingToReplay` exist in the Dart and TypeScript runtimes (06_rcy4),
+      both replaying `corpus/replay_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: oweReplay
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the replay (`tom_specs_release_cycles.md` §RCY-PAR-REP):
+      `replay`, `oweReplay` (its `alreadyOwed`), `owedReplayStates` (its
+      `settledBy`), the release part's `owedReplays` and the refusal
+      `nothingToReplay` exist in the Dart and TypeScript runtimes (06_rcy4),
+      both replaying `corpus/replay_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: owedReplayStates
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the replay (`tom_specs_release_cycles.md` §RCY-PAR-REP):
+      `replay`, `oweReplay` (its `alreadyOwed`), `owedReplayStates` (its
+      `settledBy`), the release part's `owedReplays` and the refusal
+      `nothingToReplay` exist in the Dart and TypeScript runtimes (06_rcy4),
+      both replaying `corpus/replay_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: owedReplays
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the replay (`tom_specs_release_cycles.md` §RCY-PAR-REP):
+      `replay`, `oweReplay` (its `alreadyOwed`), `owedReplayStates` (its
+      `settledBy`), the release part's `owedReplays` and the refusal
+      `nothingToReplay` exist in the Dart and TypeScript runtimes (06_rcy4),
+      both replaying `corpus/replay_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: settledBy
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the replay (`tom_specs_release_cycles.md` §RCY-PAR-REP):
+      `replay`, `oweReplay` (its `alreadyOwed`), `owedReplayStates` (its
+      `settledBy`), the release part's `owedReplays` and the refusal
+      `nothingToReplay` exist in the Dart and TypeScript runtimes (06_rcy4),
+      both replaying `corpus/replay_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.

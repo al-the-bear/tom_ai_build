@@ -681,6 +681,16 @@ other release's change items (not its edits) run again as a new patch release on
 it, each item naming the item it replays. The patch is released twice, once on
 each line, and its items trace to both.
 
+While the release is in work, the other release received after Phase 3 is
+recorded in its `PRM` as an **owed replay** (`owedReplays`: version, date).
+The debt is settled once a `PRM` of the product names the version in its
+`replays`; nothing is written into a released folder. At the release,
+`tomspecs :spec-replay` sets the replay up: the patch's folder created from the
+released release, one change item per item replayed (title, category and links
+copied, `replaces: <version>:CHI-ITEM-<n>`, status `proposed`), and the version
+in its `replays`. An item whose category a patch does not take is refused by
+name, to be planned by hand.
+
 ### RCY-PAR-FWD Results Flow Forward Only
 
 Results flow forward only: from a patch or an emergency into the minor in work,
